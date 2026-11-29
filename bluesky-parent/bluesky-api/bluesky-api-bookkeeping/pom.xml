@@ -48,6 +48,11 @@
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 		</dependency>
+		<!-- 편한가계부 백업(.mmbak) 읽기 -->
+		<dependency>
+			<groupId>org.xerial</groupId>
+			<artifactId>sqlite-jdbc</artifactId>
+		</dependency>
 		<!-- (e) jdbc driver -->
 
 		<!-- (s) micrometer metrics -->

@@ -1,0 +1,92 @@
+package net.luversof.web.gate.bookkeeping.controller;
+
+import java.util.UUID;
+
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+
+import io.github.luversof.boot.exception.BlueskyException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import net.luversof.client.user.util.UserUtil;
+import net.luversof.web.gate.bookkeeping.httpexchange.BookClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.MmbakImportResult;
+import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
+import net.luversof.web.gate.stock.support.StockViewSupport;
+
+/**
+ * 편한가계부 백업(.mmbak) 동기화 화면. 규칙은 docs/design/bookkeeping-mmbak-sync.md.
+ *
+ * <p>한 폼에서 미리보기(dryRun)와 반영을 htmx 로 보내고 결과 조각만 바꾼다. 파일 입력이 선택된 채 남으므로 서버는 파일을 보관하지 않는다. 결과 조각은 오류도
+ * 200 으로 낸다 - htmx 는 4xx 응답을 바꿔 넣지 않는다.
+ */
+@Controller
+@RequestMapping(value = "/bookkeeping/{bookId}/import/mmbak", produces = MediaType.TEXT_HTML_VALUE)
+public class BookkeepingMmbakImportController {
+
+  /** 결과 조각. result · error 중 하나만 있다. */
+  public record MmbakResult(UUID bookId, MmbakImportResult result, String error) {}
+
+  private final BookClient bookClient;
+  private final MmbakClient mmbakClient;
+
+  public BookkeepingMmbakImportController(BookClient bookClient, MmbakClient mmbakClient) {
+    this.bookClient = bookClient;
+    this.mmbakClient = mmbakClient;
+  }
+
+  @GetMapping
+  public String form(
+      @PathVariable UUID bookId,
+      HttpServletRequest request,
+      HttpServletResponse response,
+      Model model) {
+    if (StockViewSupport.isNotAuthenticated()) {
+      return StockViewSupport.loginRedirectView(request);
+    }
+    try {
+      model.addAttribute("book", bookClient.get(bookId, UserUtil.requireUserId()));
+    } catch (BlueskyException e) {
+      return BookkeepingViewController.forbidden(e, response, model);
+    }
+    return "bookkeeping/mmbak";
+  }
+
+  @PostMapping
+  public String submit(
+      @PathVariable UUID bookId,
+      @RequestParam(required = false) MultipartFile file,
+      @RequestParam(defaultValue = "true") boolean dryRun,
+      Model model) {
+    var userId = UserUtil.requireUserId();
+    MmbakResult result;
+    if (file == null || file.isEmpty()) {
+      result = new MmbakResult(bookId, null, BookkeepingView.msg("bookkeeping.mmbak.error.noFile"));
+    } else {
+      try {
+        result =
+            new MmbakResult(bookId, mmbakClient.importMmbak(bookId, userId, file, dryRun), null);
+      } catch (BlueskyException e) {
+        if (e.getStatus() >= 500) {
+          throw e;
+        }
+        result =
+            new MmbakResult(
+                bookId,
+                null,
+                StockViewSupport.failureMessage(
+                    e, BookkeepingView.msg("bookkeeping.error.action")));
+      }
+    }
+    model.addAttribute("result", result);
+    return "bookkeeping/fragments/mmbakResult";
+  }
+}

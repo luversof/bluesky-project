@@ -14,6 +14,8 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import io.github.luversof.boot.web.util.ProblemDetailUtil;
@@ -34,7 +36,9 @@ public class BookkeepingRequestErrorHandler {
     MissingServletRequestParameterException.class,
     MethodArgumentTypeMismatchException.class,
     BindException.class,
-    HttpMessageNotReadableException.class
+    HttpMessageNotReadableException.class,
+    MissingServletRequestPartException.class,
+    MultipartException.class
   })
   public ResponseEntity<ProblemDetail> handleBadRequest(Exception exception) {
     return ResponseEntity.badRequest()

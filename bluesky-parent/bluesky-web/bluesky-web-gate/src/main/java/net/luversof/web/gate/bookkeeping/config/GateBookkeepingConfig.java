@@ -16,6 +16,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.MemberClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient;
 
@@ -82,6 +83,12 @@ public class GateBookkeepingConfig {
   EntryClient entryClient(
       @Qualifier("bookkeepingHttpServiceProxyFactory") HttpServiceProxyFactory factory) {
     return factory.createClient(EntryClient.class);
+  }
+
+  @Bean
+  MmbakClient mmbakClient(
+      @Qualifier("bookkeepingHttpServiceProxyFactory") HttpServiceProxyFactory factory) {
+    return factory.createClient(MmbakClient.class);
   }
 
   @Bean

@@ -45,10 +45,13 @@ CREATE TABLE IF NOT EXISTS "Asset" (
 	"openingBalance" NUMERIC(19,4) NOT NULL DEFAULT 0,
 	"paymentDay" SMALLINT CHECK ("paymentDay" BETWEEN 1 AND 31),
 	"displayOrder" INTEGER NOT NULL DEFAULT 0,
-	"hidden" BOOLEAN NOT NULL DEFAULT FALSE
+	"hidden" BOOLEAN NOT NULL DEFAULT FALSE,
+	-- 편한가계부 백업에서 온 행의 원본 ID(docs/design/bookkeeping-mmbak-sync.md). 직접 넣은 행은 NULL.
+	"externalId" VARCHAR(64)
 );
 
 CREATE INDEX IF NOT EXISTS idx_asset_bookId ON "Asset" ("book_id");
+CREATE UNIQUE INDEX IF NOT EXISTS uk_asset_bookId_externalId ON "Asset" ("book_id", "externalId") WHERE "externalId" IS NOT NULL;
 
 -- 분류. parent_id 로 대 · 소 2 단계(3 단계 금지와 부모 kind 일치는 서비스가 검증).
 CREATE TABLE IF NOT EXISTS "Category" (
@@ -58,10 +61,13 @@ CREATE TABLE IF NOT EXISTS "Category" (
 	"kind" VARCHAR(10) NOT NULL CHECK ("kind" IN ('INCOME', 'EXPENSE')),
 	"name" VARCHAR(100) NOT NULL,
 	"displayOrder" INTEGER NOT NULL DEFAULT 0,
-	"hidden" BOOLEAN NOT NULL DEFAULT FALSE
+	"hidden" BOOLEAN NOT NULL DEFAULT FALSE,
+	-- 편한가계부 백업에서 온 행의 원본 ID(docs/design/bookkeeping-mmbak-sync.md). 직접 넣은 행은 NULL.
+	"externalId" VARCHAR(64)
 );
 
 CREATE INDEX IF NOT EXISTS idx_category_bookId ON "Category" ("book_id");
+CREATE UNIQUE INDEX IF NOT EXISTS uk_category_bookId_externalId ON "Category" ("book_id", "externalId") WHERE "externalId" IS NOT NULL;
 
 -- 내역(단식). 수입 · 지출은 분류 필수 · 이체 칼럼 없음, 이체는 받는 자산과 받는 금액 필수 · 분류 없음.
 -- 같은 가계부 여부 · 분류 kind 와 type 일치 · 같은 통화 이체의 toAmount = amount 는 서비스가 검증한다.
@@ -82,6 +88,8 @@ CREATE TABLE IF NOT EXISTS "Entry" (
 	"createdDate" TIMESTAMP WITH TIME ZONE NOT NULL,
 	-- 할부 개월 수(카드 지출만, 2~36, 2차). NULL 이면 일시불.
 	"installmentMonths" SMALLINT CHECK ("installmentMonths" BETWEEN 2 AND 36),
+	-- 편한가계부 백업에서 온 행의 원본 ID(docs/design/bookkeeping-mmbak-sync.md). 직접 넣은 행은 NULL.
+	"externalId" VARCHAR(64),
 	CONSTRAINT ck_entry_typeColumns CHECK (
 		("type" = 'TRANSFER' AND "toAsset_id" IS NOT NULL AND "toAmount" IS NOT NULL AND "category_id" IS NULL AND "toAsset_id" <> "asset_id")
 		OR ("type" IN ('INCOME', 'EXPENSE') AND "toAsset_id" IS NULL AND "toAmount" IS NULL AND "category_id" IS NOT NULL)
@@ -92,6 +100,7 @@ CREATE INDEX IF NOT EXISTS idx_entry_bookId_entryDate ON "Entry" ("book_id", "en
 CREATE INDEX IF NOT EXISTS idx_entry_assetId ON "Entry" ("asset_id");
 CREATE INDEX IF NOT EXISTS idx_entry_toAssetId ON "Entry" ("toAsset_id");
 CREATE INDEX IF NOT EXISTS idx_entry_categoryId ON "Entry" ("category_id");
+CREATE UNIQUE INDEX IF NOT EXISTS uk_entry_bookId_externalId ON "Entry" ("book_id", "externalId") WHERE "externalId" IS NOT NULL;
 
 -- ---- 2차(2026-11-03) ----
 

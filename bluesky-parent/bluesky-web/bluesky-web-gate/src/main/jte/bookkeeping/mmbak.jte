@@ -1,0 +1,41 @@
+@import net.luversof.web.gate.bookkeeping.support.BookkeepingView
+@import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book
+@param Book book
+@param boolean isAuthenticated = false
+@param String username = ""
+@param String profile = "local"
+
+<%-- 편한가계부 백업 동기화: 파일 고르기 → 미리보기(dryRun) → 반영. 같은 폼의 두 단추가 htmx 로 같은 파일을 보내고 결과 조각만 바꾼다. --%>
+!{ String title = BookkeepingView.msg("bookkeeping.mmbak.title"); }
+!{ String base = "/bookkeeping/" + book.id() + "/import/mmbak"; }
+@template._layout.bookkeepingLayout(
+	title = book.name() + " " + title,
+	bookId = book.id(),
+	active = "month",
+	isAuthenticated = isAuthenticated,
+	username = username,
+	profile = profile,
+	content = @`
+		@template._components.ui.pageHeader(title = book.name(), description = title)
+
+		<section aria-labelledby="bk-mmbak-upload" class="mb-6 rounded-box border border-base-200 bg-base-100 p-4">
+			<h2 id="bk-mmbak-upload" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.import.upload")}</h2>
+			<p class="text-sm text-base-content/70 mb-3">${BookkeepingView.msg("bookkeeping.mmbak.help")}</p>
+			<form hx-encoding="multipart/form-data" hx-target="#bk-mmbak-result" hx-swap="innerHTML" hx-indicator="#bk-mmbak-loading" class="flex flex-wrap items-end gap-3">
+				<label class="form-control">
+					<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.mmbak.file")}</span>
+					<input type="file" name="file" accept=".mmbak" required class="text-sm" />
+				</label>
+				<button type="button" class="btn btn-sm" hx-post="${base}" hx-vals='{"dryRun": "true"}'>${BookkeepingView.msg("bookkeeping.import.preview")}</button>
+				<button type="button" class="btn btn-sm btn-primary" hx-post="${base}" hx-vals='{"dryRun": "false"}' hx-confirm="${BookkeepingView.msg("bookkeeping.mmbak.applyConfirm")}">${BookkeepingView.msg("bookkeeping.mmbak.apply")}</button>
+				<span id="bk-mmbak-loading" class="htmx-indicator">@template._components.ui.spinner(size = "sm")</span>
+			</form>
+		</section>
+
+		<section aria-labelledby="bk-mmbak-preview" aria-live="polite">
+			<h2 id="bk-mmbak-preview" class="sr-only">${BookkeepingView.msg("bookkeeping.import.previewTitle")}</h2>
+			<div id="bk-mmbak-result"></div>
+		</section>
+		<p class="mt-4 text-sm"><a href="/bookkeeping/${book.id().toString()}/import" class="link">${BookkeepingView.msg("bookkeeping.import.link")}</a></p>
+	`
+)

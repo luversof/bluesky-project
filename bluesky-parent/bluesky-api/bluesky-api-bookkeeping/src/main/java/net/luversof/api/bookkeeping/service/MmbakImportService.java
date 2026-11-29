@@ -1,0 +1,412 @@
+package net.luversof.api.bookkeeping.service;
+
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.data.jdbc.core.JdbcAggregateOperations;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+
+import io.github.luversof.boot.exception.BlueskyException;
+import io.github.luversof.boot.uuid.UuidGenerator;
+import net.luversof.api.bookkeeping.constant.BookkeepingErrorCode;
+import net.luversof.api.bookkeeping.domain.Asset;
+import net.luversof.api.bookkeeping.domain.Category;
+import net.luversof.api.bookkeeping.domain.Entry;
+import net.luversof.api.bookkeeping.repository.AssetRepository;
+import net.luversof.api.bookkeeping.repository.CategoryRepository;
+import net.luversof.api.bookkeeping.repository.ExternalIdQuery;
+import net.luversof.api.bookkeeping.repository.ExternalIdQuery.ImportedEntry;
+import net.luversof.api.bookkeeping.repository.ExternalIdQuery.Table;
+
+/**
+ * 편한가계부 백업(.mmbak) 동기화. OWNER 만. 규칙은 docs/design/bookkeeping-mmbak-sync.md.
+ *
+ * <p>원본 ID(externalId)로 짝지어 원본이 이긴다. 직접 넣은 행(externalId 없음)은 바꾸지 않는다. 파일 하나가 트랜잭션 하나다.
+ */
+@Service
+public class MmbakImportService {
+
+  /** 개수. 자산 · 분류는 deleted 대신 hidden, 내역은 linked · hidden 이 늘 0 이다. */
+  public record Counts(
+      int created, int linked, int updated, int hidden, int deleted, int unchanged) {}
+
+  public record MmbakImportResult(
+      boolean dryRun, Counts assets, Counts categories, Counts entries) {}
+
+  private static final String CURRENCY =
+      "KRW"; // shortcut: 원본이 원화뿐이라 고정, 외화 자산이 생기면 ZCURRENCYUID 를 읽는다
+
+  private final AssetRepository assetRepository;
+  private final CategoryRepository categoryRepository;
+  private final ExternalIdQuery externalIdQuery;
+  private final JdbcAggregateOperations jdbcAggregateOperations;
+  private final UuidGenerator uuidGenerator;
+  private final BookAccess bookAccess;
+  private final MessageSource messageSource;
+
+  public MmbakImportService(
+      AssetRepository assetRepository,
+      CategoryRepository categoryRepository,
+      ExternalIdQuery externalIdQuery,
+      JdbcAggregateOperations jdbcAggregateOperations,
+      UuidGenerator uuidGenerator,
+      BookAccess bookAccess,
+      MessageSource messageSource) {
+    this.assetRepository = assetRepository;
+    this.categoryRepository = categoryRepository;
+    this.externalIdQuery = externalIdQuery;
+    this.jdbcAggregateOperations = jdbcAggregateOperations;
+    this.uuidGenerator = uuidGenerator;
+    this.bookAccess = bookAccess;
+    this.messageSource = messageSource;
+  }
+
+  /** dryRun 이면 같은 계산을 하고 롤백한다. */
+  @Transactional(transactionManager = "bookkeepingTransactionManager")
+  public MmbakImportResult importFile(UUID bookId, UUID userId, Path file, boolean dryRun) {
+    bookAccess.requireOwner(bookId, userId);
+    var data = Mmbak.read(file);
+
+    var assetCounts = new Tally();
+    var assets = syncAssets(bookId, data.assets(), assetCounts);
+    var categoryCounts = new Tally();
+    var categories = syncCategories(bookId, data.categories(), categoryCounts);
+    var entryCounts = new Tally();
+    syncEntries(bookId, userId, data.entries(), assets, categories, entryCounts);
+
+    if (dryRun) {
+      TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+    }
+    return new MmbakImportResult(
+        dryRun, assetCounts.counts(), categoryCounts.counts(), entryCounts.counts());
+  }
+
+  // ---- 자산
+
+  /** 원본 ID → 저장된 자산. */
+  private Map<String, Asset> syncAssets(UUID bookId, List<Mmbak.SourceAsset> sources, Tally tally) {
+    var existing = assetRepository.findByBookIdOrderByDisplayOrder(bookId);
+    var externalIds = externalIdQuery.externalIds(Table.ASSET, bookId);
+    var byExternalId = index(existing, externalIds, Asset::id);
+    var linkable =
+        new ArrayList<>(existing.stream().filter(a -> !externalIds.containsKey(a.id())).toList());
+
+    var result = new HashMap<String, Asset>();
+    for (var s : sources) {
+      var current = byExternalId.get(s.externalId());
+      if (current == null) {
+        current = takeSameName(linkable, a -> a.name().equals(s.name()));
+        if (current != null) {
+          externalIdQuery.setExternalId(Table.ASSET, current.id(), s.externalId());
+          tally.linked++;
+        }
+      }
+      if (current == null) {
+        var created =
+            jdbcAggregateOperations.insert(toAsset(uuidGenerator.create(), bookId, CURRENCY, s));
+        externalIdQuery.setExternalId(Table.ASSET, created.id(), s.externalId());
+        tally.created++;
+        result.put(s.externalId(), created);
+        continue;
+      }
+      var wanted = toAsset(current.id(), bookId, current.currency(), s);
+      if (sameAsset(current, wanted)) {
+        if (byExternalId.containsKey(s.externalId())) {
+          tally.unchanged++;
+        }
+        result.put(s.externalId(), current);
+      } else {
+        result.put(s.externalId(), assetRepository.save(wanted));
+        if (byExternalId.containsKey(s.externalId())) {
+          tally.updated++;
+        }
+      }
+    }
+    hideMissing(
+        byExternalId, result.keySet(), Asset::hidden, a -> assetRepository.save(hidden(a)), tally);
+    return result;
+  }
+
+  private static Asset toAsset(UUID id, UUID bookId, String currency, Mmbak.SourceAsset s) {
+    return new Asset(
+        id,
+        bookId,
+        s.kind(),
+        s.name(),
+        currency,
+        s.openingBalance(),
+        s.paymentDay(),
+        s.displayOrder(),
+        s.hidden());
+  }
+
+  private static boolean sameAsset(Asset a, Asset b) {
+    return a.kind() == b.kind()
+        && a.name().equals(b.name())
+        && a.openingBalance().compareTo(b.openingBalance()) == 0
+        && Objects.equals(a.paymentDay(), b.paymentDay())
+        && a.displayOrder() == b.displayOrder()
+        && a.hidden() == b.hidden();
+  }
+
+  private static Asset hidden(Asset a) {
+    return new Asset(
+        a.id(),
+        a.bookId(),
+        a.kind(),
+        a.name(),
+        a.currency(),
+        a.openingBalance(),
+        a.paymentDay(),
+        a.displayOrder(),
+        true);
+  }
+
+  // ---- 분류
+
+  private Map<String, Category> syncCategories(
+      UUID bookId, List<Mmbak.SourceCategory> sources, Tally tally) {
+    var existing = categoryRepository.findByBookIdOrderByDisplayOrder(bookId);
+    var externalIds = externalIdQuery.externalIds(Table.CATEGORY, bookId);
+    var byExternalId = index(existing, externalIds, Category::id);
+    var linkable =
+        new ArrayList<>(existing.stream().filter(c -> !externalIds.containsKey(c.id())).toList());
+
+    var result = new HashMap<String, Category>();
+    for (var s : sources) {
+      var current = byExternalId.get(s.externalId());
+      if (current == null) {
+        current = takeSameName(linkable, c -> c.kind() == s.kind() && c.name().equals(s.name()));
+        if (current != null) {
+          externalIdQuery.setExternalId(Table.CATEGORY, current.id(), s.externalId());
+          tally.linked++;
+        }
+      }
+      if (current == null) {
+        var created =
+            jdbcAggregateOperations.insert(
+                new Category(
+                    uuidGenerator.create(),
+                    bookId,
+                    null,
+                    s.kind(),
+                    s.name(),
+                    s.displayOrder(),
+                    false));
+        externalIdQuery.setExternalId(Table.CATEGORY, created.id(), s.externalId());
+        tally.created++;
+        result.put(s.externalId(), created);
+        continue;
+      }
+      // 연결한 기존 분류의 대 · 소 위치(parentId)는 그대로 둔다
+      var wanted =
+          new Category(
+              current.id(),
+              bookId,
+              current.parentId(),
+              s.kind(),
+              s.name(),
+              s.displayOrder(),
+              false);
+      if (wanted.equals(current)) {
+        if (byExternalId.containsKey(s.externalId())) {
+          tally.unchanged++;
+        }
+        result.put(s.externalId(), current);
+      } else {
+        result.put(s.externalId(), categoryRepository.save(wanted));
+        if (byExternalId.containsKey(s.externalId())) {
+          tally.updated++;
+        }
+      }
+    }
+    hideMissing(
+        byExternalId,
+        result.keySet(),
+        Category::hidden,
+        c ->
+            categoryRepository.save(
+                new Category(
+                    c.id(), c.bookId(), c.parentId(), c.kind(), c.name(), c.displayOrder(), true)),
+        tally);
+    return result;
+  }
+
+  // ---- 내역
+
+  private void syncEntries(
+      UUID bookId,
+      UUID userId,
+      List<Mmbak.SourceEntry> sources,
+      Map<String, Asset> assets,
+      Map<String, Category> categories,
+      Tally tally) {
+    var existing =
+        externalIdQuery.importedEntries(bookId).stream()
+            .collect(Collectors.toMap(ImportedEntry::externalId, ImportedEntry::entry));
+    var now = Timestamps.now();
+    var inserts = new ArrayList<ImportedEntry>();
+    var updates = new ArrayList<Entry>();
+    var seen = new HashSet<String>();
+
+    for (var s : sources) {
+      seen.add(s.externalId());
+      var asset = assets.get(s.assetId());
+      var toAsset = s.toAssetId() == null ? null : assets.get(s.toAssetId());
+      var category = s.categoryId() == null ? null : categories.get(s.categoryId());
+      var command =
+          new EntryCommand(
+              s.type(),
+              s.entryDate(),
+              s.entryTime(),
+              s.amount(),
+              null,
+              asset == null ? null : asset.id(),
+              toAsset == null ? null : toAsset.id(),
+              category == null ? null : category.id(),
+              s.content(),
+              s.memo(),
+              null);
+      BigDecimal toAmount;
+      try {
+        toAmount = EntryRules.check(command, asset, toAsset, category);
+      } catch (BlueskyException e) {
+        throw BookkeepingErrorCode.MMBAK_ROW_INVALID.exception(s.externalId(), reason(e));
+      }
+
+      var current = existing.get(s.externalId());
+      var entry =
+          new Entry(
+              current == null ? uuidGenerator.create() : current.id(),
+              bookId,
+              command.type(),
+              command.entryDate(),
+              command.entryTime(),
+              command.amount(),
+              toAmount,
+              command.assetId(),
+              command.toAssetId(),
+              command.categoryId(),
+              command.content(),
+              command.memo(),
+              null,
+              current == null ? userId : current.createdBy(),
+              current == null ? now : current.createdDate());
+      if (current == null) {
+        inserts.add(new ImportedEntry(s.externalId(), entry));
+      } else if (sameEntry(current, entry)) {
+        tally.unchanged++;
+      } else {
+        updates.add(entry);
+      }
+    }
+
+    var deletes =
+        existing.entrySet().stream()
+            .filter(e -> !seen.contains(e.getKey()))
+            .map(e -> e.getValue().id())
+            .toList();
+    externalIdQuery.deleteEntries(bookId, deletes);
+    externalIdQuery.updateEntries(updates);
+    externalIdQuery.insertEntries(inserts);
+    tally.created += inserts.size();
+    tally.updated += updates.size();
+    tally.deleted += deletes.size();
+  }
+
+  /** id · 기록자 · 기록 시각을 뺀 내용이 같은지. 금액은 자릿수(scale)를 무시한다. */
+  static boolean sameEntry(Entry a, Entry b) {
+    return a.type() == b.type()
+        && a.entryDate().equals(b.entryDate())
+        && Objects.equals(a.entryTime(), b.entryTime())
+        && a.amount().compareTo(b.amount()) == 0
+        && sameAmount(a.toAmount(), b.toAmount())
+        && a.assetId().equals(b.assetId())
+        && Objects.equals(a.toAssetId(), b.toAssetId())
+        && Objects.equals(a.categoryId(), b.categoryId())
+        && Objects.equals(a.content(), b.content())
+        && Objects.equals(a.memo(), b.memo())
+        && Objects.equals(a.installmentMonths(), b.installmentMonths());
+  }
+
+  private static boolean sameAmount(BigDecimal a, BigDecimal b) {
+    return a == null ? b == null : b != null && a.compareTo(b) == 0;
+  }
+
+  // ---- 공통
+
+  /** 원본 ID → 기존 행. */
+  private static <T> Map<String, T> index(
+      List<T> rows, Map<UUID, String> externalIds, Function<T, UUID> id) {
+    var result = new HashMap<String, T>();
+    for (var row : rows) {
+      var externalId = externalIds.get(id.apply(row));
+      if (externalId != null) {
+        result.put(externalId, row);
+      }
+    }
+    return result;
+  }
+
+  /** 조건에 맞는 연결 후보가 하나뿐이면 꺼내 돌려준다. 없거나 여럿이면 null(새로 만든다). */
+  private static <T> T takeSameName(List<T> linkable, Predicate<T> sameName) {
+    var matches = linkable.stream().filter(sameName).toList();
+    if (matches.size() != 1) {
+      return null;
+    }
+    linkable.remove(matches.get(0));
+    return matches.get(0);
+  }
+
+  /** 원본에서 사라진 가져온 행을 숨긴다. 내역이 참조할 수 있어 지우지 않는다. */
+  private static <T> void hideMissing(
+      Map<String, T> byExternalId,
+      Set<String> kept,
+      Predicate<T> isHidden,
+      Consumer<T> hide,
+      Tally tally) {
+    byExternalId.forEach((externalId, row) -> {
+      if (!kept.contains(externalId) && !isHidden.test(row)) {
+        hide.accept(row);
+        tally.hidden++;
+      }
+    });
+  }
+
+  private String reason(BlueskyException e) {
+    return messageSource.getMessage(
+        "BlueskyException." + e.getErrorCode(),
+        e.getErrorMessageArgs(),
+        e.getErrorCode(),
+        LocaleContextHolder.getLocale());
+  }
+
+  private static final class Tally {
+    int created;
+    int linked;
+    int updated;
+    int hidden;
+    int deleted;
+    int unchanged;
+
+    Counts counts() {
+      return new Counts(created, linked, updated, hidden, deleted, unchanged);
+    }
+  }
+}

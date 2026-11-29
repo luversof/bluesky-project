@@ -146,3 +146,23 @@ ALTER TABLE "BookFavorite" ADD CONSTRAINT "BookFavorite_amount_check" CHECK ("am
 -- ALTER TABLE "Entry" DROP CONSTRAINT IF EXISTS "Entry_amount_check";
 -- ALTER TABLE "Entry" ADD CONSTRAINT "Entry_amount_check" CHECK ("amount" > 0);
 -- (BookRecurring · BookFavorite 도 같은 방식)
+
+-- =====================================================================
+-- 2026-11-30 편한가계부 백업(.mmbak) 동기화(docs/design/bookkeeping-mmbak-sync.md)
+-- =====================================================================
+-- 원본 행 ID. 편한가계부에서 온 행만 값이 있고, 직접 넣은 행은 NULL 이다. 다시 실행해도 안전하다. 잠금은 짧다(NULL 칼럼 추가).
+ALTER TABLE "Asset" ADD COLUMN IF NOT EXISTS "externalId" VARCHAR(64);
+ALTER TABLE "Category" ADD COLUMN IF NOT EXISTS "externalId" VARCHAR(64);
+ALTER TABLE "Entry" ADD COLUMN IF NOT EXISTS "externalId" VARCHAR(64);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_asset_bookId_externalId ON "Asset" ("book_id", "externalId") WHERE "externalId" IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uk_category_bookId_externalId ON "Category" ("book_id", "externalId") WHERE "externalId" IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uk_entry_bookId_externalId ON "Entry" ("book_id", "externalId") WHERE "externalId" IS NOT NULL;
+
+-- 확인(3 줄이 나오면 끝)
+-- SELECT table_name FROM information_schema.columns WHERE column_name = 'externalId' AND table_name IN ('Asset', 'Category', 'Entry') ORDER BY 1;
+
+-- 되돌리기(가져온 행이 직접 넣은 행처럼 남는다 - 다음 동기화가 같은 행을 또 만든다)
+-- DROP INDEX IF EXISTS uk_asset_bookId_externalId, uk_category_bookId_externalId, uk_entry_bookId_externalId;
+-- ALTER TABLE "Asset" DROP COLUMN IF EXISTS "externalId";
+-- ALTER TABLE "Category" DROP COLUMN IF EXISTS "externalId";
+-- ALTER TABLE "Entry" DROP COLUMN IF EXISTS "externalId";

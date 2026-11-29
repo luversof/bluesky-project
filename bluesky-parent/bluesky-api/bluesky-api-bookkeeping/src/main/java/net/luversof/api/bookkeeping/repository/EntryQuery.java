@@ -25,7 +25,7 @@ import net.luversof.api.bookkeeping.domain.Entry;
 @Repository
 public class EntryQuery {
 
-  private static final String COLUMNS =
+  static final String COLUMNS =
       """
       "id", "book_id", "type", "entryDate", "entryTime", "amount", "toAmount", "asset_id", "toAsset_id",
       "category_id", "content", "memo", "installmentMonths", "createdBy", "createdDate"
@@ -201,7 +201,7 @@ public class EntryQuery {
     return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
   }
 
-  private static Entry mapEntry(ResultSet rs, int rowNum) throws SQLException {
+  static Entry mapEntry(ResultSet rs, int rowNum) throws SQLException {
     return new Entry(
         rs.getObject("id", UUID.class),
         rs.getObject("book_id", UUID.class),

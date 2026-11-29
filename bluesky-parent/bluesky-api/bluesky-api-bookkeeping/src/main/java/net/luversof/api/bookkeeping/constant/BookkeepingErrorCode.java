@@ -44,6 +44,10 @@ public enum BookkeepingErrorCode implements BlueskyErrorCode<BookkeepingErrorCod
   INVALID_INSTALLMENT,
   IMPORT_ROW_INVALID,
 
+  // 편한가계부 동기화
+  MMBAK_FILE_INVALID,
+  MMBAK_ROW_INVALID,
+
   // 반복
   NOT_EXIST_RECURRING,
   INVALID_RECURRING_CYCLE,

@@ -1,0 +1,82 @@
+package net.luversof.web.gate.bookkeeping;
+
+import static net.luversof.web.gate.bookkeeping.BookkeepingScreenTest.BOOK;
+import static net.luversof.web.gate.bookkeeping.BookkeepingScreenTest.render;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Map;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingMmbakImportController.MmbakResult;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.Counts;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.MmbakImportResult;
+import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
+
+/** 편한가계부 백업 동기화 화면 · 결과 조각. */
+class BookkeepingMmbakTest {
+
+  @BeforeAll
+  static void messages() {
+    BookkeepingScreenTest.messages();
+  }
+
+  @AfterAll
+  static void reset() {
+    BookkeepingScreenTest.reset();
+  }
+
+  @Test
+  void pagePostsBothButtonsToTheSameUrlWithDryRun() {
+    var html = render("bookkeeping/mmbak.jte", Map.of("book", BookkeepingScreenTest.book()));
+    var url = "hx-post=\"/bookkeeping/" + BOOK + "/import/mmbak\"";
+    assertThat(html)
+        .contains("hx-encoding=\"multipart/form-data\"")
+        .contains("name=\"file\"")
+        .contains(url + " hx-vals='{\"dryRun\": \"true\"}'")
+        .contains(url + " hx-vals='{\"dryRun\": \"false\"}' hx-confirm=")
+        .contains("id=\"bk-mmbak-result\"");
+  }
+
+  @Test
+  void previewShowsCountsAndSaysNothingChanged() {
+    var counts = new Counts(1, 2, 3, 4, 0, 5);
+    var html =
+        render(
+            "bookkeeping/fragments/mmbakResult.jte",
+            Map.of(
+                "result",
+                new MmbakResult(
+                    BOOK,
+                    new MmbakImportResult(true, counts, counts, new Counts(7, 0, 8, 0, 9, 10)),
+                    null)));
+    assertThat(html)
+        .contains(BookkeepingView.msg("bookkeeping.mmbak.previewDone"))
+        .doesNotContain(BookkeepingView.msg("bookkeeping.mmbak.applied"))
+        .contains(">7</td>")
+        .contains(">9</td>")
+        .contains(">10</td>");
+  }
+
+  @Test
+  void appliedLinksBackToMonthAndErrorShowsAlert() {
+    var zero = new Counts(0, 0, 0, 0, 0, 0);
+    var applied =
+        render(
+            "bookkeeping/fragments/mmbakResult.jte",
+            Map.of(
+                "result",
+                new MmbakResult(BOOK, new MmbakImportResult(false, zero, zero, zero), null)));
+    assertThat(applied)
+        .contains(BookkeepingView.msg("bookkeeping.mmbak.applied"))
+        .contains("href=\"/bookkeeping/" + BOOK + "\"");
+
+    var error =
+        render(
+            "bookkeeping/fragments/mmbakResult.jte",
+            Map.of("result", new MmbakResult(BOOK, null, "읽지 못했습니다")));
+    assertThat(error).contains("role=\"alert\"").contains("읽지 못했습니다").doesNotContain("<table");
+  }
+}
