@@ -787,7 +787,8 @@
 															<span>${row.stockItemSymbol()}</span>
 															!{Integer comparisonRank = row.id() != null ? comparisonRanks.get(row.id()) : null;}
 															@if(comparisonRank != null)
-																<span class="badge badge-sm badge-outline ${comparisonRank == 1 ? "badge-success" : "badge-neutral"}" data-comparison-rank="${comparisonRank}">${MessageFormat.format(comparisonRankPattern, String.valueOf(comparisonRank))}</span>
+																<%-- 순위 기준을 배지에서 바로 본다(사용자 질문 2026-11-29: 자리별 적립 추천 1위와 왜 다른가). --%>
+																@template._components.ui.tooltip(text = MessageUtil.getMessage("stock.simulator.compare.rank.basis"), placement = "top", content = @`<span class="badge badge-sm badge-outline ${comparisonRank == 1 ? "badge-success" : "badge-neutral"}" data-comparison-rank="${comparisonRank}">${MessageFormat.format(comparisonRankPattern, String.valueOf(comparisonRank))}</span>`)
 															@endif
 														</div>
 														<%-- 다른 표 17개(476행)는 모두 종목명을 상세로 잇는데 이 표만 링크가 없었다(실측 2026-09-11). --%>
