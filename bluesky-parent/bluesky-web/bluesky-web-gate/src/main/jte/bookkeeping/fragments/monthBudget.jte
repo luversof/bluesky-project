@@ -10,7 +10,7 @@
 @elseif(!budget.lines().isEmpty())
 	<section aria-labelledby="bk-budget-title" class="mb-4 rounded-box border border-base-200 bg-base-100 p-4">
 		<h2 id="bk-budget-title" class="text-sm font-semibold mb-3">${BookkeepingView.msg("bookkeeping.budget.title")} <span class="font-normal text-base-content/60">(${currency})</span></h2>
-		<ul class="grid gap-3 sm:grid-cols-2">
+		<ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
 			@for(var line : budget.lines())
 				<li>
 					<div class="flex flex-wrap items-baseline justify-between gap-2 text-sm">

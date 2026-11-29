@@ -45,7 +45,8 @@ class FocusNotObscuredTest {
   @Test
   void 독은_lg_미만에서만_보이고_고정_높이는_4rem_이다() throws IOException {
     String layout =
-        Files.readString(Path.of("src/main/jte/_layout/stockLayout.jte"), StandardCharsets.UTF_8);
+        Files.readString(
+            Path.of("src/main/jte/_components/sidebar/frame.jte"), StandardCharsets.UTF_8);
     assertThat(layout).contains("<nav class=\"dock dock-sm lg:hidden");
     String css = Files.readString(Path.of("src/main/frontend/main.css"), StandardCharsets.UTF_8);
     assertThat(css).contains(".dock { position: fixed; left: 0; right: 0; bottom: 0;");

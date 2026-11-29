@@ -27,7 +27,7 @@
 		<div class="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
 			<div class="lg:w-56 shrink-0">
 				<div class="fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-56 overflow-y-auto border-r border-base-200 bg-base-100 py-4">
-					@template._components.navmenu(menu = "board", classAppend = "w-full")
+					<ul class="menu p-2 gap-1 w-full">@template._components.navmenu(menu = "board")</ul>
 				</div>
 			</div>
 			<div class="flex-1 min-w-0 p-4 relative">

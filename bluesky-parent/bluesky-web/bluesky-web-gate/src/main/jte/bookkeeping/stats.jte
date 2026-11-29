@@ -21,6 +21,7 @@
 @template._layout.bookkeepingLayout(
 	title = book.name() + " " + title,
 	bookId = book.id(),
+	bookName = book.name(),
 	active = "stats",
 	isAuthenticated = isAuthenticated,
 	username = username,

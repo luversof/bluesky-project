@@ -15,6 +15,7 @@
 @template._layout.bookkeepingLayout(
 	title = book.name() + " " + title,
 	bookId = book.id(),
+	bookName = book.name(),
 	active = "assets",
 	isAuthenticated = isAuthenticated,
 	username = username,
@@ -34,37 +35,40 @@
 				</div>
 			</section>
 
-			@for(var g : page.groups())
-				!{ String groupTitle = BookkeepingView.msg("bookkeeping.assetKind." + g.kind().name()); }
-				<section aria-labelledby="bk-kind-${g.kind().name()}" class="mb-4">
-					<div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-						<h2 id="bk-kind-${g.kind().name()}" class="text-base font-semibold">${groupTitle}</h2>
-						<p class="text-sm text-base-content/60">
-							@for(var s : g.subtotals())
-								<span class="amount-value ml-3">${BookkeepingView.amount(s.amount(), s.currency())} ${s.currency()}</span>
+			<%-- 종류별 묶음: lg 2열 · 2xl 3열(PC 화면 폭을 쓴다). 묶음 높이가 달라 위쪽 정렬. --%>
+			<div class="grid gap-x-6 lg:grid-cols-2 2xl:grid-cols-3 items-start">
+				@for(var g : page.groups())
+					!{ String groupTitle = BookkeepingView.msg("bookkeeping.assetKind." + g.kind().name()); }
+					<section aria-labelledby="bk-kind-${g.kind().name()}" class="mb-4">
+						<div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+							<h2 id="bk-kind-${g.kind().name()}" class="text-base font-semibold">${groupTitle}</h2>
+							<p class="text-sm text-base-content/60">
+								@for(var s : g.subtotals())
+									<span class="amount-value ml-3">${BookkeepingView.amount(s.amount(), s.currency())} ${s.currency()}</span>
+								@endfor
+							</p>
+						</div>
+						<ul class="divide-y divide-base-200 rounded-box border border-base-200 bg-base-100">
+							@for(var a : g.assets())
+								<li>
+									<a href="${BookkeepingView.href(book.id(), null, "assetId", a.asset().id().toString())}" class="flex items-center gap-3 px-3 py-2 hover:bg-base-200">
+										<span class="min-w-0 flex-1">
+											<span class="block truncate text-sm" title="${a.asset().name()}">${a.asset().name()}</span>
+											@if(a.asset().kind() == AssetKind.CREDIT_CARD && a.asset().paymentDay() != null)
+												<span class="block text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.assets.paymentDay", a.asset().paymentDay())}</span>
+											@endif
+											@if(a.asset().kind() == AssetKind.CREDIT_CARD && cardBills != null && cardBills.has(a.asset().id()))
+												<span class="block text-xs text-base-content/60 amount-value">${BookkeepingView.msg("bookkeeping.assets.cardBill", BookkeepingView.amount(cardBills.thisMonth(a.asset().id()), a.asset().currency()), BookkeepingView.amount(cardBills.nextMonth(a.asset().id()), a.asset().currency()))}</span>
+											@endif
+										</span>
+										<span class="shrink-0 text-right text-sm font-semibold amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency())} <span class="text-xs font-normal text-base-content/60">${a.asset().currency()}</span></span>
+									</a>
+								</li>
 							@endfor
-						</p>
-					</div>
-					<ul class="divide-y divide-base-200 rounded-box border border-base-200 bg-base-100">
-						@for(var a : g.assets())
-							<li>
-								<a href="${BookkeepingView.href(book.id(), null, "assetId", a.asset().id().toString())}" class="flex items-center gap-3 px-3 py-2 hover:bg-base-200">
-									<span class="min-w-0 flex-1">
-										<span class="block truncate text-sm" title="${a.asset().name()}">${a.asset().name()}</span>
-										@if(a.asset().kind() == AssetKind.CREDIT_CARD && a.asset().paymentDay() != null)
-											<span class="block text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.assets.paymentDay", a.asset().paymentDay())}</span>
-										@endif
-										@if(a.asset().kind() == AssetKind.CREDIT_CARD && cardBills != null && cardBills.has(a.asset().id()))
-											<span class="block text-xs text-base-content/60 amount-value">${BookkeepingView.msg("bookkeeping.assets.cardBill", BookkeepingView.amount(cardBills.thisMonth(a.asset().id()), a.asset().currency()), BookkeepingView.amount(cardBills.nextMonth(a.asset().id()), a.asset().currency()))}</span>
-										@endif
-									</span>
-									<span class="shrink-0 text-right text-sm font-semibold amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency())} <span class="text-xs font-normal text-base-content/60">${a.asset().currency()}</span></span>
-								</a>
-							</li>
-						@endfor
-					</ul>
-				</section>
-			@endfor
+						</ul>
+					</section>
+				@endfor
+			</div>
 		@endif
 
 		@if(cardBills != null && cardBills.failed())

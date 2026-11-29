@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  */
 class DockCenteringFocusStartTest {
 
-  private static final Path LAYOUT = Path.of("src/main/jte/_layout/stockLayout.jte");
+  private static final Path LAYOUT = Path.of("src/main/jte/_components/sidebar/frame.jte");
 
   @Test
   void 독_센터링은_scrollLeft_로_하고_scrollIntoView_를_쓰지_않는다() throws IOException {
