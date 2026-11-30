@@ -344,6 +344,17 @@ public class MongoDatabaseAdapter implements DatabaseAdapter {
   }
 
   @Override
+  public int updateRow(TableRef table, Map<String, Object> keys, Map<String, Object> values) {
+    var filter = new Document();
+    keys.forEach((key, value) ->
+        filter.put(key, ID.equals(key) ? idValue(value) : MongoQuery.toBson(value)));
+    var set = new Document();
+    values.forEach((key, value) -> set.put(key, MongoQuery.toBson(value)));
+    return (int)
+        collection(table.name()).updateOne(filter, new Document("$set", set)).getModifiedCount();
+  }
+
+  @Override
   public List<Object> currentRow(TableRef table, List<String> columns, Map<String, Object> keys) {
     var filter = new Document();
     keys.forEach((key, value) ->

@@ -27,6 +27,14 @@
 	@template._components.card(title = t("index.tableLabel", targetNoun), help = t("admin.table.index.help"), body = @`
 		@template._components.indexTable(table = indexes)
 	`)
+	<%-- 망복사 데이터 짝 맞출 칸(UDP-6626): 자동 증가가 아닌 PK · 유니크 키가 없을 때만 쓴다(그 둘이 먼저) --%>
+	@template._components.card(title = t("admin.table.copyKeys"), help = t("admin.table.copyKeys.help"), body = @`
+		<form method="post" action="/admin/netcopy/table/${tableId}/copy-keys${menuQuery}" class="flex flex-wrap items-center gap-2">
+			<input class="input input-sm font-mono w-80" name="copyKeys" value="${String.join(", ", dbTable.getCopyKeys())}"
+				placeholder="${t("admin.table.copyKeys.placeholder")}" aria-label="${t("admin.table.copyKeys")}" />
+			<button class="btn btn-sm">${t("common.save")}</button>
+		</form>
+	`)
 	<%-- 열 설명은 표 머리의 ⓘ(설명은 아래로 펼쳐져 행 위에 뜬다, 오른쪽 열은 왼쪽으로 - help alignEnd). 카드 도움말은 공통 설명만.
 	     "필수" 열은 없다 - 입력 필수는 작업마다 쿼리 화면 파라미터에서 정한다(2026-11-19 사용자 결정) --%>
 	@template._components.card(title = t("admin.table.fields"), help = t("admin.table.fields.help", targetNoun), actions = @`

@@ -35,10 +35,13 @@ class NetCopyApiController {
   private static final JsonMapper JSON = JsonMapper.builder().build();
 
   private final NetCopySettingsService settings;
+  private final NetCopyDataService data;
   private final Dynamiccrud2Properties properties;
 
-  NetCopyApiController(NetCopySettingsService settings, Dynamiccrud2Properties properties) {
+  NetCopyApiController(
+      NetCopySettingsService settings, NetCopyDataService data, Dynamiccrud2Properties properties) {
     this.settings = settings;
+    this.data = data;
     this.properties = properties;
   }
 
@@ -96,6 +99,37 @@ class NetCopyApiController {
         result.items().size(),
         result.failures(),
         result.applied());
+    return ResponseEntity.ok(JSON.writeValueAsString(result));
+  }
+
+  /** 데이터 검사(check) · 저장(apply), UDP-6626 */
+  @PostMapping(value = "/data/{action}", produces = MediaType.APPLICATION_JSON_VALUE)
+  ResponseEntity<String> data(
+      @PathVariable String action,
+      @RequestHeader(NetCopySender.SOURCE_HEADER) String source,
+      @RequestBody NetCopySender.Envelope envelope) {
+    if (!"check".equals(action) && !"apply".equals(action)) {
+      return ResponseEntity.notFound().build();
+    }
+    String actor;
+    try {
+      actor = verifiedActor(source, envelope, "data");
+    } catch (RuntimeException e) {
+      LOG.warn("netcopy rejected from {}: {}", source, e.getMessage());
+      return ResponseEntity.status(HttpStatus.FORBIDDEN)
+          .contentType(MediaType.TEXT_PLAIN)
+          .body(e.getMessage());
+    }
+    var bundle = JSON.readValue(envelope.bundle(), DataBundle.class);
+    var result = data.run(bundle, actor, "apply".equals(action));
+    LOG.info(
+        "netcopy data {} {} from {} by {}: {} rows, {} failures",
+        action,
+        bundle.path(),
+        source,
+        actor,
+        result.items().size(),
+        result.failures());
     return ResponseEntity.ok(JSON.writeValueAsString(result));
   }
 

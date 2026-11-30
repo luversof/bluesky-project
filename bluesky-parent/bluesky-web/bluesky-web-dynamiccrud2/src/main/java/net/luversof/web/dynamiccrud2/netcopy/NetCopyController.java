@@ -39,13 +39,19 @@ public class NetCopyController {
   private final NetCopyKeys keys;
   private final SettingLogService settingLog;
   private final Dynamiccrud2Properties properties;
+  private final net.luversof.web.dynamiccrud2.admin.service.FieldService fieldService;
+  private final net.luversof.web.dynamiccrud2.repository.DbTableRepository dbTableRepository;
 
   public NetCopyController(
       MenuService menuService,
       NetCopySender sender,
       NetCopyKeys keys,
       SettingLogService settingLog,
-      Dynamiccrud2Properties properties) {
+      Dynamiccrud2Properties properties,
+      net.luversof.web.dynamiccrud2.admin.service.FieldService fieldService,
+      net.luversof.web.dynamiccrud2.repository.DbTableRepository dbTableRepository) {
+    this.fieldService = fieldService;
+    this.dbTableRepository = dbTableRepository;
     this.menuService = menuService;
     this.sender = sender;
     this.keys = keys;
@@ -53,8 +59,14 @@ public class NetCopyController {
     this.properties = properties;
   }
 
-  /** 프로젝트 관리 화면의 내보내기 단추에 쓸 대상 망(설정에 없으면 단추가 없다) */
-  @ControllerAdvice(assignableTypes = AdminController.class)
+  /**
+   * 내보내기 단추에 쓸 대상 망(설정에 없으면 단추가 없다). 사용 화면 단추의 권한(netcopyAdmin)은 MenuPageController 가 그 프로젝트로 정한다
+   */
+  @ControllerAdvice(
+      assignableTypes = {
+        AdminController.class,
+        net.luversof.web.dynamiccrud2.menu.controller.MenuPageController.class
+      })
   static class TargetsAdvice {
     private final Dynamiccrud2Properties properties;
 
@@ -95,10 +107,122 @@ public class NetCopyController {
       model.addAttribute("error", Msg.t("netcopy.noneSelected"));
       return "admin/netcopyResult";
     }
-    model.addAttribute("prepared", sender.prepare(target, currentUser(), menuIds));
-    model.addAttribute("source", properties.netName());
-    model.addAttribute("menus", String.join(",", menuIds.stream().map(UUID::toString).toList()));
+    var menus = String.join(",", menuIds.stream().map(UUID::toString).toList());
+    model.addAttribute(
+        "payload",
+        payload(
+            sender.prepare(target, currentUser(), menuIds),
+            "settings",
+            apply,
+            "/admin/netcopy/render",
+            Map.of("target", target, "apply", String.valueOf(apply), "menus", menus)));
     return "admin/netcopySend";
+  }
+
+  // ---- 데이터 복사(UDP-6626): 사용 화면 목록에서 고른 행 ----
+
+  /** 고른 행(서명된 목록 행)을 기준 테이블에서 다시 읽어 서명한 표와 함께 넘긴다. rowsJson = 다시 보낼 때(복사) 쓰는 같은 행들 */
+  @PostMapping("/data/prepare")
+  public String prepareData(
+      @RequestParam String target,
+      @RequestParam UUID menu,
+      @RequestParam(name = "rows", required = false) List<String> rows,
+      @RequestParam(required = false) String rowsJson,
+      @RequestParam(defaultValue = "false") boolean apply,
+      @RequestParam(defaultValue = DataBundle.UPSERT) String mode,
+      Model model) {
+    model.addAttribute("target", checkedTarget(target));
+    model.addAttribute("apply", apply);
+    model.addAttribute("mode", mode);
+    var picked =
+        rowsJson != null && !rowsJson.isBlank()
+            ? JSON.readValue(rowsJson, new tools.jackson.core.type.TypeReference<List<String>>() {})
+            : rows;
+    if (picked == null || picked.isEmpty()) {
+      model.addAttribute("error", Msg.t("netcopy.data.noneSelected"));
+      return "admin/netcopyDataResult";
+    }
+    try {
+      model.addAttribute(
+          "payload",
+          payload(
+              sender.prepareData(target, currentUser(), menu, picked, mode),
+              "data",
+              apply,
+              "/admin/netcopy/data/render",
+              Map.of(
+                  "target",
+                  target,
+                  "apply",
+                  String.valueOf(apply),
+                  "menu",
+                  menu.toString(),
+                  "rowsJson",
+                  JSON.writeValueAsString(picked),
+                  "mode",
+                  mode)));
+      model.addAttribute("title", Msg.t("netcopy.data.title", target));
+    } catch (IllegalArgumentException e) {
+      model.addAttribute("error", e.getMessage());
+      return "admin/netcopyDataResult";
+    }
+    return "admin/netcopySend";
+  }
+
+  /** 받는 망 데이터 결과를 그린다. 복사 단추는 새로 생김 · 바뀜 행만 다시 보낸다(같음 · 불가는 뺀다). 저장했으면 이 망 설정 이력에 한 줄 */
+  @PostMapping("/data/render")
+  public String renderData(
+      @RequestParam String target,
+      @RequestParam boolean apply,
+      @RequestParam UUID menu,
+      @RequestParam String rowsJson,
+      @RequestParam(defaultValue = DataBundle.UPSERT) String mode,
+      @RequestParam(required = false) String result,
+      @RequestParam(required = false) String error,
+      Model model) {
+    model.addAttribute("target", checkedTarget(target));
+    model.addAttribute("apply", apply);
+    model.addAttribute("menu", menu.toString());
+    model.addAttribute("mode", mode);
+    // 방식을 바꿔 다시 검사할 때 쓰는 처음 고른 행 전부
+    model.addAttribute("rowsJson", rowsJson);
+    if (error != null && !error.isBlank()) {
+      model.addAttribute("error", Msg.t("netcopy.error.rejected", target, error));
+      return "admin/netcopyDataResult";
+    }
+    var parsed = JSON.readValue(result, NetCopySettingsService.Result.class);
+    model.addAttribute("result", parsed);
+    List<String> rows =
+        JSON.readValue(rowsJson, new tools.jackson.core.type.TypeReference<List<String>>() {});
+    var pass = new java.util.ArrayList<String>();
+    for (int i = 0; i < parsed.items().size() && i < rows.size(); i++) {
+      var status = parsed.items().get(i).status();
+      if (status == NetCopySettingsService.Status.NEW
+          || status == NetCopySettingsService.Status.CHANGED) {
+        pass.add(rows.get(i));
+      }
+    }
+    model.addAttribute("passCount", pass.size());
+    model.addAttribute("passJson", JSON.writeValueAsString(pass));
+    if (apply) {
+      var saved =
+          parsed.items().stream()
+              .filter(i ->
+                  i.status() == NetCopySettingsService.Status.NEW
+                      || i.status() == NetCopySettingsService.Status.CHANGED)
+              .count();
+      var m = menuService.getMenu(menu);
+      settingLog.record(
+          Target.MENU,
+          Action.NETCOPY,
+          menu,
+          m.getName(),
+          null,
+          menu,
+          null,
+          Map.of("netcopy", Msg.t("netcopy.data.sentLog", target, saved, parsed.failures())));
+    }
+    return "admin/netcopyDataResult";
   }
 
   /** 받는 망이 돌려준 결과(또는 오류)를 그린다. 저장이 됐으면 이 망 설정 이력에 "망복사 보냄" */
@@ -151,10 +275,58 @@ public class NetCopyController {
     return "admin/netcopyResult";
   }
 
-  /** script 안에 넣을 JSON: &lt; 를 이스케이프해 쿼리 글자 속 &lt;/script&gt; 가 태그를 닫지 못하게(파싱한 값은 같아 해시가 맞는다) */
-  public static String scriptJson(NetCopySender.Prepared prepared) {
-    return JSON.writeValueAsString(Map.of("ticket", prepared.ticket(), "bundle", prepared.bundle()))
-        .replace("<", "\\u003c");
+  /** 테이블 화면: 망복사 데이터 짝 맞출 칸(쉼표로). 그 테이블에 있는 컬럼만, 비우면 지운다 */
+  @PostMapping("/table/{id}/copy-keys")
+  public String copyKeys(
+      @org.springframework.web.bind.annotation.PathVariable UUID id,
+      @RequestParam(defaultValue = "") String copyKeys,
+      @RequestParam(required = false) UUID menu) {
+    var table = fieldService.get(id);
+    var names =
+        table.getFields().stream()
+            .map(net.luversof.web.dynamiccrud2.domain.DbField::getColumnName)
+            .toList();
+    var picked =
+        Arrays.stream(copyKeys.split(",")).map(String::strip).filter(s -> !s.isEmpty()).toList();
+    var unknown = picked.stream().filter(c -> !names.contains(c)).toList();
+    if (!unknown.isEmpty()) {
+      throw new IllegalArgumentException(
+          Msg.t("admin.table.copyKeys.unknown", String.join(", ", unknown)));
+    }
+    var before = String.join(", ", table.getCopyKeys());
+    table.setCopyKeys(picked);
+    dbTableRepository.save(table);
+    settingLog.record(
+        Target.FIELD,
+        Action.UPDATE,
+        id,
+        table.getTableName(),
+        null,
+        null,
+        Map.of("copyKeys", before),
+        Map.of("copyKeys", String.join(", ", picked)));
+    return "redirect:/admin/table/" + id + (menu == null ? "" : "?menu=" + menu);
+  }
+
+  /**
+   * 화면 스크립트(js/netcopy.js)에 넘길 것: 받는 망 주소 · 종류 · 표 · 내용 · 결과를 그릴 주소와 값. script 안에 넣으므로 &lt; 를
+   * 이스케이프해 쿼리 · 데이터 글자 속 &lt;/script&gt; 가 태그를 닫지 못하게(파싱한 값은 같아 해시가 맞는다)
+   */
+  private String payload(
+      NetCopySender.Prepared prepared,
+      String kind,
+      boolean apply,
+      String renderUrl,
+      Map<String, String> renderValues) {
+    var payload = new java.util.LinkedHashMap<String, Object>();
+    payload.put("url", prepared.url());
+    payload.put("kind", kind);
+    payload.put("apply", apply);
+    payload.put("source", properties.netName());
+    payload.put("ticket", prepared.ticket());
+    payload.put("bundle", prepared.bundle());
+    payload.put("render", Map.of("url", renderUrl, "values", renderValues));
+    return JSON.writeValueAsString(payload).replace("<", "\\u003c");
   }
 
   /** 표에 적을 누른 사람(관리 화면은 AdminAccessInterceptor 가 ROLE_ADMIN 만 들인다) */

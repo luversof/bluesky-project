@@ -123,6 +123,8 @@ public class MenuPageController {
         "nav",
         tree.stream().filter(n -> n.project().getCode().equals(project)).findFirst().orElse(null));
     model.addAttribute("projects", tree.stream().map(n -> n.project()).toList());
+    // 망복사 데이터 내보내기(DMT2 322f64d): 관리 권한일 때만 단추 · 행 체크박스 - 보낼 때 관리 화면 인터셉터가 다시 본다
+    model.addAttribute("netcopyAdmin", authorizer.canManageSettings());
     return "menu/page";
   }
 

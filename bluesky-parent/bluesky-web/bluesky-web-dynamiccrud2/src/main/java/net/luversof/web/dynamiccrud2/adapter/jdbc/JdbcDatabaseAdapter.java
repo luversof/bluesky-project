@@ -206,6 +206,33 @@ public class JdbcDatabaseAdapter implements DatabaseAdapter {
   }
 
   @Override
+  public int updateRow(TableRef table, Map<String, Object> keys, Map<String, Object> values) {
+    // 컬럼 이름은 파라미터 이름으로 못 쓸 수 있어(공백 · 한글) 번호로 바인딩한다
+    var bind = new HashMap<String, Object>();
+    var set = new ArrayList<String>();
+    for (var entry : values.entrySet()) {
+      var param = "v" + bind.size();
+      bind.put(param, entry.getValue());
+      set.add(dialect.quote(entry.getKey()) + " = :" + param);
+    }
+    var where = new ArrayList<String>();
+    for (var entry : keys.entrySet()) {
+      var param = "k" + bind.size();
+      bind.put(param, entry.getValue());
+      where.add(dialect.quote(entry.getKey()) + " = :" + param);
+    }
+    var sql =
+        "UPDATE "
+            + dialect.qualifiedName(table.catalog(), table.schema(), table.name())
+            + " SET "
+            + String.join(", ", set)
+            + " WHERE "
+            + String.join(" AND ", where);
+    return new TransactionTemplate(new DataSourceTransactionManager(dataSource))
+        .execute(status -> template(0).update(sql, bindable(bind)));
+  }
+
+  @Override
   public List<Object> currentRow(TableRef table, List<String> columns, Map<String, Object> keys) {
     var bind = new HashMap<String, Object>();
     var where = new ArrayList<String>();

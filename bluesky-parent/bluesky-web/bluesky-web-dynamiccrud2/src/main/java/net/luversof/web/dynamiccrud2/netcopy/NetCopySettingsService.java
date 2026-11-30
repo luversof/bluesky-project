@@ -379,6 +379,8 @@ public class NetCopySettingsService {
 
   private static Map<String, String> fieldSnapshot(DbTable dbTable) {
     var map = new LinkedHashMap<String, String>();
+    // 테이블 단위 설정(망복사 기준 칸 등) - 빠지면 바뀌어도 같음으로 보였다(rc -> sb 시험 11-30)
+    map.put("copyKeys", String.join(", ", dbTable.getCopyKeys()));
     dbTable.getFields().stream()
         .sorted(Comparator.comparing(DbField::getColumnName))
         .forEach(f ->

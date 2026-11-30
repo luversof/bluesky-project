@@ -125,6 +125,13 @@ public interface DatabaseAdapter {
   int[] insertRows(TableRef table, List<Map<String, Object>> rows);
 
   /**
+   * 키로 찾은 행의 컬럼을 바꾼다(망복사 데이터, UDP-6626). 쿼리 없이 테이블에 직접 - 메뉴 쿼리는 망마다 조건이 달라 행을 그대로 옮기지 못할 수 있다.
+   *
+   * @return 바뀐 행 수
+   */
+  int updateRow(TableRef table, Map<String, Object> keys, Map<String, Object> values);
+
+  /**
    * 실행 계획(쿼리 화면 "실행 계획"). 실행하지 않는다(ANALYZE 없음).
    *
    * @param lines 계획 줄

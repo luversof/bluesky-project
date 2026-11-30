@@ -2,6 +2,9 @@
 @import net.luversof.web.dynamiccrud2.menu.service.MenuPageService.UsePage
 
 @param UsePage usePage
+<%-- 망복사 데이터(UDP-6626): 내보낼 수 있는 망(bluesky.dynamiccrud2.netcopy-targets)과 관리 권한(ROLE_ADMIN) - NetCopyController.TargetsAdvice --%>
+@param java.util.List<String> netcopyTargets = java.util.List.of()
+@param boolean netcopyAdmin = false
 @param String searchQuery
 @param String menuPath
 @param net.luversof.web.dynamiccrud2.admin.service.MenuService.ProjectNode nav = null
@@ -12,6 +15,8 @@
 !{var sortPart = usePage.sort() == null ? "" : "&sort=" + java.net.URLEncoder.encode(usePage.sort(), java.nio.charset.StandardCharsets.UTF_8) + "&desc=" + usePage.descending();}
 !{var lastPage = usePage.total() <= 0 ? 0 : (int) ((usePage.total() - 1) / usePage.pageSize());}
 
+<%-- 행 체크박스: 선택 삭제 작업이 있거나 망복사로 내보낼 수 있을 때 --%>
+!{var checkable = !usePage.deleteActions().isEmpty() || (netcopyAdmin && !netcopyTargets.isEmpty());}
 @template._layout.layout(title = menu.getName(), brand = nav == null ? null : nav.project().getName(), brandUrl = nav == null ? "/" : "/" + nav.project().getCode(),
 	brandMenu = nav == null || projects.size() < 2 ? null : @`@template._components.projectSwitcher(current = nav.project(), projects = projects)`, sidebar = nav == null ? null : @`
 	<nav class="grid gap-4 text-sm">
@@ -102,6 +107,13 @@
 				<%-- 엑셀로 여러 행 넣기(양식 내려받기 · 올리기, menu/bulkForm, 사용자 결정 11-26) --%>
 				<button class="btn btn-sm btn-ghost" hx-post="${menuPath}/action/${action.getId().toString()}/bulk-form" hx-target="#actionPanel">${t("menu.bulk.open", action.getName())}</button>
 			@endfor
+			<%-- 망복사: 고른 행을 다른 망 같은 메뉴로(NetCopyController /admin/netcopy/data, DMT2 3265fb4) --%>
+			@if(netcopyAdmin)
+				@for(var target : netcopyTargets)
+					<button class="btn btn-sm btn-ghost" hx-post="/admin/netcopy/data/prepare?target=${target}&menu=${menu.getId().toString()}"
+						hx-include="[name='rows']:checked" hx-target="#netcopyPanel">${t("netcopy.button", target)}</button>
+				@endfor
+			@endif
 			@for(var action : usePage.deleteActions())
 				<button class="btn btn-sm btn-error" hx-post="${menuPath}/action/${action.getId().toString()}/form" hx-include="[name='rows']:checked" hx-target="#actionPanel" data-row-delete="${action.getName()}">${t("menu.page.selected", action.getName())}</button>
 			@endfor
@@ -118,6 +130,9 @@
 
 	<%-- 작업 폼은 목록 위 레이어로 띄워 스크롤 위치를 바꾸지 않는다 --%>
 	@template._components.modal(id = "actionDialog", panelId = "actionPanel", label = t("menu.page.actionLabel"))
+	@if(netcopyAdmin && !netcopyTargets.isEmpty())
+		@template._components.modal(id = "netcopyDialog", panelId = "netcopyPanel", label = t("netcopy.dialog"), wide = true)
+	@endif
 	<%-- 행 자세히(줄 끝 아이콘): 그 행 모든 컬럼을 세로로. 화면에 있는 값으로 js/row-detail.js 가 그린다(사용자 결정 11-26) --%>
 	<div id="rowDetail" data-title="${t("menu.page.detail.title")}" data-close="${t("common.close")}">
 		@template._components.modal(id = "rowDialog", panelId = "rowPanel", label = t("menu.page.detail.title"))
@@ -129,7 +144,7 @@
 		<table class="table" aria-label="${menu.getName()}">
 			<thead>
 				<tr>
-					@if(!usePage.deleteActions().isEmpty())<th class="w-8"><input class="checkbox" type="checkbox" data-check-all="rows" aria-label="${t("menu.page.checkAll")}" /></th>@endif
+					@if(checkable)<th class="w-8"><input class="checkbox" type="checkbox" data-check-all="rows" aria-label="${t("menu.page.checkAll")}" /></th>@endif
 					@for(var column : usePage.columns())
 						<%-- 제목도 칸과 같은 쪽으로(숫자 오른쪽 · 참거짓 가운데). 값 목록이 있으면 칸이 글자로 보여 왼쪽 --%>
 						<%-- hidden: 메뉴 설정 "목록 표시 여부"에서 끈 칸 - 칸은 두어 행 자세히에는 보인다 --%>
@@ -152,7 +167,7 @@
 			<tbody>
 				@for(var row : usePage.rows())
 					<tr>
-						@if(!usePage.deleteActions().isEmpty())
+						@if(checkable)
 							<td><input class="checkbox" type="checkbox" name="rows" value="${row.json()}" aria-label="${t("menu.page.checkRow")}" /></td>
 						@endif
 						@for(var i = 0; i < row.values().size(); i++)
@@ -179,7 +194,7 @@
 					</tr>
 				@endfor
 				@if(usePage.rows().isEmpty())
-					@template._components.emptyState(message = t("menu.page.empty"), colspan = usePage.columns().size() + (usePage.deleteActions().isEmpty() ? 0 : 1) + 1)
+					@template._components.emptyState(message = t("menu.page.empty"), colspan = usePage.columns().size() + (checkable ? 1 : 0) + 1)
 				@endif
 			</tbody>
 		</table>

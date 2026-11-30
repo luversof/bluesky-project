@@ -55,6 +55,21 @@ public class DbTable {
     this.options = options;
   }
 
+  /** 망복사 데이터의 짝 맞출 칸(자동 증가가 아닌 PK · 유니크 키가 없을 때 관리자가 정한다, DMT2 3265fb4). 없으면 빈 목록 */
+  public java.util.List<String> getCopyKeys() {
+    return OptionMap.get(options, "copyKeys") instanceof java.util.List<?> list
+        ? list.stream().map(String::valueOf).toList()
+        : java.util.List.of();
+  }
+
+  public void setCopyKeys(java.util.List<String> columns) {
+    options =
+        OptionMap.put(
+            options,
+            "copyKeys",
+            columns == null || columns.isEmpty() ? null : java.util.List.copyOf(columns));
+  }
+
   public UUID getId() {
     return id;
   }

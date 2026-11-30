@@ -39,16 +39,22 @@ public class NetCopySender {
   private final FieldService fieldService;
   private final NetCopyTicket ticket;
   private final Dynamiccrud2Properties properties;
+  private final net.luversof.web.dynamiccrud2.adapter.DatabaseAdapterResolver resolver;
+  private final net.luversof.web.dynamiccrud2.menu.service.RowSigner rowSigner;
 
   public NetCopySender(
       MenuService menuService,
       FieldService fieldService,
       NetCopyTicket ticket,
-      Dynamiccrud2Properties properties) {
+      Dynamiccrud2Properties properties,
+      net.luversof.web.dynamiccrud2.adapter.DatabaseAdapterResolver resolver,
+      net.luversof.web.dynamiccrud2.menu.service.RowSigner rowSigner) {
     this.menuService = menuService;
     this.fieldService = fieldService;
     this.ticket = ticket;
     this.properties = properties;
+    this.resolver = resolver;
+    this.rowSigner = rowSigner;
   }
 
   /** 받는 망에서 실패한 메뉴를 빼고 다시 보낼 때 쓰는, 메뉴 위치(프로젝트/대메뉴/메뉴) → id */
@@ -114,6 +120,85 @@ public class NetCopySender {
     }
     var body = JSON.writeValueAsString(bundle(menuIds));
     return new Prepared(url, ticket.issue(user, target, "settings", body), body);
+  }
+
+  /**
+   * 데이터 복사(UDP-6626): 목록에서 고른 행(서명 확인)을 기준 테이블 키로 다시 읽어 테이블 칸 전체를 묶고 표에 서명한다. 목록 칸만 보내면 받는 쪽 행이 반쪽이
+   * 될 수 있다(조인 · 계산 칸, 숨긴 칸).
+   *
+   * @throws IllegalArgumentException 목록에 행 키 칸이 없거나 행이 그 사이 사라졌을 때
+   */
+  public Prepared prepareData(
+      String target, String user, UUID menuId, List<String> signedRows, String mode) {
+    var url = properties.netcopyTargets().get(target);
+    if (url == null) {
+      throw new IllegalArgumentException(Msg.t("netcopy.error.unknownTarget", target));
+    }
+    var menu = menuService.getMenu(menuId);
+    var mainMenu = menuService.getMainMenu(menu.getMainMenuId());
+    var project = menuService.getProject(mainMenu.getProjectId());
+    var base = fieldService.get(menu.getDbTableId());
+    var adapter = resolver.resolve(base.getConnectionName());
+    var ref =
+        new net.luversof.web.dynamiccrud2.adapter.TableRef(
+            base.getCatalogName(), base.getSchemaName(), base.getTableName());
+    var meta = adapter.readTable(ref);
+    var key = meta.rowKey();
+    var columns =
+        meta.columns().stream()
+            .map(net.luversof.web.dynamiccrud2.adapter.ColumnMeta::name)
+            .toList();
+    var fields = new LinkedHashMap<String, net.luversof.web.dynamiccrud2.domain.DbField>();
+    base.getFields().forEach(f -> fields.put(f.getColumnName(), f));
+    var rows = new ArrayList<java.util.Map<String, Object>>();
+    for (var signed : signedRows) {
+      java.util.Map<String, String> listed =
+          JSON.readValue(
+              rowSigner.verify(menuId, signed),
+              new tools.jackson.core.type.TypeReference<java.util.Map<String, String>>() {});
+      if (key.isEmpty() || !listed.keySet().containsAll(key)) {
+        throw new IllegalArgumentException(Msg.t("netcopy.data.noRowKey", String.join(", ", key)));
+      }
+      var keys = new LinkedHashMap<String, Object>();
+      key.forEach(k ->
+          keys.put(
+              k,
+              net.luversof.web.dynamiccrud2.menu.service.ValueConverter.toBindValue(
+                  listed.get(k), fields.get(k))));
+      var current = adapter.currentRow(ref, columns, keys);
+      if (current == null) {
+        throw new IllegalArgumentException(Msg.t("menu.action.rowGone"));
+      }
+      var row = new LinkedHashMap<String, Object>();
+      for (int i = 0; i < columns.size(); i++) {
+        row.put(columns.get(i), transport(current.get(i)));
+      }
+      rows.add(row);
+    }
+    var body =
+        JSON.writeValueAsString(
+            new DataBundle(
+                project.getCode(),
+                mainMenu.getCode(),
+                menu.getCode(),
+                refOf(base),
+                columns,
+                rows,
+                DataBundle.INSERT.equals(mode) ? DataBundle.INSERT : DataBundle.UPSERT));
+    return new Prepared(url, ticket.issue(user, target, "data", body), body);
+  }
+
+  /** 문서 · 배열 · 숫자 · 참거짓은 그대로(Mongo), 나머지는 목록과 같은 글자 */
+  // shortcut: 일시는 목록과 같이 초까지(toText) - 밀리초 칸이 있는 테이블을 옮기게 되면 그때 정밀도를 살린다
+  private static Object transport(Object value) {
+    if (value == null
+        || value instanceof java.util.Map
+        || value instanceof java.util.List
+        || value instanceof Number
+        || value instanceof Boolean) {
+      return value;
+    }
+    return net.luversof.web.dynamiccrud2.menu.service.ValueConverter.toText(value);
   }
 
   private MenuItem menuItem(Menu menu, DbTable base) {
