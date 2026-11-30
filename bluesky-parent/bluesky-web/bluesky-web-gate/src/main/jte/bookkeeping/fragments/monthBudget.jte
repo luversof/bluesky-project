@@ -8,7 +8,7 @@
 @if(budget.failed())
 	<p role="status" class="mb-4 text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.budget.unavailable")}</p>
 @elseif(!budget.lines().isEmpty())
-	<section aria-labelledby="bk-budget-title" class="mb-4 rounded-box border border-base-200 bg-base-100 p-4">
+	@template._components.ui.card(cssClass = "mb-4", bodyClass = "p-4", body = @`<section aria-labelledby="bk-budget-title">
 		<h2 id="bk-budget-title" class="text-sm font-semibold mb-3">${BookkeepingView.msg("bookkeeping.budget.title")} <span class="font-normal text-base-content/60">(${currency})</span></h2>
 		<ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
 			@for(var line : budget.lines())
@@ -32,5 +32,5 @@
 		@if(!budget.missing().isEmpty())
 			<p class="mt-2 text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.budget.missingFx", String.join(", ", budget.missing()))}</p>
 		@endif
-	</section>
+	</section>`)
 @endif

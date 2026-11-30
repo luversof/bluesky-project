@@ -43,7 +43,7 @@
 
 		<section aria-labelledby="bk-ov-kpi" class="mb-6">
 			<h2 id="bk-ov-kpi" class="sr-only">${BookkeepingView.msg("bookkeeping.summary.title")}</h2>
-			<div class="grid gap-3 grid-cols-2 xl:grid-cols-4">
+			<div class="grid stat-card-grid gap-3 grid-cols-2 xl:grid-cols-4">
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income"), value = BookkeepingView.amount(now.income(), cur), subBefore = BookkeepingView.msg("bookkeeping.overview.lastMonth", ""), subAmount = BookkeepingView.amount(before.income(), cur), href = base + "/cashflow")
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense"), value = BookkeepingView.amount(now.expense(), cur), subBefore = BookkeepingView.msg("bookkeeping.overview.lastMonth", ""), subAmount = BookkeepingView.amount(before.expense(), cur), href = base + "/stats")
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.net"), value = BookkeepingView.amount(now.net(), cur), tone = now.net().signum() < 0 ? "text-error" : "", subBefore = BookkeepingView.msg("bookkeeping.overview.lastMonth", ""), subAmount = BookkeepingView.amount(before.net(), cur))
@@ -58,11 +58,11 @@
 						<h2 id="bk-ov-trend" class="text-base font-semibold">${trendTitle} (${cur})</h2>
 						<a href="${base}/cashflow" class="link text-sm">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
 					</div>
-					<div class="w-full overflow-x-auto rounded-box border border-base-200 p-2">
+					@template._components.ui.card(bodyClass = "p-2", body = @`<div class="w-full overflow-x-auto">
 						<div class="min-w-[20rem] h-64">
 							<canvas data-bk-chart="bar" data-bk-data="${StatsView.flowJson(overview.trend(), null, BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.summary.net"), "", "")}" role="img" aria-label="${trendTitle}"></canvas>
 						</div>
-					</div>
+					</div>`)
 				</section>
 
 				<section aria-labelledby="bk-ov-top" class="mb-6">
@@ -73,8 +73,8 @@
 					@if(overview.top().isEmpty())
 						@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")
 					@else
-						<div class="overflow-x-auto rounded-box border border-base-200">
-							<table class="table table-sm" aria-labelledby="bk-ov-top">
+						@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">
+							<table class="table data-table" aria-labelledby="bk-ov-top">
 								<thead>
 									<tr>
 										<th scope="col">${BookkeepingView.msg("bookkeeping.field.category")}</th>
@@ -94,7 +94,7 @@
 									@endfor
 								</tbody>
 							</table>
-						</div>
+						</div>`)
 					@endif
 				</section>
 			</div>
@@ -111,7 +111,7 @@
 					@if(overview.recent().isEmpty())
 						@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.summary.empty"), boxed = true, padding = "py-6")
 					@else
-						<ul class="rounded-box border border-base-200 divide-y divide-base-200">
+						@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
 							@for(var e : overview.recent())
 								!{ String currency = BookkeepingView.assetCurrency(page.assetsById(), e.assetId()); }
 								!{ String tone = e.type() == EntryType.INCOME ? "text-success" : e.type() == EntryType.EXPENSE ? "" : "text-base-content/60"; }
@@ -121,7 +121,7 @@
 									<span class="shrink-0 amount-value ${tone}">${BookkeepingView.amount(e.amount(), currency)}</span>
 								</li>
 							@endfor
-						</ul>
+						</ul>`)
 					@endif
 				</section>
 			</aside>

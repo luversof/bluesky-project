@@ -15,7 +15,7 @@
 	@elseif(page.recurrings().isEmpty())
 		<p class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.empty")}</p>
 	@else
-		<ul class="divide-y divide-base-200 rounded-box border border-base-200 bg-base-100">
+		@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
 			@for(var r : page.recurrings())
 				!{ String currency = BookkeepingView.assetCurrency(assets, r.assetId()); }
 				<li class="flex flex-wrap items-center gap-3 px-3 py-2">
@@ -30,6 +30,6 @@
 					</form>
 				</li>
 			@endfor
-		</ul>
+		</ul>`)
 	@endif
 </section>

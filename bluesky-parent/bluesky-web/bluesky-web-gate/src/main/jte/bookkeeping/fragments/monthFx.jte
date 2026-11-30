@@ -5,7 +5,7 @@
 <%-- 외화 합계가 있는 달만: 기준통화 환산 합계 + 이 달 환율 입력. 환율이 없는 통화는 빼고 더하고 "환율 없음"으로 알린다. --%>
 !{ var fx = page.fx(); }
 @if(fx != null)
-	<section aria-labelledby="bk-fx-title" class="mb-4 rounded-box border border-base-200 bg-base-100 p-4">
+	@template._components.ui.card(cssClass = "mb-4", bodyClass = "p-4", body = @`<section aria-labelledby="bk-fx-title">
 		<h2 id="bk-fx-title" class="text-sm font-semibold mb-2">${BookkeepingView.msg("bookkeeping.fx.title", fx.base())}</h2>
 		@if(fx.failed())
 			<p role="status" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.fx.unavailable")}</p>
@@ -32,5 +32,5 @@
 				</form>
 			</details>
 		@endif
-	</section>
+	</section>`)
 @endif

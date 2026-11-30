@@ -43,16 +43,14 @@
 					@else
 						<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
 							@for(var t : page.totals())
-								<div class="card bg-base-100 border border-base-200 rounded-box shadow-sm">
-									<div class="card-body p-4">
+								@template._components.ui.card(bodyClass = "p-4", body = @`
 										<p class="text-xs text-base-content/60">${t.currency()}</p>
 										<dl class="grid grid-cols-3 gap-2 text-sm">
 											<div><dt class="text-base-content/60">${BookkeepingView.msg("bookkeeping.summary.income")}</dt><dd class="font-semibold amount-value">${BookkeepingView.amount(t.income(), t.currency())}</dd></div>
 											<div><dt class="text-base-content/60">${BookkeepingView.msg("bookkeeping.summary.expense")}</dt><dd class="font-semibold amount-value">${BookkeepingView.amount(t.expense(), t.currency())}</dd></div>
 											<div><dt class="text-base-content/60">${BookkeepingView.msg("bookkeeping.summary.net")}</dt><dd class="font-semibold amount-value">${BookkeepingView.amount(t.net(), t.currency())}</dd></div>
 										</dl>
-									</div>
-								</div>
+								`)
 							@endfor
 						</div>
 					@endif

@@ -31,7 +31,7 @@
 				<div role="status" class="alert alert-success mb-4"><span>${BookkeepingView.msg("bookkeeping.import.done", page.done())}</span> <a href="/bookkeeping/${book.id().toString()}" class="link">${BookkeepingView.msg("bookkeeping.import.toMonth")}</a></div>
 			@endif
 
-			<section aria-labelledby="bk-import-upload" class="mb-6 rounded-box border border-base-200 bg-base-100 p-4">
+			@template._components.ui.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-import-upload">
 				<h2 id="bk-import-upload" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.import.upload")}</h2>
 				<p class="text-sm text-base-content/70 mb-3">${BookkeepingView.msg("bookkeeping.import.help", CsvImport.MAX_ROWS)}</p>
 				<form method="post" action="${base}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3">
@@ -41,7 +41,7 @@
 					</label>
 					<button type="submit" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.import.preview")}</button>
 				</form>
-			</section>
+			</section>`)
 
 			@if(result != null)
 				<section aria-labelledby="bk-import-preview">
@@ -52,18 +52,18 @@
 						<p class="text-sm mb-3">${BookkeepingView.msg("bookkeeping.import.counts", result.rows().size(), result.errors().size())}</p>
 						@if(!result.errors().isEmpty())
 							<div role="alert" class="alert alert-warning mb-3"><span>${BookkeepingView.msg("bookkeeping.import.fixErrors")}</span></div>
-							<ul class="mb-4 divide-y divide-base-200 rounded-box border border-base-200 bg-base-100 text-sm">
+							@template._components.ui.tableCard(cssClass = "mb-4", body = @`<ul class="divide-y divide-base-200 text-sm">
 								@for(var e : result.errors().subList(0, Math.min(result.errors().size(), 50)))
 									<li class="px-3 py-2"><span class="font-semibold">${BookkeepingView.msg("bookkeeping.import.line", e.line())}</span> ${e.message()}</li>
 								@endfor
-							</ul>
+							</ul>`)
 						@endif
 						@if(!result.rows().isEmpty())
-							<ul class="mb-4 divide-y divide-base-200 rounded-box border border-base-200 bg-base-100 text-sm">
+							@template._components.ui.tableCard(cssClass = "mb-4", body = @`<ul class="divide-y divide-base-200 text-sm">
 								@for(var r : result.rows().subList(0, Math.min(result.rows().size(), 20)))
 									<li class="px-3 py-2"><span class="text-base-content/60">${BookkeepingView.msg("bookkeeping.import.line", r.line())}</span> <span class="amount-value">${r.summary()}</span></li>
 								@endfor
-							</ul>
+							</ul>`)
 							@if(result.rows().size() > 20)
 								<p class="text-xs text-base-content/60 mb-3">${BookkeepingView.msg("bookkeeping.import.more", result.rows().size() - 20)}</p>
 							@endif

@@ -9,7 +9,7 @@
 	<h2 id="bk-set-categories" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.categories")}</h2>
 	<div class="grid gap-4 md:grid-cols-2">
 		@for(var kind : CategoryKind.values())
-			<div class="rounded-box border border-base-200 bg-base-100 p-3">
+			@template._components.ui.card(bodyClass = "p-3", body = @`<div>
 				<h3 class="text-sm font-semibold mb-2">${BookkeepingView.msg("bookkeeping.kind." + kind.name())}</h3>
 				<ul class="divide-y divide-base-200">
 					@for(var c : page.categories())
@@ -42,7 +42,7 @@
 					</label>
 					<button type="submit" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.settings.add")}</button>
 				</form>
-			</div>
+			</div>`)
 		@endfor
 	</div>
 </section>

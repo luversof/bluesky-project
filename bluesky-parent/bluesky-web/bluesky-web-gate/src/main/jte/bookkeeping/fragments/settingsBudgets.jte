@@ -12,7 +12,7 @@
 	@if(page.budgets() == null)
 		<p role="status" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.budget.unavailable")}</p>
 	@else
-		<form method="post" action="${base}/budgets" class="rounded-box border border-base-200 bg-base-100 p-4">
+		@template._components.ui.card(bodyClass = "p-4", body = @`<form method="post" action="${base}/budgets">
 			<p class="text-xs text-base-content/60 mb-3">${BookkeepingView.msg("bookkeeping.settings.budget.help", currency)}</p>
 			<div class="grid gap-3 sm:grid-cols-2">
 				<label class="form-control w-full">
@@ -29,6 +29,6 @@
 				@endfor
 			</div>
 			<button type="submit" class="btn btn-sm btn-primary mt-3">${BookkeepingView.msg("bookkeeping.settings.budget.save")}</button>
-		</form>
+		</form>`)
 	@endif
 </section>

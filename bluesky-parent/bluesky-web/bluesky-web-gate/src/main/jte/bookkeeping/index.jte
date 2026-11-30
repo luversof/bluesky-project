@@ -26,12 +26,11 @@
 			<ul class="grid gap-3 sm:grid-cols-2 mb-6">
 				@for(var s : books)
 					<li>
-						<a href="/bookkeeping/${s.book().id().toString()}/overview" class="card bg-base-100 border border-base-200 rounded-box shadow-sm hover:bg-base-200 transition-colors">
-							<div class="card-body p-4">
-								<h2 class="card-title text-base wrap-anywhere">${s.book().name()}</h2>
-								<p class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.role." + s.role().name())} · ${s.book().baseCurrency()}</p>
-							</div>
-						</a>
+						<%-- 카드 전체가 링크: 제목 링크의 ::after 가 카드를 덮는다(공용 card 는 div 라 a 로 감쌀 수 없다) --%>
+						@template._components.ui.card(cssClass = "relative hover:bg-base-200 transition-colors", bodyClass = "p-4", body = @`
+							<h2 class="card-title text-base wrap-anywhere"><a href="/bookkeeping/${s.book().id().toString()}/overview" class="after:absolute after:inset-0">${s.book().name()}</a></h2>
+							<p class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.role." + s.role().name())} · ${s.book().baseCurrency()}</p>
+						`)
 					</li>
 				@endfor
 			</ul>
@@ -41,11 +40,11 @@
 			<form method="post" action="/bookkeeping" class="grid gap-3 sm:grid-cols-3 items-end">
 				<label class="form-control w-full">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.bookName")}</span>
-					<input type="text" name="name" required maxlength="100" class="input input-bordered w-full" />
+					<input type="text" name="name" required maxlength="100" class="input input-bordered input-sm w-full" />
 				</label>
 				<label class="form-control w-full">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.baseCurrency")}</span>
-					<select name="baseCurrency" class="select select-bordered w-full">
+					<select name="baseCurrency" class="select select-bordered select-sm w-full">
 						@for(var c : currencies)
 							<option value="${c}">${c}</option>
 						@endfor
@@ -53,7 +52,7 @@
 				</label>
 				<label class="form-control w-full">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.monthStartDay")}</span>
-					<select name="monthStartDay" class="select select-bordered w-full">
+					<select name="monthStartDay" class="select select-bordered select-sm w-full">
 						@for(int d = 1; d <= 28; d++)
 							<option value="${d}">${BookkeepingView.msg("bookkeeping.field.monthStartDay.option", d)}</option>
 						@endfor

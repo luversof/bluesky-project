@@ -14,7 +14,7 @@
 		<div role="status" class="alert alert-success mb-3"><span>${BookkeepingView.msg("bookkeeping.mmbak.applied")}</span> <a href="/bookkeeping/${result.bookId().toString()}" class="link">${BookkeepingView.msg("bookkeeping.import.toMonth")}</a></div>
 	@endif
 	@template._components.ui.tableCard(cssClass = "overflow-x-auto", body = @`
-		<table class="table table-sm">
+		<table class="table data-table">
 			<thead>
 				<tr>
 					<th scope="col"></th>

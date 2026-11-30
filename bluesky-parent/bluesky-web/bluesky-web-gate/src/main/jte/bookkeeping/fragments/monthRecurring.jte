@@ -9,7 +9,7 @@
 @if(due == null)
 	<p role="status" class="mb-4 text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.unavailable")}</p>
 @elseif(!due.isEmpty())
-	<section aria-labelledby="bk-recurring-title" class="mb-4 rounded-box border border-base-200 bg-base-100 p-4">
+	@template._components.ui.card(cssClass = "mb-4", bodyClass = "p-4", body = @`<section aria-labelledby="bk-recurring-title">
 		<h2 id="bk-recurring-title" class="text-sm font-semibold mb-2">${BookkeepingView.msg("bookkeeping.recurring.due", due.size())}</h2>
 		<ul class="divide-y divide-base-200">
 			@for(var d : due)
@@ -28,5 +28,5 @@
 				</li>
 			@endfor
 		</ul>
-	</section>
+	</section>`)
 @endif

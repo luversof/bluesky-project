@@ -64,7 +64,7 @@
 
 		<section aria-labelledby="bk-cf-summary" class="mb-6">
 			<h2 id="bk-cf-summary" class="sr-only">${BookkeepingView.msg("bookkeeping.summary.title")}</h2>
-			<div class="grid gap-3 grid-cols-2 lg:grid-cols-4">
+			<div class="grid stat-card-grid gap-3 grid-cols-2 lg:grid-cols-4">
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income"), value = BookkeepingView.amount(total.income(), cur), subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.income(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense"), value = BookkeepingView.amount(total.expense(), cur), subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.expense(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.net"), value = BookkeepingView.amount(total.net(), cur), tone = total.net().signum() < 0 ? "text-error" : "", subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.net(), cur))
@@ -87,8 +87,8 @@
 
 		<section aria-labelledby="bk-cf-table" class="mb-6">
 			<h2 id="bk-cf-table" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.cashflow.table", unitLabel)}</h2>
-			<div class="overflow-x-auto rounded-box border border-base-200">
-				<table class="table table-sm" aria-labelledby="bk-cf-table">
+			@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">
+				<table class="table data-table" aria-labelledby="bk-cf-table">
 					<thead>
 						<tr>
 							<th scope="col">${unitLabel}</th>
@@ -137,7 +137,7 @@
 						</tr>
 					</tfoot>
 				</table>
-			</div>
+			</div>`)
 		</section>
 
 		@template.bookkeeping.fragments.charts()

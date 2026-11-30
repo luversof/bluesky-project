@@ -47,20 +47,20 @@
 			<div class="grid grid-cols-2 gap-3">
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.date")}</span>
-					<input type="date" name="entryDate" value="${f.date()}" required class="input input-bordered w-full" />
+					<input type="date" name="entryDate" value="${f.date()}" required class="input input-bordered input-sm w-full" />
 				</label>
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.time")}</span>
-					<input type="time" name="entryTime" value="${f.time()}" class="input input-bordered w-full" />
+					<input type="time" name="entryTime" value="${f.time()}" class="input input-bordered input-sm w-full" />
 				</label>
 			</div>
 			<label class="form-control">
 				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.amount")}</span>
-				<input type="text" name="amount" value="${f.amount()}" required inputmode="decimal" autocomplete="off" class="input input-bordered w-full" />
+				<input type="text" name="amount" value="${f.amount()}" required inputmode="decimal" autocomplete="off" class="input input-bordered input-sm w-full" />
 			</label>
 			<label class="form-control">
 				<span class="label-text mb-1">${BookkeepingView.msg(f.type() == EntryType.INCOME ? "bookkeeping.field.asset.income" : f.type() == EntryType.EXPENSE ? "bookkeeping.field.asset.expense" : "bookkeeping.field.asset.from")}</span>
-				<select name="assetId" required class="select select-bordered w-full">
+				<select name="assetId" required class="select select-bordered select-sm w-full">
 					@for(var o : BookkeepingView.assetOptions(page.assets(), f.assetId()))
 						<option value="${o.id().toString()}" selected="${o.id().equals(f.assetId())}">${o.label()}</option>
 					@endfor
@@ -70,7 +70,7 @@
 			@if(f.type() == EntryType.TRANSFER)
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.asset.to")}</span>
-					<select name="toAssetId" required class="select select-bordered w-full">
+					<select name="toAssetId" required class="select select-bordered select-sm w-full">
 						@for(var o : BookkeepingView.assetOptions(page.assets(), f.toAssetId()))
 							<option value="${o.id().toString()}" selected="${o.id().equals(f.toAssetId())}">${o.label()}</option>
 						@endfor
@@ -78,14 +78,14 @@
 				</label>
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.toAmount")}</span>
-					<input type="text" name="toAmount" value="${f.toAmount()}" inputmode="decimal" autocomplete="off" class="input input-bordered w-full" />
+					<input type="text" name="toAmount" value="${f.toAmount()}" inputmode="decimal" autocomplete="off" class="input input-bordered input-sm w-full" />
 					<span class="label-text-alt text-base-content/60 mt-1">${BookkeepingView.msg("bookkeeping.field.toAmount.hint")}</span>
 				</label>
 			@else
 				!{ var kind = f.type() == EntryType.INCOME ? CategoryKind.INCOME : CategoryKind.EXPENSE; }
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.category")}</span>
-					<select name="${kind == CategoryKind.INCOME ? "incomeCategoryId" : "expenseCategoryId"}" required class="select select-bordered w-full">
+					<select name="${kind == CategoryKind.INCOME ? "incomeCategoryId" : "expenseCategoryId"}" required class="select select-bordered select-sm w-full">
 						@for(var o : BookkeepingView.categoryOptions(page.categories(), kind, f.categoryId()))
 							<option value="${o.id().toString()}" selected="${o.id().equals(f.categoryId())}">${o.child() ? "  · " + o.label() : o.label()}</option>
 						@endfor
@@ -94,7 +94,7 @@
 				@if(f.type() == EntryType.EXPENSE)
 					<label class="form-control">
 						<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.installment")}</span>
-						<select name="installmentMonths" class="select select-bordered w-full">
+						<select name="installmentMonths" class="select select-bordered select-sm w-full">
 							<option value="">${BookkeepingView.msg("bookkeeping.field.installment.none")}</option>
 							@for(int n = 2; n <= 36; n++)
 								<option value="${n}" selected="${f.installmentMonths() != null && f.installmentMonths() == n}">${BookkeepingView.msg("bookkeeping.field.installment.months", n)}</option>
@@ -107,7 +107,7 @@
 
 			<label class="form-control">
 				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.content")}</span>
-				<input type="text" name="content" value="${f.content()}" maxlength="200" class="input input-bordered w-full" />
+				<input type="text" name="content" value="${f.content()}" maxlength="200" class="input input-bordered input-sm w-full" />
 			</label>
 			<label class="form-control">
 				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.memo")}</span>

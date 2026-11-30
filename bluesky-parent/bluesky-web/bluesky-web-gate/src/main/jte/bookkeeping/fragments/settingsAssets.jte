@@ -9,7 +9,7 @@
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings/assets"; }
 <section aria-labelledby="bk-set-assets" class="mb-6">
 	<h2 id="bk-set-assets" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.assets")}</h2>
-	<ul class="divide-y divide-base-200 rounded-box border border-base-200 bg-base-100">
+	@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
 		@for(var kind : AssetKind.values())
 			@for(var ab : page.assets())
 				!{ var a = ab.asset(); }
@@ -42,9 +42,9 @@
 				@endif
 			@endfor
 		@endfor
-	</ul>
-	<div class="mt-3 rounded-box border border-base-200 bg-base-100 p-3">
+	</ul>`)
+	@template._components.ui.card(cssClass = "mt-3", bodyClass = "p-3", body = @`<div>
 		<h3 class="text-sm font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.asset.add")}</h3>
 		@template.bookkeeping.fragments.settingsAssetForm(action = base, currencies = currencies, kind = AssetKind.BANK, name = "", currency = page.book().baseCurrency(), openingBalance = "", paymentDay = null, hidden = false, editing = false, cancelHref = "")
-	</div>
+	</div>`)
 </section>

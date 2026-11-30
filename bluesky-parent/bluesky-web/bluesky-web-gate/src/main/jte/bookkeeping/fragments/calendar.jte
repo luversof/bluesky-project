@@ -13,7 +13,7 @@
 <section aria-labelledby="bk-calendar-title" class="mb-4">
 	<h2 id="bk-calendar-title" class="text-base font-semibold mb-2">${title}</h2>
 	<div class="overflow-x-auto">
-		<table class="table table-fixed w-full min-w-[20rem] text-xs" aria-label="${title}">
+		<table class="table data-table table-fixed w-full min-w-[20rem] text-xs" aria-label="${title}">
 			<thead>
 				<tr>
 					@for(var dow : new DayOfWeek[] {DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY})

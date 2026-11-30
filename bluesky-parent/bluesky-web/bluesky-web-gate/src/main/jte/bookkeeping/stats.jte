@@ -80,7 +80,7 @@
 						<canvas data-bk-chart="doughnut" data-bk-data="${StatsView.breakdownJson(page.slices())}" role="img" aria-label="${breakdownTitle}"></canvas>
 					</div>
 					<div class="overflow-x-auto">
-						<table class="table table-sm" aria-label="${breakdownTitle}">
+						<table class="table data-table" aria-label="${breakdownTitle}">
 							<thead>
 								<tr>
 									<th scope="col">${BookkeepingView.msg("bookkeeping.field.category")}</th>
@@ -135,8 +135,8 @@
 			!{ var heat = page.heat(); }
 			<section aria-labelledby="bk-stats-heat" class="mb-6">
 				<h2 id="bk-stats-heat" class="text-base font-semibold mb-2">${heatTitle}</h2>
-				<div class="overflow-x-auto rounded-box border border-base-200">
-					<table class="table table-sm text-xs" aria-labelledby="bk-stats-heat">
+				@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">
+					<table class="table data-table text-xs" aria-labelledby="bk-stats-heat">
 						<thead>
 							<tr>
 								<th scope="col" class="sticky left-0 bg-base-100">${BookkeepingView.msg("bookkeeping.field.category")}</th>
@@ -156,7 +156,7 @@
 							@endfor
 						</tbody>
 					</table>
-				</div>
+				</div>`)
 			</section>
 		@endif
 

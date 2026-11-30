@@ -53,8 +53,7 @@
 	@if(page.entries().isEmpty())
 		@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.entries.empty"), boxed = true)
 	@else
-		!{ java.time.LocalDate current = null; }
-		<ul class="divide-y divide-base-200 rounded-box border border-base-200 bg-base-100">
+		@template._components.ui.tableCard(body = @`!{ java.time.LocalDate current = null; }<ul class="divide-y divide-base-200">
 			@for(var e : page.entries())
 				@if(!e.entryDate().equals(current))
 					!{ current = e.entryDate(); }
@@ -81,6 +80,6 @@
 					</a>
 				</li>
 			@endfor
-		</ul>
+		</ul>`)
 	@endif
 </section>

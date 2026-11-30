@@ -19,10 +19,15 @@ import org.junit.jupiter.api.Test;
  * <p>카드는 {@code _components/ui/card.jte}(표 카드는 tableCard.jte), 로딩 표시는 {@code spinner.jte}.
  * 2026-11-10 전수 검토에서 카드 7 곳 · 스피너 9 곳이 화면에서 직접 짜여 테두리 · 그림자 · 크기가 화면마다 달랐다. 툴팁은 {@link
  * TooltipConsistencyTest}, 표는 {@link TableConsistencyTest} 가 본다.
+ *
+ * <p>가계부도 같은 규칙을 따른다(2026-12-01: 상자를 rounded-box border 로 직접 짠 곳이 25 곳이라 주식 화면보다 크고 제각각이었다).
  */
 class UiComponentConsistencyTest {
 
-  private static final Path JTE = Path.of("src/main/jte/stock");
+  private static final Path JTE = Path.of("src/main/jte");
+
+  /** 공용 카드를 따르는 화면들. */
+  private static final List<String> SCREENS = List.of("stock", "bookkeeping");
 
   /** class 토큰이 정확히 card 인 요소(card-body · card-title 같은 안쪽 클래스는 대상이 아니다). */
   private static final Pattern RAW_CARD =
@@ -30,9 +35,21 @@ class UiComponentConsistencyTest {
 
   private static final Pattern RAW_SPINNER = Pattern.compile("\\bloading-spinner\\b");
 
+  /** 카드 클래스 없이 테두리 · 둥근 모서리로 카드처럼 짠 상자(가계부). 위험 구역 같은 다른 색 테두리는 대상이 아니다. */
+  private static final Pattern RAW_BOX =
+      Pattern.compile("class=\"[^\"]*\\brounded-box border border-base-200\\b[^\"]*\"");
+
   private static List<String> offenders(Pattern pattern) throws IOException {
     List<String> out = new ArrayList<>();
-    try (Stream<Path> walk = Files.walk(JTE)) {
+    for (String screen : SCREENS) {
+      out.addAll(offenders(pattern, JTE.resolve(screen)));
+    }
+    return out;
+  }
+
+  private static List<String> offenders(Pattern pattern, Path dir) throws IOException {
+    List<String> out = new ArrayList<>();
+    try (Stream<Path> walk = Files.walk(dir)) {
       for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
         String[] lines =
             Files.readString(p, StandardCharsets.UTF_8)
@@ -51,6 +68,13 @@ class UiComponentConsistencyTest {
   @Test
   void 카드는_공용_card_로_그린다() throws IOException {
     assertThat(offenders(RAW_CARD)).as("@template._components.ui.card / tableCard 로").isEmpty();
+  }
+
+  @Test
+  void 가계부는_카드처럼_보이는_상자를_직접_짜지_않는다() throws IOException {
+    assertThat(offenders(RAW_BOX, JTE.resolve("bookkeeping")))
+        .as("@template._components.ui.card / tableCard 로")
+        .isEmpty();
   }
 
   @Test
