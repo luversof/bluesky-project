@@ -8,17 +8,17 @@
 
 <form id="add-menu-${mainMenuId}" method="post" action="/admin/mainMenu/${mainMenuId}/menu" class="card mt-2 ml-6 max-w-5xl grid gap-3 sm:grid-cols-2 xl:grid-cols-4" hidden
 	aria-label="${t("admin.menuCreate.label", mainMenuName)}">
-	@template._components.field(label = t("admin.menuCreate.name"), forId = prefix + "-name", content = @`
+	@template._components.field(label = t("admin.menuCreate.name"), forId = prefix + "-name", help = t("component.codeName.nameHelp", t("noun.menu")), content = @`
 		<input id="${prefix}-name" class="input input-sm w-full" name="name" required maxlength="100" />
 	`)
-	@template._components.field(label = t("field.code"), forId = prefix + "-code", content = @`
+	@template._components.field(label = t("field.code"), forId = prefix + "-code", help = t("component.codeName.codeHelp", t("noun.menu")), content = @`
 		@template._components.codeInput(id = prefix + "-code", placeholder = t("admin.menuCreate.codePlaceholder"), small = true, cssClass = "w-full")
 	`)
-	@template._components.field(label = "connection", forId = prefix + "-conn-input", content = @`
+	@template._components.field(label = "connection", forId = prefix + "-conn-input", help = t("admin.menuCreate.connHelp"), content = @`
 		@template._components.combobox(id = prefix + "-conn", name = "connectionName", placeholder = t("admin.menuCreate.connPlaceholder"),
 			searchUrl = "/admin/connection/search", small = true, emptyText = t("admin.menuCreate.connEmpty"))
 	`)
-	@template._components.field(label = t("target.table"), forId = prefix + "-table-input", content = @`
+	@template._components.field(label = t("target.table"), forId = prefix + "-table-input", help = t("admin.menuCreate.tableHelp"), content = @`
 		@template._components.combobox(id = prefix + "-table", name = "table", placeholder = t("admin.menuCreate.tablePlaceholder"),
 			loadUrl = "/admin/connection/tables", loadTrigger = "change from:#" + prefix + "-conn", loadInclude = "#" + prefix + "-conn",
 			emptyText = t("admin.menuCreate.tableEmpty"), small = true)

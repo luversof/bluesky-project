@@ -33,7 +33,7 @@
 						@template._components.dragHandle(name = project.getName())
 						<a class="min-w-0 py-1 truncate hover:underline ${current ? "font-semibold" : ""}" href="/admin?project=${project.getId().toString()}" aria-current="${current ? "page" : null}">${project.getName()}</a>
 						<%-- 주소는 이름 바로 옆에(사용자 요청 11-24), 보이기 토글만 오른쪽 끝 --%>
-						<span class="hint font-mono text-xs">/${project.getCode()}</span>
+						<a class="hint font-mono text-xs hover:underline" href="/${project.getCode()}" title="${t("admin.openUse")}">/${project.getCode()}</a>
 						<%-- 보이기 · 숨기기를 목록에서 바로(사용자 요청 11-24). 끝나면 보던 프로젝트로(back) --%>
 						<span class="reveal-icons ml-auto pr-1">@template._components.displayToggle(action = "/admin/project/" + project.getId() + "/display", name = project.getName(),
 							shown = project.isEnableDisplay(), back = selected == null ? null : selected.project().getId().toString())</span>
@@ -54,6 +54,10 @@
 					<div class="reveal-row flex items-center gap-1" data-hidden-by="rename-p-${projectId}">
 						<h2 class="text-lg font-semibold">${project.getName()}</h2>
 						<a class="hint font-mono mr-1 hover:underline" href="/${project.getCode()}" title="${t("admin.openUse")}">/${project.getCode()}</a>
+						<%-- 메인 메뉴 모두 접기 · 펼치기는 제목 바로 옆, 늘 보이게(DMT2 be14d49 - 오른쪽 끝은 내보내기 · 이력 자리) --%>
+						@if(selected.mainMenus().size() > 1)
+							<button type="button" class="icon-btn" data-all-toggle data-label-collapse="${t("menu.nav.collapseAll")}" data-label-expand="${t("menu.nav.expandAll")}" aria-label="${t("menu.nav.collapseAll")}" title="${t("menu.nav.collapseAll")}"><svg class="mm-all-close" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 2.5 8 6l3.5-3.5M4.5 13.5 8 10l3.5 3.5"/></svg><svg class="mm-all-open" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 6 8 2.5 11.5 6M4.5 10 8 13.5 11.5 10"/></svg></button>
+						@endif
 						<span class="icon-group reveal-icons">
 							@template._components.iconToggle(target = "rename-p-" + projectId, icon = "✎", label = t("admin.rename", project.getName()))
 							@template._components.displayToggle(action = "/admin/project/" + projectId + "/display", name = project.getName(), shown = project.isEnableDisplay())
@@ -77,6 +81,8 @@
 				@if(selected.mainMenus().isEmpty())
 					@template._components.emptyState(message = t("admin.mainMenu.empty"), cssClass = "mt-3")
 				@endif
+				<%-- 메인 메뉴 접기 · 펼치기(사용 화면 왼쪽과 같게, 사용자 요청 11-30). 접은 메인 메뉴는 이 브라우저에 프로젝트별로 기억(아래 스크립트).
+				     접힌 메인 메뉴 안으로는 메뉴를 끌어 놓을 수 없다 - 펼친 뒤 옮긴다 --%>
 				<div class="mt-3 ml-1 pl-4 border-l border-base-300" data-reorder-url="/admin/project/${projectId}/mainMenu/order">
 					@for(var mainMenuNode : selected.mainMenus())
 						!{var mainMenu = mainMenuNode.mainMenu();}
@@ -84,8 +90,11 @@
 						<div class="py-1.5 bg-base-100" data-id="${mainMenuId}">
 							<div class="reveal-row flex flex-wrap items-center gap-1 min-h-9">
 								@template._components.dragHandle(name = mainMenu.getName())
+								<button type="button" class="icon-btn" data-amm-toggle="${mainMenuId}" aria-controls="amm-body-${mainMenuId}" aria-expanded="true"
+									aria-label="${t("admin.mainMenu.toggle", mainMenu.getName())}"><svg class="dc2-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 6 8 9.5 11.5 6"/></svg></button>
 								<div class="flex items-center gap-1" data-hidden-by="rename-mm-${mainMenuId}">
 									<h3 class="font-semibold">${mainMenu.getName()}</h3>
+									<span class="hint text-xs" data-amm-count hidden>(${mainMenuNode.menus().size()})</span>
 									<a class="hint font-mono mr-1 hover:underline" href="/${project.getCode()}/${mainMenu.getCode()}" title="${t("admin.openUse")}">/${mainMenu.getCode()}</a>
 									<span class="icon-group reveal-icons">
 										@template._components.iconToggle(target = "rename-mm-" + mainMenuId, icon = "✎", label = t("admin.rename", mainMenu.getName()))
@@ -97,6 +106,7 @@
 								@template._components.codeNameForm(formId = "rename-mm-" + mainMenuId, action = "/admin/project/" + projectId + "/mainMenu",
 									noun = t("noun.mainMenu"), itemId = mainMenuId, code = mainMenu.getCode(), name = mainMenu.getName(), submitText = t("common.save"), inline = true, nameClass = "font-semibold")
 							</div>
+							<div id="amm-body-${mainMenuId}">
 							<%-- 메뉴 목록은 메뉴가 없어도 둔다: 다른 메인 메뉴의 메뉴를 끌어 놓는 자리(data-reorder-group, 사용자 결정 11-24) --%>
 								<ul class="ml-6 mt-1 grid gap-0.5 text-sm" data-reorder-url="/admin/mainMenu/${mainMenuId}/menu/order" data-reorder-group="menu">
 									@for(var menu : mainMenuNode.menus())
@@ -131,6 +141,7 @@
 							<%-- 메뉴 추가는 그 메인 메뉴의 메뉴 목록 맨 아래, 메뉴와 같은 깊이(ml-6)(이름 옆 + 는 메인 메뉴를 만드는 것으로 읽힌다) --%>
 							@template._components.addToggle(target = "add-menu-" + mainMenuId, label = t("admin.menu.add"), cssClass = "ml-6 mt-0.5")
 							@template.admin.menuCreateForm(mainMenuId = mainMenuId, mainMenuName = mainMenu.getName())
+							</div>
 						</div>
 					@endfor
 					<%-- 메인 메뉴 추가는 메인 메뉴 목록(세로줄) 안 맨 아래, 메인 메뉴와 같은 깊이. data-id 가 없어 순서 바꾸기 대상은 아니다
@@ -139,6 +150,40 @@
 					@template._components.codeNameForm(formId = "add-mm-" + projectId, action = "/admin/project/" + projectId + "/mainMenu",
 						noun = t("noun.mainMenu"), cssClass = "mt-2")
 				</div>
+				<%-- 그리기 바로 뒤에 접은 상태를 되살린다(펼쳤다 접히는 깜빡임 없게) --%>
+				<script>
+					(() => {
+						const key = 'dc2-admin-mm-closed:${projectId}';
+						const toggles = [...document.querySelectorAll('[data-amm-toggle]')];
+						let closed = [];
+						try { closed = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+						const set = (button, open) => {
+							document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+							button.setAttribute('aria-expanded', String(open));
+							button.closest('[data-id]').querySelector('[data-amm-count]').hidden = open;
+						};
+						const all = document.querySelector('[data-all-toggle]');
+						const anyOpen = () => toggles.some((b) => b.getAttribute('aria-expanded') === 'true');
+						const sync = () => {
+							if (!all) return;
+							all.toggleAttribute('data-all-closed', !anyOpen());
+							const label = anyOpen() ? all.dataset.labelCollapse : all.dataset.labelExpand;
+							all.setAttribute('aria-label', label);
+							all.title = label;
+						};
+						const save = () => { try { localStorage.setItem(key, JSON.stringify(toggles.filter((b) => b.getAttribute('aria-expanded') === 'false').map((b) => b.dataset.ammToggle))); } catch (e) {} sync(); };
+						toggles.forEach((b) => {
+							if (closed.includes(b.dataset.ammToggle)) set(b, false);
+							b.addEventListener('click', () => { set(b, b.getAttribute('aria-expanded') === 'false'); save(); });
+						});
+						if (all) all.addEventListener('click', () => {
+							const open = !anyOpen();
+							toggles.forEach((b) => set(b, open));
+							save();
+						});
+						sync();
+					})();
+				</script>
 			</section>
 		@endif
 	</div>

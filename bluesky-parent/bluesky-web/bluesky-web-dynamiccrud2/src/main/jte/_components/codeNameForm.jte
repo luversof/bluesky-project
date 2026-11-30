@@ -25,12 +25,20 @@
 		<button type="button" class="icon-btn" data-toggle="${formId}" aria-label="${t("common.cancel")}" data-tip="${t("common.cancel")} (Esc)">×</button>
 	</form>
 @else
+	<%-- 칸마다 옆에 ⓘ 도움말(무엇을 넣는지, DMT2 be89f64) --%>
+	!{var row = stacked ? "flex items-center gap-1" : "inline-flex items-center gap-1";}
 	<form id="${formId}" method="post" action="${action}" class="${stacked ? "card grid gap-2" : "flex flex-wrap items-center gap-2"} ${cssClass}" hidden>
 		@if(itemId != null)<input type="hidden" name="id" value="${itemId}" />@endif
-		<input class="input input-sm" name="name" value="${name}" required maxlength="100"
-			placeholder="${itemId == null ? t("component.codeName.name", noun) : null}" aria-label="${t("component.codeName.name", noun)}" />
-		@template._components.codeInput(value = code, small = true, cssClass = stacked ? "" : "w-40",
-			placeholder = itemId == null ? t("component.codeName.codePlaceholder") : null, ariaLabel = t("component.codeName.code", noun))
+		<span class="${row}">
+			<input class="input input-sm ${stacked ? "flex-1 min-w-0" : ""}" name="name" value="${name}" required maxlength="100"
+				placeholder="${itemId == null ? t("component.codeName.name", noun) : null}" aria-label="${t("component.codeName.name", noun)}" />
+			@template._components.help(text = t("component.codeName.nameHelp", noun), label = t("common.helpFor", t("component.codeName.name", noun)))
+		</span>
+		<span class="${row}">
+			@template._components.codeInput(value = code, small = true, cssClass = stacked ? "flex-1 min-w-0" : "w-40",
+				placeholder = itemId == null ? t("component.codeName.codePlaceholder") : null, ariaLabel = t("component.codeName.code", noun))
+			@template._components.help(text = t("component.codeName.codeHelp", noun), label = t("common.helpFor", t("component.codeName.code", noun)))
+		</span>
 		@template._components.formActions(cssClass = stacked ? "" : "!justify-start", content = @`
 			<button class="btn btn-sm btn-primary">${submitText}</button>
 			<button type="button" class="btn btn-sm btn-ghost" data-toggle="${formId}">${t("common.cancel")}</button>

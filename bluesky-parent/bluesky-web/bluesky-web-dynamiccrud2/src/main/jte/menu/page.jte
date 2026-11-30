@@ -15,11 +15,16 @@
 @template._layout.layout(title = menu.getName(), brand = nav == null ? null : nav.project().getName(), brandUrl = nav == null ? "/" : "/" + nav.project().getCode(),
 	brandMenu = nav == null || projects.size() < 2 ? null : @`@template._components.projectSwitcher(current = nav.project(), projects = projects)`, sidebar = nav == null ? null : @`
 	<nav class="grid gap-4 text-sm">
+		<%-- 메인 메뉴마다 접기 · 펼치기 + 모두 접기 · 펼치기(DMT2 be89f64 · 0ff5095 - 메뉴가 많으면 스크롤이 넘어간다). 접은 메인 메뉴는 이 브라우저에
+		     프로젝트별로 기억하고(아래 스크립트), 지금 메뉴가 든 메인 메뉴는 늘 펼친다. 모두 접기 · 펼치기는 아이콘 하나로 왼쪽 메뉴 접기 단추와 같은 줄 오른쪽 끝 --%>
+		@if(nav.mainMenus().size() > 1)
+			<button type="button" class="icon-btn dc2-sidebar-tool" data-all-toggle data-label-collapse="${t("menu.nav.collapseAll")}" data-label-expand="${t("menu.nav.expandAll")}" aria-label="${t("menu.nav.collapseAll")}" title="${t("menu.nav.collapseAll")}"><svg class="mm-all-close" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 2.5 8 6l3.5-3.5M4.5 13.5 8 10l3.5 3.5"/></svg><svg class="mm-all-open" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 6 8 2.5 11.5 6M4.5 10 8 13.5 11.5 10"/></svg></button>
+		@endif
 		@for(var mainMenuNode : nav.mainMenus())
 			<%-- 같은 메인 메뉴의 다른 메뉴로 갈 때 지금 검색 조건(q · s. · f.)을 그대로 넘긴다(DMT2 ed3997b). 그 메뉴에 없는 칸은 무시된다 --%>
 			!{var carry = !searchQuery.isEmpty() && mainMenuNode.menus().stream().anyMatch(x -> x.getId().equals(menu.getId())) ? "?" + searchQuery : "";}
-			<div>
-				<p class="font-semibold mb-1">${mainMenuNode.mainMenu().getName()}</p>
+			<details class="dc2-mm" data-mm="${mainMenuNode.mainMenu().getCode()}" open>
+				<summary class="dc2-mm-summary font-semibold mb-1">${mainMenuNode.mainMenu().getName()}<svg class="dc2-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 6 8 9.5 11.5 6"/></svg></summary>
 				<ul class="grid gap-0.5 border-l border-base-300">
 					@for(var item : mainMenuNode.menus())
 						!{var current = item.getId().equals(menu.getId());}
@@ -30,9 +35,37 @@
 						</li>
 					@endfor
 				</ul>
-			</div>
+			</details>
 		@endfor
 	</nav>
+	<%-- 그리기 바로 뒤에 접은 상태를 되살린다(defer 스크립트를 기다리면 펼쳤다 접히는 깜빡임) --%>
+	<script>
+		(() => {
+			const key = 'dc2-mm-closed:${nav.project().getCode()}';
+			const groups = [...document.querySelectorAll('details[data-mm]')];
+			let closed = [];
+			try { closed = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+			groups.forEach((d) => { if (closed.includes(d.dataset.mm) && !d.querySelector('[aria-current="page"]')) d.open = false; });
+			const all = document.querySelector('[data-all-toggle]');
+			// 하나라도 펼쳐져 있으면 "모두 접기", 다 접혀 있으면 "모두 펼치기"
+			const sync = () => {
+				if (!all) return;
+				const anyOpen = groups.some((d) => d.open);
+				all.toggleAttribute('data-all-closed', !anyOpen);
+				const label = anyOpen ? all.dataset.labelCollapse : all.dataset.labelExpand;
+				all.setAttribute('aria-label', label);
+				all.title = label;
+			};
+			const save = () => { try { localStorage.setItem(key, JSON.stringify(groups.filter((d) => !d.open).map((d) => d.dataset.mm))); } catch (e) {} sync(); };
+			groups.forEach((d) => d.addEventListener('toggle', save));
+			if (all) all.addEventListener('click', () => {
+				const open = !groups.some((d) => d.open);
+				groups.forEach((d) => { d.open = open; });
+				save();
+			});
+			sync();
+		})();
+	</script>
 `, stickyHead = @`
 	<%-- 검색 폼 · 총 건수 줄은 제목과 함께 화면 위에 붙어 있다(layout stickyHead, 사용자 요청 11-24) --%>
 	<%-- 검색: 통합 검색 · 메뉴 검색 설정 칸 · 쿼리 :파라미터 칸을 한 폼으로. 페이지 · 정렬은 새 검색에서 처음으로 돌린다 --%>
