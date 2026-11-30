@@ -1224,21 +1224,27 @@ header.navbar *, .page-section-nav * { scroll-margin-top: calc(-1 * var(--sticky
 	html { scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
 }
 
-.stock-filter-grid { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
+/* 상세 조회 틀(_components/ui/filterPanel)의 폼 패널 · 칸 격자. 주식 · 가계부 공통. */
+.filter-panel {
+	margin-block: 0.5rem; padding: 0.75rem; border-radius: 1rem;
+	background-color: var(--color-base-100);
+	box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+.filter-grid { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
 /* 실측 2026-09-10(qa/ag-join.cjs, 320px): date 입력은 고유 폭 125px(텍스트 간격 덧입히면 141px)이라 둘을 나란히 두면 트랙이
    253~285px 로 자라 자산성장 필터(details 안, 214px)가 문서를 18px 넘겼다. 360px 미만에선 시작/종료일을 세로로 잇는다. */
 @media (width < 360px) {
-	.stock-filter-grid .join { flex-direction: column; }
-	.stock-filter-grid .join > .join-item { width: 100%; }
-	.stock-filter-grid .join > *:not(:first-child) { margin-left: 0; margin-top: -1px; }
-	.stock-filter-grid .join > *:first-child { border-radius: var(--radius-field) var(--radius-field) 0 0; }
-	.stock-filter-grid .join > *:last-child { border-radius: 0 0 var(--radius-field) var(--radius-field); }
+	.filter-grid .join { flex-direction: column; }
+	.filter-grid .join > .join-item { width: 100%; }
+	.filter-grid .join > *:not(:first-child) { margin-left: 0; margin-top: -1px; }
+	.filter-grid .join > *:first-child { border-radius: var(--radius-field) var(--radius-field) 0 0; }
+	.filter-grid .join > *:last-child { border-radius: 0 0 var(--radius-field) var(--radius-field); }
 }
 @media (min-width: 48rem) {
-	.stock-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 80rem) {
-	.stock-filter-grid {
+	.filter-grid {
 		grid-template-columns: minmax(0, 18rem) minmax(0, 20rem) minmax(9rem, 1fr) minmax(0, 17rem) minmax(0, auto);
 		align-items: start;
 	}

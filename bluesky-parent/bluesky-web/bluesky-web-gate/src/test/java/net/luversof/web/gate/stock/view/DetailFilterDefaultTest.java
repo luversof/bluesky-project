@@ -28,21 +28,27 @@ class DetailFilterDefaultTest {
           Path.of("src/main/jte/stock/htmx/fragments/components/listSearchForm.jte"),
           Path.of("src/main/jte/stock/htmx/asset-growth.jte"));
 
+  /** 틀은 공용 컴포넌트가 낸다(2026-12-01). 주식 화면은 open 을 넘기지 않고, 컴포넌트는 기본이 접힘 · 적용 여부를 싣는다. */
+  private static final Path PANEL = Path.of("src/main/jte/_components/ui/filterPanel.jte");
+
   @Test
   void 상세_조회는_서버에서_펼친_채로_내려오지_않는다() throws IOException {
     List<String> offenders = new ArrayList<>();
     for (Path p : FORMS) {
-      String html = Files.readString(p, StandardCharsets.UTF_8);
-      int at = html.indexOf("data-detail-filter");
-      assertThat(at).as(p + " 에 상세 조회 필터가 없다").isGreaterThan(0);
-      int open = html.lastIndexOf((char) 60, at);
-      String tag = html.substring(open, html.indexOf((char) 62, at) + 1);
-      if (tag.contains(" open")) offenders.add(p.getFileName().toString());
-      assertThat(tag)
-          .as(p + " 가 필터 적용 여부를 알려주지 않으면 걸린 필터가 있어도 접힌 채로 나온다")
-          .contains("data-filter-active");
+      String source = Files.readString(p, StandardCharsets.UTF_8);
+      assertThat(source)
+          .as(p + " 에 상세 조회 필터가 없다")
+          .contains("@template._components.ui.filterPanel(");
+      if (source.contains("open = true")) offenders.add(p.getFileName().toString());
     }
     assertThat(offenders).as("적용된 필터가 없어도 펼친 채로 내려오는 화면").isEmpty();
+
+    String panel = Files.readString(PANEL, StandardCharsets.UTF_8);
+    assertThat(panel).contains("@param boolean open = false");
+    int at = panel.indexOf("data-detail-filter");
+    String tag =
+        panel.substring(panel.lastIndexOf((char) 60, at), panel.indexOf((char) 62, at) + 1);
+    assertThat(tag).as("필터 적용 여부를 알려주지 않으면 걸린 필터가 있어도 접힌 채로 나온다").contains("data-filter-active");
   }
 
   @Test

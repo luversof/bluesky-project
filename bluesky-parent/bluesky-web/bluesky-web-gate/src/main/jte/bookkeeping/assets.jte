@@ -35,11 +35,12 @@
 				</div>
 			</section>
 
-			<%-- 종류별 묶음: lg 2열 · 2xl 3열(PC 화면 폭을 쓴다). 묶음 높이가 달라 위쪽 정렬. --%>
-			<div class="grid gap-x-6 lg:grid-cols-2 2xl:grid-cols-3 items-start">
+			<%-- 종류별 묶음: lg 2단 · 2xl 3단(PC 화면 폭을 쓴다). 격자(grid)로 두면 줄 높이가 가장 긴 묶음을 따라
+			     짧은 묶음 아래에 빈 칸이 크게 남았다(2026-12-01 현금 2줄 · 투자 8줄 → 기타가 투자 끝 아래로 밀림). 단(columns)으로 위에서부터 채운다. --%>
+			<div class="lg:columns-2 2xl:columns-3 gap-x-6">
 				@for(var g : page.groups())
 					!{ String groupTitle = BookkeepingView.msg("bookkeeping.assetKind." + g.kind().name()); }
-					<section aria-labelledby="bk-kind-${g.kind().name()}" class="mb-4">
+					<section aria-labelledby="bk-kind-${g.kind().name()}" class="mb-4 break-inside-avoid">
 						<div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
 							<h2 id="bk-kind-${g.kind().name()}" class="text-base font-semibold">${groupTitle}</h2>
 							<p class="text-sm text-base-content/60">

@@ -10,42 +10,50 @@
 !{ String title = BookkeepingView.msg("bookkeeping.entries.title"); }
 <section aria-labelledby="bk-entries-title">
 	<h2 id="bk-entries-title" class="text-base font-semibold mb-2">${title}</h2>
-	<form method="get" action="/bookkeeping/${book.id().toString()}" class="flex flex-wrap items-end gap-2 mb-3" role="search">
-		<input type="hidden" name="month" value="${month.toString()}" />
-		@if(page.day() != null)
-			<input type="hidden" name="day" value="${page.day().toString()}" />
-		@endif
-		<label class="form-control">
-			<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.search.q")}</span>
-			<input type="search" name="q" value="${page.q()}" maxlength="100" class="input input-sm input-bordered w-40" />
-		</label>
-		<label class="form-control">
-			<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.field.category")}</span>
-			<select name="categoryId" class="select select-sm select-bordered">
-				<option value="">${BookkeepingView.msg("bookkeeping.search.all")}</option>
-				@for(var kind : CategoryKind.values())
-					<optgroup label="${BookkeepingView.msg("bookkeeping.kind." + kind.name())}">
-						@for(var o : BookkeepingView.categoryOptions(page.categories(), kind, page.categoryId()))
-							<option value="${o.id().toString()}" selected="${o.id().equals(page.categoryId())}">${o.child() ? "  · " + o.label() : o.label()}</option>
+	<%-- 상세 조회: 주식과 같은 공용 틀(ui/filterPanel). 검색 칸이 늘 보이던 화면이라 처음부터 펼친다. --%>
+	!{ boolean filtered = !page.q().isEmpty() || page.categoryId() != null || page.assetId() != null; }
+	@template._components.ui.filterPanel(label = BookkeepingView.msg("bookkeeping.search.title"), active = filtered, open = true, body = @`
+		<form method="get" action="/bookkeeping/${book.id().toString()}" class="filter-panel" role="search">
+			<input type="hidden" name="month" value="${month.toString()}" />
+			@if(page.day() != null)
+				<input type="hidden" name="day" value="${page.day().toString()}" />
+			@endif
+			<div class="filter-grid">
+				<div class="form-control w-full">
+					<label class="label p-1" for="bk-search-q"><span class="label-text text-xs">${BookkeepingView.msg("bookkeeping.search.q")}</span></label>
+					<input id="bk-search-q" type="search" name="q" value="${page.q()}" maxlength="100" class="input input-sm input-bordered w-full" />
+				</div>
+				<div class="form-control w-full">
+					<label class="label p-1" for="bk-search-category"><span class="label-text text-xs">${BookkeepingView.msg("bookkeeping.field.category")}</span></label>
+					<select id="bk-search-category" name="categoryId" class="select select-sm select-bordered w-full">
+						<option value="">${BookkeepingView.msg("bookkeeping.search.all")}</option>
+						@for(var kind : CategoryKind.values())
+							<optgroup label="${BookkeepingView.msg("bookkeeping.kind." + kind.name())}">
+								@for(var o : BookkeepingView.categoryOptions(page.categories(), kind, page.categoryId()))
+									<option value="${o.id().toString()}" selected="${o.id().equals(page.categoryId())}">${o.child() ? "  · " + o.label() : o.label()}</option>
+								@endfor
+							</optgroup>
 						@endfor
-					</optgroup>
-				@endfor
-			</select>
-		</label>
-		<label class="form-control">
-			<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.field.asset")}</span>
-			<select name="assetId" class="select select-sm select-bordered">
-				<option value="">${BookkeepingView.msg("bookkeeping.search.all")}</option>
-				@for(var o : BookkeepingView.assetOptions(page.assets(), page.assetId()))
-					<option value="${o.id().toString()}" selected="${o.id().equals(page.assetId())}">${o.label()}</option>
-				@endfor
-			</select>
-		</label>
-		<button type="submit" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.search.submit")}</button>
-		@if(page.day() != null || !page.q().isEmpty() || page.categoryId() != null || page.assetId() != null)
-			<a href="${BookkeepingView.href(book.id(), month)}" class="btn btn-sm btn-ghost">${BookkeepingView.msg("bookkeeping.search.clear")}</a>
-		@endif
-	</form>
+					</select>
+				</div>
+				<div class="form-control w-full">
+					<label class="label p-1" for="bk-search-asset"><span class="label-text text-xs">${BookkeepingView.msg("bookkeeping.field.asset")}</span></label>
+					<select id="bk-search-asset" name="assetId" class="select select-sm select-bordered w-full">
+						<option value="">${BookkeepingView.msg("bookkeeping.search.all")}</option>
+						@for(var o : BookkeepingView.assetOptions(page.assets(), page.assetId()))
+							<option value="${o.id().toString()}" selected="${o.id().equals(page.assetId())}">${o.label()}</option>
+						@endfor
+					</select>
+				</div>
+				<div class="flex justify-end gap-2 xl:self-end">
+					<button type="submit" class="btn btn-sm btn-primary">${BookkeepingView.msg("bookkeeping.search.submit")}</button>
+					@if(page.day() != null || filtered)
+						<a href="${BookkeepingView.href(book.id(), month)}" class="btn btn-sm text-xs btn-outline">${BookkeepingView.msg("bookkeeping.search.clear")}</a>
+					@endif
+				</div>
+			</div>
+		</form>
+	`)
 	@if(page.day() != null)
 		<p class="text-sm mb-2">${BookkeepingView.msg("bookkeeping.entries.day", BookkeepingView.dayLabel(page.day()))}</p>
 	@endif

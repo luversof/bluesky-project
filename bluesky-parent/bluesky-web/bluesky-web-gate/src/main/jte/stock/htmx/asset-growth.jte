@@ -184,23 +184,22 @@
 			@endif
 		@endif
 
-		<details class="mb-4" data-detail-filter data-filter-active="${(selectedAccountIds != null && !selectedAccountIds.isEmpty()) || (selectedStockItemIds != null && !selectedStockItemIds.isEmpty()) || (selectedStockTags != null && !selectedStockTags.isEmpty()) ? "true" : "false"}">
-			<summary class="flex items-center gap-2 cursor-pointer select-none text-sm font-medium text-base-content/60 hover:text-base-content py-1 px-2 rounded hover:bg-base-200 w-fit transition-colors">
-				<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z" /></svg>
-				${detailSearchLabel}
-				@template.stock.htmx.fragments.components.filterBadge(
+		@template._components.ui.filterPanel(
+			label = detailSearchLabel,
+			active = (selectedAccountIds != null && !selectedAccountIds.isEmpty()) || (selectedStockItemIds != null && !selectedStockItemIds.isEmpty()) || (selectedStockTags != null && !selectedStockTags.isEmpty()),
+			badge = @`@template.stock.htmx.fragments.components.filterBadge(
 					selectedAccountIds = selectedAccountIds,
 					selectedStockItemIds = selectedStockItemIds,
 					selectedStockTags = selectedStockTags
-				)
-			</summary>
-			<form id="assetGrowthSearchForm" class="mt-2 mb-2 rounded-2xl bg-base-100 p-3 shadow-sm"
+				)`,
+			body = @`
+			<form id="assetGrowthSearchForm" class="filter-panel"
 				  hx-get="/stock/htmx/asset-growth/view"
 				  hx-target="#assetGrowthFragment"
 				  hx-select="#assetGrowthFragment"
 				  hx-swap="outerHTML"
 				  hx-trigger="submit">
-				<div class="stock-filter-grid">
+				<div class="filter-grid">
 					<div class="form-control w-full">
 						<label class="label p-1" id="filterPeriodLabel"><span class="label-text text-xs">${periodLabel}</span></label>
 						<div class="join w-full" role="group" aria-labelledby="filterPeriodLabel">
@@ -272,7 +271,7 @@
 					<input type="hidden" name="excludeCore" value="true">
 				@endif
 			</form>
-		</details>
+		`)
 
 		<script type="module" src="/js/stock/assetGrowth.js"></script>
 

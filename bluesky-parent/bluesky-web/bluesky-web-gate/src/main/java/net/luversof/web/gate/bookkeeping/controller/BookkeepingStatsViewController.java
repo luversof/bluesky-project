@@ -44,22 +44,16 @@ public class BookkeepingStatsViewController {
   private static final Logger log = LoggerFactory.getLogger(BookkeepingStatsViewController.class);
 
   /**
-   * 분류별 화면 한 장. parent 가 있으면 그 대분류를 펼친 상태. budgets 는 한 달 · 지출 · 대분류 · 기준통화일 때만.
+   * 분류별 화면 한 장: 지출 · 수입을 함께(PC 는 나란히 - 넓은 화면에서 탭으로 나눌 까닭이 없다, 2026-12-01).
    *
-   * @param prior 바로 앞 같은 길이 기간의 조각별 금액
-   * @param heat 여러 달일 때 분류 × 칸 표, 한 달이면 null
+   * @param kinds 지출 다음 수입
    */
   public record StatsPage(
       Book book,
       Period period,
       String currency,
       List<String> currencies,
-      CategoryKind kind,
-      Category parent,
-      List<Slice> slices,
-      Map<UUID, BigDecimal> prior,
-      StatsView.Heat heat,
-      StatsView.Budgets budgets,
+      List<KindView> kinds,
       List<String> fxMissing) {
 
     /** 기준통화 환산 보기인가. */
@@ -71,6 +65,26 @@ public class BookkeepingStatsViewController {
     public String displayCurrency() {
       return converted() ? book.baseCurrency() : currency;
     }
+
+    /** 펼친 대분류(어느 종류든 하나). 없으면 null. */
+    public Category parent() {
+      return kinds.stream().map(KindView::parent).filter(c -> c != null).findFirst().orElse(null);
+    }
+  }
+
+  /**
+   * 분류별 한 종류. parent 가 있으면 그 대분류를 펼친 상태. budgets 는 한 달 · 지출 · 대분류 · 기준통화일 때만.
+   *
+   * @param prior 바로 앞 같은 길이 기간의 조각별 금액
+   * @param heat 여러 달일 때 분류 × 칸 표, 한 달이면 null
+   */
+  public record KindView(
+      CategoryKind kind,
+      Category parent,
+      List<Slice> slices,
+      Map<UUID, BigDecimal> prior,
+      StatsView.Heat heat,
+      StatsView.Budgets budgets) {
 
     public BigDecimal priorTotal() {
       return prior.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -127,7 +141,6 @@ public class BookkeepingStatsViewController {
       @RequestParam(required = false) String end,
       @RequestParam(required = false) String unit,
       @RequestParam(required = false) String currency,
-      @RequestParam(required = false) CategoryKind kind,
       @RequestParam(required = false) UUID parent,
       HttpServletRequest request,
       HttpServletResponse response,
@@ -147,32 +160,44 @@ public class BookkeepingStatsViewController {
     var previous = period.previous();
     var data = loader.categories(bookId, userId, book, previous.start(), period.end(), currency);
     var categories = categoryClient.list(bookId, userId);
-    var pickedKind = kind == null ? CategoryKind.EXPENSE : kind;
-    var parentCategory =
-        parent == null
-            ? null
-            : categories.stream()
-                .filter(
-                    c -> c.id().equals(parent) && c.parentId() == null && c.kind() == pickedKind)
-                .findFirst()
-                .orElse(null);
-    var parentId = parentCategory == null ? null : parentCategory.id();
     var display = data.displayCurrency();
-    var slices =
-        StatsView.slices(
-            StatsView.sumCategories(data.rows(), period),
-            categories,
-            display,
-            pickedKind,
-            parentId);
-    var prior =
-        StatsView.amounts(
-            StatsView.slices(
-                StatsView.sumCategories(data.rows(), previous),
-                categories,
-                display,
-                pickedKind,
-                parentId));
+    var kinds = new java.util.ArrayList<KindView>();
+    for (var kind : List.of(CategoryKind.EXPENSE, CategoryKind.INCOME)) {
+      var parentCategory =
+          parent == null
+              ? null
+              : categories.stream()
+                  .filter(c -> c.id().equals(parent) && c.parentId() == null && c.kind() == kind)
+                  .findFirst()
+                  .orElse(null);
+      var parentId = parentCategory == null ? null : parentCategory.id();
+      kinds.add(
+          new KindView(
+              kind,
+              parentCategory,
+              StatsView.slices(
+                  StatsView.sumCategories(data.rows(), period),
+                  categories,
+                  display,
+                  kind,
+                  parentId),
+              StatsView.amounts(
+                  StatsView.slices(
+                      StatsView.sumCategories(data.rows(), previous),
+                      categories,
+                      display,
+                      kind,
+                      parentId)),
+              period.months() > 1
+                  ? StatsView.heat(data.rows(), categories, display, kind, parentId, period)
+                  : null,
+              period.months() == 1
+                      && kind == CategoryKind.EXPENSE
+                      && parentCategory == null
+                      && display.equals(book.baseCurrency())
+                  ? budgets(bookId, userId)
+                  : null));
+    }
     model.addAttribute(
         "page",
         new StatsPage(
@@ -180,19 +205,7 @@ public class BookkeepingStatsViewController {
             period,
             data.currency(),
             data.currencies(),
-            pickedKind,
-            parentCategory,
-            slices,
-            prior,
-            period.months() > 1
-                ? StatsView.heat(data.rows(), categories, display, pickedKind, parentId, period)
-                : null,
-            period.months() == 1
-                    && pickedKind == CategoryKind.EXPENSE
-                    && parentCategory == null
-                    && display.equals(book.baseCurrency())
-                ? budgets(bookId, userId)
-                : null,
+            List.copyOf(kinds),
             data.fxMissing()));
     return "bookkeeping/stats";
   }

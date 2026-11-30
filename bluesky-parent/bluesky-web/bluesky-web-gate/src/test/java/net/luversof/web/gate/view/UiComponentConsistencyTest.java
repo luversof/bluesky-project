@@ -35,6 +35,10 @@ class UiComponentConsistencyTest {
 
   private static final Pattern RAW_SPINNER = Pattern.compile("\\bloading-spinner\\b");
 
+  /** 상세 조회 틀(접는 영역)을 직접 짠 곳. 공용 ui/filterPanel 만 data-detail-filter 를 낸다. */
+  private static final Pattern RAW_FILTER =
+      Pattern.compile("\bdata-detail-filter\b|\bstock-filter-grid\b");
+
   /** 카드 클래스 없이 테두리 · 둥근 모서리로 카드처럼 짠 상자(가계부). 위험 구역 같은 다른 색 테두리는 대상이 아니다. */
   private static final Pattern RAW_BOX =
       Pattern.compile("class=\"[^\"]*\\brounded-box border border-base-200\\b[^\"]*\"");
@@ -75,6 +79,11 @@ class UiComponentConsistencyTest {
     assertThat(offenders(RAW_BOX, JTE.resolve("bookkeeping")))
         .as("@template._components.ui.card / tableCard 로")
         .isEmpty();
+  }
+
+  @Test
+  void 상세_조회_틀은_공용_filterPanel_로_그린다() throws IOException {
+    assertThat(offenders(RAW_FILTER)).as("@template._components.ui.filterPanel 로").isEmpty();
   }
 
   @Test

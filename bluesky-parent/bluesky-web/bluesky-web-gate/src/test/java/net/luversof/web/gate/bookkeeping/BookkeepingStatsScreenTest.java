@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.KindView;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
@@ -99,28 +100,32 @@ class BookkeepingStatsScreenTest {
             NOV,
             "KRW",
             List.of("KRW", "USD"),
-            CategoryKind.EXPENSE,
-            null,
-            StatsView.slices(TOTALS, CATS, "KRW", CategoryKind.EXPENSE, null),
-            Map.of(TAXI.id(), new BigDecimal("30000")),
-            null,
-            StatsView.Budgets.of(
-                List.of(
-                    new net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient.Budget(
-                        UUID.randomUUID(),
-                        BookkeepingScreenTest.BOOK,
-                        null,
-                        new BigDecimal("200000")),
-                    new net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient.Budget(
-                        UUID.randomUUID(),
-                        BookkeepingScreenTest.BOOK,
-                        FOOD.id(),
-                        new BigDecimal("50000")))),
+            List.of(
+                new KindView(
+                    CategoryKind.EXPENSE,
+                    null,
+                    StatsView.slices(TOTALS, CATS, "KRW", CategoryKind.EXPENSE, null),
+                    Map.of(TAXI.id(), new BigDecimal("30000")),
+                    null,
+                    StatsView.Budgets.of(
+                        List.of(
+                            new net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient.Budget(
+                                UUID.randomUUID(),
+                                BookkeepingScreenTest.BOOK,
+                                null,
+                                new BigDecimal("200000")),
+                            new net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient.Budget(
+                                UUID.randomUUID(),
+                                BookkeepingScreenTest.BOOK,
+                                FOOD.id(),
+                                new BigDecimal("50000"))))),
+                new KindView(CategoryKind.INCOME, null, List.of(), Map.of(), null, null)),
             null);
     var html = BookkeepingScreenTest.render("bookkeeping/stats.jte", Map.of("page", page));
     assertThat(html).contains("<title>우리집 분류별 · Bluesky 가계부</title>");
     assertThat(html).contains("+100.0%"); // 택시 30,000 → 60,000(바로 앞 기간 대비)
     assertThat(html).contains("preset=lastMonth"); // 공통 기간 줄
+    assertThat(html).contains("수입 분류별").doesNotContain("kind="); // 지출 · 수입을 함께, 종류 탭 없음
     assertThat(html).contains("지출 분류별").contains("60.0%").contains("100,000");
     assertThat(html).contains(">예산</th>").contains("50,000").contains("200,000"); // 예산 열
     assertThat(html).contains("parent=" + FOOD.id()); // 식비만 펼치기 링크
@@ -178,12 +183,9 @@ class BookkeepingStatsScreenTest {
             period,
             "KRW",
             List.of("KRW"),
-            CategoryKind.EXPENSE,
-            null,
-            slices,
-            Map.of(),
-            heat,
-            null,
+            List.of(
+                new KindView(CategoryKind.EXPENSE, null, slices, Map.of(), heat, null),
+                new KindView(CategoryKind.INCOME, null, List.of(), Map.of(), null, null)),
             null);
     var html = BookkeepingScreenTest.render("bookkeeping/stats.jte", Map.of("page", page));
     assertThat(html).contains("월별 흐름").contains(">2026-10</th>").contains("bg-primary/60");

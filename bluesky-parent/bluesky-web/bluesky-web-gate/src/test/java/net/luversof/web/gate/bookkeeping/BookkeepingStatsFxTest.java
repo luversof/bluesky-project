@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.KindView;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthTotal;
@@ -83,17 +84,20 @@ class BookkeepingStatsFxTest {
             BookkeepingStatsScreenTest.NOV,
             StatsView.CONVERTED,
             List.of("KRW", "USD"),
-            CategoryKind.EXPENSE,
-            null,
-            StatsView.slices(
-                BookkeepingStatsScreenTest.TOTALS,
-                BookkeepingStatsScreenTest.CATS,
-                "KRW",
-                CategoryKind.EXPENSE,
-                null),
-            Map.of(),
-            null,
-            null,
+            List.of(
+                new KindView(
+                    CategoryKind.EXPENSE,
+                    null,
+                    StatsView.slices(
+                        BookkeepingStatsScreenTest.TOTALS,
+                        BookkeepingStatsScreenTest.CATS,
+                        "KRW",
+                        CategoryKind.EXPENSE,
+                        null),
+                    Map.of(),
+                    null,
+                    null),
+                new KindView(CategoryKind.INCOME, null, List.of(), Map.of(), null, null)),
             List.of("USD 2026-10"));
     assertThat(page.displayCurrency()).isEqualTo("KRW");
     var html = BookkeepingScreenTest.render("bookkeeping/stats.jte", Map.of("page", page));

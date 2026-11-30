@@ -93,15 +93,14 @@ class TextSpacingReflowTest {
     String css = Files.readString(Path.of("src/main/frontend/main.css"), StandardCharsets.UTF_8);
     assertThat(css)
         .contains(
-            ".stock-filter-grid { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }");
+            ".filter-grid { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }");
     int narrow = css.indexOf("@media (width < 360px)");
     assertThat(narrow).as("360px 미만 규칙이 없다").isGreaterThan(0);
     String block =
         css.substring(
-            narrow,
-            css.indexOf("}", css.indexOf(".stock-filter-grid .join > *:last-child", narrow)));
+            narrow, css.indexOf("}", css.indexOf(".filter-grid .join > *:last-child", narrow)));
     assertThat(block)
-        .contains(".stock-filter-grid .join { flex-direction: column; }")
-        .contains(".stock-filter-grid .join > .join-item { width: 100%; }");
+        .contains(".filter-grid .join { flex-direction: column; }")
+        .contains(".filter-grid .join > .join-item { width: 100%; }");
   }
 }

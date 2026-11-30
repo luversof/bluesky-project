@@ -1,0 +1,84 @@
+@import java.math.BigDecimal
+@import net.luversof.web.gate.bookkeeping.constant.CategoryKind
+@import net.luversof.web.gate.bookkeeping.support.BookkeepingView
+@import net.luversof.web.gate.bookkeeping.support.StatsView
+@import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage
+@import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.KindView
+@param StatsPage page
+@param KindView view
+@param String base
+
+<%-- 분류별 한 종류(지출 또는 수입): 원 그래프 + 표(줄을 누르면 소분류로 펼친다). 화면이 지출 · 수입을 나란히 둔다. --%>
+!{ var period = page.period(); }
+!{ String kindName = view.kind().name(); }
+!{ String kindLabel = BookkeepingView.msg("bookkeeping.kind." + kindName); }
+!{ String title = BookkeepingView.msg("bookkeeping.stats.breakdown", kindLabel) + (view.parent() == null ? "" : " · " + view.parent().name()); }
+!{ boolean expense = view.kind() == CategoryKind.EXPENSE; }
+!{ var total = StatsView.sum(view.slices()); }
+!{ String cur = page.displayCurrency(); }
+<section aria-labelledby="bk-stats-${kindName}" class="min-w-0">
+	<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+		<h2 id="bk-stats-${kindName}" class="text-base font-semibold">${title}</h2>
+		@if(view.parent() != null)
+			<a href="${period.href(base, "currency", page.currency())}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.stats.back")}</a>
+		@endif
+	</div>
+	@if(view.slices().isEmpty())
+		@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true)
+	@else
+		@template._components.ui.card(bodyClass = "p-4", body = @`
+			<div class="grid gap-4 2xl:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] items-start">
+				<div class="mx-auto w-full max-w-[14rem]">
+					<canvas data-bk-chart="doughnut" data-bk-data="${StatsView.breakdownJson(view.slices())}" role="img" aria-label="${title}"></canvas>
+				</div>
+				<div class="overflow-x-auto">
+					<table class="table data-table" aria-label="${title}">
+						<thead>
+							<tr>
+								<th scope="col">${BookkeepingView.msg("bookkeeping.field.category")}</th>
+								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.field.amount")}</th>
+								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.share")}</th>
+								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.change")}</th>
+								@if(view.budgets() != null)
+									<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.budget.title")}</th>
+								@endif
+							</tr>
+						</thead>
+						<tbody>
+							@for(var s : view.slices())
+								!{ BigDecimal change = StatsView.change(s.amount(), view.prior().get(s.categoryId())); }
+								<tr>
+									<td class="wrap-anywhere">
+										@if(s.drillParentId() != null)
+											<a class="link" href="${period.href(base, "currency", page.currency(), "parent", s.drillParentId().toString())}">${s.name()}</a>
+										@else
+											${s.name()}
+										@endif
+									</td>
+									<td class="text-right amount-value">${BookkeepingView.amount(s.amount(), cur)}</td>
+									<td class="text-right">${s.percent().toPlainString()}%</td>
+									@template.bookkeeping.fragments.changeCell(change = change, upIsBad = expense)
+									@if(view.budgets() != null)
+										!{ var b = view.budgets().of(s.categoryId()); }
+										<td class="text-right amount-value">${b == null ? "-" : BookkeepingView.amount(b, cur)}</td>
+									@endif
+								</tr>
+							@endfor
+						</tbody>
+						<tfoot>
+							<tr>
+								<th scope="row">${BookkeepingView.msg("bookkeeping.stats.total")}</th>
+								<td class="text-right font-semibold amount-value">${BookkeepingView.amount(total, cur)}</td>
+								<td></td>
+								@template.bookkeeping.fragments.changeCell(change = StatsView.change(total, view.priorTotal()), upIsBad = expense)
+								@if(view.budgets() != null)
+									<td class="text-right amount-value">${view.budgets().total() == null ? "-" : BookkeepingView.amount(view.budgets().total(), cur)}</td>
+								@endif
+							</tr>
+						</tfoot>
+					</table>
+				</div>
+			</div>
+		`)
+	@endif
+</section>
