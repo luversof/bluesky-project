@@ -167,7 +167,7 @@ public final class ReadQueryRewriter {
         var label =
             item.getAlias() == null
                 ? unquote(column.getColumnName())
-                : unquote(item.getAlias().getName());
+                : titleOf(unquote(item.getAlias().getName()));
         expressions.putIfAbsent(label, column.toString());
       }
     }
@@ -395,7 +395,10 @@ public final class ReadQueryRewriter {
     var result = new ArrayList<ResultColumn>();
     for (var item : select.getSelectItems()) {
       var expression = item.getExpression();
+      // 작은따옴표 별칭(AS 'game')은 따옴표째 둔다 - 칸 제목으로 쓴 것이라는 표시(FieldService.headerOf). 결과 이름(label)은 따옴표를
+      // 뺀 이름
       var alias = item.getAlias() == null ? null : unquote(item.getAlias().getName());
+      var name = titleOf(alias);
       if (expression instanceof AllTableColumns allTable) {
         var table = resolve(tables, allTable.getTable());
         result.add(columnOf("*", null, table, null, ResultColumn.Kind.ALL_TABLE));
@@ -409,13 +412,13 @@ public final class ReadQueryRewriter {
         var columnName = unquote(column.getColumnName());
         result.add(
             columnOf(
-                alias == null ? columnName : alias,
+                alias == null ? columnName : name,
                 alias,
                 table,
                 columnName,
                 ResultColumn.Kind.COLUMN));
       } else {
-        var label = alias == null ? expression.toString() : alias;
+        var label = alias == null ? expression.toString() : name;
         result.add(columnOf(label, alias, null, null, ResultColumn.Kind.EXPRESSION));
       }
     }
@@ -456,6 +459,14 @@ public final class ReadQueryRewriter {
 
   private static Table resolve(Map<String, Table> tables, Table reference) {
     return tables.get(unquote(reference.getName()).toLowerCase());
+  }
+
+  /** 작은따옴표 별칭('x' · 'a''b')이면 따옴표를 뺀 결과 이름, 아니면 그대로 */
+  public static String titleOf(String alias) {
+    if (alias != null && alias.length() > 1 && alias.startsWith("'") && alias.endsWith("'")) {
+      return alias.substring(1, alias.length() - 1).replace("''", "'");
+    }
+    return alias;
   }
 
   private static String unquote(String identifier) {

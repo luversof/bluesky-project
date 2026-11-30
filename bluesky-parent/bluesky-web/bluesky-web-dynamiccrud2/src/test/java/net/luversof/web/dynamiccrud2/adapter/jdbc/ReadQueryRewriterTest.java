@@ -192,6 +192,30 @@ class ReadQueryRewriterTest {
     assertThat(ReadQueryRewriter.analyze("SELECT * FROM (SELECT 1 AS a) x").columns()).hasSize(1);
   }
 
+  /** 작은따옴표 별칭은 결과 이름에서 따옴표를 빼고(JDBC 결과 이름 · 정렬과 같게), 별칭은 따옴표째(칸 제목 표시)(DMT2 1e0a429 · 078e056) */
+  @Test
+  void quotedAliasLabelIsUnquoted() {
+    var columns =
+        ReadQueryRewriter.analyze(
+                "SELECT game AS 'game', title AS 'a''b', CONCAT(x, y) AS 'Job 실행 ID' FROM t")
+            .columns();
+    assertThat(columns)
+        .extracting(c -> c.label() + "|" + c.alias())
+        .containsExactly("game|'game'", "a'b|'a''b'", "Job 실행 ID|'Job 실행 ID'");
+    // 검색칸은 따옴표 뺀 결과 이름으로 원래 컬럼을 찾는다
+    var filters =
+        java.util.List.of(
+            new Filter(java.util.List.of("프로모션명(URL)"), SearchOperator.EQUALS, "_f0", null));
+    assertThat(
+            ReadQueryRewriter.pageQuery(
+                "SELECT name AS '프로모션명(URL)', idx FROM t ORDER BY idx",
+                SqlDialect.MSSQL,
+                Set.of(),
+                filters,
+                null))
+        .contains("WHERE name = :_f0");
+  }
+
   /**
    * 해석 못 하는 쿼리(JSqlParser 5.4 는 컬럼 이름 number 를 못 읽는다)의 끝 ORDER BY 는 감싼 바깥으로 - MSSQL 은 감싼 안쪽 ORDER
    * BY 를 막는다(DMT2 e4fec06)

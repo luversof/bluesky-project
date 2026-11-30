@@ -248,6 +248,11 @@ public class FieldService {
    * 된다(2026-11-19 사용자 결정 - 예전엔 별칭이 라벨을 말없이 덮었다).
    */
   public static String headerOf(DbField field, String alias, String fallback) {
+    // 작은따옴표 별칭(AS 'game')은 이름 모양이어도 메뉴의 칸 제목 - 같은 테이블을 쓰는 다른 메뉴 라벨 대신 그 제목을 보이게(DMT2 1e0a429)
+    var title = net.luversof.web.dynamiccrud2.adapter.jdbc.ReadQueryRewriter.titleOf(alias);
+    if (title != null && !title.equals(alias)) {
+      return title;
+    }
     // 사람이 읽으라고 쓴 별칭(AS 'Job 실행 ID' - 공백 · 한글 등 이름에 못 쓰는 글자)은 메뉴의 칸 제목이다 - 테이블 필드 라벨(여러 메뉴 공유)보다
     // 먼저(DMT2 6327f68)
     if (alias != null && !alias.matches("[A-Za-z0-9_$#@.]+")) {

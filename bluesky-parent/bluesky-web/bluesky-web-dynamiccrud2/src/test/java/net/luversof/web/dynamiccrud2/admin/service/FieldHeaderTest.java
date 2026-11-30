@@ -28,5 +28,8 @@ class FieldHeaderTest {
     assertThat(FieldService.headerOf(field(null, null), null, "x")).isEqualTo("user_name");
     assertThat(FieldService.headerOf(null, "별칭", "x")).isEqualTo("별칭");
     assertThat(FieldService.headerOf(null, null, "x")).isEqualTo("x");
+    // 작은따옴표 별칭은 이름 모양이어도 칸 제목(다른 메뉴가 붙인 테이블 라벨 대신 1차 제목)
+    assertThat(FieldService.headerOf(field("이름", "주석"), "'game'", "game")).isEqualTo("game");
+    assertThat(FieldService.headerOf(field("이름", "주석"), "'Job 실행 ID'", "x")).isEqualTo("Job 실행 ID");
   }
 }
