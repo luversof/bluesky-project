@@ -5,6 +5,8 @@
 @param List<ProjectNode> tree
 @param ProjectNode selected = null
 @param String error = null
+<%-- 망복사로 내보낼 수 있는 망(bluesky.dynamiccrud2.netcopy-targets, NetCopyController.TargetsAdvice). 없으면 단추가 없다 --%>
+@param List<String> netcopyTargets = List.of()
 
 <%-- 전체 설정 변경 이력은 화면 제목(프로젝트 관리) 줄 오른쪽 끝, 그 프로젝트의 이력은 프로젝트 줄 오른쪽 끝(사용자 결정 11-24) --%>
 @template._layout.layout(title = t("admin.index.title"), titleActions = @`
@@ -62,7 +64,14 @@
 					@template._components.codeNameForm(formId = "rename-p-" + projectId, action = "/admin/project", noun = t("noun.project"),
 						itemId = projectId, code = project.getCode(), name = project.getName(), submitText = t("common.save"), inline = true, nameClass = "text-lg font-semibold")
 					<%-- 이 프로젝트의 설정 변경 이력(프로젝트 · 메인 메뉴 · 메뉴 · 쿼리 · 검색, 지운 메뉴 포함)은 이 줄 오른쪽 끝 --%>
-					<a class="btn btn-sm ml-auto" href="/admin/project/${projectId}/history">${t("admin.history.settingsTitle")}</a>
+					<span class="ml-auto flex gap-1">
+						<%-- 망복사: 이 프로젝트의 메뉴를 골라 다른 망 dynamiccrud2 로 설정 복사 --%>
+						@for(var target : netcopyTargets)
+							<a class="btn btn-sm" href="/admin/netcopy?project=${projectId}&target=${target}"
+								hx-get="/admin/netcopy?project=${projectId}&target=${target}" hx-target="#netcopyPanel">${t("netcopy.button", target)}</a>
+						@endfor
+						<a class="btn btn-sm" href="/admin/project/${projectId}/history">${t("admin.history.settingsTitle")}</a>
+					</span>
 				</div>
 
 				@if(selected.mainMenus().isEmpty())
@@ -133,4 +142,7 @@
 			</section>
 		@endif
 	</div>
+	@if(!netcopyTargets.isEmpty())
+		@template._components.modal(id = "netcopyDialog", panelId = "netcopyPanel", label = t("netcopy.dialog"), wide = true)
+	@endif
 `)

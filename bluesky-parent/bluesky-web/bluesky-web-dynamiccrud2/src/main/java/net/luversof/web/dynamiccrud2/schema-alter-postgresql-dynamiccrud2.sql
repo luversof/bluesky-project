@@ -205,3 +205,16 @@ END $$;
 -- ALTER TABLE "Menu" DROP COLUMN "pageSize", DROP COLUMN "searchSettings", DROP COLUMN "listHidden", DROP COLUMN "enableExcel";
 -- ALTER TABLE "DbField" DROP COLUMN "label", DROP COLUMN "inputType", DROP COLUMN "required", DROP COLUMN "maxLength",
 --   DROP COLUMN "sortable", DROP COLUMN "sortableUserSet", DROP COLUMN "updatable", DROP COLUMN "updatableUserSet";
+
+-- 2026-11-30 망복사 서명 키(DMT2 75d2e8f · 1a317c3 UDP-6625). 이 표가 없으면 내보내기 화면이 열리지 않는다.
+-- 행 하나(id = default)를 앱이 처음 쓸 때 만든다. 개인 키로 보내는 표에 서명하고, 받는 망은 이 망 공개 키(내보내기 화면에 보임)를
+-- 자기 설정 bluesky.dynamiccrud2.netcopy-sources.<이름>.public-key 에 적어 확인한다. 키는 Base64(Ed25519 PKCS#8 · X.509)
+CREATE TABLE IF NOT EXISTS "NetCopyKey" (
+	"id" VARCHAR(20) NOT NULL PRIMARY KEY,
+	"privateKey" TEXT NOT NULL,
+	"publicKey" TEXT NOT NULL,
+	"createdDate" TIMESTAMP WITH TIME ZONE NOT NULL
+);
+
+-- 되돌리기
+-- DROP TABLE IF EXISTS "NetCopyKey";

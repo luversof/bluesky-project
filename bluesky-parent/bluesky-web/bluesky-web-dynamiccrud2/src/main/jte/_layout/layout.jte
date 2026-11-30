@@ -51,6 +51,7 @@
 	<script src="/js/ui.js" defer></script>
 	<script src="/js/toggle.js" defer></script>
 	<script src="/js/reorder.js" defer></script>
+	<script src="/js/netcopy.js" defer></script>
 </head>
 <%-- 브라우저 스크립트(js/htmx-errors.js · ui.js)가 쓰는 문구. {0} 은 스크립트가 채운다(MessageFormat 을 거치지 않게 인자 없이 읽음) --%>
 <body class="min-h-screen flex flex-col"

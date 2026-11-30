@@ -31,7 +31,9 @@ public class SettingLog {
     CREATE,
     UPDATE,
     DELETE,
-    REORDER
+    REORDER,
+    /** 망복사로 다른 망에 보냄(보내는 망 기록, UDP-6625) */
+    NETCOPY
   }
 
   @Id

@@ -138,3 +138,12 @@ CREATE TABLE "SettingLog" (
 CREATE INDEX idx_settingLog_menuId_createdDate ON "SettingLog" ("menu_id", "createdDate");
 CREATE INDEX idx_settingLog_projectId_createdDate ON "SettingLog" ("project_id", "createdDate");
 CREATE INDEX idx_settingLog_targetId_createdDate ON "SettingLog" ("targetId", "createdDate");
+
+-- 망복사 서명 키. 행 하나(id = default)를 앱이 처음 쓸 때 만든다. 개인 키로 보내는 표에 서명하고, 받는 망은 이 망 공개 키(내보내기 화면에 보임)를
+-- 자기 설정 bluesky.dynamiccrud2.netcopy-sources.<이름>.public-key 에 적어 확인한다. 키는 Base64(Ed25519 PKCS#8 · X.509)
+CREATE TABLE "NetCopyKey" (
+	"id" VARCHAR(20) NOT NULL PRIMARY KEY,
+	"privateKey" TEXT NOT NULL,
+	"publicKey" TEXT NOT NULL,
+	"createdDate" TIMESTAMP WITH TIME ZONE NOT NULL
+);
