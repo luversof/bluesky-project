@@ -16,10 +16,6 @@ public class DbField {
   @Column("virtual")
   private boolean virtual;
 
-  /** 사용자 지정 라벨. 화면 제목 = 쿼리 별칭 → label → dbComment → columnName */
-  @Column("label")
-  private String label;
-
   @Column("dbComment")
   private String dbComment;
 
@@ -27,35 +23,8 @@ public class DbField {
   @Column("dataType")
   private String dataType;
 
-  @Column("inputType")
-  private InputType inputType;
-
-  @Column("required")
-  private boolean required;
-
-  @Column("maxLength")
-  private Integer maxLength;
-
   @Column("autoIncrement")
   private boolean autoIncrement;
-
-  @Column("sortable")
-  private boolean sortable;
-
-  /** 사용자가 sortable 을 바꿨으면 "컬럼 다시 읽기" 가 덮어쓰지 않는다 */
-  @Column("sortableUserSet")
-  private boolean sortableUserSet;
-
-  /**
-   * 수정 작업(UPDATE)에서 값을 바꿀 수 있는가. PK · unique · 자동 증가 컬럼은 처음에 false. null 은 아직 정하지 않은 것(이 열이 생기기 전에
-   * 등록된 필드) - 사용 화면이 처음 쓸 때 "컬럼 다시 읽기" 로 채운다
-   */
-  @Column("updatable")
-  private Boolean updatable;
-
-  /** 사용자가 updatable 을 바꿨으면 "컬럼 다시 읽기" 가 덮어쓰지 않는다 */
-  @Column("updatableUserSet")
-  private boolean updatableUserSet;
 
   /** 다시 읽었을 때 DB 에서 사라진 컬럼 */
   @Column("missingInDb")
@@ -65,12 +34,23 @@ public class DbField {
   private int displayOrder;
 
   /**
-   * 선택 설정(jsonb). 새 설정은 열을 늘리지 않고 여기 키로 더한다(2026-11-23 사용자 결정 - DB 가 쓰는 값 · 동작이 기대는 기존 값만 열). 키는 아래
-   * 접근자로만 다룬다. 모르는 키는 그대로 둔다(옛 판 · 새 판이 섞여 돌 때)
+   * 사람이 정하는 설정(JSON). 새 설정은 열을 늘리지 않고 여기 키로 더한다(2026-11-23 · 11-30 사용자 결정 - DB 가 쓰는 값 · DB 메타에서 읽는
+   * 값만 열, UDP-6627). 키: label(사용자 지정 라벨, 화면 제목 = 쿼리 별칭 → label → dbComment → columnName) ·
+   * inputType(늘 있음 - 옛 칸 이관 표시도 겸함) · required · maxLength · sortable · sortableUserSet(사용자가 바꿨으면
+   * "컬럼 다시 읽기" 가 덮어쓰지 않는다) · updatable(수정 작업에서 값을 바꿀 수 있는가, PK · unique · 자동 증가는 처음에 false. 없으면 아직
+   * 정하지 않은 것 - 사용 화면이 처음 쓸 때 "컬럼 다시 읽기" 로 채운다) · updatableUserSet · valueOptions · dateFormat
    */
   @Column("options")
   private java.util.Map<String, Object> options;
 
+  static final String INPUT_TYPE = "inputType";
+  private static final String LABEL = "label";
+  private static final String REQUIRED = "required";
+  private static final String MAX_LENGTH = "maxLength";
+  private static final String SORTABLE = "sortable";
+  private static final String SORTABLE_USER_SET = "sortableUserSet";
+  private static final String UPDATABLE = "updatable";
+  private static final String UPDATABLE_USER_SET = "updatableUserSet";
   private static final String VALUE_OPTIONS = "valueOptions";
   private static final String DATE_FORMAT = "dateFormat";
 
@@ -83,21 +63,20 @@ public class DbField {
   }
 
   private String option(String key) {
-    return options == null || options.get(key) == null ? null : options.get(key).toString();
+    return OptionMap.string(options, key);
   }
 
-  /** 값을 넣고, 비면 키를 지운다(다 비면 null 로 - 열이 NULL 인 필드와 같게) */
-  private void setOption(String key, String value) {
-    var map =
-        options == null
-            ? new java.util.LinkedHashMap<String, Object>()
-            : new java.util.LinkedHashMap<>(options);
-    if (value == null || value.isBlank()) {
-      map.remove(key);
-    } else {
-      map.put(key, value);
-    }
-    options = map.isEmpty() ? null : map;
+  private void setOption(String key, Object value) {
+    options = OptionMap.put(options, key, value);
+  }
+
+  /** 기본값 false 인 설정은 true 일 때만 키를 둔다 */
+  private boolean flag(String key) {
+    return Boolean.TRUE.equals(OptionMap.bool(options, key));
+  }
+
+  private void setFlag(String key, boolean value) {
+    setOption(key, value ? Boolean.TRUE : null);
   }
 
   /**
@@ -159,11 +138,11 @@ public class DbField {
   }
 
   public String getLabel() {
-    return label;
+    return option(LABEL);
   }
 
   public void setLabel(String label) {
-    this.label = label;
+    setOption(LABEL, label);
   }
 
   public String getDbComment() {
@@ -183,27 +162,28 @@ public class DbField {
   }
 
   public InputType getInputType() {
-    return inputType;
+    var inputType = option(INPUT_TYPE);
+    return inputType == null ? null : InputType.valueOf(inputType);
   }
 
   public void setInputType(InputType inputType) {
-    this.inputType = inputType;
+    setOption(INPUT_TYPE, inputType == null ? null : inputType.name());
   }
 
   public boolean isRequired() {
-    return required;
+    return flag(REQUIRED);
   }
 
   public void setRequired(boolean required) {
-    this.required = required;
+    setFlag(REQUIRED, required);
   }
 
   public Integer getMaxLength() {
-    return maxLength;
+    return OptionMap.integer(options, MAX_LENGTH);
   }
 
   public void setMaxLength(Integer maxLength) {
-    this.maxLength = maxLength;
+    setOption(MAX_LENGTH, maxLength);
   }
 
   public boolean isAutoIncrement() {
@@ -215,40 +195,41 @@ public class DbField {
   }
 
   public boolean isSortable() {
-    return sortable;
+    return flag(SORTABLE);
   }
 
   public void setSortable(boolean sortable) {
-    this.sortable = sortable;
+    setFlag(SORTABLE, sortable);
   }
 
   public boolean isSortableUserSet() {
-    return sortableUserSet;
+    return flag(SORTABLE_USER_SET);
   }
 
   public void setSortableUserSet(boolean sortableUserSet) {
-    this.sortableUserSet = sortableUserSet;
+    setFlag(SORTABLE_USER_SET, sortableUserSet);
   }
 
   public Boolean getUpdatable() {
-    return updatable;
+    return OptionMap.bool(options, UPDATABLE);
   }
 
+  /** false 도 뜻이 있어(바꿀 수 없음) 그대로 둔다. null = 아직 정하지 않음 */
   public void setUpdatable(Boolean updatable) {
-    this.updatable = updatable;
+    setOption(UPDATABLE, updatable);
   }
 
   /** 수정 작업에서 바꿀 수 있는가(정하지 않았으면 바꿀 수 있는 것으로 본다) */
   public boolean isUpdatable() {
-    return !Boolean.FALSE.equals(updatable);
+    return !Boolean.FALSE.equals(getUpdatable());
   }
 
   public boolean isUpdatableUserSet() {
-    return updatableUserSet;
+    return flag(UPDATABLE_USER_SET);
   }
 
   public void setUpdatableUserSet(boolean updatableUserSet) {
-    this.updatableUserSet = updatableUserSet;
+    setFlag(UPDATABLE_USER_SET, updatableUserSet);
   }
 
   public boolean isMissingInDb() {

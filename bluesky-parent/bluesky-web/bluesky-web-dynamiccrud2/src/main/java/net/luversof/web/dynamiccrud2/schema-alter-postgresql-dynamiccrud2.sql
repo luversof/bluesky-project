@@ -153,3 +153,55 @@ ALTER TABLE "Menu" ADD COLUMN IF NOT EXISTS "listHidden" TEXT;
 
 -- 되돌리기(앱을 이전 판으로 돌린 뒤에만, 목록에서 뺀 칸이 다시 보인다)
 -- ALTER TABLE "Menu" DROP COLUMN IF EXISTS "listHidden";
+
+-- 2026-11-30 사람이 정하는 설정 칸을 options(jsonb)로(DMT2 0485bea UDP-6627)
+-- 까닭: 새 설정은 칸을 늘리지 않고 options 키로 둔다. 칸으로 남는 것은 DB 가 쓰는 값 · DB 메타에서 읽는 값뿐.
+--   Menu: pageSize(늘 있음 - 옮긴 표시도 겸함) · searchSettings · listHidden · enableExcel(true 일 때만)
+--   DbField: label · inputType(늘 있음 - 옮긴 표시도 겸함) · maxLength · updatable(false 도 둠), required · sortable · sortableUserSet · updatableUserSet(true 일 때만)
+-- 1단계: 앱 배포 전에 적용. 옛 칸 값을 options 로 옮기고(이미 옮긴 행은 건너뜀, 다시 돌려도 됨) 새 앱이 넣지 않는 NOT NULL 칸을 푼다.
+ALTER TABLE "Menu" ADD COLUMN IF NOT EXISTS "options" JSONB;
+ALTER TABLE "DbTable" ADD COLUMN IF NOT EXISTS "options" JSONB;
+DO $$
+BEGIN
+	IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'Menu' AND column_name = 'pageSize') THEN
+		UPDATE "Menu" SET "options" = coalesce("options", '{}'::jsonb) || jsonb_strip_nulls(jsonb_build_object(
+			'pageSize', "pageSize",
+			'searchSettings', "searchSettings",
+			'listHidden', nullif("listHidden", ''),
+			'enableExcel', CASE WHEN "enableExcel" THEN true END))
+		WHERE NOT coalesce("options" ? 'pageSize', false);
+		ALTER TABLE "Menu" ALTER COLUMN "pageSize" DROP NOT NULL;
+		ALTER TABLE "Menu" ALTER COLUMN "enableExcel" DROP NOT NULL;
+	END IF;
+	IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'DbField' AND column_name = 'inputType') THEN
+		UPDATE "DbField" SET "options" = coalesce("options", '{}'::jsonb) || jsonb_strip_nulls(jsonb_build_object(
+			'label', nullif("label", ''),
+			'inputType', "inputType",
+			'required', CASE WHEN "required" THEN true END,
+			'maxLength', "maxLength",
+			'sortable', CASE WHEN "sortable" THEN true END,
+			'sortableUserSet', CASE WHEN "sortableUserSet" THEN true END,
+			'updatable', "updatable",
+			'updatableUserSet', CASE WHEN "updatableUserSet" THEN true END))
+		WHERE NOT coalesce("options" ? 'inputType', false);
+		ALTER TABLE "DbField" ALTER COLUMN "inputType" DROP NOT NULL;
+		ALTER TABLE "DbField" ALTER COLUMN "required" DROP NOT NULL;
+		ALTER TABLE "DbField" ALTER COLUMN "sortable" DROP NOT NULL;
+		ALTER TABLE "DbField" ALTER COLUMN "sortableUserSet" DROP NOT NULL;
+		ALTER TABLE "DbField" ALTER COLUMN "updatableUserSet" DROP NOT NULL;
+	END IF;
+END $$;
+
+-- 확인(옮기지 못한 행 0, 0)
+-- SELECT (SELECT count(*) FROM "Menu" WHERE NOT coalesce("options" ? 'pageSize', false)), (SELECT count(*) FROM "DbField" WHERE NOT coalesce("options" ? 'inputType', false));
+
+-- 되돌리기(앱을 이전 판으로 돌린 뒤에만, 2단계 전까지만 - 옛 칸 값은 그대로 있다)
+-- ALTER TABLE "Menu" DROP COLUMN IF EXISTS "options";
+-- ALTER TABLE "DbTable" DROP COLUMN IF EXISTS "options";
+-- ALTER TABLE "DbField" ALTER COLUMN "inputType" SET NOT NULL;
+-- (DbField.options 는 valueOptions · dateFormat 도 담으므로 지우지 말 것)
+
+-- 2단계: 새 앱이 정상 동작하는 것을 확인한 뒤 따로 적용(옛 칸 값이 사라져 되돌릴 수 없다)
+-- ALTER TABLE "Menu" DROP COLUMN "pageSize", DROP COLUMN "searchSettings", DROP COLUMN "listHidden", DROP COLUMN "enableExcel";
+-- ALTER TABLE "DbField" DROP COLUMN "label", DROP COLUMN "inputType", DROP COLUMN "required", DROP COLUMN "maxLength",
+--   DROP COLUMN "sortable", DROP COLUMN "sortableUserSet", DROP COLUMN "updatable", DROP COLUMN "updatableUserSet";

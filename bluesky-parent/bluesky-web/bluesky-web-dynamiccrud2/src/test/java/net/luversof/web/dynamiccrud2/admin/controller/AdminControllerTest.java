@@ -61,7 +61,7 @@ class AdminControllerTest implements GeneralWebTest {
   @Test
   void postgresBindsUntypedTextAsColumnType() {
     var adapter = resolver.resolve("dynamiccrud2");
-    var query = "SELECT \"id\" FROM \"Menu\" WHERE \"searchSettings\" = :v";
+    var query = "SELECT \"id\" FROM \"Menu\" WHERE \"options\" = :v";
     var result =
         adapter.sample(
             query,

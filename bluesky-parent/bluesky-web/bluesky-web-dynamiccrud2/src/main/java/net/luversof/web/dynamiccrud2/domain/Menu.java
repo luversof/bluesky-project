@@ -37,19 +37,19 @@ public class Menu {
   @Column("authority")
   private String authority;
 
-  @Column("pageSize")
-  private int pageSize = 15;
+  /**
+   * 사람이 정하는 설정(JSON, UDP-6627). 키: pageSize(목록 행 수, 늘 있음 - 옛 칸 이관 표시도 겸함) ·
+   * searchSettings(SearchSettings 맵, 없으면 화면에서 정한 검색칸 없음) · listHidden(목록에서 숨길 결과 이름, 한 줄에 하나 - 자세히
+   * · 수정에는 보인다) · enableExcel
+   */
+  @Column("options")
+  private java.util.Map<String, Object> options = OptionMap.put(null, PAGE_SIZE, DEFAULT_PAGE_SIZE);
 
-  /** 검색 설정(SearchSettings 를 jsonb 로). null = 화면에서 정한 검색칸 없음 */
-  @Column("searchSettings")
-  private java.util.Map<String, Object> searchSettings;
-
-  /** 사용 화면 목록에서 숨길 결과 이름(한 줄에 하나). 자세히 · 수정에는 보인다. null = 모두 보임 */
-  @Column("listHidden")
-  private String listHidden;
-
-  @Column("enableExcel")
-  private boolean enableExcel;
+  static final String PAGE_SIZE = "pageSize";
+  private static final int DEFAULT_PAGE_SIZE = 15;
+  private static final String SEARCH_SETTINGS = "searchSettings";
+  private static final String LIST_HIDDEN = "listHidden";
+  private static final String ENABLE_EXCEL = "enableExcel";
 
   @Column("enableDisplay")
   private boolean enableDisplay = true;
@@ -112,32 +112,42 @@ public class Menu {
     this.authority = authority;
   }
 
+  public java.util.Map<String, Object> getOptions() {
+    return options;
+  }
+
+  public void setOptions(java.util.Map<String, Object> options) {
+    this.options = options;
+  }
+
   public java.util.Map<String, Object> getSearchSettings() {
-    return searchSettings;
+    return OptionMap.map(options, SEARCH_SETTINGS);
   }
 
   public void setSearchSettings(java.util.Map<String, Object> searchSettings) {
-    this.searchSettings = searchSettings;
+    options = OptionMap.put(options, SEARCH_SETTINGS, searchSettings);
   }
 
   public int getPageSize() {
-    return pageSize;
+    var pageSize = OptionMap.integer(options, PAGE_SIZE);
+    return pageSize == null ? DEFAULT_PAGE_SIZE : pageSize;
   }
 
   public void setPageSize(int pageSize) {
-    this.pageSize = pageSize;
+    options = OptionMap.put(options, PAGE_SIZE, pageSize);
   }
 
   public String getListHidden() {
-    return listHidden;
+    return OptionMap.string(options, LIST_HIDDEN);
   }
 
   public void setListHidden(String listHidden) {
-    this.listHidden = listHidden;
+    options = OptionMap.put(options, LIST_HIDDEN, listHidden);
   }
 
   /** 목록에서 숨길 결과 이름들 */
   public Set<String> listHiddenLabels() {
+    var listHidden = getListHidden();
     return listHidden == null
         ? Set.of()
         : new LinkedHashSet<>(
@@ -145,11 +155,11 @@ public class Menu {
   }
 
   public boolean isEnableExcel() {
-    return enableExcel;
+    return Boolean.TRUE.equals(OptionMap.bool(options, ENABLE_EXCEL));
   }
 
   public void setEnableExcel(boolean enableExcel) {
-    this.enableExcel = enableExcel;
+    options = OptionMap.put(options, ENABLE_EXCEL, enableExcel ? Boolean.TRUE : null);
   }
 
   public boolean isEnableDisplay() {

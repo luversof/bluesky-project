@@ -40,8 +40,20 @@ public class DbTable {
   @Column("createdDate")
   private Instant createdDate;
 
+  /** 사람이 정하는 테이블 단위 설정(jsonb, DMT2 UDP-6627). 새 설정은 칸을 늘리지 않고 여기 키로 더한다 */
+  @Column("options")
+  private java.util.Map<String, Object> options;
+
   @MappedCollection(idColumn = "dbTable_id")
   private Set<DbField> fields = new LinkedHashSet<>();
+
+  public java.util.Map<String, Object> getOptions() {
+    return options;
+  }
+
+  public void setOptions(java.util.Map<String, Object> options) {
+    this.options = options;
+  }
 
   public UUID getId() {
     return id;

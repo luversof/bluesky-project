@@ -223,8 +223,16 @@ public class FieldService {
         field.setMaxLength(column.maxLength());
         field.setSortable(sortable);
         dbTable.getFields().add(field);
-      } else if (!field.isSortableUserSet()) {
-        field.setSortable(sortable);
+      } else {
+        if (field.getInputType() == null) {
+          // 입력 방식이 빈 필드(options 이관 전 상태)는 처음 등록할 때처럼 DB 정보로 채운다(DMT2 2814fe9)
+          field.setInputType(column.inputType());
+          field.setRequired(column.required());
+          field.setMaxLength(column.maxLength());
+        }
+        if (!field.isSortableUserSet()) {
+          field.setSortable(sortable);
+        }
       }
       if (!field.isUpdatableUserSet()) {
         field.setUpdatable(updatable);

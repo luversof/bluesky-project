@@ -37,7 +37,9 @@ CREATE TABLE "DbTable" (
 	"tableName" VARCHAR(128) NOT NULL,
 	-- 마지막 "컬럼 다시 읽기" 시각
 	"columnsReadDate" TIMESTAMP WITH TIME ZONE,
-	"createdDate" TIMESTAMP WITH TIME ZONE NOT NULL
+	"createdDate" TIMESTAMP WITH TIME ZONE NOT NULL,
+	-- 사람이 정하는 테이블 단위 설정(DbTable.options 접근자). 새 설정은 칸을 늘리지 않고 여기 키로
+	"options" JSONB
 );
 
 -- catalog · schema 는 DB 마다 없을 수 있어(NULL) 빈 문자열로 맞춰 유일성을 건다
@@ -49,28 +51,18 @@ CREATE TABLE "DbField" (
 	"columnName" VARCHAR(128) NOT NULL,
 	-- 계산 · 함수 결과처럼 DB 에 없는 조회 전용 필드
 	"virtual" BOOLEAN NOT NULL DEFAULT FALSE,
-	-- 사용자 지정 라벨. 화면 제목 = 쿼리 별칭 → label → dbComment → columnName
-	"label" VARCHAR(200),
 	"dbComment" VARCHAR(1000),
 	-- DB 가 알려 준 타입 이름(예: varchar, int4)
 	"dataType" VARCHAR(100),
-	-- TEXT · NUMBER · DATE · DATETIME · BOOLEAN · TEXTAREA
-	"inputType" VARCHAR(20) NOT NULL,
-	"required" BOOLEAN NOT NULL DEFAULT FALSE,
-	"maxLength" INTEGER,
 	"autoIncrement" BOOLEAN NOT NULL DEFAULT FALSE,
-	"sortable" BOOLEAN NOT NULL DEFAULT FALSE,
-	-- 사용자가 sortable 을 바꿨으면 "컬럼 다시 읽기" 가 덮어쓰지 않는다
-	"sortableUserSet" BOOLEAN NOT NULL DEFAULT FALSE,
-	-- 수정 작업에서 값을 바꿀 수 있는가. PK · unique · 자동 증가는 처음에 FALSE. NULL = 아직 안 정함(앱이 처음 쓸 때 다시 읽어 채운다)
-	"updatable" BOOLEAN,
-	-- 사용자가 updatable 을 바꿨으면 "컬럼 다시 읽기" 가 덮어쓰지 않는다
-	"updatableUserSet" BOOLEAN NOT NULL DEFAULT FALSE,
 	-- 다시 읽었을 때 DB 에서 사라진 컬럼(지우지 않고 표시)
 	"missingInDb" BOOLEAN NOT NULL DEFAULT FALSE,
 	"displayOrder" INTEGER NOT NULL DEFAULT 0,
-	-- 선택 설정(새 설정은 열 대신 여기 키로). 키: valueOptions(한 줄에 "저장값=표시" - 목록은 표시 글자, 검색 · 입력은 셀렉트),
-	-- dateFormat(날짜 · 일시 목록 표시 형식, DateTimeFormatter 패턴)
+	-- 사람이 정하는 설정(DbField.options 접근자, 새 설정은 칸 대신 여기 키로). 키: label(화면 제목 = 쿼리 별칭 → label → dbComment → columnName) ·
+	--   inputType(TEXT · NUMBER · DATE · DATETIME · BOOLEAN · TEXTAREA) · required · maxLength · sortable · sortableUserSet(사용자가 바꿨으면
+	--   "컬럼 다시 읽기" 가 덮어쓰지 않는다) · updatable(수정 작업에서 바꿀 수 있는가, PK · unique · 자동 증가는 처음에 false, 없으면 앱이 처음 쓸 때
+	--   다시 읽어 채운다) · updatableUserSet · valueOptions(한 줄에 "저장값=표시" - 목록은 표시 글자, 검색 · 입력은 셀렉트) ·
+	--   dateFormat(날짜 · 일시 목록 표시 형식, DateTimeFormatter 패턴)
 	"options" JSONB,
 	PRIMARY KEY ("dbTable_id", "columnName")
 );
@@ -85,12 +77,9 @@ CREATE TABLE "Menu" (
 	"name" VARCHAR(100) NOT NULL,
 	-- 역할 문자열 하나(예: ROLE_ADMIN). NULL = 로그인한 사용자 누구나
 	"authority" VARCHAR(50),
-	"pageSize" INTEGER NOT NULL DEFAULT 15,
-	-- 화면에서 고른 검색칸 · 통합 검색 컬럼({"fields":[{"label","operator"}],"keyword":[label]}). NULL = 없음
-	"searchSettings" JSONB,
-	-- 사용 화면 목록에서 뺄 결과 이름(한 줄에 하나, 자세히 · 수정 · 엑셀에는 보임). NULL = 모두 보임
-	"listHidden" TEXT,
-	"enableExcel" BOOLEAN NOT NULL DEFAULT FALSE,
+	-- 사람이 정하는 설정(Menu.options 접근자). 키: pageSize · enableExcel · listHidden(사용 화면 목록에서 뺄 결과 이름, 한 줄에 하나,
+	--   자세히 · 수정 · 엑셀에는 보임) · searchSettings(화면에서 고른 검색칸 · 통합 검색 컬럼 {"fields":[{"label","operator"}],"keyword":[label]})
+	"options" JSONB,
 	"enableDisplay" BOOLEAN NOT NULL DEFAULT TRUE,
 	"displayOrder" INTEGER NOT NULL DEFAULT 0,
 	"createdDate" TIMESTAMP WITH TIME ZONE NOT NULL
