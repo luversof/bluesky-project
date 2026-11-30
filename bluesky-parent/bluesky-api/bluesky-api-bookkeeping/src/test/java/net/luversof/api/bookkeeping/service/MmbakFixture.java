@@ -17,7 +17,7 @@ final class MmbakFixture {
       """
       CREATE TABLE ZASSETGROUP (Z_PK INTEGER PRIMARY KEY, ZUID VARCHAR, ZASSETGROUPNAME VARCHAR, ZORDER INTEGER);
       CREATE TABLE ZASSET (Z_PK INTEGER PRIMARY KEY, ZUID VARCHAR, ZGROUPUID VARCHAR, ZNICNAME VARCHAR,
-        ZCARD_DAYPAY VARCHAR, ZISDEL INTEGER, ZORDER INTEGER);
+        ZCARD_DAYPAY VARCHAR, ZISDEL INTEGER, ZORDER INTEGER, ZCARDASSETUID VARCHAR);
       CREATE TABLE ZCATEGORY (Z_PK INTEGER PRIMARY KEY, ZUID VARCHAR, ZDOTYPE INTEGER, ZNAME VARCHAR,
         ZISDEL INTEGER, ZORDER INTEGER);
       CREATE TABLE ZINOUTCOME (Z_PK INTEGER PRIMARY KEY, ZUID VARCHAR, ZDO_TYPE VARCHAR, ZDATE TIMESTAMP,
@@ -25,7 +25,7 @@ final class MmbakFixture {
         ZMEMO VARCHAR, ZISDEL INTEGER, ZTXUIDTRANS VARCHAR);
       INSERT INTO ZASSETGROUP (ZUID, ZASSETGROUPNAME, ZORDER) VALUES
         ('g-cash', '현금', 0), ('g-bank', '은행', 1), ('g-card', '카드', 2), ('g-loan', '마이너스 통장', 3),
-        ('g-mine', '내가 만든 그룹', 4);
+        ('g-mine', '내가 만든 그룹', 4), ('g-check', '체크카드', 5);
       """;
 
   private final Path file;
@@ -34,7 +34,7 @@ final class MmbakFixture {
     this.file = file;
   }
 
-  /** 테이블과 기본 그룹(현금 · 은행 · 카드 · 마이너스 통장 · 이름 모를 그룹)만 있는 파일. */
+  /** 테이블과 기본 그룹(현금 · 은행 · 카드 · 마이너스 통장 · 이름 모를 그룹 · 체크카드)만 있는 파일. */
   static MmbakFixture create(Path file) {
     var fixture = new MmbakFixture(file);
     fixture.sql(SCHEMA.split(";"));

@@ -65,6 +65,39 @@ class MmbakTest {
   }
 
   @Test
+  void checkCardEntriesMoveToLinkedAccount() {
+    var file =
+        MmbakFixture.create(dir.resolve("check.mmbak"))
+            .sql(
+                """
+                INSERT INTO ZASSET (ZUID, ZGROUPUID, ZNICNAME, ZISDEL, ZORDER, ZCARDASSETUID) VALUES
+                  ('a-bank', 'g-bank', '시험 은행', 0, 1, NULL),
+                  ('a-check', 'g-check', '시험 체크', 0, 2, 'a-bank'),
+                  ('a-lonely', 'g-check', '연결 없는 체크', 0, 3, 'nowhere')
+                """,
+                "INSERT INTO ZINOUTCOME (ZUID, ZDO_TYPE, ZDATE, ZAMOUNT, ZASSETUID, ZTOASSETUID, ZISDEL)"
+                    + " VALUES ('e1', '1', 0, 100, 'a-check', NULL, 0),"
+                    + " ('e2', '0', 0, 30, 'a-check', NULL, 0),"
+                    + " ('e3', '3', 0, 50, 'a-bank', 'a-check', 0)," // 계좌 → 그 체크카드: 버린다
+                    + " ('e4', '1', 0, 10, 'a-lonely', NULL, 0),"
+                    + " ('c1', '7', 0, 5, 'a-check', NULL, 0)")
+            .file();
+
+    var data = Mmbak.read(file);
+
+    assertThat(data.assets())
+        .as("연결된 체크카드는 자산으로 들이지 않는다")
+        .extracting(Mmbak.SourceAsset::externalId)
+        .containsExactly("a-bank", "a-lonely");
+    assertThat(data.assets().get(0).openingBalance())
+        .as("체크카드 잔액수정도 계좌로")
+        .isEqualByComparingTo("5");
+    assertThat(data.entries())
+        .extracting(e -> e.externalId() + " " + e.assetId())
+        .containsExactly("e1 a-bank", "e2 a-bank", "e4 a-lonely");
+  }
+
+  @Test
   void mapsCategoriesAndSkipsDeleted() {
     var file =
         MmbakFixture.create(dir.resolve("c.mmbak"))
