@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import net.luversof.api.bookkeeping.service.StatsService;
+import net.luversof.api.bookkeeping.service.StatsService.MonthCategoryTotal;
 import net.luversof.api.bookkeeping.service.StatsService.MonthStats;
 import net.luversof.api.bookkeeping.service.StatsService.MonthTotal;
 
@@ -55,16 +56,40 @@ public class StatsController {
    *
    * @param bookId 가계부 id
    * @param userId 요청한 사용자
+   * @param start 첫 달, 있으면 months 대신 start ~ end(최대 240개월)
    * @param end 마지막 달, 비우면 오늘이 속한 달
-   * @param months 개월 수(1~36, 기본 12)
+   * @param months 개월 수(1~240, 기본 12)
    * @return 통화 · 월별 합계
    */
   @GetMapping("/trend")
   public List<MonthTotal> trend(
       @PathVariable UUID bookId,
       @RequestParam UUID userId,
+      @RequestParam(required = false) YearMonth start,
       @RequestParam(required = false) YearMonth end,
       @RequestParam(defaultValue = "12") int months) {
-    return statsService.trend(bookId, userId, end, months);
+    return start == null
+        ? statsService.trend(bookId, userId, end, months)
+        : statsService.trend(bookId, userId, start, end);
+  }
+
+  /**
+   * 기간 분류별 합계 조회
+   *
+   * <p>가계부 월 · 분류 · 통화별 합. 합이 없는 칸은 빠진다.
+   *
+   * @param bookId 가계부 id
+   * @param userId 요청한 사용자
+   * @param start 첫 달
+   * @param end 마지막 달(양 끝 포함, 최대 240개월)
+   * @return 월 · 분류 · 통화별 합계
+   */
+  @GetMapping("/categories")
+  public List<MonthCategoryTotal> categories(
+      @PathVariable UUID bookId,
+      @RequestParam UUID userId,
+      @RequestParam YearMonth start,
+      @RequestParam YearMonth end) {
+    return statsService.categories(bookId, userId, start, end);
   }
 }

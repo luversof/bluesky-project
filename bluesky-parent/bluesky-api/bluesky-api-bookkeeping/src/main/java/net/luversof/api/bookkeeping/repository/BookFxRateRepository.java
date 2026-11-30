@@ -37,6 +37,24 @@ public class BookFxRateRepository {
         .list();
   }
 
+  /** start ~ end 달(양 끝 포함, "2026-11" 꼴이라 글자 비교로 순서가 맞다). */
+  public List<BookFxRate> findByBookIdAndMonthBetween(UUID bookId, String start, String end) {
+    return jdbcClient
+        .sql(
+            """
+            SELECT "book_id", "month", "currency", "rate" FROM "BookFxRate"
+             WHERE "book_id" = ? AND "month" BETWEEN ? AND ? ORDER BY "month", "currency"
+            """)
+        .params(bookId, start, end)
+        .query((rs, i) ->
+            new BookFxRate(
+                rs.getObject("book_id", UUID.class),
+                rs.getString("month"),
+                rs.getString("currency"),
+                rs.getBigDecimal("rate")))
+        .list();
+  }
+
   public void upsert(UUID bookId, String month, String currency, BigDecimal rate) {
     jdbcClient
         .sql(

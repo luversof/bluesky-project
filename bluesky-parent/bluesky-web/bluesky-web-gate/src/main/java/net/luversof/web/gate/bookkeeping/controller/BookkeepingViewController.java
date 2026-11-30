@@ -24,6 +24,7 @@ import io.github.luversof.boot.exception.BlueskyException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import net.luversof.client.user.util.UserUtil;
+import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
 import net.luversof.web.gate.bookkeeping.constant.EntryType;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
@@ -52,6 +53,10 @@ import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CalendarDay;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CurrencyTotal;
 import net.luversof.web.gate.bookkeeping.support.BudgetView;
 import net.luversof.web.gate.bookkeeping.support.FxView;
+import net.luversof.web.gate.bookkeeping.support.Period;
+import net.luversof.web.gate.bookkeeping.support.StatsView;
+import net.luversof.web.gate.bookkeeping.support.StatsView.FlowRow;
+import net.luversof.web.gate.bookkeeping.support.StatsView.Slice;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 
 /**
@@ -190,6 +195,7 @@ public class BookkeepingViewController {
   private final FavoriteClient favoriteClient;
   private final RecurringClient recurringClient;
   private final FxRateClient fxRateClient;
+  private final BookkeepingStatsLoader statsLoader;
 
   public BookkeepingViewController(
       BookClient bookClient,
@@ -201,7 +207,8 @@ public class BookkeepingViewController {
       BudgetClient budgetClient,
       FavoriteClient favoriteClient,
       RecurringClient recurringClient,
-      FxRateClient fxRateClient) {
+      FxRateClient fxRateClient,
+      BookkeepingStatsLoader statsLoader) {
     this.bookClient = bookClient;
     this.memberClient = memberClient;
     this.assetClient = assetClient;
@@ -212,6 +219,7 @@ public class BookkeepingViewController {
     this.favoriteClient = favoriteClient;
     this.recurringClient = recurringClient;
     this.fxRateClient = fxRateClient;
+    this.statsLoader = statsLoader;
   }
 
   // ---- 목록 · 만들기
@@ -225,7 +233,7 @@ public class BookkeepingViewController {
     }
     var books = bookClient.list(UserUtil.requireUserId());
     if (books.size() == 1 && all == null) {
-      return "redirect:/bookkeeping/" + books.get(0).book().id();
+      return "redirect:/bookkeeping/" + books.get(0).book().id() + "/overview";
     }
     model.addAttribute("books", books);
     model.addAttribute("currencies", BookkeepingView.CURRENCIES);
@@ -242,7 +250,7 @@ public class BookkeepingViewController {
     var userId = UserUtil.requireUserId();
     try {
       var book = bookClient.create(userId, new BookCommand(name, baseCurrency, monthStartDay));
-      return "redirect:/bookkeeping/" + book.id();
+      return "redirect:/bookkeeping/" + book.id() + "/overview";
     } catch (BlueskyException e) {
       failed(e, response, model);
       model.addAttribute("books", bookClient.list(userId));
@@ -272,7 +280,7 @@ public class BookkeepingViewController {
   public String accept(@PathVariable String token, HttpServletResponse response, Model model) {
     try {
       var member = memberClient.accept(token, UserUtil.requireUserId());
-      return "redirect:/bookkeeping/" + member.bookId();
+      return "redirect:/bookkeeping/" + member.bookId() + "/overview";
     } catch (BlueskyException e) {
       failed(e, response, model);
       model.addAttribute("token", token);
@@ -283,6 +291,90 @@ public class BookkeepingViewController {
       }
       return "bookkeeping/invite";
     }
+  }
+
+  // ---- 개요
+
+  /** 개요에 더 싣는 것(월 화면 한 장 page 와 함께 그린다 - 예산 · 반복 조각을 그대로 쓴다). */
+  public record OverviewPage(
+      String currency,
+      FlowRow now,
+      FlowRow before,
+      List<FlowRow> trend,
+      String topCurrency,
+      List<Slice> top,
+      Map<UUID, BigDecimal> topBefore,
+      List<Entry> recent,
+      List<String> fxMissing) {}
+
+  static final int OVERVIEW_MONTHS = 12;
+  static final int OVERVIEW_TOP = 5;
+  static final int OVERVIEW_RECENT = 10;
+
+  /** 개요: 이번 달 핵심 숫자 · 12개월 수입 · 지출 · 지출 많은 분류 · 예산 · 다가오는 반복 · 최근 내역. 외화가 있으면 기준통화로 환산. */
+  @GetMapping("/{bookId}/overview")
+  public String overview(
+      @PathVariable UUID bookId,
+      HttpServletRequest request,
+      HttpServletResponse response,
+      Model model) {
+    if (StockViewSupport.isNotAuthenticated()) {
+      return StockViewSupport.loginRedirectView(request);
+    }
+    var userId = UserUtil.requireUserId();
+    var view =
+        monthView(
+            bookId, userId, null, null, null, null, null, null, null, null, null, null, response,
+            model);
+    if (!"bookkeeping/month".equals(view)) {
+      return view;
+    }
+    var page = (MonthPage) model.getAttribute("page");
+    var book = page.book();
+    var current = page.range().month();
+    var last12 =
+        new Period("last12", current.minusMonths(OVERVIEW_MONTHS - 1L), current, Period.Unit.MONTH);
+    var flow = statsLoader.flow(bookId, userId, book, last12.start(), current, StatsView.CONVERTED);
+    var trend = StatsView.flowRows(flow.rows(), last12);
+    var cats =
+        statsLoader.categories(
+            bookId, userId, book, current.minusMonths(1), current, StatsView.CONVERTED);
+    var thisMonth = new Period("thisMonth", current, current, Period.Unit.MONTH);
+    var lastMonth =
+        new Period("lastMonth", current.minusMonths(1), current.minusMonths(1), Period.Unit.MONTH);
+    var top =
+        StatsView.slices(
+            StatsView.sumCategories(cats.rows(), thisMonth),
+            page.categories(),
+            cats.displayCurrency(),
+            CategoryKind.EXPENSE,
+            null);
+    var missing = new java.util.TreeSet<String>();
+    if (flow.fxMissing() != null) {
+      missing.addAll(flow.fxMissing());
+    }
+    if (cats.fxMissing() != null) {
+      missing.addAll(cats.fxMissing());
+    }
+    model.addAttribute(
+        "overview",
+        new OverviewPage(
+            flow.displayCurrency(),
+            trend.get(trend.size() - 1),
+            trend.get(trend.size() - 2),
+            trend,
+            cats.displayCurrency(),
+            top.subList(0, Math.min(OVERVIEW_TOP, top.size())),
+            StatsView.amounts(
+                StatsView.slices(
+                    StatsView.sumCategories(cats.rows(), lastMonth),
+                    page.categories(),
+                    cats.displayCurrency(),
+                    CategoryKind.EXPENSE,
+                    null)),
+            page.entries().subList(0, Math.min(OVERVIEW_RECENT, page.entries().size())),
+            List.copyOf(missing)));
+    return "bookkeeping/overview";
   }
 
   // ---- 월 화면

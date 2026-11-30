@@ -1319,6 +1319,13 @@ html.sidebar-collapsed .stock-sidebar .sidebar-label {
 html.sidebar-collapsed .stock-sidebar .menu a { padding-left: 0.625rem; padding-right: 0; }
 html.sidebar-collapsed .stock-sidebar .sidebar-collapse-btn { justify-content: center; gap: 0; padding-left: 0.5rem; padding-right: 0.5rem; }
 html.sidebar-collapsed .sidebar-toggle-icon { transform: rotate(180deg); }
+/* 메뉴 묶음 제목(sidebar/group): 접히면 라벨이 사라진 자리에 가는 구분선만 남긴다 */
+.stock-sidebar .sidebar-group { transition: height 0.2s ease; }
+html.sidebar-collapsed .stock-sidebar .sidebar-group { height: 0.75rem; }
+html.sidebar-collapsed .stock-sidebar .sidebar-group::after {
+	content: ""; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.25rem;
+	border-top: 1px solid var(--color-base-300);
+}
 
 /* PoE 게임식 아이템 툴팁 — 어두운 배경 + 희귀도색 테두리/헤더, 밝은 파란 모드 텍스트.
    테마와 무관하게 항상 게임처럼 어둡게 고정. 희귀도 색은 인라인 border-color / --rarity 로 주입. */

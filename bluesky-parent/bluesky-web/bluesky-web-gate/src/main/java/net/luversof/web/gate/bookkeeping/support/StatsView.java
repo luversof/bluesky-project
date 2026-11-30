@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,6 +18,7 @@ import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
 import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthTotal;
 
 /**
@@ -229,6 +231,190 @@ public final class StatsView {
         + ",\"values\":["
         + String.join(",", expense)
         + "]}]}";
+  }
+
+  // ---- 기간 통계(분석 화면 공통 기간 Period)
+
+  /** 현금흐름 표 한 줄. cumulative 는 기간 처음부터 이 칸까지 순수입 합. */
+  public record FlowRow(
+      String label, BigDecimal income, BigDecimal expense, BigDecimal net, BigDecimal cumulative) {
+
+    /** 저축률(순수입 / 수입, %). 수입이 없으면 null. */
+    public BigDecimal savingsRate() {
+      return income.signum() <= 0 ? null : percent(net, income);
+    }
+  }
+
+  /** 한 통화 월별 합을 기간 단위 칸으로. 내역 없는 칸도 0 으로 남긴다. 기간 밖 달은 버린다. */
+  public static List<FlowRow> flowRows(List<MonthTotal> monthly, Period period) {
+    var sums = new LinkedHashMap<String, BigDecimal[]>();
+    period.buckets().forEach(b -> sums.put(b, new BigDecimal[] {BigDecimal.ZERO, BigDecimal.ZERO}));
+    for (var t : monthly) {
+      if (period.contains(t.month())) {
+        var sum = sums.get(period.bucket(t.month()));
+        sum[0] = sum[0].add(t.income());
+        sum[1] = sum[1].add(t.expense());
+      }
+    }
+    var result = new ArrayList<FlowRow>();
+    var cumulative = BigDecimal.ZERO;
+    for (var e : sums.entrySet()) {
+      var net = e.getValue()[0].subtract(e.getValue()[1]);
+      cumulative = cumulative.add(net);
+      result.add(new FlowRow(e.getKey(), e.getValue()[0], e.getValue()[1], net, cumulative));
+    }
+    return result;
+  }
+
+  /** 칸들의 합(label 은 표 바닥 줄 이름). */
+  public static FlowRow flowTotal(List<FlowRow> rows, String label) {
+    var income = rows.stream().map(FlowRow::income).reduce(BigDecimal.ZERO, BigDecimal::add);
+    var expense = rows.stream().map(FlowRow::expense).reduce(BigDecimal.ZERO, BigDecimal::add);
+    var net = income.subtract(expense);
+    return new FlowRow(label, income, expense, net, net);
+  }
+
+  /** 월 · 분류 합을 달마다 그 달 환율로 기준통화로. 환율이 없는 통화 · 달은 빼고 missing 에. */
+  public static List<MonthCategoryTotal> convertMonthly(
+      List<MonthCategoryTotal> monthly,
+      String base,
+      Map<YearMonth, Map<String, BigDecimal>> rates,
+      Set<String> missing) {
+    var result = new ArrayList<MonthCategoryTotal>();
+    for (var t : monthly) {
+      var amount =
+          FxView.toBase(t.amount(), t.currency(), base, rates.getOrDefault(t.month(), Map.of()));
+      if (amount == null) {
+        missing.add(t.currency() + " " + t.month());
+      } else {
+        result.add(new MonthCategoryTotal(t.month(), t.categoryId(), t.kind(), base, amount));
+      }
+    }
+    return result;
+  }
+
+  /** 기간 안 달만 분류 · 통화별로 합친다(slices 의 입력). */
+  public static List<CategoryTotal> sumCategories(List<MonthCategoryTotal> monthly, Period period) {
+    var sums = new LinkedHashMap<String, CategoryTotal>();
+    for (var t : monthly) {
+      if (period.contains(t.month())) {
+        sums.merge(
+            t.categoryId() + "|" + t.currency(),
+            new CategoryTotal(t.categoryId(), t.kind(), t.currency(), t.amount()),
+            (a, b) ->
+                new CategoryTotal(
+                    a.categoryId(), a.kind(), a.currency(), a.amount().add(b.amount())));
+      }
+    }
+    return new ArrayList<>(sums.values());
+  }
+
+  /** 조각 id → 금액(전기 대비 열이 찾아 쓴다). */
+  public static Map<UUID, BigDecimal> amounts(List<Slice> slices) {
+    var result = new LinkedHashMap<UUID, BigDecimal>();
+    slices.forEach(s -> result.put(s.categoryId(), s.amount()));
+    return result;
+  }
+
+  /** 증감률(%, 소수 첫째 자리). 이전 값이 없거나 0 이면 null(비교할 것이 없다). */
+  public static BigDecimal change(BigDecimal now, BigDecimal before) {
+    if (before == null || before.signum() == 0) {
+      return null;
+    }
+    return percent(now.subtract(before), before.abs());
+  }
+
+  /**
+   * 분류 × 기간 칸 표. 행은 slices 와 같은 묶음(대분류 또는 펼친 대분류의 소분류), 칸 색 농도는 표 전체 최대값 대비.
+   *
+   * @param cells 조각 id → 칸마다 금액(columns 와 같은 순서)
+   */
+  public record Heat(List<String> columns, Map<UUID, List<BigDecimal>> cells, BigDecimal max) {
+
+    public List<BigDecimal> row(UUID categoryId) {
+      return cells.getOrDefault(categoryId, Collections.nCopies(columns.size(), BigDecimal.ZERO));
+    }
+
+    /** 0(빈 칸) ~ 5(가장 진함). */
+    public int level(BigDecimal amount) {
+      if (amount.signum() <= 0 || max.signum() <= 0) {
+        return 0;
+      }
+      int level =
+          amount.multiply(BigDecimal.valueOf(5)).divide(max, 0, RoundingMode.CEILING).intValue();
+      return Math.clamp(level, 1, 5);
+    }
+  }
+
+  public static Heat heat(
+      List<MonthCategoryTotal> monthly,
+      List<Category> categories,
+      String currency,
+      CategoryKind kind,
+      UUID parent,
+      Period period) {
+    var columns = period.buckets();
+    var cells = new LinkedHashMap<UUID, List<BigDecimal>>();
+    var max = BigDecimal.ZERO;
+    for (int i = 0; i < columns.size(); i++) {
+      var column = columns.get(i);
+      var inColumn =
+          monthly.stream()
+              .filter(t -> period.contains(t.month()) && period.bucket(t.month()).equals(column))
+              .toList();
+      for (var s : slices(sumCategories(inColumn, period), categories, currency, kind, parent)) {
+        cells
+            .computeIfAbsent(
+                s.categoryId(),
+                k -> new ArrayList<>(Collections.nCopies(columns.size(), BigDecimal.ZERO)))
+            .set(i, s.amount());
+        max = max.max(s.amount());
+      }
+    }
+    return new Heat(columns, cells, max);
+  }
+
+  /** 현금흐름 차트 JSON: 수입 · 지출 막대와 순수입 선. prior 가 있으면 전년 수입 · 지출 점선을 더한다. */
+  public static String flowJson(
+      List<FlowRow> rows,
+      List<FlowRow> prior,
+      String incomeLabel,
+      String expenseLabel,
+      String netLabel,
+      String priorIncomeLabel,
+      String priorExpenseLabel) {
+    var series = new ArrayList<String>();
+    series.add(seriesJson(incomeLabel, rows.stream().map(FlowRow::income).toList(), "bar", false));
+    series.add(
+        seriesJson(expenseLabel, rows.stream().map(FlowRow::expense).toList(), "bar", false));
+    series.add(seriesJson(netLabel, rows.stream().map(FlowRow::net).toList(), "line", false));
+    if (prior != null) {
+      series.add(
+          seriesJson(priorIncomeLabel, prior.stream().map(FlowRow::income).toList(), "line", true));
+      series.add(
+          seriesJson(
+              priorExpenseLabel, prior.stream().map(FlowRow::expense).toList(), "line", true));
+    }
+    var labels = rows.stream().map(r -> jsonString(r.label())).toList();
+    return "{\"labels\":["
+        + String.join(",", labels)
+        + "],\"series\":["
+        + String.join(",", series)
+        + "]}";
+  }
+
+  private static String seriesJson(
+      String label, List<BigDecimal> values, String type, boolean dashed) {
+    var numbers = values.stream().map(v -> v.stripTrailingZeros().toPlainString()).toList();
+    return "{\"label\":"
+        + jsonString(label)
+        + ",\"type\":\""
+        + type
+        + "\",\"dashed\":"
+        + dashed
+        + ",\"values\":["
+        + String.join(",", numbers)
+        + "]}";
   }
 
   static BigDecimal percent(BigDecimal amount, BigDecimal total) {

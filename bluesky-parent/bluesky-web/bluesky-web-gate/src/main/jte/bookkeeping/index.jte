@@ -26,7 +26,7 @@
 			<ul class="grid gap-3 sm:grid-cols-2 mb-6">
 				@for(var s : books)
 					<li>
-						<a href="/bookkeeping/${s.book().id().toString()}" class="card bg-base-100 border border-base-200 rounded-box shadow-sm hover:bg-base-200 transition-colors">
+						<a href="/bookkeeping/${s.book().id().toString()}/overview" class="card bg-base-100 border border-base-200 rounded-box shadow-sm hover:bg-base-200 transition-colors">
 							<div class="card-body p-4">
 								<h2 class="card-title text-base wrap-anywhere">${s.book().name()}</h2>
 								<p class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.role." + s.role().name())} · ${s.book().baseCurrency()}</p>

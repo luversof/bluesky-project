@@ -25,6 +25,14 @@ public interface FxRateClient {
   List<FxRate> list(
       @PathVariable UUID bookId, @RequestParam UUID userId, @RequestParam String month);
 
+  /** start ~ end 달(양 끝 포함)의 환율 전부. */
+  @GetExchange("/range")
+  List<FxRate> range(
+      @PathVariable UUID bookId,
+      @RequestParam UUID userId,
+      @RequestParam String start,
+      @RequestParam String end);
+
   @PutExchange
   List<FxRate> set(
       @PathVariable UUID bookId, @RequestParam UUID userId, @RequestBody FxRateCommand command);

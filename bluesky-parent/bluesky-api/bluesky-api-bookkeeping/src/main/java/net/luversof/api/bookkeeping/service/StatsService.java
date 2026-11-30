@@ -3,15 +3,18 @@ package net.luversof.api.bookkeeping.service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
 import net.luversof.api.bookkeeping.constant.BookkeepingErrorCode;
+import net.luversof.api.bookkeeping.constant.CategoryKind;
 import net.luversof.api.bookkeeping.domain.CategoryTotal;
 import net.luversof.api.bookkeeping.domain.DailyTotal;
 import net.luversof.api.bookkeeping.repository.BookRepository;
@@ -21,7 +24,8 @@ import net.luversof.api.bookkeeping.repository.EntryQuery;
 @Service
 public class StatsService {
 
-  static final int MAX_TREND_MONTHS = 36;
+  /** 기간 통계 최대 길이(20년). */
+  static final int MAX_TREND_MONTHS = 240;
 
   /** 한 달: 기간, 날짜별 합(달력), 분류별 합(원 그래프). */
   public record MonthStats(
@@ -30,6 +34,10 @@ public class StatsService {
   /** 월 · 통화별 수입 · 지출 합(막대 그래프). */
   public record MonthTotal(
       YearMonth month, String currency, BigDecimal income, BigDecimal expense) {}
+
+  /** 가계부 월 · 분류 · 통화별 합(분류별 지출 기간 통계 · 분류 × 월 표). 0 인 칸은 없다. */
+  public record MonthCategoryTotal(
+      YearMonth month, UUID categoryId, CategoryKind kind, String currency, BigDecimal amount) {}
 
   private final BookRepository bookRepository;
   private final EntryQuery entryQuery;
@@ -51,7 +59,43 @@ public class StatsService {
         entryQuery.categoryTotals(bookId, range.from(), range.to()));
   }
 
-  /** end 까지 months 개월(1~36). 내역이 있는 통화마다 모든 달을 채운다(없는 달은 0). */
+  /** start ~ end 달(양 끝 포함, 최대 240개월). end 가 null 이면 오늘이 속한 달. */
+  public List<MonthTotal> trend(UUID bookId, UUID userId, YearMonth start, YearMonth end) {
+    var last = end == null ? range(bookId, null).month() : end;
+    var months = start == null ? 0 : ChronoUnit.MONTHS.between(start, last) + 1;
+    if (months < 1 || months > MAX_TREND_MONTHS) {
+      throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+    }
+    return trend(bookId, userId, last, (int) months);
+  }
+
+  /** start ~ end 달(양 끝 포함, 최대 240개월)의 달 · 분류 · 통화별 합. */
+  public List<MonthCategoryTotal> categories(
+      UUID bookId, UUID userId, YearMonth start, YearMonth end) {
+    bookAccess.requireMember(bookId, userId);
+    if (start == null
+        || end == null
+        || start.isAfter(end)
+        || ChronoUnit.MONTHS.between(start, end) + 1 > MAX_TREND_MONTHS) {
+      throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+    }
+    int startDay = startDay(bookId);
+    var first = MonthRange.of(start, startDay);
+    var last = MonthRange.of(end, startDay);
+    var sums = new TreeMap<String, MonthCategoryTotal>();
+    for (var d : entryQuery.categoryDailyTotals(bookId, first.from(), last.to())) {
+      var month = MonthRange.monthOf(d.date(), startDay);
+      sums.merge(
+          month + "|" + d.categoryId() + "|" + d.currency(),
+          new MonthCategoryTotal(month, d.categoryId(), d.kind(), d.currency(), d.amount()),
+          (a, b) ->
+              new MonthCategoryTotal(
+                  a.month(), a.categoryId(), a.kind(), a.currency(), a.amount().add(b.amount())));
+    }
+    return new ArrayList<>(sums.values());
+  }
+
+  /** end 까지 months 개월(1~240). 내역이 있는 통화마다 모든 달을 채운다(없는 달은 0). */
   public List<MonthTotal> trend(UUID bookId, UUID userId, YearMonth end, int months) {
     bookAccess.requireMember(bookId, userId);
     if (months < 1 || months > MAX_TREND_MONTHS) {

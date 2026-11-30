@@ -173,6 +173,36 @@ public class EntryQuery {
         .list();
   }
 
+  /** 하루 · 분류 · 통화별 합. 통계가 가계부 월(월 시작일)로 다시 묶는다. */
+  public record CategoryDayTotal(
+      LocalDate date, UUID categoryId, CategoryKind kind, String currency, BigDecimal amount) {}
+
+  public List<CategoryDayTotal> categoryDailyTotals(UUID bookId, LocalDate from, LocalDate to) {
+    return jdbcClient
+        .sql(
+            """
+            SELECT e."entryDate" AS "date", e."category_id" AS "categoryId", c."kind" AS "kind",
+                   a."currency" AS "currency", SUM(e."amount") AS "amount"
+              FROM "Entry" e
+              JOIN "Asset" a ON a."id" = e."asset_id"
+              JOIN "Category" c ON c."id" = e."category_id"
+             WHERE e."book_id" = :bookId AND e."type" <> 'TRANSFER'
+               AND e."entryDate" BETWEEN :from AND :to
+             GROUP BY e."entryDate", e."category_id", c."kind", a."currency"
+            """)
+        .param("bookId", bookId)
+        .param("from", from)
+        .param("to", to)
+        .query((rs, rowNum) ->
+            new CategoryDayTotal(
+                rs.getObject("date", LocalDate.class),
+                rs.getObject("categoryId", UUID.class),
+                CategoryKind.valueOf(rs.getString("kind")),
+                rs.getString("currency"),
+                rs.getBigDecimal("amount")))
+        .list();
+  }
+
   /** 신용카드 자산의 지출(결제 예정액 계산용), 기간 양 끝 포함. */
   public List<CardExpense> cardExpenses(UUID bookId, LocalDate from, LocalDate to) {
     return jdbcClient

@@ -343,6 +343,31 @@ class BookkeepingDbTest {
     assertError(
         () -> statsService.trend(book.id(), owner, YearMonth.of(2026, 12), 0),
         BookkeepingErrorCode.INVALID_REQUEST);
+    assertThat(statsService.trend(book.id(), owner, YearMonth.of(2026, 10), YearMonth.of(2026, 12)))
+        .isEqualTo(trend);
+
+    // 분류 기간 합: 가계부 월로 묶는다(11-25 는 12월)
+    assertThat(
+            statsService.categories(
+                book.id(), owner, YearMonth.of(2026, 11), YearMonth.of(2026, 12)))
+        .extracting(c ->
+            c.month()
+                + " "
+                + (c.categoryId().equals(food.id()) ? "food" : "salary")
+                + " "
+                + c.currency()
+                + " "
+                + c.amount().stripTrailingZeros().toPlainString())
+        .containsExactlyInAnyOrder(
+            "2026-11 salary KRW 3000000",
+            "2026-11 food KRW 15000",
+            "2026-11 food USD 3.5",
+            "2026-12 food KRW 7000");
+    assertError(
+        () ->
+            statsService.categories(
+                book.id(), owner, YearMonth.of(2026, 12), YearMonth.of(2026, 11)),
+        BookkeepingErrorCode.INVALID_REQUEST);
     bookService.delete(book.id(), owner);
   }
 

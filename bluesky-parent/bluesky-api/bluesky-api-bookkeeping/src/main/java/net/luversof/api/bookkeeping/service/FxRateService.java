@@ -45,6 +45,16 @@ public class FxRateService {
     return bookFxRateRepository.findByBookIdAndMonth(bookId, month.toString());
   }
 
+  /** start ~ end 달의 환율 전부(통계 기간 환산용 - 달마다 부르지 않게). */
+  public List<BookFxRate> list(UUID bookId, UUID userId, YearMonth start, YearMonth end) {
+    bookAccess.requireMember(bookId, userId);
+    if (start == null || end == null || start.isAfter(end)) {
+      throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+    }
+    return bookFxRateRepository.findByBookIdAndMonthBetween(
+        bookId, start.toString(), end.toString());
+  }
+
   /** 넣기 · 바꾸기 · 지우기. 바뀐 뒤 그 달 목록. */
   @Transactional(transactionManager = "bookkeepingTransactionManager")
   public List<BookFxRate> set(UUID bookId, UUID userId, FxRateCommand c) {

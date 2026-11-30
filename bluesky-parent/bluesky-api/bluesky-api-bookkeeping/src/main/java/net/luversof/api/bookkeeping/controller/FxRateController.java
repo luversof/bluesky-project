@@ -47,6 +47,24 @@ public class FxRateController {
   }
 
   /**
+   * 기간 환율 목록 조회
+   *
+   * @param bookId 가계부 id
+   * @param userId 요청한 사용자
+   * @param start 첫 달(예: 2026-01)
+   * @param end 마지막 달(양 끝 포함)
+   * @return 달 · 통화별 환율
+   */
+  @GetMapping("/range")
+  public List<BookFxRate> range(
+      @PathVariable UUID bookId,
+      @RequestParam UUID userId,
+      @RequestParam YearMonth start,
+      @RequestParam YearMonth end) {
+    return fxRateService.list(bookId, userId, start, end);
+  }
+
+  /**
    * 월 환율 설정
    *
    * <p>rate 를 비우거나 0 이면 지운다. 바뀐 뒤 그 달 목록을 돌려준다.

@@ -188,6 +188,26 @@ class ControllerBindingTest {
   }
 
   @Test
+  void trendAndCategoriesBindPeriod() throws Exception {
+    var start = YearMonth.of(2025, 1);
+    var end = YearMonth.of(2026, 11);
+    mvc.perform(
+            get("/api/books/{bookId}/stats/trend", BOOK)
+                .param("userId", USER.toString())
+                .param("start", "2025-01")
+                .param("end", "2026-11"))
+        .andExpect(status().isOk());
+    verify(statsService).trend(BOOK, USER, start, end);
+    mvc.perform(
+            get("/api/books/{bookId}/stats/categories", BOOK)
+                .param("userId", USER.toString())
+                .param("start", "2025-01")
+                .param("end", "2026-11"))
+        .andExpect(status().isOk());
+    verify(statsService).categories(BOOK, USER, start, end);
+  }
+
+  @Test
   void deleteAssetReportsHiddenOrDeleted() throws Exception {
     var asset = UUID.randomUUID();
     when(assetService.delete(BOOK, USER, asset)).thenReturn(false);

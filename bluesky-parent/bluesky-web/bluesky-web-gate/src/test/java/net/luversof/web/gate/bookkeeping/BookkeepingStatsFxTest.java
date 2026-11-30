@@ -3,7 +3,6 @@ package net.luversof.web.gate.bookkeeping;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
-import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthTotal;
 import net.luversof.web.gate.bookkeeping.support.StatsView;
 
@@ -82,7 +80,7 @@ class BookkeepingStatsFxTest {
     var page =
         new StatsPage(
             BookkeepingScreenTest.book(),
-            new MonthRange(NOV, LocalDate.of(2026, 10, 25), LocalDate.of(2026, 11, 24)),
+            BookkeepingStatsScreenTest.NOV,
             StatsView.CONVERTED,
             List.of("KRW", "USD"),
             CategoryKind.EXPENSE,
@@ -93,7 +91,8 @@ class BookkeepingStatsFxTest {
                 "KRW",
                 CategoryKind.EXPENSE,
                 null),
-            List.of(new MonthTotal(NOV, "KRW", BigDecimal.ZERO, new BigDecimal("100000"))),
+            Map.of(),
+            null,
             null,
             List.of("USD 2026-10"));
     assertThat(page.displayCurrency()).isEqualTo("KRW");

@@ -2,8 +2,10 @@ package net.luversof.web.gate.bookkeeping.support;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Currency;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -43,6 +45,17 @@ public final class FxView {
 
   public static Map<String, BigDecimal> rates(List<FxRate> rates) {
     return rates.stream().collect(Collectors.toMap(FxRate::currency, FxRate::rate));
+  }
+
+  /** 기간 환율을 달별로(달 → 통화 → rate). 환율이 없는 달은 빠진다. */
+  public static Map<YearMonth, Map<String, BigDecimal>> ratesByMonth(List<FxRate> rates) {
+    var result = new HashMap<YearMonth, Map<String, BigDecimal>>();
+    for (var r : rates) {
+      result
+          .computeIfAbsent(YearMonth.parse(r.month()), m -> new HashMap<>())
+          .put(r.currency(), r.rate());
+    }
+    return result;
   }
 
   /** 외화 합계가 없으면 null(보여 줄 것이 없다). rates 가 null 이면 못 불러온 것. */

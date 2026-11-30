@@ -1,0 +1,131 @@
+package net.luversof.web.gate.bookkeeping.controller;
+
+import java.math.BigDecimal;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.function.Function;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book;
+import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthTotal;
+import net.luversof.web.gate.bookkeeping.support.FxView;
+import net.luversof.web.gate.bookkeeping.support.StatsView;
+
+/**
+ * 분석 화면(개요 · 수입 · 지출 · 분류별) 공통: 기간 합을 받아 통화를 고른다. "기준통화 환산"이면 달마다 그 달 환율로 바꾼다.
+ *
+ * <p>환율은 기간을 한 번에 받는다(달마다 부르면 긴 기간에 수백 번이 된다).
+ */
+@Component
+class BookkeepingStatsLoader {
+
+  private static final Logger log = LoggerFactory.getLogger(BookkeepingStatsLoader.class);
+
+  /**
+   * 고른 통화의 행들.
+   *
+   * @param currency 고른 값(통화 또는 StatsView.CONVERTED)
+   * @param displayCurrency 행의 통화(환산이면 기준통화)
+   * @param fxMissing 환산일 때 환율이 없어 뺀 "USD 2026-11" 들, 아니면 null
+   */
+  record Picked<T>(
+      List<String> currencies,
+      String currency,
+      String displayCurrency,
+      List<T> rows,
+      List<String> fxMissing) {
+
+    boolean converted() {
+      return StatsView.CONVERTED.equals(currency);
+    }
+  }
+
+  private final StatsClient statsClient;
+  private final FxRateClient fxRateClient;
+
+  BookkeepingStatsLoader(StatsClient statsClient, FxRateClient fxRateClient) {
+    this.statsClient = statsClient;
+    this.fxRateClient = fxRateClient;
+  }
+
+  /** start ~ end 월별 수입 · 지출. */
+  Picked<MonthTotal> flow(
+      UUID bookId, UUID userId, Book book, YearMonth start, YearMonth end, String requested) {
+    var all = statsClient.trendRange(bookId, userId, start.toString(), end.toString());
+    return pick(
+        bookId,
+        userId,
+        book,
+        start,
+        end,
+        requested,
+        all,
+        MonthTotal::currency,
+        (rates, missing) -> StatsView.convertTrend(all, book.baseCurrency(), rates, missing),
+        currency -> StatsView.trend(all, currency));
+  }
+
+  /** start ~ end 월 · 분류별 합. */
+  Picked<MonthCategoryTotal> categories(
+      UUID bookId, UUID userId, Book book, YearMonth start, YearMonth end, String requested) {
+    var all = statsClient.categories(bookId, userId, start.toString(), end.toString());
+    return pick(
+        bookId,
+        userId,
+        book,
+        start,
+        end,
+        requested,
+        all,
+        MonthCategoryTotal::currency,
+        (rates, missing) -> StatsView.convertMonthly(all, book.baseCurrency(), rates, missing),
+        currency -> all.stream().filter(t -> t.currency().equals(currency)).toList());
+  }
+
+  private interface Converter<T> {
+    List<T> convert(Map<YearMonth, Map<String, BigDecimal>> rates, TreeSet<String> missing);
+  }
+
+  private <T> Picked<T> pick(
+      UUID bookId,
+      UUID userId,
+      Book book,
+      YearMonth start,
+      YearMonth end,
+      String requested,
+      List<T> all,
+      Function<T, String> currencyOf,
+      Converter<T> converter,
+      Function<String, List<T>> filter) {
+    var currencies = all.stream().map(currencyOf).distinct().sorted().toList();
+    var base = book.baseCurrency();
+    if (StatsView.CONVERTED.equals(requested) && currencies.size() > 1) {
+      var missing = new TreeSet<String>();
+      var rows = converter.convert(rates(bookId, userId, start, end), missing);
+      return new Picked<>(currencies, StatsView.CONVERTED, base, rows, List.copyOf(missing));
+    }
+    var picked = StatsView.pickCurrency(requested, currencies, base);
+    return new Picked<>(currencies, picked, picked, filter.apply(picked), null);
+  }
+
+  /** 못 불러오면 빈 표(외화는 모두 "환율 없음"으로 빠진다). */
+  private Map<YearMonth, Map<String, BigDecimal>> rates(
+      UUID bookId, UUID userId, YearMonth start, YearMonth end) {
+    try {
+      return FxView.ratesByMonth(
+          fxRateClient.range(bookId, userId, start.toString(), end.toString()));
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping fx rates unavailable: {} ~ {}", start, end, e);
+      return Map.of();
+    }
+  }
+}
