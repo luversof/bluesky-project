@@ -369,12 +369,15 @@
 											@if("monthly-dividend".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif
 											<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.dividend.per.share")}</span>
 										</a>
+										<%-- 계산 설명은 아래 "이 숫자는 이렇게 만듭니다" 까지 내려가지 않게 제목 옆 툴팁으로도 준다(사용자 요청 2026-11-30). 정렬 링크 밖에 둔다 - 안에 두면 아이콘을 눌러도 정렬된다. --%>
+										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.criteria.one"))
 									</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"taxable-base".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=taxable-base&direction=${"taxable-base".equals(monthlyEtfSort) && "asc".equals(monthlyEtfDirection) ? "desc" : "asc"}" class="link link-hover inline-flex items-center justify-end gap-1 font-medium">
 											@if("taxable-base".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif
 											<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.taxable")}</span>
 										</a>
+										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.taxable.help"))
 									</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"expense-ratio".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=expense-ratio&direction=${"expense-ratio".equals(monthlyEtfSort) && "asc".equals(monthlyEtfDirection) ? "desc" : "asc"}" class="link link-hover">
@@ -383,7 +386,7 @@
 											<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio.desc")}</div>
 										</a>
 									</th>
-									<th scope="col" class="align-bottom text-right">${MessageUtil.getMessage("stock.monthly.etf.table.header.price")}</th>
+									<th scope="col" class="align-bottom text-right">${MessageUtil.getMessage("stock.monthly.etf.table.header.price")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.criteria.three"))</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"max-drawdown".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=max-drawdown&direction=${"max-drawdown".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
 											@if("max-drawdown".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif
@@ -403,6 +406,7 @@
 											@if("annual-yield".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif
 											<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.yield")}</span>
 										</a>
+										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.criteria.two"))
 									</th>
 									<%-- 점수 열(사용자 요청 2026-09-30: "점수 기준에 대한 설명도 추가해주고 점수 기준으로 정렬해서 볼 수 있으면").
 									     "지금 눈여겨볼 종목" 과 같은 셈 - 바로 왼쪽 연배당에서 분배금이 줄어든 만큼 뺀다. 칸 안에 그 뺄셈을 적는다. --%>
