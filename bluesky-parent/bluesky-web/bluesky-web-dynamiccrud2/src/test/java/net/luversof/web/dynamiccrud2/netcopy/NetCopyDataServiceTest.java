@@ -48,7 +48,7 @@ class NetCopyDataServiceTest implements GeneralWebTest {
       var mainMenu = menuService.saveMainMenu(null, owner.getId(), "main", "main");
       menuService.createMenu(mainMenu.getId(), "list", "list", "dynamiccrud2", ref);
       var row = new LinkedHashMap<String, Object>();
-      var current = adapter.currentRow(ref, columns, Map.of("id", owner.getId().toString()));
+      var current = adapter.currentRow(ref, columns, Map.of("id", owner.getId()));
       for (int i = 0; i < columns.size(); i++) {
         row.put(
             columns.get(i), current.get(i) == null ? null : ValueConverter.toText(current.get(i)));
