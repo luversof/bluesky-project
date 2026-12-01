@@ -162,6 +162,7 @@ class BookkeepingAnalysisTest {
             "KRW",
             top,
             Map.of(food.id(), new BigDecimal("1000")),
+            false,
             List.of(entry),
             List.of());
     var html =

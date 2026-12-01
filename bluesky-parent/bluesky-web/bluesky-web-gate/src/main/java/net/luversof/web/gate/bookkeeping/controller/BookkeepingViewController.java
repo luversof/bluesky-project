@@ -304,6 +304,7 @@ public class BookkeepingViewController {
       String topCurrency,
       List<Slice> top,
       Map<UUID, BigDecimal> topBefore,
+      boolean topLastMonth,
       List<Entry> recent,
       List<String> fxMissing) {}
 
@@ -338,17 +339,13 @@ public class BookkeepingViewController {
     var trend = StatsView.flowRows(flow.rows(), last12);
     var cats =
         statsLoader.categories(
-            bookId, userId, book, current.minusMonths(1), current, StatsView.CONVERTED);
-    var thisMonth = new Period("thisMonth", current, current, Period.Unit.MONTH);
-    var lastMonth =
-        new Period("lastMonth", current.minusMonths(1), current.minusMonths(1), Period.Unit.MONTH);
-    var top =
-        StatsView.slices(
-            StatsView.sumCategories(cats.rows(), thisMonth),
-            page.categories(),
-            cats.displayCurrency(),
-            CategoryKind.EXPENSE,
-            null);
+            bookId, userId, book, current.minusMonths(2), current, StatsView.CONVERTED);
+    var top = expenseSlices(cats.rows(), page, cats.displayCurrency(), current);
+    // 월초라 이번 달 지출이 없으면 지난달 것을 보여 준다(2026-12-02 - 개요가 텅 비었다)
+    var topMonth = top.isEmpty() ? current.minusMonths(1) : current;
+    if (top.isEmpty()) {
+      top = expenseSlices(cats.rows(), page, cats.displayCurrency(), topMonth);
+    }
     var missing = new java.util.TreeSet<String>();
     if (flow.fxMissing() != null) {
       missing.addAll(flow.fxMissing());
@@ -366,15 +363,25 @@ public class BookkeepingViewController {
             cats.displayCurrency(),
             top.subList(0, Math.min(OVERVIEW_TOP, top.size())),
             StatsView.amounts(
-                StatsView.slices(
-                    StatsView.sumCategories(cats.rows(), lastMonth),
-                    page.categories(),
-                    cats.displayCurrency(),
-                    CategoryKind.EXPENSE,
-                    null)),
+                expenseSlices(cats.rows(), page, cats.displayCurrency(), topMonth.minusMonths(1))),
+            !topMonth.equals(current),
             recent(bookId, userId, page),
             List.copyOf(missing)));
     return "bookkeeping/overview";
+  }
+
+  /** 한 달의 지출 대분류(큰 것 먼저). */
+  private static List<Slice> expenseSlices(
+      List<net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal> rows,
+      MonthPage page,
+      String currency,
+      java.time.YearMonth month) {
+    return StatsView.slices(
+        StatsView.sumCategories(rows, new Period("custom", month, month, Period.Unit.MONTH)),
+        page.categories(),
+        currency,
+        CategoryKind.EXPENSE,
+        null);
   }
 
   /** 최근 내역: 이번 달이 모자라면 지난달로 채운다 - 월초에는 이번 달이 비어 개요가 텅 비었다(2026-12-02). */

@@ -12,10 +12,21 @@
 		document.querySelectorAll("canvas[data-bk-chart]").forEach(function (canvas) {
 			var data = JSON.parse(canvas.getAttribute("data-bk-data"));
 			if (canvas.getAttribute("data-bk-chart") === "doughnut") {
+				// data-bk-legend: 범례 대신 그 표의 줄(tbody tr, 조각과 같은 순서) 앞에 같은 색 표시를 단다
+				var legendTable = document.getElementById(canvas.getAttribute("data-bk-legend") || "");
+				if (legendTable) {
+					legendTable.querySelectorAll("tbody tr").forEach(function (row, i) {
+						var swatch = document.createElement("span");
+						swatch.setAttribute("aria-hidden", "true");
+						swatch.className = "inline-block w-2.5 h-2.5 rounded-sm mr-2 align-middle";
+						swatch.style.backgroundColor = palette[i % palette.length];
+						row.cells[0].prepend(swatch);
+					});
+				}
 				new Chart(canvas, {
 					type: "doughnut",
 					data: { labels: data.labels, datasets: [{ data: data.values, backgroundColor: data.labels.map(function (_, i) { return palette[i % palette.length]; }) }] },
-					options: { plugins: { legend: { position: "bottom", labels: { color: text } } } }
+					options: { plugins: { legend: { display: !legendTable, position: "bottom", labels: { color: text } } } }
 				});
 				return;
 			}

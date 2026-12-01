@@ -29,10 +29,11 @@
 		@template._components.ui.card(bodyClass = "p-4", body = @`
 			<div class="grid gap-4 2xl:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] items-start">
 				<div class="mx-auto w-full max-w-[14rem]">
-					<canvas data-bk-chart="doughnut" data-bk-data="${StatsView.breakdownJson(view.slices())}" role="img" aria-label="${title}"></canvas>
+					<%-- 범례는 표가 맡는다(줄마다 같은 색 표시) - 차트 범례가 분류 9개면 원을 몇십 px 로 눌렀다(2026-12-02) --%>
+					<canvas data-bk-chart="doughnut" data-bk-legend="bk-stats-table-${kindName}" data-bk-data="${StatsView.breakdownJson(view.slices())}" role="img" aria-label="${title}"></canvas>
 				</div>
 				<div class="overflow-x-auto">
-					<table class="table data-table" aria-label="${title}">
+					<table id="bk-stats-table-${kindName}" class="table data-table" aria-label="${title}">
 						<thead>
 							<tr>
 								<th scope="col">${BookkeepingView.msg("bookkeeping.field.category")}</th>

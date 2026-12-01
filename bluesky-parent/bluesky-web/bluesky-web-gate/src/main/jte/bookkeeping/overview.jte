@@ -20,7 +20,7 @@
 !{ var before = overview.before(); }
 !{ var rate = now.savingsRate(); }
 !{ String trendTitle = BookkeepingView.msg("bookkeeping.overview.trend"); }
-!{ String topTitle = BookkeepingView.msg("bookkeeping.overview.top"); }
+!{ String topTitle = BookkeepingView.msg(overview.topLastMonth() ? "bookkeeping.overview.topLast" : "bookkeeping.overview.top"); }
 !{ var topTotal = StatsView.sum(overview.top()); }
 @template._layout.bookkeepingLayout(
 	title = book.name() + " " + title,
@@ -80,7 +80,7 @@
 										<th scope="col">${BookkeepingView.msg("bookkeeping.field.category")}</th>
 										<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.field.amount")}</th>
 										<th scope="col" class="w-1/3">${BookkeepingView.msg("bookkeeping.stats.share")}</th>
-										<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.overview.lastMonth", "")}</th>
+										<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.change")}</th>
 									</tr>
 								</thead>
 								<tbody>

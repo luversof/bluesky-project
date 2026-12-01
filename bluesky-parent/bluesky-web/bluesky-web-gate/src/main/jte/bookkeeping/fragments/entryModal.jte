@@ -14,7 +14,8 @@
 !{ String closeHref = BookkeepingView.href(book.id(), month, "day", BookkeepingView.str(page.day()), "q", page.q(), "categoryId", BookkeepingView.str(page.categoryId()), "assetId", BookkeepingView.str(page.assetId())); }
 !{ String title = BookkeepingView.msg(editing ? "bookkeeping.entry.edit" : "bookkeeping.entry.add"); }
 <%-- 이 게이트는 daisyUI 플러그인이 없어(main.css 가 컴포넌트를 직접 정의, modal 없음) 유틸리티로 그린다. 배경 링크가 닫기다. --%>
-<div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="bk-entry-title">
+<%-- z-[60]: 하단 dock(z-50)보다 위 - 같으면 dock 이 입력 창 아래쪽(저장 단추)을 가렸다(2026-12-02) --%>
+<div class="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="bk-entry-title">
 	<a href="${closeHref}" class="absolute inset-0 bg-black/40" aria-label="${BookkeepingView.msg("bookkeeping.entry.close")}"></a>
 	<div class="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-box bg-base-100 p-6 shadow-xl">
 		<h2 id="bk-entry-title" class="text-lg font-semibold mb-3">${title}</h2>
