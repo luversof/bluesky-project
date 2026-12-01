@@ -101,7 +101,7 @@
 								<tbody>
 									@for(var s : overview.top())
 										<tr>
-											<td class="wrap-anywhere">${s.name()}</td>
+											<td class="wrap-anywhere"><a class="link" href="${BookkeepingView.href(book.id(), overview.topLastMonth() ? month.minusMonths(1) : month, "categoryId", s.categoryId().toString())}">${s.name()}</a></td>
 											<td class="text-right amount-value">${BookkeepingView.amount(s.amount(), overview.topCurrency())}</td>
 											<td><progress class="w-full h-2" value="${s.percent().toPlainString()}" max="100" aria-label="${s.name()} ${s.percent().toPlainString()}%"></progress></td>
 											@template.bookkeeping.fragments.changeCell(change = StatsView.change(s.amount(), overview.topBefore().get(s.categoryId())), upIsBad = true)

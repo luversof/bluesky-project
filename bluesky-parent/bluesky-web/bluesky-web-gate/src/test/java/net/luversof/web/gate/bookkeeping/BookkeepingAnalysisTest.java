@@ -183,6 +183,7 @@ class BookkeepingAnalysisTest {
     assertThat(html).contains("+100.0%"); // 식비 지난달 1000 → 2000
     assertThat(html).contains("점심").contains("11.3");
     assertThat(html).contains("edit=" + entry.id()); // 최근 내역 줄 → 고치기 창
+    assertThat(html).contains("categoryId=" + food.id()); // 지출 많은 분류 → 그 달 그 분류 내역
     assertThat(html).contains("aria-current=\"page\"").contains("/cashflow");
   }
 
