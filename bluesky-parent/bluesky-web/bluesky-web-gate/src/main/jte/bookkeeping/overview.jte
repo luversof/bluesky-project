@@ -116,6 +116,13 @@
 
 			<aside class="min-w-0">
 				@template.bookkeeping.fragments.monthBudget(page = page)
+				@if(!page.budget().failed() && page.budget().lines().isEmpty())
+					<%-- 예산이 없으면 이 구역이 통째로 없어 기능이 있는지조차 몰랐다(2026-12-02) --%>
+					@template._components.ui.card(cssClass = "mb-4", bodyClass = "p-4", body = @`
+						<h2 class="text-sm font-semibold mb-1">${BookkeepingView.msg("bookkeeping.budget.title")}</h2>
+						<p class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.overview.budgetHint")} <a class="link tap-target-24" href="${base}/settings#bk-set-budgets">${BookkeepingView.msg("bookkeeping.overview.budgetLink")}</a></p>
+					`)
+				@endif
 				@template.bookkeeping.fragments.monthRecurring(page = page)
 
 				<section aria-labelledby="bk-ov-recent" class="mb-4">
