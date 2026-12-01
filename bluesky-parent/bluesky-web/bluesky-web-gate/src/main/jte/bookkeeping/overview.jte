@@ -130,12 +130,12 @@
 							@for(var e : overview.recent())
 								!{ String currency = BookkeepingView.assetCurrency(page.assetsById(), e.assetId()); }
 								!{ String tone = e.type() == EntryType.INCOME ? "text-success" : e.type() == EntryType.EXPENSE ? "" : "text-base-content/60"; }
-								<li class="flex items-center gap-3 px-3 py-2 text-sm">
+								<li><a href="${BookkeepingView.href(book.id(), net.luversof.web.gate.bookkeeping.support.Period.monthOf(e.entryDate(), book.monthStartDay()), "edit", e.id().toString())}" class="flex items-center gap-3 px-3 py-2 text-sm hover:bg-base-200">
 									<span class="w-12 shrink-0 text-xs text-base-content/60">${e.entryDate().getMonthValue()}.${e.entryDate().getDayOfMonth()}</span>
 									!{ String entryTitle = BookkeepingView.entryTitle(e, page.assetsById(), page.categoriesById()) + (e.content() != null && !e.content().isBlank() ? " · " + e.content() : ""); }
 									<span class="min-w-0 flex-1 truncate" title="${entryTitle}">${BookkeepingView.entryTitle(e, page.assetsById(), page.categoriesById())}@if(e.content() != null && !e.content().isBlank())<span class="text-base-content/60"> · ${e.content()}</span>@endif</span>
 									<span class="shrink-0 amount-value ${tone}">${BookkeepingView.amount(e.amount(), currency)}</span>
-								</li>
+								</a></li>
 							@endfor
 						</ul>`)
 					@endif

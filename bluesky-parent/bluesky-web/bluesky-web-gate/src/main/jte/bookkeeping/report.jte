@@ -69,11 +69,11 @@
 					@for(var e : page.topExpenses())
 						!{ String c = BookkeepingView.assetCurrency(page.assetsById(), e.assetId()); }
 						!{ String name = BookkeepingView.entryTitle(e, page.assetsById(), page.categoriesById()) + (e.content() != null && !e.content().isBlank() ? " · " + e.content() : ""); }
-						<li class="flex items-center gap-3 px-3 py-2 text-sm">
+						<li><a href="${BookkeepingView.href(book.id(), net.luversof.web.gate.bookkeeping.support.Period.monthOf(e.entryDate(), book.monthStartDay()), "edit", e.id().toString())}" class="flex items-center gap-3 px-3 py-2 text-sm hover:bg-base-200">
 							<span class="w-12 shrink-0 text-xs text-base-content/60">${e.entryDate().getMonthValue()}.${e.entryDate().getDayOfMonth()}</span>
 							<span class="min-w-0 flex-1 truncate" title="${name}">${name}</span>
 							<span class="shrink-0 amount-value font-semibold">${BookkeepingView.amount(e.amount(), c)}@if(!c.equals(cur)) <span class="text-xs font-normal text-base-content/60">${c}</span>@endif</span>
-						</li>
+						</a></li>
 					@endfor
 				</ol>`)
 			@endif

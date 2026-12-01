@@ -182,6 +182,7 @@ class BookkeepingAnalysisTest {
     assertThat(html).contains("50,000").contains("/networth"); // 순자산 카드
     assertThat(html).contains("+100.0%"); // 식비 지난달 1000 → 2000
     assertThat(html).contains("점심").contains("11.3");
+    assertThat(html).contains("edit=" + entry.id()); // 최근 내역 줄 → 고치기 창
     assertThat(html).contains("aria-current=\"page\"").contains("/cashflow");
   }
 
