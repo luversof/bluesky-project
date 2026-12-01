@@ -42,6 +42,10 @@
 			let sidebar = null;
 			try { sidebar = localStorage.getItem('dc2-sidebar'); } catch (e) {}
 			if (sidebar === 'collapsed') document.documentElement.dataset.sidebar = 'collapsed';
+			// 끌어서 정한 왼쪽 메뉴 폭(js/ui.js [data-sidebar-resize]) - 없으면 메뉴 이름에 맞춘다(aside 바로 뒤 스크립트)
+			let width = null;
+			try { width = localStorage.getItem('dc2-sidebar-w'); } catch (e) {}
+			if (width && +width > 0) document.documentElement.style.setProperty('--dc2-sidebar-w', +width + 'px');
 		})();
 	</script>
 	<link href="/main.css" rel="stylesheet" />
@@ -100,7 +104,26 @@
 					<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
 				</button>
 				<div id="dc2-sidebar-body" class="dc2-sidebar-body">${sidebar}</div>
+				<%-- 폭 조절(DMT2 6390834): 오른쪽 경계를 끌면 폭이 바뀌고 이 브라우저에 기억, 두 번 누르면 이름에 맞춘 폭으로. 키보드는 ← → --%>
+				<div class="dc2-sidebar-resize" data-sidebar-resize role="separator" aria-orientation="vertical" tabindex="0"
+					aria-controls="dc2-sidebar-body" aria-label="${net.luversof.web.dynamiccrud2.config.Msg.t("layout.sidebar.resize")}" title="${net.luversof.web.dynamiccrud2.config.Msg.t("layout.sidebar.resize")}"></div>
 			</aside>
+			<script>
+				// 끌어서 정한 폭이 없으면 가장 긴 메뉴 이름에 맞춘다(14rem ~ 18rem, 넘으면 줄바꿈) - 그리기 전에 정해 폭이 튀지 않게
+				(() => {
+					const root = document.documentElement;
+					if (root.style.getPropertyValue('--dc2-sidebar-w')) return;
+					const body = document.getElementById('dc2-sidebar-body');
+					// 재느라 한 번 그린 폭(14rem)에서 맞춘 폭으로 애니메이션하지 않게, 정하는 동안은 폭 전환을 끈다(main.css [data-sidebar-resizing])
+					root.dataset.sidebarResizing = '';
+					body.style.width = 'max-content';
+					const natural = Math.ceil(body.getBoundingClientRect().width);
+					body.style.width = '';
+					root.style.setProperty('--dc2-sidebar-w', Math.min(Math.max(natural + 8, 224), 288) + 'px');
+					body.parentElement.offsetWidth;
+					delete root.dataset.sidebarResizing;
+				})();
+			</script>
 			<main class="grow min-w-0">
 				<%-- stickyHead(사용 화면의 검색)는 세로 스크롤해도 위에 붙어 있다(.sticky-head). 제목(메뉴 이름)은 왼쪽 메뉴에서 눌린 것과 같아
 				     화면에서는 빼고 화면 낭독기에만 둔다(DMT2 ed3997b - 목록을 한 화면에 더 보이게) --%>

@@ -440,6 +440,64 @@ document.addEventListener('keydown', (event) => {
   sync();
 })();
 
+// 왼쪽 메뉴 폭 조절(_layout/layout [data-sidebar-resize], 사용자 요청 12-01): 오른쪽 경계를 끌면 --dc2-sidebar-w 를 바꾸고 이 브라우저에 기억(dc2-sidebar-w).
+// 두 번 누르면 기억을 지우고 이름에 맞춘 폭으로(새로 고침 때 layout 의 맞춤 스크립트), 키보드는 ← → 로 16px 씩
+(() => {
+  const handle = document.querySelector('[data-sidebar-resize]');
+  if (!handle) return;
+  const root = document.documentElement;
+  const aside = handle.closest('.dc2-sidebar');
+  const MIN = 160;
+  const MAX = 480;
+  // 정한 값(폭 애니메이션 중에도 목표 폭), 없으면 그려진 폭
+  const current = () =>
+    parseFloat(root.style.getPropertyValue('--dc2-sidebar-w')) || Math.round(aside.getBoundingClientRect().width);
+  const sync = () => {
+    handle.setAttribute('aria-valuemin', MIN);
+    handle.setAttribute('aria-valuemax', MAX);
+    handle.setAttribute('aria-valuenow', current());
+  };
+  const set = (width, save) => {
+    const w = Math.min(Math.max(Math.round(width), MIN), MAX);
+    root.style.setProperty('--dc2-sidebar-w', w + 'px');
+    if (save) {
+      try { localStorage.setItem('dc2-sidebar-w', String(w)); } catch (e) {}
+    }
+    sync();
+  };
+  handle.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    try { handle.setPointerCapture(event.pointerId); } catch (e) {}
+    const left = aside.getBoundingClientRect().left;
+    root.dataset.sidebarResizing = '';
+    const move = (e) => set(e.clientX - left, false);
+    const up = () => {
+      handle.removeEventListener('pointermove', move);
+      delete root.dataset.sidebarResizing;
+      set(current(), true);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up, { once: true });
+    handle.addEventListener('pointercancel', up, { once: true });
+  });
+  handle.addEventListener('dblclick', () => {
+    try { localStorage.removeItem('dc2-sidebar-w'); } catch (e) {}
+    root.style.removeProperty('--dc2-sidebar-w');
+    const body = document.getElementById('dc2-sidebar-body');
+    body.style.width = 'max-content';
+    const natural = Math.ceil(body.getBoundingClientRect().width);
+    body.style.width = '';
+    root.style.setProperty('--dc2-sidebar-w', Math.min(Math.max(natural + 8, 224), 288) + 'px');
+    sync();
+  });
+  handle.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    set(current() + (event.key === 'ArrowRight' ? 16 : -16), true);
+  });
+  sync();
+})();
+
 // 표 머리 따라 붙기(main.css .table-scroll): 스크롤하면 위에 붙는 머리(.sticky-head, 사용 화면의 검색 · 건수) 아래 끝과 목록 상자 윗변의
 // 차이만큼 thead 를 내린다. 내리는 끝은 표 아래 끝(thead 가 표 밖으로 나가지 않게). 창 크기 · 검색 칸 줄바꿈 · 표 높이가 바뀌어도 다시 맞춘다
 (() => {
