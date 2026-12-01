@@ -54,7 +54,14 @@ public class BlogArticleService {
     targetBlogArticle.setTitle(blogArticle.getTitle());
     targetBlogArticle.setContent(blogArticle.getContent());
 
+    // 글의 블로그는 바뀌지 않으니 저장된 글의 블로그로 카테고리를 확인하고, 확인한 카테고리를 저장할 글에 옮긴다.
+    // 예전엔 요청 객체에만 넣고 targetBlogArticle 을 저장해 카테고리 변경이 조용히 버려졌다(2026-12-01 감사).
+    blogArticle.setBlogId(targetBlogArticle.getBlogId());
     checkBlogArtcieCategory(blogArticle);
+    if (blogArticle.getBlogArticleCategory() != null
+        && blogArticle.getBlogArticleCategory().getIdx() > 0) {
+      targetBlogArticle.setBlogArticleCategory(blogArticle.getBlogArticleCategory());
+    }
 
     return blogArticleRepository.save(targetBlogArticle);
   }
