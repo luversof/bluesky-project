@@ -38,7 +38,7 @@ class DefaultQueryGeneratorTest {
     var d = SqlDialect.POSTGRESQL;
     assertThat(DefaultQueryGenerator.generate(QueryKind.READ, ARTICLE, d))
         .isEqualTo(
-            "SELECT \"id\", \"title\", \"viewCount\" FROM \"public\".\"Article\" ORDER BY \"id\"");
+            "SELECT \"id\", \"title\", \"viewCount\" FROM \"public\".\"Article\" ORDER BY \"id\" DESC");
     assertThat(DefaultQueryGenerator.generate(QueryKind.INSERT, ARTICLE, d))
         .isEqualTo(
             "INSERT INTO \"public\".\"Article\" (\"title\", \"viewCount\") VALUES (:title, :viewCount)");
@@ -47,6 +47,29 @@ class DefaultQueryGeneratorTest {
             "UPDATE \"public\".\"Article\" SET \"title\" = :title, \"viewCount\" = :viewCount WHERE \"id\" = :id");
     assertThat(DefaultQueryGenerator.generate(QueryKind.DELETE, ARTICLE, d))
         .isEqualTo("DELETE FROM \"public\".\"Article\" WHERE \"id\" = :id");
+  }
+
+  /** 내림차순은 자동 증가 PK 하나일 때만: 직접 넣는 PK · 복합 PK 는 오름차순 */
+  @Test
+  void readOrdersDescendingOnlyForSingleAutoIncrementPk() {
+    var manual =
+        new TableMeta(
+            new TableRef(null, null, "code"),
+            List.of(column("id", Types.BIGINT, false), column("name", Types.VARCHAR, false)),
+            List.of("id"),
+            List.of(),
+            Set.of("id"));
+    assertThat(DefaultQueryGenerator.generate(QueryKind.READ, manual, SqlDialect.MYSQL))
+        .isEqualTo("SELECT `id`, `name` FROM `code` ORDER BY `id`");
+    var composite =
+        new TableMeta(
+            new TableRef(null, null, "log"),
+            List.of(column("id", Types.BIGINT, true), column("seq", Types.INTEGER, false)),
+            List.of("id", "seq"),
+            List.of(),
+            Set.of("id"));
+    assertThat(DefaultQueryGenerator.generate(QueryKind.READ, composite, SqlDialect.MYSQL))
+        .isEqualTo("SELECT `id`, `seq` FROM `log` ORDER BY `id`, `seq`");
   }
 
   @Test

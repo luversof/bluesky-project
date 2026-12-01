@@ -261,6 +261,10 @@ public class JdbcDatabaseAdapter implements DatabaseAdapter {
   private <T> T readOnly(java.util.function.Supplier<T> work) {
     var transaction = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
     transaction.setReadOnly(true);
+    // 대상 DB 조회는 늘 READ UNCOMMITTED(DMT 1차와 같음, 사용자 결정 11-30): 라이브 게임 DB 에서 목록 · 건수 조회가 게임 쓰기와 잠금으로
+    // 부딪히지 않게(MSSQL 은 조회 전체에 NOLOCK 과 같다). 커밋 전 값이 보일 수 있다
+    transaction.setIsolationLevel(
+        org.springframework.transaction.TransactionDefinition.ISOLATION_READ_UNCOMMITTED);
     return transaction.execute(status -> work.get());
   }
 

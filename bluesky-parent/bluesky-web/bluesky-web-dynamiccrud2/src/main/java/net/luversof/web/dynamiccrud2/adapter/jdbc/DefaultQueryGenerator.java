@@ -41,6 +41,13 @@ public final class DefaultQueryGenerator {
     var key = table.rowKey();
     if (!key.isEmpty()) {
       sql += " ORDER BY " + key.stream().map(dialect::quote).collect(Collectors.joining(", "));
+      // PK 가 자동 증가 컬럼 하나(idx · regId 등)면 새 행이 위로(사용자 결정 12-01). 코드 · 복합 · 직접 넣는 키는 오름차순
+      var pk = table.primaryKey();
+      if (pk.size() == 1
+          && table.columns().stream()
+              .anyMatch(c -> c.name().equals(pk.get(0)) && c.autoIncrement())) {
+        sql += " DESC";
+      }
     }
     return sql;
   }
