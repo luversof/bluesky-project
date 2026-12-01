@@ -11,6 +11,7 @@
 !{ String title = BookkeepingView.msg("bookkeeping.title.index"); }
 @template._layout.bookkeepingLayout(
 	title = title,
+	books = books,
 	isAuthenticated = isAuthenticated,
 	username = username,
 	profile = profile,

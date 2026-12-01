@@ -174,6 +174,20 @@ class BookkeepingAnalysisTest {
     assertThat(html).contains("aria-current=\"page\"").contains("/cashflow");
   }
 
+  @Test
+  void bookListHasSidebarWithBooks() {
+    var summary =
+        new net.luversof.web.gate.bookkeeping.httpexchange.BookClient.BookSummary(
+            BookkeepingScreenTest.book(),
+            net.luversof.web.gate.bookkeeping.constant.BookRole.OWNER);
+    var html =
+        BookkeepingScreenTest.render(
+            "bookkeeping/index.jte",
+            Map.of("books", List.of(summary), "currencies", List.of("KRW")));
+    assertThat(html).contains("stock-sidebar").contains("nav class=\"dock");
+    assertThat(html).contains("href=\"/bookkeeping/" + BookkeepingScreenTest.BOOK + "/overview\"");
+  }
+
   static MonthTotal total(YearMonth m, String income, String expense) {
     return new MonthTotal(m, "KRW", new BigDecimal(income), new BigDecimal(expense));
   }
