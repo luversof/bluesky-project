@@ -120,6 +120,8 @@ final class Mmbak {
           }
         });
 
+    // ZISDEL 이 빈(NULL) 행도 살아 있는 내역이다 - 옛 앱 버전이 쓴 2019-12 ~ 2022-01 행이 그렇다. 버렸더니 닫힌 계좌가 0 이 되지
+    // 않고 입출금 계좌가 마이너스였다(2026-12-01 실측 123 행). 지운 행은 1.
     // 잔액수정(7 +, 8 -)은 내역이 아니라 자산의 시작 잔액이다
     var opening = new HashMap<String, BigDecimal>();
     var entries = new ArrayList<SourceEntry>();
@@ -127,7 +129,7 @@ final class Mmbak {
         connection,
         """
         SELECT ZUID, ZDO_TYPE, ZDATE, ZAMOUNT, ZASSETUID, ZTOASSETUID, ZCATEGORYUID, ZCONTENT, ZMEMO
-          FROM ZINOUTCOME WHERE ZISDEL = 0 ORDER BY ZDATE, ZUID
+          FROM ZINOUTCOME WHERE ZISDEL = 0 OR ZISDEL IS NULL ORDER BY ZDATE, ZUID
         """,
         rs -> {
           var uid = rs.getString(1);

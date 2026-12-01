@@ -75,7 +75,9 @@ class MmbakTest {
                   ('a-check', 'g-check', '시험 체크', '1', 0, 2)
                 """,
                 "INSERT INTO ZINOUTCOME (ZUID, ZDO_TYPE, ZDATE, ZAMOUNT, ZASSETUID, ZISDEL)"
-                    + " VALUES ('e1', '1', 0, 100, 'a-check', 0)")
+                    + " VALUES ('e1', '1', 0, 100, 'a-check', 0),"
+                    + " ('e2', '0', 0, 50, 'a-bank', NULL)," // 옛 앱이 쓴 행: ZISDEL 이 비어도 살아 있다
+                    + " ('e3', '0', 0, 70, 'a-bank', 1)") // 지운 행
             .file();
 
     var data = Mmbak.read(file);
@@ -83,7 +85,9 @@ class MmbakTest {
     var check = data.assets().get(1);
     assertThat(check.kind()).as("은행 합계가 아니라 카드 묶음").isEqualTo(AssetKind.CREDIT_CARD);
     assertThat(check.paymentDay()).as("체크카드는 결제일이 없다").isNull();
-    assertThat(data.entries()).extracting(Mmbak.SourceEntry::assetId).containsExactly("a-check");
+    assertThat(data.entries())
+        .extracting(Mmbak.SourceEntry::externalId)
+        .containsExactlyInAnyOrder("e1", "e2");
   }
 
   @Test
@@ -129,8 +133,7 @@ class MmbakTest {
                     + " ('e4', '4', "
                     + coreData(at.plusDays(2))
                     + ", 50000, 'a2', 'a1', NULL, NULL, NULL, 0, 'pair'),"
-                    + " ('e5', '1', 0, 1, 'a1', NULL, 'k1', NULL, NULL, 1, NULL),"
-                    + " ('e6', '1', 0, 1, 'a1', NULL, 'k1', NULL, NULL, NULL, NULL)")
+                    + " ('e5', '1', 0, 1, 'a1', NULL, 'k1', NULL, NULL, 1, NULL)")
             .file();
 
     var entries = Mmbak.read(file).entries();
