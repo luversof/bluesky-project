@@ -195,6 +195,10 @@ class BookkeepingScreenTest {
     assertThat(html).contains("name=\"toAssetId\"").contains("name=\"toAmount\"");
     assertThat(html).doesNotContain("CategoryId\"").doesNotContain("name=\"entryId\"");
     assertThat(html).contains("value=\"continue\"").contains("내역이 없습니다.");
+    // 상세 조회는 조건이 없으면 접혀 있다(주식과 같다)
+    assertThat(html)
+        .contains("data-filter-active=\"false\">")
+        .doesNotContain("data-filter-active=\"false\" open");
   }
 
   @Test

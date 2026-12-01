@@ -10,9 +10,9 @@
 !{ String title = BookkeepingView.msg("bookkeeping.entries.title"); }
 <section aria-labelledby="bk-entries-title">
 	<h2 id="bk-entries-title" class="text-base font-semibold mb-2">${title}</h2>
-	<%-- 상세 조회: 주식과 같은 공용 틀(ui/filterPanel). 검색 칸이 늘 보이던 화면이라 처음부터 펼친다. --%>
+	<%-- 상세 조회: 주식과 같은 공용 틀(ui/filterPanel). 주식처럼 조건이 걸렸을 때만 펼친다 - 늘 펼치면 모바일에서 목록이 300px 밀렸다(2026-12-02). --%>
 	!{ boolean filtered = !page.q().isEmpty() || page.categoryId() != null || page.assetId() != null; }
-	@template._components.ui.filterPanel(label = BookkeepingView.msg("bookkeeping.search.title"), active = filtered, open = true, body = @`
+	@template._components.ui.filterPanel(label = BookkeepingView.msg("bookkeeping.search.title"), active = filtered, open = filtered || page.day() != null, body = @`
 		<form method="get" action="/bookkeeping/${book.id().toString()}" class="filter-panel" role="search">
 			<input type="hidden" name="month" value="${month.toString()}" />
 			@if(page.day() != null)
