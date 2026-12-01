@@ -13,7 +13,7 @@
      lg 이상: 고정 좌측 메뉴(w-56, 접으면 4rem - html.sidebar-collapsed 는 localStorage 로 화면 사이에 이어진다) + 나머지 폭 전부 본문.
      lg 미만: 좌측 메뉴를 숨기고 하단 dock. 메뉴 항목은 쓰는 쪽이 menu(sidebarLink 묶음) · dock(dockItem 묶음)으로 넘긴다.
      tooltipBounds: 툴팁 끝 맞춤의 경계(common.ts tooltipBounds). 옆 메뉴가 fixed 라 화면 가장자리로 재면 말풍선이 메뉴 밑으로 들어가 가려졌다(2026-10-21). --%>
-<div class="${frameClass} flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+<div class="${frameClass} flex flex-col lg:flex-row">
 	<div class="hidden lg:block lg:w-56 shrink-0 stock-sidebar-spacer">
 		<nav aria-label="${label}" class="fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-56 overflow-y-auto border-r border-base-200 bg-base-100 py-4 flex flex-col stock-sidebar">
 			@if(header != null)

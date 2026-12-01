@@ -12,6 +12,7 @@
 @template._layout.bookkeepingLayout(
 	title = title,
 	books = books,
+	active = "books",
 	isAuthenticated = isAuthenticated,
 	username = username,
 	profile = profile,

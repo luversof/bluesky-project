@@ -185,7 +185,10 @@ class BookkeepingAnalysisTest {
             "bookkeeping/index.jte",
             Map.of("books", List.of(summary), "currencies", List.of("KRW")));
     assertThat(html).contains("stock-sidebar").contains("nav class=\"dock");
-    assertThat(html).contains("href=\"/bookkeeping/" + BookkeepingScreenTest.BOOK + "/overview\"");
+    // 가계부 안과 같은 전체 메뉴(첫 가계부 기준)
+    assertThat(html)
+        .contains("href=\"/bookkeeping/" + BookkeepingScreenTest.BOOK + "/overview\"")
+        .contains("href=\"/bookkeeping/" + BookkeepingScreenTest.BOOK + "/cashflow\"");
   }
 
   static MonthTotal total(YearMonth m, String income, String expense) {

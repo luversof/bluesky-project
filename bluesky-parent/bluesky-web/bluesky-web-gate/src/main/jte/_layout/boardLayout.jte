@@ -24,7 +24,7 @@
 		</script>
 		<script type="module" src="/js/board/board.js"></script>
 
-		<div class="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+		<div class="flex flex-col lg:flex-row">
 			<div class="lg:w-56 shrink-0">
 				<div class="fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-56 overflow-y-auto border-r border-base-200 bg-base-100 py-4">
 					<ul class="menu p-2 gap-1 w-full">@template._components.navmenu(menu = "board")</ul>
