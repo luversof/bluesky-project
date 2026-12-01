@@ -123,6 +123,8 @@ class BookkeepingAnalysisTest {
     assertThat(html).contains("전년 수입").contains(">2026-10</th>");
     assertThat(html).contains("data-bk-chart=\"bar\"").contains("dashed");
     assertThat(html).contains("compare=true"); // 기간을 바꿔도 비교를 유지
+    // 모바일(좌측 메뉴 없음)용 분석 묶음 이동 줄
+    assertThat(html).contains("lg:hidden -mx-4").contains("/stats\"").contains("/report\"");
     assertThat(html).contains("/js/vendor/chart.umd.min.js").contains("/js/stock-charts.js");
   }
 
