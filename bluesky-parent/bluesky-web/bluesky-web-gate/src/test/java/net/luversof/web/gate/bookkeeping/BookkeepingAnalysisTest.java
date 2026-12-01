@@ -191,6 +191,23 @@ class BookkeepingAnalysisTest {
         .contains("href=\"/bookkeeping/" + BookkeepingScreenTest.BOOK + "/cashflow\"");
   }
 
+  @Test
+  void shortAmountForNarrowCalendarCells() {
+    org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.KOREAN);
+    assertThat(
+            net.luversof.web.gate.bookkeeping.support.BookkeepingView.shortAmount(
+                new BigDecimal("3456789")))
+        .isEqualTo("346만");
+    assertThat(
+            net.luversof.web.gate.bookkeeping.support.BookkeepingView.shortAmount(
+                new BigDecimal("123456789")))
+        .isEqualTo("1억");
+    assertThat(
+            net.luversof.web.gate.bookkeeping.support.BookkeepingView.shortAmount(
+                new BigDecimal("217")))
+        .isEqualTo("217");
+  }
+
   static MonthTotal total(YearMonth m, String income, String expense) {
     return new MonthTotal(m, "KRW", new BigDecimal(income), new BigDecimal(expense));
   }

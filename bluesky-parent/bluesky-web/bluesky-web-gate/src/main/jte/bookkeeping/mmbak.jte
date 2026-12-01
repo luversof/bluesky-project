@@ -27,7 +27,7 @@
 				<form hx-encoding="multipart/form-data" hx-target="#bk-mmbak-result" hx-swap="innerHTML" hx-indicator="#bk-mmbak-loading" class="flex flex-wrap items-end gap-3">
 					<label class="form-control">
 						<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.mmbak.file")}</span>
-						<input type="file" name="file" accept=".mmbak" required class="text-sm" />
+						<input type="file" name="file" accept=".mmbak" required class="text-sm file:mr-3 file:rounded-field file:border-0 file:bg-base-200 file:px-3 file:py-1.5 file:text-sm file:cursor-pointer hover:file:bg-base-300" />
 					</label>
 					<button type="button" class="btn btn-sm" hx-post="${base}" hx-vals='{"dryRun": "true"}'>${BookkeepingView.msg("bookkeeping.import.preview")}</button>
 					<button type="button" class="btn btn-sm btn-primary" hx-post="${base}" hx-vals='{"dryRun": "false"}' hx-confirm="${BookkeepingView.msg("bookkeeping.mmbak.applyConfirm")}">${BookkeepingView.msg("bookkeeping.mmbak.apply")}</button>
@@ -39,7 +39,7 @@
 				<h2 id="bk-mmbak-preview" class="sr-only">${BookkeepingView.msg("bookkeeping.import.previewTitle")}</h2>
 				<div id="bk-mmbak-result"></div>
 			</section>
-			<p class="mt-4 text-sm"><a href="/bookkeeping/${book.id().toString()}/import" class="link">${BookkeepingView.msg("bookkeeping.import.link")}</a></p>
+			<p class="mt-4 text-sm"><a href="/bookkeeping/${book.id().toString()}/import" class="link tap-target-24">${BookkeepingView.msg("bookkeeping.import.link")}</a></p>
 		</div>
 	`
 )

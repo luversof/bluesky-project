@@ -124,7 +124,7 @@
 
 			<%-- 같은 폼을 즐겨찾기로 보낸다(formaction). 틀이라 필수 칸 검사를 건너뛴다(formnovalidate). --%>
 			<details class="mt-1">
-				<summary class="cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.favorite.saveAs")}</summary>
+				<summary class="tap-target-24 cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.favorite.saveAs")}</summary>
 				<div class="mt-2 flex flex-wrap items-end gap-2">
 					<label class="form-control">
 						<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.favorite.name")}</span>
@@ -138,7 +138,7 @@
 			!{ var cycleDate = BookkeepingView.parseDate(f.date()); }
 			@if(cycleDate != null)
 				<details>
-					<summary class="cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.saveAs")}</summary>
+					<summary class="tap-target-24 cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.saveAs")}</summary>
 					<div class="mt-2 flex flex-wrap items-end gap-2">
 						<label class="form-control">
 							<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.recurring.cycle")}</span>

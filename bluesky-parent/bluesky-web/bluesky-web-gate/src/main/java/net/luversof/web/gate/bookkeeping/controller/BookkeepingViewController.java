@@ -372,9 +372,31 @@ public class BookkeepingViewController {
                     cats.displayCurrency(),
                     CategoryKind.EXPENSE,
                     null)),
-            page.entries().subList(0, Math.min(OVERVIEW_RECENT, page.entries().size())),
+            recent(bookId, userId, page),
             List.copyOf(missing)));
     return "bookkeeping/overview";
+  }
+
+  /** 최근 내역: 이번 달이 모자라면 지난달로 채운다 - 월초에는 이번 달이 비어 개요가 텅 비었다(2026-12-02). */
+  private List<Entry> recent(UUID bookId, UUID userId, MonthPage page) {
+    var recent = new java.util.ArrayList<>(page.entries());
+    if (recent.size() < OVERVIEW_RECENT) {
+      var from = page.range().from();
+      try {
+        recent.addAll(
+            entryClient.search(
+                bookId,
+                userId,
+                from.minusMonths(1).toString(),
+                from.minusDays(1).toString(),
+                null,
+                null,
+                null));
+      } catch (RuntimeException e) {
+        log.warn("bookkeeping recent entries unavailable", e);
+      }
+    }
+    return recent.subList(0, Math.min(OVERVIEW_RECENT, recent.size()));
   }
 
   // ---- 월 화면

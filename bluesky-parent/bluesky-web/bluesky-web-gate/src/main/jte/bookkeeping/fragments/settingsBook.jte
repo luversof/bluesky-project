@@ -34,7 +34,7 @@
 			<div class="sm:col-span-3"><button type="submit" class="btn btn-primary btn-sm">${BookkeepingView.msg("bookkeeping.settings.save")}</button></div>
 		</form>`)
 		<details class="mt-3">
-			<summary class="cursor-pointer text-sm text-error">${BookkeepingView.msg("bookkeeping.settings.deleteBook")}</summary>
+			<summary class="tap-target-24 cursor-pointer text-sm text-error">${BookkeepingView.msg("bookkeeping.settings.deleteBook")}</summary>
 			<form method="post" action="${base}/delete" class="mt-2 flex flex-wrap items-center gap-3 rounded-box border border-error/40 p-4">
 				<label class="flex items-center gap-2 text-sm">
 					<input type="checkbox" name="confirm" value="1" required class="checkbox checkbox-sm" />

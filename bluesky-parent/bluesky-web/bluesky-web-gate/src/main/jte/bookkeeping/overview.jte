@@ -56,7 +56,7 @@
 				<section aria-labelledby="bk-ov-trend" class="mb-6">
 					<div class="flex items-center justify-between mb-2">
 						<h2 id="bk-ov-trend" class="text-base font-semibold">${trendTitle} (${cur})</h2>
-						<a href="${base}/cashflow" class="link text-sm">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
+						<a href="${base}/cashflow" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
 					</div>
 					@template._components.ui.card(bodyClass = "p-2", body = @`<div class="w-full overflow-x-auto">
 						<div class="min-w-[20rem] h-64">
@@ -68,7 +68,7 @@
 				<section aria-labelledby="bk-ov-top" class="mb-6">
 					<div class="flex items-center justify-between mb-2">
 						<h2 id="bk-ov-top" class="text-base font-semibold">${topTitle}</h2>
-						<a href="${base}/stats" class="link text-sm">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
+						<a href="${base}/stats" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
 					</div>
 					@if(overview.top().isEmpty())
 						@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")
@@ -106,7 +106,7 @@
 				<section aria-labelledby="bk-ov-recent" class="mb-4">
 					<div class="flex items-center justify-between mb-2">
 						<h2 id="bk-ov-recent" class="text-base font-semibold">${BookkeepingView.msg("bookkeeping.overview.recent")}</h2>
-						<a href="${base}" class="link text-sm">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
+						<a href="${base}" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
 					</div>
 					@if(overview.recent().isEmpty())
 						@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.summary.empty"), boxed = true, padding = "py-6")
@@ -117,7 +117,8 @@
 								!{ String tone = e.type() == EntryType.INCOME ? "text-success" : e.type() == EntryType.EXPENSE ? "" : "text-base-content/60"; }
 								<li class="flex items-center gap-3 px-3 py-2 text-sm">
 									<span class="w-12 shrink-0 text-xs text-base-content/60">${e.entryDate().getMonthValue()}.${e.entryDate().getDayOfMonth()}</span>
-									<span class="min-w-0 flex-1 truncate">${BookkeepingView.entryTitle(e, page.assetsById(), page.categoriesById())}@if(e.content() != null && !e.content().isBlank())<span class="text-base-content/60"> · ${e.content()}</span>@endif</span>
+									!{ String entryTitle = BookkeepingView.entryTitle(e, page.assetsById(), page.categoriesById()) + (e.content() != null && !e.content().isBlank() ? " · " + e.content() : ""); }
+									<span class="min-w-0 flex-1 truncate" title="${entryTitle}">${BookkeepingView.entryTitle(e, page.assetsById(), page.categoriesById())}@if(e.content() != null && !e.content().isBlank())<span class="text-base-content/60"> · ${e.content()}</span>@endif</span>
 									<span class="shrink-0 amount-value ${tone}">${BookkeepingView.amount(e.amount(), currency)}</span>
 								</li>
 							@endfor

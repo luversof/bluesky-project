@@ -37,7 +37,7 @@
 				<form method="post" action="${base}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3">
 					<label class="form-control">
 						<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.import.file")}</span>
-						<input type="file" name="file" accept=".csv,text/csv" required class="text-sm" />
+						<input type="file" name="file" accept=".csv,text/csv" required class="text-sm file:mr-3 file:rounded-field file:border-0 file:bg-base-200 file:px-3 file:py-1.5 file:text-sm file:cursor-pointer hover:file:bg-base-300" />
 					</label>
 					<button type="submit" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.import.preview")}</button>
 				</form>

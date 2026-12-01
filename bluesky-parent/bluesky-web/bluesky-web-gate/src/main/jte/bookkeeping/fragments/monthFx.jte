@@ -19,7 +19,7 @@
 				<p role="status" class="mt-2 text-xs"><span class="badge badge-warning badge-sm">${BookkeepingView.msg("bookkeeping.fx.missing", String.join(", ", fx.missing()))}</span></p>
 			@endif
 			<details class="mt-2" open="${!fx.missing().isEmpty()}">
-				<summary class="cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.fx.edit", BookkeepingView.monthLabel(page.range().month()))}</summary>
+				<summary class="tap-target-24 cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.fx.edit", BookkeepingView.monthLabel(page.range().month()))}</summary>
 				<form method="post" action="/bookkeeping/${page.book().id().toString()}/fx-rates" class="mt-2 flex flex-wrap items-end gap-3">
 					<input type="hidden" name="month" value="${page.range().month().toString()}" />
 					@for(var c : fx.foreign())

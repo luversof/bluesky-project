@@ -78,7 +78,7 @@
 
 		@if(!page.hidden().isEmpty())
 			<details class="mt-6">
-				<summary class="cursor-pointer text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.assets.hidden", page.hidden().size())}</summary>
+				<summary class="tap-target-24 cursor-pointer text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.assets.hidden", page.hidden().size())}</summary>
 				@template._components.ui.tableCard(cssClass = "mt-2", body = @`<ul class="divide-y divide-base-200">
 					@for(var a : page.hidden())
 						<li>

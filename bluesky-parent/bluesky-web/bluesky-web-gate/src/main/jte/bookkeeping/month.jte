@@ -64,7 +64,7 @@
 				@template.bookkeeping.fragments.calendar(page = page)
 				@template.bookkeeping.fragments.entries(page = page)
 				<details class="mt-4">
-					<summary class="cursor-pointer text-sm text-base-content/70">${BookkeepingView.msg("bookkeeping.export.title")}</summary>
+					<summary class="tap-target-24 cursor-pointer text-sm text-base-content/70">${BookkeepingView.msg("bookkeeping.export.title")}</summary>
 					<form method="get" action="/bookkeeping/${book.id().toString()}/export.csv" class="mt-2 flex flex-wrap items-end gap-3">
 						<label class="form-control">
 							<span class="label-text text-xs">${BookkeepingView.msg("bookkeeping.export.from")}</span>
@@ -82,7 +82,7 @@
 							<span class="text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.export.filtered")}</span>
 						@endif
 					</form>
-					<a href="/bookkeeping/${book.id().toString()}/import" class="link text-xs mt-2 inline-block">${BookkeepingView.msg("bookkeeping.import.link")}</a> <a href="/bookkeeping/${book.id().toString()}/import/mmbak" class="link text-xs mt-2 ml-3 inline-block">${BookkeepingView.msg("bookkeeping.mmbak.link")}</a>
+					<a href="/bookkeeping/${book.id().toString()}/import" class="link text-xs mt-2 inline-block tap-target-24">${BookkeepingView.msg("bookkeeping.import.link")}</a> <a href="/bookkeeping/${book.id().toString()}/import/mmbak" class="link text-xs mt-2 ml-3 inline-block tap-target-24">${BookkeepingView.msg("bookkeeping.mmbak.link")}</a>
 				</details>
 			</div>
 		</div>

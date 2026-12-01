@@ -21,7 +21,7 @@
 				@endif
 				@if(page.owner() && m.role() != BookRole.OWNER)
 					<details class="w-full">
-						<summary class="cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.settings.member.makeOwner")}</summary>
+						<summary class="tap-target-24 cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.settings.member.makeOwner")}</summary>
 						<form method="post" action="${base}/members/${m.userId().toString()}/owner" class="mt-2 flex flex-wrap items-center gap-3">
 							<label class="flex items-center gap-2 text-sm">
 								<input type="checkbox" name="confirm" value="1" required class="checkbox checkbox-sm" />

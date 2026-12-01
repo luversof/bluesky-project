@@ -48,6 +48,16 @@ public final class BookkeepingView {
     return format.format(value == null ? BigDecimal.ZERO : value);
   }
 
+  /** 좁은 칸(모바일 달력, 칸 폭 약 40px)용 짧은 금액: 222만 · 1억(영어는 2M). 통화 자릿수는 보지 않는다. */
+  public static String shortAmount(BigDecimal value) {
+    var format =
+        NumberFormat.getCompactNumberInstance(
+            LocaleContextHolder.getLocale(), NumberFormat.Style.SHORT);
+    format.setMaximumFractionDigits(0);
+    // BigDecimal 을 넘기면 JDK 가 소수 자리 설정을 무시해 "222만" · "1억" 이 된다 - 화면 표시용이라 double 로 충분하다
+    return format.format(value == null ? 0 : value.doubleValue());
+  }
+
   /** 입력 칸에 넣을 금액(구분 기호 없음, 뒤 0 제거). */
   public static String plainAmount(BigDecimal value) {
     return value == null ? "" : value.stripTrailingZeros().toPlainString();
