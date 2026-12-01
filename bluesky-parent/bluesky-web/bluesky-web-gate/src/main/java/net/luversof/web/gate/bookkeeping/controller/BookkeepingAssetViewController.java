@@ -33,10 +33,35 @@ public class BookkeepingAssetViewController {
 
   private final BookClient bookClient;
   private final AssetClient assetClient;
+  private final net.luversof.web.gate.bookkeeping.httpexchange.StatsClient statsClient;
 
-  public BookkeepingAssetViewController(BookClient bookClient, AssetClient assetClient) {
+  public BookkeepingAssetViewController(
+      BookClient bookClient,
+      AssetClient assetClient,
+      net.luversof.web.gate.bookkeeping.httpexchange.StatsClient statsClient) {
     this.bookClient = bookClient;
     this.assetClient = assetClient;
+    this.statsClient = statsClient;
+  }
+
+  static final int SPARK_MONTHS = 12;
+
+  /** 자산별 최근 12개월 월말 잔액(미니 추이선). 곁가지 - 못 불러오면 선 없이 그린다. */
+  private java.util.Map<UUID, java.util.List<java.math.BigDecimal>> sparks(
+      UUID bookId, UUID userId, int monthStartDay) {
+    var end = net.luversof.web.gate.bookkeeping.support.Period.currentMonth(monthStartDay);
+    try {
+      var result = new java.util.LinkedHashMap<UUID, java.util.List<java.math.BigDecimal>>();
+      for (var b :
+          statsClient.balances(
+              bookId, userId, end.minusMonths(SPARK_MONTHS - 1L).toString(), end.toString())) {
+        result.computeIfAbsent(b.assetId(), k -> new java.util.ArrayList<>()).add(b.balance());
+      }
+      return result;
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping asset sparklines unavailable", e);
+      return java.util.Map.of();
+    }
   }
 
   @GetMapping("/{bookId}/assets")
@@ -49,11 +74,14 @@ public class BookkeepingAssetViewController {
       return StockViewSupport.loginRedirectView(request);
     }
     var userId = UserUtil.requireUserId();
+    BookClient.Book book;
     try {
-      model.addAttribute("book", bookClient.get(bookId, userId));
+      book = bookClient.get(bookId, userId);
+      model.addAttribute("book", book);
     } catch (BlueskyException e) {
       return BookkeepingViewController.forbidden(e, response, model);
     }
+    model.addAttribute("sparks", sparks(bookId, userId, book.monthStartDay()));
     var assets = assetClient.list(bookId, userId);
     model.addAttribute("page", AssetGroups.of(assets));
     if (assets.stream().anyMatch(a -> a.asset().kind() == AssetKind.CREDIT_CARD)) {

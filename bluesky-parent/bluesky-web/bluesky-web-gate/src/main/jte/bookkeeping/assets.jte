@@ -1,8 +1,10 @@
+@import net.luversof.web.gate.bookkeeping.support.Sparkline
 @import net.luversof.web.gate.bookkeeping.constant.AssetKind
 @import net.luversof.web.gate.bookkeeping.support.AssetGroups
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.CardBillView
 @import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book
+@param java.util.Map<java.util.UUID, java.util.List<java.math.BigDecimal>> sparks = java.util.Map.of()
 @param Book book
 @param AssetGroups.Page page
 @param CardBillView cardBills = null
@@ -65,6 +67,13 @@
 												<span class="block text-xs text-base-content/60 amount-value">${BookkeepingView.msg("bookkeeping.assets.cardBill", BookkeepingView.amount(cardBills.thisMonth(a.asset().id()), a.asset().currency()), BookkeepingView.amount(cardBills.nextMonth(a.asset().id()), a.asset().currency()))}</span>
 											@endif
 										</span>
+										!{ var spark = sparks.get(a.asset().id()); }
+										!{ String points = spark == null ? null : Sparkline.points(spark); }
+										@if(points != null)
+											!{ int dir = Sparkline.direction(spark); }
+											<%-- 최근 12개월 월말 잔액 추이(2026-12-02). 장식 - 정확한 값은 자산 추이 화면 --%>
+											<svg viewBox="0 0 ${Sparkline.W} ${Sparkline.H}" class="w-16 h-5 shrink-0 amount-chart ${dir > 0 ? "text-success" : dir < 0 ? "text-error" : "text-base-content/40"}" aria-hidden="true" focusable="false"><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /></svg>
+										@endif
 										<span class="shrink-0 text-right text-sm font-semibold amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency())} <span class="text-xs font-normal text-base-content/60">${a.asset().currency()}</span></span>
 									</a>
 								</li>

@@ -365,6 +365,24 @@ class BookkeepingAnalysisTest {
         m, a.id(), new BigDecimal(v));
   }
 
+  @Test
+  void sparklineSkipsFlatAndShortSeries() {
+    assertThat(net.luversof.web.gate.bookkeeping.support.Sparkline.points(List.of(BigDecimal.ONE)))
+        .isNull();
+    assertThat(
+            net.luversof.web.gate.bookkeeping.support.Sparkline.points(
+                List.of(BigDecimal.ONE, BigDecimal.ONE)))
+        .isNull();
+    assertThat(
+            net.luversof.web.gate.bookkeeping.support.Sparkline.points(
+                List.of(new BigDecimal("2"), BigDecimal.ZERO)))
+        .isEqualTo("0.0,1.0 64.0,19.0");
+    assertThat(
+            net.luversof.web.gate.bookkeeping.support.Sparkline.direction(
+                List.of(new BigDecimal("2"), BigDecimal.ZERO)))
+        .isNegative();
+  }
+
   static MonthTotal total(YearMonth m, String income, String expense) {
     return new MonthTotal(m, "KRW", new BigDecimal(income), new BigDecimal(expense));
   }

@@ -81,7 +81,7 @@
 								!{ String c = row.asset().currency(); }
 								!{ var d = row.change(); }
 								<tr class="${row.asset().hidden() ? "text-base-content/60" : ""}">
-									<th scope="row" class="font-normal wrap-anywhere">${row.asset().name()}</th>
+									<th scope="row" class="font-normal wrap-anywhere"><a class="link" href="${BookkeepingView.href(book.id(), null, "assetId", row.asset().id().toString())}">${row.asset().name()}</a></th>
 									<td class="whitespace-nowrap">${BookkeepingView.msg("bookkeeping.assetKind." + row.asset().kind().name())}</td>
 									<td class="text-right amount-value whitespace-nowrap">${BookkeepingView.amount(row.start(), c)}@if(!c.equals(cur)) <span class="text-xs text-base-content/60">${c}</span>@endif</td>
 									<td class="text-right amount-value whitespace-nowrap ${row.end().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(row.end(), c)}@if(!c.equals(cur)) <span class="text-xs text-base-content/60">${c}</span>@endif</td>

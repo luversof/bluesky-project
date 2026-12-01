@@ -61,10 +61,23 @@ class BookkeepingAssetScreenTest {
                 balance(AssetKind.CASH, "현금", "KRW", "50000", false, null),
                 balance(AssetKind.CREDIT_CARD, "카드", "KRW", "-120000", false, 14),
                 balance(AssetKind.BANK, "옛 통장", "KRW", "7", true, null)));
+    var cashId = page.groups().get(0).assets().get(0).asset().id();
     var html =
         BookkeepingScreenTest.render(
-            "bookkeeping/assets.jte", Map.of("book", BookkeepingScreenTest.book(), "page", page));
+            "bookkeeping/assets.jte",
+            Map.of(
+                "book",
+                BookkeepingScreenTest.book(),
+                "page",
+                page,
+                "sparks",
+                Map.of(
+                    cashId,
+                    List.of(new BigDecimal("10"), new BigDecimal("30"), new BigDecimal("50")))));
     assertThat(html).contains("<title>우리집 자산 · Bluesky 가계부</title>");
+    assertThat(html)
+        .contains("<polyline points=\"0.0,19.0 32.0,10.0 64.0,1.0\"")
+        .contains("text-success"); // 미니 추이선
     assertThat(html).contains("-70,000").contains("-120,000").contains("14일 결제");
     assertThat(html).contains(">신용카드<").contains(">현금<");
     assertThat(html).contains("숨긴 자산 1개").contains("옛 통장");
