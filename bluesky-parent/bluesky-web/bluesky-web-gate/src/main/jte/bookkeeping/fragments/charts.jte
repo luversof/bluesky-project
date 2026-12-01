@@ -9,8 +9,12 @@
 	(function () {
 		var palette = ["#3763d0", "#e0803a", "#2a9d8f", "#c0457a", "#8a6bd1", "#b49a2e", "#4f8fbf", "#a35d3d", "#5c9e5a", "#7f7f8f"];
 		var text = getComputedStyle(document.body).color;
+		// 세로축은 짧게(1.2억 · 3,500만) - 전체 금액은 칸에 올리면 툴팁으로 본다
+		var compact = new Intl.NumberFormat(document.documentElement.lang || undefined, { notation: "compact", maximumFractionDigits: 1 });
 		document.querySelectorAll("canvas[data-bk-chart]").forEach(function (canvas) {
 			var data = JSON.parse(canvas.getAttribute("data-bk-data"));
+			// 금액 숨김(html.hide-amounts)일 때 주식 차트처럼 흐리게 가린다
+			canvas.classList.add("amount-chart");
 			if (canvas.getAttribute("data-bk-chart") === "doughnut") {
 				// data-bk-legend: 범례 대신 그 표의 줄(tbody tr, 조각과 같은 순서) 앞에 같은 색 표시를 단다
 				var legendTable = document.getElementById(canvas.getAttribute("data-bk-legend") || "");
@@ -45,12 +49,13 @@
 							borderColor: color,
 							borderDash: s.dashed ? [6, 4] : undefined,
 							pointRadius: line ? 2 : undefined,
-							tension: line ? 0.2 : undefined,
+							// 곡선 보정(tension)은 점 사이를 부풀려 실제로 없는 마이너스 구간을 그렸다 - 직선으로
+							tension: 0,
 							order: line ? 0 : 1
 						};
 					})
 				},
-				options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: text } } }, scales: { x: { ticks: { color: text } }, y: { ticks: { color: text } } } }
+				options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: text } } }, scales: { x: { ticks: { color: text } }, y: { ticks: { color: text, callback: function (v) { return compact.format(v); } } } } }
 			});
 		});
 	})();
