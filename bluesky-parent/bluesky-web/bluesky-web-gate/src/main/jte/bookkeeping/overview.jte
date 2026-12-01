@@ -43,7 +43,8 @@
 
 		<section aria-labelledby="bk-ov-kpi" class="mb-6">
 			<h2 id="bk-ov-kpi" class="sr-only">${BookkeepingView.msg("bookkeeping.summary.title")}</h2>
-			<div class="grid stat-card-grid gap-3 grid-cols-2 xl:grid-cols-4">
+			<div class="grid stat-card-grid gap-3 grid-cols-2 xl:grid-cols-5">
+				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.networth.net"), value = BookkeepingView.amount(overview.netWorth(), book.baseCurrency()), tone = overview.netWorth().signum() < 0 ? "text-error" : "", subBefore = BookkeepingView.msg("bookkeeping.overview.lastMonth", ""), subAmount = BookkeepingView.amount(overview.netWorthBefore(), book.baseCurrency()), href = base + "/networth")
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income"), value = BookkeepingView.amount(now.income(), cur), subBefore = BookkeepingView.msg("bookkeeping.overview.lastMonth", ""), subAmount = BookkeepingView.amount(before.income(), cur), href = base + "/cashflow")
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense"), value = BookkeepingView.amount(now.expense(), cur), subBefore = BookkeepingView.msg("bookkeeping.overview.lastMonth", ""), subAmount = BookkeepingView.amount(before.expense(), cur), href = base + "/stats")
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.net"), value = BookkeepingView.amount(now.net(), cur), tone = now.net().signum() < 0 ? "text-error" : "", subBefore = BookkeepingView.msg("bookkeeping.overview.lastMonth", ""), subAmount = BookkeepingView.amount(before.net(), cur))

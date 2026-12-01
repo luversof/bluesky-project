@@ -29,6 +29,9 @@ public interface StatsClient {
 
   record MonthTotal(YearMonth month, String currency, BigDecimal income, BigDecimal expense) {}
 
+  /** 가계부 월 끝의 자산 잔액(자산 통화). */
+  record AssetMonthBalance(YearMonth month, UUID assetId, BigDecimal balance) {}
+
   /** 가계부 월 · 분류 · 통화별 합. 0 인 칸은 없다. */
   record MonthCategoryTotal(
       YearMonth month, UUID categoryId, CategoryKind kind, String currency, BigDecimal amount) {}
@@ -50,6 +53,14 @@ public interface StatsClient {
   /** start ~ end(양 끝 포함, 최대 240개월). 내역이 있는 통화마다 모든 달을 채운다. */
   @GetExchange("/trend")
   List<MonthTotal> trendRange(
+      @PathVariable UUID bookId,
+      @RequestParam UUID userId,
+      @RequestParam String start,
+      @RequestParam String end);
+
+  /** start ~ end(양 끝 포함, 최대 240개월) 달마다 그 달 끝의 자산별 잔액. 숨긴 자산 포함. */
+  @GetExchange("/balances")
+  List<AssetMonthBalance> balances(
       @PathVariable UUID bookId,
       @RequestParam UUID userId,
       @RequestParam String start,

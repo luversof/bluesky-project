@@ -58,6 +58,32 @@ public class EntryQuery {
     return result;
   }
 
+  /** 하루 · 자산별 내역 증감(balanceDeltas 와 같은 규칙). 자산 추이가 가계부 월로 쌓는다. */
+  public record AssetDayDelta(LocalDate date, UUID assetId, BigDecimal delta) {}
+
+  public List<AssetDayDelta> dailyBalanceDeltas(UUID bookId, LocalDate to) {
+    return jdbcClient
+        .sql(
+            """
+            SELECT "date", "assetId", SUM("delta") AS "delta" FROM (
+              SELECT "entryDate" AS "date", "asset_id" AS "assetId",
+                     CASE WHEN "type" = 'INCOME' THEN "amount" ELSE -"amount" END AS "delta"
+                FROM "Entry" WHERE "book_id" = :bookId AND "entryDate" <= :to
+              UNION ALL
+              SELECT "entryDate", "toAsset_id", "toAmount" FROM "Entry"
+               WHERE "book_id" = :bookId AND "type" = 'TRANSFER' AND "entryDate" <= :to
+            ) t GROUP BY "date", "assetId"
+            """)
+        .param("bookId", bookId)
+        .param("to", to)
+        .query((rs, rowNum) ->
+            new AssetDayDelta(
+                rs.getObject("date", LocalDate.class),
+                rs.getObject("assetId", UUID.class),
+                rs.getBigDecimal("delta")))
+        .list();
+  }
+
   public boolean existsByAssetId(UUID assetId) {
     return jdbcClient
         .sql(

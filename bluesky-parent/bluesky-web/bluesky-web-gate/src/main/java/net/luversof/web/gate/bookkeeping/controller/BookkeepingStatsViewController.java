@@ -20,12 +20,15 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import net.luversof.client.user.util.UserUtil;
 import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
+import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book;
 import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
+import net.luversof.web.gate.bookkeeping.support.NetWorthView;
 import net.luversof.web.gate.bookkeeping.support.Period;
 import net.luversof.web.gate.bookkeeping.support.StatsView;
 import net.luversof.web.gate.bookkeeping.support.StatsView.FlowRow;
@@ -121,12 +124,15 @@ public class BookkeepingStatsViewController {
   private final CategoryClient categoryClient;
   private final BudgetClient budgetClient;
   private final BookkeepingStatsLoader loader;
+  private final AssetClient assetClient;
 
   public BookkeepingStatsViewController(
       BookClient bookClient,
       CategoryClient categoryClient,
       BudgetClient budgetClient,
-      BookkeepingStatsLoader loader) {
+      BookkeepingStatsLoader loader,
+      AssetClient assetClient) {
+    this.assetClient = assetClient;
     this.bookClient = bookClient;
     this.categoryClient = categoryClient;
     this.budgetClient = budgetClient;
@@ -260,6 +266,46 @@ public class BookkeepingStatsViewController {
             priorRows == null ? null : StatsView.flowTotal(priorRows, totalLabel),
             data.fxMissing()));
     return "bookkeeping/cashflow";
+  }
+
+  /** 자산 추이 화면 한 장. 금액은 기준통화 환산(자산별 표만 자산 통화). */
+  public record NetWorthPage(Book book, Period period, NetWorthView.Result result) {}
+
+  @GetMapping("/{bookId}/networth")
+  public String networth(
+      @PathVariable UUID bookId,
+      @RequestParam(required = false) String preset,
+      @RequestParam(required = false) String start,
+      @RequestParam(required = false) String end,
+      @RequestParam(required = false) String unit,
+      HttpServletRequest request,
+      HttpServletResponse response,
+      Model model) {
+    if (StockViewSupport.isNotAuthenticated()) {
+      return StockViewSupport.loginRedirectView(request);
+    }
+    var userId = UserUtil.requireUserId();
+    Book book;
+    try {
+      book = bookClient.get(bookId, userId);
+    } catch (BlueskyException e) {
+      return BookkeepingViewController.forbidden(e, response, model);
+    }
+    var period =
+        Period.of(preset, start, end, unit, Period.currentMonth(book.monthStartDay()), "last12");
+    var from = period.start().minusMonths(1); // 시작 잔액 = 시작 달 바로 앞 달 끝
+    var assets = assetClient.list(bookId, userId).stream().map(AssetBalance::asset).toList();
+    var result =
+        NetWorthView.of(
+            loader.balances(bookId, userId, from, period.end()),
+            assets,
+            book.baseCurrency(),
+            assets.stream().anyMatch(a -> !a.currency().equals(book.baseCurrency()))
+                ? loader.rates(bookId, userId, from, period.end())
+                : Map.of(),
+            period);
+    model.addAttribute("page", new NetWorthPage(book, period, result));
+    return "bookkeeping/networth";
   }
 
   /** 곁가지 - 예산이 없거나 못 불러오면 열을 빼고 그린다. */

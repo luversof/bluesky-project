@@ -53,6 +53,7 @@ import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CalendarDay;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CurrencyTotal;
 import net.luversof.web.gate.bookkeeping.support.BudgetView;
 import net.luversof.web.gate.bookkeeping.support.FxView;
+import net.luversof.web.gate.bookkeeping.support.NetWorthView;
 import net.luversof.web.gate.bookkeeping.support.Period;
 import net.luversof.web.gate.bookkeeping.support.StatsView;
 import net.luversof.web.gate.bookkeeping.support.StatsView.FlowRow;
@@ -297,6 +298,8 @@ public class BookkeepingViewController {
 
   /** 개요에 더 싣는 것(월 화면 한 장 page 와 함께 그린다 - 예산 · 반복 조각을 그대로 쓴다). */
   public record OverviewPage(
+      BigDecimal netWorth,
+      BigDecimal netWorthBefore,
       String currency,
       FlowRow now,
       FlowRow before,
@@ -346,7 +349,19 @@ public class BookkeepingViewController {
     if (top.isEmpty()) {
       top = expenseSlices(cats.rows(), page, cats.displayCurrency(), topMonth);
     }
-    var missing = new java.util.TreeSet<String>();
+    // 순자산: 이번 달 끝 · 지난달 끝(자산 추이와 같은 계산)
+    var assets = page.assets().stream().map(AssetBalance::asset).toList();
+    var thisMonth = new Period("custom", current, current, Period.Unit.MONTH);
+    var worth =
+        NetWorthView.of(
+            statsLoader.balances(bookId, userId, current.minusMonths(1), current),
+            assets,
+            book.baseCurrency(),
+            assets.stream().anyMatch(a -> !a.currency().equals(book.baseCurrency()))
+                ? statsLoader.rates(bookId, userId, current.minusMonths(1), current)
+                : Map.of(),
+            thisMonth);
+    var missing = new java.util.TreeSet<String>(worth.missing());
     if (flow.fxMissing() != null) {
       missing.addAll(flow.fxMissing());
     }
@@ -356,6 +371,8 @@ public class BookkeepingViewController {
     model.addAttribute(
         "overview",
         new OverviewPage(
+            worth.net(),
+            worth.netStart(),
             flow.displayCurrency(),
             trend.get(trend.size() - 1),
             trend.get(trend.size() - 2),

@@ -51,11 +51,13 @@
 							pointRadius: line ? 2 : undefined,
 							// 곡선 보정(tension)은 점 사이를 부풀려 실제로 없는 마이너스 구간을 그렸다 - 직선으로
 							tension: 0,
-							order: line ? 0 : 1
+							order: line ? 0 : 1,
+							// 쌓는 차트(자산 추이): 막대끼리만 쌓고 선(순자산)은 따로
+							stack: data.stacked ? (line ? "line" : "bars") : undefined
 						};
 					})
 				},
-				options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: text } } }, scales: { x: { ticks: { color: text } }, y: { ticks: { color: text, callback: function (v) { return compact.format(v); } } } } }
+				options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: text } } }, scales: { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stacked: !!data.stacked, ticks: { color: text, callback: function (v) { return compact.format(v); } } } } }
 			});
 		});
 	})();

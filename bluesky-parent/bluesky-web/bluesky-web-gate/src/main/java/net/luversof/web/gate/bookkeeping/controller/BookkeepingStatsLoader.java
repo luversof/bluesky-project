@@ -117,8 +117,14 @@ class BookkeepingStatsLoader {
     return new Picked<>(currencies, picked, picked, filter.apply(picked), null);
   }
 
+  /** start ~ end 월말 자산 잔액. */
+  List<StatsClient.AssetMonthBalance> balances(
+      UUID bookId, UUID userId, YearMonth start, YearMonth end) {
+    return statsClient.balances(bookId, userId, start.toString(), end.toString());
+  }
+
   /** 못 불러오면 빈 표(외화는 모두 "환율 없음"으로 빠진다). */
-  private Map<YearMonth, Map<String, BigDecimal>> rates(
+  Map<YearMonth, Map<String, BigDecimal>> rates(
       UUID bookId, UUID userId, YearMonth start, YearMonth end) {
     try {
       return FxView.ratesByMonth(

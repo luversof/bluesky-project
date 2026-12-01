@@ -17,7 +17,7 @@
 <%-- 가계부 화면 껍데기. 가계부 안이면(bookId) 주식 · PoE 와 같은 좌측 메뉴 틀(lg 미만은 하단 dock)에 본문을 화면 폭 전부로 둔다.
      가계부 밖(목록 · 초대)은 메뉴 없이 본문만. 링크가 bookId 를 품어 설정 메뉴 묶음(navmenu) 대신 여기서 만든다.
      메뉴는 개요 / 기록 / 분석 / 관리 / 데이터 로 묶는다(docs/design/bookkeeping-ui-v2.md - 항목 8개가 같은 무게로 늘어서 무엇부터 볼지 알 수 없었다).
-     active: books(목록) · overview · month · assets · cashflow · stats · settings · import · mmbak. --%>
+     active: books(목록) · overview · month · assets · cashflow · stats · networth · settings · import · mmbak. --%>
 !{ String suffix = BookkeepingView.msg("bookkeeping.title.suffix"); }
 !{ var first = bookId == null && books != null && !books.isEmpty() ? books.get(0).book() : null; }
 !{ UUID menuBookId = bookId != null ? bookId : first == null ? null : first.id(); }
@@ -45,6 +45,7 @@
 					@template._components.sidebar.group(label = BookkeepingView.msg("bookkeeping.nav.group.analysis"))
 					@template._components.sidebar.link(href = base + "/cashflow", label = BookkeepingView.msg("bookkeeping.nav.cashflow"), active = "cashflow".equals(active), messageCode = "bookkeeping.nav.cashflow")
 					@template._components.sidebar.link(href = base + "/stats", label = BookkeepingView.msg("bookkeeping.nav.stats"), active = "stats".equals(active), messageCode = "bookkeeping.nav.stats")
+					@template._components.sidebar.link(href = base + "/networth", label = BookkeepingView.msg("bookkeeping.nav.networth"), active = "networth".equals(active), messageCode = "bookkeeping.nav.networth")
 					@template._components.sidebar.group(label = BookkeepingView.msg("bookkeeping.nav.group.manage"))
 					@template._components.sidebar.link(href = base + "/settings", label = BookkeepingView.msg("bookkeeping.nav.settings"), active = "settings".equals(active), messageCode = "bookkeeping.nav.settings")
 					@template._components.sidebar.link(href = "/bookkeeping?all=1", label = BookkeepingView.msg("bookkeeping.nav.books"), active = "books".equals(active), messageCode = "bookkeeping.nav.books")
@@ -56,7 +57,7 @@
 					@template._components.sidebar.dockItem(href = base + "/overview", label = BookkeepingView.msg("bookkeeping.nav.overview"), active = "overview".equals(active), messageCode = "bookkeeping.nav.overview")
 					@template._components.sidebar.dockItem(href = base, label = BookkeepingView.msg("bookkeeping.nav.month"), active = "month".equals(active), messageCode = "bookkeeping.nav.month")
 					@template._components.sidebar.dockItem(href = base + "/assets", label = BookkeepingView.msg("bookkeeping.nav.assets"), active = "assets".equals(active), messageCode = "bookkeeping.nav.assets")
-					@template._components.sidebar.dockItem(href = base + "/cashflow", label = BookkeepingView.msg("bookkeeping.nav.analysis"), active = "cashflow".equals(active) || "stats".equals(active), messageCode = "bookkeeping.nav.cashflow")
+					@template._components.sidebar.dockItem(href = base + "/cashflow", label = BookkeepingView.msg("bookkeeping.nav.analysis"), active = "cashflow".equals(active) || "stats".equals(active) || "networth".equals(active), messageCode = "bookkeeping.nav.cashflow")
 					@template._components.sidebar.dockItem(href = base + "/settings", label = BookkeepingView.msg("bookkeeping.nav.settings"), active = "settings".equals(active), messageCode = "bookkeeping.nav.settings")
 				`,
 				content = content

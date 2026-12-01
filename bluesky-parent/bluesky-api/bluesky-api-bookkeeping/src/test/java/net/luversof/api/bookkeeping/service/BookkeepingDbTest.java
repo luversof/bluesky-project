@@ -368,6 +368,24 @@ class BookkeepingDbTest {
             statsService.categories(
                 book.id(), owner, YearMonth.of(2026, 12), YearMonth.of(2026, 11)),
         BookkeepingErrorCode.INVALID_REQUEST);
+
+    // 자산 월말 잔액: 시작 달 앞 내역은 시작 잔액에 쌓인다(11-25 는 12월)
+    var open = cash.openingBalance();
+    assertThat(
+            statsService
+                .balances(book.id(), owner, YearMonth.of(2026, 11), YearMonth.of(2026, 12))
+                .stream()
+                .filter(b -> b.assetId().equals(cash.id())))
+        .extracting(
+            b -> b.month() + " " + b.balance().subtract(open).stripTrailingZeros().toPlainString())
+        .containsExactly("2026-11 2985000", "2026-12 2978000");
+    assertThat(
+            statsService
+                .balances(book.id(), owner, YearMonth.of(2026, 12), YearMonth.of(2026, 12))
+                .stream()
+                .filter(b -> b.assetId().equals(usd.id())))
+        .extracting(b -> b.balance().stripTrailingZeros().toPlainString())
+        .containsExactly("-3.5");
     bookService.delete(book.id(), owner);
   }
 

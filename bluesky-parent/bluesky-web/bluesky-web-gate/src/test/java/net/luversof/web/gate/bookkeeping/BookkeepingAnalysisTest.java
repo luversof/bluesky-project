@@ -155,6 +155,8 @@ class BookkeepingAnalysisTest {
     var page = BookkeepingScreenTest.page(List.of(entry), List.of(), EntryForm.closed());
     var overview =
         new OverviewPage(
+            new BigDecimal("50000"),
+            new BigDecimal("40000"),
             "KRW",
             trend.get(trend.size() - 1),
             trend.get(trend.size() - 2),
@@ -170,6 +172,7 @@ class BookkeepingAnalysisTest {
             "bookkeeping/overview.jte", Map.of("page", page, "overview", overview));
     assertThat(html).contains("<title>우리집 개요 · Bluesky 가계부</title>");
     assertThat(html).contains("33.3%"); // 저축률 (3000-2000)/3000
+    assertThat(html).contains("50,000").contains("/networth"); // 순자산 카드
     assertThat(html).contains("+100.0%"); // 식비 지난달 1000 → 2000
     assertThat(html).contains("점심").contains("11.3");
     assertThat(html).contains("aria-current=\"page\"").contains("/cashflow");
@@ -207,6 +210,78 @@ class BookkeepingAnalysisTest {
             net.luversof.web.gate.bookkeeping.support.BookkeepingView.shortAmount(
                 new BigDecimal("217")))
         .isEqualTo("217");
+  }
+
+  @Test
+  void netWorthStacksKindsAndConvertsPerMonth() {
+    var cash = asset("현금", net.luversof.web.gate.bookkeeping.constant.AssetKind.CASH, "KRW");
+    var card = asset("카드", net.luversof.web.gate.bookkeeping.constant.AssetKind.CREDIT_CARD, "KRW");
+    var usd = asset("달러", net.luversof.web.gate.bookkeeping.constant.AssetKind.BANK, "USD");
+    var sep = YearMonth.of(2026, 9);
+    var oct = YearMonth.of(2026, 10);
+    var balances =
+        List.of(
+            bal(sep, cash, "100"),
+            bal(oct, cash, "150"),
+            bal(NOV, cash, "200"),
+            bal(sep, card, "0"),
+            bal(oct, card, "-30"),
+            bal(NOV, card, "-50"),
+            bal(sep, usd, "1"),
+            bal(oct, usd, "1"),
+            bal(NOV, usd, "2"));
+    var rates =
+        Map.of(
+            sep, Map.of("USD", new BigDecimal("1000")), NOV, Map.of("USD", new BigDecimal("1000")));
+    var period = new Period("custom", oct, NOV, Period.Unit.MONTH);
+    var r =
+        net.luversof.web.gate.bookkeeping.support.NetWorthView.of(
+            balances, List.of(cash, card, usd), "KRW", rates, period);
+    assertThat(r.points())
+        .extracting(p -> p.label() + " " + p.net().stripTrailingZeros().toPlainString())
+        .containsExactly("2026-10 120", "2026-11 2150"); // 10월은 USD 환율이 없어 빠짐
+    assertThat(r.missing()).containsExactly("USD 2026-10");
+    assertThat(r.assets()).isEqualByComparingTo("2200");
+    assertThat(r.liabilities()).isEqualByComparingTo("-50");
+    assertThat(r.netChange()).isEqualByComparingTo("1050"); // 시작 = 9월 끝 1100
+    assertThat(r.rows())
+        .extracting(row ->
+            row.asset().name()
+                + " "
+                + row.start().toPlainString()
+                + "->"
+                + row.end().toPlainString())
+        .containsExactly("현금 100->200", "카드 0->-50", "달러 1->2");
+    var html =
+        BookkeepingScreenTest.render(
+            "bookkeeping/networth.jte",
+            Map.of(
+                "page",
+                new net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController
+                    .NetWorthPage(BookkeepingScreenTest.book(), period, r)));
+    assertThat(html).contains("<title>우리집 자산 추이 · Bluesky 가계부</title>");
+    assertThat(html).contains("+1,050").contains("&#34;stacked&#34;").contains("USD 2026-10");
+    assertThat(html).contains("aria-current=\"page\"");
+  }
+
+  static net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset asset(
+      String name, net.luversof.web.gate.bookkeeping.constant.AssetKind kind, String currency) {
+    return new net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset(
+        java.util.UUID.randomUUID(),
+        BookkeepingScreenTest.BOOK,
+        kind,
+        name,
+        currency,
+        BigDecimal.ZERO,
+        null,
+        0,
+        false);
+  }
+
+  static net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.AssetMonthBalance bal(
+      YearMonth m, net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset a, String v) {
+    return new net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.AssetMonthBalance(
+        m, a.id(), new BigDecimal(v));
   }
 
   static MonthTotal total(YearMonth m, String income, String expense) {

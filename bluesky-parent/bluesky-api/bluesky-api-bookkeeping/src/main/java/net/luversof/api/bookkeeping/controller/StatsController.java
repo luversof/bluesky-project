@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import net.luversof.api.bookkeeping.service.StatsService;
+import net.luversof.api.bookkeeping.service.StatsService.AssetMonthBalance;
 import net.luversof.api.bookkeeping.service.StatsService.MonthCategoryTotal;
 import net.luversof.api.bookkeeping.service.StatsService.MonthStats;
 import net.luversof.api.bookkeeping.service.StatsService.MonthTotal;
@@ -71,6 +72,26 @@ public class StatsController {
     return start == null
         ? statsService.trend(bookId, userId, end, months)
         : statsService.trend(bookId, userId, start, end);
+  }
+
+  /**
+   * 기간 자산 잔액 조회
+   *
+   * <p>달마다 그 가계부 월 끝의 자산별 잔액(자산 통화). 숨긴 자산도 포함.
+   *
+   * @param bookId 가계부 id
+   * @param userId 요청한 사용자
+   * @param start 첫 달
+   * @param end 마지막 달(양 끝 포함, 최대 240개월)
+   * @return 월 · 자산별 잔액
+   */
+  @GetMapping("/balances")
+  public List<AssetMonthBalance> balances(
+      @PathVariable UUID bookId,
+      @RequestParam UUID userId,
+      @RequestParam YearMonth start,
+      @RequestParam YearMonth end) {
+    return statsService.balances(bookId, userId, start, end);
   }
 
   /**

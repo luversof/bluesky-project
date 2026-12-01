@@ -17,6 +17,7 @@ import net.luversof.api.bookkeeping.constant.BookkeepingErrorCode;
 import net.luversof.api.bookkeeping.constant.CategoryKind;
 import net.luversof.api.bookkeeping.domain.CategoryTotal;
 import net.luversof.api.bookkeeping.domain.DailyTotal;
+import net.luversof.api.bookkeeping.repository.AssetRepository;
 import net.luversof.api.bookkeeping.repository.BookRepository;
 import net.luversof.api.bookkeeping.repository.EntryQuery;
 
@@ -39,11 +40,21 @@ public class StatsService {
   public record MonthCategoryTotal(
       YearMonth month, UUID categoryId, CategoryKind kind, String currency, BigDecimal amount) {}
 
+  /** 가계부 월 끝의 자산 잔액(자산 통화). 숨긴 자산도 낸다 - 지난 달에는 쓰였다. */
+  public record AssetMonthBalance(YearMonth month, UUID assetId, BigDecimal balance) {}
+
   private final BookRepository bookRepository;
   private final EntryQuery entryQuery;
   private final BookAccess bookAccess;
 
-  public StatsService(BookRepository bookRepository, EntryQuery entryQuery, BookAccess bookAccess) {
+  private final AssetRepository assetRepository;
+
+  public StatsService(
+      BookRepository bookRepository,
+      EntryQuery entryQuery,
+      BookAccess bookAccess,
+      AssetRepository assetRepository) {
+    this.assetRepository = assetRepository;
     this.bookRepository = bookRepository;
     this.entryQuery = entryQuery;
     this.bookAccess = bookAccess;
@@ -93,6 +104,39 @@ public class StatsService {
                   a.month(), a.categoryId(), a.kind(), a.currency(), a.amount().add(b.amount())));
     }
     return new ArrayList<>(sums.values());
+  }
+
+  /** start ~ end 달(양 끝 포함, 최대 240개월)마다 그 달 끝의 자산별 잔액 = openingBalance + 그때까지 내역 증감. */
+  public List<AssetMonthBalance> balances(
+      UUID bookId, UUID userId, YearMonth start, YearMonth end) {
+    bookAccess.requireMember(bookId, userId);
+    if (start == null
+        || end == null
+        || start.isAfter(end)
+        || ChronoUnit.MONTHS.between(start, end) + 1 > MAX_TREND_MONTHS) {
+      throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+    }
+    int startDay = startDay(bookId);
+    var first = MonthRange.of(start, startDay);
+    var byMonth = new HashMap<String, BigDecimal>(); // 달|자산 → 그 달 증감
+    var running = new HashMap<UUID, BigDecimal>(); // start 앞까지 쌓인 증감
+    for (var d : entryQuery.dailyBalanceDeltas(bookId, MonthRange.of(end, startDay).to())) {
+      if (d.date().isBefore(first.from())) {
+        running.merge(d.assetId(), d.delta(), BigDecimal::add);
+      } else {
+        byMonth.merge(
+            MonthRange.monthOf(d.date(), startDay) + "|" + d.assetId(), d.delta(), BigDecimal::add);
+      }
+    }
+    var result = new ArrayList<AssetMonthBalance>();
+    for (var a : assetRepository.findByBookIdOrderByDisplayOrder(bookId)) {
+      var balance = a.openingBalance().add(running.getOrDefault(a.id(), BigDecimal.ZERO));
+      for (var m = start; !m.isAfter(end); m = m.plusMonths(1)) {
+        balance = balance.add(byMonth.getOrDefault(m + "|" + a.id(), BigDecimal.ZERO));
+        result.add(new AssetMonthBalance(m, a.id(), balance));
+      }
+    }
+    return result;
   }
 
   /** end 까지 months 개월(1~240). 내역이 있는 통화마다 모든 달을 채운다(없는 달은 0). */
