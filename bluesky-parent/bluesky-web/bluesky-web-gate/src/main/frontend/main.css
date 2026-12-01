@@ -933,6 +933,9 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	/* 아래 둘은 종이에서 쓸모가 없다 - 구역 막대는 누를 수 없고, 선택 체크박스는 빈 네모로만 찍힌다
 	   (실측 2026-09-10 qa/print-new-parts.cjs: 막대 3화면, 체크박스 배당 14·매매 8·자산현황 14개). */
 	[data-page-section-nav],
+	/* 가계부 모바일 이동 줄 · 기간 고르기 줄도 종이에서는 누를 수 없다(A4 폭은 lg 미만이라 이동 줄이 찍혔다, 2026-12-02) */
+	[data-subnav],
+	[data-period-bar],
 	.row-select-box,
 	/* 그래프 세로 눈금 단추(일반 | 로그, 2026-10-28)도 종이에서는 누를 수 없다 - 그래프는 고른 눈금 그대로 찍힌다. */
 	[data-chart-scale-for],
