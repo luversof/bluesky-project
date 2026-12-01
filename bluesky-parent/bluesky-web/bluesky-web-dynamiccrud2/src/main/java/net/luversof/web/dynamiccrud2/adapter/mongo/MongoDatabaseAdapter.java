@@ -428,6 +428,14 @@ public class MongoDatabaseAdapter implements DatabaseAdapter {
     var counts = new int[rows.size()];
     for (int i = 0; i < rows.size(); i++) {
       var params = withIds(rows.get(i));
+      // 빈 값을 null 로 묶으면 {x: null} 이 필드 없는 문서까지 고른다 - JDBC 의 "x = NULL"(0건)과 맞춘다
+      if ((parsed.operation() == MongoQuery.Operation.UPDATE_MANY
+              || parsed.operation() == MongoQuery.Operation.DELETE_MANY)
+          && MongoQuery.parametersIn(parsed.filterOrEmpty()).stream()
+              .anyMatch(name -> params.get(name) == null)) {
+        counts[i] = 0;
+        continue;
+      }
       counts[i] =
           switch (parsed.operation()) {
             case INSERT_ONE -> {
