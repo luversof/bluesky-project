@@ -82,8 +82,19 @@
 								@for(var s : view.slices())
 									<tr>
 										<th scope="row" class="sticky left-0 bg-base-100 font-normal whitespace-nowrap">${s.name()}</th>
-										@for(var v : heat.row(s.categoryId()))
-											<td class="text-right whitespace-nowrap amount-value ${heatClass[heat.level(v)]}">${v.signum() == 0 ? "" : BookkeepingView.amount(v, page.displayCurrency())}</td>
+										!{ var cells = heat.row(s.categoryId()); }
+										!{ boolean linkable = period.unit() == net.luversof.web.gate.bookkeeping.support.Period.Unit.MONTH && !s.ownOfParent(); }
+										@for(int i = 0; i < cells.size(); i++)
+											!{ var v = cells.get(i); }
+											<td class="text-right whitespace-nowrap amount-value ${heatClass[heat.level(v)]}">
+												@if(v.signum() == 0)
+												@elseif(linkable)
+													<%-- 월 칸 → 그 달 그 분류의 내역(대분류는 소분류까지 거른다) --%>
+													<a class="hover:underline" href="${BookkeepingView.href(book.id(), java.time.YearMonth.parse(heat.columns().get(i)), "categoryId", s.categoryId().toString())}">${BookkeepingView.amount(v, page.displayCurrency())}</a>
+												@else
+													${BookkeepingView.amount(v, page.displayCurrency())}
+												@endif
+											</td>
 										@endfor
 									</tr>
 								@endfor

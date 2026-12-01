@@ -189,6 +189,7 @@ class BookkeepingStatsScreenTest {
             null);
     var html = BookkeepingScreenTest.render("bookkeeping/stats.jte", Map.of("page", page));
     assertThat(html).contains("월별 흐름").contains(">2026-10</th>").contains("bg-primary/60");
+    assertThat(html).contains("?month=2026-11&amp;categoryId=" + TAXI.id()); // 월 칸 → 그 달 그 분류 내역
     assertThat(html).doesNotContain(">예산</th>"); // 여러 달이면 예산 열 없음
   }
 
