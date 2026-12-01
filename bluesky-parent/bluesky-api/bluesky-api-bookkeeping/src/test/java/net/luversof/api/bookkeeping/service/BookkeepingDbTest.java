@@ -768,6 +768,26 @@ class BookkeepingDbTest {
             new EntrySearch(
                 LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31), null, null, null));
     assertThat(found).extracting(e -> e.installmentMonths()).containsExactlyInAnyOrder(3, null);
+    // 결제일 없는 카드(체크카드)는 대금이 없다
+    var check =
+        assetService.create(
+            book.id(),
+            owner,
+            new AssetCommand(AssetKind.CREDIT_CARD, "체크", "KRW", null, null, null));
+    entryService.create(
+        book.id(),
+        owner,
+        new EntryCommand(
+            EntryType.EXPENSE,
+            LocalDate.of(2026, 10, 21),
+            null,
+            new BigDecimal("700"),
+            null,
+            check.id(),
+            null,
+            food.id(),
+            null,
+            null));
     assertThat(assetService.cardBills(book.id(), owner, YearMonth.of(2026, 11)))
         .singleElement()
         .satisfies(b -> {

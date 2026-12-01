@@ -33,7 +33,8 @@
 | 편한가계부 그룹(기본 이름) | `AssetKind` |
 |---|---|
 | 현금 | CASH |
-| 은행, 저축, 체크카드 | BANK |
+| 은행, 저축 | BANK |
+| 체크카드 | CREDIT_CARD(결제일 없음 - 카드 묶음에 따로, 2026-12-01) |
 | 카드 | CREDIT_CARD (`ZCARD_DAYPAY` → `paymentDay`) |
 | 투자 | INVESTMENT |
 | 대출, 마이너스 통장 | LOAN |

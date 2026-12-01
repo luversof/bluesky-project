@@ -70,7 +70,8 @@ public class AssetService {
     }
     var currencies = new LinkedHashMap<UUID, String>();
     assetRepository.findByBookIdOrderByDisplayOrder(bookId).stream()
-        .filter(a -> a.kind() == AssetKind.CREDIT_CARD)
+        // 결제일이 없는 카드(편한가계부 체크카드)는 대금이 없다 - 쓴 즉시 계좌에서 나간 돈이다
+        .filter(a -> a.kind() == AssetKind.CREDIT_CARD && a.paymentDay() != null)
         .forEach(a -> currencies.put(a.id(), a.currency()));
     var expenses =
         currencies.isEmpty()

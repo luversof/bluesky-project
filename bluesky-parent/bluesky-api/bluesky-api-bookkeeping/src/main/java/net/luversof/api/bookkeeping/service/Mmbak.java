@@ -40,20 +40,31 @@ final class Mmbak {
 
   private static final int CLOSED = 3;
 
-  /** 체크카드 그룹. 연결 계좌(ZCARDASSETUID)가 있으면 그 계좌의 내역으로 옮긴다. */
+  /**
+   * 체크카드 그룹. 카드 묶음(CREDIT_CARD)에 따로 둔다 - 쓴 금액이 마이너스로 쌓이는 자리라 은행 합계를 끌어내리지 않는다. 연결 계좌로 합치면 계좌가 앱 잔액과
+   * 달라졌다(2026-12-01 사용자 선택). 결제일은 없다(카드 대금 계산에 끼지 않는다).
+   */
   static final String CHECK_CARD_GROUP = "체크카드";
 
   /** 편한가계부 기본 자산 그룹 이름 → 종류. 없는 이름은 ETC. */
   private static final Map<String, AssetKind> GROUP_KIND =
       Map.of(
-          "현금", AssetKind.CASH,
-          "은행", AssetKind.BANK,
-          "저축", AssetKind.BANK,
-          "체크카드", AssetKind.BANK,
-          "카드", AssetKind.CREDIT_CARD,
-          "투자", AssetKind.INVESTMENT,
-          "대출", AssetKind.LOAN,
-          "마이너스 통장", AssetKind.LOAN);
+          "현금",
+          AssetKind.CASH,
+          "은행",
+          AssetKind.BANK,
+          "저축",
+          AssetKind.BANK,
+          CHECK_CARD_GROUP,
+          AssetKind.CREDIT_CARD,
+          "카드",
+          AssetKind.CREDIT_CARD,
+          "투자",
+          AssetKind.INVESTMENT,
+          "대출",
+          AssetKind.LOAN,
+          "마이너스 통장",
+          AssetKind.LOAN);
 
   record SourceAsset(
       String externalId,
@@ -96,10 +107,6 @@ final class Mmbak {
     }
   }
 
-  /** ZASSET 한 줄(읽은 그대로). */
-  private record RawAsset(
-      String uid, String groupUid, String name, String payDay, int isDel, String cardAssetUid) {}
-
   private static Data read(Connection connection) throws SQLException {
     var groupKinds = new HashMap<String, AssetKind>();
     var checkCardGroups = new java.util.HashSet<String>();
@@ -112,25 +119,6 @@ final class Mmbak {
             checkCardGroups.add(rs.getString(1));
           }
         });
-
-    var rawAssets = new ArrayList<RawAsset>();
-    query(
-        connection,
-        """
-        SELECT ZUID, ZGROUPUID, ZNICNAME, ZCARD_DAYPAY, ZISDEL, ZCARDASSETUID FROM ZASSET
-         WHERE ZISDEL IN (%d, %d) ORDER BY ZORDER, ZUID
-        """
-            .formatted(VISIBLE, CLOSED),
-        rs ->
-            rawAssets.add(
-                new RawAsset(
-                    rs.getString(1),
-                    rs.getString(2),
-                    rs.getString(3),
-                    rs.getString(4),
-                    rs.getInt(5),
-                    rs.getString(6))));
-    var linked = checkCardLinks(rawAssets, checkCardGroups);
 
     // 잔액수정(7 +, 8 -)은 내역이 아니라 자산의 시작 잔액이다
     var opening = new HashMap<String, BigDecimal>();
@@ -145,8 +133,7 @@ final class Mmbak {
           var uid = rs.getString(1);
           var doType = rs.getString(2);
           var amount = BigDecimal.valueOf(rs.getDouble(4)); // REAL 칼럼
-          var assetId = linked.getOrDefault(rs.getString(5), rs.getString(5));
-          var toAssetId = linked.getOrDefault(rs.getString(6), rs.getString(6));
+          var assetId = rs.getString(5);
           switch (doType == null ? "" : doType) {
             case "0", "1", "3" -> {
               var type =
@@ -155,10 +142,6 @@ final class Mmbak {
                     case "1" -> EntryType.EXPENSE;
                     default -> EntryType.TRANSFER;
                   };
-              if (type == EntryType.TRANSFER && assetId != null && assetId.equals(toAssetId)) {
-                // 계좌 ↔ 그 계좌의 체크카드 이체는 옮기고 나면 자기 자신으로의 이체라 뜻이 없다
-                return;
-              }
               var at = EPOCH.plusMillis(Math.round(rs.getDouble(3) * 1000)).atZone(ZONE);
               entries.add(
                   new SourceEntry(
@@ -168,7 +151,7 @@ final class Mmbak {
                       at.toLocalTime().truncatedTo(ChronoUnit.SECONDS),
                       amount,
                       assetId,
-                      type == EntryType.TRANSFER ? toAssetId : null,
+                      type == EntryType.TRANSFER ? rs.getString(6) : null,
                       type == EntryType.TRANSFER ? null : rs.getString(7),
                       blankToNull(rs.getString(8)),
                       blankToNull(rs.getString(9))));
@@ -183,21 +166,28 @@ final class Mmbak {
         });
 
     var assets = new ArrayList<SourceAsset>();
-    for (var a : rawAssets) {
-      if (linked.containsKey(a.uid())) {
-        continue; // 내역은 연결 계좌로 옮겼다. 전에 들여온 이 자산은 동기화가 숨긴다
-      }
-      var kind = groupKinds.getOrDefault(a.groupUid(), AssetKind.ETC);
-      assets.add(
-          new SourceAsset(
-              a.uid(),
-              kind,
-              a.name(),
-              kind == AssetKind.CREDIT_CARD ? day(a.payDay()) : null,
-              assets.size(),
-              a.isDel() == CLOSED,
-              opening.getOrDefault(a.uid(), BigDecimal.ZERO)));
-    }
+    query(
+        connection,
+        """
+        SELECT ZUID, ZGROUPUID, ZNICNAME, ZCARD_DAYPAY, ZISDEL FROM ZASSET
+         WHERE ZISDEL IN (%d, %d) ORDER BY ZORDER, ZUID
+        """
+            .formatted(VISIBLE, CLOSED),
+        rs -> {
+          var uid = rs.getString(1);
+          var kind = groupKinds.getOrDefault(rs.getString(2), AssetKind.ETC);
+          assets.add(
+              new SourceAsset(
+                  uid,
+                  kind,
+                  rs.getString(3),
+                  kind == AssetKind.CREDIT_CARD && !checkCardGroups.contains(rs.getString(2))
+                      ? day(rs.getString(4))
+                      : null,
+                  assets.size(),
+                  rs.getInt(5) == CLOSED,
+                  opening.getOrDefault(uid, BigDecimal.ZERO)));
+        });
 
     var categories = new ArrayList<SourceCategory>();
     query(
@@ -216,27 +206,6 @@ final class Mmbak {
           }
         });
     return new Data(assets, categories, entries);
-  }
-
-  /**
-   * 체크카드 → 연결 계좌. bluesky 에는 체크카드 종류가 없다(지출은 은행 자산에 기록) - 따로 두면 체크카드는 지출만큼 마이너스, 계좌는 그만큼 많아 은행 합계가
-   * 틀렸다(2026-12-01). 연결 계좌가 없거나 들여오지 않는 자산이거나 또 체크카드면 옮기지 않는다.
-   */
-  static Map<String, String> checkCardLinks(
-      List<RawAsset> assets, java.util.Set<String> checkCardGroups) {
-    var byUid = new HashMap<String, RawAsset>();
-    assets.forEach(a -> byUid.put(a.uid(), a));
-    var result = new HashMap<String, String>();
-    for (var a : assets) {
-      if (!checkCardGroups.contains(a.groupUid())) {
-        continue;
-      }
-      var target = a.cardAssetUid() == null ? null : byUid.get(a.cardAssetUid().strip());
-      if (target != null && !checkCardGroups.contains(target.groupUid())) {
-        result.put(a.uid(), target.uid());
-      }
-    }
-    return result;
   }
 
   static AssetKind kind(String groupName) {
