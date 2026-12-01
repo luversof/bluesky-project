@@ -4,10 +4,12 @@
 	<a href="#start">Getting started</a>
 	<a href="#fields">Table fields</a>
 	<a href="#queries">Queries</a>
+	<a href="#query-run">Run query</a>
 	<a href="#search">Search settings</a>
 	<a href="#access">Permissions and hiding</a>
 	<a href="#use">Using a screen</a>
 	<a href="#history">Change history</a>
+	<a href="#netcopy">Network copy</a>
 	<a href="#json">JSON calls</a>
 </nav>
 
@@ -29,6 +31,7 @@
 		<li>Under the main menu, <b>Add menu</b>: pick a connection and a table, and the read query and fields are created.</li>
 		<li>Click the menu name to refine queries and search settings. The address next to the title opens the screen.</li>
 	</ol>
+	<p class="hint">The <b>?</b> next to each add field explains what to enter. With many main menus, collapse one with the chevron next to its name, or all of them with the button next to the project name (remembered in this browser).</p>
 	<p class="hint">Path names use lowercase letters, digits and -. Changing one stops the old address from opening.</p>
 </section>
 
@@ -36,13 +39,14 @@
 	<h2>Table fields</h2>
 	<p>Open them with the <b>table fields</b> button on the menu settings screen. Set them per column.</p>
 	<ul>
-		<li><b>Label</b>: column title and input name. Empty uses the DB comment, then the column name. It wins over a query alias (AS).</li>
+		<li><b>Label</b>: column title and input name. Empty uses the DB comment, then the column name. Labels are shared by every menu on the table; when a menu needs its own title, set it with an alias in the read query - a single-quoted alias (<code>game AS 'game'</code>) or an alias with spaces or non-Latin letters wins over the label.</li>
 		<li><b>Input type</b>: text, multi-line, number, date, date-time, boolean. Sets the input, how search works and how the list looks (numbers and booleans align right).</li>
 		<li><b>Max length</b>: characters allowed on the insert and update forms.</li>
 		<li><b>Value list</b>: one <code>stored=shown</code> per line (for example <code>1=Active</code>). The list shows the text (the stored value on hover) and inputs become a select. Works for text values too, not only numbers.</li>
 		<li><b>Date format</b>: how date and date-time fields look in the list (for example <code>yyyy.MM.dd</code>, <code>yyyy-MM-dd HH:mm</code>).</li>
 		<li><b>Sortable</b>: lets users sort by clicking the column title. At first only fields that lead an index are on; whether an index is used is shown.</li>
 		<li><b>Update</b>: whether update actions can change the value. Primary key, unique and auto-increment columns start off.</li>
+		<li><b>Network copy row key</b> (per table): columns that decide whether the same row already exists on the receiving network when copying data (<a class="link" href="#netcopy">Network copy</a>). Used only when there is no non auto-increment primary key or unique key.</li>
 	</ul>
 	<p class="hint">Value lists and date formats change only how values look; Excel, JSON and change history keep stored values. When table columns change, press <b>Reread columns</b> (your own Sortable and Update choices are kept).</p>
 </section>
@@ -61,6 +65,26 @@
 		</li>
 		<li><b>Test query</b>: the DB checks it without running it and the parameter and result tables are rebuilt. Saving runs the same check and refuses a failing query.</li>
 		<li>UPDATE or DELETE without a parameter in WHERE (changing every row) is not saved.</li>
+		<li><b>Regenerate default query</b> (query editor): replaces the query with a draft for the current table columns, for when the table changed.</li>
+		<li><b>Show in list</b> (menu settings): choose which result columns show in the list. Hidden columns leave only the list; row details and update forms still show them. Dragging ⠿ changes the SELECT order of the read query.</li>
+	</ul>
+</section>
+
+<section id="query-run">
+	<h2>Run query</h2>
+	<p>Click <b>Run query</b> in the Queries card of menu settings to open a layer. It runs a query on this menu's connection without saving it as an action. It needs permission to manage the menu.</p>
+	<ul>
+		<li><b>Run read</b>: runs SELECT and WITH (find for Mongo) only. Shows up to the first 100 rows without counting, with the elapsed time. The box starts with the menu's read query.</li>
+		<li><code>:name</code> parameters get input boxes. Blank values are sent as NULL, so fill them in and run again.</li>
+		<li><b>Check changes</b>: runs several INSERT, UPDATE and DELETE statements separated by <code>;</code> (for example inserting many rows), then <b>rolls them back</b> and shows the table and rows for each statement. Nothing is applied yet.
+			<ul>
+				<li>UPDATE and DELETE need a WHERE clause. Reads and other statements such as DROP, TRUNCATE and ALTER are refused.</li>
+				<li>SQL connections only (not Mongo).</li>
+			</ul>
+		</li>
+		<li><b>Apply</b>: shown after a passing check. The confirmation names the current network (setting <code>net-name</code>, for example [RC]). All statements are committed together, or none if any fails. Editing the query after the check blocks applying, so check again.</li>
+		<li>Applied queries (statements and rows) appear in the <a class="link" href="#history">change history</a> as <b>Run query (changes)</b>. There is no revert, so prepare your own undo query.</li>
+		<li>A check really runs the statements before rolling back, so auto-increment numbers may be skipped and effects outside the database (linked server calls and the like) are not undone.</li>
 	</ul>
 </section>
 
@@ -106,7 +130,9 @@
 		<li>The insert button, a row's update button and the delete button for checked rows (named after their queries) open in a layer. Failures show the reason there.</li>
 		<li>Update and delete are refused when someone changed the row after you opened the list. Reopen the list and try again.</li>
 		<li><b>Excel</b>: downloads with the current search conditions (menus that turned it on).</li>
-		<li>The left side lists the project's menus; click the project name at the top to switch to another project you can see.</li>
+		<li><b>(insert query name) from Excel</b>: download the template, fill it in and upload it. If any row is wrong, nothing is inserted and the row numbers and reasons are shown.</li>
+		<li>The left side lists the project's menus; click the project name at the top to switch to another project you can see. Collapse a main menu by its name, or all of them with the button at the top (remembered in this browser; the main menu of the current menu stays open).</li>
+		<li>For <b>Export to …</b> on a list, which sends rows to another network, see <a class="link" href="#netcopy">Network copy</a>.</li>
 	</ul>
 </section>
 
@@ -115,7 +141,26 @@
 	<ul>
 		<li><b>Menu setting changes</b>: menu, query, search and field settings changed on admin screens (who, when, before → after).</li>
 		<li><b>Data changes</b>: inserts, updates and deletes made on screens, filtered by action, user and dates.</li>
+		<li><b>Network copy</b>: the sending network records "Sent by network copy" (target and menus); on the receiving network, the changed settings and data are recorded under <code>user (sb network copy)</code> (the sending network name).</li>
 	</ul>
+</section>
+
+<section id="netcopy">
+	<h2>Network copy</h2>
+	<p>Moves menu settings or data from one network to another dynamiccrud2. Only the target and source networks in the settings (<code>bluesky.dynamiccrud2.netcopy-*</code>) are used; without them there is no export button. No files are exchanged: pick on screen, the receiving network checks first and shows the result, and confirming saves it.</p>
+	<ul>
+		<li><b>Copy settings</b>: on the admin screen, <b>Export to …</b> on the project name row → choose menus → <b>Check</b> → <b>Copy</b>. Projects, main menus and menus (queries, search, list columns, permissions, hidden state) and the field settings of the base tables are matched by path name. Insert, update and delete queries that exist only on the receiving side are removed.</li>
+		<li><b>Copy data</b>: check rows in a list → <b>Export to …</b> → <b>Check</b> → <b>Copy</b>. The rows are read again from the base table and every table column is sent (join and computed columns are not). The receiving network needs a menu at the same address (copy the settings first).</li>
+		<li><b>Check result</b>: each item is New, Changed (with the columns), Same or Cannot copy (with the reason). Failures are listed first and left out when copying. Settings are saved all or nothing; data is saved row by row and only the failed rows remain.</li>
+		<li><b>Copy mode</b> (data):
+			<ul>
+				<li><b>Update the same row or insert</b> (default): finds the same row on the receiving network by a non auto-increment primary key, then a unique key, then the table's <b>network copy row key</b>. Auto-increment columns and Mongo ObjectId <code>_id</code> differ per network and are not used.</li>
+				<li><b>Always insert</b>: inserts every row as a new row without matching (auto-increment columns are assigned by the receiving network). Use it for tables that only accumulate, like logs, or tables with no column to identify a row. Sending the same row twice inserts it twice.</li>
+			</ul>
+		</li>
+		<li><b>Permissions</b>: only <code>ROLE_ADMIN</code> or higher on the sending network sees the buttons and can send. You do not need to sign in to the receiving network - it only checks that the request was signed by the sending network.</li>
+	</ul>
+	<p class="hint">Most failures come from differences in the receiving DB or data (missing tables, columns or collections, connection failures, SQL dialect differences and so on). Fix the query or the DB for the receiving network and send again.</p>
 </section>
 
 <section id="json">
