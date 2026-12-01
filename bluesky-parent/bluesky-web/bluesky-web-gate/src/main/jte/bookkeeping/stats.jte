@@ -67,7 +67,7 @@
 				!{ String kindName = view.kind().name(); }
 				!{ String heatTitle = BookkeepingView.msg("bookkeeping.stats.heat", unitLabel) + " · " + BookkeepingView.msg("bookkeeping.stats.breakdown", BookkeepingView.msg("bookkeeping.kind." + kindName)) + (view.parent() == null ? "" : " · " + view.parent().name()); }
 				<section aria-labelledby="bk-stats-heat-${kindName}" class="mb-6">
-					<h2 id="bk-stats-heat-${kindName}" class="text-base font-semibold mb-2">${heatTitle}</h2>
+					<h2 data-page-section id="bk-stats-heat-${kindName}" class="text-base font-semibold mb-2">${heatTitle}</h2>
 					@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">
 						<table class="table data-table text-xs" aria-labelledby="bk-stats-heat-${kindName}">
 							<thead>

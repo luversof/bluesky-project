@@ -9,7 +9,7 @@
 !{ var assets = net.luversof.web.gate.bookkeeping.support.BookkeepingView.assetsById(page.assets()); }
 !{ var categories = net.luversof.web.gate.bookkeeping.support.BookkeepingView.categoriesById(page.categories()); }
 <section aria-labelledby="bk-set-recurrings" class="mb-6">
-	<h2 id="bk-set-recurrings" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.recurring.title")}</h2>
+	<h2 data-page-section id="bk-set-recurrings" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.recurring.title")}</h2>
 	@if(page.recurrings() == null)
 		<p role="status" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.unavailable")}</p>
 	@elseif(page.recurrings().isEmpty())

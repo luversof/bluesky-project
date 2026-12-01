@@ -18,7 +18,7 @@
 !{ String cur = page.displayCurrency(); }
 <section aria-labelledby="bk-stats-${kindName}" class="min-w-0">
 	<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-		<h2 id="bk-stats-${kindName}" class="text-base font-semibold">${title}</h2>
+		<h2 data-page-section id="bk-stats-${kindName}" class="text-base font-semibold">${title}</h2>
 		@if(view.parent() != null)
 			<a href="${period.href(base, "currency", page.currency())}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.stats.back")}</a>
 		@endif

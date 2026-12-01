@@ -6,7 +6,7 @@
 <%-- 멤버 · 초대. 초대 링크는 1회용 · 7일 만료이고, 만든 직후 한 번만 보인다. OWNER 는 나갈 수 없다(가계부 삭제만). --%>
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings"; }
 <section aria-labelledby="bk-set-members" class="mb-6">
-	<h2 id="bk-set-members" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.members")}</h2>
+	<h2 data-page-section id="bk-set-members" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.members")}</h2>
 	@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
 		@for(var m : page.members())
 			<li class="flex flex-wrap items-center gap-2 px-3 py-2">

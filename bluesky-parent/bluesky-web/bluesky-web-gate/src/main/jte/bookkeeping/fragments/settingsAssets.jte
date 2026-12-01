@@ -8,7 +8,7 @@
 <%-- 자산: 추가 · 수정(?editAsset=) · 숨김 · 순서(같은 종류 안) · 삭제(내역 있으면 숨김). 결제일은 신용카드만 쓴다. --%>
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings/assets"; }
 <section aria-labelledby="bk-set-assets" class="mb-6">
-	<h2 id="bk-set-assets" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.assets")}</h2>
+	<h2 data-page-section id="bk-set-assets" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.assets")}</h2>
 	@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
 		@for(var kind : AssetKind.values())
 			@for(var ab : page.assets())

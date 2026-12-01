@@ -8,7 +8,7 @@
 !{ var book = page.book(); }
 !{ String base = "/bookkeeping/" + book.id() + "/settings"; }
 <section aria-labelledby="bk-set-book" class="mb-6">
-	<h2 id="bk-set-book" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.book")}</h2>
+	<h2 data-page-section id="bk-set-book" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.book")}</h2>
 	@if(page.owner())
 		@template._components.ui.card(bodyClass = "p-4", body = @`<form method="post" action="${base}/book" class="grid gap-3 sm:grid-cols-3 items-end">
 			<label class="form-control w-full">

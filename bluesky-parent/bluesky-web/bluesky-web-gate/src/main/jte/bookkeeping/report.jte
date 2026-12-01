@@ -60,7 +60,7 @@
 		<p class="mb-6 text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.stats.changeHelp", BookkeepingView.monthLabel(month.minusMonths(1)))}</p>
 
 		<section aria-labelledby="bk-rp-top" class="mb-6">
-			<h2 id="bk-rp-top" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.report.top")}</h2>
+			<h2 data-page-section id="bk-rp-top" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.report.top")}</h2>
 			@if(page.topExpenses().isEmpty())
 				@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")
 			@else

@@ -5,7 +5,7 @@
 <%-- 즐겨찾기: 만들기는 입력 모달의 "즐겨찾기로 저장", 여기서는 보기 · 지우기만. --%>
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings"; }
 <section aria-labelledby="bk-set-favorites" class="mb-6">
-	<h2 id="bk-set-favorites" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.favorite.title")}</h2>
+	<h2 data-page-section id="bk-set-favorites" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.favorite.title")}</h2>
 	@if(page.favorites() == null)
 		<p role="status" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.favorite.unavailable")}</p>
 	@elseif(page.favorites().isEmpty())

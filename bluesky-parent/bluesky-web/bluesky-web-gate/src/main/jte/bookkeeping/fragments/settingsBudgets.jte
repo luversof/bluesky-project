@@ -8,7 +8,7 @@
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings"; }
 !{ String currency = page.book().baseCurrency(); }
 <section aria-labelledby="bk-set-budgets" class="mb-6">
-	<h2 id="bk-set-budgets" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.budgets")}</h2>
+	<h2 data-page-section id="bk-set-budgets" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.budgets")}</h2>
 	@if(page.budgets() == null)
 		<p role="status" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.budget.unavailable")}</p>
 	@else

@@ -1075,6 +1075,8 @@ html { scroll-padding-top: var(--sticky-top-stack); }
 	/* 실측 2026-09-10: 헤더는 sticky 0~71px 다. 3.5rem(56px) 로 두면 붙었을 때 헤더를 15px 파고들었다.
 	   실측 2026-09-17: 헤더가 접히면 71px 고정값으로는 막대가 헤더 밑에 깔렸다(375px 41px 중 29px, 글꼴 150~200% 전부). */
 	position: sticky; top: var(--site-header-height, 4.4375rem); z-index: 20; margin-bottom: 0.75rem;
+	/* 격자 안에 끼면(가계부 설정 2열) 한 줄 전체를 쓰고, 항목 글자 폭이 칸을 넓히지 않게 - 2026-12-02 375px 에서 문서가 438px 로 밀렸다 */
+	grid-column: 1 / -1; min-width: 0;
 	background-color: color-mix(in oklch, var(--color-base-100) 92%, transparent);
 	backdrop-filter: blur(6px);
 	border-bottom: 1px solid var(--color-base-200);
