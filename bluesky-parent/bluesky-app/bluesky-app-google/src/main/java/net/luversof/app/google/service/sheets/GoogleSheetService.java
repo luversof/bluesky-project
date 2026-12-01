@@ -53,8 +53,7 @@ public class GoogleSheetService {
               new ByteArrayInputStream(
                   googleIamServiceAccountInfo.getKeyStr().getBytes(StandardCharsets.UTF_8)));
     } catch (IOException e) {
-      e.printStackTrace();
-      return Collections.emptyList();
+      throw sheetReadFailed(type, e);
     }
 
     Sheets sheets = null;
@@ -67,8 +66,7 @@ public class GoogleSheetService {
               .setApplicationName("bluesky-project")
               .build();
     } catch (GeneralSecurityException | IOException e) {
-      e.printStackTrace();
-      return Collections.emptyList();
+      throw sheetReadFailed(type, e);
     }
 
     ValueRange valueRange = null;
@@ -80,8 +78,7 @@ public class GoogleSheetService {
               .get(googleSpreadSheetInfo.getSpreadsheetId(), googleSpreadSheetInfo.getRange())
               .execute();
     } catch (IOException e) {
-      e.printStackTrace();
-      return Collections.emptyList();
+      throw sheetReadFailed(type, e);
     }
 
     List<List<Object>> values = valueRange.getValues();
@@ -113,5 +110,11 @@ public class GoogleSheetService {
     }
 
     return result;
+  }
+
+  /** 읽기 실패를 빈 목록으로 돌려주면 호출한 쪽이 "시트가 비었다"로 알고 기존 데이터를 지운다(2026-12-01 감사: 종목 태그 전체 삭제). */
+  private static IllegalStateException sheetReadFailed(
+      GoogleSpreadSheetInfoType type, Exception e) {
+    return new IllegalStateException("google sheet read failed: " + type, e);
   }
 }
