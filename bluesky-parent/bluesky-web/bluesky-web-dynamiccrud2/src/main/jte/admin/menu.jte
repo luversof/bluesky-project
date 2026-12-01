@@ -76,12 +76,12 @@
 			`)
 			<div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-x-5 gap-y-2">
 				<label class="flex items-center gap-2 text-sm">
-					<input class="checkbox" type="checkbox" name="enableDisplay" value="true" checked="${menu.isEnableDisplay()}" /> ${t("field.enableDisplay")}
+					<input id="enableDisplay" class="checkbox" type="checkbox" name="enableDisplay" value="true" checked="${menu.isEnableDisplay()}" /> ${t("field.enableDisplay")}
 				</label>
 				<label class="flex items-center gap-2 text-sm">
 					<input class="checkbox" type="checkbox" name="enableExcel" value="true" checked="${menu.isEnableExcel()}" /> ${t("field.enableExcel")}
 				</label>
-				@template._components.help(text = t("field.enableDisplay.help"), label = t("common.helpFor", t("field.enableDisplay")))
+				@template._components.help(text = t("field.enableDisplay.help"), label = t("common.helpFor", t("field.enableDisplay")), forId = "enableDisplay")
 				<button class="btn btn-sm btn-primary ml-auto">${t("common.save")}</button>
 			</div>
 		</form>

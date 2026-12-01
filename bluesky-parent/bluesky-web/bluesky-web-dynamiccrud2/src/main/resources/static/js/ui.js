@@ -57,6 +57,20 @@ if (!CSS.supports('field-sizing', 'content')) {
   document.addEventListener('htmx:afterSwap', fitAll);
 }
 
+// 입력칸에 딸린 ⓘ(_components/help forId): 단추는 Tab 순서에서 빠져 있어 설명을 그 칸의 aria-describedby 로 잇는다(화면 낭독기가 칸에서 읽는다).
+// 레이어로 들어온 조각(htmx)에도
+(() => {
+  const link = (root) =>
+    root.querySelectorAll?.('.help-tip[data-describes]').forEach((tip) => {
+      const control = document.getElementById(tip.dataset.describes);
+      if (!control) return;
+      const ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+      if (!ids.includes(tip.id)) control.setAttribute('aria-describedby', [...ids, tip.id].join(' '));
+    });
+  link(document);
+  document.addEventListener('htmx:afterSwap', (event) => link(event.detail.target));
+})();
+
 // 접히는 카드 제목 줄의 ⓘ 를 눌러도 카드가 접히지 않게(설명은 초점으로 뜬다)
 document.addEventListener('click', (event) => {
   if (event.target.closest('summary .help-btn')) event.preventDefault();
