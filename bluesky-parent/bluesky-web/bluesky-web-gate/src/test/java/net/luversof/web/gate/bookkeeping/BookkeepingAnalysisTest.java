@@ -120,7 +120,7 @@ class BookkeepingAnalysisTest {
     var html = BookkeepingScreenTest.render("bookkeeping/cashflow.jte", Map.of("page", page));
     assertThat(html).contains("<title>우리집 수입 · 지출 · Bluesky 가계부</title>");
     assertThat(html).contains("저축률").contains("26.7%"); // (1500-1100)/1500
-    assertThat(html).contains("전년 수입").contains(">2026-10</th>");
+    assertThat(html).contains("전년 수입").contains("report?month=2026-10\">2026-10</a>");
     assertThat(html).contains("data-bk-chart=\"bar\"").contains("dashed");
     assertThat(html).contains("compare=true"); // 기간을 바꿔도 비교를 유지
     // 모바일(좌측 메뉴 없음)용 분석 묶음 이동 줄
@@ -343,6 +343,9 @@ class BookkeepingAnalysisTest {
     assertThat(html).contains("가장 큰 지출").contains("장보기");
     assertThat(html).contains("+100.0%"); // 식비 지난달 1000 → 2000
     assertThat(html).contains("report?month=2026-10").contains("aria-current=\"page\"");
+    assertThat(html)
+        .contains("이 달 내역")
+        .contains("/bookkeeping/" + BookkeepingScreenTest.BOOK + "?month=2026-11");
   }
 
   static net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset asset(

@@ -108,7 +108,14 @@
 							!{ var r = page.rows().get(i); }
 							!{ var rr = r.savingsRate(); }
 							<tr>
-								<th scope="row" class="font-normal whitespace-nowrap">${r.label()}</th>
+								<th scope="row" class="font-normal whitespace-nowrap">
+									@if(period.unit() == net.luversof.web.gate.bookkeeping.support.Period.Unit.MONTH)
+										<%-- 월 칸은 그 달 월간 리포트로 --%>
+										<a class="link" href="/bookkeeping/${book.id().toString()}/report?month=${r.label()}">${r.label()}</a>
+									@else
+										${r.label()}
+									@endif
+								</th>
 								<td class="text-right amount-value">${BookkeepingView.amount(r.income(), cur)}</td>
 								<td class="text-right amount-value">${BookkeepingView.amount(r.expense(), cur)}</td>
 								<td class="text-right amount-value ${r.net().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(r.net(), cur)}</td>
