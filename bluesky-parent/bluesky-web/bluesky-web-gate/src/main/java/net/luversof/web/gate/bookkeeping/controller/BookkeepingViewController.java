@@ -300,6 +300,7 @@ public class BookkeepingViewController {
   public record OverviewPage(
       BigDecimal netWorth,
       BigDecimal netWorthBefore,
+      List<NetWorthView.Point> worthTrend,
       String currency,
       FlowRow now,
       FlowRow before,
@@ -349,18 +350,19 @@ public class BookkeepingViewController {
     if (top.isEmpty()) {
       top = expenseSlices(cats.rows(), page, cats.displayCurrency(), topMonth);
     }
-    // 순자산: 이번 달 끝 · 지난달 끝(자산 추이와 같은 계산)
+    // 순자산: 최근 12개월 월말(자산 추이와 같은 계산) - 끝 칸이 이번 달, 그 앞이 지난달
     var assets = page.assets().stream().map(AssetBalance::asset).toList();
-    var thisMonth = new Period("custom", current, current, Period.Unit.MONTH);
+    var worthFrom = last12.start().minusMonths(1);
     var worth =
         NetWorthView.of(
-            statsLoader.balances(bookId, userId, current.minusMonths(1), current),
+            statsLoader.balances(bookId, userId, worthFrom, current),
             assets,
             book.baseCurrency(),
             assets.stream().anyMatch(a -> !a.currency().equals(book.baseCurrency()))
-                ? statsLoader.rates(bookId, userId, current.minusMonths(1), current)
+                ? statsLoader.rates(bookId, userId, worthFrom, current)
                 : Map.of(),
-            thisMonth);
+            last12);
+    var worthPoints = worth.points();
     var missing = new java.util.TreeSet<String>(worth.missing());
     if (flow.fxMissing() != null) {
       missing.addAll(flow.fxMissing());
@@ -372,7 +374,8 @@ public class BookkeepingViewController {
         "overview",
         new OverviewPage(
             worth.net(),
-            worth.netStart(),
+            worthPoints.get(worthPoints.size() - 2).net(),
+            worthPoints,
             flow.displayCurrency(),
             trend.get(trend.size() - 1),
             trend.get(trend.size() - 2),

@@ -159,6 +159,16 @@ public final class NetWorthView {
         + "]}";
   }
 
+  /** 순자산 선 하나(개요). */
+  public static String lineJson(List<Point> points, String label) {
+    var labels = points.stream().map(p -> StatsView.jsonString(p.label())).toList();
+    return "{\"labels\":["
+        + String.join(",", labels)
+        + "],\"series\":["
+        + series(label, points.stream().map(Point::net).toList(), "line")
+        + "]}";
+  }
+
   private static String series(String label, List<BigDecimal> values, String type) {
     var numbers = values.stream().map(v -> v.stripTrailingZeros().toPlainString()).toList();
     return "{\"label\":"

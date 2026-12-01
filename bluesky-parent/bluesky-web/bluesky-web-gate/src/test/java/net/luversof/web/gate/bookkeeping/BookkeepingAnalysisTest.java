@@ -157,6 +157,11 @@ class BookkeepingAnalysisTest {
         new OverviewPage(
             new BigDecimal("50000"),
             new BigDecimal("40000"),
+            List.of(
+                new net.luversof.web.gate.bookkeeping.support.NetWorthView.Point(
+                    "2026-10", Map.of(), BigDecimal.ZERO, new BigDecimal("40000")),
+                new net.luversof.web.gate.bookkeeping.support.NetWorthView.Point(
+                    "2026-11", Map.of(), BigDecimal.ZERO, new BigDecimal("50000"))),
             "KRW",
             trend.get(trend.size() - 1),
             trend.get(trend.size() - 2),

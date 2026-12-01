@@ -1,6 +1,7 @@
 @import net.luversof.web.gate.bookkeeping.constant.EntryType
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.StatsView
+@import net.luversof.web.gate.bookkeeping.support.NetWorthView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.OverviewPage
 @param MonthPage page
@@ -54,6 +55,19 @@
 
 		<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22.5rem] items-start">
 			<div class="min-w-0">
+				<%-- 자산 상태가 먼저(2026-12-02) - 처음 요청이 "내 자산 상태와 기간별 자산 변화 추이" 였다 --%>
+				<section aria-labelledby="bk-ov-worth" class="mb-6">
+					<div class="flex items-center justify-between mb-2">
+						<h2 id="bk-ov-worth" class="text-base font-semibold">${BookkeepingView.msg("bookkeeping.overview.worthTrend")} (${book.baseCurrency()})</h2>
+						<a href="${base}/networth" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
+					</div>
+					@template._components.ui.card(bodyClass = "p-2", body = @`<div class="w-full overflow-x-auto">
+						<div class="min-w-[20rem] h-48">
+							<canvas data-bk-chart="bar" data-bk-data="${NetWorthView.lineJson(overview.worthTrend(), BookkeepingView.msg("bookkeeping.networth.net"))}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.overview.worthTrend")}"></canvas>
+						</div>
+					</div>`)
+				</section>
+
 				<section aria-labelledby="bk-ov-trend" class="mb-6">
 					<div class="flex items-center justify-between mb-2">
 						<h2 id="bk-ov-trend" class="text-base font-semibold">${trendTitle} (${cur})</h2>

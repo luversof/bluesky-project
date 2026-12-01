@@ -57,7 +57,7 @@
 						};
 					})
 				},
-				options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: text } } }, scales: { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stacked: !!data.stacked, ticks: { color: text, callback: function (v) { return compact.format(v); } } } } }
+				options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: text } } }, scales: { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stacked: !!data.stacked, beginAtZero: !data.series.every(function (s) { return s.type === "line"; }), ticks: { color: text, callback: function (v) { return compact.format(v); } } } } }
 			});
 		});
 	})();
