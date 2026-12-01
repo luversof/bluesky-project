@@ -25,6 +25,7 @@
 				<div class="flex flex-wrap items-center gap-2">
 					<a href="${BookkeepingView.href(book.id(), month.minusMonths(1), "q", page.q(), "categoryId", BookkeepingView.str(page.categoryId()), "assetId", BookkeepingView.str(page.assetId()))}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.month.prev")}</a>
 					<a href="${BookkeepingView.href(book.id(), month.plusMonths(1), "q", page.q(), "categoryId", BookkeepingView.str(page.categoryId()), "assetId", BookkeepingView.str(page.assetId()))}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.month.next")}</a>
+					@template.bookkeeping.fragments.monthPicker(action = "/bookkeeping/" + book.id(), month = month, keep = new String[] {"q", page.q(), "categoryId", BookkeepingView.str(page.categoryId()), "assetId", BookkeepingView.str(page.assetId())})
 					<a href="${BookkeepingView.href(book.id(), month, "new", "1", "date", BookkeepingView.str(page.day()))}" class="btn btn-sm btn-primary">${BookkeepingView.msg("bookkeeping.entry.add")}</a>
 				</div>
 			`

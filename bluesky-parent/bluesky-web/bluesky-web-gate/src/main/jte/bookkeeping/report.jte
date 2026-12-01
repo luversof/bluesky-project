@@ -33,6 +33,7 @@
 				<div class="flex flex-wrap items-center gap-2">
 					<a href="${base}/report?month=${month.minusMonths(1).toString()}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.month.prev")}</a>
 					<a href="${base}/report?month=${month.plusMonths(1).toString()}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.month.next")}</a>
+					@template.bookkeeping.fragments.monthPicker(action = base + "/report", month = month)
 					<a href="${BookkeepingView.href(book.id(), month)}" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.report.entries")}</a>
 				</div>
 			`

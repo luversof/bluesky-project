@@ -14,6 +14,7 @@
 		@endif
 	</div>
 	@if(actions != null)
-	<div class="shrink-0">${actions}</div>
+	<%-- max-w-full: 동작이 많으면 이 칸 안에서 줄을 바꾼다 - shrink-0 만이면 한 줄 폭 그대로 화면을 밀었다(2026-12-02 가계부 월 이동) --%>
+	<div class="shrink-0 max-w-full">${actions}</div>
 	@endif
 </div>

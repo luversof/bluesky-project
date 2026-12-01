@@ -349,6 +349,7 @@ class BookkeepingAnalysisTest {
     assertThat(html)
         .contains("이 달 내역")
         .contains("/bookkeeping/" + BookkeepingScreenTest.BOOK + "?month=2026-11");
+    assertThat(html).contains("type=\"month\" name=\"month\" value=\"2026-11\""); // 달 바로 가기
   }
 
   static net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset asset(
