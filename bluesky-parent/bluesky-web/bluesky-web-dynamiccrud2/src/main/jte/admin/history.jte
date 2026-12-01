@@ -53,10 +53,10 @@
 				</select>
 			`)
 			@template._components.field(label = t("admin.history.from"), forId = "h-from", content = @`
-				<input id="h-from" class="input w-full" type="date" name="from" value="${filter.from() == null ? null : filter.from().toString()}" />
+				<input id="h-from" class="input input-sm w-full" type="date" name="from" value="${filter.from() == null ? null : filter.from().toString()}" />
 			`)
 			@template._components.field(label = t("admin.history.to"), forId = "h-to", content = @`
-				<input id="h-to" class="input w-full" type="date" name="to" value="${filter.to() == null ? null : filter.to().toString()}" />
+				<input id="h-to" class="input input-sm w-full" type="date" name="to" value="${filter.to() == null ? null : filter.to().toString()}" />
 			`)
 			<div class="flex gap-2">
 				<button class="btn btn-primary">${t("menu.page.search")}</button>

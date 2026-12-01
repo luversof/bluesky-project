@@ -229,6 +229,13 @@
 	/* 열 때 · 닫을 때 같은 효과(사용자 요청 11-26 - 닫을 때 바로 사라지던 것): 닫혀도 content-visibility 를 allow-discrete 로 늦춰 흐려지며
 	   올라간다. translate 는 목록에만 - ::details-content 에 주면 목록(absolute)의 기준 상자가 바뀐다. 짧은 흐림이라 reduced-motion 에서도 둔다.
 	   ::details-content 가 없는 브라우저는 예전처럼 바로 열고 닫는다 */
+	/* 검색칸 검색 방식 태그(DMT2 331c565): 입력칸 안 오른쪽 흐린 글자. 숫자 칸 위아래 단추는 태그와 겹쳐 없앤다(번호 검색이라 쓸모도 없다) */
+	.search-op { position: relative; display: inline-flex; }
+	.search-op > .input, .search-op > .textarea { padding-right: 3.75rem; }
+	.search-op > .textarea + .search-op-tag { top: 1rem; }
+	.search-op-tag { position: absolute; right: 0.625rem; top: 50%; transform: translateY(-50%); font-size: 0.75rem; line-height: 1; color: color-mix(in oklab, var(--color-base-content) 65%, transparent); pointer-events: none; white-space: nowrap; }
+	.search-op > input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+	.search-op > input[type="number"]::-webkit-inner-spin-button, .search-op > input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 	.nav-dropdown::details-content { opacity: 0; transition: opacity .15s ease, content-visibility .15s allow-discrete; }
 	.nav-dropdown[open]::details-content { opacity: 1; }
 	.nav-dropdown-list { translate: 0 -0.25rem; transition: translate .15s ease; }
