@@ -334,6 +334,28 @@ public class JdbcDatabaseAdapter implements DatabaseAdapter {
   }
 
   @Override
+  public int[] runScript(List<String> statements, boolean commit) {
+    // 이름 파라미터 해석 없이 그대로(문장 안 :x 는 DB 가 판단)
+    var template = new JdbcTemplate(dataSource);
+    template.setQueryTimeout(properties.queryTimeoutSeconds());
+    return new TransactionTemplate(new DataSourceTransactionManager(dataSource))
+        .execute(status -> {
+          var counts = new int[statements.size()];
+          for (int i = 0; i < statements.size(); i++) {
+            try {
+              counts[i] = template.update(statements.get(i));
+            } catch (org.springframework.dao.DataAccessException e) {
+              throw new ScriptFailure(i, e);
+            }
+          }
+          if (!commit) {
+            status.setRollbackOnly();
+          }
+          return counts;
+        });
+  }
+
+  @Override
   public int[] modify(String query, List<Map<String, Object>> rows) {
     var template = template(0);
     var sql = QueryText.trimTrailingSemicolon(query);

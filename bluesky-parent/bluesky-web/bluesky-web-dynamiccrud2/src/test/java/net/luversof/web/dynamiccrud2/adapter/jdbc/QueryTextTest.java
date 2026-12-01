@@ -19,6 +19,24 @@ class QueryTextTest {
         .isEqualTo("SELECT ':no', a::text /* :c */ FROM t WHERE a = $1 AND (b = $2 OR $1 IS NULL)");
   }
 
+  /** 쿼리 실행(변경): 주석 · 문자열 안의 ; 는 문장을 나누지 않고, 빈 문장은 뺀다 */
+  @Test
+  void splitStatementsIgnoresSemicolonsInLiteralsAndComments() {
+    assertThat(
+            QueryText.splitStatements(
+                "INSERT INTO a VALUES ('x;y');\n-- 둘째 ; 주석\nINSERT INTO a VALUES (2) ;; \n"))
+        .containsExactly("INSERT INTO a VALUES ('x;y')", "-- 둘째 ; 주석\nINSERT INTO a VALUES (2)");
+    assertThat(QueryText.splitStatements(" ; -- 만\n")).isEmpty();
+  }
+
+  @Test
+  void hasWhereSeesOnlyStatementLevelWhere() {
+    assertThat(QueryText.hasWhere("DELETE FROM a WHERE id = 1")).isTrue();
+    assertThat(QueryText.hasWhere("DELETE FROM a -- WHERE id = 1")).isFalse();
+    assertThat(QueryText.hasWhere("UPDATE a SET b = 'where' ")).isFalse();
+    assertThat(QueryText.hasWhere("UPDATE a SET b = (SELECT c FROM d WHERE e = 1)")).isFalse();
+  }
+
   @Test
   void kindOfSkipsCommentsAndReadsFirstKeyword() {
     assertThat(QueryText.kindOf("-- 목록\n/* x */ select 1")).isEqualTo(QueryKind.READ);

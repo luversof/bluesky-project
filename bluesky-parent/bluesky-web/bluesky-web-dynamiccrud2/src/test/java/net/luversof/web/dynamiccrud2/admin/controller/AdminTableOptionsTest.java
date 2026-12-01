@@ -26,7 +26,7 @@ class AdminTableOptionsTest {
   private final DatabaseAdapterResolver resolver = mock(DatabaseAdapterResolver.class);
   private final MenuService menuService = mock(MenuService.class);
   private final AdminController controller =
-      new AdminController(menuService, null, null, null, resolver, null, null, null, null);
+      new AdminController(menuService, null, null, null, resolver, null, null, null, null, null);
 
   /** 테이블 목록: 목록 자리에 안내, 예외 이름 · 원문은 보이지 않는다 */
   @Test

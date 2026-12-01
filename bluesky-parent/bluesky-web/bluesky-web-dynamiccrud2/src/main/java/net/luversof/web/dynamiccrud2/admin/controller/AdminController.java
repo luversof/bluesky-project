@@ -63,6 +63,7 @@ public class AdminController {
   private final ChangeLogService changeLogService;
   private final SettingLogService settingLogService;
   private final net.luversof.web.dynamiccrud2.menu.service.MenuPageService useService;
+  private final net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties properties;
 
   public AdminController(
       MenuService menuService,
@@ -73,7 +74,8 @@ public class AdminController {
       SearchService searchService,
       ChangeLogService changeLogService,
       SettingLogService settingLogService,
-      net.luversof.web.dynamiccrud2.menu.service.MenuPageService useService) {
+      net.luversof.web.dynamiccrud2.menu.service.MenuPageService useService,
+      net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties properties) {
     this.menuService = menuService;
     this.queryService = queryService;
     this.fieldService = fieldService;
@@ -83,6 +85,7 @@ public class AdminController {
     this.changeLogService = changeLogService;
     this.settingLogService = settingLogService;
     this.useService = useService;
+    this.properties = properties;
   }
 
   // ---- Project · MainMenu ----
@@ -726,6 +729,72 @@ public class AdminController {
     model.addAttribute("menuId", menuId);
     model.addAttribute("inspection", queryService.inspect(menu, kind, queryText, params(form)));
     return "admin/queryInspection";
+  }
+
+  /** 감사 로그에 남길 누른 사람 */
+  private static String currentUsername() {
+    var authentication =
+        org.springframework.security.core.context.SecurityContextHolder.getContext()
+            .getAuthentication();
+    return authentication == null ? "unknown" : authentication.getName();
+  }
+
+  /** 테스트 조회 레이어(htmx 조각): 처음 입력칸엔 메뉴의 조회 쿼리 */
+  @GetMapping("/menu/{menuId}/query/test")
+  public String testQuery(@PathVariable UUID menuId, Model model) {
+    var menu = menuService.getMenu(menuId);
+    model.addAttribute("menuId", menuId);
+    model.addAttribute(
+        "queryText",
+        menu.getQueries().stream()
+            .filter(q -> q.getKind() == QueryKind.READ)
+            .map(MenuQuery::getQueryText)
+            .findFirst()
+            .orElse(""));
+    return "admin/queryTest";
+  }
+
+  /** 테스트 조회 실행(htmx 조각 admin/queryTestResult). 파라미터 값은 v.이름, 실행한 쿼리는 감사용으로 로그에 남긴다 */
+  @PostMapping("/menu/{menuId}/query/test")
+  public String runTestQuery(
+      @PathVariable UUID menuId,
+      @RequestParam String queryText,
+      @RequestParam(defaultValue = "READ") String mode,
+      @RequestParam(required = false) String checked,
+      @RequestParam MultiValueMap<String, String> form,
+      Model model) {
+    // 변경(UDP-6642): CHECK = 실행 후 롤백, APPLY = 검사한 같은 쿼리만 반영
+    if (!mode.equals("READ")) {
+      var apply = mode.equals("APPLY");
+      var script = queryService.runScript(menuService.getMenu(menuId), queryText, apply, checked);
+      LOG.info(
+          "script query menu={} user={} apply={} error={} affected={} query={}",
+          menuId,
+          currentUsername(),
+          apply,
+          script.error() != null,
+          script.total(),
+          queryText.replaceAll("\\s+", " "));
+      model.addAttribute("script", script);
+      model.addAttribute("netProfile", properties.netName());
+      return "admin/queryScriptResult";
+    }
+    var values = new LinkedHashMap<String, String>();
+    form.forEach((key, list) -> {
+      if (key.startsWith("v.")) {
+        values.put(key.substring(2), list.get(0));
+      }
+    });
+    var run = queryService.testRead(menuService.getMenu(menuId), queryText, values);
+    LOG.info(
+        "test query menu={} user={} error={} params={} query={}",
+        menuId,
+        currentUsername(),
+        run.error() != null,
+        run.params(),
+        queryText.replaceAll("\\s+", " "));
+    model.addAttribute("run", run);
+    return "admin/queryTestResult";
   }
 
   /** 쿼리 화면 "실행 계획"(htmx 조각, 실행하지 않음) */

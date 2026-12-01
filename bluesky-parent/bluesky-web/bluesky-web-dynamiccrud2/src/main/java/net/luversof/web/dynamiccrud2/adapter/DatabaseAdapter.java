@@ -115,6 +115,31 @@ public interface DatabaseAdapter {
   ReadResult sample(
       String query, Map<String, Object> params, Set<String> emptyOptionalParams, int size);
 
+  /**
+   * 메뉴 관리 쿼리 실행 - 변경(UDP-6642): 문장들을 한 트랜잭션에서 차례로 실행하고 문장마다 영향 행 수를 돌려준다. commit 이 false 면 끝에
+   * 롤백한다(검사). 문장 종류 검사는 부르는 쪽이 한다.
+   *
+   * @throws ScriptFailure 실패한 문장(그때까지 실행한 것도 모두 롤백)
+   * @throws UnsupportedOperationException SQL 이 아닌 DB(Mongo)
+   */
+  default int[] runScript(List<String> statements, boolean commit) {
+    throw new UnsupportedOperationException();
+  }
+
+  /** runScript 에서 index 번째(0 부터) 문장이 실패했다 */
+  final class ScriptFailure extends RuntimeException {
+    private final int index;
+
+    public ScriptFailure(int index, RuntimeException cause) {
+      super(cause);
+      this.index = index;
+    }
+
+    public int index() {
+      return index;
+    }
+  }
+
   /** 입력 · 수정 · 삭제를 행마다 실행. 전부 한 트랜잭션, 행마다 영향 행 수를 돌려준다 */
   int[] modify(String query, List<Map<String, Object>> rows);
 

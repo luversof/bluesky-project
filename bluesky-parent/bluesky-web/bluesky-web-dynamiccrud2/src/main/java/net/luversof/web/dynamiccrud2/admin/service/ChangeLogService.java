@@ -128,7 +128,11 @@ public class ChangeLogService {
                   ? "-"
                   : TIME.format(LocalDateTime.ofInstant(log.getCreatedDate(), zone)),
               log.getUsername(),
-              query == null ? Msg.t("admin.history.deletedQuery") : query.getName(),
+              query != null
+                  ? query.getName()
+                  : QueryService.SCRIPT_QUERY_ID.equals(log.getMenuQueryId())
+                      ? Msg.t("admin.query.script.historyName")
+                      : Msg.t("admin.history.deletedQuery"),
               query == null ? null : query.getKind(),
               log.getAffectedRows(),
               valuesOf(log, query == null ? null : query.getKind(), labels),

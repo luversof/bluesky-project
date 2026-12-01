@@ -92,6 +92,8 @@
 		<a class="btn btn-sm" href="/admin/menu/${menuId}/query/new?kind=INSERT" hx-get="/admin/menu/${menuId}/query/new?kind=INSERT" hx-target="#queryPanel">${t("admin.query.addInsert")}</a>
 		<a class="btn btn-sm" href="/admin/menu/${menuId}/query/new?kind=UPDATE" hx-get="/admin/menu/${menuId}/query/new?kind=UPDATE" hx-target="#queryPanel">${t("admin.query.addUpdate")}</a>
 		<a class="btn btn-sm" href="/admin/menu/${menuId}/query/new?kind=DELETE" hx-get="/admin/menu/${menuId}/query/new?kind=DELETE" hx-target="#queryPanel">${t("admin.query.addDelete")}</a>
+		<%-- 쿼리 실행(DMT2 4211edc · a09a4a4): 저장하지 않고 조회를 실행해 보거나, 여러 줄 INSERT · UPDATE · DELETE 를 검사(롤백) 뒤 반영하는 레이어(같은 queryDialog) --%>
+		<button type="button" class="btn btn-sm" hx-get="/admin/menu/${menuId}/query/test" hx-target="#queryPanel">${t("admin.query.testRead")}</button>
 	`, body = @`
 		<table class="table" aria-label="${t("admin.menu.queries")}">
 			<thead><tr><th>${t("index.col.kind")}</th><th>${t("field.name")}</th><th>${t("field.authority")}</th><th>${t("admin.query.col.query")}</th><th></th></tr></thead>

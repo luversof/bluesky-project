@@ -127,6 +127,34 @@ public final class QueryText {
   }
 
   /** 끝의 세미콜론 하나를 뺀다(실행 · 감싸기 전에). */
+  /** 쿼리 실행(변경): ; 로 나눈 문장들(주석 · 문자열 안의 ; 는 나누지 않는다, 빈 문장은 뺀다) */
+  public static List<String> splitStatements(String sql) {
+    var stripped = stripCommentsAndLiterals(sql);
+    var statements = new ArrayList<String>();
+    int start = 0;
+    for (int i = 0; i <= stripped.length(); i++) {
+      if (i == stripped.length() || stripped.charAt(i) == ';') {
+        if (!stripped.substring(start, i).isBlank()) {
+          statements.add(sql.substring(start, i).strip());
+        }
+        start = i + 1;
+      }
+    }
+    return statements;
+  }
+
+  /** 괄호 밖(문장의) WHERE 가 있는가. 주석 · 문자열 안의 WHERE 는 보지 않는다 */
+  public static boolean hasWhere(String sql) {
+    var stripped = stripCommentsAndLiterals(sql);
+    var matcher = WHERE.matcher(stripped);
+    while (matcher.find()) {
+      if (depthAt(stripped, matcher.start()) == 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   public static String trimTrailingSemicolon(String sql) {
     var trimmed = sql.strip();
     return trimmed.endsWith(";") ? trimmed.substring(0, trimmed.length() - 1).strip() : trimmed;

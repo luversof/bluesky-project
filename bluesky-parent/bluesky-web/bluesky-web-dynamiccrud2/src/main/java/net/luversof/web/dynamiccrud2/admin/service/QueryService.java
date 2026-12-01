@@ -33,11 +33,14 @@ import net.luversof.web.dynamiccrud2.domain.ParamSetting.Role;
 import net.luversof.web.dynamiccrud2.domain.QueryKind;
 import net.luversof.web.dynamiccrud2.domain.SettingLog.Action;
 import net.luversof.web.dynamiccrud2.domain.SettingLog.Target;
+import net.luversof.web.dynamiccrud2.repository.ChangeLogRepository;
 import net.luversof.web.dynamiccrud2.repository.MenuRepository;
 
 /** 메뉴 작업 쿼리: 기본 쿼리 초안, 등록 화면의 검사(파라미터 · 결과 컬럼 · 경고), 저장. 작업이 쓰는 필드는 쿼리에서 유추한다. */
 @Service
 public class QueryService {
+
+  private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(QueryService.class);
 
   private static final Set<String> RESERVED_PARAMS =
       Set.of(ReadQueryRewriter.LIMIT_PARAM, ReadQueryRewriter.OFFSET_PARAM);
@@ -46,16 +49,19 @@ public class QueryService {
   private final FieldService fieldService;
   private final DatabaseAdapterResolver resolver;
   private final SettingLogService settingLog;
+  private final ChangeLogRepository changeLogRepository;
 
   public QueryService(
       MenuRepository menuRepository,
       FieldService fieldService,
       DatabaseAdapterResolver resolver,
-      SettingLogService settingLog) {
+      SettingLogService settingLog,
+      ChangeLogRepository changeLogRepository) {
     this.menuRepository = menuRepository;
     this.fieldService = fieldService;
     this.resolver = resolver;
     this.settingLog = settingLog;
+    this.changeLogRepository = changeLogRepository;
   }
 
   /**
@@ -157,6 +163,199 @@ public class QueryService {
    * @param error 보일 수 없을 때 사유
    */
   public record ExplainResult(List<String> lines, boolean approximate, String error) {}
+
+  /** 테스트 조회 결과 앞 최대 행 수 */
+  public static final int TEST_ROWS = 100;
+
+  /**
+   * 테스트 조회 결과.
+   *
+   * @param params 쿼리 파라미터 이름 → 넣은 값(빈 값은 NULL 로 실행)
+   * @param result 실행 결과(오류면 null)
+   * @param millis 실행에 걸린 시간
+   */
+  public record TestRun(
+      String error, Map<String, String> params, DatabaseAdapter.ReadResult result, long millis) {
+
+    /** 앞 TEST_ROWS 행에서 잘렸을 수 있다 */
+    public boolean limited() {
+      return result != null && result.rows().size() >= TEST_ROWS;
+    }
+  }
+
+  /**
+   * 메뉴 관리 "테스트 조회"(사용자 결정 12-01): 작업으로 저장하지 않고 메뉴의 연결로 조회만 실행해 본다. 사용 화면과 같은 조회 경로 (READ
+   * UNCOMMITTED + 읽기 전용 트랜잭션, validate 가 조회 외 쿼리를 막는다), 건수는 세지 않고 앞 TEST_ROWS 행만.
+   */
+  public TestRun testRead(Menu menu, String queryText, Map<String, String> values) {
+    var adapter = resolver.resolve(fieldService.get(menu.getDbTableId()).getConnectionName());
+    var params = new LinkedHashMap<String, String>();
+    var bind = new HashMap<String, Object>();
+    try {
+      adapter.validate(queryText, QueryKind.READ);
+      for (var name : adapter.parameterNames(queryText)) {
+        if (RESERVED_PARAMS.contains(name)) {
+          continue;
+        }
+        var value = values.getOrDefault(name, "");
+        params.put(name, value);
+        bind.put(name, value.isBlank() ? null : value);
+      }
+    } catch (BlueskyException e) {
+      // 조회가 아닌 문장: 작업 저장 문구("…저장할 수 없습니다", 허용 목록에 INSERT · UPDATE · DELETE) 대신 테스트 조회 문구로
+      var code = e.getErrorCode();
+      var readOnly =
+          code != null
+              && (code.endsWith("." + QueryErrorCode.STATEMENT_KIND_MISMATCH.name())
+                  || code.endsWith("." + QueryErrorCode.UNSUPPORTED_STATEMENT.name()));
+      return new TestRun(
+          readOnly ? Msg.t("admin.query.testRead.readOnly") : QueryErrorCode.messageOf(e),
+          params,
+          null,
+          0);
+    }
+    var started = System.nanoTime();
+    try {
+      var result = adapter.sample(queryText, bind, Set.of(), TEST_ROWS);
+      return new TestRun(null, params, result, (System.nanoTime() - started) / 1_000_000);
+    } catch (DataAccessException e) {
+      return new TestRun(Msg.t("inspect.rejected", firstLine(e)), params, null, 0);
+    } catch (IllegalArgumentException e) {
+      // UnsupportedOrderByException 포함(정렬을 붙일 수 없는 쿼리 등)
+      return new TestRun(e.getMessage(), params, null, 0);
+    }
+  }
+
+  /**
+   * 쿼리 실행 - 변경의 변경 이력 작업 id. ChangeLog.menuQuery_id 가 NOT NULL 이라 메뉴 작업이 아닌 실행은 이 값으로 남긴다(스키마를 바꾸지
+   * 않으려고, ChangeLogService 가 이름을 붙인다)
+   */
+  public static final UUID SCRIPT_QUERY_ID = new UUID(0, 0);
+
+  /**
+   * 쿼리 실행 - 변경의 문장 하나.
+   *
+   * @param tables 고치는 테이블(해석하지 못하면 빈 문자열)
+   * @param rows 영향 행 수(실행 전 · 실패면 -1)
+   */
+  public record ScriptStatement(String sql, QueryKind kind, String tables, int rows) {}
+
+  /**
+   * 쿼리 실행 - 변경 결과.
+   *
+   * @param applied 반영했다(false = 검사: 실행 후 롤백)
+   * @param checked 검사한 쿼리의 해시 - [반영] 이 같은 쿼리인지 본다
+   */
+  public record ScriptRun(
+      String error, List<ScriptStatement> statements, boolean applied, String checked) {
+
+    public int total() {
+      return statements.stream().mapToInt(s -> Math.max(s.rows(), 0)).sum();
+    }
+  }
+
+  /**
+   * 메뉴 관리 쿼리 실행 - 변경(UDP-6642, 사용자 결정 12-01): 여러 줄 데이터를 쿼리로 넣는다. ; 로 이은 INSERT · WHERE 있는 UPDATE ·
+   * DELETE 만, 한 트랜잭션(전부 성공 또는 전부 취소). 검사(apply=false)는 실행 후 롤백해 문장별 행 수를 보이고, 반영은 검사한 같은 쿼리만(해시
+   * 비교). 반영하면 실행 SQL · 문장별 행 수를 변경 이력에 남긴다. 메뉴 연결 안이면 다른 테이블도 허용(고치는 테이블 이름을 보인다).
+   */
+  public ScriptRun runScript(Menu menu, String text, boolean apply, String checked) {
+    var adapter = resolver.resolve(fieldService.get(menu.getDbTableId()).getConnectionName());
+    var statements = new ArrayList<ScriptStatement>();
+    if (!(adapter instanceof net.luversof.web.dynamiccrud2.adapter.jdbc.JdbcDatabaseAdapter)) {
+      return new ScriptRun(Msg.t("admin.query.script.sqlOnly"), statements, false, null);
+    }
+    var sqls = net.luversof.web.dynamiccrud2.adapter.jdbc.QueryText.splitStatements(text);
+    if (sqls.isEmpty()) {
+      return new ScriptRun(Msg.t("error.query.EMPTY_QUERY"), statements, false, null);
+    }
+    for (int i = 0; i < sqls.size(); i++) {
+      var sql = sqls.get(i);
+      QueryKind kind;
+      try {
+        kind = net.luversof.web.dynamiccrud2.adapter.jdbc.QueryText.kindOf(sql);
+      } catch (BlueskyException e) {
+        kind = null;
+      }
+      statements.add(new ScriptStatement(sql, kind, tablesOf(sql), -1));
+      if (kind == null || kind == QueryKind.READ) {
+        return new ScriptRun(
+            Msg.t("admin.query.script.modifyOnly", i + 1), statements, false, null);
+      }
+      if (kind != QueryKind.INSERT
+          && !net.luversof.web.dynamiccrud2.adapter.jdbc.QueryText.hasWhere(sql)) {
+        return new ScriptRun(Msg.t("admin.query.script.noWhere", i + 1), statements, false, null);
+      }
+    }
+    var hash = sha256(text);
+    if (apply && !hash.equals(checked)) {
+      return new ScriptRun(Msg.t("admin.query.script.notChecked"), statements, false, null);
+    }
+    int[] counts;
+    try {
+      counts = adapter.runScript(sqls, apply);
+    } catch (DatabaseAdapter.ScriptFailure e) {
+      var cause = e.getCause() instanceof DataAccessException dae ? firstLine(dae) : e.getMessage();
+      return new ScriptRun(
+          Msg.t("admin.query.script.failed", e.index() + 1, cause), statements, false, null);
+    }
+    var done = new ArrayList<ScriptStatement>();
+    for (int i = 0; i < statements.size(); i++) {
+      var s = statements.get(i);
+      done.add(new ScriptStatement(s.sql(), s.kind(), s.tables(), counts[i]));
+    }
+    var run = new ScriptRun(null, done, apply, apply ? null : hash);
+    if (apply) {
+      logScript(menu, done, run.total());
+    }
+    return run;
+  }
+
+  /** 반영한 쿼리를 변경 이력에. 대상 DB 는 이미 커밋됐으니 실패해도 실행은 성공으로 두고 로그로 남긴다(MenuPageService 작업 실행과 같다) */
+  private void logScript(Menu menu, List<ScriptStatement> statements, int total) {
+    var rows = new ArrayList<Map<String, Object>>();
+    for (var s : statements) {
+      var row = new LinkedHashMap<String, Object>();
+      row.put(Msg.t("admin.query.script.col.statement"), s.sql());
+      row.put(Msg.t("admin.query.script.col.rows"), s.rows());
+      rows.add(row);
+    }
+    var log = new net.luversof.web.dynamiccrud2.domain.ChangeLog();
+    log.setMenuId(menu.getId());
+    log.setMenuQueryId(SCRIPT_QUERY_ID);
+    var auth =
+        org.springframework.security.core.context.SecurityContextHolder.getContext()
+            .getAuthentication();
+    log.setUsername(auth == null ? "unknown" : auth.getName());
+    log.setBindValues(Map.of("rows", rows, "script", true));
+    log.setAffectedRows(total);
+    try {
+      changeLogRepository.save(log);
+    } catch (RuntimeException e) {
+      LOG.error(
+          "[CHANGE_LOG_FAILED] menu={} script affected={} rows={}", menu.getId(), total, rows, e);
+    }
+  }
+
+  /** 고치는 테이블 이름(해석하지 못하면 빈 문자열 - 실행은 막지 않는다) */
+  private static String tablesOf(String sql) {
+    try {
+      return String.join(", ", net.sf.jsqlparser.util.TablesNamesFinder.findTables(sql));
+    } catch (net.sf.jsqlparser.JSQLParserException | RuntimeException e) {
+      return "";
+    }
+  }
+
+  private static String sha256(String text) {
+    try {
+      return java.util.HexFormat.of()
+          .formatHex(
+              java.security.MessageDigest.getInstance("SHA-256")
+                  .digest(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+    } catch (java.security.NoSuchAlgorithmException e) {
+      throw new IllegalStateException(e);
+    }
+  }
 
   /** 실행 계획(실행하지 않는다). 쿼리 형식 검사는 검사 단추와 같다 */
   public ExplainResult explain(Menu menu, QueryKind kind, String queryText) {
