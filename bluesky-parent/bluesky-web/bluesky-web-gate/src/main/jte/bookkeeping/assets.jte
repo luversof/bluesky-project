@@ -27,7 +27,10 @@
 			@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.assets.empty"), boxed = true)
 		@else
 			<section aria-labelledby="bk-assets-total-title" class="mb-4">
-				<h2 id="bk-assets-total-title" class="text-sm text-base-content/60 mb-1">${BookkeepingView.msg("bookkeeping.assets.total")}</h2>
+				<div class="flex items-center justify-between gap-2 mb-1">
+					<h2 id="bk-assets-total-title" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.assets.total")}</h2>
+					<a href="/bookkeeping/${book.id().toString()}/networth" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.nav.networth")}</a>
+				</div>
 				<div class="flex flex-wrap gap-x-6 gap-y-1">
 					@for(var t : page.totals())
 						<p class="text-xl font-semibold amount-value">${BookkeepingView.amount(t.amount(), t.currency())} <span class="text-sm font-normal text-base-content/60">${t.currency()}</span></p>

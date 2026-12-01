@@ -150,6 +150,7 @@ class BookkeepingCsvImportTest {
             new ImportPage(
                 BookkeepingScreenTest.book(), CsvImport.read(good, ASSETS, CATS), good, null));
     assertThat(html).contains("enctype=\"multipart/form-data\"");
+    assertThat(html).contains("/export.csv\""); // 데이터 묶음: 내보내기도 이 화면에
     assertThat(html).contains("2줄").contains("&lt;b&gt;");
     assertThat(html)
         .contains("action=\"/bookkeeping/" + BookkeepingScreenTest.BOOK + "/import/confirm\"");
