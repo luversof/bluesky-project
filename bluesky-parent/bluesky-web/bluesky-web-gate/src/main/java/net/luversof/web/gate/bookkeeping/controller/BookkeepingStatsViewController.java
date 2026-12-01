@@ -27,6 +27,8 @@ import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book;
 import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
+import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.NetWorthView;
 import net.luversof.web.gate.bookkeeping.support.Period;
@@ -125,13 +127,16 @@ public class BookkeepingStatsViewController {
   private final BudgetClient budgetClient;
   private final BookkeepingStatsLoader loader;
   private final AssetClient assetClient;
+  private final EntryClient entryClient;
 
   public BookkeepingStatsViewController(
       BookClient bookClient,
       CategoryClient categoryClient,
       BudgetClient budgetClient,
       BookkeepingStatsLoader loader,
-      AssetClient assetClient) {
+      AssetClient assetClient,
+      EntryClient entryClient) {
+    this.entryClient = entryClient;
     this.assetClient = assetClient;
     this.bookClient = bookClient;
     this.categoryClient = categoryClient;
@@ -166,6 +171,23 @@ public class BookkeepingStatsViewController {
     var previous = period.previous();
     var data = loader.categories(bookId, userId, book, previous.start(), period.end(), currency);
     var categories = categoryClient.list(bookId, userId);
+    var kinds = kindViews(bookId, userId, book, data, categories, period, previous, parent);
+    model.addAttribute(
+        "page",
+        new StatsPage(book, period, data.currency(), data.currencies(), kinds, data.fxMissing()));
+    return "bookkeeping/stats";
+  }
+
+  /** 지출 · 수입 한 종류씩: 기간 조각, 바로 앞 같은 길이 기간 금액, 여러 달이면 칸 표, 한 달 · 지출 · 대분류 · 기준통화면 예산. */
+  private List<KindView> kindViews(
+      UUID bookId,
+      UUID userId,
+      Book book,
+      BookkeepingStatsLoader.Picked<StatsClient.MonthCategoryTotal> data,
+      List<Category> categories,
+      Period period,
+      Period previous,
+      UUID parent) {
     var display = data.displayCurrency();
     var kinds = new java.util.ArrayList<KindView>();
     for (var kind : List.of(CategoryKind.EXPENSE, CategoryKind.INCOME)) {
@@ -204,16 +226,109 @@ public class BookkeepingStatsViewController {
                   ? budgets(bookId, userId)
                   : null));
     }
-    model.addAttribute(
-        "page",
+    return List.copyOf(kinds);
+  }
+
+  /**
+   * 월간 리포트 한 장: 한 달의 핵심 숫자 · 분류별(전월 대비 · 예산) · 가장 큰 지출. 금액은 기준통화 환산.
+   *
+   * @param stats 그 달 하나를 기간으로 한 분류별(지출 · 수입)
+   */
+  public record ReportPage(
+      Book book,
+      StatsClient.MonthRange range,
+      StatsPage stats,
+      FlowRow now,
+      FlowRow before,
+      BigDecimal netWorth,
+      BigDecimal netWorthBefore,
+      List<EntryClient.Entry> topExpenses,
+      Map<UUID, AssetBalance> assetsById,
+      Map<UUID, Category> categoriesById,
+      List<String> fxMissing) {}
+
+  static final int REPORT_TOP = 5;
+
+  @GetMapping("/{bookId}/report")
+  public String report(
+      @PathVariable UUID bookId,
+      @RequestParam(required = false) String month,
+      HttpServletRequest request,
+      HttpServletResponse response,
+      Model model) {
+    if (StockViewSupport.isNotAuthenticated()) {
+      return StockViewSupport.loginRedirectView(request);
+    }
+    var userId = UserUtil.requireUserId();
+    Book book;
+    try {
+      book = bookClient.get(bookId, userId);
+    } catch (BlueskyException e) {
+      return BookkeepingViewController.forbidden(e, response, model);
+    }
+    var parsed = BookkeepingView.parseMonth(month);
+    var target = parsed == null ? Period.currentMonth(book.monthStartDay()) : parsed;
+    var range = loader.monthRange(bookId, userId, target);
+    var period = new Period(Period.CUSTOM, target, target, Period.Unit.MONTH);
+    var previous = period.previous();
+    var base = book.baseCurrency();
+    var categories = categoryClient.list(bookId, userId);
+    var data =
+        loader.categories(bookId, userId, book, previous.start(), target, StatsView.CONVERTED);
+    var stats =
         new StatsPage(
             book,
             period,
             data.currency(),
             data.currencies(),
-            List.copyOf(kinds),
-            data.fxMissing()));
-    return "bookkeeping/stats";
+            kindViews(bookId, userId, book, data, categories, period, previous, null),
+            data.fxMissing());
+    var flow = loader.flow(bookId, userId, book, previous.start(), target, StatsView.CONVERTED);
+    var rows =
+        StatsView.flowRows(
+            flow.rows(), new Period(Period.CUSTOM, previous.start(), target, Period.Unit.MONTH));
+    var assetList = assetClient.list(bookId, userId);
+    var assets = assetList.stream().map(AssetBalance::asset).toList();
+    var worth =
+        NetWorthView.of(
+            loader.balances(bookId, userId, previous.start(), target),
+            assets,
+            base,
+            assets.stream().anyMatch(a -> !a.currency().equals(base))
+                ? loader.rates(bookId, userId, previous.start(), target)
+                : Map.of(),
+            period);
+    var top =
+        entryClient
+            .search(
+                bookId, userId, range.from().toString(), range.to().toString(), null, null, null)
+            .stream()
+            .filter(e -> e.type() == net.luversof.web.gate.bookkeeping.constant.EntryType.EXPENSE)
+            .sorted(java.util.Comparator.comparing(EntryClient.Entry::amount).reversed())
+            .limit(REPORT_TOP)
+            .toList();
+    var missing = new java.util.TreeSet<String>(worth.missing());
+    if (data.fxMissing() != null) {
+      missing.addAll(data.fxMissing());
+    }
+    if (flow.fxMissing() != null) {
+      missing.addAll(flow.fxMissing());
+    }
+    model.addAttribute(
+        "page",
+        new ReportPage(
+            book,
+            range,
+            stats,
+            rows.get(1),
+            rows.get(0),
+            worth.net(),
+            worth.netStart(),
+            top,
+            BookkeepingView.assetsById(assetList),
+            BookkeepingView.categoriesById(categories),
+            List.copyOf(missing)));
+    return "bookkeeping/report";
   }
 
   @GetMapping("/{bookId}/cashflow")

@@ -117,6 +117,11 @@ class BookkeepingStatsLoader {
     return new Picked<>(currencies, picked, picked, filter.apply(picked), null);
   }
 
+  /** 가계부 월 하나의 날짜 범위(월 시작일을 따른다). */
+  StatsClient.MonthRange monthRange(UUID bookId, UUID userId, YearMonth month) {
+    return statsClient.month(bookId, userId, month.toString()).range();
+  }
+
   /** start ~ end 월말 자산 잔액. */
   List<StatsClient.AssetMonthBalance> balances(
       UUID bookId, UUID userId, YearMonth start, YearMonth end) {

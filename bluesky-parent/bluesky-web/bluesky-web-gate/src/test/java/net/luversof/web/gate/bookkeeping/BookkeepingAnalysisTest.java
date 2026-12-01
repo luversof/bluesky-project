@@ -264,6 +264,80 @@ class BookkeepingAnalysisTest {
     assertThat(html).contains("aria-current=\"page\"");
   }
 
+  @Test
+  void monthlyReportRendersKpiCategoriesAndTopExpenses() {
+    var food = BookkeepingScreenTest.FOOD;
+    var period = new Period("custom", NOV, NOV, Period.Unit.MONTH);
+    var slices =
+        StatsView.slices(
+            List.of(
+                new net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal(
+                    food.id(), food.kind(), "KRW", new BigDecimal("2000"))),
+            List.of(food),
+            "KRW",
+            food.kind(),
+            null);
+    var stats =
+        new net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage(
+            BookkeepingScreenTest.book(),
+            period,
+            "KRW",
+            List.of("KRW"),
+            List.of(
+                new net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController
+                    .KindView(
+                    food.kind(),
+                    null,
+                    slices,
+                    Map.of(food.id(), new BigDecimal("1000")),
+                    null,
+                    null),
+                new net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController
+                    .KindView(
+                    net.luversof.web.gate.bookkeeping.constant.CategoryKind.INCOME,
+                    null,
+                    List.of(),
+                    Map.of(),
+                    null,
+                    null)),
+            null);
+    var rows =
+        StatsView.flowRows(
+            List.of(total(NOV.minusMonths(1), "3000", "1000"), total(NOV, "3000", "2000")),
+            new Period("custom", NOV.minusMonths(1), NOV, Period.Unit.MONTH));
+    var entry =
+        BookkeepingScreenTest.entry(
+            EntryType.EXPENSE,
+            LocalDate.of(2026, 11, 3),
+            "2000",
+            null,
+            BookkeepingScreenTest.CASH.id(),
+            null,
+            food.id(),
+            "장보기");
+    var page = BookkeepingScreenTest.page(List.of(entry), List.of(), EntryForm.closed());
+    var report =
+        new net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.ReportPage(
+            BookkeepingScreenTest.book(),
+            new net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange(
+                NOV, LocalDate.of(2026, 10, 25), LocalDate.of(2026, 11, 24)),
+            stats,
+            rows.get(1),
+            rows.get(0),
+            new BigDecimal("50000"),
+            new BigDecimal("40000"),
+            List.of(entry),
+            page.assetsById(),
+            page.categoriesById(),
+            List.of());
+    var html = BookkeepingScreenTest.render("bookkeeping/report.jte", Map.of("page", report));
+    assertThat(html).contains("<title>우리집 월간 리포트 · Bluesky 가계부</title>");
+    assertThat(html).contains("+10,000"); // 순자산 변화
+    assertThat(html).contains("가장 큰 지출").contains("장보기");
+    assertThat(html).contains("+100.0%"); // 식비 지난달 1000 → 2000
+    assertThat(html).contains("report?month=2026-10").contains("aria-current=\"page\"");
+  }
+
   static net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset asset(
       String name, net.luversof.web.gate.bookkeeping.constant.AssetKind kind, String currency) {
     return new net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset(
