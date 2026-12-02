@@ -40,7 +40,7 @@
 				</div>
 				<%-- 체크카드는 목록에서 잔액 대신 이번 달 사용액을 보인다. 사용 누적(음수)은 연결 계좌에서 빠지지 않은 돈이라 총액에 그대로 들어 있다 - 여기 밝힌다(2026-12-03). --%>
 				@for(var d : page.debitUsage())
-					<p class="text-xs text-base-content/60 mt-1">${BookkeepingView.msg("bookkeeping.assets.debitUsage", "")}<span class="amount-value">${BookkeepingView.amount(d.amount(), d.currency())} ${d.currency()}</span></p>
+					<p class="text-xs text-base-content/60 mt-1">${BookkeepingView.msg("bookkeeping.assets.debitUsage")} <span class="amount-value">${BookkeepingView.amount(d.amount(), d.currency())} ${d.currency()}</span> · ${BookkeepingView.msg("bookkeeping.assets.debitUsageNote")}</p>
 				@endfor
 			</section>
 
