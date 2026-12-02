@@ -49,6 +49,27 @@
 			<p class="mt-2 text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.networth.help", cur)}</p>
 		</section>
 
+		@if(page.selected() != null)
+			!{ var sel = page.selected(); }
+			<%-- 자산 하나의 잔액 추이(표에서 이름을 누르면, 2026-12-02 - 개편안의 "자산 하나를 고르면 그 자산의 잔액 선") --%>
+			<section aria-labelledby="bk-nw-asset" class="mb-6">
+				<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+					<h2 id="bk-nw-asset" class="text-base font-semibold">${BookkeepingView.msg("bookkeeping.networth.assetTrend", sel.name())} (${sel.currency()})</h2>
+					<div class="flex gap-2">
+						<a class="btn btn-sm" href="${BookkeepingView.href(book.id(), null, "assetId", sel.id().toString())}">${BookkeepingView.msg("bookkeeping.networth.assetEntries")}</a>
+						<a class="btn btn-sm btn-ghost" href="${period.href(base)}">${BookkeepingView.msg("bookkeeping.networth.assetClose")}</a>
+					</div>
+				</div>
+				@template._components.ui.card(bodyClass = "p-4", body = @`
+					<div class="w-full overflow-x-auto">
+						<div class="min-w-[20rem] h-56">
+							<canvas data-bk-chart="bar" data-bk-data="${NetWorthView.lineJson(page.selectedPoints(), sel.name())}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.networth.assetTrend", sel.name())}"></canvas>
+						</div>
+					</div>
+				`)
+			</section>
+		@endif
+
 		<section aria-labelledby="bk-nw-chart" class="mb-6">
 			<h2 id="bk-nw-chart" class="text-base font-semibold mb-2">${chartTitle} (${cur})</h2>
 			@template._components.ui.card(bodyClass = "p-4", body = @`
@@ -81,7 +102,7 @@
 								!{ String c = row.asset().currency(); }
 								!{ var d = row.change(); }
 								<tr class="${row.asset().hidden() ? "text-base-content/60" : ""}">
-									<th scope="row" class="font-normal wrap-anywhere"><a class="link" href="${BookkeepingView.href(book.id(), null, "assetId", row.asset().id().toString())}">${row.asset().name()}</a></th>
+									<th scope="row" class="font-normal wrap-anywhere"><a class="link tap-target-24" href="${period.href(base, "asset", row.asset().id().toString())}" aria-current="${page.selected() != null && page.selected().id().equals(row.asset().id()) ? "true" : null}">${row.asset().name()}</a></th>
 									<td class="whitespace-nowrap">${BookkeepingView.msg("bookkeeping.assetKind." + row.asset().kind().name())}</td>
 									<td class="text-right amount-value whitespace-nowrap">${BookkeepingView.amount(row.start(), c)}@if(!c.equals(cur)) <span class="text-xs text-base-content/60">${c}</span>@endif</td>
 									<td class="text-right amount-value whitespace-nowrap ${row.end().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(row.end(), c)}@if(!c.equals(cur)) <span class="text-xs text-base-content/60">${c}</span>@endif</td>

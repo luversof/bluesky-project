@@ -159,6 +159,24 @@ public final class NetWorthView {
         + "]}";
   }
 
+  /** 자산 하나의 칸별 잔액(그 칸 마지막 달 끝, 자산 통화). Point.net 에 담는다. */
+  public static List<Point> assetPoints(
+      List<AssetMonthBalance> balances, UUID assetId, Period period) {
+    var at = new HashMap<YearMonth, BigDecimal>();
+    balances.stream()
+        .filter(b -> b.assetId().equals(assetId))
+        .forEach(b -> at.put(b.month(), b.balance()));
+    var lastOfBucket = new LinkedHashMap<String, YearMonth>();
+    for (var m = period.start(); !m.isAfter(period.end()); m = m.plusMonths(1)) {
+      lastOfBucket.put(period.bucket(m), m);
+    }
+    var points = new ArrayList<Point>();
+    lastOfBucket.forEach((label, month) ->
+        points.add(
+            new Point(label, Map.of(), BigDecimal.ZERO, at.getOrDefault(month, BigDecimal.ZERO))));
+    return points;
+  }
+
   /** 순자산 선 하나(개요). */
   public static String lineJson(List<Point> points, String label) {
     var labels = points.stream().map(p -> StatsView.jsonString(p.label())).toList();

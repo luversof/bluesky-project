@@ -272,6 +272,22 @@ class BookkeepingAnalysisTest {
     assertThat(html).contains("<title>우리집 자산 추이 · Bluesky 가계부</title>");
     assertThat(html).contains("+1,050").contains("&#34;stacked&#34;").contains("USD 2026-10");
     assertThat(html).contains("aria-current=\"page\"");
+    // 자산 하나 고르기: 칸별 잔액 선, 표 이름은 이 화면의 자산 고르기
+    var points =
+        net.luversof.web.gate.bookkeeping.support.NetWorthView.assetPoints(
+            balances, cash.id(), period);
+    assertThat(points).extracting(p -> p.net().toPlainString()).containsExactly("150", "200");
+    var selectedHtml =
+        BookkeepingScreenTest.render(
+            "bookkeeping/networth.jte",
+            Map.of(
+                "page",
+                new net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController
+                    .NetWorthPage(BookkeepingScreenTest.book(), period, r, cash, points)));
+    assertThat(selectedHtml)
+        .contains("현금 잔액 추이")
+        .contains("asset=" + cash.id())
+        .contains("assetId=" + cash.id());
   }
 
   @Test

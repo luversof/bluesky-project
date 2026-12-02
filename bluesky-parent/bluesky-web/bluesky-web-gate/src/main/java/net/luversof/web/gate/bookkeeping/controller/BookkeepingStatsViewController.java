@@ -384,7 +384,17 @@ public class BookkeepingStatsViewController {
   }
 
   /** 자산 추이 화면 한 장. 금액은 기준통화 환산(자산별 표만 자산 통화). */
-  public record NetWorthPage(Book book, Period period, NetWorthView.Result result) {}
+  public record NetWorthPage(
+      Book book,
+      Period period,
+      NetWorthView.Result result,
+      AssetClient.Asset selected,
+      List<NetWorthView.Point> selectedPoints) {
+
+    public NetWorthPage(Book book, Period period, NetWorthView.Result result) {
+      this(book, period, result, null, List.of());
+    }
+  }
 
   @GetMapping("/{bookId}/networth")
   public String networth(
@@ -393,6 +403,7 @@ public class BookkeepingStatsViewController {
       @RequestParam(required = false) String start,
       @RequestParam(required = false) String end,
       @RequestParam(required = false) String unit,
+      @RequestParam(required = false) UUID asset,
       HttpServletRequest request,
       HttpServletResponse response,
       Model model) {
@@ -410,16 +421,30 @@ public class BookkeepingStatsViewController {
         Period.of(preset, start, end, unit, Period.currentMonth(book.monthStartDay()), "last12");
     var from = period.start().minusMonths(1); // 시작 잔액 = 시작 달 바로 앞 달 끝
     var assets = assetClient.list(bookId, userId).stream().map(AssetBalance::asset).toList();
+    var balances = loader.balances(bookId, userId, from, period.end());
     var result =
         NetWorthView.of(
-            loader.balances(bookId, userId, from, period.end()),
+            balances,
             assets,
             book.baseCurrency(),
             assets.stream().anyMatch(a -> !a.currency().equals(book.baseCurrency()))
                 ? loader.rates(bookId, userId, from, period.end())
                 : Map.of(),
             period);
-    model.addAttribute("page", new NetWorthPage(book, period, result));
+    var selected =
+        asset == null
+            ? null
+            : assets.stream().filter(a -> a.id().equals(asset)).findFirst().orElse(null);
+    model.addAttribute(
+        "page",
+        new NetWorthPage(
+            book,
+            period,
+            result,
+            selected,
+            selected == null
+                ? List.of()
+                : NetWorthView.assetPoints(balances, selected.id(), period)));
     return "bookkeeping/networth";
   }
 
