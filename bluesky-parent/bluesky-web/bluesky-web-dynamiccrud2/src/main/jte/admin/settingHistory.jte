@@ -41,8 +41,8 @@
 			<input id="s-to" class="input input-sm w-full" type="date" name="to" value="${filter.to() == null ? null : filter.to().toString()}" />
 		`)
 		<div class="flex gap-2">
-			<button class="btn btn-primary">${t("menu.page.search")}</button>
-			<a class="btn btn-ghost" href="${action}${resetQuery}">${t("menu.page.reset")}</a>
+			<button class="btn btn-primary">@template._components.btnIcon(name = "search")${t("menu.page.search")}</button>
+			<a class="btn btn-ghost" href="${action}${resetQuery}">@template._components.btnIcon(name = "reset")${t("menu.page.reset")}</a>
 		</div>
 	</form>
 `)

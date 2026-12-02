@@ -182,6 +182,8 @@ public final class AdminApiViews {
       boolean updatable,
       String valueOptions,
       String dateFormat,
+      String placeholder,
+      String help,
       String dataType,
       boolean required,
       boolean autoIncrement,
@@ -198,6 +200,8 @@ public final class AdminApiViews {
           f.isUpdatable(),
           f.getValueOptions(),
           f.getDateFormat(),
+          f.getPlaceholder(),
+          f.getHelp(),
           f.getDataType(),
           f.isRequired(),
           f.isAutoIncrement(),
@@ -240,5 +244,7 @@ public final class AdminApiViews {
       boolean sortable,
       boolean updatable,
       String valueOptions,
-      String dateFormat) {}
+      String dateFormat,
+      String placeholder,
+      String help) {}
 }

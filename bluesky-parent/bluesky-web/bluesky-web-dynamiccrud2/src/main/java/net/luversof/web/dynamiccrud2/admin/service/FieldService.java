@@ -3,6 +3,8 @@ package net.luversof.web.dynamiccrud2.admin.service;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -141,41 +143,91 @@ public class FieldService {
       boolean sortable,
       boolean updatable,
       String valueOptions,
-      String dateFormat) {
-    if (!ValueConverter.isDateFormat(dateFormat)) {
-      throw new IllegalArgumentException(Msg.t("admin.table.dateFormat.invalid", dateFormat));
+      String dateFormat,
+      String placeholder,
+      String help) {
+    return updateFields(
+        dbTableId,
+        List.of(
+            new FieldEdit(
+                columnName,
+                label,
+                inputType,
+                maxLength,
+                sortable,
+                updatable,
+                valueOptions,
+                dateFormat,
+                placeholder,
+                help)));
+  }
+
+  /** 필드 한 줄의 고친 값({@link #updateField} 와 같은 항목) */
+  public record FieldEdit(
+      String columnName,
+      String label,
+      InputType inputType,
+      Integer maxLength,
+      boolean sortable,
+      boolean updatable,
+      String valueOptions,
+      String dateFormat,
+      String placeholder,
+      String help) {}
+
+  /**
+   * 필드 여러 줄을 한 번에(필드 화면 "저장" - 줄마다 저장하면 다른 줄에서 고친 것이 사라졌다, 사용자 결정 12-02). 날짜 형식을 모두 먼저 검사해 하나라도 틀리면
+   * 아무것도 바꾸지 않고, 테이블 한 번 저장으로 함께 반영한다. 이력은 바뀐 필드마다(바뀌지 않은 줄은 남지 않는다)
+   */
+  public DbTable updateFields(UUID dbTableId, List<FieldEdit> edits) {
+    for (var edit : edits) {
+      if (!ValueConverter.isDateFormat(edit.dateFormat())) {
+        throw new IllegalArgumentException(
+            Msg.t("admin.table.dateFormat.invalid", edit.dateFormat()));
+      }
     }
     var dbTable = get(dbTableId);
-    var field =
-        dbTable.getFields().stream()
-            .filter(f -> f.getColumnName().equals(columnName))
-            .findFirst()
-            .orElseThrow();
-    var before = SettingLogService.snapshot(field);
-    field.setLabel(label == null || label.isBlank() ? null : label.strip());
-    field.setInputType(inputType);
-    field.setMaxLength(maxLength);
-    field.setValueOptions(valueOptions == null ? null : valueOptions.strip());
-    field.setDateFormat(dateFormat == null ? null : dateFormat.strip());
-    if (field.isSortable() != sortable) {
-      field.setSortable(sortable && !field.isVirtual());
-      field.setSortableUserSet(true);
-    }
-    if (field.isUpdatable() != updatable) {
-      field.setUpdatable(updatable);
-      field.setUpdatableUserSet(true);
+    var befores = new java.util.ArrayList<Map<String, String>>();
+    var fields = new java.util.ArrayList<DbField>();
+    for (var edit : edits) {
+      var field =
+          dbTable.getFields().stream()
+              .filter(f -> f.getColumnName().equals(edit.columnName()))
+              .findFirst()
+              .orElseThrow();
+      befores.add(SettingLogService.snapshot(field));
+      fields.add(field);
+      field.setLabel(edit.label() == null || edit.label().isBlank() ? null : edit.label().strip());
+      field.setInputType(edit.inputType());
+      field.setMaxLength(edit.maxLength());
+      // 브라우저 폼은 여러 줄 칸을 CRLF 로 보낸다 - 그대로 두면 같은 줄의 다른 칸만 고쳐도 값 목록이 바뀐 것으로 남았다(rc 12-02)
+      field.setValueOptions(
+          edit.valueOptions() == null ? null : edit.valueOptions().replace("\r\n", "\n").strip());
+      field.setDateFormat(edit.dateFormat() == null ? null : edit.dateFormat().strip());
+      field.setPlaceholder(edit.placeholder() == null ? null : edit.placeholder().strip());
+      field.setHelp(edit.help() == null ? null : edit.help().replace("\r\n", "\n").strip());
+      if (field.isSortable() != edit.sortable()) {
+        field.setSortable(edit.sortable() && !field.isVirtual());
+        field.setSortableUserSet(true);
+      }
+      if (field.isUpdatable() != edit.updatable()) {
+        field.setUpdatable(edit.updatable());
+        field.setUpdatableUserSet(true);
+      }
     }
     var saved = dbTableRepository.save(dbTable);
     // 필드는 테이블 단위(여러 메뉴 공유): 대상 id = 테이블, 메뉴 이력에서는 그 메뉴 테이블의 필드 변경으로 보인다
-    settingLog.record(
-        Target.FIELD,
-        Action.UPDATE,
-        dbTableId,
-        dbTable.getTableName() + "." + columnName,
-        null,
-        null,
-        before,
-        SettingLogService.snapshot(field));
+    for (int i = 0; i < fields.size(); i++) {
+      settingLog.record(
+          Target.FIELD,
+          Action.UPDATE,
+          dbTableId,
+          dbTable.getTableName() + "." + fields.get(i).getColumnName(),
+          null,
+          null,
+          befores.get(i),
+          SettingLogService.snapshot(fields.get(i)));
+    }
     return saved;
   }
 

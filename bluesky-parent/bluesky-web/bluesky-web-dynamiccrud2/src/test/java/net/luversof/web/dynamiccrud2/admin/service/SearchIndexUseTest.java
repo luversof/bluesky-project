@@ -45,4 +45,44 @@ class SearchIndexUseTest {
     assertThat(SearchService.indexUse(META, "a", SearchOperator.STARTS_WITH).ok()).isFalse();
     assertThat(SearchService.indexUse(null, "a", SearchOperator.EQUALS).ok()).isFalse();
   }
+
+  private static SearchService.Candidate candidate(
+      String label, boolean searchOn, SearchOperator op, boolean keywordOn) {
+    return new SearchService.Candidate(
+        label,
+        label,
+        net.luversof.web.dynamiccrud2.domain.InputType.TEXT,
+        List.of(op),
+        searchOn,
+        op,
+        true,
+        keywordOn,
+        java.util.Map.of(
+            op, SearchService.indexUse(label.equals("unknown") ? null : META, label, op)),
+        false,
+        null,
+        null,
+        false);
+  }
+
+  /** 메뉴 관리 위 경고: 고른 검색칸 중 인덱스를 못 쓰는 것만(모르는 것 · 안 고른 것 제외), 통합 검색은 넣은 것 */
+  @Test
+  void slowFieldsWarnOnlyKnownSlowSearches() {
+    var setup =
+        new SearchService.SearchSetup(
+            true,
+            List.of(
+                candidate("id", true, SearchOperator.EQUALS, false),
+                candidate("a", true, SearchOperator.CONTAINS, false),
+                candidate("b", false, SearchOperator.CONTAINS, false),
+                candidate("unknown", true, SearchOperator.EQUALS, false)),
+            List.of(
+                candidate("a", false, SearchOperator.CONTAINS, true),
+                candidate("b", false, SearchOperator.CONTAINS, false)),
+            List.of());
+    assertThat(setup.slowFields()).extracting(SearchService.Candidate::label).containsExactly("a");
+    assertThat(setup.keywordFields())
+        .extracting(SearchService.Candidate::label)
+        .containsExactly("a");
+  }
 }

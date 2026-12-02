@@ -168,22 +168,64 @@ public class AdminController {
   public String projectDisplay(
       @PathVariable UUID id,
       @RequestParam boolean display,
-      @RequestParam(required = false) UUID back) {
+      @RequestParam(required = false) UUID back,
+      @RequestHeader(value = "HX-Request", required = false) String htmx,
+      Model model) {
     menuService.setProjectDisplay(id, display);
+    if (htmx != null) {
+      return displayToggle(
+          model,
+          "/admin/project/" + id + "/display",
+          menuService.getProject(id).getName(),
+          display,
+          back,
+          false);
+    }
     return redirectToProject(back == null ? id : back);
   }
 
   @PostMapping("/mainMenu/{id}/display")
-  public String mainMenuDisplay(@PathVariable UUID id, @RequestParam boolean display) {
+  public String mainMenuDisplay(
+      @PathVariable UUID id,
+      @RequestParam boolean display,
+      @RequestHeader(value = "HX-Request", required = false) String htmx,
+      Model model) {
     menuService.setMainMenuDisplay(id, display);
-    return redirectToProject(menuService.getMainMenu(id).getProjectId());
+    var mainMenu = menuService.getMainMenu(id);
+    if (htmx != null) {
+      return displayToggle(
+          model, "/admin/mainMenu/" + id + "/display", mainMenu.getName(), display, null, false);
+    }
+    return redirectToProject(mainMenu.getProjectId());
   }
 
   /** 프로젝트 관리 트리의 메뉴 줄 눈 아이콘(메뉴 설정 화면의 "메뉴 목록에 표시" 와 같은 값) */
   @PostMapping("/menu/{id}/display")
-  public String menuDisplay(@PathVariable UUID id, @RequestParam boolean display) {
+  public String menuDisplay(
+      @PathVariable UUID id,
+      @RequestParam boolean display,
+      @RequestHeader(value = "HX-Request", required = false) String htmx,
+      Model model) {
     var menu = menuService.setMenuDisplay(id, display);
+    if (htmx != null) {
+      return displayToggle(
+          model, "/admin/menu/" + id + "/display", menu.getName(), display, null, true);
+    }
     return redirectToProject(menuService.getMainMenu(menu.getMainMenuId()).getProjectId());
+  }
+
+  /**
+   * 눈 아이콘만 다시 그린다(htmx, _components/displayToggle). 화면을 새로 그리면 누르던 줄의 마우스 오버가 풀려 양옆 아이콘이 사라졌다(DMT2
+   * dcad9c9) - 줄은 그대로 두고 눈만 바꾼다
+   */
+  private static String displayToggle(
+      Model model, String action, String name, boolean shown, UUID back, boolean menu) {
+    model.addAttribute("action", action);
+    model.addAttribute("name", name);
+    model.addAttribute("shown", shown);
+    model.addAttribute("back", back == null ? null : back.toString());
+    model.addAttribute("menu", menu);
+    return "_components/displayToggle";
   }
 
   @PostMapping("/mainMenu/{id}/delete")
@@ -875,6 +917,16 @@ public class AdminController {
                     .thenComparing(net.luversof.web.dynamiccrud2.domain.DbField::getDisplayOrder))
             .toList());
     model.addAttribute("inputTypes", InputType.values());
+    // 화면 안내: 필드 설정은 메뉴가 아니라 테이블 단위 - 함께 쓰는 메뉴를 보인다(사용자 요청 12-02)
+    model.addAttribute(
+        "sharedMenus",
+        menuService.menusOfTable(id).stream()
+            .map(m ->
+                new Crumb(
+                    menuService.getMainMenu(m.getMainMenuId()).getName() + " › " + m.getName(),
+                    "/admin/menu/" + m.getId()))
+            .sorted(java.util.Comparator.comparing(Crumb::label))
+            .toList());
     // 인덱스 표와 정렬 안내: 정렬은 어떤 인덱스의 첫 컬럼일 때 인덱스를 쓴다(못 읽으면 표에 사유, 안내는 생략)
     var title =
         (dbTable.getSchemaName() == null ? "" : dbTable.getSchemaName() + ".")
@@ -894,30 +946,41 @@ public class AdminController {
     return "admin/table";
   }
 
-  @PostMapping("/table/{id}/field")
-  public String updateField(
+  /**
+   * 필드 화면 "저장"(전체 한 번, 사용자 결정 12-02): 줄마다 f.{번호}.columnName · f.{번호}.label … 로 온다. 화면 스크립트(js/ui.js
+   * [data-dirty-form])는 바뀐 줄만 보내고, 스크립트 없이 모두 와도 이력은 바뀐 필드만 남는다. 체크칸은 꺼지면 오지 않는다 - 그 줄이 왔으면 false
+   */
+  @PostMapping("/table/{id}/fields")
+  public String updateFields(
       @PathVariable UUID id,
-      @RequestParam String columnName,
-      @RequestParam(required = false) String label,
-      @RequestParam InputType inputType,
-      @RequestParam(required = false) Integer maxLength,
-      @RequestParam(defaultValue = "false") boolean sortable,
-      @RequestParam(defaultValue = "false") boolean updatable,
-      @RequestParam(required = false) String valueOptions,
-      @RequestParam(required = false) String dateFormat,
+      @RequestParam Map<String, String> params,
       @RequestParam(required = false) UUID menu,
       RedirectAttributes redirect) {
     try {
-      fieldService.updateField(
-          id,
-          columnName,
-          label,
-          inputType,
-          maxLength,
-          sortable,
-          updatable,
-          valueOptions,
-          dateFormat);
+      var edits = new java.util.ArrayList<FieldService.FieldEdit>();
+      for (var key : params.keySet()) {
+        if (!key.startsWith("f.") || !key.endsWith(".columnName")) {
+          continue;
+        }
+        var row = key.substring(0, key.length() - "columnName".length());
+        var maxLength = params.get(row + "maxLength");
+        edits.add(
+            new FieldService.FieldEdit(
+                params.get(key),
+                params.get(row + "label"),
+                InputType.valueOf(params.get(row + "inputType")),
+                maxLength == null || maxLength.isBlank()
+                    ? null
+                    : Integer.valueOf(maxLength.strip()),
+                "true".equals(params.get(row + "sortable")),
+                "true".equals(params.get(row + "updatable")),
+                params.get(row + "valueOptions"),
+                params.get(row + "dateFormat"),
+                params.get(row + "placeholder"),
+                params.get(row + "help")));
+      }
+      fieldService.updateFields(id, edits);
+      redirect.addFlashAttribute("notice", Msg.t("admin.table.saved", edits.size()));
     } catch (IllegalArgumentException e) {
       redirect.addFlashAttribute("error", e.getMessage());
     }

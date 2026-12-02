@@ -59,6 +59,21 @@ public class NetCopyKeys {
     }
   }
 
+  /**
+   * 이 망 개인 키에서 뽑은 용도별 비밀(SHA-256(용도 · 0 · 개인 키)). 같은 설정 DB 를 쓰는 pod 는 모두 같은 값 - 목록 행 서명
+   * 키(RowSigner)가 설정 없이 replica 여럿에서 맞는다(UDP-6555 live 준비). 개인 키 자체는 밖으로 내보내지 않는다
+   */
+  public byte[] secret(String purpose) {
+    try {
+      var digest = java.security.MessageDigest.getInstance("SHA-256");
+      digest.update(purpose.getBytes(StandardCharsets.UTF_8));
+      digest.update((byte) 0);
+      return digest.digest(pair().privateKey().getEncoded());
+    } catch (GeneralSecurityException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
   /** 다른 망이 서명했는지 그 망 공개 키로 확인 */
   public static boolean verify(String publicKey, String text, String signatureText) {
     try {

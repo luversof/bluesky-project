@@ -107,6 +107,106 @@ document.addEventListener('click', (event) => {
   );
 })();
 
+// 테이블 필드 관리 칸 묶음 탭([data-field-tab], admin/table): 고른 묶음의 칸만 보인다(CSS). 고른 탭은 이 브라우저에 기억
+(() => {
+  const KEY = 'dmt-field-tab';
+  const select = (box, tab) => {
+    box.dataset.fieldTab = tab;
+    box.querySelectorAll('[data-field-tab-btn]').forEach((button) => {
+      const on = button.dataset.fieldTabBtn === tab;
+      button.classList.toggle('tab-active', on);
+      button.setAttribute('aria-selected', String(on));
+    });
+  };
+  document.querySelectorAll('[data-field-tab]').forEach((box) => {
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved && box.querySelector(`[data-field-tab-btn="${saved}"]`)) select(box, saved);
+    } catch (e) {
+      /* 저장소를 못 쓰면 처음 탭 */
+    }
+  });
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-field-tab-btn]');
+    if (!button) return;
+    select(button.closest('[data-field-tab]'), button.dataset.fieldTabBtn);
+    try {
+      localStorage.setItem(KEY, button.dataset.fieldTabBtn);
+    } catch (e) {
+      /* 기억만 못 할 뿐 */
+    }
+  });
+})();
+
+// 바뀐 칸 표시 · 저장 단추([data-dirty-form] - 테이블 필드 관리 · 메뉴 관리의 기본 정보 · 목록 표시 여부 · 검색 설정, 사용자 요청 12-02):
+// 바뀐 것이 있을 때만 저장 단추([data-dirty-save] - 폼 안, 또는 form 속성으로 묶인 밖)를 켜고, 처음 값과 다른 칸(새로 생긴 칸 포함)에
+// is-dirty(테두리 · 번지는 빛). 바뀜은 보낼 내용 전체(FormData)를 처음과 비교해 칸 추가 · 삭제 · 순서 바꾸기도 잡는다. 숨은 탭에 바뀐 칸이
+// 있으면 그 탭에 점. [data-dirty-rows] 폼은 보낼 때 바뀌지 않은 줄(f.{번호}.)을 뺀다. 저장하지 않고 떠나면 브라우저가 묻는다.
+// 폼 밖 칸은 form 속성으로 묶여 있어 이벤트는 문서에서 듣는다
+(() => {
+  const forms = new Set();
+  const snapshot = (form) => new URLSearchParams(new FormData(form)).toString();
+  const valueOf = (el) => (el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value);
+  const visible = (form) => [...form.elements].filter((el) => el.name && el.type !== 'hidden' && !el.matches('button'));
+  const rowOf = (el) => el.name.split('.').slice(0, 2).join('.');
+  const init = (form) => {
+    if (form.dirty) return;
+    const initial = new Map(visible(form).map((el) => [el, valueOf(el)]));
+    const start = snapshot(form);
+    const saves = () => [...form.querySelectorAll('[data-dirty-save]'), ...(form.id ? document.querySelectorAll(`[data-dirty-save][form="${form.id}"]`) : [])];
+    const count = form.id ? document.querySelector(`[data-dirty-count="${form.id}"]`) : null;
+    const refresh = () => {
+      const dirty = visible(form).filter((el) => !initial.has(el) || valueOf(el) !== initial.get(el));
+      visible(form).forEach((el) => el.classList.toggle('is-dirty', dirty.includes(el)));
+      const changed = snapshot(form) !== start;
+      saves().forEach((button) => (button.disabled = !changed));
+      const rows = new Set(dirty.map(rowOf));
+      if (count) count.textContent = changed && rows.size ? count.dataset.template.replace('{n}', rows.size) : '';
+      document.querySelectorAll('[data-field-tab-btn]').forEach((tab) => {
+        const dot = tab.querySelector('.tab-dot');
+        if (dot) dot.hidden = !dirty.some((el) => el.closest('[data-col-group]')?.dataset.colGroup === tab.dataset.fieldTabBtn);
+      });
+      return { changed, rows };
+    };
+    form.dirty = { refresh, submitting: false };
+    forms.add(form);
+    refresh();
+    form.addEventListener('submit', () => {
+      const { rows } = refresh();
+      if (form.hasAttribute('data-dirty-rows')) {
+        [...form.elements].forEach((el) => {
+          if (el.name?.startsWith('f.') && !rows.has(rowOf(el))) el.disabled = true;
+        });
+      }
+      form.dirty.submitting = true;
+    });
+    // 칸 추가 · 삭제 · 끌어 옮기기(검색 설정 등)는 입력 이벤트가 없어 DOM 변화로 다시 본다
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      // requestAnimationFrame 은 숨은 창에서 돌지 않는다 - 바로 다음 차례에
+      queueMicrotask(() => {
+        queued = false;
+        refresh();
+      });
+    }).observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ['checked', 'value'] });
+  };
+  document.querySelectorAll('form[data-dirty-form]').forEach(init);
+  document.addEventListener('htmx:afterSwap', (event) => event.detail.target.querySelectorAll?.('form[data-dirty-form]').forEach(init));
+  ['input', 'change'].forEach((type) =>
+    document.addEventListener(type, (event) => event.target.form?.dirty?.refresh()),
+  );
+  window.addEventListener('beforeunload', (event) => {
+    for (const form of forms) {
+      if (form.isConnected && !form.dirty.submitting && form.dirty.refresh().changed) {
+        event.preventDefault();
+        return;
+      }
+    }
+  });
+})();
+
 // [data-modal] 레이어(_components/modal): 안의 [data-modal-panel] 에 htmx 조각이 들어오면 열고, 닫으면 비운다.
 // 실패해 사유와 함께 다시 그려도 열린 채로 둔다. 바깥(배경)을 누르거나 [data-modal-close] 를 누르면 닫는다.
 document.addEventListener('htmx:afterSwap', (event) => {
@@ -498,6 +598,25 @@ document.addEventListener('keydown', (event) => {
   sync();
 })();
 
+// 눈 아이콘(_components/displayToggle)을 htmx 로 바꾼 뒤, 같은 대상을 가리키는 다른 눈(프로젝트: 왼쪽 목록 · 제목)도 새 상태로 맞춘다.
+// 새로 들어온 눈은 beforeSwap 에서 data-fresh 로 표시해 afterSwap 에서 찾는다
+document.addEventListener('htmx:beforeSwap', (event) => {
+  if (event.detail.elt?.matches?.('form[data-display-toggle]')) {
+    event.detail.serverResponse = event.detail.serverResponse.replace('data-display-toggle', 'data-display-toggle data-fresh');
+  }
+});
+document.addEventListener('htmx:afterSwap', () => {
+  const fresh = document.querySelector('form[data-display-toggle][data-fresh]');
+  if (!fresh) return;
+  fresh.removeAttribute('data-fresh');
+  document.querySelectorAll('form[data-display-toggle]').forEach((form) => {
+    if (form === fresh || form.getAttribute('action') !== fresh.getAttribute('action')) return;
+    const copy = fresh.cloneNode(true);
+    form.replaceWith(copy);
+    htmx.process(copy);
+  });
+});
+
 // 표 머리 따라 붙기(main.css .table-scroll): 스크롤하면 위에 붙는 머리(.sticky-head, 사용 화면의 검색 · 건수) 아래 끝과 목록 상자 윗변의
 // 차이만큼 thead 를 내린다. 내리는 끝은 표 아래 끝(thead 가 표 밖으로 나가지 않게). 창 크기 · 검색 칸 줄바꿈 · 표 높이가 바뀌어도 다시 맞춘다
 (() => {
@@ -574,3 +693,21 @@ document.addEventListener('keydown', (event) => {
     true,
   );
 })();
+
+// 접기 · 펼치기 높이 애니메이션(사용자 요청 12-02, 사용 화면 왼쪽 메뉴 · 프로젝트 관리 메인 메뉴). 펼칠 땐 먼저 보이게 한 뒤 부르고,
+// 접을 땐 끝나면 done 에서 숨긴다. 도중에 다시 누르면 앞 애니메이션은 취소(done 안 부름). reduced-motion 과 상관없이(이 PC 는 늘 켜져 있다)
+window.dc2Slide = (el, open, done) => {
+  el.getAnimations().forEach((a) => a.cancel());
+  clearTimeout(el.dc2SlideTimer);
+  const frames = [
+    { height: '0px', opacity: 0 },
+    { height: `${el.scrollHeight}px`, opacity: 1 },
+  ];
+  el.style.overflow = 'hidden';
+  // 접을 땐 끝 모양(0)을 붙들어 숨기기 전 한 번 펼쳐 보이지 않게. 끝 처리는 타이머로(onfinish 는 화면을 안 그리는 탭에서 미뤄진다)
+  el.animate(open ? frames : frames.reverse(), { duration: 200, easing: 'ease', fill: open ? 'none' : 'forwards' });
+  el.dc2SlideTimer = setTimeout(() => {
+    el.style.overflow = '';
+    if (done) done();
+  }, 200);
+};

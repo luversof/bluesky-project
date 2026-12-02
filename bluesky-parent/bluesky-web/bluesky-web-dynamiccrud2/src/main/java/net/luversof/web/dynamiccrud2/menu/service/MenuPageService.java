@@ -24,6 +24,7 @@ import net.luversof.web.dynamiccrud2.adapter.Filter;
 import net.luversof.web.dynamiccrud2.adapter.QueryErrorCode;
 import net.luversof.web.dynamiccrud2.adapter.ReadAnalysis;
 import net.luversof.web.dynamiccrud2.adapter.ReadAnalysis.ResultColumn;
+import net.luversof.web.dynamiccrud2.adapter.TableMeta;
 import net.luversof.web.dynamiccrud2.adapter.TableRef;
 import net.luversof.web.dynamiccrud2.adapter.jdbc.ReadQueryRewriter;
 import net.luversof.web.dynamiccrud2.admin.service.FieldService;
@@ -75,6 +76,7 @@ public class MenuPageService {
   private final MainMenuRepository mainMenuRepository;
   private final MenuRepository menuRepository;
   private final RowSigner rowSigner;
+  private final net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties properties;
 
   public MenuPageService(
       MenuService menuService,
@@ -86,7 +88,8 @@ public class MenuPageService {
       ProjectRepository projectRepository,
       MainMenuRepository mainMenuRepository,
       MenuRepository menuRepository,
-      RowSigner rowSigner) {
+      RowSigner rowSigner,
+      net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties properties) {
     this.menuService = menuService;
     this.fieldService = fieldService;
     this.changeLogRepository = changeLogRepository;
@@ -97,6 +100,7 @@ public class MenuPageService {
     this.mainMenuRepository = mainMenuRepository;
     this.menuRepository = menuRepository;
     this.rowSigner = rowSigner;
+    this.properties = properties;
   }
 
   // ---- 주소(/{프로젝트}/{메인 메뉴}/{메뉴}) ----
@@ -154,7 +158,7 @@ public class MenuPageService {
    * @param options 필드 값 목록(저장값 → 표시, {@link DbField#valueOptionMap()}). 비면 원래 값 그대로
    * @param dateFormat 날짜 · 일시 표시 형식({@link DbField#getDateFormat()}). null 이면 기본 모양
    * @param json json · jsonb 컬럼 - 목록 칸은 한 줄로 줄이고 올리면 보기 좋게 펼친 전체(_components/cellValue)
-   * @param hidden 목록에서 숨김(메뉴 설정 listHidden) - 칸은 그려 두되 숨겨 행 자세히(js/row-detail.js)에는 보인다
+   * @param hidden 목록에서 숨김(메뉴 설정 listHidden) - 칸은 그려 두되 숨기고 행 자세히(js/row-detail.js)에서도 뺀다(12-01)
    */
   public record Column(
       String label,
@@ -172,7 +176,8 @@ public class MenuPageService {
       InputType inputType,
       boolean required,
       String value,
-      Map<String, String> options) {}
+      Map<String, String> options,
+      String placeholder) {}
 
   /**
    * 사용 화면 검색 입력.
@@ -193,6 +198,7 @@ public class MenuPageService {
    * @param options 셀렉트 목록(저장값 → 표시). 비면 입력칸
    * @param tooMany "DB 값 전체" 인데 값이 너무 많아 입력칸으로 보인다
    * @param required 채워야 목록을 보인다(검색 설정의 필수)
+   * @param slow 고른 방식이 인덱스를 못 쓴다(사용 화면 안내 - 관리 화면 경고와 같은 판정, 모르면 false)
    */
   public record FilterField(
       String label,
@@ -203,7 +209,9 @@ public class MenuPageService {
       String valueTo,
       Map<String, String> options,
       boolean tooMany,
-      boolean required) {}
+      boolean required,
+      String placeholder,
+      boolean slow) {}
 
   /** 검색 셀렉트 "DB 값 전체" 의 최대 개수 - 넘으면 입력칸으로 */
   static final int DISTINCT_LIMIT = 200;
@@ -249,7 +257,9 @@ public class MenuPageService {
       String value,
       boolean readonly,
       Map<String, String> options,
-      boolean json) {}
+      boolean json,
+      String placeholder,
+      String help) {}
 
   private static Map<String, String> optionsOf(DbField field) {
     return field == null ? Map.of() : field.valueOptionMap();
@@ -370,7 +380,21 @@ public class MenuPageService {
 
   // ---- 조회 ----
 
+  /** 사용 화면 목록 시간 제한(초) - 느린 검색 안내 문구용 */
+  public int listTimeoutSeconds() {
+    return properties.listTimeoutSeconds();
+  }
+
+  /** JSON 호출: 같은 계정이 조건을 바꿔 동시에 부르는 것은 정상이라 앞 조회를 취소하지 않는다(동시 조회 상한 · 시간 제한만) */
   public UsePage page(UUID menuId, SearchInput search, int page, String sort, boolean descending) {
+    return page(menuId, search, page, sort, descending, false);
+  }
+
+  /**
+   * @param screen 사용 화면 요청 - 같은 사람이 같은 메뉴를 다시 부르면 앞 조회를 취소한다(새로 고침 · 다시 검색)
+   */
+  public UsePage page(
+      UUID menuId, SearchInput search, int page, String sort, boolean descending, boolean screen) {
     var ctx = context(menuId);
     authorizer.checkRead(ctx.menu());
     var bound = bindSearch(ctx, search.params());
@@ -384,15 +408,38 @@ public class MenuPageService {
       sort = null;
     }
     if (message == null) {
-      try {
-        var result = read(ctx, bound, filtered.filters(), effectiveSort, Math.max(page, 0));
-        columns.addAll(columnsOf(ctx, result.labels()));
-        total = result.total();
-        for (var values : result.rows()) {
-          rows.add(rowOf(ctx.menu().getId(), result.labels(), values));
+      // 같은 사람이 같은 메뉴를 다시 부르면 앞 조회를 취소하고, 연결마다 동시 조회 수를 묶는다(ReadGuard, 사용자 결정 12-02)
+      var guardKey = currentUsername() + "|" + menuId + (screen ? "" : "|" + UUID.randomUUID());
+      try (var guard =
+          net.luversof.web.dynamiccrud2.adapter.ReadGuard.enter(
+              guardKey,
+              ctx.base().getConnectionName(),
+              properties.listConcurrency(),
+              BUSY_WAIT_MILLIS)) {
+        try {
+          var result = read(ctx, bound, filtered.filters(), effectiveSort, Math.max(page, 0));
+          columns.addAll(columnsOf(ctx, result.labels()));
+          total = result.total();
+          for (var values : result.rows()) {
+            rows.add(rowOf(ctx.menu().getId(), result.labels(), values));
+          }
+        } catch (DataAccessException e) {
+          message =
+              guard.cancelled()
+                  ? Msg.t("menu.page.readCancelled")
+                  // 연결 풀이 바닥나 연결을 못 얻음 = 몰림
+                  : e instanceof org.springframework.jdbc.CannotGetJdbcConnectionException
+                      ? Msg.t("menu.page.readBusy")
+                      : isTimeout(e)
+                          ? Msg.t("menu.page.readTimeout", properties.listTimeoutSeconds())
+                          : Msg.t(
+                              "menu.page.readFailed",
+                              firstLine(e.getMostSpecificCause().getMessage()));
+        } catch (com.mongodb.MongoExecutionTimeoutException e) {
+          message = Msg.t("menu.page.readTimeout", properties.listTimeoutSeconds());
         }
-      } catch (DataAccessException e) {
-        message = Msg.t("menu.page.readFailed", firstLine(e.getMostSpecificCause().getMessage()));
+      } catch (net.luversof.web.dynamiccrud2.adapter.ReadGuard.BusyException e) {
+        message = Msg.t("menu.page.readBusy");
       } catch (IllegalArgumentException e) {
         // 검색 조건을 붙일 수 없는 쿼리 등(ReadQueryRewriter)
         message = e.getMessage();
@@ -499,7 +546,9 @@ public class MenuPageService {
               readonly && rows.size() > 1 ? null : value,
               readonly,
               optionsOf(field),
-              field != null && ValueConverter.isJson(field.getDataType())));
+              field != null && ValueConverter.isJson(field.getDataType()),
+              field == null ? null : field.getPlaceholder(),
+              field == null ? null : field.getHelp()));
     }
     return new ActionForm(ctx.menu(), query, fields, rows);
   }
@@ -623,8 +672,39 @@ public class MenuPageService {
    *
    * @param names 파라미터 이름(쿼리 순서)
    * @param headers 엑셀 첫 줄 칸 이름(화면 제목 - 작업 폼과 같은 이름)
+   * @param accepted 파라미터마다 알아듣는 칸 이름(양식 제목 · 목록 제목 · 파라미터 이름 순)
+   * @param listHeaders 목록(엑셀 내려받기) 칸 제목 · 결과 이름 - 넣을 칸이 아니어도 막지 않는다(목록 엑셀을 고쳐 그대로 올리는 경우)
    */
-  public record BulkForm(Menu menu, MenuQuery query, List<String> names, List<String> headers) {}
+  public record BulkForm(
+      Menu menu,
+      MenuQuery query,
+      List<String> names,
+      List<String> headers,
+      List<List<String>> accepted,
+      Set<String> listHeaders) {
+
+    /** 한 행의 엑셀 칸 → 파라미터 값. 앞 이름(양식 제목)이 있으면 그것, 없으면 목록 제목, 파라미터 이름 순 */
+    Map<String, String> inputs(Map<String, String> row) {
+      var inputs = new HashMap<String, String>();
+      for (int p = 0; p < names.size(); p++) {
+        var value =
+            accepted.get(p).stream()
+                .filter(row::containsKey)
+                .findFirst()
+                .map(row::get)
+                .orElse(null);
+        inputs.put(names.get(p), value == null ? null : value.strip());
+      }
+      return inputs;
+    }
+
+    /** 어느 파라미터에도, 목록 칸에도 없는 칸 이름(오타 · 고친 제목) - 말없이 빈 값으로 넣지 않게 막는다 */
+    List<String> unknownColumns(java.util.Collection<String> columns) {
+      return columns.stream()
+          .filter(c -> !listHeaders.contains(c) && accepted.stream().noneMatch(a -> a.contains(c)))
+          .toList();
+    }
+  }
 
   /** 엑셀 행 검사에서 막힌 행들(행 번호 + 사유). 하나라도 있으면 아무것도 넣지 않는다 */
   public static class BulkInputException extends IllegalArgumentException {
@@ -651,11 +731,27 @@ public class MenuPageService {
         || names.stream().anyMatch(n -> settingOf(settings, n).role() == Role.ROW_KEY)) {
       throw new IllegalArgumentException(Msg.t("menu.bulk.notInsert"));
     }
+    // 목록 제목(별칭 AS '태그' 등)도 같은 칸으로 받는다 - 목록 엑셀을 내려받아 고친 뒤 그대로 올려도 들어가게(사용자 결정 12-02)
+    var listColumns = listColumns(ctx);
+    var listHeader = new HashMap<String, String>();
+    listColumns.forEach(c -> listHeader.putIfAbsent(c.label(), c.header()));
+    var headers = names.stream().map(n -> headerOf(ctx.baseFields().get(n), n)).toList();
+    var accepted = new ArrayList<List<String>>();
+    for (int p = 0; p < names.size(); p++) {
+      var name = names.get(p);
+      accepted.add(
+          java.util.stream.Stream.of(headers.get(p), listHeader.get(labelOfParam(ctx, name)), name)
+              .filter(java.util.Objects::nonNull)
+              .distinct()
+              .toList());
+    }
+    var listHeaders = new HashSet<String>();
+    listColumns.forEach(c -> {
+      listHeaders.add(c.header());
+      listHeaders.add(c.label());
+    });
     return new BulkForm(
-        ctx.menu(),
-        query,
-        names,
-        names.stream().map(n -> headerOf(ctx.baseFields().get(n), n)).toList());
+        ctx.menu(), query, names, headers, List.copyOf(accepted), Set.copyOf(listHeaders));
   }
 
   /**
@@ -676,19 +772,21 @@ public class MenuPageService {
     if (rows.size() > BULK_MAX_ROWS) {
       throw new IllegalArgumentException(Msg.t("menu.bulk.tooMany", BULK_MAX_ROWS));
     }
+    // 첫 줄 칸 이름은 행마다 같다(ExcelRows 가 빈 칸까지 모두 넣는다)
+    var unknown = form.unknownColumns(rows.get(0).keySet());
+    if (!unknown.isEmpty()) {
+      throw new IllegalArgumentException(
+          Msg.t(
+              "menu.bulk.unknownColumns",
+              String.join(", ", unknown),
+              String.join(", ", form.headers())));
+    }
     var settings = QueryService.settingsOf(query);
     var binds = new ArrayList<Map<String, Object>>();
     var logged = new ArrayList<Map<String, String>>();
     var errors = new ArrayList<String>();
     for (int i = 0; i < rows.size(); i++) {
-      var row = rows.get(i);
-      var inputs = new HashMap<String, String>();
-      for (int p = 0; p < form.names().size(); p++) {
-        var name = form.names().get(p);
-        var value =
-            row.containsKey(form.headers().get(p)) ? row.get(form.headers().get(p)) : row.get(name);
-        inputs.put(name, value == null ? null : value.strip());
-      }
+      var inputs = form.inputs(rows.get(i));
       try {
         var bind = new HashMap<String, Object>();
         var log = new LinkedHashMap<String, String>();
@@ -1060,7 +1158,8 @@ public class MenuPageService {
               field == null || field.getInputType() == null ? InputType.TEXT : field.getInputType(),
               setting.required(),
               raw == null ? "" : raw,
-              optionsOf(field)));
+              optionsOf(field),
+              field == null ? null : field.getPlaceholder()));
       if ((raw == null || raw.isEmpty()) && setting.defaultValue() != null) {
         raw = setting.defaultValue();
       }
@@ -1119,6 +1218,51 @@ public class MenuPageService {
     }
     distinctCache.put(key, new DistinctValues(now, values));
     return values;
+  }
+
+  /** 검색칸 안내용 테이블 정보(인덱스)를 사용 화면을 열 때마다 읽지 않게(10 분, 못 읽으면 null 도 기억) */
+  private static final long META_TTL_MILLIS = 600_000;
+
+  private record MetaEntry(long readAt, TableMeta meta) {}
+
+  // shortcut: 캐시가 pod 메모리에만 있어 replica 마다 따로 읽는다, 인덱스를 바꾼 뒤 10 분까지 예전 판정 - 문제 되면 TTL 을 설정으로
+  private final Map<String, MetaEntry> metaCache = new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** 검색칸이 인덱스를 못 쓰는가(SearchService.indexUse - 메뉴 관리 위 경고와 같은 판정). 테이블 정보를 못 읽으면 모름 = false */
+  private boolean slow(Context ctx, ResultColumn column, SearchOperator operator) {
+    if (operator == SearchOperator.CONTAINS || operator == SearchOperator.STARTS_WITH) {
+      return true;
+    }
+    var base = ctx.base();
+    var table =
+        new TableRef(
+            base.getCatalogName(),
+            base.schemaOf(column.tableSchema()),
+            column.tableName() == null ? base.getTableName() : column.tableName());
+    var key =
+        base.getConnectionName()
+            + "|"
+            + table.catalog()
+            + "|"
+            + table.schema()
+            + "|"
+            + table.name();
+    var now = System.currentTimeMillis();
+    var cached = metaCache.get(key);
+    if (cached == null || now - cached.readAt() >= META_TTL_MILLIS) {
+      TableMeta meta;
+      try {
+        meta = ctx.adapter().readTable(table);
+      } catch (RuntimeException e) {
+        meta = null;
+      }
+      cached = new MetaEntry(now, meta);
+      metaCache.put(key, cached);
+    }
+    var use =
+        net.luversof.web.dynamiccrud2.admin.service.SearchService.indexUse(
+            cached.meta(), column.columnName(), operator);
+    return use.known() && !use.ok();
   }
 
   private record Filtered(
@@ -1194,7 +1338,9 @@ public class MenuPageService {
               valueTo,
               options,
               tooMany,
-              item.required()));
+              item.required(),
+              field == null ? null : field.getPlaceholder(),
+              slow(ctx, column, operator)));
       var param = "_f" + index;
       var paramTo = "_f" + index + "_to";
       index++;
@@ -1265,6 +1411,27 @@ public class MenuPageService {
     return new Filtered(filters, fields, keyword, message);
   }
 
+  /** 연결 자리를 기다리는 시간: 앞 조회를 취소하면 그 자리가 곧 빈다 */
+  private static final long BUSY_WAIT_MILLIS = 2_000;
+
+  /**
+   * 쿼리 시간 제한에 걸려 멈춘 조회인가. 드라이버마다 달라 SQLTimeoutException(MySQL · MariaDB) · SQLState HY008(SQL
+   * Server "The query has timed out") · 57014(PostgreSQL) 로 본다
+   */
+  static boolean isTimeout(Throwable e) {
+    for (var cause = e; cause != null; cause = cause.getCause()) {
+      if (cause instanceof org.springframework.dao.QueryTimeoutException
+          || cause instanceof java.sql.SQLTimeoutException) {
+        return true;
+      }
+      if (cause instanceof java.sql.SQLException sql
+          && ("HY008".equals(sql.getSQLState()) || "57014".equals(sql.getSQLState()))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static String blankToNull(String value) {
     return value == null || value.isBlank() ? null : value.strip();
   }
@@ -1320,7 +1487,10 @@ public class MenuPageService {
 
   /** 메뉴 설정 화면의 "목록에서 숨길 칸" 후보: 조회 쿼리 결과 이름(* 면 메뉴 테이블 필드) + 이미 숨긴 이름. 쿼리를 실행하지 않는다 */
   public List<Column> listColumns(UUID menuId) {
-    var ctx = context(menuId);
+    return listColumns(context(menuId));
+  }
+
+  private List<Column> listColumns(Context ctx) {
     var labels = new java.util.LinkedHashSet<>(analysisLabels(ctx.analysis()));
     if (ctx.analysis().columns().stream()
         .anyMatch(

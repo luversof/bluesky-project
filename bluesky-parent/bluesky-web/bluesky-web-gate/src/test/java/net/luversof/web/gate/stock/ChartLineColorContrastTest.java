@@ -60,9 +60,12 @@ class ChartLineColorContrastTest {
 
   @Test
   void theLinesStillExist() throws IOException {
+    // 2026-12-02 부터 선 색은 stock-charts.ts 의 공통 규칙(CHART_COLORS) 한 곳에 있다 - 수익 합산 선(assetGrowth)도 거기서
+    // 가져간다.
     assertThat(read(STOCK_CHARTS))
         .contains("rgba(139, 145, 156, 1)")
-        .contains("rgba(62, 159, 159, 1)");
-    assertThat(read(ASSET_GROWTH)).contains("rgba(29, 167, 80, 1)");
+        .contains("rgba(62, 159, 159, 1)")
+        .contains("rgba(29, 167, 80, 1)");
+    assertThat(read(ASSET_GROWTH)).contains("S.colors.dividend");
   }
 }

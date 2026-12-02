@@ -17,16 +17,16 @@
 @template._components.field(label = field.header(), forId = id, required = field.required(), hint = field.tooMany() ? t("menu.search.tooMany") : null, inline = true, content = @`
 	@if(field.operator() == SearchOperator.RANGE)
 		<div class="flex items-center gap-1">
-			@template._components.typedInput(id = id, name = "f." + field.label(), value = field.value(), inputType = field.inputType(), small = true, options = field.options())
+			@template._components.typedInput(id = id, name = "f." + field.label(), value = field.value(), inputType = field.inputType(), small = true, options = field.options(), placeholder = field.placeholder())
 			<span class="hint" aria-hidden="true">~</span>
-			@template._components.typedInput(id = id + "-to", name = "f." + field.label() + ".to", value = field.valueTo(), inputType = field.inputType(), small = true, options = field.options())
+			@template._components.typedInput(id = id + "-to", name = "f." + field.label() + ".to", value = field.valueTo(), inputType = field.inputType(), small = true, options = field.options(), placeholder = field.placeholder())
 		</div>
 	@elseif(tagged)
 		<span class="search-op">
-			@template._components.typedInput(id = id, name = "f." + field.label(), value = field.value(), inputType = field.inputType(), small = true, options = field.options(), required = field.required())
+			@template._components.typedInput(id = id, name = "f." + field.label(), value = field.value(), inputType = field.inputType(), small = true, options = field.options(), placeholder = field.placeholder(), required = field.required())
 			<span class="search-op-tag" title="${field.operator().title()}">${t("search.op.short." + field.operator().name())}<span class="sr-only"> (${field.operator().title()})</span></span>
 		</span>
 	@else
-		@template._components.typedInput(id = id, name = "f." + field.label(), value = field.value(), inputType = field.inputType(), small = true, options = field.options(), required = field.required())
+		@template._components.typedInput(id = id, name = "f." + field.label(), value = field.value(), inputType = field.inputType(), small = true, options = field.options(), placeholder = field.placeholder(), required = field.required())
 	@endif
 `)

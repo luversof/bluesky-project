@@ -65,7 +65,7 @@
 	@if(accountRealizedList != null && !accountRealizedList.isEmpty())
 	<%-- 계좌별 실현손익 --%>
 	<div class="mb-4" data-trade-realized-section>
-		<h2 class="text-base font-semibold text-base-content/70" data-page-section>${byAccountSectionLabel}</h2>
+		<h2 data-page-section>${byAccountSectionLabel}</h2>
 		<p class="text-2xs leading-4 text-base-content/60 mb-2">${realizedBasisNote}</p>
 		<div class="selection-reveal"><div>
 		<div class="rounded-2xl border border-info/15 bg-info/5 px-4 py-3 mb-3"
@@ -175,7 +175,7 @@
 		     상세 목록은 모두 "없습니다" 라고 말하는데 실현손익 두 구역만 제목까지 빠졌다. 판 것이 없는 기간은 흔하다
 		     (실측: 전체 거래 중 매도는 7 건뿐이다). --%>
 	<div class="mb-4" data-trade-realized-section>
-		<h2 class="text-base font-semibold text-base-content/70" data-page-section>${byAccountSectionLabel}</h2>
+		<h2 data-page-section>${byAccountSectionLabel}</h2>
 		@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.realized.empty.by.account"), boxed = true, padding = "py-6", widenRangeAction = widenRangeAction)
 	</div>
 	@endif
@@ -184,7 +184,7 @@
 	<%-- 종목별 실현손익 --%>
 	<div class="mb-4" data-trade-realized-section>
 		<div class="flex items-center justify-between mb-2">
-			<h2 class="text-base font-semibold text-base-content/70" data-page-section>${byStockSectionLabel}</h2>
+			<h2 data-page-section>${byStockSectionLabel}</h2>
 			<span class="badge badge-sm badge-outline">${winCountBadgeLabel}</span>
 		</div>
 		<p class="text-2xs leading-4 text-base-content/60 mb-2">${realizedBasisNote}</p>
@@ -284,7 +284,7 @@
 	</div>
 	@else
 	<div class="mb-4" data-trade-realized-section>
-		<h2 class="text-base font-semibold text-base-content/70" data-page-section>${byStockSectionLabel}</h2>
+		<h2 data-page-section>${byStockSectionLabel}</h2>
 		@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.realized.empty.by.stock"), boxed = true, padding = "py-6", widenRangeAction = widenRangeAction)
 	</div>
 	@endif

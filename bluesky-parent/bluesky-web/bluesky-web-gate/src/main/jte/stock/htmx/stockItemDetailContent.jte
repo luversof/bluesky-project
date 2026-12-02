@@ -282,7 +282,7 @@
 	     그래도 "지금 내 단가가 이 구간 어디쯤인지" 를 한눈에 보여주므로 함께 긋고, 이름으로 밝힌다. --%>
 	@if(priceHistory != null && !priceHistory.isEmpty())
 		<div>
-			<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.item.detail.price.chart.title")}</h2>
+			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.price.chart.title")}</h2>
 			<div class="bg-base-100 rounded-box border border-base-200 p-4">
 				<%-- 넓은 화면에서 256px 고정이면 1615 x 256(6:1)에 월봉 80 개가 납작했다(2026-10-27) - 폭 따라 키운다. --%>
 				<div class="h-64 md:h-80 xl:h-96"><canvas id="stockPriceChart" role="img" aria-label="${MessageUtil.getMessage("stock.item.detail.price.chart.title")}" class="amount-chart"></canvas></div>
@@ -361,7 +361,7 @@
 		     최근 3개월 점이 0 인데, 같은 화면의 매매·배당은 "없습니다" 라고 말하는 반면 주가 추이만 말없이 빠졌다
 		     - 화면만 봐서는 자료가 없는 것인지 이 화면에 원래 없는 것인지 알 수 없다. --%>
 		<div>
-			<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.item.detail.price.chart.title")}</h2>
+			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.price.chart.title")}</h2>
 			<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
 			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
 			@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.price.history"), boxed = true, padding = "py-6", widenRangeAction = !"all".equals(rangeMode))
@@ -375,7 +375,7 @@
 	@if(!holdingsMergedIntoCandles)
 	@if(timeSeries != null && !timeSeries.isEmpty() && chartFormatter != null)
 		<div>
-			<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
+			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
 			<div class="bg-base-100 rounded-box border border-base-200 p-4">
 				@template.stock.htmx.fragments.components.chartScaleToggle(canvasId = "stockDetailChart")
 				<div class="h-64"><canvas id="stockDetailChart" role="img" aria-label="${MessageUtil.getMessage("stock.item.detail.chart.title")}" class="amount-chart"></canvas></div>
@@ -404,7 +404,7 @@
 		     실측 2026-09-16: 거래가 없는 43 종목(86 중)에서 이 제목이 통째로 빠졌다.
 		     형제 구역(매매·배당·보유·주가 추이)은 모두 "없습니다" 라고 말한다. --%>
 		<div>
-			<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
+			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
 			@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.valuation.series"), boxed = true, padding = "py-6", widenRangeAction = !"all".equals(rangeMode))
 		</div>
 	@endif
@@ -412,7 +412,7 @@
 
 	<%-- 계좌별 보유 현황 --%>
 	<div>
-		<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.item.detail.account.holdings.title")}</h2>
+		<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.account.holdings.title")}</h2>
 		<%-- 이 구역만 범용 "데이터가 없습니다" 를 썼다 - 실측 2026-09-13: 86 종목 중 77 종목(전량 매도 34 · 무거래 43)이
 	     그 문구를 냈고,
 	     같은 성격인 계좌 상세의 '보유 종목' 은 이미 "이 계좌의 보유 종목이 없습니다" 라고 말한다.
@@ -466,7 +466,7 @@
 
 	<%-- 매매 내역 --%>
 	<div>
-		<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.page.trade.title")}</h2>
+		<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.page.trade.title")}</h2>
 		@if(trades == null || trades.isEmpty())
 			<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
 			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
@@ -509,7 +509,7 @@
 
 	<%-- 배당 내역 --%>
 	<div>
-		<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.page.dividend.title")}</h2>
+		<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.page.dividend.title")}</h2>
 		@if(dividends == null || dividends.isEmpty())
 			<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
 			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>

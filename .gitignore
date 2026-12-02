@@ -380,8 +380,9 @@ logs/
 build.properties
 jte-classes/ 
 
-# Claude Code 관련 파일 및 디렉토리
-.claude/
+# Claude Code 관련 파일 및 디렉토리 - 저장소 스킬(.claude/skills, 2026-12-02 verify-gate)만 커밋한다
+.claude/*
+!.claude/skills/
 claude_session/
 
 # Git Bash(msys) crash dump

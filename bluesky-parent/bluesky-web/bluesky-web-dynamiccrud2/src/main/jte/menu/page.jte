@@ -7,6 +7,7 @@
 @param boolean netcopyAdmin = false
 @param String searchQuery
 @param String menuPath
+@param int listTimeoutSeconds = 10
 @param net.luversof.web.dynamiccrud2.admin.service.MenuService.ProjectNode nav = null
 @param java.util.List<net.luversof.web.dynamiccrud2.domain.Project> projects = java.util.List.of()
 
@@ -29,8 +30,9 @@
 			<%-- 같은 메인 메뉴의 다른 메뉴로 갈 때 지금 검색 조건(q · s. · f.)을 그대로 넘긴다(DMT2 ed3997b). 그 메뉴에 없는 칸은 무시된다 --%>
 			!{var carry = !searchQuery.isEmpty() && mainMenuNode.menus().stream().anyMatch(x -> x.getId().equals(menu.getId())) ? "?" + searchQuery : "";}
 			<details class="dc2-mm" data-mm="${mainMenuNode.mainMenu().getCode()}" open>
-				<summary class="dc2-mm-summary font-semibold mb-1">${mainMenuNode.mainMenu().getName()}<svg class="dc2-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 6 8 9.5 11.5 6"/></svg></summary>
-				<ul class="grid gap-0.5 border-l border-base-300">
+				<summary class="dc2-mm-summary font-semibold mb-1"><svg class="dc2-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 6 8 9.5 11.5 6"/></svg>${mainMenuNode.mainMenu().getName()}</summary>
+				<%-- 꺾쇠는 이름 앞(늘 보임, DMT2 a635520). 세로줄은 꺾쇠 가운데 아래(ml-1.5), 메뉴 이름은 메인 메뉴 이름 줄에 맞는다 --%>
+				<ul class="grid gap-0.5 ml-1.5 border-l border-base-300">
 					@for(var item : mainMenuNode.menus())
 						!{var current = item.getId().equals(menu.getId());}
 						<li>
@@ -63,10 +65,23 @@
 			};
 			const save = () => { try { localStorage.setItem(key, JSON.stringify(groups.filter((d) => !d.open).map((d) => d.dataset.mm))); } catch (e) {} sync(); };
 			groups.forEach((d) => d.addEventListener('toggle', save));
+			// 펼치고 접을 때 목록 높이가 움직인다(사용자 요청 12-02, js/ui.js dc2Slide). 접는 동안은 .closing(꺾쇠가 먼저 돈다), 끝나면 open 을 끈다.
+			// 저장 · 모두 단추 표시는 바로 맞춘다(toggle 이벤트는 화면을 그릴 때까지 미뤄진다)
+			const slide = (d, open) => {
+				const body = d.querySelector('ul');
+				if (!window.dc2Slide) { d.open = open; return; }
+				if (open) { d.classList.remove('closing'); d.open = true; save(); dc2Slide(body, true); return; }
+				if (!d.open || d.classList.contains('closing')) return;
+				d.classList.add('closing');
+				dc2Slide(body, false, () => { d.open = false; d.classList.remove('closing'); save(); });
+			};
+			groups.forEach((d) => d.querySelector('summary').addEventListener('click', (event) => {
+				event.preventDefault();
+				slide(d, !d.open || d.classList.contains('closing'));
+			}));
 			if (all) all.addEventListener('click', () => {
-				const open = !groups.some((d) => d.open);
-				groups.forEach((d) => { d.open = open; });
-				save();
+				const open = !groups.some((d) => d.open && !d.classList.contains('closing'));
+				groups.forEach((d) => slide(d, open));
 			});
 			sync();
 		})();
@@ -89,36 +104,55 @@
 			@endfor
 			@for(var field : usePage.searchFields())
 				@template._components.field(label = field.header(), forId = "s-" + field.name(), required = field.required(), inline = true, content = @`
-					@template._components.typedInput(id = "s-" + field.name(), name = "s." + field.name(), value = field.value(), inputType = field.inputType(), small = true, options = field.options())
+					@template._components.typedInput(id = "s-" + field.name(), name = "s." + field.name(), value = field.value(), inputType = field.inputType(), small = true, options = field.options(), placeholder = field.placeholder())
 				`)
 			@endfor
 			<div class="flex gap-2">
-				<button class="btn btn-sm btn-primary">${t("menu.page.search")}</button>
-				<a class="btn btn-sm btn-ghost" href="${menuPath}">${t("menu.page.reset")}</a>
+				<button class="btn btn-sm btn-primary">@template._components.btnIcon(name = "search")${t("menu.page.search")}</button>
+				<a class="btn btn-sm btn-ghost" href="${menuPath}">@template._components.btnIcon(name = "reset")${t("menu.page.reset")}</a>
 			</div>
 		</form>
+		<%-- 인덱스를 못 쓰는 검색칸 · 통합 검색 안내(DMT2 b9cae9c, 메뉴 관리 위 경고와 같은 판정) - 느릴 수 있음을 미리 알린다 --%>
+		!{var slowNames = new java.util.ArrayList<String>();}
+		!{usePage.filterFields().stream().filter(f -> f.slow()).forEach(f -> slowNames.add(f.header()));}
+		!{if (usePage.keyword() != null) slowNames.add(t("menu.page.keyword"));}
+		<%-- 좁힐 다른 검색칸(인덱스를 쓰는 칸 · 쿼리 검색칸)이 있으면 그 이름을, 없으면(필수 검색칸 하나뿐 등) 시간 제한을 알린다(사용자 지적 12-02) --%>
+		!{var fastNames = new java.util.ArrayList<String>();}
+		!{usePage.filterFields().stream().filter(f -> !f.slow()).forEach(f -> fastNames.add(f.header()));}
+		!{usePage.searchFields().forEach(f -> fastNames.add(f.header()));}
+		@if(!slowNames.isEmpty())
+			<p class="slow-search-hint mb-2">@template._components.btnIcon(name = "warning")<span>${fastNames.isEmpty() && slowNames.size() > 1
+				? t("menu.search.slow.all", String.join(" · ", slowNames), listTimeoutSeconds)
+				: fastNames.isEmpty()
+				? t("menu.search.slow.only", String.join(" · ", slowNames), listTimeoutSeconds)
+				: t("menu.search.slow", String.join(" · ", slowNames), String.join(" · ", fastNames))}</span></p>
+		@endif
 	@endif
 
 	<div class="flex flex-wrap items-center gap-2">
 		<span class="text-sm">${t("menu.page.total", usePage.total())}</span>
 		<span class="ml-auto flex flex-wrap gap-2">
 			@for(var action : usePage.insertActions())
-				<button class="btn btn-sm" hx-post="${menuPath}/action/${action.getId().toString()}/form" hx-target="#actionPanel">${action.getName()}</button>
+				<button class="btn btn-sm" hx-post="${menuPath}/action/${action.getId().toString()}/form" hx-target="#actionPanel">@template._components.btnIcon(name = "plus")${action.getName()}</button>
 				<%-- 엑셀로 여러 행 넣기(양식 내려받기 · 올리기, menu/bulkForm, 사용자 결정 11-26) --%>
-				<button class="btn btn-sm btn-ghost" hx-post="${menuPath}/action/${action.getId().toString()}/bulk-form" hx-target="#actionPanel">${t("menu.bulk.open", action.getName())}</button>
+				<button class="btn btn-sm btn-ghost" hx-post="${menuPath}/action/${action.getId().toString()}/bulk-form" hx-target="#actionPanel">@template._components.btnIcon(name = "upload")${t("menu.bulk.open", action.getName())}</button>
 			@endfor
 			<%-- 망복사: 고른 행을 다른 망 같은 메뉴로(NetCopyController /admin/netcopy/data, DMT2 3265fb4) --%>
 			@if(netcopyAdmin)
 				@for(var target : netcopyTargets)
 					<button class="btn btn-sm btn-ghost" hx-post="/admin/netcopy/data/prepare?target=${target}&menu=${menu.getId().toString()}"
-						hx-include="[name='rows']:checked" hx-target="#netcopyPanel">${t("netcopy.button", target)}</button>
+						hx-include="[name='rows']:checked" hx-target="#netcopyPanel">@template._components.btnIcon(name = "send")${t("netcopy.button", target)}</button>
 				@endfor
 			@endif
 			@for(var action : usePage.deleteActions())
-				<button class="btn btn-sm btn-error" hx-post="${menuPath}/action/${action.getId().toString()}/form" hx-include="[name='rows']:checked" hx-target="#actionPanel" data-row-delete="${action.getName()}">${t("menu.page.selected", action.getName())}</button>
+				<button class="btn btn-sm btn-error" hx-post="${menuPath}/action/${action.getId().toString()}/form" hx-include="[name='rows']:checked" hx-target="#actionPanel" data-row-delete="${action.getName()}">@template._components.btnIcon(name = "trash")${t("menu.page.selected", action.getName())}</button>
 			@endfor
 			@if(menu.isEnableExcel())
-				<a class="btn btn-sm" href="${menuPath}/excel?${searchQuery}${sortPart}">${t("menu.page.excel")}</a>
+				<a class="btn btn-sm" href="${menuPath}/excel?${searchQuery}${sortPart}">@template._components.btnIcon(name = "download")${t("menu.page.excel")}</a>
+			@endif
+			<%-- 관리 권한이 있으면 이 메뉴의 메뉴 관리 화면으로 바로(DMT2 b2c3308). netcopyAdmin = 관리 권한 --%>
+			@if(netcopyAdmin)
+				<a class="btn btn-sm" href="/admin/menu/${menu.getId().toString()}">@template._components.btnIcon(name = "settings")${t("menu.page.manage")}</a>
 			@endif
 		</span>
 	</div>

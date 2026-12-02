@@ -510,7 +510,6 @@ interface MonthRange {
 
         function initMonthlyChart() {
             const m = buildMonthlyStackedData();
-            const gridColor = 'rgba(128,128,128,0.1)';
             const canvasId = 'monthlyBarChart';
             const canvasEl = document.getElementById(canvasId);
             if (!canvasEl) return;
@@ -525,7 +524,8 @@ interface MonthRange {
                 : '₩' + Math.round(v).toLocaleString(appLocaleOrDefault()));
             // "최근 12개월 합" 선(오른쪽 축)은 뺐다(사용자 요청 2026-10-02) - 막대와 크기대가 다른 금액이 따로 붙어 헷갈렸다.
             const chartDatasets: any[] = m.datasets.slice();
-            var config = {
+            // 축 · 범례는 공통 규칙(StockCharts.style) - 그 파일은 ensureStockCharts 가 불러온 뒤에야 있어 설정도 그때 만든다.
+            const monthlyConfig = (S: any) => ({
                 type: 'bar',
                 data: { labels: m.labels, datasets: chartDatasets },
                 options: {
@@ -535,7 +535,7 @@ interface MonthRange {
                     // 한 달의 모든 종목 구간 + 합계를 함께 보여줌(증감 원인 파악용)
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: { display: true, position: 'bottom', labels: { font: { size: 10 }, boxWidth: 10, boxHeight: 10, padding: 8, usePointStyle: true } },
+                        legend: S.legend({ display: true, labels: { font: { size: 10 }, padding: 8 } }),
                         tooltip: {
                             itemSort: (a: any, b: any) => b.parsed.y - a.parsed.y,
                             callbacks: {
@@ -549,12 +549,13 @@ interface MonthRange {
                     },
                     scales: {
                         // 눈금 수 상한: 280px 높이에 세로 눈금 11 개(50만 간격) · 가로 79 개월을 45 도로 눕혀 빽빽했다(2026-10-27).
-                        x: { stacked: true, grid: { color: gridColor }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12, font: { size: 11 } } },
-                        y: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { maxTicksLimit: 6, callback: (v: any) => win.StockCharts ? win.StockCharts.formatCompactNumber(v) : Math.round(v).toLocaleString(appLocaleOrDefault()), font: { size: 11 } } }
+                        x: S.x({ stacked: true, ticks: { maxTicksLimit: 12 } }),
+                        y: S.y({ stacked: true, beginAtZero: true, ticks: { maxTicksLimit: 6, callback: (v: any) => win.StockCharts.formatCompactNumber(v) } })
                     }
                 }
-            };
+            });
             win.ensureStockCharts(function() {
+                const config = monthlyConfig(win.StockCharts.style);
                 if (win.StockCharts.renderChartEmptyNote(canvasId, monthlyPointCount === 0, noPeriodHistoryLabel)) {
                     monthlyChart = null;
                     return;

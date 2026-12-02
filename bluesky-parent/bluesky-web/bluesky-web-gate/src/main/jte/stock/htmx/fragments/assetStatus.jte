@@ -23,6 +23,7 @@
 @import net.luversof.web.gate.stock.dto.response.StockCashFlowResponse
 @import net.luversof.web.gate.stock.util.StockCombinedProfitUtil
 @import net.luversof.web.gate.stock.util.StockPriceBasisUtil
+@import net.luversof.web.gate.stock.util.StockSparklineUtil
 
 @param Map<UUID, TradeProfit> accountTotalMap
 @param Map<UUID, BigDecimal> accountProfitBasisMap
@@ -47,6 +48,8 @@
 <%-- 종목별 하루치 순현금흐름 - 연평균 수익률(XIRR)의 재료(사용자 결정 2026-09-17). 없으면 연평균을 비운다. --%>
 @param Map<UUID, List<StockCashFlowResponse>> cashFlowsByStockItem = Map.of()
 @param Map<UUID, BigDecimal> dividendAnnualizedByStockItem = Map.of()
+<%-- 종목별 최근 6개월 종가 추이선(2026-12-02). 못 받은 종목은 빠져 있다 - 그 행은 선 없이 그린다. --%>
+@param Map<UUID, StockSparklineUtil.Sparkline> sparklineByStockItem = Map.of()
 
 !{
 	String accountSectionTitle = MessageUtil.getMessage("stock.analytics.section.account.status");
@@ -135,7 +138,7 @@
 		<%-- "현재가"는 마지막으로 수집된 종가라, 오늘 시세가 없으면 며칠 전 값일 수 있다.
 			 어느 날 기준인지 밝혀 사용자가 실시간 시세로 오해하지 않게 한다. --%>
 		<div class="flex flex-wrap items-baseline gap-2 mb-3">
-			<h2 class="text-lg font-semibold text-base-content/70" data-page-section>${accountSectionTitle}</h2>
+			<h2 data-page-section>${accountSectionTitle}</h2>
 			@if(priceBasisDate != null)
 				<span class="text-xs text-base-content/60">${StockPriceBasisUtil.basisText(priceBasisIntradayTime, priceBasisDate)}</span>
 			@endif
@@ -409,7 +412,7 @@
 
 	<%-- Section 2: 종목별 집계 테이블 (계좌 통합) --%>
 	<div data-asset-status-stock-section>
-		<h2 class="text-lg font-semibold mb-3 text-base-content/70" data-page-section="${stockSectionTitle}">${stockSectionTitle} <span class="text-xs font-normal text-base-content/60">(${allAccountsLabel})</span></h2>
+		<h2 class="mb-3" data-page-section="${stockSectionTitle}">${stockSectionTitle} <span class="text-xs font-normal text-base-content/60">(${allAccountsLabel})</span></h2>
 		@if(stockAggregated != null && !stockAggregated.isEmpty())
 			<div class="mb-3 flex flex-col gap-3">
 				<p class="text-xs text-base-content/60">${stockSelectionHelpLabel}</p>
@@ -610,6 +613,9 @@
 											<span data-icon class="opacity-60">▼</span>
 										</button>
 									@endif
+									<%-- 최근 6개월 종가 추이(2026-12-02). 열을 늘리면 인쇄 지면 폭(782px)을 넘어 이름 칸 둘째 줄에 둔다 - 종이에는 찍지 않는다. --%>
+									!{var sparkline = sparklineByStockItem == null ? null : sparklineByStockItem.get(item.stockItemId());}
+									@if(sparkline != null)@template.stock.htmx.fragments.components.sparkline(sparkline = sparkline, cssClass = "mt-1 ml-1")@endif
 								</th>
 								<%-- "6년 6개월" 이 "6개 / 월" 로 갈리지 않게 띄어쓰기에서만 줄을 바꾼다(2026-10-02, 375px · 글꼴 200%). --%>
 								<td class="text-base-content/70 break-keep" data-holding-period>

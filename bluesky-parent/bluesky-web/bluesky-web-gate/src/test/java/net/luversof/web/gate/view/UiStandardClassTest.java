@@ -158,6 +158,25 @@ class UiStandardClassTest {
         .isEmpty();
   }
 
+  /**
+   * 구역 제목(data-page-section · section-title)은 main.css 한 규칙(15px · 굵게 · 앞 막대)으로 그린다. 2026-12-02 까지
+   * 화면마다 text-sm · text-base · text-lg · 회색(/70)을 덧붙여 utilities 층이 그 규칙을 덮었다 - 같은 "구역 제목" 이 14 · 16
+   * · 18px, 검정 · 회색으로 갈렸다.
+   */
+  @Test
+  void 구역_제목은_크기와_색을_따로_고르지_않는다() throws IOException {
+    Pattern override =
+        Pattern.compile(
+            "text-(xs|sm|base|lg|xl|2xl)|font-(semibold|bold|medium)|text-base-content(/\\d+)?");
+    assertThat(
+            offenders(t ->
+                (t.tag().contains("data-page-section") || t.tokens().contains("section-title"))
+                    && t.tag().matches("(?s)<h[23]\\b.*")
+                    && t.tokens().stream().anyMatch(x -> override.matcher(x).matches())))
+        .as("구역 제목: 크기 · 굵기 · 색 utility 를 덧붙이지 않는다")
+        .isEmpty();
+  }
+
   @Test
   void 링크는_마우스를_올리면_밑줄이다() throws IOException {
     assertThat(

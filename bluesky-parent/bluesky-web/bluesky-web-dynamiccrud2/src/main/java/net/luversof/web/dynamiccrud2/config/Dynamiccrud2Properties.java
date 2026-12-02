@@ -9,12 +9,16 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param pageMaxRows 목록 한 페이지 최대 행 수
  * @param excelMaxRows 엑셀 내려받기 최대 행 수
  * @param connectionInfoConnection connectionInfo 저장소 자체를 가리키는 connection 이름(connection 목록 조회용)
- * @param rowSignKey 목록 행 서명 키(RowSigner). 비우면 시작할 때마다 새로 만든다 - 재시작 뒤 열려 있던 목록은 다시 열어야 하고 replica 를
- *     2개 이상 두면 꼭 넣어야 한다
+ * @param rowSignKey 목록 행 서명 키(RowSigner). 비우면 설정 DB 의 망복사 키에서 뽑는다(NetCopyKeys.secret) - replica 가
+ *     여럿이어도 같은 키라 보통은 넣지 않는다
  * @param netName 이 망 이름(망복사 표의 받는 망 · 보낸 망 머리글). 망복사를 쓰지 않으면 비워 둔다
  * @param netcopyTargets 망복사로 내보낼 수 있는 망: 이름 → 그 망 dynamiccrud2 주소. 없으면 내보내기 단추가 없다
  * @param netcopySources 망복사를 받아 주는 망: 이름 → 그 망 화면 주소(브라우저 요청을 받아 줄 출처, CORS) · 공개 키(그 망 내보내기 화면에
  *     보이는 값 - 표 서명 확인)
+ * @param listTimeoutSeconds 사용 화면 목록 조회(건수 + 한 페이지)의 시간 제한(초, 기본 10). 앞단 프록시 응답 제한보다 짧아야 화면이 끊기지 않고
+ *     까닭이 보인다
+ * @param listConcurrency 연결마다 동시에 도는 사용 화면 목록 조회 수 상한(기본 5). 넘으면 기다리지 않고 "몰려 있음" 안내 - 느린 조회가 그 연결을
+ *     다 써서 다른 메뉴까지 멈추지 않게
  */
 @ConfigurationProperties("bluesky.dynamiccrud2")
 public record Dynamiccrud2Properties(
@@ -25,7 +29,9 @@ public record Dynamiccrud2Properties(
     String rowSignKey,
     String netName,
     java.util.Map<String, String> netcopyTargets,
-    java.util.Map<String, NetCopySource> netcopySources) {
+    java.util.Map<String, NetCopySource> netcopySources,
+    Integer listTimeoutSeconds,
+    Integer listConcurrency) {
 
   /** 망복사를 보내 오는 망 */
   public record NetCopySource(String url, String publicKey) {}
@@ -41,5 +47,7 @@ public record Dynamiccrud2Properties(
         netcopyTargets == null ? java.util.Map.of() : java.util.Map.copyOf(netcopyTargets);
     netcopySources =
         netcopySources == null ? java.util.Map.of() : java.util.Map.copyOf(netcopySources);
+    listTimeoutSeconds = listTimeoutSeconds == null ? 10 : listTimeoutSeconds;
+    listConcurrency = listConcurrency == null ? 5 : listConcurrency;
   }
 }

@@ -113,8 +113,9 @@ public class MenuPageController {
       @RequestParam(defaultValue = "false") boolean desc,
       Model model) {
     var path = useService.resolve(project, mainMenu, menu);
-    var usePage = useService.page(path.menu().getId(), searchInput(query), page, sort, desc);
+    var usePage = useService.page(path.menu().getId(), searchInput(query), page, sort, desc, true);
     model.addAttribute("usePage", usePage);
+    model.addAttribute("listTimeoutSeconds", useService.listTimeoutSeconds());
     model.addAttribute("searchQuery", searchQuery(query));
     model.addAttribute("menuPath", path.url());
     // 왼쪽 메뉴(지금 프로젝트)와 상단 프로젝트 고르기(볼 수 있는 프로젝트)를 한 번 읽은 목록으로

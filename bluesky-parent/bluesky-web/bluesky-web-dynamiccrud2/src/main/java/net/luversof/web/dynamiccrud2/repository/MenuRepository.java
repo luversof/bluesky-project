@@ -13,4 +13,6 @@ public interface MenuRepository extends ListCrudRepository<Menu, UUID> {
   List<Menu> findByMainMenuIdOrderByDisplayOrderAscNameAsc(UUID mainMenuId);
 
   Optional<Menu> findByMainMenuIdAndCode(UUID mainMenuId, String code);
+
+  List<Menu> findByDbTableId(UUID dbTableId);
 }

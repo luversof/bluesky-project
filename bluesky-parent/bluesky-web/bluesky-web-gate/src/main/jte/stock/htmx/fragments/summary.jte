@@ -260,7 +260,7 @@
 		!{ BigDecimal periodCostPct = StockAmountUtil.percentOrNull(periodTradeCost, (periodSummary.buyAmount() != null ? periodSummary.buyAmount() : BigDecimal.ZERO).add(periodSummary.sellAmount() != null ? periodSummary.sellAmount() : BigDecimal.ZERO), 2); }
 		<div class="mt-4">
 			<div class="mb-2 flex items-baseline gap-2">
-				<h2 class="text-sm font-semibold" data-page-section>${periodTitleLabel}</h2>
+				<h2 data-page-section>${periodTitleLabel}</h2>
 				@if(periodSummaryFrom != null && periodSummaryTo != null)
 					<span class="text-xs text-base-content/60"><span class="whitespace-nowrap date-whole">${periodSummaryFrom.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${periodSummaryTo.toString()}</span></span>
 				@endif
@@ -398,21 +398,14 @@
 			try { window.dashboardTrendChartInst.destroy(); } catch (e) {}
 			window.dashboardTrendChartInst = null;
 		}
+		<%-- 선 · 면 · 축은 공통 규칙(StockCharts.style). 총 자산은 자산 성장 그래프의 평가액 선과 같은 색(value) - 예전엔 이 그래프만 파랑이었다. --%>
+		<%-- 곡선은 monotone(lineStyle): 두 점 사이에서 둘보다 낮게 휘어 없던 저점을 그렸다(실측 2026-10-27: 07-31 15.66억 · 08-31 15.68억 사이). --%>
+		var S = StockCharts.style;
 		window.dashboardTrendChartInst = new Chart(trendCanvas, {
 			type: 'line',
 			data: {
 				labels: trendLabels,
-				datasets: [{
-					data: trendValues,
-					borderColor: 'rgba(59,130,246,0.9)',
-					backgroundColor: 'rgba(59,130,246,0.12)',
-					fill: true,
-					borderWidth: 2,
-					pointRadius: 0,
-					tension: 0.3,
-					<%-- 곡선이 두 점 사이에서 둘보다 낮게 휘어 없던 저점을 그렸다(실측 2026-10-27: 07-31 15.66억 · 08-31 15.68억 사이). --%>
-					cubicInterpolationMode: 'monotone'
-				}]
+				datasets: [S.area(S.colors.value, 'origin', { data: trendValues })]
 			},
 			options: {
 				responsive: true,
@@ -430,13 +423,10 @@
 					}
 				},
 				scales: {
-					x: {
-						grid: { display: false },
-						<%-- inner: 양 끝 날짜를 차트 안쪽으로 붙인다 - 가운데 맞춤이면 마지막 날짜가 오른쪽 끝에서 잘렸다(2026-10-27). --%>
-						ticks: { font: { size: 10 }, maxTicksLimit: 5, maxRotation: 0, autoSkip: true, align: 'inner' }
-					},
-					y: {
-						grid: { color: 'rgba(128,128,128,0.1)' },
+					<%-- 작은 그림이라 글자는 공통(11px)보다 한 단계 작게. --%>
+					<%-- inner: 양 끝 날짜를 차트 안쪽으로 붙인다 - 가운데 맞춤이면 마지막 날짜가 오른쪽 끝에서 잘렸다(2026-10-27). --%>
+					x: S.x({ ticks: { font: { size: 10 }, maxTicksLimit: 5, align: 'inner' } }),
+					y: S.y({
 						ticks: {
 							font: { size: 10 },
 							maxTicksLimit: 4,
@@ -444,7 +434,7 @@
 							<%-- 승격 규칙이 빠져 N 가 '10000만' 으로 나갈 수 있었다(실측 2026-09-15). --%>
 							callback: function (v) { return StockCharts.formatCompactNumber(v); }
 						}
-					}
+					})
 				}
 			}
 		});

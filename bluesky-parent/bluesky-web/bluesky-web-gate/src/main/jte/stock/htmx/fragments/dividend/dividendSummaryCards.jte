@@ -177,7 +177,7 @@
 	@if(hasComparison && dividendChangeContributors != null && !dividendChangeContributors.isEmpty())
 	@template._components.ui.card(cssClass = "mb-4", id = "dividendChangeCard", body = @`
 			<div class="flex items-baseline justify-between gap-2 mb-2">
-				<h2 class="font-semibold text-sm" data-page-section>${changeTitleLabel}</h2>
+				<h2 data-page-section>${changeTitleLabel}</h2>
 				@if(prevStartDate != null && prevEndDate != null)
 				<span class="text-xs text-base-content/60">vs <span class="whitespace-nowrap date-whole">${prevStartDate.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${prevEndDate.toString()}</span></span>
 				@endif

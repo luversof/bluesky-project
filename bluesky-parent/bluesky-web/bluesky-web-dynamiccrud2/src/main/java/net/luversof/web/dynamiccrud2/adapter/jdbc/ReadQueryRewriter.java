@@ -136,11 +136,13 @@ public final class ReadQueryRewriter {
     var source = QueryText.trimTrailingSemicolon(sql);
     String inner;
     var outer = "";
+    var with = "";
     try {
       var select = parse(source);
       dropConditions(select, emptyOptionalParams);
       applyFilters(select, filters);
       select.setOrderByElements(null);
+      with = takeWith(select);
       inner = select.toString();
     } catch (JSQLParserException | ClassCastException e) {
       if (QueryText.parameterNames(source).contains(LIMIT_PARAM)) {
@@ -150,7 +152,7 @@ public final class ReadQueryRewriter {
       inner = split == null ? source : split.body();
       outer = outerWhere(dialect, filters);
     }
-    return "SELECT COUNT(*) FROM (" + inner + ") t" + outer;
+    return with + "SELECT COUNT(*) FROM (" + inner + ") t" + outer;
   }
 
   /**
@@ -467,6 +469,21 @@ public final class ReadQueryRewriter {
       return alias.substring(1, alias.length() - 1).replace("''", "'");
     }
     return alias;
+  }
+
+  /**
+   * 맨 앞 WITH(CTE)를 떼어 돌려준다(뒤에 빈칸). 감싼 쿼리 안(FROM (WITH ...) t)의 WITH 는 MSSQL 이 받지 않는다 - 감싼 쿼리 맨 앞에
+   * 다시 붙인다(DMT2 083a96d). CTE 가 없으면 빈 문자열
+   */
+  private static String takeWith(PlainSelect select) {
+    var items = select.getWithItemsList();
+    if (items == null || items.isEmpty()) {
+      return "";
+    }
+    select.setWithItemsList(null);
+    return "WITH "
+        + items.stream().map(Object::toString).collect(java.util.stream.Collectors.joining(", "))
+        + " ";
   }
 
   private static String unquote(String identifier) {

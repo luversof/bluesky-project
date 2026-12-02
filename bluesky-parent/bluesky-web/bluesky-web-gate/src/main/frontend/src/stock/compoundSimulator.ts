@@ -464,34 +464,26 @@ function formatPercent(value: number, scale = 1): string {
 			const summaryPlugin = (globalThis as any).__chartSummaryInternals?.chartSummaryPlugin;
 			if (summaryPlugin && Chart.register) Chart.register(summaryPlugin);
 		} catch (e) {}
+		// 막대 · 축 · 범례는 공통 규칙(StockCharts.style - simulator.jte 가 stock-charts.js 를 먼저 불러 있다). 색은 이 화면의 CSS 변수 그대로.
+		const S = (window as any).StockCharts.style;
 		growthChart = new Chart(chartCanvas, {
 			type: "bar",
 			data: {
 				labels,
 				datasets: [
-					{
+					// canvas 는 var() 를 해석하지 못하므로 계산된 값을 읽어 넣는다. 쌓은 막대라 모서리는 2(칸마다 둥글어진다).
+					S.bar(seriesColor("--color-compound-principal", "rgba(99,102,241,0.8)"), {
 						label: principalLabel,
 						data: principalData,
-						// canvas 는 var() 를 해석하지 못하므로 계산된 값을 읽어 넣는다
-						backgroundColor: seriesColor(
-							"--color-compound-principal",
-							"rgba(99,102,241,0.8)",
-						),
 						stack: "total",
-						borderRadius: 3,
-						maxBarThickness: 36,
-					},
-					{
+						borderRadius: 2,
+					}),
+					S.bar(seriesColor("--color-compound-profit", "rgba(206,57,69,0.75)"), {
 						label: profitLabel,
 						data: profitData,
-						backgroundColor: seriesColor(
-							"--color-compound-profit",
-							"rgba(206,57,69,0.75)",
-						),
 						stack: "total",
-						borderRadius: 3,
-						maxBarThickness: 36,
-					},
+						borderRadius: 2,
+					}),
 				],
 			},
 			options: {
@@ -502,8 +494,8 @@ function formatPercent(value: number, scale = 1): string {
 					intersect: false,
 				},
 				scales: {
-					x: { stacked: true },
-					y: {
+					x: S.x({ stacked: true }),
+					y: S.y({
 						stacked: true,
 						ticks: {
 							// 다른 그래프처럼 압축 표기("N만") - 원 단위 전체("N")는 이 그래프만이었다(2026-10-28). 공용 포맷터가 아직 없으면 전체 표기.
@@ -514,9 +506,10 @@ function formatPercent(value: number, scale = 1): string {
 									: currencyFormatter.format(value);
 							},
 						},
-					},
+					}),
 				},
 				plugins: {
+					legend: S.legend(),
 					tooltip: {
 						callbacks: {
 							// 툴팁 · 키보드 알림 제목이 숫자만("3")이던 것을 "3년 차" / "Year 3" 으로(2026-10-08 S79).

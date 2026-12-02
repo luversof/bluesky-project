@@ -10,7 +10,8 @@
 @param boolean menu = false
 
 <%-- is-hidden-state: 숨김 상태 표시는 줄에 올리지 않아도 늘 보인다(main.css .reveal-icons) --%>
-<form method="post" action="${action}" class="inline-flex ${shown ? "" : "is-hidden-state"}">
+<%-- htmx: 눈만 바꿔 끼운다(줄은 그대로라 마우스 오버 · 양옆 아이콘이 유지된다, 사용자 지적 12-01). 같은 대상의 다른 눈(프로젝트는 왼쪽 목록 · 제목 두 곳)은 js/ui.js 가 맞춘다 --%>
+<form method="post" action="${action}" class="inline-flex ${shown ? "" : "is-hidden-state"}" hx-post="${action}" hx-swap="outerHTML" data-display-toggle>
 	<%-- boolean 을 그대로 넣으면 JTE 가 불리언 속성으로 그려 값이 비므로 문자열로 --%>
 	<input type="hidden" name="display" value="${String.valueOf(!shown)}" />
 	@if(back != null)<input type="hidden" name="back" value="${back}" />@endif

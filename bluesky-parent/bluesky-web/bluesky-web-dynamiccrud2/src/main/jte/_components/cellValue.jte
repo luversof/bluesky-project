@@ -13,7 +13,7 @@
 @param String dateFormat = null
 <%-- json: json · jsonb 컬럼 - 한 줄로 줄인 고정폭, 올리면 보기 좋게 펼친 전체(title 을 js/ui.js [data-json] 가 바꾼다) --%>
 @param boolean json = false
-<%-- hidden: 목록에서 숨긴 칸(메뉴 설정) - 값은 두어 행 자세히(js/row-detail.js)가 읽는다 --%>
+<%-- hidden: 목록에서 숨긴 칸(메뉴 설정) - 칸 순서를 머리와 맞추려고 그려 두고 숨긴다. 행 자세히(js/row-detail.js)도 숨긴 칸은 뺀다(12-01) --%>
 @param boolean hidden = false
 
 !{var raw = value == null ? "" : value;}

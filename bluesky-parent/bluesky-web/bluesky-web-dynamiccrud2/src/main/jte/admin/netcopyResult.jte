@@ -19,7 +19,9 @@
 				tone = result.applied() ? "success" : "error", cssClass = "")
 		@endif
 		@if(result.failures() > 0)
-			<div class="alert alert-warning" role="alert">
+			<div class="alert alert-warning items-start" role="alert">
+				<span class="alert-icon mt-1">@template._components.btnIcon(name = "warning")</span>
+				<div class="min-w-0 flex-1">
 				<p class="font-semibold">${t("netcopy.failures", result.failures())}</p>
 				<ul class="list-disc pl-5 text-sm">
 					@for(var item : result.items())
@@ -28,6 +30,7 @@
 						@endif
 					@endfor
 				</ul>
+				</div>
 			</div>
 		@endif
 		<div class="overflow-auto max-h-[55vh]">
