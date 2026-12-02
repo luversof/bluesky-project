@@ -7,6 +7,7 @@
 @param boolean netcopyAdmin = false
 @param String searchQuery
 @param String menuPath
+@param int listTimeoutSeconds = 10
 @param net.luversof.web.dynamiccrud2.admin.service.MenuService.ProjectNode nav = null
 @param java.util.List<net.luversof.web.dynamiccrud2.domain.Project> projects = java.util.List.of()
 
@@ -101,8 +102,16 @@
 		!{var slowNames = new java.util.ArrayList<String>();}
 		!{usePage.filterFields().stream().filter(f -> f.slow()).forEach(f -> slowNames.add(f.header()));}
 		!{if (usePage.keyword() != null) slowNames.add(t("menu.page.keyword"));}
+		<%-- 좁힐 다른 검색칸(인덱스를 쓰는 칸 · 쿼리 검색칸)이 있으면 그 이름을, 없으면(필수 검색칸 하나뿐 등) 시간 제한을 알린다(사용자 지적 12-02) --%>
+		!{var fastNames = new java.util.ArrayList<String>();}
+		!{usePage.filterFields().stream().filter(f -> !f.slow()).forEach(f -> fastNames.add(f.header()));}
+		!{usePage.searchFields().forEach(f -> fastNames.add(f.header()));}
 		@if(!slowNames.isEmpty())
-			<p class="slow-search-hint mb-2">@template._components.btnIcon(name = "warning")<span>${t("menu.search.slow", String.join(" · ", slowNames))}</span></p>
+			<p class="slow-search-hint mb-2">@template._components.btnIcon(name = "warning")<span>${fastNames.isEmpty() && slowNames.size() > 1
+				? t("menu.search.slow.all", String.join(" · ", slowNames), listTimeoutSeconds)
+				: fastNames.isEmpty()
+				? t("menu.search.slow.only", String.join(" · ", slowNames), listTimeoutSeconds)
+				: t("menu.search.slow", String.join(" · ", slowNames), String.join(" · ", fastNames))}</span></p>
 		@endif
 	@endif
 

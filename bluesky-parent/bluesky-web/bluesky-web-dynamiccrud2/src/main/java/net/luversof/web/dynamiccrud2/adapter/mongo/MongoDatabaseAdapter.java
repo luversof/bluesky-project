@@ -311,8 +311,13 @@ public class MongoDatabaseAdapter implements DatabaseAdapter {
         collection(parsed.collection())
             .countDocuments(
                 filter,
-                new CountOptions().maxTime(properties.queryTimeoutSeconds(), TimeUnit.SECONDS));
-    var found = find(parsed, filter, sort).skip(Math.max(0, page) * limit).limit(limit);
+                new CountOptions().maxTime(properties.listTimeoutSeconds(), TimeUnit.SECONDS));
+    // 사용 화면 목록은 목록 시간 제한(ReadGuard 의 취소는 JDBC 만 - Mongo 는 시간 제한으로 끊는다)
+    var found =
+        find(parsed, filter, sort)
+            .maxTime(properties.listTimeoutSeconds(), TimeUnit.SECONDS)
+            .skip(Math.max(0, page) * limit)
+            .limit(limit);
     return collect(parsed, found, total);
   }
 

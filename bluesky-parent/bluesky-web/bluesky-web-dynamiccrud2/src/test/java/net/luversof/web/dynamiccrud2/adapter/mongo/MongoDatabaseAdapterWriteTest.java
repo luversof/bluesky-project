@@ -55,7 +55,8 @@ class MongoDatabaseAdapterWriteTest {
                     .append("profile", new Document("lv", 3))));
     adapter =
         new MongoDatabaseAdapter(
-            database, new Dynamiccrud2Properties(null, null, null, null, null, null, null, null));
+            database,
+            new Dynamiccrud2Properties(null, null, null, null, null, null, null, null, null, null));
   }
 
   @AfterAll

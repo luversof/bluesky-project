@@ -76,6 +76,7 @@ public class MenuPageService {
   private final MainMenuRepository mainMenuRepository;
   private final MenuRepository menuRepository;
   private final RowSigner rowSigner;
+  private final net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties properties;
 
   public MenuPageService(
       MenuService menuService,
@@ -87,7 +88,8 @@ public class MenuPageService {
       ProjectRepository projectRepository,
       MainMenuRepository mainMenuRepository,
       MenuRepository menuRepository,
-      RowSigner rowSigner) {
+      RowSigner rowSigner,
+      net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties properties) {
     this.menuService = menuService;
     this.fieldService = fieldService;
     this.changeLogRepository = changeLogRepository;
@@ -98,6 +100,7 @@ public class MenuPageService {
     this.mainMenuRepository = mainMenuRepository;
     this.menuRepository = menuRepository;
     this.rowSigner = rowSigner;
+    this.properties = properties;
   }
 
   // ---- 주소(/{프로젝트}/{메인 메뉴}/{메뉴}) ----
@@ -377,7 +380,21 @@ public class MenuPageService {
 
   // ---- 조회 ----
 
+  /** 사용 화면 목록 시간 제한(초) - 느린 검색 안내 문구용 */
+  public int listTimeoutSeconds() {
+    return properties.listTimeoutSeconds();
+  }
+
+  /** JSON 호출: 같은 계정이 조건을 바꿔 동시에 부르는 것은 정상이라 앞 조회를 취소하지 않는다(동시 조회 상한 · 시간 제한만) */
   public UsePage page(UUID menuId, SearchInput search, int page, String sort, boolean descending) {
+    return page(menuId, search, page, sort, descending, false);
+  }
+
+  /**
+   * @param screen 사용 화면 요청 - 같은 사람이 같은 메뉴를 다시 부르면 앞 조회를 취소한다(새로 고침 · 다시 검색)
+   */
+  public UsePage page(
+      UUID menuId, SearchInput search, int page, String sort, boolean descending, boolean screen) {
     var ctx = context(menuId);
     authorizer.checkRead(ctx.menu());
     var bound = bindSearch(ctx, search.params());
@@ -391,15 +408,38 @@ public class MenuPageService {
       sort = null;
     }
     if (message == null) {
-      try {
-        var result = read(ctx, bound, filtered.filters(), effectiveSort, Math.max(page, 0));
-        columns.addAll(columnsOf(ctx, result.labels()));
-        total = result.total();
-        for (var values : result.rows()) {
-          rows.add(rowOf(ctx.menu().getId(), result.labels(), values));
+      // 같은 사람이 같은 메뉴를 다시 부르면 앞 조회를 취소하고, 연결마다 동시 조회 수를 묶는다(ReadGuard, 사용자 결정 12-02)
+      var guardKey = currentUsername() + "|" + menuId + (screen ? "" : "|" + UUID.randomUUID());
+      try (var guard =
+          net.luversof.web.dynamiccrud2.adapter.ReadGuard.enter(
+              guardKey,
+              ctx.base().getConnectionName(),
+              properties.listConcurrency(),
+              BUSY_WAIT_MILLIS)) {
+        try {
+          var result = read(ctx, bound, filtered.filters(), effectiveSort, Math.max(page, 0));
+          columns.addAll(columnsOf(ctx, result.labels()));
+          total = result.total();
+          for (var values : result.rows()) {
+            rows.add(rowOf(ctx.menu().getId(), result.labels(), values));
+          }
+        } catch (DataAccessException e) {
+          message =
+              guard.cancelled()
+                  ? Msg.t("menu.page.readCancelled")
+                  // 연결 풀이 바닥나 연결을 못 얻음 = 몰림
+                  : e instanceof org.springframework.jdbc.CannotGetJdbcConnectionException
+                      ? Msg.t("menu.page.readBusy")
+                      : isTimeout(e)
+                          ? Msg.t("menu.page.readTimeout", properties.listTimeoutSeconds())
+                          : Msg.t(
+                              "menu.page.readFailed",
+                              firstLine(e.getMostSpecificCause().getMessage()));
+        } catch (com.mongodb.MongoExecutionTimeoutException e) {
+          message = Msg.t("menu.page.readTimeout", properties.listTimeoutSeconds());
         }
-      } catch (DataAccessException e) {
-        message = Msg.t("menu.page.readFailed", firstLine(e.getMostSpecificCause().getMessage()));
+      } catch (net.luversof.web.dynamiccrud2.adapter.ReadGuard.BusyException e) {
+        message = Msg.t("menu.page.readBusy");
       } catch (IllegalArgumentException e) {
         // 검색 조건을 붙일 수 없는 쿼리 등(ReadQueryRewriter)
         message = e.getMessage();
@@ -1320,6 +1360,27 @@ public class MenuPageService {
       message = Msg.t("menu.page.requiredSearch", String.join(", ", missing));
     }
     return new Filtered(filters, fields, keyword, message);
+  }
+
+  /** 연결 자리를 기다리는 시간: 앞 조회를 취소하면 그 자리가 곧 빈다 */
+  private static final long BUSY_WAIT_MILLIS = 2_000;
+
+  /**
+   * 쿼리 시간 제한에 걸려 멈춘 조회인가. 드라이버마다 달라 SQLTimeoutException(MySQL · MariaDB) · SQLState HY008(SQL
+   * Server "The query has timed out") · 57014(PostgreSQL) 로 본다
+   */
+  static boolean isTimeout(Throwable e) {
+    for (var cause = e; cause != null; cause = cause.getCause()) {
+      if (cause instanceof org.springframework.dao.QueryTimeoutException
+          || cause instanceof java.sql.SQLTimeoutException) {
+        return true;
+      }
+      if (cause instanceof java.sql.SQLException sql
+          && ("HY008".equals(sql.getSQLState()) || "57014".equals(sql.getSQLState()))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static String blankToNull(String value) {

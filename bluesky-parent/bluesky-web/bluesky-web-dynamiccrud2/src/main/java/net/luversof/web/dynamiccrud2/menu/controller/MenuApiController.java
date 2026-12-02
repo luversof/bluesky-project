@@ -63,7 +63,10 @@ public class MenuApiController {
   @Schema(description = "행. values 는 columns 순서, row 는 수정 · 삭제 작업에 그대로 넘길 서명된 행 값")
   public record ApiRow(List<String> values, String row) {}
 
-  /** message: 필수 검색값이 없거나 조회가 실패하면 그 사유(그때 rows 는 비어 있다) */
+  /**
+   * message: 필수 검색값이 없거나, 조회가 실패 · 목록 시간 제한(dmt.list-timeout-seconds, 기본 10초) 초과 · 연결
+   * 몰림(dmt.list-concurrency)이면 그 사유(그때 rows 는 비어 있다)
+   */
   public record ApiPage(
       long total,
       int page,
@@ -95,6 +98,9 @@ public class MenuApiController {
           - f.{결과 이름} : 메뉴 검색 설정 칸(범위의 끝은 f.{결과 이름}.to)
           - q : 통합 검색어
           메뉴마다 쓸 수 있는 이름은 메뉴 관리 화면의 "JSON 호출" 에 나온다. 필수 검색값이 없으면 rows 는 비고 message 에 사유.
+          조회는 사용 화면과 같은 한도를 따른다: 건수 + 한 페이지가 10초(설정 dmt.list-timeout-seconds) 안에 끝나지 않으면 멈추고,
+          한 연결에 동시 조회가 5개(dmt.list-concurrency)를 넘으면 바로 돌려준다 - 둘 다 rows 는 비고 message 에 사유.
+          사용 화면과 달리 같은 계정의 앞 호출을 멈추지 않는다(조건을 바꿔 동시에 부르는 것은 정상).
           """)
   @GetMapping(MenuPageController.MENU_PATH + "/api")
   public ApiPage list(

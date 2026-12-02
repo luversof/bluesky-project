@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import javax.sql.DataSource;
 
@@ -145,12 +146,22 @@ public class JdbcDatabaseAdapter implements DatabaseAdapter {
     var bind = bindable(params);
     bind.put(ReadQueryRewriter.LIMIT_PARAM, limit);
     bind.put(ReadQueryRewriter.OFFSET_PARAM, Math.max(0, page) * limit);
-    var template = template(limit);
     var countQuery = ReadQueryRewriter.countQuery(query, dialect, emptyOptionalParams, filters);
     var pageQuery = ReadQueryRewriter.pageQuery(query, dialect, emptyOptionalParams, filters, sort);
+    // 건수 + 한 페이지를 합쳐 목록 시간 제한 안에(사용자 결정 12-02 10 초) - 건수가 쓰고 남은 만큼만 페이지에 준다
+    var budgetNanos = TimeUnit.SECONDS.toNanos(properties.listTimeoutSeconds());
+    var start = System.nanoTime();
     return readOnly(() -> {
-      var total = template.queryForObject(countQuery, bind, Long.class);
-      return template.query(pageQuery, bind, extractor(total == null ? 0 : total));
+      var total =
+          template(limit, properties.listTimeoutSeconds())
+              .queryForObject(countQuery, bind, Long.class);
+      var left =
+          (int)
+              Math.max(
+                  1,
+                  TimeUnit.NANOSECONDS.toSeconds(
+                      budgetNanos - (System.nanoTime() - start) + 999_999_999L));
+      return template(limit, left).query(pageQuery, bind, extractor(total == null ? 0 : total));
     });
   }
 
@@ -525,8 +536,20 @@ public class JdbcDatabaseAdapter implements DatabaseAdapter {
 
   /** 타임아웃 · 최대 행 수를 건 템플릿. maxRows 0 = 제한 없음 */
   private NamedParameterJdbcTemplate template(int maxRows) {
-    var jdbcTemplate = new JdbcTemplate(dataSource);
-    jdbcTemplate.setQueryTimeout(properties.queryTimeoutSeconds());
+    return template(maxRows, properties.queryTimeoutSeconds());
+  }
+
+  /** 사용 화면 목록 조회 지킴이(ReadGuard) 안이면 만든 문장을 걸어 둬 뒤 조회가 취소할 수 있게 한다 */
+  private NamedParameterJdbcTemplate template(int maxRows, int timeoutSeconds) {
+    var jdbcTemplate =
+        new JdbcTemplate(dataSource) {
+          @Override
+          protected void applyStatementSettings(java.sql.Statement statement) throws SQLException {
+            super.applyStatementSettings(statement);
+            net.luversof.web.dynamiccrud2.adapter.ReadGuard.attach(statement);
+          }
+        };
+    jdbcTemplate.setQueryTimeout(timeoutSeconds);
     jdbcTemplate.setMaxRows(maxRows);
     return new NamedParameterJdbcTemplate(jdbcTemplate);
   }

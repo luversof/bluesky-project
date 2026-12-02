@@ -51,7 +51,7 @@
 	<h2>Search settings</h2>
 	<p>Adds search boxes above the list without editing the read query. Pick result columns with <b>+ Add a search field</b> and reorder with ⠿.</p>
 	<ul>
-		<li><b>Match</b>: partial match, prefix match, exact match, range. A badge shows whether it can use an index (partial and prefix matches cannot).</li>
+		<li><b>Match</b>: partial match, prefix match, exact match, range. A badge shows whether it can use an index (partial and prefix matches cannot). When a search box or keyword search cannot use an index, a warning shows under the menu settings title - reading the list on the screen has a <a class="link" href="#use">10-second time limit</a>.</li>
 		<li><b>Pick</b>: what fills the box.
 			<ul>
 				<li><b>Type</b>: a text input</li>
@@ -138,6 +138,13 @@
 	<h2>Using a screen</h2>
 	<ul>
 		<li>Search with the search boxes and keyword search; click a sortable column title to sort. Page size is set in the menu's basic settings.</li>
+		<li><b>Search time limit</b>: reading the list (count + one page) must finish within <b>10 seconds</b>. Past that the read stops and a notice is shown; narrow the conditions with indexed search boxes and search again. Search boxes and keyword search that cannot use an index are announced under the search row in advance.
+			<ul>
+				<li>Reading the same screen again (search again, reload) stops the read still running before it, so slow reads do not pile up and block the screen.</li>
+				<li>When too many reads run on one connection (5 at once), a notice asks you to search again in a moment.</li>
+				<li><a class="link" href="#json">JSON calls</a> have the same time and crowding limits (an earlier call is not stopped). Excel downloads allow 30 seconds.</li>
+			</ul>
+		</li>
 		<li>The insert button, a row's update button and the delete button for checked rows (named after their queries) open in a layer. Failures show the reason there.</li>
 		<li>Update and delete are refused when someone changed the row after you opened the list. Reopen the list and try again.</li>
 		<li><b>Excel</b>: downloads with the current search conditions (menus that turned it on).</li>

@@ -55,7 +55,7 @@ class RowSignerTest {
     org.mockito.Mockito.when(keys.secret("row-sign")).thenReturn(new byte[] {1, 2, 3});
     var properties =
         new net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties(
-            null, null, null, null, " ", null, null, null);
+            null, null, null, null, " ", null, null, null, null, null);
     var json = "{\"id\":\"1\"}";
     var signed = new RowSigner(properties, keys).sign(menuId, json);
     assertThat(new RowSigner(properties, keys).verify(menuId, signed)).isEqualTo(json);
