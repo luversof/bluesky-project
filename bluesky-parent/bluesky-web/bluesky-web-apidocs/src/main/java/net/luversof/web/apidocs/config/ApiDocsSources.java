@@ -3,8 +3,10 @@ package net.luversof.web.apidocs.config;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -14,6 +16,7 @@ import org.springdoc.core.properties.SwaggerUiConfigProperties;
 import org.springdoc.webmvc.scalar.ScalarWebMvcController;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
+import org.springframework.cloud.client.discovery.composite.CompositeDiscoveryClient;
 import org.springframework.cloud.client.discovery.event.HeartbeatEvent;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.event.EventListener;
@@ -89,14 +92,29 @@ public class ApiDocsSources {
     return new ScalarWebMvcController(scalar, springDocConfigProperties);
   }
 
-  /** UP 인 서비스 중 api-docs metadata 가 있는 것, 이름순. */
+  /**
+   * UP 인 서비스 중 api-docs metadata 가 있는 것, 이름순.
+   *
+   * <p>composite 는 서비스마다 처음 찾은 client 의 인스턴스만 돌려준다. k8s 에서는 kubernetes client 가 같은 이름으로 metadata 없는
+   * 인스턴스를 먼저 내놓으므로 client 를 하나씩 본다.
+   */
   static List<Doc> docs(DiscoveryClient discoveryClient) {
-    return discoveryClient.getServices().stream()
-        .sorted()
-        .flatMap(serviceId -> discoveryClient.getInstances(serviceId).stream().limit(1))
-        .map(instance -> Doc.of(instance.getServiceId(), instance.getMetadata().get(METADATA_KEY)))
-        .flatMap(Optional::stream)
-        .toList();
+    List<DiscoveryClient> clients =
+        discoveryClient instanceof CompositeDiscoveryClient composite
+            ? composite.getDiscoveryClients()
+            : List.of(discoveryClient);
+    Map<String, Doc> docs = new TreeMap<>();
+    for (DiscoveryClient client : clients) {
+      for (String serviceId : client.getServices()) {
+        client.getInstances(serviceId).stream()
+            .map(instance ->
+                Doc.of(instance.getServiceId(), instance.getMetadata().get(METADATA_KEY)))
+            .flatMap(Optional::stream)
+            .findFirst()
+            .ifPresent(doc -> docs.putIfAbsent(doc.name(), doc));
+      }
+    }
+    return List.copyOf(docs.values());
   }
 
   record Doc(String name, String url) {

@@ -2,6 +2,7 @@ package net.luversof.web.apidocs.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.cloud.client.DefaultServiceInstance;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
+import org.springframework.cloud.client.discovery.composite.CompositeDiscoveryClient;
 
 import net.luversof.web.apidocs.config.ApiDocsSources.Doc;
 
@@ -33,34 +35,55 @@ class ApiDocsSourcesTest {
 
   @Test
   void docsAreSortedAndOnlyFromServicesWithMetadata() {
-    DiscoveryClient discoveryClient =
-        new DiscoveryClient() {
-          final Map<String, List<ServiceInstance>> instances =
-              Map.of(
-                  "bluesky-web-gate-service", List.of(instance("bluesky-web-gate-service", true)),
-                  "bluesky-api-user-service", List.of(instance("bluesky-api-user-service", true)),
-                  "bluesky-web-user-service", List.of(instance("bluesky-web-user-service", false)),
-                  "bluesky-api-blog-service", List.of());
+    DiscoveryClient eureka =
+        client(
+            Map.of(
+                "bluesky-web-gate-service", List.of(instance("bluesky-web-gate-service", true)),
+                "bluesky-api-user-service", List.of(instance("bluesky-api-user-service", true)),
+                "bluesky-web-user-service", List.of(instance("bluesky-web-user-service", false)),
+                "bluesky-api-blog-service", List.of()));
 
-          @Override
-          public String description() {
-            return "test";
-          }
-
-          @Override
-          public List<ServiceInstance> getInstances(String serviceId) {
-            return instances.get(serviceId);
-          }
-
-          @Override
-          public List<String> getServices() {
-            return List.copyOf(instances.keySet());
-          }
-        };
-
-    assertThat(ApiDocsSources.docs(discoveryClient))
+    assertThat(ApiDocsSources.docs(eureka))
         .extracting(Doc::name)
         .containsExactly("bluesky-api-user", "bluesky-web-gate");
+  }
+
+  @Test
+  void findsMetadataEvenWhenAnotherClientAnswersFirst() {
+    // k8s: kubernetes client 가 같은 서비스 이름으로 metadata 없는 인스턴스를 먼저 내놓는다.
+    DiscoveryClient kubernetes =
+        client(
+            Map.of(
+                "bluesky-api-user-service", List.of(instance("bluesky-api-user-service", false))));
+    DiscoveryClient eureka =
+        client(
+            Map.of(
+                "bluesky-api-user-service", List.of(instance("bluesky-api-user-service", true))));
+
+    // CompositeDiscoveryClient 는 받은 목록을 정렬하므로 바꿀 수 있는 목록으로 넘긴다.
+    var clients = new ArrayList<>(List.of(kubernetes, eureka));
+    assertThat(ApiDocsSources.docs(new CompositeDiscoveryClient(clients)))
+        .extracting(Doc::name)
+        .containsExactly("bluesky-api-user");
+  }
+
+  private static DiscoveryClient client(Map<String, List<ServiceInstance>> instances) {
+    return new DiscoveryClient() {
+      @Override
+      public String description() {
+        return "test";
+      }
+
+      @Override
+      public List<ServiceInstance> getInstances(String serviceId) {
+        return instances.getOrDefault(serviceId, List.of());
+      }
+
+      @Override
+      public List<String> getServices() {
+        return List.copyOf(instances.keySet());
+      }
+    };
   }
 
   private static ServiceInstance instance(String serviceId, boolean hasDocs) {
