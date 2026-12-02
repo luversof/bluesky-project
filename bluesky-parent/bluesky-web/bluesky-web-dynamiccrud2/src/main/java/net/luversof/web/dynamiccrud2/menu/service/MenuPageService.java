@@ -672,8 +672,39 @@ public class MenuPageService {
    *
    * @param names 파라미터 이름(쿼리 순서)
    * @param headers 엑셀 첫 줄 칸 이름(화면 제목 - 작업 폼과 같은 이름)
+   * @param accepted 파라미터마다 알아듣는 칸 이름(양식 제목 · 목록 제목 · 파라미터 이름 순)
+   * @param listHeaders 목록(엑셀 내려받기) 칸 제목 · 결과 이름 - 넣을 칸이 아니어도 막지 않는다(목록 엑셀을 고쳐 그대로 올리는 경우)
    */
-  public record BulkForm(Menu menu, MenuQuery query, List<String> names, List<String> headers) {}
+  public record BulkForm(
+      Menu menu,
+      MenuQuery query,
+      List<String> names,
+      List<String> headers,
+      List<List<String>> accepted,
+      Set<String> listHeaders) {
+
+    /** 한 행의 엑셀 칸 → 파라미터 값. 앞 이름(양식 제목)이 있으면 그것, 없으면 목록 제목, 파라미터 이름 순 */
+    Map<String, String> inputs(Map<String, String> row) {
+      var inputs = new HashMap<String, String>();
+      for (int p = 0; p < names.size(); p++) {
+        var value =
+            accepted.get(p).stream()
+                .filter(row::containsKey)
+                .findFirst()
+                .map(row::get)
+                .orElse(null);
+        inputs.put(names.get(p), value == null ? null : value.strip());
+      }
+      return inputs;
+    }
+
+    /** 어느 파라미터에도, 목록 칸에도 없는 칸 이름(오타 · 고친 제목) - 말없이 빈 값으로 넣지 않게 막는다 */
+    List<String> unknownColumns(java.util.Collection<String> columns) {
+      return columns.stream()
+          .filter(c -> !listHeaders.contains(c) && accepted.stream().noneMatch(a -> a.contains(c)))
+          .toList();
+    }
+  }
 
   /** 엑셀 행 검사에서 막힌 행들(행 번호 + 사유). 하나라도 있으면 아무것도 넣지 않는다 */
   public static class BulkInputException extends IllegalArgumentException {
@@ -700,11 +731,27 @@ public class MenuPageService {
         || names.stream().anyMatch(n -> settingOf(settings, n).role() == Role.ROW_KEY)) {
       throw new IllegalArgumentException(Msg.t("menu.bulk.notInsert"));
     }
+    // 목록 제목(별칭 AS '태그' 등)도 같은 칸으로 받는다 - 목록 엑셀을 내려받아 고친 뒤 그대로 올려도 들어가게(사용자 결정 12-02)
+    var listColumns = listColumns(ctx);
+    var listHeader = new HashMap<String, String>();
+    listColumns.forEach(c -> listHeader.putIfAbsent(c.label(), c.header()));
+    var headers = names.stream().map(n -> headerOf(ctx.baseFields().get(n), n)).toList();
+    var accepted = new ArrayList<List<String>>();
+    for (int p = 0; p < names.size(); p++) {
+      var name = names.get(p);
+      accepted.add(
+          java.util.stream.Stream.of(headers.get(p), listHeader.get(labelOfParam(ctx, name)), name)
+              .filter(java.util.Objects::nonNull)
+              .distinct()
+              .toList());
+    }
+    var listHeaders = new HashSet<String>();
+    listColumns.forEach(c -> {
+      listHeaders.add(c.header());
+      listHeaders.add(c.label());
+    });
     return new BulkForm(
-        ctx.menu(),
-        query,
-        names,
-        names.stream().map(n -> headerOf(ctx.baseFields().get(n), n)).toList());
+        ctx.menu(), query, names, headers, List.copyOf(accepted), Set.copyOf(listHeaders));
   }
 
   /**
@@ -725,19 +772,21 @@ public class MenuPageService {
     if (rows.size() > BULK_MAX_ROWS) {
       throw new IllegalArgumentException(Msg.t("menu.bulk.tooMany", BULK_MAX_ROWS));
     }
+    // 첫 줄 칸 이름은 행마다 같다(ExcelRows 가 빈 칸까지 모두 넣는다)
+    var unknown = form.unknownColumns(rows.get(0).keySet());
+    if (!unknown.isEmpty()) {
+      throw new IllegalArgumentException(
+          Msg.t(
+              "menu.bulk.unknownColumns",
+              String.join(", ", unknown),
+              String.join(", ", form.headers())));
+    }
     var settings = QueryService.settingsOf(query);
     var binds = new ArrayList<Map<String, Object>>();
     var logged = new ArrayList<Map<String, String>>();
     var errors = new ArrayList<String>();
     for (int i = 0; i < rows.size(); i++) {
-      var row = rows.get(i);
-      var inputs = new HashMap<String, String>();
-      for (int p = 0; p < form.names().size(); p++) {
-        var name = form.names().get(p);
-        var value =
-            row.containsKey(form.headers().get(p)) ? row.get(form.headers().get(p)) : row.get(name);
-        inputs.put(name, value == null ? null : value.strip());
-      }
+      var inputs = form.inputs(rows.get(i));
       try {
         var bind = new HashMap<String, Object>();
         var log = new LinkedHashMap<String, String>();
@@ -1438,7 +1487,10 @@ public class MenuPageService {
 
   /** 메뉴 설정 화면의 "목록에서 숨길 칸" 후보: 조회 쿼리 결과 이름(* 면 메뉴 테이블 필드) + 이미 숨긴 이름. 쿼리를 실행하지 않는다 */
   public List<Column> listColumns(UUID menuId) {
-    var ctx = context(menuId);
+    return listColumns(context(menuId));
+  }
+
+  private List<Column> listColumns(Context ctx) {
     var labels = new java.util.LinkedHashSet<>(analysisLabels(ctx.analysis()));
     if (ctx.analysis().columns().stream()
         .anyMatch(

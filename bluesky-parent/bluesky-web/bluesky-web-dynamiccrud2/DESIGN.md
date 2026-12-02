@@ -278,6 +278,7 @@
   - 확인: 테스트 71/71(`toNumberedParametersKeepsLiteralsAndCasts`, 실제 PG `explainShowsPlanWithoutRunning` - 파라미터 조건이 `$1` 로 보임 · UPDATE 도 계획만), 브라우저 testmenu1 조회 쿼리 → `Index Scan using "StockPriceHistory_pkey"`.
 - 엑셀로 여러 행 넣기(2026-11-26, 개선 제안 6): 사용 화면 입력 작업 단추 옆 "엑셀로 {작업}" → 레이어(`menu/bulkForm`): ① 양식 내려받기(`GET …/action/{id}/bulk-template`, 첫 줄 = 작업 폼과 같은 칸 제목) ② 둘째 줄부터 한 줄 = 한 행(최대 `BULK_MAX_ROWS` 1000) ③ 올리기(`POST …/action/{id}/bulk`, multipart).
   - 처리(`MenuPageService.runBulk`): 칸 이름은 화면 제목이나 파라미터 이름. 먼저 모든 행을 작업 폼과 같은 규칙(기본값 · 필수 · 형식 - `inputValue` 를 run 과 같이 씀)으로 검사해 틀린 행이 하나라도 있으면 아무것도 넣지 않고 "N행: 사유" 목록(N = 엑셀 줄 번호). 다 맞으면 한 트랜잭션으로 넣고 이력 한 건(bindValues.rows 전부 + bulk=true). DB 가 거부하면(중복 키 등) 전부 취소되고 사유.
+- 칸 이름(2026-12-02, DMT2 `0c4befa`): 양식 제목 · 목록 제목(별칭 `AS '태그'` 등) · 파라미터 이름 모두 같은 칸으로 받는다(앞쪽 우선, `BulkForm.inputs`) - 목록 엑셀을 내려받아 고친 뒤 그대로 올려도 들어간다. 양식 · 목록 어디에도 없는 칸 이름(오타 · 고친 제목)이 있으면 아무것도 넣지 않고 사유(`menu.bulk.unknownColumns`, 전엔 말없이 빈 값으로 들어갔다). 목록에만 있는 칸(번호 · 등록일 등)은 무시.
   - 행을 고르는(ROW_KEY) 작업 · 입력이 아닌 작업은 400(폼 · 양식 · 실행 모두). 권한은 그 작업 실행 권한.
   - 칸 값 변환(`menu/controller/ExcelRows`): 날짜 칸 → 2026-11-26(시각 있으면 2026-11-26T13:20), 수 → 지수 없는 글자(3.0 → 3), 참거짓 → true/false, 수식 → 계산된 값, 모두 빈 줄은 뺀다. xlsx 가 아니면 "읽을 수 없음". 파일 크기는 Spring 기본 multipart 한도(1MB).
   - 확인: 테스트 73/73(`ExcelRowsTest`, `insertSearchUpdateExportDelete` 에 단추 · 양식 · 수정 작업 400 · 틀린 행 1개면 아무것도 안 넣음("3행:") · 맞으면 2행 넣음). 화면: 테스트 프로젝트 메뉴들엔 입력 작업이 없어 브라우저로는 못 봄(조각 렌더링은 MockMvc 로 확인).
