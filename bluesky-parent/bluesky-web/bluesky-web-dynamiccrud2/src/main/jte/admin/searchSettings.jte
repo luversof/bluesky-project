@@ -7,7 +7,7 @@
 @param SearchSetup search
 @param String menuId
 
-<form id="search-form" method="post" action="/admin/menu/${menuId}/search" class="grid gap-5" aria-label="${t("admin.menu.search")}">
+<form id="search-form" method="post" action="/admin/menu/${menuId}/search" data-dirty-form class="grid gap-5" aria-label="${t("admin.menu.search")}">
 	<section class="grid gap-2" data-picklist>
 		<div class="flex flex-wrap items-center gap-2">
 			<h3 class="text-sm font-semibold">${t("admin.search.fields")}</h3>
@@ -53,6 +53,6 @@
 		<p class="hint" data-picklist-empty hidden="${search.keywordCandidates().stream().anyMatch(c -> c.keywordOn())}">${t("admin.search.keyword.empty")}</p>
 	</section>
 	@template._components.formActions(content = @`
-		<button class="btn btn-sm btn-primary">@template._components.btnIcon(name = "check")${t("admin.search.save")}</button>
+		<button class="btn btn-sm btn-primary" data-dirty-save>@template._components.btnIcon(name = "check")${t("admin.search.save")}</button>
 	`)
 </form>

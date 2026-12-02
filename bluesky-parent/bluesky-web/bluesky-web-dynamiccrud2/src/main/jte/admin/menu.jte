@@ -60,7 +60,7 @@
 		<%-- 메뉴를 만들 때 고른 데이터 출처: 메뉴의 정체라 부연(우상단 작은 글씨)이 아니라 맨 위 첫 줄에 --%>
 		@template._components.sourceInfo(dbTable = dbTable, databaseType = databaseType, targetNoun = targetNoun, cssClass = "mb-3 pb-3 border-b border-base-300")
 		<%-- 넓은 화면: 이름(넓게) · 주소 이름 · 권한 · 페이지 크기(숫자만큼) 한 줄, 아래 줄에 체크 둘 + 저장 --%>
-		<form method="post" action="/admin/menu/${menuId}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_6rem]">
+		<form method="post" action="/admin/menu/${menuId}" data-dirty-form class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_6rem]">
 			@template._components.field(label = t("field.name"), forId = "name", content = @`
 				<input id="name" class="input w-full" name="name" value="${menu.getName()}" required maxlength="100" />
 			`)
@@ -82,7 +82,7 @@
 					<input class="checkbox" type="checkbox" name="enableExcel" value="true" checked="${menu.isEnableExcel()}" /> ${t("field.enableExcel")}
 				</label>
 				@template._components.help(text = t("field.enableDisplay.help"), label = t("common.helpFor", t("field.enableDisplay")), forId = "enableDisplay")
-				<button class="btn btn-sm btn-primary ml-auto">@template._components.btnIcon(name = "check")${t("common.save")}</button>
+				<button class="btn btn-sm btn-primary ml-auto" data-dirty-save>@template._components.btnIcon(name = "check")${t("common.save")}</button>
 			</div>
 		</form>
 	`)
@@ -127,7 +127,7 @@
 	     (DMT2 26e7b32, js/reorder.js - data-reorder-url 이 비어 바로 저장하지 않고 [저장] 때 all 순서로 보낸다). SELECT * · Mongo · 별칭 없는 식이 있으면 끌기 없음 --%>
 	@if(!listColumns.isEmpty())
 		@template._components.card(title = t("admin.menu.listHidden"), help = t(columnsReorderable ? "admin.menu.listHidden.help" : "admin.menu.listHidden.helpNoOrder"), body = @`
-			<form method="post" action="/admin/menu/${menuId}/list-hidden" class="flex flex-wrap items-center gap-x-5 gap-y-2">
+			<form method="post" action="/admin/menu/${menuId}/list-hidden" data-dirty-form class="flex flex-wrap items-center gap-x-5 gap-y-2">
 				<div class="flex flex-wrap items-center gap-x-4 gap-y-2" data-reorder-url="">
 					@for(var column : listColumns)
 						<div class="flex items-center gap-1 text-sm" data-id="${column.label()}">
@@ -140,7 +140,7 @@
 						</div>
 					@endfor
 				</div>
-				<button class="btn btn-sm btn-primary ml-auto">@template._components.btnIcon(name = "check")${t("common.save")}</button>
+				<button class="btn btn-sm btn-primary ml-auto" data-dirty-save>@template._components.btnIcon(name = "check")${t("common.save")}</button>
 			</form>
 		`)
 	@endif

@@ -316,6 +316,11 @@ public class MenuService {
     return menuRepository.findById(id).orElseThrow();
   }
 
+  /** 이 테이블을 쓰는 메뉴들(필드 설정을 함께 쓴다) */
+  public List<Menu> menusOfTable(UUID dbTableId) {
+    return menuRepository.findByDbTableId(dbTableId);
+  }
+
   /** 1차 등록: connection · 테이블을 고르면 필드를 테이블 단위로 등록하고 조회 쿼리만 자동 생성한다. */
   public Menu createMenu(
       UUID mainMenuId, String code, String name, String connectionName, TableRef ref) {

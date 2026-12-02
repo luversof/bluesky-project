@@ -114,6 +114,7 @@
 		<li><b>Update</b>: whether update actions can change the value. Primary key, unique and auto-increment columns start off.</li>
 		<li><b>Network copy row key</b> (per table): columns that decide whether the same row already exists on the receiving network when copying data (<a class="link" href="#netcopy">Network copy</a>). Used only when there is no non auto-increment primary key or unique key.</li>
 	</ul>
+	<p class="hint">Changed boxes get a colored border, and <b>Save</b> under the table saves all changed fields at once (leaving the screen without saving asks first).</p>
 	<p class="hint">Value lists and date formats change only how values look; Excel, JSON and change history keep stored values. When table columns change, press <b>Reread columns</b> (your own Sortable and Update choices are kept).</p>
 </section>
 

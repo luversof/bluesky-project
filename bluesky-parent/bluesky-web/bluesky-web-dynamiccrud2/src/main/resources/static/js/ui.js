@@ -107,6 +107,106 @@ document.addEventListener('click', (event) => {
   );
 })();
 
+// 테이블 필드 관리 칸 묶음 탭([data-field-tab], admin/table): 고른 묶음의 칸만 보인다(CSS). 고른 탭은 이 브라우저에 기억
+(() => {
+  const KEY = 'dmt-field-tab';
+  const select = (box, tab) => {
+    box.dataset.fieldTab = tab;
+    box.querySelectorAll('[data-field-tab-btn]').forEach((button) => {
+      const on = button.dataset.fieldTabBtn === tab;
+      button.classList.toggle('tab-active', on);
+      button.setAttribute('aria-selected', String(on));
+    });
+  };
+  document.querySelectorAll('[data-field-tab]').forEach((box) => {
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved && box.querySelector(`[data-field-tab-btn="${saved}"]`)) select(box, saved);
+    } catch (e) {
+      /* 저장소를 못 쓰면 처음 탭 */
+    }
+  });
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-field-tab-btn]');
+    if (!button) return;
+    select(button.closest('[data-field-tab]'), button.dataset.fieldTabBtn);
+    try {
+      localStorage.setItem(KEY, button.dataset.fieldTabBtn);
+    } catch (e) {
+      /* 기억만 못 할 뿐 */
+    }
+  });
+})();
+
+// 바뀐 칸 표시 · 저장 단추([data-dirty-form] - 테이블 필드 관리 · 메뉴 관리의 기본 정보 · 목록 표시 여부 · 검색 설정, 사용자 요청 12-02):
+// 바뀐 것이 있을 때만 저장 단추([data-dirty-save] - 폼 안, 또는 form 속성으로 묶인 밖)를 켜고, 처음 값과 다른 칸(새로 생긴 칸 포함)에
+// is-dirty(테두리 · 번지는 빛). 바뀜은 보낼 내용 전체(FormData)를 처음과 비교해 칸 추가 · 삭제 · 순서 바꾸기도 잡는다. 숨은 탭에 바뀐 칸이
+// 있으면 그 탭에 점. [data-dirty-rows] 폼은 보낼 때 바뀌지 않은 줄(f.{번호}.)을 뺀다. 저장하지 않고 떠나면 브라우저가 묻는다.
+// 폼 밖 칸은 form 속성으로 묶여 있어 이벤트는 문서에서 듣는다
+(() => {
+  const forms = new Set();
+  const snapshot = (form) => new URLSearchParams(new FormData(form)).toString();
+  const valueOf = (el) => (el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value);
+  const visible = (form) => [...form.elements].filter((el) => el.name && el.type !== 'hidden' && !el.matches('button'));
+  const rowOf = (el) => el.name.split('.').slice(0, 2).join('.');
+  const init = (form) => {
+    if (form.dirty) return;
+    const initial = new Map(visible(form).map((el) => [el, valueOf(el)]));
+    const start = snapshot(form);
+    const saves = () => [...form.querySelectorAll('[data-dirty-save]'), ...(form.id ? document.querySelectorAll(`[data-dirty-save][form="${form.id}"]`) : [])];
+    const count = form.id ? document.querySelector(`[data-dirty-count="${form.id}"]`) : null;
+    const refresh = () => {
+      const dirty = visible(form).filter((el) => !initial.has(el) || valueOf(el) !== initial.get(el));
+      visible(form).forEach((el) => el.classList.toggle('is-dirty', dirty.includes(el)));
+      const changed = snapshot(form) !== start;
+      saves().forEach((button) => (button.disabled = !changed));
+      const rows = new Set(dirty.map(rowOf));
+      if (count) count.textContent = changed && rows.size ? count.dataset.template.replace('{n}', rows.size) : '';
+      document.querySelectorAll('[data-field-tab-btn]').forEach((tab) => {
+        const dot = tab.querySelector('.tab-dot');
+        if (dot) dot.hidden = !dirty.some((el) => el.closest('[data-col-group]')?.dataset.colGroup === tab.dataset.fieldTabBtn);
+      });
+      return { changed, rows };
+    };
+    form.dirty = { refresh, submitting: false };
+    forms.add(form);
+    refresh();
+    form.addEventListener('submit', () => {
+      const { rows } = refresh();
+      if (form.hasAttribute('data-dirty-rows')) {
+        [...form.elements].forEach((el) => {
+          if (el.name?.startsWith('f.') && !rows.has(rowOf(el))) el.disabled = true;
+        });
+      }
+      form.dirty.submitting = true;
+    });
+    // 칸 추가 · 삭제 · 끌어 옮기기(검색 설정 등)는 입력 이벤트가 없어 DOM 변화로 다시 본다
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      // requestAnimationFrame 은 숨은 창에서 돌지 않는다 - 바로 다음 차례에
+      queueMicrotask(() => {
+        queued = false;
+        refresh();
+      });
+    }).observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ['checked', 'value'] });
+  };
+  document.querySelectorAll('form[data-dirty-form]').forEach(init);
+  document.addEventListener('htmx:afterSwap', (event) => event.detail.target.querySelectorAll?.('form[data-dirty-form]').forEach(init));
+  ['input', 'change'].forEach((type) =>
+    document.addEventListener(type, (event) => event.target.form?.dirty?.refresh()),
+  );
+  window.addEventListener('beforeunload', (event) => {
+    for (const form of forms) {
+      if (form.isConnected && !form.dirty.submitting && form.dirty.refresh().changed) {
+        event.preventDefault();
+        return;
+      }
+    }
+  });
+})();
+
 // [data-modal] 레이어(_components/modal): 안의 [data-modal-panel] 에 htmx 조각이 들어오면 열고, 닫으면 비운다.
 // 실패해 사유와 함께 다시 그려도 열린 채로 둔다. 바깥(배경)을 누르거나 [data-modal-close] 를 누르면 닫는다.
 document.addEventListener('htmx:afterSwap', (event) => {
