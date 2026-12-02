@@ -26,13 +26,17 @@ public class AssetService {
   /** 자산과 현재 잔액(openingBalance + 내역 증감, 자산 통화). */
   public record AssetBalance(Asset asset, BigDecimal balance) {}
 
-  /** 추가 · 수정 입력. paymentDay 는 CREDIT_CARD 만 쓰고 나머지는 무시. hidden 이 null 이면 그대로. */
+  /**
+   * 추가 · 수정 입력. paymentDay 는 CREDIT_CARD 만, linkedAssetId 는 DEBIT_CARD 만 쓰고 나머지는 무시. hidden 이 null
+   * 이면 그대로.
+   */
   public record AssetCommand(
       AssetKind kind,
       String name,
       String currency,
       BigDecimal openingBalance,
       Integer paymentDay,
+      UUID linkedAssetId,
       Boolean hidden) {}
 
   private final AssetRepository assetRepository;
@@ -70,7 +74,7 @@ public class AssetService {
     }
     var currencies = new LinkedHashMap<UUID, String>();
     assetRepository.findByBookIdOrderByDisplayOrder(bookId).stream()
-        // 결제일이 없는 카드(편한가계부 체크카드)는 대금이 없다 - 쓴 즉시 계좌에서 나간 돈이다
+        // 결제일이 없는 카드는 대금이 없다. 체크카드(DEBIT_CARD)는 쓴 즉시 계좌에서 나간 돈이라 여기 끼지 않는다
         .filter(a -> a.kind() == AssetKind.CREDIT_CARD && a.paymentDay() != null)
         .forEach(a -> currencies.put(a.id(), a.currency()));
     var expenses =
@@ -113,6 +117,7 @@ public class AssetService {
             currency,
             Money.balance(command.openingBalance(), currency),
             paymentDay(command.kind(), command.paymentDay()),
+            linkedAssetId(bookId, null, command),
             order,
             Boolean.TRUE.equals(command.hidden())));
   }
@@ -138,6 +143,7 @@ public class AssetService {
             currency,
             Money.balance(command.openingBalance(), currency),
             paymentDay(command.kind(), command.paymentDay()),
+            linkedAssetId(bookId, asset.id(), command),
             asset.displayOrder(),
             command.hidden() == null ? asset.hidden() : command.hidden()));
   }
@@ -196,8 +202,23 @@ public class AssetService {
         a.currency(),
         a.openingBalance(),
         a.paymentDay(),
+        a.linkedAssetId(),
         order,
         hidden);
+  }
+
+  /** 체크카드의 연결 계좌는 같은 가계부의 BANK 자산이다(자기 자신 · 다른 종류면 INVALID_REQUEST). */
+  private UUID linkedAssetId(UUID bookId, UUID selfId, AssetCommand command) {
+    if (command.kind() != AssetKind.DEBIT_CARD || command.linkedAssetId() == null) {
+      return null;
+    }
+    var linked =
+        assetRepository
+            .findById(command.linkedAssetId())
+            .filter(a -> a.bookId().equals(bookId) && a.kind() == AssetKind.BANK)
+            .filter(a -> !a.id().equals(selfId))
+            .orElseThrow(BookkeepingErrorCode.INVALID_REQUEST::exception);
+    return linked.id();
   }
 
   private static Integer paymentDay(AssetKind kind, Integer paymentDay) {

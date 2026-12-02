@@ -357,6 +357,7 @@ public class BookkeepingSettingsViewController {
       @RequestParam String currency,
       @RequestParam(required = false) String openingBalance,
       @RequestParam(required = false) Integer paymentDay,
+      @RequestParam(required = false) UUID linkedAssetId,
       HttpServletResponse response,
       Model model) {
     return act(
@@ -365,7 +366,8 @@ public class BookkeepingSettingsViewController {
           assetClient.create(
               bookId,
               userId,
-              new AssetCommand(kind, name, currency, number(openingBalance), paymentDay, null));
+              new AssetCommand(
+                  kind, name, currency, number(openingBalance), paymentDay, linkedAssetId, null));
           return back(bookId, "saved");
         },
         response,
@@ -381,6 +383,7 @@ public class BookkeepingSettingsViewController {
       @RequestParam String currency,
       @RequestParam(required = false) String openingBalance,
       @RequestParam(required = false) Integer paymentDay,
+      @RequestParam(required = false) UUID linkedAssetId,
       @RequestParam(required = false) String hidden,
       HttpServletResponse response,
       Model model) {
@@ -392,7 +395,13 @@ public class BookkeepingSettingsViewController {
               assetId,
               userId,
               new AssetCommand(
-                  kind, name, currency, number(openingBalance), paymentDay, hidden != null));
+                  kind,
+                  name,
+                  currency,
+                  number(openingBalance),
+                  paymentDay,
+                  linkedAssetId,
+                  hidden != null));
           return back(bookId, "saved");
         },
         response,

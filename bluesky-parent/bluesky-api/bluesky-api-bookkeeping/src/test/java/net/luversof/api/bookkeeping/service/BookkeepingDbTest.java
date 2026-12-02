@@ -747,7 +747,9 @@ class BookkeepingDbTest {
     var book = newBook(owner, 1);
     var card =
         assetService.create(
-            book.id(), owner, new AssetCommand(AssetKind.CREDIT_CARD, "카드", "KRW", null, 15, null));
+            book.id(),
+            owner,
+            new AssetCommand(AssetKind.CREDIT_CARD, "카드", "KRW", null, 15, null, null));
     var food =
         categoryService.list(book.id(), owner).stream()
             .filter(c -> c.kind() == CategoryKind.EXPENSE)
@@ -791,12 +793,22 @@ class BookkeepingDbTest {
             new EntrySearch(
                 LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31), null, null, null));
     assertThat(found).extracting(e -> e.installmentMonths()).containsExactlyInAnyOrder(3, null);
-    // 결제일 없는 카드(체크카드)는 대금이 없다
+    // 체크카드는 대금이 없다. 연결 계좌는 같은 가계부의 은행 자산만
+    var bank = assetService.create(book.id(), owner, command(AssetKind.BANK, "은행", "KRW", "0"));
+    assertError(
+        () ->
+            assetService.create(
+                book.id(),
+                owner,
+                new AssetCommand(AssetKind.DEBIT_CARD, "체크", "KRW", null, null, card.id(), null)),
+        BookkeepingErrorCode.INVALID_REQUEST);
     var check =
         assetService.create(
             book.id(),
             owner,
-            new AssetCommand(AssetKind.CREDIT_CARD, "체크", "KRW", null, null, null));
+            new AssetCommand(AssetKind.DEBIT_CARD, "체크", "KRW", null, 25, bank.id(), null));
+    assertThat(check.linkedAssetId()).isEqualTo(bank.id());
+    assertThat(check.paymentDay()).as("체크카드는 결제일을 받지 않는다").isNull();
     entryService.create(
         book.id(),
         owner,
@@ -1169,7 +1181,7 @@ class BookkeepingDbTest {
   }
 
   static AssetCommand command(AssetKind kind, String name, String currency, String opening) {
-    return new AssetCommand(kind, name, currency, new BigDecimal(opening), null, null);
+    return new AssetCommand(kind, name, currency, new BigDecimal(opening), null, null, null);
   }
 
   Category category(Book book, UUID userId, String name) {

@@ -110,7 +110,7 @@
 | `Category` | id, book_id, parent_id null, kind VARCHAR(10), name, displayOrder INT, hidden BOOL · idx(book_id) |
 | `Entry` | id, book_id, type VARCHAR(10), entryDate DATE, entryTime TIME null, amount NUMERIC(19,4), toAmount NUMERIC(19,4) null, asset_id, toAsset_id null, category_id null, content VARCHAR(200), memo VARCHAR(1000) null, createdBy UUID, createdDate TIMESTAMPTZ · idx(book_id, entryDate), idx(asset_id), idx(toAsset_id), idx(category_id) |
 
-- `Asset.kind` 는 CASH, BANK, CREDIT_CARD, INVESTMENT, LOAN, ETC 중 하나다. 체크카드 kind 는 두지 않는다(9절).
+- `Asset.kind` 는 CASH, BANK, CREDIT_CARD, DEBIT_CARD, INVESTMENT, LOAN, ETC 중 하나다. DEBIT_CARD(체크카드)는 연결 계좌 `linkedAssetId`(같은 가계부의 BANK)를 가진다(9절).
 - 금액은 `CHECK (amount > 0)` 로 막는다.
 - type 별 칼럼 조합(이체 칼럼 · 분류 유무 · 자기 자신으로 이체 금지)은 DB `ck_entry_typeColumns` 로도 막는다. OWNER 1명은 부분 유니크 인덱스(`uk_bookMember_owner`)로 막는다.
 - 같은 가계부 여부, 분류 kind 일치, 같은 통화 이체의 `toAmount = amount` 는 서비스에서 검증한다.
@@ -223,8 +223,9 @@
 
 ## 9. 추가 결정
 
-- **체크카드**(2026-11-03): 체크카드는 자산 kind 로 두지 않는다. 체크카드로 쓴 돈은 연결 계좌에서 바로 빠지므로, 그 지출은 은행 자산에 바로 기록한다.
-  - 연결 계좌(`linkedAsset_id`)로 잔액을 합산하는 방식은 단순함을 위해 택하지 않았다.
+- **체크카드**(2026-11-03, 2026-12-03 바꿈): 처음에는 kind 를 두지 않고 지출을 은행 자산에 바로 적게 했다. 편한가계부 백업은 체크카드 사용을 카드 자산에만 적고 연결 계좌에서 빼지 않아(앱의 "연결 계좌에 반영" 꺼짐), 신용카드처럼 두면 마이너스 카드로 보였고, 연결 계좌로 합치면 계좌가 마이너스가 됐다.
+  - 그래서 `DEBIT_CARD` 를 두고 연결 계좌(`linkedAssetId`)만 잇는다. 잔액은 사용 누적(음수)이고 대금 · 할부가 없다.
+  - 자산 화면은 체크카드 잔액 대신 이번 달 사용액과 연결 계좌를 보인다. 순자산 · 자산 추이는 사용 누적을 그대로 뺀다 - 연결 계좌 잔액에 카드 사용이 빠져 있지 않아서. 총액 아래에 "체크카드 사용 누적" 을 따로 밝힌다(사용자 선택 2026-12-03).
 
 ## 10. 2차 구현 (2026-11-03)
 

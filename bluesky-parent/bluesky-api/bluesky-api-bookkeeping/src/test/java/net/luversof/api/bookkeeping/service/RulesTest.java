@@ -223,6 +223,7 @@ class RulesTest {
             "KRW",
             BigDecimal.ZERO,
             15,
+            null,
             0,
             false);
     assertThat(EntryRules.check(installment(card, FOOD.id(), 3), card, null, FOOD)).isNull();
@@ -302,6 +303,7 @@ class RulesTest {
         currency,
         currency,
         BigDecimal.ZERO,
+        null,
         null,
         0,
         false);

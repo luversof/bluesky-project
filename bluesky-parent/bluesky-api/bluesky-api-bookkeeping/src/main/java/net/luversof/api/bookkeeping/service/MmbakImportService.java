@@ -24,6 +24,7 @@ import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import io.github.luversof.boot.exception.BlueskyException;
 import io.github.luversof.boot.uuid.UuidGenerator;
+import net.luversof.api.bookkeeping.constant.AssetKind;
 import net.luversof.api.bookkeeping.constant.BookkeepingErrorCode;
 import net.luversof.api.bookkeeping.domain.Asset;
 import net.luversof.api.bookkeeping.domain.Category;
@@ -108,6 +109,17 @@ public class MmbakImportService {
         new ArrayList<>(existing.stream().filter(a -> !externalIds.containsKey(a.id())).toList());
 
     var result = new HashMap<String, Asset>();
+    var unchanged = new HashSet<String>();
+    // 체크카드의 연결 계좌. 앞에서 처리한 자산이나 이미 가져온 자산에서 찾고, 아직 없으면(원본 순서상 계좌가 뒤) 끝에서 다시 잇는다
+    Function<Mmbak.SourceAsset, UUID> linkedId =
+        s -> {
+          if (s.linkedExternalId() == null) {
+            return null;
+          }
+          var linked =
+              result.getOrDefault(s.linkedExternalId(), byExternalId.get(s.linkedExternalId()));
+          return linked != null && linked.kind() == AssetKind.BANK ? linked.id() : null;
+        };
     for (var s : sources) {
       var current = byExternalId.get(s.externalId());
       if (current == null) {
@@ -119,16 +131,18 @@ public class MmbakImportService {
       }
       if (current == null) {
         var created =
-            jdbcAggregateOperations.insert(toAsset(uuidGenerator.create(), bookId, CURRENCY, s));
+            jdbcAggregateOperations.insert(
+                toAsset(uuidGenerator.create(), bookId, CURRENCY, s, linkedId.apply(s)));
         externalIdQuery.setExternalId(Table.ASSET, created.id(), s.externalId());
         tally.created++;
         result.put(s.externalId(), created);
         continue;
       }
-      var wanted = toAsset(current.id(), bookId, current.currency(), s);
+      var wanted = toAsset(current.id(), bookId, current.currency(), s, linkedId.apply(s));
       if (sameAsset(current, wanted)) {
         if (byExternalId.containsKey(s.externalId())) {
           tally.unchanged++;
+          unchanged.add(s.externalId());
         }
         result.put(s.externalId(), current);
       } else {
@@ -138,12 +152,24 @@ public class MmbakImportService {
         }
       }
     }
+    for (var s : sources) {
+      var asset = result.get(s.externalId());
+      var linked = linkedId.apply(s);
+      if (!Objects.equals(asset.linkedAssetId(), linked)) {
+        result.put(s.externalId(), assetRepository.save(withLinked(asset, linked)));
+        if (unchanged.remove(s.externalId())) {
+          tally.unchanged--;
+          tally.updated++;
+        }
+      }
+    }
     hideMissing(
         byExternalId, result.keySet(), Asset::hidden, a -> assetRepository.save(hidden(a)), tally);
     return result;
   }
 
-  private static Asset toAsset(UUID id, UUID bookId, String currency, Mmbak.SourceAsset s) {
+  private static Asset toAsset(
+      UUID id, UUID bookId, String currency, Mmbak.SourceAsset s, UUID linkedAssetId) {
     return new Asset(
         id,
         bookId,
@@ -152,8 +178,23 @@ public class MmbakImportService {
         currency,
         s.openingBalance(),
         s.paymentDay(),
+        linkedAssetId,
         s.displayOrder(),
         s.hidden());
+  }
+
+  private static Asset withLinked(Asset a, UUID linkedAssetId) {
+    return new Asset(
+        a.id(),
+        a.bookId(),
+        a.kind(),
+        a.name(),
+        a.currency(),
+        a.openingBalance(),
+        a.paymentDay(),
+        linkedAssetId,
+        a.displayOrder(),
+        a.hidden());
   }
 
   private static boolean sameAsset(Asset a, Asset b) {
@@ -161,6 +202,7 @@ public class MmbakImportService {
         && a.name().equals(b.name())
         && a.openingBalance().compareTo(b.openingBalance()) == 0
         && Objects.equals(a.paymentDay(), b.paymentDay())
+        && Objects.equals(a.linkedAssetId(), b.linkedAssetId())
         && a.displayOrder() == b.displayOrder()
         && a.hidden() == b.hidden();
   }
@@ -174,6 +216,7 @@ public class MmbakImportService {
         a.currency(),
         a.openingBalance(),
         a.paymentDay(),
+        a.linkedAssetId(),
         a.displayOrder(),
         true);
   }

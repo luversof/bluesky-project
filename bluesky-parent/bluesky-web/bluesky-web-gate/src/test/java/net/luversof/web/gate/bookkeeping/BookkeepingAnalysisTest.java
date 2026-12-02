@@ -378,6 +378,7 @@ class BookkeepingAnalysisTest {
         currency,
         BigDecimal.ZERO,
         null,
+        null,
         0,
         false);
   }

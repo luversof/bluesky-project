@@ -174,6 +174,35 @@ class MmbakImportDbTest {
   }
 
   @Test
+  void checkCardLinksToItsAccountEvenWhenTheAccountComesLater() {
+    var owner = UUID.randomUUID();
+    var book = newBook(owner);
+    // 원본 순서상 체크카드가 연결 계좌보다 앞이다 - 끝에서 다시 잇는다
+    var file =
+        MmbakFixture.create(dir.resolve("check.mmbak"))
+            .sql(
+                """
+                INSERT INTO ZASSET (ZUID, ZGROUPUID, ZNICNAME, ZCARD_DAYPAY, ZISDEL, ZORDER, ZCARDASSETUID) VALUES
+                  ('a-check', 'g-check', '시험 체크', '1', 0, 1, 'a-bank'),
+                  ('a-bank', 'g-bank', '시험 은행', NULL, 0, 2, NULL)
+                """)
+            .file();
+
+    mmbakImportService.importFile(book.id(), owner, file, false);
+    var assets =
+        assetService.list(book.id(), owner).stream().map(AssetService.AssetBalance::asset).toList();
+    var bank = assets.stream().filter(a -> a.kind() == AssetKind.BANK).findFirst().orElseThrow();
+    var check =
+        assets.stream().filter(a -> a.kind() == AssetKind.DEBIT_CARD).findFirst().orElseThrow();
+    assertThat(check.linkedAssetId()).isEqualTo(bank.id());
+    assertThat(check.paymentDay()).isNull();
+
+    var again = mmbakImportService.importFile(book.id(), owner, file, false);
+    assertThat(again.assets().updated()).as("두 번째는 그대로").isZero();
+    bookService.delete(book.id(), owner);
+  }
+
+  @Test
   void dryRunChangesNothingAndRowErrorRollsBackEverything() {
     var owner = UUID.randomUUID();
     var book = newBook(owner);

@@ -65,14 +65,14 @@ class MmbakTest {
   }
 
   @Test
-  void checkCardIsCardKindWithoutPaymentDay() {
+  void checkCardIsDebitCardLinkedToItsAccount() {
     var file =
         MmbakFixture.create(dir.resolve("check.mmbak"))
             .sql(
                 """
-                INSERT INTO ZASSET (ZUID, ZGROUPUID, ZNICNAME, ZCARD_DAYPAY, ZISDEL, ZORDER) VALUES
-                  ('a-bank', 'g-bank', '시험 은행', NULL, 0, 1),
-                  ('a-check', 'g-check', '시험 체크', '1', 0, 2)
+                INSERT INTO ZASSET (ZUID, ZGROUPUID, ZNICNAME, ZCARD_DAYPAY, ZISDEL, ZORDER, ZCARDASSETUID) VALUES
+                  ('a-bank', 'g-bank', '시험 은행', NULL, 0, 1, NULL),
+                  ('a-check', 'g-check', '시험 체크', '1', 0, 2, 'a-bank')
                 """,
                 "INSERT INTO ZINOUTCOME (ZUID, ZDO_TYPE, ZDATE, ZAMOUNT, ZASSETUID, ZISDEL)"
                     + " VALUES ('e1', '1', 0, 100, 'a-check', 0),"
@@ -83,8 +83,10 @@ class MmbakTest {
     var data = Mmbak.read(file);
 
     var check = data.assets().get(1);
-    assertThat(check.kind()).as("은행 합계가 아니라 카드 묶음").isEqualTo(AssetKind.CREDIT_CARD);
+    assertThat(check.kind()).as("신용카드가 아니라 체크카드").isEqualTo(AssetKind.DEBIT_CARD);
     assertThat(check.paymentDay()).as("체크카드는 결제일이 없다").isNull();
+    assertThat(check.linkedExternalId()).as("연결 계좌").isEqualTo("a-bank");
+    assertThat(data.assets().get(0).linkedExternalId()).as("체크카드가 아니면 없다").isNull();
     assertThat(data.entries())
         .extracting(Mmbak.SourceEntry::externalId)
         .containsExactlyInAnyOrder("e1", "e2");
@@ -179,7 +181,7 @@ class MmbakTest {
   @Test
   void groupNameMapping() {
     assertThat(Mmbak.kind(" 저축 ")).isEqualTo(AssetKind.BANK);
-    assertThat(Mmbak.kind("체크카드")).isEqualTo(AssetKind.CREDIT_CARD);
+    assertThat(Mmbak.kind("체크카드")).isEqualTo(AssetKind.DEBIT_CARD);
     assertThat(Mmbak.kind("투자")).isEqualTo(AssetKind.INVESTMENT);
     assertThat(Mmbak.kind("대출")).isEqualTo(AssetKind.LOAN);
     assertThat(Mmbak.kind("보험")).isEqualTo(AssetKind.ETC);

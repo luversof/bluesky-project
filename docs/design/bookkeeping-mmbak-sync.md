@@ -34,7 +34,7 @@
 |---|---|
 | 현금 | CASH |
 | 은행, 저축 | BANK |
-| 체크카드 | CREDIT_CARD(결제일 없음 - 카드 묶음에 따로, 2026-12-01) |
+| 체크카드 | DEBIT_CARD, `ZCARDASSETUID` → 연결 계좌 `linkedAssetId`(2026-12-03. 원본은 카드 사용을 계좌에서 빼지 않는다 - `ZISREFLECT = 0`) |
 | 카드 | CREDIT_CARD (`ZCARD_DAYPAY` → `paymentDay`) |
 | 투자 | INVESTMENT |
 | 대출, 마이너스 통장 | LOAN |

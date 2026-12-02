@@ -28,6 +28,8 @@ public interface AssetClient {
       String currency,
       BigDecimal openingBalance,
       Integer paymentDay,
+      /* 체크카드의 연결 계좌(BANK). 체크카드가 아니면 null. */
+      UUID linkedAssetId,
       int displayOrder,
       boolean hidden) {}
 
@@ -37,13 +39,14 @@ public interface AssetClient {
   record CardBill(
       UUID assetId, String month, BigDecimal lumpSum, BigDecimal installments, BigDecimal total) {}
 
-  /** paymentDay 는 CREDIT_CARD 만. hidden 이 null 이면 그대로. */
+  /** paymentDay 는 CREDIT_CARD 만, linkedAssetId 는 DEBIT_CARD 만. hidden 이 null 이면 그대로. */
   record AssetCommand(
       AssetKind kind,
       String name,
       String currency,
       BigDecimal openingBalance,
       Integer paymentDay,
+      UUID linkedAssetId,
       Boolean hidden) {}
 
   /** 내역이 있어 숨기기만 했으면 deleted=false. */

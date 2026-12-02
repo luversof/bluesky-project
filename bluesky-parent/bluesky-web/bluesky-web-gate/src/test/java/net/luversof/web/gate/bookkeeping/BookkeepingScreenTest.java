@@ -46,13 +46,40 @@ class BookkeepingScreenTest {
   static final UUID BOOK = UUID.fromString("00000000-0000-0000-0000-000000000001");
   static final Asset CASH =
       new Asset(
-          UUID.randomUUID(), BOOK, AssetKind.CASH, "현금", "KRW", BigDecimal.ZERO, null, 0, false);
+          UUID.randomUUID(),
+          BOOK,
+          AssetKind.CASH,
+          "현금",
+          "KRW",
+          BigDecimal.ZERO,
+          null,
+          null,
+          0,
+          false);
   static final Asset USD =
       new Asset(
-          UUID.randomUUID(), BOOK, AssetKind.BANK, "달러 통장", "USD", BigDecimal.ZERO, null, 1, false);
+          UUID.randomUUID(),
+          BOOK,
+          AssetKind.BANK,
+          "달러 통장",
+          "USD",
+          BigDecimal.ZERO,
+          null,
+          null,
+          1,
+          false);
   static final Asset OLD =
       new Asset(
-          UUID.randomUUID(), BOOK, AssetKind.BANK, "숨긴 통장", "KRW", BigDecimal.ZERO, null, 2, true);
+          UUID.randomUUID(),
+          BOOK,
+          AssetKind.BANK,
+          "숨긴 통장",
+          "KRW",
+          BigDecimal.ZERO,
+          null,
+          null,
+          2,
+          true);
   static final Category FOOD =
       new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "식비", 0, false);
   static final Category COFFEE =

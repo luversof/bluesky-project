@@ -35,15 +35,16 @@ CREATE TABLE IF NOT EXISTS "BookInvite" (
 
 CREATE INDEX IF NOT EXISTS idx_bookInvite_bookId ON "BookInvite" ("book_id");
 
--- 자산. 잔액은 저장하지 않는다(openingBalance + 내역 합으로 계산). 체크카드 kind 는 없다(지출은 은행 자산에 기록).
+-- 자산. 잔액은 저장하지 않는다(openingBalance + 내역 합으로 계산). 체크카드(DEBIT_CARD)는 연결 계좌(linkedAssetId)를 가진다.
 CREATE TABLE IF NOT EXISTS "Asset" (
 	"id" UUID NOT NULL PRIMARY KEY,
 	"book_id" UUID NOT NULL,
-	"kind" VARCHAR(20) NOT NULL CHECK ("kind" IN ('CASH', 'BANK', 'CREDIT_CARD', 'INVESTMENT', 'LOAN', 'ETC')),
+	"kind" VARCHAR(20) NOT NULL CHECK ("kind" IN ('CASH', 'BANK', 'CREDIT_CARD', 'DEBIT_CARD', 'INVESTMENT', 'LOAN', 'ETC')),
 	"name" VARCHAR(100) NOT NULL,
 	"currency" CHAR(3) NOT NULL,
 	"openingBalance" NUMERIC(19,4) NOT NULL DEFAULT 0,
 	"paymentDay" SMALLINT CHECK ("paymentDay" BETWEEN 1 AND 31),
+	"linkedAssetId" UUID,
 	"displayOrder" INTEGER NOT NULL DEFAULT 0,
 	"hidden" BOOLEAN NOT NULL DEFAULT FALSE,
 	-- 편한가계부 백업에서 온 행의 원본 ID(docs/design/bookkeeping-mmbak-sync.md). 직접 넣은 행은 NULL.

@@ -41,8 +41,9 @@ final class Mmbak {
   private static final int CLOSED = 3;
 
   /**
-   * 체크카드 그룹. 카드 묶음(CREDIT_CARD)에 따로 둔다 - 쓴 금액이 마이너스로 쌓이는 자리라 은행 합계를 끌어내리지 않는다. 연결 계좌로 합치면 계좌가 앱 잔액과
-   * 달라졌다(2026-12-01 사용자 선택). 결제일은 없다(카드 대금 계산에 끼지 않는다).
+   * 체크카드 그룹 → DEBIT_CARD(2026-12-03). 사용 내역이 카드 자산에 쌓여 잔액은 사용 누적(음수)이다. 연결 계좌(ZCARDASSETUID)로 합치면
+   * 계좌가 앱 잔액과 달라지고 마이너스가 됐다 - 원본은 카드 사용을 계좌에서 빼지 않는다(ZISREFLECT = 0, 2026-12-01). 연결 계좌는
+   * linkedAssetId 로만 잇는다.
    */
   static final String CHECK_CARD_GROUP = "체크카드";
 
@@ -56,7 +57,7 @@ final class Mmbak {
           "저축",
           AssetKind.BANK,
           CHECK_CARD_GROUP,
-          AssetKind.CREDIT_CARD,
+          AssetKind.DEBIT_CARD,
           "카드",
           AssetKind.CREDIT_CARD,
           "투자",
@@ -71,6 +72,8 @@ final class Mmbak {
       AssetKind kind,
       String name,
       Integer paymentDay,
+      /* 체크카드의 연결 계좌 원본 ID(ZCARDASSETUID). 체크카드가 아니면 null. */
+      String linkedExternalId,
       int displayOrder,
       boolean hidden,
       BigDecimal openingBalance) {}
@@ -109,16 +112,10 @@ final class Mmbak {
 
   private static Data read(Connection connection) throws SQLException {
     var groupKinds = new HashMap<String, AssetKind>();
-    var checkCardGroups = new java.util.HashSet<String>();
     query(
         connection,
         "SELECT ZUID, ZASSETGROUPNAME FROM ZASSETGROUP",
-        rs -> {
-          groupKinds.put(rs.getString(1), kind(rs.getString(2)));
-          if (rs.getString(2) != null && CHECK_CARD_GROUP.equals(rs.getString(2).strip())) {
-            checkCardGroups.add(rs.getString(1));
-          }
-        });
+        rs -> groupKinds.put(rs.getString(1), kind(rs.getString(2))));
 
     // ZISDEL 이 빈(NULL) 행도 살아 있는 내역이다 - 옛 앱 버전이 쓴 2019-12 ~ 2022-01 행이 그렇다. 버렸더니 닫힌 계좌가 0 이 되지
     // 않고 입출금 계좌가 마이너스였다(2026-12-01 실측 123 행). 지운 행은 1.
@@ -171,7 +168,7 @@ final class Mmbak {
     query(
         connection,
         """
-        SELECT ZUID, ZGROUPUID, ZNICNAME, ZCARD_DAYPAY, ZISDEL FROM ZASSET
+        SELECT ZUID, ZGROUPUID, ZNICNAME, ZCARD_DAYPAY, ZISDEL, ZCARDASSETUID FROM ZASSET
          WHERE ZISDEL IN (%d, %d) ORDER BY ZORDER, ZUID
         """
             .formatted(VISIBLE, CLOSED),
@@ -183,9 +180,8 @@ final class Mmbak {
                   uid,
                   kind,
                   rs.getString(3),
-                  kind == AssetKind.CREDIT_CARD && !checkCardGroups.contains(rs.getString(2))
-                      ? day(rs.getString(4))
-                      : null,
+                  kind == AssetKind.CREDIT_CARD ? day(rs.getString(4)) : null,
+                  kind == AssetKind.DEBIT_CARD ? blankToNull(rs.getString(6)) : null,
                   assets.size(),
                   rs.getInt(5) == CLOSED,
                   opening.getOrDefault(uid, BigDecimal.ZERO)));

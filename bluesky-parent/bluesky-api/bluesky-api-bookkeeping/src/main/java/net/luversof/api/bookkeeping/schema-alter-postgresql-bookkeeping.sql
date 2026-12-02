@@ -166,3 +166,19 @@ CREATE UNIQUE INDEX IF NOT EXISTS uk_entry_bookId_externalId ON "Entry" ("book_i
 -- ALTER TABLE "Asset" DROP COLUMN IF EXISTS "externalId";
 -- ALTER TABLE "Category" DROP COLUMN IF EXISTS "externalId";
 -- ALTER TABLE "Entry" DROP COLUMN IF EXISTS "externalId";
+
+-- =====================================================================
+-- 2026-12-03 체크카드 종류(DEBIT_CARD) · 연결 계좌
+-- =====================================================================
+-- 다시 실행해도 안전하다. 잠금은 짧다(NULL 칼럼 추가, CHECK 바꾸기는 표 한 번 훑기).
+ALTER TABLE "Asset" ADD COLUMN IF NOT EXISTS "linkedAssetId" UUID;
+ALTER TABLE "Asset" DROP CONSTRAINT IF EXISTS "Asset_kind_check";
+ALTER TABLE "Asset" ADD CONSTRAINT "Asset_kind_check" CHECK ("kind" IN ('CASH', 'BANK', 'CREDIT_CARD', 'DEBIT_CARD', 'INVESTMENT', 'LOAN', 'ETC'));
+
+-- 확인(1 줄이 나오면 끝)
+-- SELECT column_name FROM information_schema.columns WHERE table_name = 'Asset' AND column_name = 'linkedAssetId';
+
+-- 되돌리기(DEBIT_CARD 자산이 있으면 실패한다 - 먼저 CREDIT_CARD 로 바꿀 것)
+-- ALTER TABLE "Asset" DROP CONSTRAINT IF EXISTS "Asset_kind_check";
+-- ALTER TABLE "Asset" ADD CONSTRAINT "Asset_kind_check" CHECK ("kind" IN ('CASH', 'BANK', 'CREDIT_CARD', 'INVESTMENT', 'LOAN', 'ETC'));
+-- ALTER TABLE "Asset" DROP COLUMN IF EXISTS "linkedAssetId";

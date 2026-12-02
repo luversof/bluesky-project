@@ -38,6 +38,10 @@
 						<p class="text-xl font-semibold amount-value">${BookkeepingView.amount(t.amount(), t.currency())} <span class="text-sm font-normal text-base-content/60">${t.currency()}</span></p>
 					@endfor
 				</div>
+				<%-- 체크카드는 목록에서 잔액 대신 이번 달 사용액을 보인다. 사용 누적(음수)은 연결 계좌에서 빠지지 않은 돈이라 총액에 그대로 들어 있다 - 여기 밝힌다(2026-12-03). --%>
+				@for(var d : page.debitUsage())
+					<p class="text-xs text-base-content/60 mt-1">${BookkeepingView.msg("bookkeeping.assets.debitUsage", "")}<span class="amount-value">${BookkeepingView.amount(d.amount(), d.currency())} ${d.currency()}</span></p>
+				@endfor
 			</section>
 
 			<%-- 종류별 묶음: lg 2단 · 2xl 3단(PC 화면 폭을 쓴다). 격자(grid)로 두면 줄 높이가 가장 긴 묶음을 따라
@@ -49,7 +53,7 @@
 						<div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
 							<h2 id="bk-kind-${g.kind().name()}" class="text-base font-semibold">${groupTitle}</h2>
 							<p class="text-sm text-base-content/60">
-								@for(var s : g.subtotals())
+								@for(var s : g.kind() == AssetKind.DEBIT_CARD ? java.util.List.<AssetGroups.CurrencyAmount>of() : g.subtotals())
 									<span class="amount-value ml-3">${BookkeepingView.amount(s.amount(), s.currency())} ${s.currency()}</span>
 								@endfor
 							</p>
@@ -63,18 +67,27 @@
 											@if(a.asset().kind() == AssetKind.CREDIT_CARD && a.asset().paymentDay() != null)
 												<span class="block text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.assets.paymentDay", a.asset().paymentDay())}</span>
 											@endif
+											@if(a.asset().kind() == AssetKind.DEBIT_CARD && page.name(a.asset().linkedAssetId()) != null)
+												<span class="block text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.assets.debitLinked", page.name(a.asset().linkedAssetId()))}</span>
+											@endif
 											@if(a.asset().kind() == AssetKind.CREDIT_CARD && cardBills != null && cardBills.has(a.asset().id()))
 												<span class="block text-xs text-base-content/60 amount-value">${BookkeepingView.msg("bookkeeping.assets.cardBill", BookkeepingView.amount(cardBills.thisMonth(a.asset().id()), a.asset().currency()), BookkeepingView.amount(cardBills.nextMonth(a.asset().id()), a.asset().currency()))}</span>
 											@endif
 										</span>
 										!{ var spark = sparks.get(a.asset().id()); }
-										!{ String points = spark == null ? null : Sparkline.points(spark); }
-										@if(points != null)
-											!{ int dir = Sparkline.direction(spark); }
-											<%-- 최근 12개월 월말 잔액 추이(2026-12-02). 장식 - 정확한 값은 자산 추이 화면 --%>
-											@template._components.ui.sparkline(points = points, tone = dir > 0 ? "text-success" : dir < 0 ? "text-error" : "text-base-content/40", cssClass = "amount-chart")
+										@if(a.asset().kind() == AssetKind.DEBIT_CARD)
+											<%-- 체크카드: 잔액(사용 누적 음수) 대신 이번 달 사용액. 누적은 늘 내려가기만 해 추이선도 그리지 않는다(2026-12-03) --%>
+											!{ var used = AssetGroups.monthUsage(spark); }
+											<span class="shrink-0 text-right text-sm amount-value">${BookkeepingView.msg("bookkeeping.assets.debitMonth", used == null ? "-" : BookkeepingView.amount(used, a.asset().currency()))} <span class="text-xs text-base-content/60">${a.asset().currency()}</span></span>
+										@else
+											!{ String points = spark == null ? null : Sparkline.points(spark); }
+											@if(points != null)
+												!{ int dir = Sparkline.direction(spark); }
+												<%-- 최근 12개월 월말 잔액 추이(2026-12-02). 장식 - 정확한 값은 자산 추이 화면 --%>
+												@template._components.ui.sparkline(points = points, tone = dir > 0 ? "text-success" : dir < 0 ? "text-error" : "text-base-content/40", cssClass = "amount-chart")
+											@endif
+											<span class="shrink-0 text-right text-sm font-semibold amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency())} <span class="text-xs font-normal text-base-content/60">${a.asset().currency()}</span></span>
 										@endif
-										<span class="shrink-0 text-right text-sm font-semibold amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency())} <span class="text-xs font-normal text-base-content/60">${a.asset().currency()}</span></span>
 									</a>
 								</li>
 							@endfor

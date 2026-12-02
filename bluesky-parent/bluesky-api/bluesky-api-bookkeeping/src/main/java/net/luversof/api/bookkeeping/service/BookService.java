@@ -154,6 +154,7 @@ public class BookService {
             book.baseCurrency(),
             BigDecimal.ZERO,
             null,
+            null,
             0,
             false));
     return book;

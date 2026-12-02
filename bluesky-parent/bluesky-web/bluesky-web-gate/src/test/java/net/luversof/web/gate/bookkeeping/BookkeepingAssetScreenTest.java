@@ -91,6 +91,60 @@ class BookkeepingAssetScreenTest {
     assertThat(empty).contains("자산이 없습니다.").doesNotContain("숨긴 자산");
   }
 
+  @Test
+  void debitCardShowsMonthUsageAndLinkedAccountInsteadOfItsBalance() {
+    var bank = balance(AssetKind.BANK, "시험 통장", "KRW", "800000", false, null);
+    var check =
+        new AssetBalance(
+            new Asset(
+                UUID.randomUUID(),
+                BOOK,
+                AssetKind.DEBIT_CARD,
+                "시험 체크",
+                "KRW",
+                BigDecimal.ZERO,
+                null,
+                bank.asset().id(),
+                0,
+                false),
+            new BigDecimal("-345678"));
+    var page = AssetGroups.of(List.of(bank, check));
+    assertThat(page.totals())
+        .extracting(s -> s.amount().toPlainString())
+        .as("순자산은 사용 누적을 그대로 뺀다")
+        .containsExactly("454322");
+    assertThat(page.debitUsage())
+        .extracting(s -> s.amount().toPlainString())
+        .containsExactly("-345678");
+    // 월말 잔액 -300,000 → -345,678: 이번 달 45,678 사용
+    assertThat(
+            AssetGroups.monthUsage(List.of(new BigDecimal("-300000"), new BigDecimal("-345678"))))
+        .isEqualByComparingTo("45678");
+    assertThat(AssetGroups.monthUsage(List.of(BigDecimal.ONE))).isNull();
+
+    var html =
+        BookkeepingScreenTest.render(
+            "bookkeeping/assets.jte",
+            Map.of(
+                "book",
+                BookkeepingScreenTest.book(),
+                "page",
+                page,
+                "sparks",
+                Map.of(
+                    check.asset().id(),
+                    List.of(new BigDecimal("-300000"), new BigDecimal("-345678")))));
+    assertThat(html)
+        .contains(">체크카드<")
+        .contains("이번 달 사용 45,678")
+        .contains("시험 통장에서 나감")
+        .contains("체크카드 사용 누적");
+    assertThat(html.indexOf("-345,678"))
+        .as("음수 누적은 목록이 아니라 총액 아래 설명에만")
+        .isGreaterThan(html.indexOf("체크카드 사용 누적"))
+        .isLessThan(html.indexOf(">체크카드<"));
+  }
+
   static AssetBalance balance(
       AssetKind kind,
       String name,
@@ -100,7 +154,16 @@ class BookkeepingAssetScreenTest {
       Integer paymentDay) {
     return new AssetBalance(
         new Asset(
-            UUID.randomUUID(), BOOK, kind, name, currency, BigDecimal.ZERO, paymentDay, 0, hidden),
+            UUID.randomUUID(),
+            BOOK,
+            kind,
+            name,
+            currency,
+            BigDecimal.ZERO,
+            paymentDay,
+            null,
+            0,
+            hidden),
         new BigDecimal(balance));
   }
 }

@@ -40,6 +40,7 @@ class BookkeepingSettingsScreenTest {
           "KRW",
           new BigDecimal("-5000.0000"),
           14,
+          null,
           0,
           false);
 
