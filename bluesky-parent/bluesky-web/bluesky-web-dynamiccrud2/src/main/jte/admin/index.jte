@@ -16,11 +16,7 @@
 
 	<div class="grid gap-6 md:grid-cols-[16rem_1fr] items-start">
 		<nav aria-label="${t("admin.projects")}" class="grid gap-2">
-			<div class="flex items-center justify-between">
-				<h2 class="font-semibold">${t("admin.projects")}</h2>
-				@template._components.iconToggle(target = "add-project", icon = "+", label = t("admin.project.new"))
-			</div>
-			@template._components.codeNameForm(formId = "add-project", action = "/admin/project", noun = t("noun.project"), stacked = true)
+			<h2 class="font-semibold">${t("admin.projects")}</h2>
 			@if(tree.isEmpty())
 				@template._components.emptyState(message = t("admin.project.empty"))
 			@endif
@@ -40,6 +36,9 @@
 					</li>
 				@endfor
 			</ul>
+			<%-- 프로젝트 추가도 메인 메뉴 · 메뉴 추가처럼 목록 맨 아래, 프로젝트와 같은 깊이(DMT2 cccd7b4) --%>
+			@template._components.addToggle(target = "add-project", label = t("admin.project.new"))
+			@template._components.codeNameForm(formId = "add-project", action = "/admin/project", noun = t("noun.project"), stacked = true)
 			@if(tree.size() > 1)
 				<p class="hint text-xs">${t("admin.reorderHint")}</p>
 			@endif
@@ -52,12 +51,12 @@
 				<%-- ✎ 를 누르면 이 줄(이름 /주소)이 그 자리에서 입력칸으로 바뀐다(data-hidden-by, js/toggle.js) --%>
 				<div class="flex flex-wrap items-center gap-1 min-h-9">
 					<div class="reveal-row flex items-center gap-1" data-hidden-by="rename-p-${projectId}">
-						<h2 class="text-lg font-semibold">${project.getName()}</h2>
-						<a class="hint font-mono mr-1 hover:underline" href="/${project.getCode()}" title="${t("admin.openUse")}">/${project.getCode()}</a>
-						<%-- 메인 메뉴 모두 접기 · 펼치기는 제목 바로 옆, 늘 보이게(DMT2 be14d49 - 오른쪽 끝은 내보내기 · 이력 자리) --%>
+						<%-- 메인 메뉴 모두 접기 · 펼치기는 제목 앞, 늘 보이게 - 메인 메뉴 꺾쇠와 같은 왼쪽(DMT2 be14d49 · cccd7b4) --%>
 						@if(selected.mainMenus().size() > 1)
 							<button type="button" class="icon-btn" data-all-toggle data-label-collapse="${t("menu.nav.collapseAll")}" data-label-expand="${t("menu.nav.expandAll")}" aria-label="${t("menu.nav.collapseAll")}" title="${t("menu.nav.collapseAll")}"><svg class="mm-all-close" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 2.5 8 6l3.5-3.5M4.5 13.5 8 10l3.5 3.5"/></svg><svg class="mm-all-open" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 6 8 2.5 11.5 6M4.5 10 8 13.5 11.5 10"/></svg></button>
 						@endif
+						<h2 class="text-lg font-semibold">${project.getName()}</h2>
+						<a class="hint font-mono mr-1 hover:underline" href="/${project.getCode()}" title="${t("admin.openUse")}">/${project.getCode()}</a>
 						<span class="icon-group reveal-icons">
 							@template._components.iconToggle(target = "rename-p-" + projectId, icon = "✎", label = t("admin.rename", project.getName()))
 							@template._components.displayToggle(action = "/admin/project/" + projectId + "/display", name = project.getName(), shown = project.isEnableDisplay())

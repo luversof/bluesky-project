@@ -30,8 +30,9 @@
 			<%-- 같은 메인 메뉴의 다른 메뉴로 갈 때 지금 검색 조건(q · s. · f.)을 그대로 넘긴다(DMT2 ed3997b). 그 메뉴에 없는 칸은 무시된다 --%>
 			!{var carry = !searchQuery.isEmpty() && mainMenuNode.menus().stream().anyMatch(x -> x.getId().equals(menu.getId())) ? "?" + searchQuery : "";}
 			<details class="dc2-mm" data-mm="${mainMenuNode.mainMenu().getCode()}" open>
-				<summary class="dc2-mm-summary font-semibold mb-1">${mainMenuNode.mainMenu().getName()}<svg class="dc2-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 6 8 9.5 11.5 6"/></svg></summary>
-				<ul class="grid gap-0.5 border-l border-base-300">
+				<summary class="dc2-mm-summary font-semibold mb-1"><svg class="dc2-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 6 8 9.5 11.5 6"/></svg>${mainMenuNode.mainMenu().getName()}</summary>
+				<%-- 꺾쇠는 이름 앞(늘 보임, DMT2 a635520). 세로줄은 꺾쇠 가운데 아래(ml-1.5), 메뉴 이름은 메인 메뉴 이름 줄에 맞는다 --%>
+				<ul class="grid gap-0.5 ml-1.5 border-l border-base-300">
 					@for(var item : mainMenuNode.menus())
 						!{var current = item.getId().equals(menu.getId());}
 						<li>
