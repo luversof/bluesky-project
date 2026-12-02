@@ -76,7 +76,7 @@ class BookkeepingAssetScreenTest {
                     List.of(new BigDecimal("10"), new BigDecimal("30"), new BigDecimal("50")))));
     assertThat(html).contains("<title>우리집 자산 · Bluesky 가계부</title>");
     assertThat(html)
-        .contains("<polyline points=\"0.0,19.0 32.0,10.0 64.0,1.0\"")
+        .contains("<polyline points=\"0.0,17.0 32.0,9.0 64.0,1.0\"")
         .contains("text-success"); // 미니 추이선
     assertThat(html).contains("-70,000").contains("-120,000").contains("14일 결제");
     assertThat(html).contains(">신용카드<").contains(">현금<");

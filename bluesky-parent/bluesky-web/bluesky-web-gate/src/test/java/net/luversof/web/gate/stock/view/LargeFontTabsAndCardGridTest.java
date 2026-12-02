@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -141,19 +142,29 @@ class LargeFontTabsAndCardGridTest {
             "@container stat-card-grid (max-width:17rem){.stat-card-grid>*,.stat-card-grid>.contents>*{grid-column:1/-1}}");
   }
 
-  /** 지표 카드 격자 여섯 곳(대시보드 요약 둘 · 그 스켈레톤 둘 · 계좌 상세 · 종목 상세). 스켈레톤이 빠지면 큰 글꼴에서 조각이 들어올 때 밀린다. */
+  /**
+   * 지표 카드 격자 여섯 곳(대시보드 요약 둘 · 그 스켈레톤 둘 · 계좌 상세 · 종목 상세). 스켈레톤이 빠지면 큰 글꼴에서 조각이 들어올 때 밀린다. 계좌 상세 · 종목
+   * 상세는 요약 줄(ui/statStrip, 2026-12-03)이 같은 표식을 낸다.
+   */
   @Test
   void 지표_카드_격자마다_표식이_있다() throws IOException {
     Map<String, Integer> grids =
         Map.of(
             "src/main/jte/stock/htmx/fragments/summary.jte", 2,
             "src/main/jte/stock/htmx/dashboardContent.jte", 2,
-            "src/main/jte/stock/htmx/accountDetailContent.jte", 1,
-            "src/main/jte/stock/htmx/stockItemDetailContent.jte", 1);
+            "src/main/jte/_components/ui/statStrip.jte", 1);
     for (Map.Entry<String, Integer> grid : grids.entrySet()) {
       assertThat(count(read(grid.getKey()), "class=\"grid stat-card-grid "))
           .as(grid.getKey())
           .isEqualTo(grid.getValue());
+    }
+    for (String detail :
+        List.of(
+            "src/main/jte/stock/htmx/accountDetailContent.jte",
+            "src/main/jte/stock/htmx/stockItemDetailContent.jte")) {
+      assertThat(count(read(detail), "@template._components.ui.statStrip("))
+          .as(detail)
+          .isEqualTo(1);
     }
   }
 

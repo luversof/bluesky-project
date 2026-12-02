@@ -27,7 +27,8 @@
 @param List<MonthlyContributionPickSupport.ContributionPick> monthlyContributionPicks = List.of()
 @param Map<UUID, Integer> monthlyDividendCurrentQuantities = Map.of()
 @param Map<UUID, BigDecimal> monthlyDividendCurrentAverageBuyPrices = Map.of()
-@param LocalDate monthlyDividendPriceBasisDate = null
+@param LocalDate monthlyDividendPriceBasisDate = null
+
 @param String monthlyDividendPriceBasisIntradayTime = null
 @param boolean monthlyDividendCurrentHoldingsUnavailable = false
 <%-- 스냅샷 이후 원장 수량이 바뀐 종목 수와 현재 수량 기준 합계. 조각이 경고로 띄운다.
@@ -236,7 +237,8 @@
 					monthlyContributionPicks = monthlyContributionPicks,
 					monthlyDividendCurrentQuantities = monthlyDividendCurrentQuantities,
 					monthlyDividendCurrentAverageBuyPrices = monthlyDividendCurrentAverageBuyPrices,
-					monthlyDividendPriceBasisDate = monthlyDividendPriceBasisDate,
+					monthlyDividendPriceBasisDate = monthlyDividendPriceBasisDate,
+
 					monthlyDividendPriceBasisIntradayTime = monthlyDividendPriceBasisIntradayTime,
 					monthlyDividendCurrentHoldingsUnavailable = monthlyDividendCurrentHoldingsUnavailable,
 					monthlyDividendStaleQuantityCount = monthlyDividendStaleQuantityCount,
@@ -386,7 +388,7 @@
 										<h3 class="card-title">${cashFlowTitle}</h3>
 										<p class="text-sm leading-6 text-base-content/60">${cashFlowDescription}</p>
 									</div>
-									<div class="h-80 w-full rounded-field bg-base-100 p-2">
+									<div class="chart-box h-80 w-full rounded-field bg-base-100 p-2">
 										<canvas id="stockSimulatorCashFlowChart" role="img" aria-label="${cashFlowTitle}" class="amount-chart"></canvas>
 									</div>
 							`)
@@ -395,7 +397,7 @@
 										<h3 class="card-title">${assetTitle}</h3>
 										<p class="text-sm leading-6 text-base-content/60">${assetDescription}</p>
 									</div>
-									<div class="h-80 w-full rounded-field bg-base-100 p-2">
+									<div class="chart-box h-80 w-full rounded-field bg-base-100 p-2">
 										<canvas id="stockSimulatorAssetChart" role="img" aria-label="${assetTitle}" class="amount-chart"></canvas>
 									</div>
 							`)

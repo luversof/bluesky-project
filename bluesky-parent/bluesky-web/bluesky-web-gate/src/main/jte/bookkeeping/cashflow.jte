@@ -64,12 +64,12 @@
 
 		<section aria-labelledby="bk-cf-summary" class="mb-6">
 			<h2 id="bk-cf-summary" class="sr-only">${BookkeepingView.msg("bookkeeping.summary.title")}</h2>
-			<div class="grid stat-card-grid gap-3 grid-cols-2 lg:grid-cols-4">
+			@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-4", content = @`
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income"), value = BookkeepingView.amount(total.income(), cur), subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.income(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense"), value = BookkeepingView.amount(total.expense(), cur), subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.expense(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.net"), value = BookkeepingView.amount(total.net(), cur), tone = total.net().signum() < 0 ? "text-error" : "", subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.net(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.cashflow.savingsRate"), value = rate == null ? "-" : rate.toPlainString() + "%", amount = false, sub = prior == null || prior.savingsRate() == null ? "" : priorWord + prior.savingsRate().toPlainString() + "%")
-			</div>
+			`)
 		</section>
 
 		<section aria-labelledby="bk-cf-chart" class="mb-6">
@@ -78,7 +78,7 @@
 				@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true)
 			@else
 				<div class="w-full overflow-x-auto">
-					<div class="min-w-[20rem] h-72">
+					<div class="chart-box min-w-[20rem] h-72">
 						<canvas data-bk-chart="bar" data-bk-data="${StatsView.flowJson(page.rows(), page.priorRows(), BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.summary.net"), BookkeepingView.msg("bookkeeping.cashflow.priorIncome"), BookkeepingView.msg("bookkeeping.cashflow.priorExpense"))}" role="img" aria-label="${chartTitle}"></canvas>
 					</div>
 				</div>

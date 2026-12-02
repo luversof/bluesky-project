@@ -6,6 +6,8 @@
 @param String profile = "local"
 <%-- 화면 이름. 비면 예전처럼 "Bluesky Stock" 만. 실측 2026-09-09: 화면 12개의 <title> 이 전부 같아 탭·히스토리에서 구분이 안 됐다. --%>
 @param String pageTitle = ""
+<%-- 대시보드면 true(큰 숫자 카드 · 큰 그래프). 나머지 주식 화면은 상세 화면이라 PC 폭에서 촘촘하다(docs/design/gate-density.md). --%>
+@param boolean dashboard = false
 
 @template._layout.defaultLayout(
 	title = pageTitle == null || pageTitle.isEmpty() ? "Bluesky Stock" : pageTitle + " \u00B7 Bluesky Stock",
@@ -14,6 +16,7 @@
 	loginUrl = loginUrl,
 	profile = profile,
 	hideHamburger = true,
+	density = dashboard ? "" : "compact",
 	showHideAmounts = true,
 	content = @`
 		<!-- stock 전용 스크립트: 페이지·프래그먼트 스크립트보다 먼저 1회만 로드 (defaultLayout 에서 이관) -->

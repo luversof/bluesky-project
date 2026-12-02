@@ -44,7 +44,7 @@ class StockSparklineUtilTest {
     for (int i = 0; i < 125; i++) many.add(p(i, 1000 + i));
     var s = StockSparklineUtil.of(many);
     String[] pts = s.points().split(" ");
-    assertThat(pts).hasSize(StockSparklineUtil.MAX_POINTS);
+    assertThat(pts).hasSize(net.luversof.web.gate.util.Sparkline.MAX_POINTS);
     assertThat(pts[0]).isEqualTo("0.0,17.0");
     assertThat(pts[pts.length - 1]).isEqualTo("64.0,1.0");
     assertThat(s.to()).as("기간 끝은 줄이기 전 마지막 날").isEqualTo(LocalDate.of(2026, 6, 1).plusDays(124));

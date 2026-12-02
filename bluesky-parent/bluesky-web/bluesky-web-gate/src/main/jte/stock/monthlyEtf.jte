@@ -129,11 +129,11 @@
 			     페이지를 새로 부르지 않고 이 구역만 바꿔 끼운다(사용자 요청 2026-10-13 - 시뮬레이터와 같은 방식). 숫자는 서버가 다시 낸다.
 			     show:none = 부스트 기본값(맨 위로)을 끈다. 주소는 갈아 끼운다(replace). 기간에 따라 요약 숫자도 달라질 수 있어 구역에 넣는다. --%>
 			<div class="space-y-6" id="monthlyEtfResults" hx-target="#monthlyEtfResults" hx-select="#monthlyEtfResults" hx-swap="outerHTML show:none" hx-push-url="false" hx-replace-url="true" data-swap-announce="${MessageUtil.getMessage("stock.monthly.etf.section.table.title")}">
-			<div class="grid gap-4 stat-card-grid grid-cols-2 lg:grid-cols-3">
+			@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-3", content = @`
 				@template._components.ui.statCard(label = MessageUtil.getMessage("stock.monthly.etf.summary.count"), value = amountFormat.format(monthlyEtfTotalCount), sub = MessageUtil.getMessage("stock.monthly.etf.summary.count.sub"))
 				@template._components.ui.statCard(label = MessageUtil.getMessage("stock.monthly.etf.summary.held"), value = amountFormat.format(monthlyEtfHeldCount), sub = MessageUtil.getMessage("stock.monthly.etf.summary.held.sub"))
 				@template._components.ui.statCard(label = MessageUtil.getMessage("stock.monthly.etf.summary.missing.payout"), value = amountFormat.format(monthlyEtfMissingPayoutCount), sub = MessageUtil.getMessage("stock.monthly.etf.summary.missing.payout.sub"), tone = monthlyEtfMissingPayoutCount > 0 ? "warning" : "")
-			</div>
+			`)
 
 			@template._components.ui.card(bodyClass = "gap-5", body = @`
 

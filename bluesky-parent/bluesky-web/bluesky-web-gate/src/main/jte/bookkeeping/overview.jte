@@ -25,6 +25,7 @@
 !{ var topTotal = StatsView.sum(overview.top()); }
 @template._layout.bookkeepingLayout(
 	title = book.name() + " " + title,
+	dashboard = true,
 	bookId = book.id(),
 	bookName = book.name(),
 	active = "overview",
@@ -62,7 +63,7 @@
 						<a href="${base}/networth" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
 					</div>
 					@template._components.ui.card(bodyClass = "p-2", body = @`<div class="w-full overflow-x-auto">
-						<div class="min-w-[20rem] h-48">
+						<div class="chart-box min-w-[20rem] h-48">
 							<canvas data-bk-chart="bar" data-bk-data="${NetWorthView.lineJson(overview.worthTrend(), BookkeepingView.msg("bookkeeping.networth.net"))}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.overview.worthTrend")}"></canvas>
 						</div>
 					</div>`)
@@ -74,7 +75,7 @@
 						<a href="${base}/cashflow" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
 					</div>
 					@template._components.ui.card(bodyClass = "p-2", body = @`<div class="w-full overflow-x-auto">
-						<div class="min-w-[20rem] h-64">
+						<div class="chart-box min-w-[20rem] h-64">
 							<canvas data-bk-chart="bar" data-bk-data="${StatsView.flowJson(overview.trend(), null, BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.summary.net"), "", "")}" role="img" aria-label="${trendTitle}"></canvas>
 						</div>
 					</div>`)

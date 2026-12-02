@@ -60,7 +60,9 @@ class TextSpacingReflowTest {
   @Test
   void 종목_상세_지표_카드는_아주_좁은_폭에서_한_열이다() throws IOException {
     String html = read("stock/htmx/stockItemDetailContent.jte");
-    Matcher m = Pattern.compile("<div class=\"grid [^\"]*lg:grid-cols-4[^\"]*\">").matcher(html);
+    // 2026-12-03: 격자는 요약 줄(ui/statStrip)이 그리고, 좁은 화면 열 배치는 cols 로 넘긴다.
+    Matcher m =
+        Pattern.compile("ui\\.statStrip\\(cols = \"[^\"]*lg:grid-cols-4[^\"]*\"").matcher(html);
     assertThat(m.find()).as("지표 카드 격자를 찾지 못했다").isTrue();
     assertThat(m.group())
         .as("2열 고정이면 13자리 금액(font-mono text-lg)이 320px 에서 카드 밖으로 나간다")

@@ -2,6 +2,7 @@
 @import net.luversof.web.gate.bookkeeping.constant.CategoryKind
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.StatsView
+@import net.luversof.web.gate.util.Sparkline
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.KindView
 @param StatsPage page
@@ -28,7 +29,7 @@
 	@else
 		@template._components.ui.card(bodyClass = "p-4", body = @`
 			<div class="grid gap-4 2xl:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] items-start">
-				<div class="mx-auto w-full max-w-[14rem]">
+				<div class="chart-box chart-box-square mx-auto w-full max-w-[14rem]">
 					<%-- 범례는 표가 맡는다(줄마다 같은 색 표시) - 차트 범례가 분류 9개면 원을 몇십 px 로 눌렀다(2026-12-02) --%>
 					<canvas data-bk-chart="doughnut" data-bk-legend="bk-stats-table-${kindName}" data-bk-data="${StatsView.breakdownJson(view.slices())}" role="img" aria-label="${title}"></canvas>
 				</div>
@@ -38,6 +39,10 @@
 							<tr>
 								<th scope="col">${BookkeepingView.msg("bookkeeping.field.category")}</th>
 								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.field.amount")}</th>
+								@if(view.heat() != null)
+									<%-- 여러 달이면 칸별 금액 흐름(스파크라인, docs/design/gate-density.md). 정확한 값은 아래 분류 × 칸 표 --%>
+									<th scope="col">${BookkeepingView.msg("bookkeeping.stats.trendCol")}</th>
+								@endif
 								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.share")}</th>
 								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.change")}</th>
 								@if(view.budgets() != null)
@@ -57,6 +62,12 @@
 										@endif
 									</td>
 									<td class="text-right amount-value">${BookkeepingView.amount(s.amount(), cur)}</td>
+									@if(view.heat() != null)
+										!{ var series = view.heat().row(s.categoryId()); }
+										!{ String points = Sparkline.points(series); }
+										!{ int dir = Sparkline.direction(series); }
+										<td>@if(points != null)@template._components.ui.sparkline(points = points, tone = dir == 0 ? "text-base-content/60" : (dir > 0) == expense ? "text-error" : "text-success", cssClass = "amount-chart")@endif</td>
+									@endif
 									<td class="text-right">${s.percent().toPlainString()}%</td>
 									@template.bookkeeping.fragments.changeCell(change = change, upIsBad = expense)
 									@if(view.budgets() != null)
@@ -70,6 +81,9 @@
 							<tr>
 								<th scope="row">${BookkeepingView.msg("bookkeeping.stats.total")}</th>
 								<td class="text-right font-semibold amount-value">${BookkeepingView.amount(total, cur)}</td>
+								@if(view.heat() != null)
+									<td></td>
+								@endif
 								<td></td>
 								@template.bookkeeping.fragments.changeCell(change = StatsView.change(total, view.priorTotal()), upIsBad = expense)
 								@if(view.budgets() != null)

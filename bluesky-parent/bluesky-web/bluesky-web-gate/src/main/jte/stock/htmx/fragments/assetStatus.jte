@@ -615,7 +615,7 @@
 									@endif
 									<%-- 최근 6개월 종가 추이(2026-12-02). 열을 늘리면 인쇄 지면 폭(782px)을 넘어 이름 칸 둘째 줄에 둔다 - 종이에는 찍지 않는다. --%>
 									!{var sparkline = sparklineByStockItem == null ? null : sparklineByStockItem.get(item.stockItemId());}
-									@if(sparkline != null)@template.stock.htmx.fragments.components.sparkline(sparkline = sparkline, cssClass = "mt-1 ml-1")@endif
+									@if(sparkline != null)@template._components.ui.sparkline(points = sparkline.points(), tone = sparkline.trend() > 0 ? "text-profit" : sparkline.trend() < 0 ? "text-loss" : "text-base-content/60", tip = java.text.MessageFormat.format(io.github.luversof.boot.context.support.MessageUtil.getMessage("stock.asset.status.sparkline.tip"), net.luversof.web.gate.stock.util.StockFormatUtil.signedPct(sparkline.changePct().doubleValue(), 1), sparkline.from().toString(), sparkline.to().toString()), cssClass = "mt-1 ml-1")@endif
 								</th>
 								<%-- "6년 6개월" 이 "6개 / 월" 로 갈리지 않게 띄어쓰기에서만 줄을 바꾼다(2026-10-02, 375px · 글꼴 200%). --%>
 								<td class="text-base-content/70 break-keep" data-holding-period>

@@ -144,6 +144,12 @@
 					</div>
 				</div>
 				@template._components.ui.statCard(label = "statCard label", value = "1,234,567", sub = "sub text", tone = "text-dividend")
+				<%-- 요약 줄: 상세 화면(data-density="compact")의 lg 이상에서만 한 줄로 펴진다. 이 화면은 대시보드 밀도라 격자로 보인다. --%>
+				@template._components.ui.statStrip(cols = "grid-cols-2", content = @`
+					@template._components.ui.statCard(label = "statStrip A", value = "1,234,567", sub = "+1.2%")
+					@template._components.ui.statCard(label = "statStrip B", value = "89.4%", href = "#")
+				`)
+				@template._components.ui.sparkline(points = "0.0,17.0 32.0,1.0 64.0,10.6", tone = "text-profit", tip = "sparkline")
 				<div class="stats border border-base-200 shadow-sm">
 					<div class="stat">
 						<div class="stat-title">stat-title</div>

@@ -20,7 +20,7 @@
 				     종목별 비중이 안 보이던 자리다.
 				     최소 폭은 min(10rem, 100%) - 10rem 만 두면 글꼴을 키울 때 같이 커져 320px + 글꼴 200% 에서 320px 이 되고 카드 밖으로 65px 삐져 페이지를 밀었다(실측 2026-09-17: 매매 · 배당 · 배당 이번달). --%>
 				<div class="flex flex-wrap gap-3">
-					<div class="flex-shrink-0 w-[200px] h-[200px]">
+					<div class="chart-box flex-shrink-0 w-[200px] h-[200px]">
 						<canvas id="donutChart" role="img" aria-label="${weightAnalysisLabel}" class="amount-chart"></canvas>
 					</div>
 					<div class="flex flex-col min-w-[min(10rem,100%)] flex-1 h-[200px] overflow-hidden">
@@ -36,7 +36,7 @@
 		<%-- Right: Monthly Bar Chart --%>
 		@template._components.ui.card(cssClass = "flex-[3] min-w-[280px] overflow-visible", body = @`
 				<h2 class="mb-3" data-page-section>${monthlyDividendsLabel}</h2>
-				<div class="relative h-[280px]">
+				<div class="chart-box relative h-[280px]">
 					<canvas id="monthlyBarChart" role="img" aria-label="${monthlyDividendsLabel}" class="amount-chart"></canvas>
 				</div>
 		`)

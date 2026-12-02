@@ -45,13 +45,13 @@
 
 		<section aria-labelledby="bk-rp-kpi" class="mb-6">
 			<h2 id="bk-rp-kpi" class="sr-only">${BookkeepingView.msg("bookkeeping.summary.title")}</h2>
-			<div class="grid stat-card-grid gap-3 grid-cols-2 xl:grid-cols-5">
+			@template._components.ui.statStrip(cols = "grid-cols-2 xl:grid-cols-5", content = @`
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income"), value = BookkeepingView.amount(now.income(), cur), subBefore = lastWord, subAmount = BookkeepingView.amount(before.income(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense"), value = BookkeepingView.amount(now.expense(), cur), subBefore = lastWord, subAmount = BookkeepingView.amount(before.expense(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.net"), value = BookkeepingView.amount(now.net(), cur), tone = now.net().signum() < 0 ? "text-error" : "", subBefore = lastWord, subAmount = BookkeepingView.amount(before.net(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.cashflow.savingsRate"), value = rate == null ? "-" : rate.toPlainString() + "%", amount = false, sub = before.savingsRate() == null ? "" : BookkeepingView.msg("bookkeeping.report.vsLast", before.savingsRate().toPlainString() + "%"))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.report.netWorthChange"), value = (worthChange.signum() > 0 ? "+" : "") + BookkeepingView.amount(worthChange, cur), tone = worthChange.signum() < 0 ? "text-error" : worthChange.signum() > 0 ? "text-success" : "", subBefore = BookkeepingView.msg("bookkeeping.networth.net") + " ", subAmount = BookkeepingView.amount(page.netWorth(), cur), href = base + "/networth")
-			</div>
+			`)
 		</section>
 
 		<div class="grid gap-6 xl:grid-cols-2 items-start mb-2">

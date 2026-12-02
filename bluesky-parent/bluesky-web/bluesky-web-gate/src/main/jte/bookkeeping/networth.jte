@@ -40,12 +40,12 @@
 
 		<section aria-labelledby="bk-nw-summary" class="mb-6">
 			<h2 id="bk-nw-summary" class="sr-only">${BookkeepingView.msg("bookkeeping.summary.title")}</h2>
-			<div class="grid stat-card-grid gap-3 grid-cols-2 lg:grid-cols-4">
+			@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-4", content = @`
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.networth.net"), value = BookkeepingView.amount(r.net(), cur), tone = r.net().signum() < 0 ? "text-error" : "")
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.networth.assets"), value = BookkeepingView.amount(r.assets(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.networth.liabilities"), value = BookkeepingView.amount(r.liabilities(), cur), tone = r.liabilities().signum() < 0 ? "text-error" : "")
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.networth.change"), value = (change.signum() > 0 ? "+" : "") + BookkeepingView.amount(change, cur), tone = change.signum() < 0 ? "text-error" : change.signum() > 0 ? "text-success" : "")
-			</div>
+			`)
 			<p class="mt-2 text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.networth.help", cur)}</p>
 		</section>
 
@@ -62,7 +62,7 @@
 				</div>
 				@template._components.ui.card(bodyClass = "p-4", body = @`
 					<div class="w-full overflow-x-auto">
-						<div class="min-w-[20rem] h-56">
+						<div class="chart-box min-w-[20rem] h-56">
 							<canvas data-bk-chart="bar" data-bk-data="${NetWorthView.lineJson(page.selectedPoints(), sel.name())}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.networth.assetTrend", sel.name())}"></canvas>
 						</div>
 					</div>
@@ -74,7 +74,7 @@
 			<h2 id="bk-nw-chart" class="text-base font-semibold mb-2">${chartTitle} (${cur})</h2>
 			@template._components.ui.card(bodyClass = "p-4", body = @`
 				<div class="w-full overflow-x-auto">
-					<div class="min-w-[20rem] h-72">
+					<div class="chart-box min-w-[20rem] h-72">
 						<canvas data-bk-chart="bar" data-bk-data="${NetWorthView.chartJson(r.points(), kindLabels, BookkeepingView.msg("bookkeeping.networth.liabilities"), BookkeepingView.msg("bookkeeping.networth.net"))}" role="img" aria-label="${chartTitle}"></canvas>
 					</div>
 				</div>

@@ -318,11 +318,11 @@
 					troughValueDate = troughValueDate
 				)
 				@template.stock.htmx.fragments.components.chartScaleToggle(canvasId = "assetGrowthChart")
-				<div class="w-full relative" style="height: 450px;">
+				<div class="chart-box chart-box-full w-full relative" style="height: 450px;">
 					<canvas id="assetGrowthChart" role="img" aria-label="${MessageUtil.getMessage("stock.page.asset.growth.title")}" class="amount-chart"></canvas>
 				</div>
 				<p class="text-xs text-base-content/60 text-center py-1">💰 ${profitAnalysisLabel} &mdash; <span aria-hidden="true" style="color:${assetGrowthRealizedSwatch}">■</span> ${cumulativeRealizedDatasetLabel} + <span aria-hidden="true" style="color:${assetGrowthDividendSwatch}">■</span> ${cumulativeDividendLabel} = ${cumulativeTotalDatasetLabel}</p>
-				<div class="w-full" style="height: 250px;">
+				<div class="chart-box w-full" style="height: 250px;">
 					<canvas id="dividendChart" role="img" aria-label="${profitAnalysisLabel}" class="amount-chart"></canvas>
 				</div>
 				<%-- 표 넷을 탭으로 묶는다. 세로로 쌓으면 아래쪽은 스크롤해야 나와서 있는 줄도 모르게

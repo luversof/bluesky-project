@@ -1,4 +1,4 @@
-@import net.luversof.web.gate.bookkeeping.support.Sparkline
+@import net.luversof.web.gate.util.Sparkline
 @import net.luversof.web.gate.bookkeeping.constant.AssetKind
 @import net.luversof.web.gate.bookkeeping.support.AssetGroups
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
@@ -72,7 +72,7 @@
 										@if(points != null)
 											!{ int dir = Sparkline.direction(spark); }
 											<%-- 최근 12개월 월말 잔액 추이(2026-12-02). 장식 - 정확한 값은 자산 추이 화면 --%>
-											<svg viewBox="0 0 ${Sparkline.W} ${Sparkline.H}" class="w-16 h-5 shrink-0 amount-chart ${dir > 0 ? "text-success" : dir < 0 ? "text-error" : "text-base-content/40"}" aria-hidden="true" focusable="false"><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /></svg>
+											@template._components.ui.sparkline(points = points, tone = dir > 0 ? "text-success" : dir < 0 ? "text-error" : "text-base-content/40", cssClass = "amount-chart")
 										@endif
 										<span class="shrink-0 text-right text-sm font-semibold amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency())} <span class="text-xs font-normal text-base-content/60">${a.asset().currency()}</span></span>
 									</a>

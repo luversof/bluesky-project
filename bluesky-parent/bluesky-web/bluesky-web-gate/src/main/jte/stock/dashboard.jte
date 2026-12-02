@@ -6,6 +6,7 @@
 
 @template._layout.stockLayout(
 		pageTitle = MessageUtil.getMessage("layout.menu.stock.dashboard"),
+		dashboard = true,
 		isAuthenticated = isAuthenticated,
 		username = username,
 		loginUrl = loginUrl,

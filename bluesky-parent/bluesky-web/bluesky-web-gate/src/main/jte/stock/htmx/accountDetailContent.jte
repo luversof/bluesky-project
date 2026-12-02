@@ -165,7 +165,7 @@
 	<%-- 보유/손익 요약 --%>
 	<%-- 기간 매수·실현 손익·기간 배당은 고른 기간의 값이고, 평가 금액·평가 손익·보유 종목 수는 지금 보유분이다.
 	     라벨이 축을 말해야 나란히 놓인 값끼리 검산이 된다 - 종목 상세와 같은 이유(실측 2026-09-11). --%>
-	<div class="grid stat-card-grid grid-cols-2 lg:grid-cols-3 gap-3">
+	@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-3", content = @`
 		@template._components.ui.statCard(
 			label = MessageUtil.getMessage("stock.profit.evaluation.amount"),
 			value = String.format("%,d", StockFormatUtil.displayWon(evaluationAmount)),
@@ -236,7 +236,7 @@
 			amount = false)
 		</div>
 		@endif
-	</div>
+	`)
 
 	<%-- 평가액·원가 추이 --%>
 	@if(timeSeries != null && !timeSeries.isEmpty() && chartFormatter != null)
@@ -244,7 +244,7 @@
 			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
 			<div class="bg-base-100 rounded-box border border-base-200 p-4">
 				@template.stock.htmx.fragments.components.chartScaleToggle(canvasId = "accountDetailChart")
-				<div class="h-64"><canvas id="accountDetailChart" role="img" aria-label="${MessageUtil.getMessage("stock.item.detail.chart.title")}" class="amount-chart"></canvas></div>
+				<div class="chart-box h-64"><canvas id="accountDetailChart" role="img" aria-label="${MessageUtil.getMessage("stock.item.detail.chart.title")}" class="amount-chart"></canvas></div>
 			</div>
 			<p class="text-xs text-base-content/60 mt-1">${MessageUtil.getMessage("stock.account.detail.chart.click.hint")}</p>
 		</div>

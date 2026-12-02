@@ -17,6 +17,9 @@
 @param String htmlClass = ""
 <%-- 메뉴 전용 추가 글꼴 CSS(10-01, PoE 화면 = 인게임 한글 글꼴 Spoqa Han Sans Neo) — Pretendard 와 같은 비차단 로드(data-font-css). --%>
 @param String extraFontCss = ""
+<%-- 화면 밀도(docs/design/gate-density.md). "compact" 면 상세 화면 - PC 폭(lg 이상)에서 카드 여백 · 구역 간격 · 그래프 높이를 줄이고
+     요약 줄(statStrip)을 한 줄로 편다. 비면 대시보드 · PoE · 게시판처럼 지금 크기 그대로. --%>
+@param String density = ""
 
 <!DOCTYPE html>
 <html lang="${org.springframework.context.i18n.LocaleContextHolder.getLocale().toLanguageTag()}" data-theme="${fixedTheme.isBlank() ? "light" : fixedTheme}" class="${htmlClass}">
@@ -109,7 +112,7 @@
 	</script>
 </head>
 
-<body>
+<body data-density="${density == null || density.isEmpty() ? null : density}">
 	<div
 		id="app-config"
 		data-login-url="/login"
