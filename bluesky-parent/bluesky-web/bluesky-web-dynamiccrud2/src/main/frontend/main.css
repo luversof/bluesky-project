@@ -228,7 +228,7 @@
 	.dc2-mm-summary { list-style: none; display: flex; align-items: center; gap: 0.25rem; cursor: pointer; user-select: none; }
 	.dc2-mm-summary::-webkit-details-marker { display: none; }
 	.dc2-chev { flex: none; color: color-mix(in oklab, var(--color-base-content) 65%, transparent); transition: transform 0.2s ease; }
-	.dc2-mm:not([open]) > .dc2-mm-summary .dc2-chev, [data-amm-toggle][aria-expanded="false"] .dc2-chev { transform: rotate(-90deg); }
+	.dc2-mm:not([open]) > .dc2-mm-summary .dc2-chev, .dc2-mm.closing > .dc2-mm-summary .dc2-chev, [data-amm-toggle][aria-expanded="false"] .dc2-chev { transform: rotate(-90deg); }
 	[data-all-toggle] .mm-all-open, [data-all-toggle][data-all-closed] .mm-all-close { display: none; }
 	[data-all-toggle][data-all-closed] .mm-all-open { display: inline; }
 	/* 사용 화면: 왼쪽 메뉴 접기 단추(<) 바로 오른쪽. 꺾쇠 · 모두 접기를 왼쪽에 모은다(관리 화면과 같게, DMT2 a635520) */

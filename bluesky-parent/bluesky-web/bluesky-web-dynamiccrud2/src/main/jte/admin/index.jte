@@ -156,8 +156,12 @@
 						const toggles = [...document.querySelectorAll('[data-amm-toggle]')];
 						let closed = [];
 						try { closed = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
-						const set = (button, open) => {
-							document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+						// animate: 누를 때만 높이가 움직인다(사용자 요청 12-02, js/ui.js dc2Slide) - 처음 그릴 때 되살리기는 바로
+						const set = (button, open, animate) => {
+							const body = document.getElementById(button.getAttribute('aria-controls'));
+							if (!animate || !window.dc2Slide) body.hidden = !open;
+							else if (open) { body.hidden = false; dc2Slide(body, true); }
+							else dc2Slide(body, false, () => { body.hidden = true; });
 							button.setAttribute('aria-expanded', String(open));
 							button.closest('[data-id]').querySelector('[data-amm-count]').hidden = open;
 						};
@@ -173,11 +177,11 @@
 						const save = () => { try { localStorage.setItem(key, JSON.stringify(toggles.filter((b) => b.getAttribute('aria-expanded') === 'false').map((b) => b.dataset.ammToggle))); } catch (e) {} sync(); };
 						toggles.forEach((b) => {
 							if (closed.includes(b.dataset.ammToggle)) set(b, false);
-							b.addEventListener('click', () => { set(b, b.getAttribute('aria-expanded') === 'false'); save(); });
+							b.addEventListener('click', () => { set(b, b.getAttribute('aria-expanded') === 'false', true); save(); });
 						});
 						if (all) all.addEventListener('click', () => {
 							const open = !anyOpen();
-							toggles.forEach((b) => set(b, open));
+							toggles.forEach((b) => { if ((b.getAttribute('aria-expanded') === 'true') !== open) set(b, open, true); });
 							save();
 						});
 						sync();

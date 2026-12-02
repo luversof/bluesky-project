@@ -693,3 +693,21 @@ document.addEventListener('htmx:afterSwap', () => {
     true,
   );
 })();
+
+// 접기 · 펼치기 높이 애니메이션(사용자 요청 12-02, 사용 화면 왼쪽 메뉴 · 프로젝트 관리 메인 메뉴). 펼칠 땐 먼저 보이게 한 뒤 부르고,
+// 접을 땐 끝나면 done 에서 숨긴다. 도중에 다시 누르면 앞 애니메이션은 취소(done 안 부름). reduced-motion 과 상관없이(이 PC 는 늘 켜져 있다)
+window.dc2Slide = (el, open, done) => {
+  el.getAnimations().forEach((a) => a.cancel());
+  clearTimeout(el.dc2SlideTimer);
+  const frames = [
+    { height: '0px', opacity: 0 },
+    { height: `${el.scrollHeight}px`, opacity: 1 },
+  ];
+  el.style.overflow = 'hidden';
+  // 접을 땐 끝 모양(0)을 붙들어 숨기기 전 한 번 펼쳐 보이지 않게. 끝 처리는 타이머로(onfinish 는 화면을 안 그리는 탭에서 미뤄진다)
+  el.animate(open ? frames : frames.reverse(), { duration: 200, easing: 'ease', fill: open ? 'none' : 'forwards' });
+  el.dc2SlideTimer = setTimeout(() => {
+    el.style.overflow = '';
+    if (done) done();
+  }, 200);
+};

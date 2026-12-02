@@ -65,10 +65,23 @@
 			};
 			const save = () => { try { localStorage.setItem(key, JSON.stringify(groups.filter((d) => !d.open).map((d) => d.dataset.mm))); } catch (e) {} sync(); };
 			groups.forEach((d) => d.addEventListener('toggle', save));
+			// 펼치고 접을 때 목록 높이가 움직인다(사용자 요청 12-02, js/ui.js dc2Slide). 접는 동안은 .closing(꺾쇠가 먼저 돈다), 끝나면 open 을 끈다.
+			// 저장 · 모두 단추 표시는 바로 맞춘다(toggle 이벤트는 화면을 그릴 때까지 미뤄진다)
+			const slide = (d, open) => {
+				const body = d.querySelector('ul');
+				if (!window.dc2Slide) { d.open = open; return; }
+				if (open) { d.classList.remove('closing'); d.open = true; save(); dc2Slide(body, true); return; }
+				if (!d.open || d.classList.contains('closing')) return;
+				d.classList.add('closing');
+				dc2Slide(body, false, () => { d.open = false; d.classList.remove('closing'); save(); });
+			};
+			groups.forEach((d) => d.querySelector('summary').addEventListener('click', (event) => {
+				event.preventDefault();
+				slide(d, !d.open || d.classList.contains('closing'));
+			}));
 			if (all) all.addEventListener('click', () => {
-				const open = !groups.some((d) => d.open);
-				groups.forEach((d) => { d.open = open; });
-				save();
+				const open = !groups.some((d) => d.open && !d.classList.contains('closing'));
+				groups.forEach((d) => slide(d, open));
 			});
 			sync();
 		})();
