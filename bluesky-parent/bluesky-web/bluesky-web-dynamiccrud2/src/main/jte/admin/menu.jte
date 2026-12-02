@@ -43,6 +43,13 @@
 		name = t("admin.menu.copy.name", menu.getName()), code = menu.getCode() + "-copy", submitText = t("admin.menu.copy.submit"),
 		cssClass = "justify-end mb-4")
 	@template._components.alert(message = error)
+	<%-- 인덱스를 못 쓰는 검색칸 · 통합 검색이 있으면 제목 아래 경고(사용자 요청 12-02). 칸마다 까닭은 아래 검색 설정의 배지 --%>
+	!{var slow = new java.util.ArrayList<String>();}
+	!{search.slowFields().forEach(c -> slow.add(c.header() + " - " + c.indexUse().get(c.operator()).text()));}
+	!{if (!search.keywordFields().isEmpty()) slow.add(t("admin.menu.slowSearch.keyword", String.join(", ", search.keywordFields().stream().map(c -> c.header()).toList())));}
+	@if(!slow.isEmpty())
+		@template._components.alert(message = t("admin.menu.slowSearch", String.join(" / ", slow)), tone = "warning")
+	@endif
 
 	@template._components.guide(title = t("admin.menu.guide.title"), rememberKey = "menu-guide", content = @`
 		<p>${t("admin.menu.guide.intro")}</p>

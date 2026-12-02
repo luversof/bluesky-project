@@ -24,6 +24,7 @@ import net.luversof.web.dynamiccrud2.adapter.Filter;
 import net.luversof.web.dynamiccrud2.adapter.QueryErrorCode;
 import net.luversof.web.dynamiccrud2.adapter.ReadAnalysis;
 import net.luversof.web.dynamiccrud2.adapter.ReadAnalysis.ResultColumn;
+import net.luversof.web.dynamiccrud2.adapter.TableMeta;
 import net.luversof.web.dynamiccrud2.adapter.TableRef;
 import net.luversof.web.dynamiccrud2.adapter.jdbc.ReadQueryRewriter;
 import net.luversof.web.dynamiccrud2.admin.service.FieldService;
@@ -194,6 +195,7 @@ public class MenuPageService {
    * @param options 셀렉트 목록(저장값 → 표시). 비면 입력칸
    * @param tooMany "DB 값 전체" 인데 값이 너무 많아 입력칸으로 보인다
    * @param required 채워야 목록을 보인다(검색 설정의 필수)
+   * @param slow 고른 방식이 인덱스를 못 쓴다(사용 화면 안내 - 관리 화면 경고와 같은 판정, 모르면 false)
    */
   public record FilterField(
       String label,
@@ -205,7 +207,8 @@ public class MenuPageService {
       Map<String, String> options,
       boolean tooMany,
       boolean required,
-      String placeholder) {}
+      String placeholder,
+      boolean slow) {}
 
   /** 검색 셀렉트 "DB 값 전체" 의 최대 개수 - 넘으면 입력칸으로 */
   static final int DISTINCT_LIMIT = 200;
@@ -1128,6 +1131,51 @@ public class MenuPageService {
     return values;
   }
 
+  /** 검색칸 안내용 테이블 정보(인덱스)를 사용 화면을 열 때마다 읽지 않게(10 분, 못 읽으면 null 도 기억) */
+  private static final long META_TTL_MILLIS = 600_000;
+
+  private record MetaEntry(long readAt, TableMeta meta) {}
+
+  // shortcut: 캐시가 pod 메모리에만 있어 replica 마다 따로 읽는다, 인덱스를 바꾼 뒤 10 분까지 예전 판정 - 문제 되면 TTL 을 설정으로
+  private final Map<String, MetaEntry> metaCache = new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** 검색칸이 인덱스를 못 쓰는가(SearchService.indexUse - 메뉴 관리 위 경고와 같은 판정). 테이블 정보를 못 읽으면 모름 = false */
+  private boolean slow(Context ctx, ResultColumn column, SearchOperator operator) {
+    if (operator == SearchOperator.CONTAINS || operator == SearchOperator.STARTS_WITH) {
+      return true;
+    }
+    var base = ctx.base();
+    var table =
+        new TableRef(
+            base.getCatalogName(),
+            base.schemaOf(column.tableSchema()),
+            column.tableName() == null ? base.getTableName() : column.tableName());
+    var key =
+        base.getConnectionName()
+            + "|"
+            + table.catalog()
+            + "|"
+            + table.schema()
+            + "|"
+            + table.name();
+    var now = System.currentTimeMillis();
+    var cached = metaCache.get(key);
+    if (cached == null || now - cached.readAt() >= META_TTL_MILLIS) {
+      TableMeta meta;
+      try {
+        meta = ctx.adapter().readTable(table);
+      } catch (RuntimeException e) {
+        meta = null;
+      }
+      cached = new MetaEntry(now, meta);
+      metaCache.put(key, cached);
+    }
+    var use =
+        net.luversof.web.dynamiccrud2.admin.service.SearchService.indexUse(
+            cached.meta(), column.columnName(), operator);
+    return use.known() && !use.ok();
+  }
+
   private record Filtered(
       List<Filter> filters, List<FilterField> fields, KeywordBox keyword, String message) {}
 
@@ -1202,7 +1250,8 @@ public class MenuPageService {
               options,
               tooMany,
               item.required(),
-              field == null ? null : field.getPlaceholder()));
+              field == null ? null : field.getPlaceholder(),
+              slow(ctx, column, operator)));
       var param = "_f" + index;
       var paramTo = "_f" + index + "_to";
       index++;

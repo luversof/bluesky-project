@@ -97,6 +97,13 @@
 				<a class="btn btn-sm btn-ghost" href="${menuPath}">@template._components.btnIcon(name = "reset")${t("menu.page.reset")}</a>
 			</div>
 		</form>
+		<%-- 인덱스를 못 쓰는 검색칸 · 통합 검색 안내(DMT2 b9cae9c, 메뉴 관리 위 경고와 같은 판정) - 느릴 수 있음을 미리 알린다 --%>
+		!{var slowNames = new java.util.ArrayList<String>();}
+		!{usePage.filterFields().stream().filter(f -> f.slow()).forEach(f -> slowNames.add(f.header()));}
+		!{if (usePage.keyword() != null) slowNames.add(t("menu.page.keyword"));}
+		@if(!slowNames.isEmpty())
+			<p class="slow-search-hint mb-2">@template._components.btnIcon(name = "warning")<span>${t("menu.search.slow", String.join(" · ", slowNames))}</span></p>
+		@endif
 	@endif
 
 	<div class="flex flex-wrap items-center gap-2">

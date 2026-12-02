@@ -83,8 +83,13 @@ public class SearchService {
   public record FieldInput(
       SearchOperator operator, SearchSettings.Pick pick, String values, boolean required) {}
 
-  /** 검색 방식 하나가 인덱스를 쓰는지(ok)와 화면 문구 */
-  public record IndexUse(boolean ok, String text) {}
+  /** 검색 방식 하나가 인덱스를 쓰는지(ok)와 화면 문구. known=false: 테이블 정보를 못 읽어 모른다(경고하지 않는다) */
+  public record IndexUse(boolean ok, String text, boolean known) {
+
+    public IndexUse(boolean ok, String text) {
+      this(ok, text, true);
+    }
+  }
 
   /**
    * 인덱스 표 하나(메뉴 테이블 + 조회가 조인한 테이블).
@@ -107,7 +112,24 @@ public class SearchService {
       boolean parsed,
       List<Candidate> candidates,
       List<Candidate> keywordCandidates,
-      List<TableIndexes> tables) {}
+      List<TableIndexes> tables) {
+
+    /** 인덱스를 못 쓰는 검색칸(고른 방식 기준, 모르는 것은 뺀다) - 메뉴 관리 화면 위 경고(사용자 요청 12-02) */
+    public List<Candidate> slowFields() {
+      return candidates.stream()
+          .filter(Candidate::searchOn)
+          .filter(c -> {
+            var use = c.indexUse().get(c.operator());
+            return use != null && use.known() && !use.ok();
+          })
+          .toList();
+    }
+
+    /** 통합 검색에 넣은 칸(대소문자 무시 부분 일치라 인덱스를 못 쓴다) */
+    public List<Candidate> keywordFields() {
+      return keywordCandidates.stream().filter(Candidate::keywordOn).toList();
+    }
+  }
 
   public SearchSetup setup(Menu menu) {
     var settings = SearchSettings.of(menu.getSearchSettings());
@@ -225,7 +247,7 @@ public class SearchService {
    * 검색 방식 하나가 인덱스를 쓰는지. 실행 쿼리 모양을 따른다(ReadQueryRewriter): 포함 · 시작은 LOWER(컬럼) LIKE 라 컬럼에 인덱스가 있어도 못
    * 쓴다. 같음 · 범위는 그 컬럼이 어떤 인덱스의 첫 컬럼이면 쓴다. 실제로 쓸지는 DB 가 데이터 분포를 보고 정하므로 짐작이다.
    */
-  static IndexUse indexUse(TableMeta meta, String column, SearchOperator operator) {
+  public static IndexUse indexUse(TableMeta meta, String column, SearchOperator operator) {
     if (operator == SearchOperator.CONTAINS) {
       return new IndexUse(false, Msg.t("indexUse.contains"));
     }
@@ -233,7 +255,7 @@ public class SearchService {
       return new IndexUse(false, Msg.t("indexUse.startsWith"));
     }
     if (meta == null) {
-      return new IndexUse(false, Msg.t("indexUse.unknown"));
+      return new IndexUse(false, Msg.t("indexUse.unknown"), false);
     }
     String later = null;
     for (var index : meta.indexes()) {

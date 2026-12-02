@@ -232,6 +232,14 @@
 	[data-all-toggle][data-all-closed] .mm-all-open { display: inline; }
 	/* 사용 화면: 왼쪽 메뉴 접기 단추와 같은 줄 오른쪽 끝 */
 	.dc2-sidebar-tool { position: absolute; top: 0; right: 0; }
+	/* 사용 화면 왼쪽 메뉴의 접기 · 펼치기 단추 · 꺾쇠는 마우스를 올렸을 때만(DMT2 b9cae9c). 초점이 들어오면 보이고, 왼쪽 메뉴를 접었을 땐 펼치기 단추,
+	   접힌 메인 메뉴의 꺾쇠(접혔다는 표시)는 늘 보인다. 마우스가 없는 화면(터치)은 늘 보인다 */
+	@media (hover: hover) {
+		.dc2-sidebar :is(.dc2-sidebar-toggle, .dc2-sidebar-tool, .dc2-chev) { opacity: 0; transition: opacity 0.15s ease, transform 0.2s ease; }
+		.dc2-sidebar:is(:hover, :focus-within) :is(.dc2-sidebar-toggle, .dc2-sidebar-tool, .dc2-chev),
+		[data-sidebar="collapsed"] .dc2-sidebar .dc2-sidebar-toggle,
+		.dc2-sidebar .dc2-mm:not([open]) .dc2-chev { opacity: 1; }
+	}
 	/* 검색칸 검색 방식 태그(DMT2 331c565): 입력칸 안 오른쪽 흐린 글자. 숫자 칸 위아래 단추는 태그와 겹쳐 없앤다(번호 검색이라 쓸모도 없다) */
 	.search-op { position: relative; display: inline-flex; }
 	.search-op > .input, .search-op > .textarea { padding-right: 3.75rem; }
@@ -389,6 +397,9 @@
 	[data-field-tab="input"] [data-col-group]:not([data-col-group="input"]) { display: none; }
 	.tab-dot { display: inline-block; width: 0.4rem; height: 0.4rem; margin-left: 0.375rem; border-radius: 9999px; background-color: var(--color-warning); vertical-align: middle; }
 	.tab-dot[hidden] { display: none; }
+	/* 사용 화면 느린 검색 안내(menu/page): 검색 줄 아래 작은 경고 글자. 이 테마의 warning-text 는 warning 과 같은 밝은 주황이라 작은 글자에 흐려 밝은 화면에선 진하게 */
+	.slow-search-hint { display: flex; align-items: center; gap: 0.375rem; font-size: 0.75rem; color: color-mix(in oklab, var(--color-warning) 70%, black); }
+	:is(.dark, [data-theme="dark"]) .slow-search-hint { color: var(--color-warning); }
 	/* 필드 전체 저장 줄: 표가 길어도 화면 아래에 붙는다. 저장 단추는 켜질 때 한 번 튄다 */
 	.field-save-bar {
 		position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem;
