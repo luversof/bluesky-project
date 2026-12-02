@@ -31,7 +31,8 @@ class DrawdownBasisNoteTest {
   void 위험_절이_기준을_적는다() throws IOException {
     String jte = Files.readString(Path.of(FRAGMENT), StandardCharsets.UTF_8);
     assertThat(jte).contains("stock.asset.growth.summary.risk.desc");
-    assertThat(jte).as("문구를 실제로 그려야 한다").contains("${riskDescription}");
+    // 2026-12-02 부터 위험 제목 옆 ⓘ 툴팁으로 그린다(제목 아래 작은 글을 걷어냈다).
+    assertThat(jte).as("문구를 실제로 그려야 한다").contains("infoTip(desc = riskDescription)");
   }
 
   @Test

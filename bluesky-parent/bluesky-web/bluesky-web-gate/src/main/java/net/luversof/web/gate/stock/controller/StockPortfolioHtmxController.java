@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -13,12 +14,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import org.springframework.context.MessageSource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -33,6 +36,7 @@ import net.luversof.web.gate.stock.dto.request.TradeSearchRequest;
 import net.luversof.web.gate.stock.dto.response.AssetStatusAccountHoldingView;
 import net.luversof.web.gate.stock.dto.response.AssetStatusStockAccountView;
 import net.luversof.web.gate.stock.dto.response.StockCashFlowResponse;
+import net.luversof.web.gate.stock.dto.response.StockPriceHistoryPoint;
 import net.luversof.web.gate.stock.dto.response.TradeResponse;
 import net.luversof.web.gate.stock.httpexchange.AccountClient;
 import net.luversof.web.gate.stock.httpexchange.DataFirstDateClient;
@@ -44,6 +48,7 @@ import net.luversof.web.gate.stock.support.StockAsyncSupport;
 import net.luversof.web.gate.stock.util.StockAmountUtil;
 import net.luversof.web.gate.stock.util.StockCombinedProfitUtil;
 import net.luversof.web.gate.stock.util.StockPriceBasisUtil;
+import net.luversof.web.gate.stock.util.StockSparklineUtil;
 import net.luversof.web.gate.stock.util.StockYieldUtil;
 import net.luversof.web.gate.stock.util.StockZoneUtil;
 
@@ -60,6 +65,12 @@ public class StockPortfolioHtmxController extends StockBaseHtmxController {
               Comparator.nullsLast(Comparator.<BigDecimal>reverseOrder()))
           .thenComparing(
               TradeProfit::stockItemName, Comparator.nullsLast(Comparator.naturalOrder()));
+
+  private static final org.slf4j.Logger log =
+      org.slf4j.LoggerFactory.getLogger(StockPortfolioHtmxController.class);
+
+  /** 종목별 현황 표의 추이선 기간(2026-12-02). */
+  private static final int SPARKLINE_MONTHS = 6;
 
   private final DataFirstDateClient dataFirstDateClient;
 
@@ -200,6 +211,16 @@ public class StockPortfolioHtmxController extends StockBaseHtmxController {
             .map(this::toAssetStatusStock)
             .sorted(BY_EVALUATION_DESC_THEN_NAME)
             .toList();
+    // 종목별 최근 6개월 종가 추이(표 안 작은 선, 2026-12-02 사용자 요청). 보유 종목을 안 뒤에야 부를 수 있어 여기서 모두 동시에 던지고
+    // 맨 끝에서 받는다 - 아래 셈 동안 함께 돈다. 한 종목이 실패하면 그 선만 빠진다(recentCloses).
+    ZoneId holdingZone = resolveZoneIdOrDefault(request.getTimeZone());
+    LocalDate sparklineEnd = StockZoneUtil.ledgerToday(holdingZone);
+    Map<UUID, CompletableFuture<List<StockPriceHistoryPoint>>> sparklineFutures =
+        new LinkedHashMap<>();
+    for (TradeProfit tp : stockAggregated) {
+      UUID id = tp.stockItemId();
+      if (id != null) sparklineFutures.put(id, async.supply(() -> recentCloses(id, sparklineEnd)));
+    }
     BigDecimal totalEvaluationProfit =
         stockAggregated.stream()
             .map(TradeProfit::evaluationProfit)
@@ -243,7 +264,6 @@ public class StockPortfolioHtmxController extends StockBaseHtmxController {
         "priceBasisIntradayTime", StockPriceBasisUtil.intradayTime(enrichedList, priceBasisDate));
 
     // 보유 기간의 끝은 '오늘'이다. 요청 존으로 잡는다 - 서버 존(UTC)으로 잡으면 KST 오전에 하루가 덜 센다.
-    ZoneId holdingZone = resolveZoneIdOrDefault(request.getTimeZone());
     model.addAttribute("holdingBasisDate", StockZoneUtil.ledgerToday(holdingZone));
     model.addAttribute(
         "dividendAnnualizedByStockItem",
@@ -262,7 +282,27 @@ public class StockPortfolioHtmxController extends StockBaseHtmxController {
         cashFlowFuture == null
             ? Map.<UUID, List<StockCashFlowResponse>>of()
             : emptyIfNullMap(StockAsyncSupport.join(cashFlowFuture)));
+    Map<UUID, StockSparklineUtil.Sparkline> sparklineByStockItem = new HashMap<>();
+    sparklineFutures.forEach((id, future) -> {
+      var sparkline = StockSparklineUtil.of(StockAsyncSupport.join(future));
+      if (sparkline != null) sparklineByStockItem.put(id, sparkline);
+    });
+    model.addAttribute("sparklineByStockItem", sparklineByStockItem);
     return "stock/htmx/fragments/assetStatus";
+  }
+
+  /** 최근 {@value #SPARKLINE_MONTHS} 개월 종가. 실패해도 표를 막지 않는다 - 그 종목의 추이선만 빠진다. */
+  private List<StockPriceHistoryPoint> recentCloses(UUID stockItemId, LocalDate end) {
+    try {
+      var params = new LinkedMultiValueMap<String, String>();
+      params.add("startDate", end.minusMonths(SPARKLINE_MONTHS).toString());
+      params.add("endDate", end.toString());
+      var history = stockItemClient.getPriceHistory(stockItemId, params);
+      return history != null ? history : List.of();
+    } catch (Exception ex) {
+      log.warn("추이선 종가 조회 실패: stockItemId={}", stockItemId, ex);
+      return List.of();
+    }
   }
 
   /**

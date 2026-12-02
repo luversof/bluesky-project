@@ -139,6 +139,7 @@
 		 둘의 자리를 바꾼다. --%>
 	<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 		<span class="text-sm font-semibold text-base-content/70">${profitTitle}</span>
+		@template._components.ui.infoTip(desc = profitDescription)
 		@if(!fromDate.isBlank() && !toDate.isBlank())
 			<span class="inline-flex items-center rounded-full bg-base-200/80 px-2 py-0.5 text-2xs font-medium text-base-content/60">
 				<span class="min-w-0"><span class="whitespace-nowrap date-whole">${fromDate}</span> ~ <span class="whitespace-nowrap date-whole">${toDate}</span></span>
@@ -162,7 +163,6 @@
 			<span class="text-lg font-semibold text-base-content/60">${unavailableLabel}</span>
 		@endif
 	</div>
-	<p class="text-xs text-base-content/60 mt-1">${profitDescription}</p>
 	@if(splitAvailable)
 		<%-- 기간 손익 = 손실 회복분 + 순증분. 회복분은 되찾은 돈, 순증분이 새로 번 돈. --%>
 		<p class="text-xs mt-0.5">
@@ -177,12 +177,13 @@
 	<%-- 수익률 세 가지를 한 줄에 나란히 둔다.
 		 예전에는 투자 수익률(TWR)과 자산 증가율이 다른 칸에 흩어져 있고 손익률은 아예 없었다. 그래서
 		 "기간 손익률이 곧 투자 수익률인가" 를 화면에서 확인할 방법이 없었다. 셋은 <b>분모가 다른 별개의
-		 값</b>이다 - 실측 2026-08-27(올해): 94.93% / 92.88% / 76.66%. 나란히 두고 각자의 분모를 적는다. --%>
+		 값</b>이다 - 실측 2026-08-27(올해): 94.93% / 92.88% / 76.66%. 나란히 두고 각자의 분모를 적는다.
+		 분모 설명은 제목 옆 ⓘ 에 둔다(2026-12-02 배치 개선) - 제목 아래 작은 글 여섯 줄이 숫자보다 먼저 눈에 들어왔다. --%>
 	<div class="mt-3 pt-3 border-t border-base-200">
 		<div class="text-2xs font-semibold text-base-content/60 mb-1.5">${ratesTitle}</div>
 		<div class="grid gap-3 sm:grid-cols-3">
 			<div class="min-w-0">
-				<div class="text-xs text-base-content/60 mb-0.5">${profitRateTitle}</div>
+				<div class="flex items-center gap-1 text-xs text-base-content/60 mb-0.5">${profitRateTitle}@template._components.ui.infoTip(desc = profitRateDescription)</div>
 				@if(profitRateAvailable)
 					<div class="text-lg font-semibold leading-none ${profitRatePositive ? "text-profit" : "text-loss"}">
 						${StockFormatUtil.signedPct(periodProfitRatePct, 2)}
@@ -190,11 +191,10 @@
 				@else
 					<div class="text-sm font-semibold text-base-content/60">${unavailableLabel}</div>
 				@endif
-				<p class="text-2xs leading-4 text-base-content/60 mt-0.5">${profitRateDescription}</p>
 			</div>
 
 			<div class="min-w-0">
-				<div class="text-xs text-base-content/60 mb-0.5">${twrTitle}</div>
+				<div class="flex items-center gap-1 text-xs text-base-content/60 mb-0.5">${twrTitle}@template._components.ui.infoTip(desc = twrDescription)</div>
 				@if(twrAvailable)
 					<div class="text-lg font-semibold leading-none ${twrPositive ? "text-profit" : "text-loss"}">
 						${StockFormatUtil.signedPct(timeWeightedReturnPct, 2)}
@@ -202,16 +202,14 @@
 				@else
 					<div class="text-sm font-semibold text-base-content/60">${unavailableLabel}</div>
 				@endif
-				<p class="text-2xs leading-4 text-base-content/60 mt-0.5">${twrDescription}</p>
 			</div>
 
 			<div class="min-w-0">
-				<div class="text-xs text-base-content/60 mb-0.5">${growthShowsAmount ? growthAmountTitle : growthTitle}</div>
+				<div class="flex items-center gap-1 text-xs text-base-content/60 mb-0.5">${growthShowsAmount ? growthAmountTitle : growthTitle}@template._components.ui.infoTip(desc = growthDescription)</div>
 				@if(returnCalculable && periodReturnRatePct != null)
 					<div class="text-lg font-semibold leading-none ${growthPositive ? "text-profit" : "text-loss"}">
 						${StockFormatUtil.signedPct(periodReturnRatePct, 2)}
 					</div>
-					<p class="text-2xs leading-4 text-base-content/60 mt-0.5">${growthDescription}</p>
 				@elseif(amountFallbackAvailable)
 					<%-- 기초 평가액이 거의 0이면 비율이 해석 불가라 금액으로 답한다. 이때도 왼쪽의 기간
 						 손익률은 나온다 - 분모에 유입 원금이 들어가기 때문이다. --%>
@@ -226,7 +224,6 @@
 					<p class="text-2xs leading-4 text-base-content/60">${growthBaseTooSmallLabel}</p>
 				@else
 					<div class="text-sm font-semibold text-base-content/60">${unavailableLabel}</div>
-					<p class="text-2xs leading-4 text-base-content/60 mt-0.5">${growthDescription}</p>
 				@endif
 			</div>
 		</div>
@@ -237,7 +234,7 @@
 		 값 · 날짜 · 제외 규칙(평가액 0 인 날 제외)이 차트 주석과 같은 계산에서 나오므로 두 곳이 어긋나지 않는다. --%>
 	@if(movementAvailable)
 		<div class="mt-3 pt-3 border-t border-base-200">
-			<div class="text-2xs font-semibold text-base-content/60 mb-1.5">${movementTitle}</div>
+			<div class="flex items-center gap-1 text-2xs font-semibold text-base-content/60 mb-1.5">${movementTitle}@template._components.ui.infoTip(desc = extremesDescription)</div>
 			<div class="grid gap-3 sm:grid-cols-3">
 				<div class="min-w-0">
 					<div class="text-xs text-base-content/60 mb-0.5">${periodHighLabel}</div>
@@ -275,11 +272,10 @@
 					@else
 						<div class="text-sm font-semibold text-base-content/60">${unavailableLabel}</div>
 					@endif
-					<p class="text-2xs leading-4 text-base-content/60 mt-0.5">${extremesDescription}</p>
 				</div>
 
 				<div class="min-w-0">
-					<div class="text-xs text-base-content/60 mb-0.5">${riskTitle}</div>
+					<div class="flex items-center gap-1 text-xs text-base-content/60 mb-0.5">${riskTitle}@template._components.ui.infoTip(desc = riskDescription)</div>
 					@if(drawdownAvailable)
 						<%-- 수익률의 짝이 되는 위험 지표. 입출금을 제거한 기준가로 계산해 입금에 희석되지 않는다. --%>
 						<div class="text-lg font-semibold leading-none text-loss">
@@ -307,9 +303,6 @@
 							@endif
 						</p>
 					@endif
-					@if(drawdownAvailable || currentDrawdownAvailable)
-						<p class="text-2xs leading-4 mt-0.5 text-base-content/60">${riskDescription}</p>
-					@endif
 
 				</div>
 			</div>
@@ -319,7 +312,7 @@
 	<%-- 평가손익은 기간이 아니라 <b>기말 시점</b> 값이라 아래에 한 줄로 둔다(시작일만 바꾸면 값이 그대로다).
 		 기간 중 원금 변동도 같은 줄에 붙여, 위의 수익률들이 무엇 위에서 계산됐는지 보이게 한다. --%>
 	<div class="mt-3 pt-3 border-t border-base-200 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-2xs leading-4">
-		<span class="text-base-content/60">${unrealizedLabel}</span>
+		<span class="text-base-content/60">${unrealizedLabel}</span>@template._components.ui.infoTip(desc = unrealizedDescription)
 		@if(unrealizedAvailable)
 			<span class="amount-value font-semibold ${unrealizedEndPositive ? "text-profit" : "text-loss"}">${unrealizedEnd.signum() == 0 ? "" : (unrealizedEndPositive ? "+" : "-")}&#8361;${amountFormat.format(unrealizedEnd.abs())}</span>
 			@if(unrealizedEndPct != null)
@@ -339,5 +332,4 @@
 			<span class="amount-value font-medium text-base-content/60">${principalDelta.signum() == 0 ? "" : (principalIncreased ? "+" : "-")}&#8361;${amountFormat.format(principalDelta.abs())}</span>
 		@endif
 	</div>
-	<p class="text-2xs leading-4 text-base-content/60 mt-1">${unrealizedDescription}</p>
 </div>
