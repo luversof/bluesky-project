@@ -63,11 +63,16 @@ public class MemberService {
       if (me.role() == BookRole.OWNER) {
         throw BookkeepingErrorCode.OWNER_CANNOT_LEAVE.exception();
       }
-      bookMemberRepository.delete(bookId, userId);
+      // 위 확인 뒤 OWNER 를 넘겨받았으면 0 행(OWNER 가 0명이 되는 것을 막는다, verify-book-owner F2)
+      if (bookMemberRepository.deleteMember(bookId, userId) == 0
+          && bookMemberRepository.findByBookIdAndUserId(bookId, userId).isPresent()) {
+        throw BookkeepingErrorCode.OWNER_CANNOT_LEAVE.exception();
+      }
       return;
     }
     bookAccess.requireOwner(bookId, userId);
-    if (targetUserId == null || bookMemberRepository.delete(bookId, targetUserId) == 0) {
+    // OWNER 행은 지우지 않는다: 확인 뒤 대상이 OWNER 를 넘겨받았을 수 있다(F2)
+    if (targetUserId == null || bookMemberRepository.deleteMember(bookId, targetUserId) == 0) {
       throw BookkeepingErrorCode.NOT_EXIST_MEMBER.exception();
     }
   }
@@ -88,7 +93,10 @@ public class MemberService {
             .findByBookIdAndUserId(bookId, targetUserId)
             .orElseThrow(BookkeepingErrorCode.NOT_EXIST_MEMBER::exception);
     bookMemberRepository.updateRole(bookId, userId, BookRole.MEMBER);
-    bookMemberRepository.updateRole(bookId, targetUserId, BookRole.OWNER);
+    // 위 조회 뒤 대상이 나갔거나 추방됐으면 0 행: 롤백해 OWNER 0명을 막는다(verify-book-owner F1)
+    if (bookMemberRepository.updateRole(bookId, targetUserId, BookRole.OWNER) == 0) {
+      throw BookkeepingErrorCode.NOT_EXIST_MEMBER.exception();
+    }
     return new BookMember(bookId, targetUserId, BookRole.OWNER, target.joinedDate());
   }
 

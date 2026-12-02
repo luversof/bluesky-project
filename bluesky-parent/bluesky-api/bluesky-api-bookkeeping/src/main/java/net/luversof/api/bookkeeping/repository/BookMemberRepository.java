@@ -68,7 +68,6 @@ public class BookMemberRepository {
         .update();
   }
 
-  /** 지운 행 수(0 또는 1). */
   /** 역할만 바꾼다. 바뀐 행 수(0 또는 1). */
   public int updateRole(UUID bookId, UUID userId, BookRole role) {
     return jdbcClient
@@ -77,9 +76,11 @@ public class BookMemberRepository {
         .update();
   }
 
-  public int delete(UUID bookId, UUID userId) {
+  /** MEMBER 행만 지운다(OWNER 행은 0 행). 지운 행 수(0 또는 1). */
+  public int deleteMember(UUID bookId, UUID userId) {
     return jdbcClient
-        .sql("DELETE FROM \"BookMember\" WHERE \"book_id\" = ? AND \"user_id\" = ?")
+        .sql(
+            "DELETE FROM \"BookMember\" WHERE \"book_id\" = ? AND \"user_id\" = ? AND \"role\" = 'MEMBER'")
         .params(bookId, userId)
         .update();
   }

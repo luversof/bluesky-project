@@ -49,6 +49,7 @@ import net.luversof.api.bookkeeping.domain.Asset;
 import net.luversof.api.bookkeeping.domain.Book;
 import net.luversof.api.bookkeeping.domain.BookInvite;
 import net.luversof.api.bookkeeping.domain.Category;
+import net.luversof.api.bookkeeping.repository.BookMemberRepository;
 import net.luversof.api.bookkeeping.repository.EntryQuery;
 import net.luversof.api.bookkeeping.service.AssetService.AssetCommand;
 import net.luversof.api.bookkeeping.service.BookService.BookCommand;
@@ -104,6 +105,7 @@ class BookkeepingDbTest {
   @Autowired EntryService entryService;
   @Autowired StatsService statsService;
   @Autowired MemberService memberService;
+  @Autowired BookMemberRepository bookMemberRepository;
   @Autowired BudgetService budgetService;
   @Autowired FavoriteService favoriteService;
   @Autowired RecurringService recurringService;
@@ -567,6 +569,9 @@ class BookkeepingDbTest {
         () -> memberService.remove(book.id(), friend, friend),
         BookkeepingErrorCode.OWNER_CANNOT_LEAVE);
     memberService.remove(book.id(), owner, owner); // 예전 OWNER 는 나갈 수 있다
+    // 나가기 · 추방의 DELETE 는 OWNER 행을 지우지 않는다(확인 뒤 OWNER 를 넘겨받은 경우, verify-book-owner F2)
+    assertThat(bookMemberRepository.deleteMember(book.id(), friend)).isZero();
+    assertThat(bookMemberRepository.findByBookIdAndUserId(book.id(), friend)).isPresent();
     bookService.delete(book.id(), friend);
   }
 
