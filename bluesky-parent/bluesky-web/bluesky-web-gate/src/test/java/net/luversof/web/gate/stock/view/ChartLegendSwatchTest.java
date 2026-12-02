@@ -30,6 +30,7 @@ class ChartLegendSwatchTest {
 
   private static final Path TEMPLATE = Path.of("src/main/jte/stock/htmx/asset-growth.jte");
   private static final Path SCRIPT = Path.of("src/main/frontend/src/stock/assetGrowth.ts");
+  private static final Path STOCK_CHARTS = Path.of("src/main/frontend/src/stock-charts.ts");
 
   @Test
   void 범례_색이_선_색과_같다() throws IOException {
@@ -38,12 +39,18 @@ class ChartLegendSwatchTest {
 
     assertThat(template).contains("String assetGrowthRealizedSwatch = \"rgb(99, 102, 241)\";");
     assertThat(template).contains("String assetGrowthDividendSwatch = \"rgb(29, 167, 80)\";");
+    // 2026-12-02 부터 선 색은 stock-charts.ts 의 공통 규칙(CHART_COLORS)에 있고 assetGrowth.ts 는 그 이름을 쓴다.
+    String charts = Files.readString(STOCK_CHARTS, StandardCharsets.UTF_8);
+    assertThat(TsSource.n(charts))
+        .as("누적 결산 손익 선 색")
+        .contains(TsSource.n("realized: \"rgba(99, 102, 241, 1)\""));
+    assertThat(TsSource.n(charts))
+        .as("수익 합산 선 색")
+        .contains(TsSource.n("dividend: \"rgba(29, 167, 80, 1)\""));
     assertThat(TsSource.n(script))
         .as("누적 결산 손익 선")
-        .contains(TsSource.n("borderColor: 'rgba(99, 102, 241, 1)'"));
-    assertThat(TsSource.n(script))
-        .as("수익 합산 선")
-        .contains(TsSource.n("borderColor: 'rgba(29, 167, 80, 1)'"));
+        .contains(TsSource.n("S.area(S.colors.realized,"));
+    assertThat(TsSource.n(script)).as("수익 합산 선").contains(TsSource.n("S.area(S.colors.dividend,"));
     assertThat(template)
         .as("tailwind -400 계열로 돌아가면 선 색과 어긋난다")
         .doesNotContain("text-indigo-400")

@@ -190,43 +190,29 @@ interface AssetGrowthConfig {
             });
 
             win.ensureStockCharts(function() {
+            // 색 · 선 · 면 · 축은 공통 규칙(StockCharts.style). 누적 값은 계단처럼 바뀌어 곡선 대신 직선(tension 0)으로 긋는다.
+            var S = win.StockCharts.style;
             dividendChart = win.StockCharts.createChart('dividendChart', {
                 type: 'line',
                 data: {
                     labels: labels,
                     datasets: [
-                        {
+                        S.area(S.colors.realized, 'origin', {
                             label: L.cumulativeRealized,
                             data: cumulativeRealizedProfitData,
-                            borderColor: 'rgba(99, 102, 241, 1)',
-                            backgroundColor: 'rgba(99, 102, 241, 0.25)',
-                            borderWidth: 2,
-                            fill: 'origin',
-                            pointRadius: 0,
-                            pointHitRadius: 10,
-                            pointHoverRadius: 4,
+                            tension: 0,
                             yAxisID: 'y'
-                        },
-                        {
+                        }),
+                        S.area(S.colors.dividend, '-1', {
                             label: L.cumulativeTotal,
                             data: totalCumulativeProfitData,
-                            borderColor: 'rgba(29, 167, 80, 1)',
-                            backgroundColor: 'rgba(34, 197, 94, 0.25)',
-                            borderWidth: 2,
-                            fill: '-1',
-                            pointRadius: 0,
-                            pointHitRadius: 10,
-                            pointHoverRadius: 4,
+                            tension: 0,
                             yAxisID: 'y'
-                        }
+                        })
                     ]
                 },
                 options: {
                     normalized: true,
-                    elements: {
-                        line: { tension: 0 },
-                        point: { radius: 0, hitRadius: 10, hoverRadius: 4 }
-                    },
                     responsive: true,
                     maintainAspectRatio: false,
                     interaction: {
@@ -234,9 +220,7 @@ interface AssetGrowthConfig {
                         intersect: false
                     },
                     plugins: {
-                        legend: {
-                            position: 'bottom'
-                        },
+                        legend: S.legend(),
                         tooltip: {
                             callbacks: {
                                 // dataset label 은 숨기고 afterBody 에서 원하는 형태로 직접 구성
@@ -259,16 +243,16 @@ interface AssetGrowthConfig {
                     },
                     scales: {
                         // 위 차트와 같은 해 눈금(StockCharts.dateAxisTicks) - 날짜 52 개를 눕혀 축이 그림 높이의 27% 를 먹었다(2026-10-27).
-                        x: {
+                        x: S.x({
                             display: true,
                             ticks: win.StockCharts.dateAxisTicks(labels)
-                        },
-                        y: {
+                        }),
+                        y: S.y({
                             display: true,
                             position: 'left',
                             title: { display: true, text: L.cumulativeProfitAxis },
                             ticks: { callback: yTicksCallback }
-                        }
+                        })
                     },
                     onHover: function(event: any, elements: any[]) {
                         if (syncing || !mainChart) return;

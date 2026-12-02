@@ -48,9 +48,198 @@ interface StockChartsAPI {
 	candleChartConfig?: (series: any, texts: any) => any;
 	createCandleChart?: (canvasId: string, series: any, texts: any, existingInstance?: any) => any;
 	resizeIfChanged?: (chart: any) => boolean;
+	/** 차트 공통 규칙(색 · 선 · 면 · 막대 · 축 · 범례). 아래 "차트 공통 규칙" 절. */
+	style?: ChartStyleAPI;
+}
+
+interface ChartStyleAPI {
+	colors: Record<string, string>;
+	alpha: (color: string, a: number) => string;
+	line: (color: string, extra?: any) => any;
+	area: (color: string, fill?: any, extra?: any) => any;
+	bar: (color: any, extra?: any) => any;
+	x: (extra?: any) => any;
+	y: (extra?: any) => any;
+	legend: (extra?: any) => any;
 }
 
 const StockCharts: StockChartsAPI = {};
+
+// ---- 차트 공통 규칙(2026-12-02) ----
+// 주식 차트의 색 · 선 · 면 · 막대 · 축 · 범례는 여기서만 정한다. 예전에는 차트마다 따로 적어(곡선 0.3 · 0.2 · 0, 격자 실선 · 점선,
+// 채움 알파 0.25 고정) 같은 "총 자산" 이 대시보드에선 파란 면, 자산 성장에선 청록 선 + 진분홍 면이었다.
+// 모양: 선 2px 하나 + 위에서 아래로 옅어지는 면, 격자는 가로선만 옅게, 점은 가리킬 때만, 막대는 둥근 모서리.
+// Chart.defaults 는 건드리지 않는다 - 가계부 화면도 이 파일을 불러 전역 기본값을 바꾸면 그쪽 차트까지 바뀐다.
+
+/**
+ * 뜻이 정해진 색. 같은 뜻은 어느 차트에서나 같은 색이다(수익 = 빨강 · 손실 = 파랑, gate-ui-conventions).
+ * 선 색은 배경 대비 3:1 을 맞춘 값이다(ChartLineColorContrastTest) - 밝게 바꾸면 선이 배경에 묻힌다.
+ */
+const CHART_COLORS: Record<string, string> = {
+	value: "rgba(62, 159, 159, 1)", // 총 자산 · 보유 평가액
+	cost: "rgba(139, 145, 156, 1)", // 투자원금 · 매수 원가
+	profit: "rgba(239, 68, 68, 1)", // 수익 · 매수
+	loss: "rgba(59, 130, 246, 1)", // 손실 · 매도
+	dividend: "rgba(29, 167, 80, 1)", // 배당 · 수익 합산
+	realized: "rgba(99, 102, 241, 1)", // 실현 손익 누적
+};
+
+/** 면 그라데이션 위 · 아래 알파. 위가 진하고 바닥으로 갈수록 사라진다. */
+const AREA_TOP_ALPHA = 0.22;
+const AREA_BOTTOM_ALPHA = 0.02;
+
+/** rgba()/rgb() 색의 알파만 바꾼다. 모르는 형식은 그대로 돌려준다. */
+function withAlpha(color: string, a: number): string {
+	const m = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/.exec(String(color || ""));
+	return m ? "rgba(" + m[1] + ", " + m[2] + ", " + m[3] + ", " + a + ")" : color;
+}
+
+/** 가로 격자색. 테마 본문색을 옅게 - applyChartTheme 이 테마가 바뀔 때마다 다시 잰다. */
+let chartGridLineColor = "rgba(128, 128, 128, 0.12)";
+function chartGridColor(): string {
+	return chartGridLineColor;
+}
+
+/** 선 하나. 점은 가리킬 때만, 곡선은 monotone(이웃한 두 점보다 높거나 낮게 휘지 않는다 - 없던 고점 · 저점, 2026-10-27). */
+function lineStyle(color: string, extra?: any) {
+	return Object.assign(
+		{
+			borderColor: color,
+			backgroundColor: color,
+			borderWidth: 2,
+			pointRadius: 0,
+			pointHitRadius: 10,
+			pointHoverRadius: 4,
+			pointHoverBorderWidth: 2,
+			pointHoverBackgroundColor: color,
+			tension: 0.25,
+			cubicInterpolationMode: "monotone",
+			fill: false,
+		},
+		extra || {},
+	);
+}
+
+/**
+ * 선 + 아래 면. 면은 위에서 아래로 옅어진다(areaGradientPlugin 이 칠한다 - 그라데이션은 그림 영역 크기를 알아야 만들 수 있다).
+ * fill 이 {target, above, below} 면 above/below 색을 각각 그라데이션으로 바꾼다(보유 평가액: 원가 위 = 수익, 아래 = 손실).
+ */
+function areaStyle(color: string, fill: any = "origin", extra?: any) {
+	const base = lineStyle(color, extra);
+	const flat = withAlpha(color, (AREA_TOP_ALPHA + AREA_BOTTOM_ALPHA) / 2);
+	if (fill && typeof fill === "object") {
+		return Object.assign(base, {
+			fill: Object.assign({}, fill, {
+				above: fill.above ? withAlpha(fill.above, AREA_TOP_ALPHA) : undefined,
+				below: fill.below ? withAlpha(fill.below, AREA_TOP_ALPHA) : undefined,
+			}),
+			areaFill: { above: fill.above, below: fill.below },
+		});
+	}
+	return Object.assign(base, { fill, backgroundColor: flat, areaFill: color });
+}
+
+/** 막대. 둥근 모서리 4 · 두께 상한 36(쌓은 막대는 칸마다 둥글어지니 호출부가 borderRadius 를 줄인다). */
+function barStyle(color: any, extra?: any) {
+	return Object.assign({ backgroundColor: color, borderRadius: 4, maxBarThickness: 36 }, extra || {});
+}
+
+/** 가로축: 세로 격자 없음, 눕히지 않고 건너뛴다(휴대폰 폭에서 눕힌 눈금이 그림 높이를 먹었다 - 2026-10-28). */
+function xAxisStyle(extra?: any) {
+	const e = extra || {};
+	return Object.assign({}, e, {
+		grid: Object.assign({ display: false }, e.grid || {}),
+		border: Object.assign({ color: chartGridColor }, e.border || {}),
+		ticks: Object.assign({ font: { size: 11 }, maxRotation: 0, autoSkip: true, padding: 6 }, e.ticks || {}),
+	});
+}
+
+/** 세로축: 가로 격자만 옅게, 축선 · 눈금 막대 없음. 눈금 수는 Chart.js 가 높이로 정한다 - 6 개로 묶었더니 간격이 2억 -> 5억으로 벌어져 위가 비었다(2026-12-02). */
+function yAxisStyle(extra?: any) {
+	const e = extra || {};
+	return Object.assign({}, e, {
+		grid: Object.assign({ color: chartGridColor, drawTicks: false }, e.grid || {}),
+		border: Object.assign({ display: false }, e.border || {}),
+		ticks: Object.assign({ font: { size: 11 }, padding: 8 }, e.ticks || {}),
+	});
+}
+
+/**
+ * 범례: 아래, 선은 짧은 선(점선이면 점선)으로 · 막대는 둥근 네모로. 면 색은 그라데이션이라 범례 칸(그림 밖)에선 바닥 알파로 사라진다 -
+ * 늘 단색(선 색)으로 칠한다.
+ */
+function legendStyle(extra?: any) {
+	const e = extra || {};
+	const labels = e.labels || {};
+	const custom = labels.generateLabels;
+	return Object.assign({ position: "bottom" }, e, {
+		labels: Object.assign(
+			{ usePointStyle: true, pointStyleWidth: 16, boxHeight: 8, padding: 12, font: { size: 11 } },
+			labels,
+			{
+				generateLabels(chart: any) {
+					const items = custom ? custom(chart) : Chart.defaults.plugins.legend.labels.generateLabels(chart);
+					return items.map((item: any) => {
+						const ds = chart.data.datasets[item.datasetIndex];
+						if (!ds) return item;
+						const type = ds.type || (chart.config && chart.config.type);
+						const solid = typeof ds.borderColor === "string" && type === "line"
+							? ds.borderColor
+							: typeof item.fillStyle === "string"
+								? item.fillStyle
+								: ds.borderColor;
+						return Object.assign(item, {
+							pointStyle: type === "line" ? "line" : "rectRounded",
+							fillStyle: solid,
+							strokeStyle: type === "line" ? solid : item.strokeStyle,
+						});
+					});
+				},
+			},
+		),
+	});
+}
+
+function makeAreaGradient(chart: any, color: string) {
+	const a = chart && chart.chartArea;
+	const ctx = chart && chart.ctx;
+	if (!a || !ctx || typeof ctx.createLinearGradient !== "function") return withAlpha(color, (AREA_TOP_ALPHA + AREA_BOTTOM_ALPHA) / 2);
+	const g = ctx.createLinearGradient(0, a.top, 0, a.bottom);
+	g.addColorStop(0, withAlpha(color, AREA_TOP_ALPHA));
+	g.addColorStop(1, withAlpha(color, AREA_BOTTOM_ALPHA));
+	return g;
+}
+
+/**
+ * areaStyle 이 표시한 면(areaFill)을 그림 영역 높이에 맞춘 그라데이션으로 칠한다. 배치(afterLayout) 다음에 데이터셋 옵션을 다시 푸니
+ * 크기가 바뀔 때마다 새 높이로 다시 만든다. areaFill 이 없는 데이터셋(가계부 차트 등)은 건드리지 않는다.
+ */
+const areaGradientPlugin = {
+	id: "stockAreaGradient",
+	afterLayout(chart: any) {
+		for (const ds of (chart.data && chart.data.datasets) || []) {
+			const f = ds && ds.areaFill;
+			if (!f) continue;
+			if (typeof f === "string") {
+				ds.backgroundColor = makeAreaGradient(chart, f);
+			} else if (ds.fill && typeof ds.fill === "object") {
+				if (f.above) ds.fill.above = makeAreaGradient(chart, f.above);
+				if (f.below) ds.fill.below = makeAreaGradient(chart, f.below);
+			}
+		}
+	},
+};
+
+StockCharts.style = {
+	colors: CHART_COLORS,
+	alpha: withAlpha,
+	line: lineStyle,
+	area: areaStyle,
+	bar: barStyle,
+	x: xAxisStyle,
+	y: yAxisStyle,
+	legend: legendStyle,
+};
 
 const TRADE_COLORS = [
 	"rgba(99,102,241,0.8)",
@@ -768,9 +957,7 @@ function buildRealizedProfitDataset(
 		// 묶이지 않으면 칸 전체 폭을 먹어 매수/매도보다 꼭 두 배 두꺼워진다(실측 20.97 vs 10.49).
 		// 기본값(0.9)의 절반을 줘서 매수/매도 한 개와 같은 폭으로 맞춘다.
 		barPercentage: 0.45,
-		backgroundColor: colors,
-		borderRadius: 3,
-		maxBarThickness: 36,
+		...barStyle(colors),
 	};
 }
 
@@ -800,34 +987,25 @@ StockCharts.initMonthlyFromData = function (
 		try {
 			existingInstance.destroy();
 		} catch (e) {}
-	const gridColor = "rgba(128,128,128,0.14)";
-	// 격자가 실선 두 방향으로 깔리면 자료보다 격자가 먼저 보인다 - 세로선은 지우고 가로선만 점선으로 남긴다.
-	const gridX = { display: false } as any;
-	const gridY = { color: gridColor, drawTicks: false, borderDash: [4, 4] } as any;
+	// 격자는 공통 규칙(가로선만 옅게 - yAxisStyle). 예전엔 이 차트만 점선이었다.
 	const inst = new Chart(ctx, {
 		type: "bar",
 		plugins: [panelDividerPlugin],
 		data: {
 			labels: m.labels,
 			datasets: [
-				{
+				barStyle(withAlpha(CHART_COLORS.profit, 0.7), {
 					label: appMessage("stockLabelBuy", "Buy"),
 					data: m.buyData,
 					xAxisID: "x",
 					yAxisID: "y",
-					backgroundColor: "rgba(239,68,68,0.7)",
-					borderRadius: 6,
-					maxBarThickness: 36,
-				},
-				{
+				}),
+				barStyle(withAlpha(CHART_COLORS.loss, 0.7), {
 					label: appMessage("stockLabelSell", "Sell"),
 					data: m.sellData,
 					xAxisID: "x",
 					yAxisID: "y",
-					backgroundColor: "rgba(59,130,246,0.7)",
-					borderRadius: 6,
-					maxBarThickness: 36,
-				},
+				}),
 				// 실현손익(오른쪽 축). 매도가 하나도 없으면 축도 표식도 없다.
 				...(m.hasSell ? [buildRealizedProfitDataset(m.profitData, m.bucket)] : []),
 			],
@@ -838,10 +1016,7 @@ StockCharts.initMonthlyFromData = function (
 			interaction: { mode: "index", intersect: false },
 			plugins: {
 				// 범례는 다른 그래프(배당 · 자산 성장 · 시뮬레이터)처럼 아래(2026-10-28 - 이 그래프만 위였다).
-				legend: {
-					position: "bottom",
-					labels: { font: { size: 11 }, boxWidth: 12 },
-				},
+				legend: legendStyle(),
 				tooltip: {
 					callbacks: {
 						label: (ctx: any) => {
@@ -861,12 +1036,12 @@ StockCharts.initMonthlyFromData = function (
 			scales: {
 				// 세 막대가 한 축을 쓴다 - 같은 달이 같은 세로줄에 서려면 축이 하나여야 한다.
 				// 눕히지 않고 건너뛴다 - 휴대폰 폭(400px)에서 해 18 개를 50 도로 눕혀 축이 39px 였다(2026-10-28).
-				x: { grid: gridX, ticks: { font: { size: 10 }, maxRotation: 0, autoSkip: true } },
+				x: xAxisStyle(),
 				// 매도가 있을 때만 칸을 나눈다 - 판 적이 없으면 아래 칸은 빈 띠일 뿐이다.
 				//
 				// 스택 안에서는 <b>먼저 적은 축이 아래</b>다(실측 2026-09-14: y 를 먼저 적었더니 손익 칸이 위로 갔다).
 				// 실현손익 칸은 x 눈금 바로 위에 와야 "이 해에 얼마" 로 읽히므로 y2 를 먼저 적는다.
-				y2: {
+				y2: yAxisStyle({
 					display: m.hasSell,
 					stack: "monthly",
 					// 1 로 두면 아래 칸이 56px 이라 눈금 간격이 2억 단위로 벌어져 축이 -2~2억 이 된다
@@ -874,24 +1049,20 @@ StockCharts.initMonthlyFromData = function (
 					stackWeight: 1.5,
 					// beginAtZero 는 두지 않는다 - 막대 차트는 이미 0 을 기준선으로 잡고, 이걸 켜면
 					// 눈금이 대칭으로 벌어져(실측 2026-09-14: 실제 -0.07~1.3억인데 축이 -2~2억) 아래 칸 절반이 빈다.
-					grid: gridY,
 					ticks: {
-						font: { size: 10 },
 						callback: realizedPanelTick,
 					},
-				},
-				y: {
+				}),
+				y: yAxisStyle({
 					...(m.hasSell ? { stack: "monthly", stackWeight: 3 } : {}),
-					grid: gridY,
 					ticks: {
-						font: { size: 10 },
 						// 위 칸의 0 은 아래 칸의 꼭대기 눈금과 나란히 서서 겹친다. 둘 중 이 0 을 비운다 -
 						// 막대가 어디서 시작하는지는 구분선이 말해 주고, 아래 칸은 눈금 하나를 잃으면
 						// 양수 쪽 배율이 통째로 사라진다(실측 2026-09-14 연 단위: 0 과 -1억 만 남았다).
 						callback: (v: any) =>
 							m.hasSell && Number(v) === 0 ? "" : compactNumber(v),
 					},
-				},
+				}),
 			},
 		},
 	});
@@ -1218,31 +1389,32 @@ StockCharts.holdingsChartConfig = function (series: any, texts: any, opts?: any)
 			datasets: [
 				...(hasCostSeries
 					? [
-							{
+							lineStyle(CHART_COLORS.cost, {
 								type: "line",
 								label: t.costLabel || "",
 								data: costData,
-								borderColor: "rgba(139, 145, 156, 1)",
-								borderWidth: 2,
+								// 원금은 조연이다 - 평가액 선보다 가늘게, 점선으로.
+								borderWidth: 1.5,
 								borderDash: [5, 5],
-								fill: false,
 								order: 0,
-							},
+							}),
 						]
 					: []),
-				{
-					type: "line",
-					label: t.valueLabel || "",
-					data: valueData,
-					borderColor: "rgba(62, 159, 159, 1)",
-					borderWidth: 2,
-					fill: !hasCostSeries ? false : {
-						target: "-1",
-						above: "rgba(255, 99, 132, 0.25)",
-						below: "rgba(54, 162, 235, 0.25)",
-					},
-					order: 1,
-				},
+				// 원가 위(수익)는 빨강 · 아래(손실)는 파랑 면, 위에서 아래로 옅어진다. 예전 알파 0.25 고정 면은 원금 선이 바닥에 깔리면
+				// 그림 전체를 진분홍으로 덮었다(2026-12-02 사용자: 참고 화면의 옅은 면 모양이 낫다).
+				hasCostSeries
+					? areaStyle(CHART_COLORS.value, { target: "-1", above: CHART_COLORS.profit, below: CHART_COLORS.loss }, {
+							type: "line",
+							label: t.valueLabel || "",
+							data: valueData,
+							order: 1,
+						})
+					: lineStyle(CHART_COLORS.value, {
+							type: "line",
+							label: t.valueLabel || "",
+							data: valueData,
+							order: 1,
+						}),
 			],
 		},
 		options: {
@@ -1250,11 +1422,7 @@ StockCharts.holdingsChartConfig = function (series: any, texts: any, opts?: any)
 			// 그 화면만 조용히 정지 화면이 됐다.
 			animation: animate === false ? false : { duration: CHART_ANIMATION_MS },
 			normalized: true,
-			elements: {
-				// monotone: 곡선이 이웃한 두 점 사이에서 둘보다 높거나 낮게 휘지 않게 한다(없던 고점 · 저점, 2026-10-27).
-				line: { tension: 0.3, cubicInterpolationMode: "monotone" },
-				point: { radius: 0, hitRadius: 10, hoverRadius: 4 },
-			},
+			// 곡선 · 점 모양은 데이터셋에 있다(lineStyle - monotone: 없던 고점 · 저점을 그리지 않는다, 2026-10-27).
 			layout: { padding: { top: 20, bottom: 5 } },
 			responsive: true,
 			maintainAspectRatio: false,
@@ -1262,14 +1430,13 @@ StockCharts.holdingsChartConfig = function (series: any, texts: any, opts?: any)
 			onHover: o.onHover,
 			onClick: o.onClick,
 			plugins: {
-				legend: {
-					position: "bottom",
+				legend: legendStyle({
 					labels: {
 						sort: function (a: any, b: any) {
 							return a.datasetIndex - b.datasetIndex;
 						},
 					},
-				},
+				}),
 				tooltip: {
 					itemSort: function (a: any, b: any) {
 						const av = a && a.parsed ? parseFloat(a.parsed.y) : 0;
@@ -1319,8 +1486,8 @@ StockCharts.holdingsChartConfig = function (series: any, texts: any, opts?: any)
 				},
 			},
 			scales: {
-				x: { display: true, ticks: dateAxisTicks(labels) },
-				y: {
+				x: xAxisStyle({ display: true, ticks: dateAxisTicks(labels) }),
+				y: yAxisStyle({
 					display: true,
 					position: "left",
 					beginAtZero: false,
@@ -1330,7 +1497,7 @@ StockCharts.holdingsChartConfig = function (series: any, texts: any, opts?: any)
 							return compactNumber(value);
 						},
 					},
-				},
+				}),
 			},
 		},
 	};
@@ -1881,7 +2048,7 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 						],
 					},
 					// 범례는 주가 · 평균 단가 - 눌러서 끌 수 있다(사용자 요청 2026-11-20: 평단처럼 주가도). 주가는 몸통 · 꼬리 두 데이터셋을 함께 끈다.
-					legend: {
+					legend: legendStyle({
 						labels: {
 							filter: (item: any) => item.datasetIndex >= 1,
 							sort: (a: any, b: any) => a.datasetIndex - b.datasetIndex,
@@ -1891,8 +2058,6 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 										? Object.assign(item, { text: t.priceLabel || "Price", fillStyle: colors[colors.length - 1], strokeStyle: colors[colors.length - 1] })
 										: item,
 								),
-							boxWidth: 14,
-							font: { size: 10 },
 						},
 						onClick: (_e: any, item: any, legend: any) => {
 							const chart = legend.chart;
@@ -1912,7 +2077,7 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 							if (hasAvg) chart.data.datasets[2].data = show ? avgPinned : chart.data.datasets[2].avgActual;
 							chart.update();
 						},
-					},
+					}),
 					tooltip: {
 						// 금액 자리수를 맞춰 세운다(사용자 요청 2026-10-07) - 캔버스 툴팁은 줄 단위로만 정렬돼 열을 못 맞춘다. 글자는 아래 콜백이 그대로 만들고
 						// (탐침 · 시험이 콜백을 읽는다), 그리기만 HTML 표로 한다(candleTooltipHandler).
@@ -1952,14 +2117,13 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 					},
 				},
 				scales: {
-					x: { stacked: false, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8, font: { size: 10 } } },
-					y: {
+					x: xAxisStyle({ stacked: false, ticks: { maxTicksLimit: 8 } }),
+					y: yAxisStyle({
 						beginAtZero: false,
 						min: yRange ? yRange.min : undefined,
 						max: yRange ? yRange.max : undefined,
-						grid: { color: "rgba(128,128,128,0.14)" },
-						ticks: { callback: (v: any) => (StockCharts.formatCompactNumber ? StockCharts.formatCompactNumber(v) : v), font: { size: 10 } },
-					},
+						ticks: { callback: (v: any) => (StockCharts.formatCompactNumber ? StockCharts.formatCompactNumber(v) : v) },
+					}),
 				},
 			},
 		},
@@ -2230,6 +2394,10 @@ function applyChartTheme(chartLib: any = (globalThis as any).Chart): string | nu
 	if (!chartLib || !chartLib.defaults) return null;
 	const c = chartTextColor();
 	chartLib.defaults.color = c;
+	// 공통 규칙의 가로 격자(yAxisStyle)는 이 값을 함수로 읽는다 - 아래 update 때 새 테마 색으로 다시 칠해진다.
+	// 본문색을 rgb 로 못 풀었으면(#666 등) 알파를 못 붙이니 중립 회색으로 둔다 - 본문색 그대로면 격자가 글자만큼 진해진다.
+	const grid = withAlpha(c, 0.12);
+	chartGridLineColor = grid !== c ? grid : "rgba(128, 128, 128, 0.12)";
 	const edge = chartElementEdgeColor();
 	chartLib.defaults.datasets = chartLib.defaults.datasets || {};
 	for (const type of EDGE_TYPES) {
@@ -2283,6 +2451,9 @@ applyChartLocaleDefault();
 try {
 	(globalThis as any).Chart?.register?.(entryAnimationPlugin);
 } catch (e) {}
+try {
+	(globalThis as any).Chart?.register?.(areaGradientPlugin);
+} catch (e) {}
 // 차트 텍스트 대안 플러그인(common.ts 정의). 이 파일은 chart.umd 뒤에 로드되므로 여기서 한 번 등록하면 이후 만드는 차트 전부에 적용된다.
 try {
 	const summaryPlugin = (globalThis as any).__chartSummaryInternals?.chartSummaryPlugin;
@@ -2324,6 +2495,6 @@ try {
 		});
 	}
 } catch (e) {}
-(window as any).__chartThemeInternals = { resolveCssColor, chartTextColor, applyChartTheme , applyChartAnimationDefaults, applyChartLocaleDefault, CHART_ANIMATION_MS };
+(window as any).__chartThemeInternals = { resolveCssColor, chartTextColor, applyChartTheme , applyChartAnimationDefaults, applyChartLocaleDefault, CHART_ANIMATION_MS, areaGradientPlugin };
 // Attach to window so templates can use <script src="/js/stock-charts.js"></script>
 (window as any).StockCharts = StockCharts;

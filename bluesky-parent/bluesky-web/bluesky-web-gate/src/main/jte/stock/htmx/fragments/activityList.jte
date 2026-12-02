@@ -642,7 +642,8 @@
 			return StockCharts.formatCompactNumber(Number(v) || 0);
 		}
 
-		var gridColor = 'rgba(128,128,128,0.1)';
+		<%-- 색 · 막대 · 축은 공통 규칙(StockCharts.style). --%>
+		var S = StockCharts.style;
 
 		function drawActivityBar(canvasId, instKey, label, data, colorFn, signed) {
 			var canvas = document.getElementById(canvasId);
@@ -655,13 +656,7 @@
 				type: 'bar',
 				data: {
 					labels: activityChartLabels,
-					datasets: [{
-						label: label,
-						data: data,
-						backgroundColor: data.map(colorFn),
-						borderRadius: 3,
-						maxBarThickness: 36
-					}]
+					datasets: [S.bar(data.map(colorFn), { label: label, data: data })]
 				},
 				options: {
 					responsive: true,
@@ -683,8 +678,8 @@
 					},
 					scales: {
 						<%-- 눕히지 않고 건너뛴다 - 휴대폰 폭(400px)에서 50 도로 눕혀 축이 39px, 그림이 102px 였다(2026-10-28). --%>
-						x: { grid: { color: gridColor }, ticks: { font: { size: 10 }, maxRotation: 0, autoSkip: true } },
-						y: { grid: { color: gridColor }, ticks: { font: { size: 10 }, callback: formatSignedCompact } }
+						x: S.x(),
+						y: S.y({ ticks: { callback: formatSignedCompact } })
 					}
 				}
 			});
@@ -693,12 +688,12 @@
 		<%-- 배당: 늘 들어오는 돈이라 한 가지 색. --%>
 		drawActivityBar('activityDividendChart', 'activityDividendChartInst',
 			activityChartSeriesLabels[0], activityChartDividend,
-			function() { return 'rgba(34,197,94,0.7)'; }, false);
+			function() { return S.alpha(S.colors.dividend, 0.7); }, false);
 
 		<%-- 실현손익: 부호가 곧 뜻이다 - 이익은 붉게, 손실은 푸르게(이 화면의 손익 색 관례). --%>
 		drawActivityBar('activityRealizedChart', 'activityRealizedChartInst',
 			activityChartSeriesLabels[1], activityChartRealized,
-			function(v) { return Number(v) < 0 ? 'rgba(59,130,246,0.7)' : 'rgba(239,68,68,0.7)'; }, true);
+			function(v) { return Number(v) < 0 ? S.alpha(S.colors.loss, 0.7) : S.alpha(S.colors.profit, 0.7); }, true);
 		});
 		}, 0);
 	})();

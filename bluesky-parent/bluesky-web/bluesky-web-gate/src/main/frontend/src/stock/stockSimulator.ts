@@ -1636,18 +1636,13 @@ function renderMonthlyDetailsTable(record) {
 		backgroundColor,
 		borderDash,
 	) {
-		return {
+		// 선 모양은 공통 규칙(StockCharts.style.line - simulator.jte 가 stock-charts.js 를 이 파일보다 먼저 불러 있다). 색은 이 화면의 계열 색 그대로.
+		return (globalThis as any).StockCharts.style.line(borderColor, {
 			label,
 			data,
-			borderColor,
 			backgroundColor,
-			borderWidth: 2,
-			pointRadius: 0,
-			pointHoverRadius: 4,
-			tension: 0.2,
-			fill: false,
 			borderDash,
-		};
+		});
 	}
 
 	function activeMilestones(simulations) {
@@ -1713,9 +1708,7 @@ function renderMonthlyDetailsTable(record) {
 				intersect: false,
 			},
 			plugins: {
-				legend: {
-					position: "bottom",
-				},
+				legend: (globalThis as any).StockCharts.style.legend(),
 				tooltip: {
 					callbacks: {
 						title(items) {
@@ -1729,15 +1722,15 @@ function renderMonthlyDetailsTable(record) {
 				},
 			},
 			scales: {
-				x: {
+				x: (globalThis as any).StockCharts.style.x({
 					title: {
 						display: true,
 						text: i18n.chartAxisYear,
 					},
 					// 0 ~ 42 년 43 개를 다 찍느라 42 도로 눕혔다(2026-10-27) - 눕히지 않고 몇 개만.
-					ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 11 },
-				},
-				y: {
+					ticks: { maxTicksLimit: 11 },
+				}),
+				y: (globalThis as any).StockCharts.style.y({
 					min: allowNegative ? undefined : 0,
 					ticks: {
 						// 눈금은 다른 그래프와 같은 공용 압축 표기("10억") - 이 화면만 "₩10.0억" 이었다(2026-10-28). 요약 칩 · 툴팁은 그대로.
@@ -1748,7 +1741,7 @@ function renderMonthlyDetailsTable(record) {
 								: formatCompactCurrency(Number(value));
 						},
 					},
-				},
+				}),
 			},
 		};
 	}
