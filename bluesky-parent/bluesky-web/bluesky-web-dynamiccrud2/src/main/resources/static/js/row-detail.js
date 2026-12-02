@@ -22,7 +22,8 @@
     const heads = [...row.closest('table').tHead.rows[0].cells];
     const list = element('dl', 'row-detail');
     [...row.cells].forEach((cell, i) => {
-      if (cell.querySelector('input[name="rows"]') || cell.classList.contains('sticky-end')) return;
+      // 목록에서 숨긴 칸(메뉴 설정 목록 표시 여부)은 자세히에서도 뺀다(사용자 결정 12-01 - 숨긴 건 자세히에도 안 보여야)
+      if (cell.querySelector('input[name="rows"]') || cell.classList.contains('sticky-end') || cell.hidden) return;
       list.append(element('dt', null, heads[i] ? heads[i].textContent.trim() : ''));
       const value = cell.hasAttribute('title') ? cell.title : cell.textContent.trim();
       list.append(element('dd', cell.hasAttribute('data-json') ? 'font-mono text-xs' : null, value));

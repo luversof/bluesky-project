@@ -9,8 +9,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param pageMaxRows 목록 한 페이지 최대 행 수
  * @param excelMaxRows 엑셀 내려받기 최대 행 수
  * @param connectionInfoConnection connectionInfo 저장소 자체를 가리키는 connection 이름(connection 목록 조회용)
- * @param rowSignKey 목록 행 서명 키(RowSigner). 비우면 시작할 때마다 새로 만든다 - 재시작 뒤 열려 있던 목록은 다시 열어야 하고 replica 를
- *     2개 이상 두면 꼭 넣어야 한다
+ * @param rowSignKey 목록 행 서명 키(RowSigner). 비우면 설정 DB 의 망복사 키에서 뽑는다(NetCopyKeys.secret) - replica 가
+ *     여럿이어도 같은 키라 보통은 넣지 않는다
  * @param netName 이 망 이름(망복사 표의 받는 망 · 보낸 망 머리글). 망복사를 쓰지 않으면 비워 둔다
  * @param netcopyTargets 망복사로 내보낼 수 있는 망: 이름 → 그 망 dynamiccrud2 주소. 없으면 내보내기 단추가 없다
  * @param netcopySources 망복사를 받아 주는 망: 이름 → 그 망 화면 주소(브라우저 요청을 받아 줄 출처, CORS) · 공개 키(그 망 내보내기 화면에

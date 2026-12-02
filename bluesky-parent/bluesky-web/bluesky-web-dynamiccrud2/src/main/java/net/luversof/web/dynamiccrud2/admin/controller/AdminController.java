@@ -168,22 +168,64 @@ public class AdminController {
   public String projectDisplay(
       @PathVariable UUID id,
       @RequestParam boolean display,
-      @RequestParam(required = false) UUID back) {
+      @RequestParam(required = false) UUID back,
+      @RequestHeader(value = "HX-Request", required = false) String htmx,
+      Model model) {
     menuService.setProjectDisplay(id, display);
+    if (htmx != null) {
+      return displayToggle(
+          model,
+          "/admin/project/" + id + "/display",
+          menuService.getProject(id).getName(),
+          display,
+          back,
+          false);
+    }
     return redirectToProject(back == null ? id : back);
   }
 
   @PostMapping("/mainMenu/{id}/display")
-  public String mainMenuDisplay(@PathVariable UUID id, @RequestParam boolean display) {
+  public String mainMenuDisplay(
+      @PathVariable UUID id,
+      @RequestParam boolean display,
+      @RequestHeader(value = "HX-Request", required = false) String htmx,
+      Model model) {
     menuService.setMainMenuDisplay(id, display);
-    return redirectToProject(menuService.getMainMenu(id).getProjectId());
+    var mainMenu = menuService.getMainMenu(id);
+    if (htmx != null) {
+      return displayToggle(
+          model, "/admin/mainMenu/" + id + "/display", mainMenu.getName(), display, null, false);
+    }
+    return redirectToProject(mainMenu.getProjectId());
   }
 
   /** 프로젝트 관리 트리의 메뉴 줄 눈 아이콘(메뉴 설정 화면의 "메뉴 목록에 표시" 와 같은 값) */
   @PostMapping("/menu/{id}/display")
-  public String menuDisplay(@PathVariable UUID id, @RequestParam boolean display) {
+  public String menuDisplay(
+      @PathVariable UUID id,
+      @RequestParam boolean display,
+      @RequestHeader(value = "HX-Request", required = false) String htmx,
+      Model model) {
     var menu = menuService.setMenuDisplay(id, display);
+    if (htmx != null) {
+      return displayToggle(
+          model, "/admin/menu/" + id + "/display", menu.getName(), display, null, true);
+    }
     return redirectToProject(menuService.getMainMenu(menu.getMainMenuId()).getProjectId());
+  }
+
+  /**
+   * 눈 아이콘만 다시 그린다(htmx, _components/displayToggle). 화면을 새로 그리면 누르던 줄의 마우스 오버가 풀려 양옆 아이콘이 사라졌다(DMT2
+   * dcad9c9) - 줄은 그대로 두고 눈만 바꾼다
+   */
+  private static String displayToggle(
+      Model model, String action, String name, boolean shown, UUID back, boolean menu) {
+    model.addAttribute("action", action);
+    model.addAttribute("name", name);
+    model.addAttribute("shown", shown);
+    model.addAttribute("back", back == null ? null : back.toString());
+    model.addAttribute("menu", menu);
+    return "_components/displayToggle";
   }
 
   @PostMapping("/mainMenu/{id}/delete")

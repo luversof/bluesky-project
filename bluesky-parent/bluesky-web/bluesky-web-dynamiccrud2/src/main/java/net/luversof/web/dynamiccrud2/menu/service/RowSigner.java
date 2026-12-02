@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 import net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties;
 import net.luversof.web.dynamiccrud2.config.Msg;
+import net.luversof.web.dynamiccrud2.netcopy.NetCopyKeys;
 
 /**
  * 목록 행 JSON 서명. 행 키 · 수정 불가 값은 화면이 돌려보내는 행 JSON 에서 꺼내므로, 서버가 조회 결과로 내보낸 행인지 확인해야 한다(서명이 없으면 행 JSON
@@ -26,28 +27,48 @@ public class RowSigner {
   private static final String ALGORITHM = "HmacSHA256";
   private static final Base64.Encoder ENCODER = Base64.getUrlEncoder().withoutPadding();
 
-  private final SecretKeySpec key;
+  private final java.util.function.Supplier<byte[]> secret;
+  private volatile SecretKeySpec key;
 
+  /**
+   * dmt.row-sign-key 가 있으면 그 값, 없으면 이 망 설정 DB 의 망복사 키에서 뽑은 비밀(NetCopyKeys.secret) - pod 가 여럿이어도 키가
+   * 같아 망마다 설정을 넣지 않아도 된다(UDP-6555, 12-01). 설정 DB 는 처음 서명할 때 읽는다
+   */
   @Autowired
-  public RowSigner(Dynamiccrud2Properties properties) {
-    this(properties.rowSignKey());
+  public RowSigner(Dynamiccrud2Properties properties, NetCopyKeys netCopyKeys) {
+    var configured = properties.rowSignKey();
+    this.secret =
+        configured == null || configured.isBlank()
+            ? () -> netCopyKeys.secret("row-sign")
+            : () -> sha256(configured);
   }
 
-  /** secret 이 비면 메모리에만 있는 임의 키(재시작하면 바뀐다) */
+  /** secret 이 비면 메모리에만 있는 임의 키(재시작하면 바뀐다) - 테스트용 */
   RowSigner(String secret) {
-    byte[] bytes;
     if (secret == null || secret.isBlank()) {
-      bytes = new byte[32];
+      var bytes = new byte[32];
       new SecureRandom().nextBytes(bytes);
+      this.secret = () -> bytes;
     } else {
-      try {
-        bytes =
-            MessageDigest.getInstance("SHA-256").digest(secret.getBytes(StandardCharsets.UTF_8));
-      } catch (GeneralSecurityException e) {
-        throw new IllegalStateException(e);
-      }
+      this.secret = () -> sha256(secret);
     }
-    this.key = new SecretKeySpec(bytes, ALGORITHM);
+  }
+
+  private static byte[] sha256(String text) {
+    try {
+      return MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
+    } catch (GeneralSecurityException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  private SecretKeySpec key() {
+    var current = key;
+    if (current == null) {
+      current = new SecretKeySpec(secret.get(), ALGORITHM);
+      key = current;
+    }
+    return current;
   }
 
   /** 화면에 내보낼 값: 서명.JSON */
@@ -76,7 +97,7 @@ public class RowSigner {
   private String mac(UUID menuId, String json) {
     try {
       var mac = Mac.getInstance(ALGORITHM);
-      mac.init(key);
+      mac.init(key());
       mac.update(menuId.toString().getBytes(StandardCharsets.UTF_8));
       mac.update((byte) 0);
       return ENCODER.encodeToString(mac.doFinal(json.getBytes(StandardCharsets.UTF_8)));

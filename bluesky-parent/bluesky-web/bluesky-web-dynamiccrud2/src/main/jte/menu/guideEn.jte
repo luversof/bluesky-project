@@ -66,7 +66,7 @@
 		<li><b>Test query</b>: the DB checks it without running it and the parameter and result tables are rebuilt. Saving runs the same check and refuses a failing query.</li>
 		<li>UPDATE or DELETE without a parameter in WHERE (changing every row) is not saved.</li>
 		<li><b>Regenerate default query</b> (query editor): replaces the query with a draft for the current table columns, for when the table changed.</li>
-		<li><b>Show in list</b> (menu settings): choose which result columns show in the list. Hidden columns leave only the list; row details and update forms still show them. Dragging ⠿ changes the SELECT order of the read query.</li>
+		<li><b>Show in list</b> (menu settings): choose which result columns show in the list. Hidden columns leave the list and row details; update forms still show them. Dragging ⠿ changes the SELECT order of the read query.</li>
 	</ul>
 </section>
 
@@ -132,6 +132,7 @@
 		<li><b>Excel</b>: downloads with the current search conditions (menus that turned it on).</li>
 		<li><b>(insert query name) from Excel</b>: download the template, fill it in and upload it. If any row is wrong, nothing is inserted and the row numbers and reasons are shown.</li>
 		<li>The left side lists the project's menus; click the project name at the top to switch to another project you can see. Collapse a main menu by its name, or all of them with the button at the top (remembered in this browser; the main menu of the current menu stays open).</li>
+		<li><b>Left menu width</b>: starts fitted to the longest menu name (very long names wrap). Drag the right edge of the left menu to resize it; the width is remembered in this browser. Double-click the edge to fit the names again (← → on the edge with the keyboard). The <b>&lt;</b> button at the top collapses the menu.</li>
 		<li>For <b>Export to …</b> on a list, which sends rows to another network, see <a class="link" href="#netcopy">Network copy</a>.</li>
 	</ul>
 </section>

@@ -127,6 +127,24 @@ class ReadQueryRewriterTest {
         .isEqualTo("SELECT COUNT(*) FROM (SELECT * FROM t WHERE a = :a) t");
   }
 
+  /**
+   * WITH(CTE) 는 감싼 쿼리 바깥 맨 앞으로: MSSQL 은 FROM (WITH ...) t 를 받지 않는다(DMT2 083a96d, 구버전 ROW_NUMBER
+   * 페이징은 dc2 에 없음)
+   */
+  @Test
+  void withClauseMovesInFrontOfWrappingQuery() {
+    var sql =
+        "WITH f AS (SELECT guid, MIN(d) AS firstD FROM dbo.m WITH (NOLOCK) GROUP BY guid) "
+            + "SELECT m.d, COUNT(DISTINCT m.guid) AS n FROM dbo.m m JOIN f ON f.guid = m.guid GROUP BY m.d ORDER BY m.d";
+    var count = ReadQueryRewriter.countQuery(sql, SqlDialect.MSSQL, Set.of(), java.util.List.of());
+    assertThat(count)
+        .startsWith("WITH f AS (SELECT guid")
+        .contains("SELECT COUNT(*) FROM (SELECT m.d")
+        .doesNotContain("FROM (WITH");
+    assertThat(ReadQueryRewriter.pageQuery(sql, SqlDialect.MSSQL, Set.of(), null))
+        .startsWith("WITH f AS (");
+  }
+
   @Test
   void filtersUseOriginalColumnExpressionAndKeepOrInsideParentheses() {
     var filters =

@@ -122,7 +122,7 @@
 		@template._components.modal(id = "queryDialog", panelId = "queryPanel", label = t("admin.menu.queries"), wide = true)
 	`)
 
-	<%-- 목록 표시 여부(DMT2 80c8003 · b78cadd): 체크 = 보임. 끈 칸은 사용 화면 목록에서만 빠지고 행 자세히 · 수정에는 보인다.
+	<%-- 목록 표시 여부(DMT2 80c8003 · b78cadd): 체크 = 보임. 끈 칸은 사용 화면 목록 · 행 자세히에서 빠지고 수정에는 보인다(DMT2 62f2ffb).
 	     all = 후보 전체(끈 칸 = all - show 로 저장, MenuService.setListHidden). ⠿ 로 끈 순서는 저장 때 조회 쿼리 SELECT 순서가 된다
 	     (DMT2 26e7b32, js/reorder.js - data-reorder-url 이 비어 바로 저장하지 않고 [저장] 때 all 순서로 보낸다). SELECT * · Mongo · 별칭 없는 식이 있으면 끌기 없음 --%>
 	@if(!listColumns.isEmpty())

@@ -154,7 +154,7 @@ public class MenuPageService {
    * @param options 필드 값 목록(저장값 → 표시, {@link DbField#valueOptionMap()}). 비면 원래 값 그대로
    * @param dateFormat 날짜 · 일시 표시 형식({@link DbField#getDateFormat()}). null 이면 기본 모양
    * @param json json · jsonb 컬럼 - 목록 칸은 한 줄로 줄이고 올리면 보기 좋게 펼친 전체(_components/cellValue)
-   * @param hidden 목록에서 숨김(메뉴 설정 listHidden) - 칸은 그려 두되 숨겨 행 자세히(js/row-detail.js)에는 보인다
+   * @param hidden 목록에서 숨김(메뉴 설정 listHidden) - 칸은 그려 두되 숨기고 행 자세히(js/row-detail.js)에서도 뺀다(12-01)
    */
   public record Column(
       String label,

@@ -498,6 +498,25 @@ document.addEventListener('keydown', (event) => {
   sync();
 })();
 
+// 눈 아이콘(_components/displayToggle)을 htmx 로 바꾼 뒤, 같은 대상을 가리키는 다른 눈(프로젝트: 왼쪽 목록 · 제목)도 새 상태로 맞춘다.
+// 새로 들어온 눈은 beforeSwap 에서 data-fresh 로 표시해 afterSwap 에서 찾는다
+document.addEventListener('htmx:beforeSwap', (event) => {
+  if (event.detail.elt?.matches?.('form[data-display-toggle]')) {
+    event.detail.serverResponse = event.detail.serverResponse.replace('data-display-toggle', 'data-display-toggle data-fresh');
+  }
+});
+document.addEventListener('htmx:afterSwap', () => {
+  const fresh = document.querySelector('form[data-display-toggle][data-fresh]');
+  if (!fresh) return;
+  fresh.removeAttribute('data-fresh');
+  document.querySelectorAll('form[data-display-toggle]').forEach((form) => {
+    if (form === fresh || form.getAttribute('action') !== fresh.getAttribute('action')) return;
+    const copy = fresh.cloneNode(true);
+    form.replaceWith(copy);
+    htmx.process(copy);
+  });
+});
+
 // 표 머리 따라 붙기(main.css .table-scroll): 스크롤하면 위에 붙는 머리(.sticky-head, 사용 화면의 검색 · 건수) 아래 끝과 목록 상자 윗변의
 // 차이만큼 thead 를 내린다. 내리는 끝은 표 아래 끝(thead 가 표 밖으로 나가지 않게). 창 크기 · 검색 칸 줄바꿈 · 표 높이가 바뀌어도 다시 맞춘다
 (() => {

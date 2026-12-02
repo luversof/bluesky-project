@@ -40,8 +40,8 @@
 			@template._components.help(text = t("component.codeName.codeHelp", noun), label = t("common.helpFor", t("component.codeName.code", noun)), forId = formId + "-code")
 		</span>
 		@template._components.formActions(cssClass = stacked ? "" : "!justify-start", content = @`
-			<button class="btn btn-sm btn-primary">${submitText}</button>
 			<button type="button" class="btn btn-sm btn-ghost" data-toggle="${formId}">${t("common.cancel")}</button>
+			<button class="btn btn-sm btn-primary">${submitText}</button>
 		`)
 	</form>
 @endif
