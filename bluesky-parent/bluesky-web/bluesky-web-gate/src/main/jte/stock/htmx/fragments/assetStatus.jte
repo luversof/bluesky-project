@@ -135,7 +135,7 @@
 		<%-- "현재가"는 마지막으로 수집된 종가라, 오늘 시세가 없으면 며칠 전 값일 수 있다.
 			 어느 날 기준인지 밝혀 사용자가 실시간 시세로 오해하지 않게 한다. --%>
 		<div class="flex flex-wrap items-baseline gap-2 mb-3">
-			<h2 class="text-lg font-semibold text-base-content/70" data-page-section>${accountSectionTitle}</h2>
+			<h2 data-page-section>${accountSectionTitle}</h2>
 			@if(priceBasisDate != null)
 				<span class="text-xs text-base-content/60">${StockPriceBasisUtil.basisText(priceBasisIntradayTime, priceBasisDate)}</span>
 			@endif
@@ -409,7 +409,7 @@
 
 	<%-- Section 2: 종목별 집계 테이블 (계좌 통합) --%>
 	<div data-asset-status-stock-section>
-		<h2 class="text-lg font-semibold mb-3 text-base-content/70" data-page-section="${stockSectionTitle}">${stockSectionTitle} <span class="text-xs font-normal text-base-content/60">(${allAccountsLabel})</span></h2>
+		<h2 class="mb-3" data-page-section="${stockSectionTitle}">${stockSectionTitle} <span class="text-xs font-normal text-base-content/60">(${allAccountsLabel})</span></h2>
 		@if(stockAggregated != null && !stockAggregated.isEmpty())
 			<div class="mb-3 flex flex-col gap-3">
 				<p class="text-xs text-base-content/60">${stockSelectionHelpLabel}</p>

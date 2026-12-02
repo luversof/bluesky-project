@@ -34,7 +34,7 @@
 }
 
 @template._components.ui.card(cssClass = "mb-4", bodyClass = "p-4", body = @`
-		<h2 class="font-semibold text-sm" data-page-section>${title}</h2>
+		<h2 data-page-section>${title}</h2>
 		<p class="text-xs text-base-content/60 mb-3">${description}</p>
 
 		<%-- 짧은 구간을 고르면 연도별은 한 줄이라 아무것도 말해 주지 않는다 - 그럴 때는 월별을 먼저 보여 준다

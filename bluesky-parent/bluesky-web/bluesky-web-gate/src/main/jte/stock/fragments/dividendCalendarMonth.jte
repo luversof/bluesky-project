@@ -49,7 +49,7 @@
 
 <div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm" data-dividend-calendar data-calendar-month="${calendar.month().toString()}">
 	<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-		<h2 class="text-base font-semibold" data-page-section>${monthLabel}</h2>
+		<h2 data-page-section>${monthLabel}</h2>
 	</div>
 	<%-- 달력이 놓는 날짜는 지급이력의 최빈일이다. 실제 지급일은 그 주변에 퍼져 있어(실측: 월중 17x39 · 19x20 ·
 	     18x10 · 20x9), 날짜 하나만 적으면 그 날 들어오는 것으로 읽힌다. 그래서 예상임을 먼저 밝힌다. --%>

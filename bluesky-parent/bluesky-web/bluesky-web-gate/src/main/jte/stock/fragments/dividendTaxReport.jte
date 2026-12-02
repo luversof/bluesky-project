@@ -25,7 +25,7 @@
 		boolean isaWarning = report != null && report.chosen() != null && report.chosen().isaRestricted();
 	}
 	<section id="tax-report" class="scroll-mt-24 rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm" data-tax-report>
-		<h2 class="text-base font-semibold" data-page-section>${MessageUtil.getMessage("stock.dividend.tax.title")}</h2>
+		<h2 data-page-section>${MessageUtil.getMessage("stock.dividend.tax.title")}</h2>
 		<p class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.desc")}</p>
 
 		<nav class="mt-3" aria-label="${MessageUtil.getMessage("stock.dividend.tax.year.label")}">

@@ -375,7 +375,7 @@
 
 					<section class="space-y-4">
 						<div class="space-y-2">
-							<h2 class="text-lg font-semibold text-base-content" data-page-section>${chartTitle}</h2>
+							<h2 data-page-section>${chartTitle}</h2>
 							<p class="text-sm leading-6 text-base-content/60">${chartDescription}</p>
 						</div>
 						<%-- 모바일 단일 컬럼도 minmax(0,1fr) 로 못 박는다. 암시적 트랙은 auto 라

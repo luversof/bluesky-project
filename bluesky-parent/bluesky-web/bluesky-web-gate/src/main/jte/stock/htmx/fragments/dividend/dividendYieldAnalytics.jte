@@ -183,7 +183,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 	<%-- Row 3: Yield Analytics --%>
 	<div class="mb-3 px-1">
 		<div class="flex items-center gap-2">
-			<h2 class="text-sm font-semibold" data-page-section>${dividendYieldTitle}</h2>
+			<h2 data-page-section>${dividendYieldTitle}</h2>
 			@template._components.ui.infoTip(label = dividendYieldHelpTitleLabel, cssClass = "shrink-0", detail = @`<div class="space-y-1 text-left text-xs leading-5">
 						<div class="font-semibold mb-1">${dividendYieldHelpTitleLabel}</div>
 						<div>${dividendYieldHelpPrimaryLabel}</div>
@@ -268,7 +268,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 		@template._components.ui.card(cssClass = "min-w-0", body = @`
 				<div data-yield-extra-scope>
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-					<h2 class="text-sm font-semibold" data-page-section>${yearlyYieldSectionLabel}</h2>
+					<h2 data-page-section>${yearlyYieldSectionLabel}</h2>
 					<label class="label cursor-pointer gap-2 text-xs text-base-content/70 w-fit" data-yield-extra-toggle-label><input type="checkbox" class="toggle toggle-xs" data-yield-extra-toggle>${extraColumnsToggleLabel}</label>
 				</div>
 				@if(yearlyYieldRows == null || yearlyYieldRows.isEmpty())

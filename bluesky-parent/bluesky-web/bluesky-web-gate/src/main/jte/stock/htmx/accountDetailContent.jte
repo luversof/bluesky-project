@@ -241,7 +241,7 @@
 	<%-- 평가액·원가 추이 --%>
 	@if(timeSeries != null && !timeSeries.isEmpty() && chartFormatter != null)
 		<div>
-			<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
+			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
 			<div class="bg-base-100 rounded-box border border-base-200 p-4">
 				@template.stock.htmx.fragments.components.chartScaleToggle(canvasId = "accountDetailChart")
 				<div class="h-64"><canvas id="accountDetailChart" role="img" aria-label="${MessageUtil.getMessage("stock.item.detail.chart.title")}" class="amount-chart"></canvas></div>
@@ -296,7 +296,7 @@
 		     실측 2026-09-16: 거래가 없는 43 종목(86 중)에서 이 제목이 통째로 빠졌다.
 		     형제 구역(매매·배당·보유·주가 추이)은 모두 "없습니다" 라고 말한다. --%>
 		<div>
-			<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
+			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
 			@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.account.detail.empty.valuation.series"), boxed = true, padding = "py-6", widenRangeAction = !"all".equals(rangeMode))
 		</div>
 	@endif
@@ -306,7 +306,7 @@
 
 	<%-- 보유 종목 --%>
 	<div>
-		<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.account.detail.holdings.title")}</h2>
+		<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.account.detail.holdings.title")}</h2>
 		@if(holdings == null || holdings.isEmpty())
 			<div class="bg-base-200 rounded-box p-6 text-center text-sm text-base-content/60">${MessageUtil.getMessage("stock.account.detail.empty.holdings")}</div>
 		@else
@@ -350,7 +350,7 @@
 
 	<%-- 매매 내역 --%>
 	<div>
-		<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.page.trade.title")}</h2>
+		<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.page.trade.title")}</h2>
 		@if(trades == null || trades.isEmpty())
 			<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
 			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
@@ -391,7 +391,7 @@
 
 	<%-- 배당 내역 --%>
 	<div>
-		<h2 class="text-lg font-semibold mb-2 text-base-content/70">${MessageUtil.getMessage("stock.page.dividend.title")}</h2>
+		<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.page.dividend.title")}</h2>
 		@if(dividends == null || dividends.isEmpty())
 			<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
 			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>

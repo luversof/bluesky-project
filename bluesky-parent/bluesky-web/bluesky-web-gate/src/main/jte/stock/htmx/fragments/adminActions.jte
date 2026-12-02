@@ -307,7 +307,7 @@
 			 앱은 '어느 줄이 이상한지'만 알려 준다. --%>
 		<div class="mt-3 border-t border-base-200 pt-3">
 			<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-				<h3 class="font-semibold" data-page-section>${MessageUtil.getMessage("stock.admin.ledger.title")}</h3>
+				<h3 data-page-section>${MessageUtil.getMessage("stock.admin.ledger.title")}</h3>
 				@if(ledgerIntegrity == null)
 					<span class="text-base-content/60">${MessageUtil.getMessage("stock.admin.ledger.unavailable")}</span>
 				@else

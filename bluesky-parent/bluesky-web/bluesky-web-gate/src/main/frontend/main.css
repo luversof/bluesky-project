@@ -430,11 +430,12 @@ html.poe-theme [data-theme-toggle] { display: none; }
 
 	/* 구역 제목. 14px 굵은 글자 한 줄이라 본문 소제목과 구분이 안 됐다 - 앞에 짧은 강조 막대를 둔다.
 	   구역 표식(data-page-section)이 이미 붙어 있어 마크업을 더 고치지 않는다(details 에는 붙이지 않는다). */
-	:is(h2, h3)[data-page-section] {
+	/* 상세 화면처럼 구역 이동 막대(data-page-section)는 두지 않는 곳도 같은 모양을 쓴다 - .section-title(2026-12-02). */
+	:is(h2, h3):is([data-page-section], .section-title) {
 		display: flex; align-items: center; gap: 0.5rem;
 		font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em;
 	}
-	:is(h2, h3)[data-page-section]::before {
+	:is(h2, h3):is([data-page-section], .section-title)::before {
 		content: ""; flex: none; width: 3px; height: 1.05em; border-radius: 999px;
 		background-color: var(--color-primary);
 	}
@@ -458,7 +459,8 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	}
 
 	.card-body { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.5rem; flex: 1 1 auto; }
-	.card-title { display: flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 600; }
+	/* 크기는 위 .card-title(16px, 사용자 선택 CT1 2026-11-10) 하나 - 여기에도 1.125rem 이 있어 뒤에 적힌 이쪽이 이겨 카드 제목이 18px 로 나왔다(2026-12-02). */
+	.card-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
 	.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 
 	/* ---- badge ---- */

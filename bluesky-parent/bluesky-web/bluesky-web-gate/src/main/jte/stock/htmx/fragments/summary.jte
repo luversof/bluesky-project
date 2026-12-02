@@ -260,7 +260,7 @@
 		!{ BigDecimal periodCostPct = StockAmountUtil.percentOrNull(periodTradeCost, (periodSummary.buyAmount() != null ? periodSummary.buyAmount() : BigDecimal.ZERO).add(periodSummary.sellAmount() != null ? periodSummary.sellAmount() : BigDecimal.ZERO), 2); }
 		<div class="mt-4">
 			<div class="mb-2 flex items-baseline gap-2">
-				<h2 class="text-sm font-semibold" data-page-section>${periodTitleLabel}</h2>
+				<h2 data-page-section>${periodTitleLabel}</h2>
 				@if(periodSummaryFrom != null && periodSummaryTo != null)
 					<span class="text-xs text-base-content/60"><span class="whitespace-nowrap date-whole">${periodSummaryFrom.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${periodSummaryTo.toString()}</span></span>
 				@endif

@@ -114,7 +114,7 @@
 }
 		@template._components.ui.card(cssClass = "min-w-0", bodyClass = "p-4", body = @`<div data-dividend-yield-selection-section data-yield-extra-scope>
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-					<h2 class="text-sm font-semibold" data-page-section>${sectionLabel}</h2>
+					<h2 data-page-section>${sectionLabel}</h2>
 					<label class="label cursor-pointer gap-2 text-xs text-base-content/70 w-fit" data-yield-extra-toggle-label><input type="checkbox" class="toggle toggle-xs" data-yield-extra-toggle>${extraColumnsToggleLabel}</label>
 				</div>
 				@if(groupRows == null || groupRows.isEmpty())

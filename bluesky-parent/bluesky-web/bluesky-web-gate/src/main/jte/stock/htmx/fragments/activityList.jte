@@ -456,7 +456,7 @@
 							tlPrevMonth = tlMonth;
 						}
 						@if(tlMonthChanged)
-							<h2 class="text-sm font-semibold -ml-[31px] pl-[31px] pt-1" data-page-section="${tlMonth.toString()}">${tlMonth.toString()}</h2>
+							<h2 class="-ml-[31px] pl-[31px] pt-1" data-page-section="${tlMonth.toString()}">${tlMonth.toString()}</h2>
 						@endif
 						<div class="relative">
 							<span class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-primary border-2 border-base-100"></span>
