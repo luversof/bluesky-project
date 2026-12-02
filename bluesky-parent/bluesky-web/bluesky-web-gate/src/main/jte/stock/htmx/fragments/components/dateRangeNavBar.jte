@@ -44,7 +44,7 @@
 	boolean useCompactEnglishLabels = "en".equalsIgnoreCase(org.springframework.context.i18n.LocaleContextHolder.getLocale().getLanguage());
 }
 
-<div class="flex flex-wrap gap-2 mb-3 items-center">
+<div class="date-range-bar flex flex-wrap gap-2 mb-3 items-center">
 	<span class="text-xs text-base-content/60 mr-1">${periodLabel}</span>
 	<button type="button" class="btn btn-xs btn-ghost date-range-prev${!canPrev ? " btn-disabled opacity-40" : ""} tooltip" $unsafe{!canPrev ? "disabled" : ""} data-tip="${jumpEarliestLabel}" aria-label="${jumpEarliestLabel}" data-picker="${pickerName}" data-picker-action="jump" data-picker-arg="start"><span aria-hidden="true">«</span></button>
 	<button type="button" class="btn btn-xs btn-ghost date-range-prev${!canPrev ? " btn-disabled opacity-40" : ""} tooltip" data-tip="${previousLabel}" aria-label="${previousLabel}" $unsafe{!canPrev ? "disabled" : ""} data-picker="${pickerName}" data-picker-action="shift" data-picker-arg="-1">‹ ${useCompactEnglishLabels ? previousCompactLabel : previousLabel}</button>
