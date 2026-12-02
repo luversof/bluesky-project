@@ -15,14 +15,16 @@ import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springdoc.core.properties.SwaggerUiConfigProperties;
 import org.springdoc.webmvc.scalar.ScalarWebMvcController;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.cloud.client.discovery.DiscoveryClient;
-import org.springframework.cloud.client.discovery.composite.CompositeDiscoveryClient;
 import org.springframework.cloud.client.discovery.event.HeartbeatEvent;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import com.netflix.appinfo.InstanceInfo;
+import com.netflix.appinfo.InstanceInfo.InstanceStatus;
+import com.netflix.discovery.EurekaClient;
+import com.netflix.discovery.shared.Application;
 import com.scalar.maven.core.config.ScalarSource;
 import com.scalar.maven.webmvc.SpringBootScalarProperties;
 
@@ -42,22 +44,22 @@ public class ApiDocsSources {
   /** bluesky-{type}-{name} → https://{name}.{type}.bluesky.local (게이트웨이 Host 규칙). */
   private static final Pattern SERVICE_NAME = Pattern.compile("^bluesky-([a-z]+)-(.+)$");
 
-  private final DiscoveryClient discoveryClient;
+  private final EurekaClient eurekaClient;
   private final SwaggerUiConfigProperties swaggerUi;
   private final SpringBootScalarProperties scalar;
 
   public ApiDocsSources(
-      DiscoveryClient discoveryClient,
+      EurekaClient eurekaClient,
       SwaggerUiConfigProperties swaggerUi,
       SpringBootScalarProperties scalar) {
-    this.discoveryClient = discoveryClient;
+    this.eurekaClient = eurekaClient;
     this.swaggerUi = swaggerUi;
     this.scalar = scalar;
   }
 
   @EventListener({ApplicationReadyEvent.class, HeartbeatEvent.class})
   public void refresh() {
-    List<Doc> docs = docs(discoveryClient);
+    List<Doc> docs = docs(eurekaClient.getApplications().getRegisteredApplications());
 
     Set<SwaggerUrl> urls = new LinkedHashSet<>();
     List<ScalarSource> sources =
@@ -93,25 +95,19 @@ public class ApiDocsSources {
   }
 
   /**
-   * UP 인 서비스 중 api-docs metadata 가 있는 것, 이름순.
+   * UP 인 인스턴스 중 api-docs metadata 가 있는 서비스, 이름순.
    *
-   * <p>composite 는 서비스마다 처음 찾은 client 의 인스턴스만 돌려준다. k8s 에서는 kubernetes client 가 같은 이름으로 metadata 없는
-   * 인스턴스를 먼저 내놓으므로 client 를 하나씩 본다.
+   * <p>DiscoveryClient 를 쓰지 않는다. eureka 의 getInstances 는 VIP 주소(spring.application.name)로 찾는데
+   * k8sdev 서비스 이름은 appname(-service)이라 비어 나오고, 대신 kubernetes client 가 metadata 없는 인스턴스를 내놓는다.
    */
-  static List<Doc> docs(DiscoveryClient discoveryClient) {
-    List<DiscoveryClient> clients =
-        discoveryClient instanceof CompositeDiscoveryClient composite
-            ? composite.getDiscoveryClients()
-            : List.of(discoveryClient);
+  static List<Doc> docs(List<Application> applications) {
     Map<String, Doc> docs = new TreeMap<>();
-    for (DiscoveryClient client : clients) {
-      for (String serviceId : client.getServices()) {
-        client.getInstances(serviceId).stream()
-            .map(instance ->
-                Doc.of(instance.getServiceId(), instance.getMetadata().get(METADATA_KEY)))
-            .flatMap(Optional::stream)
-            .findFirst()
-            .ifPresent(doc -> docs.putIfAbsent(doc.name(), doc));
+    for (Application application : applications) {
+      for (InstanceInfo instance : application.getInstances()) {
+        if (instance.getStatus() == InstanceStatus.UP) {
+          Doc.of(application.getName(), instance.getMetadata().get(METADATA_KEY))
+              .ifPresent(doc -> docs.putIfAbsent(doc.name(), doc));
+        }
       }
     }
     return List.copyOf(docs.values());
