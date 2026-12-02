@@ -93,8 +93,8 @@
 				`)
 			@endfor
 			<div class="flex gap-2">
-				<button class="btn btn-sm btn-primary">${t("menu.page.search")}</button>
-				<a class="btn btn-sm btn-ghost" href="${menuPath}">${t("menu.page.reset")}</a>
+				<button class="btn btn-sm btn-primary">@template._components.btnIcon(name = "search")${t("menu.page.search")}</button>
+				<a class="btn btn-sm btn-ghost" href="${menuPath}">@template._components.btnIcon(name = "reset")${t("menu.page.reset")}</a>
 			</div>
 		</form>
 	@endif
@@ -103,22 +103,26 @@
 		<span class="text-sm">${t("menu.page.total", usePage.total())}</span>
 		<span class="ml-auto flex flex-wrap gap-2">
 			@for(var action : usePage.insertActions())
-				<button class="btn btn-sm" hx-post="${menuPath}/action/${action.getId().toString()}/form" hx-target="#actionPanel">${action.getName()}</button>
+				<button class="btn btn-sm" hx-post="${menuPath}/action/${action.getId().toString()}/form" hx-target="#actionPanel">@template._components.btnIcon(name = "plus")${action.getName()}</button>
 				<%-- 엑셀로 여러 행 넣기(양식 내려받기 · 올리기, menu/bulkForm, 사용자 결정 11-26) --%>
-				<button class="btn btn-sm btn-ghost" hx-post="${menuPath}/action/${action.getId().toString()}/bulk-form" hx-target="#actionPanel">${t("menu.bulk.open", action.getName())}</button>
+				<button class="btn btn-sm btn-ghost" hx-post="${menuPath}/action/${action.getId().toString()}/bulk-form" hx-target="#actionPanel">@template._components.btnIcon(name = "upload")${t("menu.bulk.open", action.getName())}</button>
 			@endfor
 			<%-- 망복사: 고른 행을 다른 망 같은 메뉴로(NetCopyController /admin/netcopy/data, DMT2 3265fb4) --%>
 			@if(netcopyAdmin)
 				@for(var target : netcopyTargets)
 					<button class="btn btn-sm btn-ghost" hx-post="/admin/netcopy/data/prepare?target=${target}&menu=${menu.getId().toString()}"
-						hx-include="[name='rows']:checked" hx-target="#netcopyPanel">${t("netcopy.button", target)}</button>
+						hx-include="[name='rows']:checked" hx-target="#netcopyPanel">@template._components.btnIcon(name = "send")${t("netcopy.button", target)}</button>
 				@endfor
 			@endif
 			@for(var action : usePage.deleteActions())
-				<button class="btn btn-sm btn-error" hx-post="${menuPath}/action/${action.getId().toString()}/form" hx-include="[name='rows']:checked" hx-target="#actionPanel" data-row-delete="${action.getName()}">${t("menu.page.selected", action.getName())}</button>
+				<button class="btn btn-sm btn-error" hx-post="${menuPath}/action/${action.getId().toString()}/form" hx-include="[name='rows']:checked" hx-target="#actionPanel" data-row-delete="${action.getName()}">@template._components.btnIcon(name = "trash")${t("menu.page.selected", action.getName())}</button>
 			@endfor
 			@if(menu.isEnableExcel())
-				<a class="btn btn-sm" href="${menuPath}/excel?${searchQuery}${sortPart}">${t("menu.page.excel")}</a>
+				<a class="btn btn-sm" href="${menuPath}/excel?${searchQuery}${sortPart}">@template._components.btnIcon(name = "download")${t("menu.page.excel")}</a>
+			@endif
+			<%-- 관리 권한이 있으면 이 메뉴의 메뉴 관리 화면으로 바로(DMT2 b2c3308). netcopyAdmin = 관리 권한 --%>
+			@if(netcopyAdmin)
+				<a class="btn btn-sm" href="/admin/menu/${menu.getId().toString()}">@template._components.btnIcon(name = "settings")${t("menu.page.manage")}</a>
 			@endif
 		</span>
 	</div>

@@ -80,6 +80,9 @@
 	.btn-error { background-color: var(--color-error); color: var(--color-error-content); }
 	/* .btn:hover 가 특이도가 높아 덮으면 회색 바탕에 흰 글자가 된다(2026-11-17 실측) */
 	.btn-error:hover { background-color: color-mix(in oklab, var(--color-error) 88%, black); }
+	/* 줄 안 삭제처럼 덜 센 위험 단추: 테두리형 빨강(DMT2 23980c3) */
+	.btn-error-outline { background-color: transparent; border-color: var(--color-error); color: var(--color-error); }
+	.btn-error-outline:hover { background-color: color-mix(in oklab, var(--color-error) 10%, transparent); }
 	.btn-ghost { background-color: transparent; }
 	.btn-ghost:hover { background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent); }
 	.btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -422,7 +425,8 @@
 	.badge-warning { background-color: var(--color-warning); color: var(--color-warning-content); }
 	.badge-error { background-color: var(--color-error); color: var(--color-error-content); }
 
-	.alert { border-radius: var(--radius-field); padding: 0.75rem 1rem; font-size: 0.875rem; border: 1px solid; }
+	.alert { display: flex; align-items: flex-start; gap: 0.5rem; border-radius: var(--radius-field); padding: 0.75rem 1rem; font-size: 0.875rem; border: 1px solid; }
+	.alert-icon { display: inline-flex; padding-top: 0.125rem; }
 	.alert-error { border-color: var(--color-error); color: var(--color-error); background-color: color-mix(in oklab, var(--color-error) 8%, transparent); }
 	.alert-warning { border-color: var(--color-warning); color: var(--color-warning); background-color: color-mix(in oklab, var(--color-warning) 8%, transparent); }
 	.alert-info { border-color: var(--color-info); color: var(--color-info); background-color: color-mix(in oklab, var(--color-info) 8%, transparent); }

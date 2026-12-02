@@ -53,6 +53,6 @@
 		<p class="hint" data-picklist-empty hidden="${search.keywordCandidates().stream().anyMatch(c -> c.keywordOn())}">${t("admin.search.keyword.empty")}</p>
 	</section>
 	@template._components.formActions(content = @`
-		<button class="btn btn-sm btn-primary">${t("admin.search.save")}</button>
+		<button class="btn btn-sm btn-primary">@template._components.btnIcon(name = "check")${t("admin.search.save")}</button>
 	`)
 </form>

@@ -20,7 +20,7 @@
 
 <%-- 변경 이력은 메뉴 관리 화면과 같게 제목 줄 오른쪽 끝(사용자 결정 11-26) --%>
 @template._layout.layout(title = t("admin.table.title", targetNoun, dbTable.getTableName()), breadcrumb = breadcrumb, titleActions = @`
-	<a class="btn btn-sm" href="/admin/table/${tableId}/history${menuQuery}">${t("admin.history.title")}</a>
+	<a class="btn btn-sm" href="/admin/table/${tableId}/history${menuQuery}">@template._components.btnIcon(name = "history")${t("admin.history.title")}</a>
 `, content = @`
 	@template._components.alert(message = error)
 	<%-- 정렬 허용을 정할 때 보도록 필드 표 위에 둔다(메뉴 관리 화면과 같은 표) --%>
@@ -32,7 +32,7 @@
 		<form method="post" action="/admin/netcopy/table/${tableId}/copy-keys${menuQuery}" class="flex flex-wrap items-center gap-2">
 			<input class="input input-sm font-mono w-80" name="copyKeys" value="${String.join(", ", dbTable.getCopyKeys())}"
 				placeholder="${t("admin.table.copyKeys.placeholder")}" aria-label="${t("admin.table.copyKeys")}" />
-			<button class="btn btn-sm">${t("common.save")}</button>
+			<button class="btn btn-sm btn-primary">@template._components.btnIcon(name = "check")${t("common.save")}</button>
 		</form>
 	`)
 	<%-- 열 설명은 표 머리의 ⓘ(설명은 아래로 펼쳐져 행 위에 뜬다, 오른쪽 열은 왼쪽으로 - help alignEnd). 카드 도움말은 공통 설명만.

@@ -10,7 +10,7 @@
 
 <%-- 전체 설정 변경 이력은 화면 제목(프로젝트 관리) 줄 오른쪽 끝, 그 프로젝트의 이력은 프로젝트 줄 오른쪽 끝(사용자 결정 11-24) --%>
 @template._layout.layout(title = t("admin.index.title"), titleActions = @`
-	<a class="btn btn-sm" href="/admin/history">${t("admin.history.allTitle")}</a>
+	<a class="btn btn-sm" href="/admin/history">@template._components.btnIcon(name = "history")${t("admin.history.allTitle")}</a>
 `, content = @`
 	@template._components.alert(message = error)
 
@@ -72,9 +72,9 @@
 						<%-- 망복사: 이 프로젝트의 메뉴를 골라 다른 망 dynamiccrud2 로 설정 복사 --%>
 						@for(var target : netcopyTargets)
 							<a class="btn btn-sm" href="/admin/netcopy?project=${projectId}&target=${target}"
-								hx-get="/admin/netcopy?project=${projectId}&target=${target}" hx-target="#netcopyPanel">${t("netcopy.button", target)}</a>
+								hx-get="/admin/netcopy?project=${projectId}&target=${target}" hx-target="#netcopyPanel">@template._components.btnIcon(name = "send")${t("netcopy.button", target)}</a>
 						@endfor
-						<a class="btn btn-sm" href="/admin/project/${projectId}/history">${t("admin.history.settingsTitle")}</a>
+						<a class="btn btn-sm" href="/admin/project/${projectId}/history">@template._components.btnIcon(name = "history")${t("admin.history.settingsTitle")}</a>
 					</span>
 				</div>
 

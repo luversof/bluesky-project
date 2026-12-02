@@ -29,14 +29,14 @@
 <%-- 변경 이력 · 메뉴 복사 · 메뉴 삭제는 화면 제목(메뉴 관리) 줄 오른쪽 끝(사용자 결정 11-24 - 예전엔 제목 아래 따로 한 줄) --%>
 @template._layout.layout(title = t("admin.menu.title", menuPath == null ? menu.getName() : menuPath), breadcrumb = breadcrumb,
 	titleAfter = apiBase == null ? null : @`<a class="hint font-mono hover:underline" href="${apiBase}" title="${t("admin.openUse")}">${apiBase}</a>`, titleActions = @`
-	<a class="btn btn-sm" href="/admin/menu/${menuId}/history">${t("admin.history.title")}</a>
+	<a class="btn btn-sm" href="/admin/menu/${menuId}/history">@template._components.btnIcon(name = "history")${t("admin.history.title")}</a>
 	<%-- 복사: 같은 메인 메뉴에 쿼리 · 검색 설정까지 그대로, 숨김으로 만든다(MenuService.copyMenu) --%>
 	<span class="inline-flex items-center gap-1">
-		<button type="button" class="btn btn-sm" data-toggle="copy-menu" aria-controls="copy-menu" aria-expanded="false">${t("admin.menu.copy")}</button>
+		<button type="button" class="btn btn-sm" data-toggle="copy-menu" aria-controls="copy-menu" aria-expanded="false">@template._components.btnIcon(name = "copy")${t("admin.menu.copy")}</button>
 		@template._components.help(text = t("admin.menu.copy.hint"), label = t("admin.menu.copy.helpLabel"), alignEnd = true)
 	</span>
 	<form method="post" action="/admin/menu/${menuId}/delete">
-		<button class="btn btn-sm btn-error" data-confirm="${t("admin.menu.deleteConfirm")}">${t("admin.menu.delete")}</button>
+		<button class="btn btn-sm btn-error" data-confirm="${t("admin.menu.deleteConfirm")}">@template._components.btnIcon(name = "trash")${t("admin.menu.delete")}</button>
 	</form>
 `, content = @`
 	@template._components.codeNameForm(formId = "copy-menu", action = "/admin/menu/" + menuId + "/copy", noun = t("admin.menu.copy.noun"),
@@ -55,7 +55,7 @@
 
 	@template._components.card(title = t("admin.menu.basic"), actions = @`
 		<%-- 컬럼 라벨 · 입력 형식 · 정렬 허용 · 수정 가능은 테이블 단위 필드 화면에서 정한다(같은 테이블을 쓰는 메뉴가 공유) --%>
-		<a class="btn btn-sm" href="/admin/table/${dbTable.getId().toString()}?menu=${menuId}">${t("admin.table.name", targetNoun)}</a>
+		<a class="btn btn-sm" href="/admin/table/${dbTable.getId().toString()}?menu=${menuId}">@template._components.btnIcon(name = "table")${t("admin.table.name", targetNoun)}</a>
 	`, body = @`
 		<%-- 메뉴를 만들 때 고른 데이터 출처: 메뉴의 정체라 부연(우상단 작은 글씨)이 아니라 맨 위 첫 줄에 --%>
 		@template._components.sourceInfo(dbTable = dbTable, databaseType = databaseType, targetNoun = targetNoun, cssClass = "mb-3 pb-3 border-b border-base-300")
@@ -82,18 +82,18 @@
 					<input class="checkbox" type="checkbox" name="enableExcel" value="true" checked="${menu.isEnableExcel()}" /> ${t("field.enableExcel")}
 				</label>
 				@template._components.help(text = t("field.enableDisplay.help"), label = t("common.helpFor", t("field.enableDisplay")), forId = "enableDisplay")
-				<button class="btn btn-sm btn-primary ml-auto">${t("common.save")}</button>
+				<button class="btn btn-sm btn-primary ml-auto">@template._components.btnIcon(name = "check")${t("common.save")}</button>
 			</div>
 		</form>
 	`)
 
 	@template._components.card(title = t("admin.menu.queries"), help = t("admin.menu.queries.help"), actions = @`
 		<%-- 쿼리 입력 · 수정은 이 화면의 레이어(queryDialog)로 연다. href 는 새 탭으로 열 때(단독 화면) --%>
-		<a class="btn btn-sm" href="/admin/menu/${menuId}/query/new?kind=INSERT" hx-get="/admin/menu/${menuId}/query/new?kind=INSERT" hx-target="#queryPanel">${t("admin.query.addInsert")}</a>
-		<a class="btn btn-sm" href="/admin/menu/${menuId}/query/new?kind=UPDATE" hx-get="/admin/menu/${menuId}/query/new?kind=UPDATE" hx-target="#queryPanel">${t("admin.query.addUpdate")}</a>
-		<a class="btn btn-sm" href="/admin/menu/${menuId}/query/new?kind=DELETE" hx-get="/admin/menu/${menuId}/query/new?kind=DELETE" hx-target="#queryPanel">${t("admin.query.addDelete")}</a>
+		<a class="btn btn-sm" href="/admin/menu/${menuId}/query/new?kind=INSERT" hx-get="/admin/menu/${menuId}/query/new?kind=INSERT" hx-target="#queryPanel">@template._components.btnIcon(name = "plus")${t("admin.query.addInsert")}</a>
+		<a class="btn btn-sm" href="/admin/menu/${menuId}/query/new?kind=UPDATE" hx-get="/admin/menu/${menuId}/query/new?kind=UPDATE" hx-target="#queryPanel">@template._components.btnIcon(name = "edit")${t("admin.query.addUpdate")}</a>
+		<a class="btn btn-sm" href="/admin/menu/${menuId}/query/new?kind=DELETE" hx-get="/admin/menu/${menuId}/query/new?kind=DELETE" hx-target="#queryPanel">@template._components.btnIcon(name = "trash")${t("admin.query.addDelete")}</a>
 		<%-- 쿼리 실행(DMT2 4211edc · a09a4a4): 저장하지 않고 조회를 실행해 보거나, 여러 줄 INSERT · UPDATE · DELETE 를 검사(롤백) 뒤 반영하는 레이어(같은 queryDialog) --%>
-		<button type="button" class="btn btn-sm" hx-get="/admin/menu/${menuId}/query/test" hx-target="#queryPanel">${t("admin.query.testRead")}</button>
+		<button type="button" class="btn btn-sm" hx-get="/admin/menu/${menuId}/query/test" hx-target="#queryPanel">@template._components.btnIcon(name = "play")${t("admin.query.testRead")}</button>
 	`, body = @`
 		<table class="table" aria-label="${t("admin.menu.queries")}">
 			<thead><tr><th>${t("index.col.kind")}</th><th>${t("field.name")}</th><th>${t("field.authority")}</th><th>${t("admin.query.col.query")}</th><th></th></tr></thead>
@@ -107,10 +107,10 @@
 						<td class="font-mono text-xs max-w-0 w-full truncate" title="${query.getQueryText()}">${query.getQueryText()}</td>
 						<td class="w-px">
 							<div class="flex items-center justify-end gap-1">
-								<a class="btn btn-sm" href="${editUrl}" hx-get="${editUrl}" hx-target="#queryPanel" aria-label="${t("admin.query.editItem", query.getName())}">✎ ${t("common.edit")}</a>
+								<a class="btn btn-sm" href="${editUrl}" hx-get="${editUrl}" hx-target="#queryPanel" aria-label="${t("admin.query.editItem", query.getName())}">@template._components.btnIcon(name = "edit")${t("common.edit")}</a>
 								@if(query.getKind() != QueryKind.READ)
 									<form method="post" action="${editUrl}/delete">
-										<button class="btn btn-sm btn-ghost text-error" data-confirm="${t("admin.query.deleteConfirm")}" aria-label="${t("admin.deleteItem", query.getName())}">${t("common.delete")}</button>
+										<button class="btn btn-sm btn-error-outline" data-confirm="${t("admin.query.deleteConfirm")}" aria-label="${t("admin.deleteItem", query.getName())}">@template._components.btnIcon(name = "trash")${t("common.delete")}</button>
 									</form>
 								@endif
 							</div>
@@ -140,7 +140,7 @@
 						</div>
 					@endfor
 				</div>
-				<button class="btn btn-sm btn-primary ml-auto">${t("common.save")}</button>
+				<button class="btn btn-sm btn-primary ml-auto">@template._components.btnIcon(name = "check")${t("common.save")}</button>
 			</form>
 		`)
 	@endif
