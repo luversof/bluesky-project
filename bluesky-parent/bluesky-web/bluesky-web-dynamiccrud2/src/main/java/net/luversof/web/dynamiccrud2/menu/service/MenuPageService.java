@@ -172,7 +172,8 @@ public class MenuPageService {
       InputType inputType,
       boolean required,
       String value,
-      Map<String, String> options) {}
+      Map<String, String> options,
+      String placeholder) {}
 
   /**
    * 사용 화면 검색 입력.
@@ -203,7 +204,8 @@ public class MenuPageService {
       String valueTo,
       Map<String, String> options,
       boolean tooMany,
-      boolean required) {}
+      boolean required,
+      String placeholder) {}
 
   /** 검색 셀렉트 "DB 값 전체" 의 최대 개수 - 넘으면 입력칸으로 */
   static final int DISTINCT_LIMIT = 200;
@@ -249,7 +251,9 @@ public class MenuPageService {
       String value,
       boolean readonly,
       Map<String, String> options,
-      boolean json) {}
+      boolean json,
+      String placeholder,
+      String help) {}
 
   private static Map<String, String> optionsOf(DbField field) {
     return field == null ? Map.of() : field.valueOptionMap();
@@ -499,7 +503,9 @@ public class MenuPageService {
               readonly && rows.size() > 1 ? null : value,
               readonly,
               optionsOf(field),
-              field != null && ValueConverter.isJson(field.getDataType())));
+              field != null && ValueConverter.isJson(field.getDataType()),
+              field == null ? null : field.getPlaceholder(),
+              field == null ? null : field.getHelp()));
     }
     return new ActionForm(ctx.menu(), query, fields, rows);
   }
@@ -1060,7 +1066,8 @@ public class MenuPageService {
               field == null || field.getInputType() == null ? InputType.TEXT : field.getInputType(),
               setting.required(),
               raw == null ? "" : raw,
-              optionsOf(field)));
+              optionsOf(field),
+              field == null ? null : field.getPlaceholder()));
       if ((raw == null || raw.isEmpty()) && setting.defaultValue() != null) {
         raw = setting.defaultValue();
       }
@@ -1194,7 +1201,8 @@ public class MenuPageService {
               valueTo,
               options,
               tooMany,
-              item.required()));
+              item.required(),
+              field == null ? null : field.getPlaceholder()));
       var param = "_f" + index;
       var paramTo = "_f" + index + "_to";
       index++;

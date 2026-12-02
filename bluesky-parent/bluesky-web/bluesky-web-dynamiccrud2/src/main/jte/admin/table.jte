@@ -49,7 +49,7 @@
 			<thead>
 				<tr>
 					<th>${t("admin.table.col.column")}</th><th>${t("admin.table.col.dbType")}</th>
-					@for(var col : java.util.List.of("label", "inputType", "maxLength", "options", "dateFormat", "sort", "update"))
+					@for(var col : java.util.List.of("label", "inputType", "maxLength", "options", "dateFormat", "placeholder", "fieldHelp", "sort", "update"))
 						<th class="whitespace-nowrap">${t("admin.table.col." + col)}
 							@template._components.help(text = t("admin.table.col." + col + ".help"), label = t("admin.table.col.helpLabel", t("admin.table.col." + col)),
 								alignEnd = col.equals("sort") || col.equals("update"))</th>
@@ -82,6 +82,8 @@
 						<td><input class="input input-sm w-24" type="number" min="1" form="${formId}" name="maxLength" value="${field.getMaxLength()}" aria-label="${t("admin.table.aria.maxLength", field.getColumnName())}" /></td>
 						<td><textarea class="textarea textarea-sm w-48 font-mono" rows="2" form="${formId}" name="valueOptions" placeholder="1=…&#10;0=…" aria-label="${t("admin.table.aria.options", field.getColumnName())}">${field.getValueOptions()}</textarea></td>
 						<td><input class="input input-sm w-36 font-mono" form="${formId}" name="dateFormat" value="${field.getDateFormat()}" placeholder="yyyy-MM-dd" aria-label="${t("admin.table.aria.dateFormat", field.getColumnName())}" /></td>
+						<td><input class="input input-sm w-36" form="${formId}" name="placeholder" value="${field.getPlaceholder()}" maxlength="100" aria-label="${t("admin.table.aria.placeholder", field.getColumnName())}" /></td>
+						<td><textarea class="textarea textarea-sm w-48" rows="2" form="${formId}" name="help" aria-label="${t("admin.table.aria.fieldHelp", field.getColumnName())}">${field.getHelp()}</textarea></td>
 						<td>
 							<%-- 체크하면(정렬 허용) 인덱스를 쓰는지 보인다(.sort-cell:has(:checked), CSS 만) --%>
 							<div class="sort-cell flex items-center gap-1">

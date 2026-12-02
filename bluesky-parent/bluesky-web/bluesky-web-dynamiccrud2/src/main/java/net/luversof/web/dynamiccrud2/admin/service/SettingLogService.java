@@ -238,6 +238,8 @@ public class SettingLogService {
     map.put("updatable", String.valueOf(field.isUpdatable()));
     map.put("valueOptions", field.getValueOptions());
     map.put("dateFormat", field.getDateFormat());
+    map.put("placeholder", field.getPlaceholder());
+    map.put("help", field.getHelp());
     return map;
   }
 

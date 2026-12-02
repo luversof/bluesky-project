@@ -38,7 +38,8 @@ public class DbField {
    * 값만 열, UDP-6627). 키: label(사용자 지정 라벨, 화면 제목 = 쿼리 별칭 → label → dbComment → columnName) ·
    * inputType(늘 있음 - 옛 칸 이관 표시도 겸함) · required · maxLength · sortable · sortableUserSet(사용자가 바꿨으면
    * "컬럼 다시 읽기" 가 덮어쓰지 않는다) · updatable(수정 작업에서 값을 바꿀 수 있는가, PK · unique · 자동 증가는 처음에 false. 없으면 아직
-   * 정하지 않은 것 - 사용 화면이 처음 쓸 때 "컬럼 다시 읽기" 로 채운다) · updatableUserSet · valueOptions · dateFormat
+   * 정하지 않은 것 - 사용 화면이 처음 쓸 때 "컬럼 다시 읽기" 로 채운다) · updatableUserSet · valueOptions · dateFormat ·
+   * placeholder · help(입력 · 수정 · 검색칸 예시 글자와 입력 폼 라벨 옆 도움말 - DMT2 5ad706c)
    */
   @Column("options")
   private java.util.Map<String, Object> options;
@@ -53,6 +54,8 @@ public class DbField {
   private static final String UPDATABLE_USER_SET = "updatableUserSet";
   private static final String VALUE_OPTIONS = "valueOptions";
   private static final String DATE_FORMAT = "dateFormat";
+  private static final String PLACEHOLDER = "placeholder";
+  private static final String HELP = "help";
 
   public java.util.Map<String, Object> getOptions() {
     return options;
@@ -97,6 +100,24 @@ public class DbField {
 
   public void setDateFormat(String dateFormat) {
     setOption(DATE_FORMAT, dateFormat);
+  }
+
+  /** 입력 · 수정 · 검색칸에 흐리게 보이는 예시 글자 */
+  public String getPlaceholder() {
+    return option(PLACEHOLDER);
+  }
+
+  public void setPlaceholder(String placeholder) {
+    setOption(PLACEHOLDER, placeholder);
+  }
+
+  /** 입력 · 수정 폼 라벨 옆 ⓘ 도움말 */
+  public String getHelp() {
+    return option(HELP);
+  }
+
+  public void setHelp(String help) {
+    setOption(HELP, help);
   }
 
   /** 값 목록을 저장값 → 표시(적은 순서)로. 없으면 빈 맵 */

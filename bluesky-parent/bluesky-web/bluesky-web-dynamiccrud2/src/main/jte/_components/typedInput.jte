@@ -15,9 +15,11 @@
 @param Map<String, String> options = java.util.Map.of()
 <%-- json: json · jsonb 컬럼 - 여러 줄(내용만큼 커짐) · 고정폭, 열 때 보기 좋게 펼치고 보내기 전에 JSON 형식 검사(js/ui.js [data-json]) --%>
 @param boolean json = false
+<%-- placeholder: 비어 있을 때 흐린 예시 글자(테이블 필드 관리의 placeholder). 셀렉트 · 참거짓에는 없다 --%>
+@param String placeholder = null
 
 @if(json && (options == null || options.isEmpty()))
-	<textarea id="${id}" class="textarea textarea-autogrow code w-full" name="${name}" rows="3" spellcheck="false" data-json
+	<textarea id="${id}" class="textarea textarea-autogrow code w-full" name="${name}" rows="3" spellcheck="false" data-json placeholder="${placeholder}"
 		data-json-invalid="${net.luversof.web.dynamiccrud2.config.Msg.t("component.json.invalid")}"
 		required="${required && !readonly}" readonly="${readonly}">${value}</textarea>
 @elseif(options != null && !options.isEmpty())
@@ -31,7 +33,7 @@
 		@endif
 	</select>
 @elseif(inputType == InputType.TEXTAREA)
-	<textarea id="${id}" class="textarea w-full" name="${name}" rows="4" maxlength="${maxLength}" required="${required && !readonly}" readonly="${readonly}">${value}</textarea>
+	<textarea id="${id}" class="textarea w-full" name="${name}" rows="4" maxlength="${maxLength}" placeholder="${placeholder}" required="${required && !readonly}" readonly="${readonly}">${value}</textarea>
 @elseif(inputType == InputType.BOOLEAN)
 	<select id="${id}" class="select ${small ? "select-sm" : "w-full"}" name="${name}" required="${required && !readonly}" disabled="${readonly}">
 		<option value="">-</option>
@@ -39,7 +41,7 @@
 		<option value="false" selected="${"false".equals(value)}">false</option>
 	</select>
 @else
-	<input id="${id}" class="input ${small ? "input-sm" : "w-full"}" name="${name}" value="${value}" required="${required && !readonly}" maxlength="${maxLength}" readonly="${readonly}"
+	<input id="${id}" class="input ${small ? "input-sm" : "w-full"}" name="${name}" value="${value}" required="${required && !readonly}" maxlength="${maxLength}" readonly="${readonly}" placeholder="${placeholder}"
 		type="${inputType == InputType.NUMBER ? "number" : inputType == InputType.DATE ? "date" : inputType == InputType.DATETIME ? "datetime-local" : "text"}"
 		step="${inputType == InputType.NUMBER ? "any" : inputType == InputType.DATETIME ? "1" : null}" />
 @endif

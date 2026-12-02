@@ -200,7 +200,7 @@ public class AdminQueryApiController {
 
   @Operation(
       summary = "필드 표시 설정 바꾸기",
-      description = "라벨 · 입력 형식 · 최대 길이 · 정렬 허용 · 수정 가능 · 값 목록 · 날짜 형식")
+      description = "라벨 · 입력 형식 · 최대 길이 · 정렬 허용 · 수정 가능 · 값 목록 · 날짜 형식 · placeholder · 도움말")
   @PutMapping("/tables/{id}/fields/{columnName}")
   public TableView updateField(
       @PathVariable UUID id, @PathVariable String columnName, @RequestBody FieldUpdate body) {
@@ -214,7 +214,9 @@ public class AdminQueryApiController {
             body.sortable(),
             body.updatable(),
             body.valueOptions(),
-            body.dateFormat()));
+            body.dateFormat(),
+            body.placeholder(),
+            body.help()));
   }
 
   @Operation(summary = "컬럼 다시 읽기", description = "DB 의 컬럼 · 타입을 다시 읽는다(사용자가 고친 값은 유지, 바뀐 컬럼은 이력에)")

@@ -89,7 +89,7 @@
 			@endfor
 			@for(var field : usePage.searchFields())
 				@template._components.field(label = field.header(), forId = "s-" + field.name(), required = field.required(), inline = true, content = @`
-					@template._components.typedInput(id = "s-" + field.name(), name = "s." + field.name(), value = field.value(), inputType = field.inputType(), small = true, options = field.options())
+					@template._components.typedInput(id = "s-" + field.name(), name = "s." + field.name(), value = field.value(), inputType = field.inputType(), small = true, options = field.options(), placeholder = field.placeholder())
 				`)
 			@endfor
 			<div class="flex gap-2">

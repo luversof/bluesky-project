@@ -28,9 +28,9 @@
 		@for(var field : form.fields())
 			!{var value = inputs.containsKey(field.name()) ? inputs.get(field.name()) : field.value();}
 			@template._components.field(label = field.header(), forId = "v-" + field.name(), required = field.required() && !field.readonly(),
-				hint = field.readonly() ? t("menu.action.readonly") : null, content = @`
+				hint = field.readonly() ? t("menu.action.readonly") : null, help = field.help(), content = @`
 				@template._components.typedInput(id = "v-" + field.name(), name = "v." + field.name(), value = value,
-					inputType = field.inputType(), required = field.required(), maxLength = field.maxLength(), readonly = field.readonly(), options = field.options(), json = field.json())
+					inputType = field.inputType(), required = field.required(), maxLength = field.maxLength(), readonly = field.readonly(), options = field.options(), json = field.json(), placeholder = field.placeholder())
 			`)
 		@endfor
 	</div>

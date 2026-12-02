@@ -947,6 +947,8 @@ public class AdminController {
       @RequestParam(defaultValue = "false") boolean updatable,
       @RequestParam(required = false) String valueOptions,
       @RequestParam(required = false) String dateFormat,
+      @RequestParam(required = false) String placeholder,
+      @RequestParam(required = false) String help,
       @RequestParam(required = false) UUID menu,
       RedirectAttributes redirect) {
     try {
@@ -959,7 +961,9 @@ public class AdminController {
           sortable,
           updatable,
           valueOptions,
-          dateFormat);
+          dateFormat,
+          placeholder,
+          help);
     } catch (IllegalArgumentException e) {
       redirect.addFlashAttribute("error", e.getMessage());
     }

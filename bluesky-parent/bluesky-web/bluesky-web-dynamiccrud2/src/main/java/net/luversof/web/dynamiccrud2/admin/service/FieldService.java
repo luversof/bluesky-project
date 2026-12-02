@@ -141,7 +141,9 @@ public class FieldService {
       boolean sortable,
       boolean updatable,
       String valueOptions,
-      String dateFormat) {
+      String dateFormat,
+      String placeholder,
+      String help) {
     if (!ValueConverter.isDateFormat(dateFormat)) {
       throw new IllegalArgumentException(Msg.t("admin.table.dateFormat.invalid", dateFormat));
     }
@@ -157,6 +159,8 @@ public class FieldService {
     field.setMaxLength(maxLength);
     field.setValueOptions(valueOptions == null ? null : valueOptions.strip());
     field.setDateFormat(dateFormat == null ? null : dateFormat.strip());
+    field.setPlaceholder(placeholder == null ? null : placeholder.strip());
+    field.setHelp(help == null ? null : help.strip());
     if (field.isSortable() != sortable) {
       field.setSortable(sortable && !field.isVirtual());
       field.setSortableUserSet(true);

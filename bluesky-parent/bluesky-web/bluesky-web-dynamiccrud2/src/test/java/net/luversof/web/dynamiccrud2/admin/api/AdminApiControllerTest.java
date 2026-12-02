@@ -230,7 +230,9 @@ class AdminApiControllerTest implements GeneralWebTest {
             field.isSortable(),
             field.isUpdatable(),
             field.getValueOptions(),
-            field.getDateFormat());
+            field.getDateFormat(),
+            field.getPlaceholder(),
+            field.getHelp());
       }
       menuService.deleteMenu(menu.getId());
       if (preexisting.isEmpty()) {

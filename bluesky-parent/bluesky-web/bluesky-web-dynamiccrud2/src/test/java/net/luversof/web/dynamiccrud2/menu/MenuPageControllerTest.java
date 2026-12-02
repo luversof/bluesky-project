@@ -748,7 +748,9 @@ class MenuPageControllerTest implements GeneralWebTest {
         field.isSortable(),
         field.isUpdatable(),
         valueOptions,
-        field.getDateFormat());
+        field.getDateFormat(),
+        field.getPlaceholder(),
+        field.getHelp());
     return before;
   }
 
