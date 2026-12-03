@@ -2037,16 +2037,18 @@ public class TradeProfitService {
     };
   }
 
-  private List<TradeProfitTimeSeriesPoint> applyGranularity(
+  List<TradeProfitTimeSeriesPoint> applyGranularity(
       List<TradeProfitTimeSeriesPoint> series, String granularity, ZoneId zoneId) {
+    // AUTO: 일별은 400 점(1 년 남짓)까지 그대로, 주는 1,500 점(약 4 년)까지, 그 위는 달. 예전 기준(180 · 730)은 1 년을 주 56 점으로
+    // 줄여 PC 폭 그래프의 선이 성겼다(2026-12-03).
     boolean weekly =
         "WEEKLY".equalsIgnoreCase(granularity)
             || ("AUTO".equalsIgnoreCase(granularity)
-                && series.size() > 180
-                && series.size() <= 730);
+                && series.size() > 400
+                && series.size() <= 1500);
     boolean monthly =
         "MONTHLY".equalsIgnoreCase(granularity)
-            || ("AUTO".equalsIgnoreCase(granularity) && series.size() > 730);
+            || ("AUTO".equalsIgnoreCase(granularity) && series.size() > 1500);
     if (!weekly && !monthly) {
       return series;
     }

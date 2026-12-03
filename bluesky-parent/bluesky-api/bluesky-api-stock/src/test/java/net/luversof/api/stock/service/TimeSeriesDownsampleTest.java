@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
@@ -60,6 +61,29 @@ class TimeSeriesDownsampleTest {
     assertThat(first.tradeCount()).isEqualTo(4);
     assertThat(first.tradeVolume()).isEqualTo(13);
     assertThat(weekly.get(1).date()).isEqualTo(LocalDate.parse("2027-01-04"));
+  }
+
+  private static List<TradeProfitTimeSeriesPoint> days(int count) {
+    LocalDate start = LocalDate.parse("2020-01-01");
+    return IntStream.range(0, count)
+        .mapToObj(i -> point(start.plusDays(i).toString(), "100", "0", 0, 0))
+        .toList();
+  }
+
+  @Test
+  void AUTO_는_400_점까지_일별이고_401_점부터_주_1501_점부터_달() {
+    var service = new TradeProfitService(null, null, null, null, null, null);
+    assertThat(service.applyGranularity(days(400), "AUTO", KST)).hasSize(400);
+    for (int count : new int[] {401, 1500}) {
+      var series = days(count);
+      assertThat(service.applyGranularity(series, "AUTO", KST))
+          .isEqualTo(service.applyGranularity(series, "WEEKLY", KST))
+          .hasSizeLessThan(count / 6);
+    }
+    var monthly = days(1501);
+    assertThat(service.applyGranularity(monthly, "AUTO", KST))
+        .isEqualTo(service.applyGranularity(monthly, "MONTHLY", KST))
+        .hasSizeLessThan(60);
   }
 
   @Test
