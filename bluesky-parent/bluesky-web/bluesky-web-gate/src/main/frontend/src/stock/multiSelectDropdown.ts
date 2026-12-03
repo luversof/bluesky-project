@@ -358,7 +358,7 @@
 		// 카드 자체 라벨은 컬럼 라벨과 중복 → 숨기고, 카드 외곽 스타일은 평평하게.
 		if (labelEl) labelEl.style.display = "none";
 		card.classList.remove(
-			"rounded-2xl",
+			"rounded-box",
 			"border",
 			"border-base-200",
 			"bg-base-200/35",

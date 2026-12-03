@@ -137,7 +137,9 @@
 | `/api/books/{bookId}/entries` | GET · POST | MEMBER | `?from&to&q&categoryId&assetId` 검색 · 추가 |
 | `/api/books/{bookId}/entries/{id}` | PUT · DELETE | MEMBER | 수정 · 삭제 |
 | `/api/books/{bookId}/stats/month` | GET `?month=2026-11` | MEMBER | 기간, 일별 수입·지출 합, 분류별 합(통화별) |
-| `/api/books/{bookId}/stats/trend` | GET `?months=12` | MEMBER | 월별 수입·지출 합(통화별) |
+| `/api/books/{bookId}/stats/trend` | GET `?months=12` 또는 `?start&end` | MEMBER | 월별 수입·지출 합(통화별) |
+| `/api/books/{bookId}/stats/categories` | GET `?start&end[&assetId][&q]` | MEMBER | 월 · 분류 · 통화별 합(최대 240개월). `assetId` 는 은행이면 연결된 체크카드 내역까지, `q` 는 내용 · 메모 부분 일치 |
+| `/api/books/{bookId}/stats/balances` | GET `?start&end` | MEMBER | 달마다 그 달 끝의 자산별 잔액(은행은 연결된 체크카드 사용을 뺀다) |
 
 - `q` 는 내용·메모를 부분 일치(`ILIKE`)로 찾는다.
 - 기간 계산(`month` 를 `from~to` 로 바꾸는 일)은 API 가 `monthStartDay` 로 한 곳에서 한다.
@@ -150,7 +152,9 @@
 | `/bookkeeping/invite/{token}` | 초대 미리보기·수락 |
 | `/bookkeeping/{bookId}` | 월 화면: 달력(날짜별 수입·지출 합), 일별 내역, 통화별 월 합계, 검색(기간·내용·메모·분류·자산), 이전/다음 달 |
 | `/bookkeeping/{bookId}/assets` | 그룹(kind)별 자산·잔액, 자산을 누르면 그 자산의 내역 |
-| `/bookkeeping/{bookId}/stats` | 대분류 원 그래프(누르면 소분류), 12개월 수입·지출 막대, 통화 선택 |
+| `/bookkeeping/{bookId}/overview` | 개요 대시보드: 이번 달 수입 · 지출 · 저축률, 순자산 추이, 지출 많은 분류, 최근 내역 |
+| `/bookkeeping/{bookId}/analysis` | 분석: 기간 + 조건(자산 · 분류 · 내용 · 메모)으로 요약 · 추이 · 분류별 · 분류 × 월 표 · 큰 지출 |
+| `/bookkeeping/{bookId}/networth` | 자산 추이: 달마다 순자산 · 자산별 잔액 |
 | `/bookkeeping/{bookId}/settings` | 가계부 정보, 분류·자산 편집(위/아래 단추), 멤버·초대 링크 |
 
 - 구현 방식(2026-11-03, 6-1 · 6-2):
@@ -161,7 +165,13 @@
   - 문구는 `bookkeepingUiMessage(_ko).properties` 에 둔다(`spring.messages.basename` 에 추가). 렌더 · 도우미 시험은 `BookkeepingScreenTest`.
   - 실패는 리다이렉트 + 플래시로 넘기지 않고 그 자리에서 다시 그린다(400 등). 게이트 세션 저장소(api-user `createSession`)가 지운 속성을 지우지 않아 플래시가 계속 남았다(2026-11-03 실측). 이 저장소 문제는 별도 작업으로 고쳤다(미배포).
 - 6-3 자산(`BookkeepingAssetViewController`, `AssetGroups`, `assets.jte`): 종류별 묶음 · 통화별 소계 · 보이는 자산 총액(음수 포함), 숨긴 자산은 접어 둔다. 자산을 누르면 월 화면의 자산 필터. 월 이동 링크는 필터(검색어 · 분류 · 자산)를 유지한다.
-- 6-5 통계(`BookkeepingStatsViewController`, `StatsView`, `stats.jte`): 한 통화씩, 대분류별 도넛 + 같은 수치의 표(줄을 누르면 그 대분류의 소분류 · "직접" 몫), 최근 12개월 수입 · 지출 막대. 차트 데이터는 canvas `data-bk-data`(JSON)로 싣고 nonce 인라인 스크립트가 Chart.js(`/js/vendor/chart.umd.min.js`)로 그린다. 표가 키보드 경로다.
+- 6-5 분석(`BookkeepingStatsViewController.analysis`, `StatsView`, `analysis.jte`, 2026-12-03 통합): 수입 · 지출, 분류별, 월간 리포트 세 화면이 모두 "기간의 수입 · 지출을 나눠 본다" 여서 하나로 합쳤다.
+  - 위: 공통 기간 줄(`periodBar`, 기본 이번 달 · 전체까지)과 조건(자산 · 분류 · 내용 · 메모 · 통화 · 전년 비교). 조건은 기간을 바꿔도 주소에 남는다.
+  - 요약 줄: 수입 · 지출 · 순수입 · 저축률과 비교(전기, 전년 비교를 켜면 전년 같은 기간). 한 달 · 조건 없음이면 순자산 변화도(옛 월간 리포트).
+  - 본문: 추이 막대 · 칸별 표(칸이 둘 이상일 때, 월 칸을 누르면 같은 조건의 그 달), 지출 · 수입 분류별(도넛 + 표, 줄을 누르면 화면 전체가 그 분류로 걸러진다), 분류 × 칸 표(칸을 누르면 그 달 그 분류 내역), 큰 지출 5건과 "이 조건의 내역" 링크.
+  - 자료는 api `/stats/categories` 한 번(조건 포함)이고 추이도 거기서 만든다(`StatsView.monthTotals`). 분류 조건은 게이트가 거른다(대분류면 소분류까지).
+  - 옛 주소 `/stats` · `/cashflow` 는 같은 파라미터로 `/analysis` 로, `/report?month=` 는 그 달 하나를 고른 분석으로 넘긴다.
+  - 차트 데이터는 canvas `data-bk-data`(JSON)로 싣고 nonce 인라인 스크립트가 Chart.js(`/js/vendor/chart.umd.min.js`)로 그린다. 표가 키보드 경로다.
 - 6-4 설정(`BookkeepingSettingsViewController`, `settings.jte` + 조각 5개): 성공은 `?notice=saved|deleted|hidden` 으로 PRG, 수정 줄은 `?editAsset=` · `?editCategory=`. 초대 링크는 만든 직후 한 번만 보인다. 멤버 이름은 `BoardUserInfoService.fetchUsernames`. 가계부 삭제는 확인 칸 필수.
 - 내역 입력·수정은 수입/지출/이체 탭이 있는 모달 하나로 한다.
   - 날짜는 오늘 또는 달력에서 고른 날로 채운다.

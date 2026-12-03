@@ -40,13 +40,13 @@
 			<%-- ⚠ 이름이 아니라 토큰을 보여준다. 원본 데이터에 "이 토큰이 어느 유니크인지" 매핑이 없어서
 			     (Jewel85 같은 GGG 내부 식별자만 존재) 추측으로 이름을 붙이지 않는다. 사용자가 오해하지 않게
 			     화면에서도 그 사실을 밝힌다 — 조용히 토큰만 띄우면 "왜 이름이 없지?" 가 된다. --%>
-			<div class="rounded-2xl border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-base-content/70">
+			<div class="rounded-box border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-base-content/70">
 				${ko
 					? "아이템별 삿된 고유 속성입니다. 이름을 못 찾은 소수는 게임 내부 식별자(예: HelmetDex2)로 남겨 뒀습니다 — 추측해서 붙이지 않습니다."
 					: "Foulborn Unique Modifiers per unique item. A few could not be resolved to a name and keep the game's internal id (e.g. HelmetDex2) — names are never guessed."}
 			</div>
 
-			<form class="flex flex-wrap items-center gap-1.5 rounded-2xl bg-base-100 p-3 shadow-sm" method="get" action="/poe/foulborn">
+			<form class="flex flex-wrap items-center gap-1.5 rounded-box bg-base-100 p-3 shadow-sm" method="get" action="/poe/foulborn">
 				<input id="poeFoulbornSearch" name="q" type="search" value="${query}"
 				       class="input input-sm input-bordered w-full sm:w-72"
 				       placeholder="${ko ? "아이템명·옵션 검색 (예: 붉은 꿈, 생명력)" : "Search item name or mod text"}" autocomplete="off" aria-label="${ko ? "아이템명·옵션 검색" : "Search item name or mod text"}">
@@ -66,13 +66,13 @@
 			</div>
 
 			@if(groups.isEmpty())
-				<div class="rounded-2xl bg-base-100 p-6 text-center text-sm text-base-content/60 shadow-sm">
+				<div class="rounded-box bg-base-100 p-6 text-center text-sm text-base-content/60 shadow-sm">
 					${ko ? "결과가 없습니다. 데이터 갱신을 한 번도 안 돌렸다면 관리 화면에서 실행하세요." : "No results. Run the data update if you have not yet."}
 				</div>
 			@else
 				<div class="grid gap-2 md:grid-cols-2 [&>*]:min-w-0">
 					@for(PoeFoulbornGroup group : groups)
-						<div class="rounded-2xl bg-base-100 p-3 shadow-sm">
+						<div class="rounded-box bg-base-100 p-3 shadow-sm">
 							<div class="mb-1 flex flex-wrap items-baseline gap-2">
 								<span class="badge badge-outline badge-sm border-fuchsia-500/40 text-fuchsia-500">${net.luversof.web.gate.poe.PoeFoulbornCategories.label(group.categoryKo())}</span>
 								<%-- 이름이 있으면 그 유니크 상세로 — 삿된은 결국 "그 아이템" 이야기다 --%>

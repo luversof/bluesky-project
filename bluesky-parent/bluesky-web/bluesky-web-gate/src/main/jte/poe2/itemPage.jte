@@ -40,7 +40,7 @@
 			</div>
 			<%-- poedb 식 — 이 베이스를 쓰는 고유 아이템(호버 툴팁 + 상세 링크). PoE1 베이스 상세와 같은 구획·마크업(10-01) --%>
 			@if(baseUniques != null && !baseUniques.isEmpty())
-				<div class="rounded-2xl bg-base-100 p-4 shadow-sm" data-base-uniques>
+				<div class="rounded-box bg-base-100 p-4 shadow-sm" data-base-uniques>
 					<div class="mb-2 flex flex-wrap items-baseline gap-2">
 						<h2 class="font-semibold text-orange-500">${MessageUtil.getMessage("poe.items.base.uniques")}</h2>
 						<span class="text-xs font-mono text-base-content/60">${baseUniques.size()}</span>

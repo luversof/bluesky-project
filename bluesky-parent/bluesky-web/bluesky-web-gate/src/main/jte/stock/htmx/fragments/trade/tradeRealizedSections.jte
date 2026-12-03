@@ -68,7 +68,7 @@
 		<h2 data-page-section>${byAccountSectionLabel}</h2>
 		<p class="text-2xs leading-4 text-base-content/60 mb-2">${realizedBasisNote}</p>
 		<div class="selection-reveal"><div>
-		<div class="rounded-2xl border border-info/15 bg-info/5 px-4 py-3 mb-3"
+		<div class="rounded-box border border-info/15 bg-info/5 px-4 py-3 mb-3"
 			 data-trade-realized-summary
 			 data-count-template="${selectionCountTemplate}"
 			 data-rate-none="${rateNoneLabel}"
@@ -189,7 +189,7 @@
 		</div>
 		<p class="text-2xs leading-4 text-base-content/60 mb-2">${realizedBasisNote}</p>
 		<div class="selection-reveal"><div>
-		<div class="rounded-2xl border border-info/15 bg-info/5 px-4 py-3 mb-3"
+		<div class="rounded-box border border-info/15 bg-info/5 px-4 py-3 mb-3"
 			 data-trade-realized-summary
 			 data-count-template="${selectionCountTemplate}"
 			 data-rate-none="${rateNoneLabel}"

@@ -22,7 +22,7 @@
 	<div class="text-xs text-base-content/60">${ko ? "갱신" : "updated"} ${stamp}</div>
 
 	<%-- 지금 하는 일 — 사이클이 mark-status.sh 로 남긴 한 줄 --%>
-	<div class="rounded-2xl bg-base-100 p-4 shadow-md">
+	<div class="rounded-box bg-base-100 p-4 shadow-md">
 		<div class="text-xs font-semibold text-base-content/60">${ko ? "현재 작업" : "Current task"}</div>
 		@if(currentTask.isEmpty())
 			<div class="text-sm text-base-content/60">${ko ? "(기록 없음)" : "(none)"}</div>
@@ -35,7 +35,7 @@
 
 	<div class="grid gap-3 md:grid-cols-2">
 		<%-- 최적화 잡 — API 가 진실 --%>
-		<div class="rounded-2xl bg-base-100 p-4 shadow-md space-y-2">
+		<div class="rounded-box bg-base-100 p-4 shadow-md space-y-2">
 			<div class="flex items-center gap-2">
 				<span class="text-xs font-semibold text-base-content/60">${ko ? "최적화 잡" : "Optimizer job"}</span>
 				@if(!jobKnown)
@@ -60,7 +60,7 @@
 		</div>
 
 		<%-- 배터리 재실행 진행 --%>
-		<div class="rounded-2xl bg-base-100 p-4 shadow-md space-y-2">
+		<div class="rounded-box bg-base-100 p-4 shadow-md space-y-2">
 			<div class="text-xs font-semibold text-base-content/60">${ko ? "배터리 재실행" : "Battery re-run"}</div>
 			@if(batteryTotal > 0)
 				<div class="flex items-center gap-2">
@@ -81,7 +81,7 @@
 	</div>
 
 	<%-- 백로그 --%>
-	<div class="rounded-2xl bg-base-100 p-4 shadow-md space-y-2">
+	<div class="rounded-box bg-base-100 p-4 shadow-md space-y-2">
 		<div class="flex items-baseline gap-2">
 			<span class="text-xs font-semibold text-base-content/60">${ko ? "백로그" : "Backlog"}</span>
 			<span class="text-xs text-base-content/60">${ko ? "완료 누적 " + doneCount + "건" : doneCount + " done"}</span>

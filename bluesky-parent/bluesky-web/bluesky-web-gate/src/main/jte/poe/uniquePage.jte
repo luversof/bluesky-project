@@ -48,7 +48,7 @@
 				@template.poe.htmx.uniqueVariants(item = item, base = base, variant = variant, oob = false)
 
 				<div class="flex-1 min-w-0 sm:min-w-[20rem] space-y-4">
-					<div class="rounded-2xl bg-base-100 p-4 shadow-sm">
+					<div class="rounded-box bg-base-100 p-4 shadow-sm">
 						<h2 class="font-semibold mb-2">${MessageUtil.getMessage("poe.uniques.info")}</h2>
 						<table class="table table-xs [overflow-wrap:anywhere]">
 							<tbody>
@@ -95,7 +95,7 @@
 					<%-- 인게임 "삿된 XXX" — 이 유니크의 기존 모드를 대체하는 옵션 풀.
 					     아이템마다 붙을 수 있는 옵션이 정해져 있어서, 아이템 화면에 함께 있어야 쓸모가 있다. --%>
 					@if(foulborn != null && !foulborn.isEmpty())
-						<div class="rounded-2xl bg-base-100 p-4 shadow-sm">
+						<div class="rounded-box bg-base-100 p-4 shadow-sm">
 							<div class="mb-2 flex flex-wrap items-baseline gap-2">
 								<h2 class="font-semibold text-fuchsia-500">${ko ? "삿된 고유 속성" : "Foulborn Unique Modifiers"}</h2>
 								<span class="text-xs font-mono text-base-content/60">${foulborn.stream().mapToInt(g -> g.mods().size()).sum()}</span>
@@ -109,7 +109,7 @@
 					@endif
 
 					@if(ko && engMods != null && !engMods.isEmpty())
-						<div class="rounded-2xl bg-base-100 p-4 shadow-sm">
+						<div class="rounded-box bg-base-100 p-4 shadow-sm">
 							<h2 class="font-semibold mb-2">옵션 원문 (영문)</h2>
 							@for(String line : engMods)
 								<div class="text-xs text-base-content/60 whitespace-pre-line">${line}</div>

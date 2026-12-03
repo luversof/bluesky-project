@@ -24,7 +24,7 @@
 		String needOther = MessageUtil.getMessage("stock.dividend.tax.need.other.short");
 		boolean isaWarning = report != null && report.chosen() != null && report.chosen().isaRestricted();
 	}
-	<section id="tax-report" class="scroll-mt-24 rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm" data-tax-report>
+	<section id="tax-report" class="scroll-mt-24 rounded-box border border-base-300 bg-base-100 p-4 shadow-sm" data-tax-report>
 		<h2 data-page-section>${MessageUtil.getMessage("stock.dividend.tax.title")}</h2>
 		<p class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.desc")}</p>
 
@@ -63,22 +63,22 @@
 
 			<%-- 총 배당(세전)이 일반 · 고배당기업 · 과세이연으로 어떻게 나뉘는지(사용자 요청 2026-11-28). 세전 합은 내역 줄을 더한 값, 과세금액은 api 가 준 값. --%>
 			<dl class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" data-tax-breakdown>
-				<div class="min-w-0 rounded-xl border border-primary/30 bg-primary/5 p-3">
+				<div class="min-w-0 rounded-field border border-primary/30 bg-primary/5 p-3">
 					<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.total")}</dt>
 					<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-tax-total>${won.apply(report.grossOf(null))}</dd>
 					<dd class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.withheld")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.withheld")) <span class="tabular-nums amount-value" data-tax-withheld>${won.apply(report.withheldTax())}</span></dd>
 				</div>
-				<div class="min-w-0 rounded-xl bg-base-200/60 p-3">
+				<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 					<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.general")}</dt>
 					<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-tax-general-gross>${won.apply(report.grossOf("GENERAL"))}</dd>
 					<dd class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.col.taxable")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.taxable")) <span class="tabular-nums amount-value" data-tax-general>${won.apply(report.generalTaxable())}</span></dd>
 				</div>
-				<div class="min-w-0 rounded-xl bg-base-200/60 p-3">
+				<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 					<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.high")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.high"))</dt>
 					<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-tax-high-gross>${won.apply(report.grossOf("HIGH_DIVIDEND"))}</dd>
 					<dd class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.col.taxable")} <span class="tabular-nums amount-value" data-tax-high>${won.apply(report.highDividendTaxable())}</span></dd>
 				</div>
-				<div class="min-w-0 rounded-xl bg-base-200/60 p-3">
+				<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 					<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.deferred")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.deferred"))</dt>
 					<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-tax-deferred>${won.apply(report.deferredGross())}</dd>
 					<dd class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.deferred.excluded")}</dd>
@@ -158,7 +158,7 @@
 			@endif
 
 			<%-- 표의 각 금액이 어떻게 나왔는지(사용자 요청 2026-11-28). 시나리오마다 한 칸. --%>
-			<details class="mt-3 rounded-xl border border-base-300 p-3" data-tax-calc-section>
+			<details class="mt-3 rounded-field border border-base-300 p-3" data-tax-calc-section>
 				<summary class="cursor-pointer text-sm font-medium">${MessageUtil.getMessage("stock.dividend.tax.calc.title")}</summary>
 				<p class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.calc.desc")}</p>
 				<%-- 종목별 구성(사용자 요청 2026-11-28: 어떤 종목이 Gross-up 대상이었는지 보고 싶다). 과세 계좌만, 계좌는 합친다. --%>

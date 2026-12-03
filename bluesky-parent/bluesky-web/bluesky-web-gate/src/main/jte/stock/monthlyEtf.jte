@@ -235,7 +235,7 @@
 				</div>
 
 				@if(monthlyEtfRows == null || monthlyEtfRows.isEmpty())
-					<div class="rounded-2xl border border-dashed border-base-300 bg-base-50 px-6 py-10 text-center">
+					<div class="rounded-box border border-dashed border-base-300 bg-base-50 px-6 py-10 text-center">
 						@if(monthlyEtfTotalCount > 0)
 							<p class="text-lg font-semibold text-base-content">${MessageUtil.getMessage("stock.monthly.etf.empty.filtered.title")}</p>
 							<p class="mt-2 text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.empty.filtered.desc")}</p>

@@ -13,7 +13,7 @@
 @param BigDecimal goalMonthly = null
 @param BigDecimal goalContribution = null
 
-<section id="monthlyDividendGoal" class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm" hx-target="#monthlyDividendGoal" hx-select="#monthlyDividendGoal" hx-swap="outerHTML show:none" hx-push-url="false" hx-replace-url="false" data-monthly-goal>
+<section id="monthlyDividendGoal" class="rounded-box border border-base-300 bg-base-100 p-4 shadow-sm" hx-target="#monthlyDividendGoal" hx-select="#monthlyDividendGoal" hx-swap="outerHTML show:none" hx-push-url="false" hx-replace-url="false" data-monthly-goal>
 	<h2 data-page-section>${MessageUtil.getMessage("stock.simulator.monthly.goal.title")}</h2>
 	@if(basis == null || basis.rowCount() == 0 || basis.marketValue().signum() <= 0)
 		<p class="mt-1 text-sm text-base-content/60" data-monthly-goal-empty>${MessageUtil.getMessage("stock.simulator.monthly.goal.empty")}</p>
@@ -37,15 +37,15 @@
 			@else
 				<%-- 계산 흐름대로: 모자란 월배당 → 한 번에 더 살 금액 → 매달 적립하면 걸리는 기간. --%>
 				<dl class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3" data-monthly-goal-result>
-					<div class="min-w-0 rounded-xl bg-base-200/60 p-3">
+					<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 						<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.goal.shortfall")}</dt>
 						<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-monthly-goal-shortfall>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.shortfall()))}</dd>
 					</div>
-					<div class="min-w-0 rounded-xl bg-base-200/60 p-3">
+					<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 						<dt class="text-xs text-base-content/60">${StockViewSupport.msg("stock.simulator.monthly.goal.additional", basis.annualYieldPct().toPlainString())}</dt>
 						<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-monthly-goal-additional>${goal.additionalCapital() != null ? StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.additionalCapital())) : "-"}</dd>
 					</div>
-					<div class="min-w-0 rounded-xl bg-base-200/60 p-3">
+					<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 						<dt class="text-xs text-base-content/60">${StockViewSupport.msg("stock.simulator.monthly.goal.months", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.monthlyContribution())))}</dt>
 						@if(goal.monthsToGoal() != null)
 							<dd class="mt-1 font-mono text-lg font-semibold" data-monthly-goal-months="${goal.monthsToGoal()}">${StockViewSupport.msg("stock.simulator.monthly.goal.duration", String.valueOf(goal.years()), String.valueOf(goal.remainderMonths()))}</dd>

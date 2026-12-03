@@ -36,7 +36,7 @@
 }
 <%-- 평가손익·실현손익·배당이 카드로 흩어져 있어 사람이 더해야 알 수 있었다.
      아래 격자의 세 값을 그대로 더한 것이라, 화면에서 눈으로 검산할 수 있게 셋을 함께 적는다. --%>
-<div class="mb-3 rounded-2xl border border-base-300/60 bg-base-100/80 px-4 py-3" data-combined-profit-box>
+<div class="mb-3 rounded-box border border-base-300/60 bg-base-100/80 px-4 py-3" data-combined-profit-box>
 	<div class="text-sm font-semibold text-base-content/70">${MessageUtil.getMessage("stock.item.detail.combined.profit")}</div>
 	<div class="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
 		<span class="text-3xl font-semibold leading-none amount-value ${combinedColor} tooltip"

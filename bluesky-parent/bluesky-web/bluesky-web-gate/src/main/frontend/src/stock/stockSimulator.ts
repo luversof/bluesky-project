@@ -1052,7 +1052,7 @@ const simMilestonesPlugin = {
 
 		if (!state.scenarios.length) {
 			elements.scenarioList.innerHTML = `
-				<div class="rounded-2xl border border-dashed border-base-300 bg-base-100 px-4 py-5 text-sm text-base-content/60">
+				<div class="rounded-box border border-dashed border-base-300 bg-base-100 px-4 py-5 text-sm text-base-content/60">
 					${i18n.emptyScenario}
 				</div>`;
 			return;
@@ -1067,7 +1067,7 @@ const simMilestonesPlugin = {
 				// 카드보다 넓어 페이지를 41px 밀었다(실측 2026-09-17).
 				return `
 					<button type="button"
-						class="w-full rounded-2xl border p-4 text-left transition ${
+						class="w-full rounded-box border p-4 text-left transition ${
 							active
 								? "border-primary bg-primary/5 shadow-sm"
 								: "border-base-300 bg-base-100 hover:border-base-content/20 hover:bg-base-200/40"
@@ -1176,7 +1176,7 @@ const simMilestonesPlugin = {
 		elements.summaryCards.innerHTML = cards
 			.map(
 				(card) => `
-					<div class="rounded-2xl border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+					<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
 						<p class="text-xs font-medium text-base-content/60">${card.label}</p>
 						<p class="mt-3 text-2xl font-semibold text-base-content">${card.value}</p>
 						<p class="mt-2 text-sm text-base-content/60">${escapeHtml(card.note || activeScenario.name)}</p>
@@ -1211,7 +1211,7 @@ const simMilestonesPlugin = {
 				const markers = buildTimelineMarkers(summary, scenario.years, maxYears);
 				return `
 					<div
-						class="rounded-2xl border px-4 py-4 transition cursor-pointer ${
+						class="rounded-box border px-4 py-4 transition cursor-pointer ${
 							active
 								? "border-primary bg-primary/5 shadow-sm"
 								: "border-base-300 bg-base-100 hover:border-base-content/20"
@@ -1470,7 +1470,7 @@ function renderMonthlyDetailsTable(record) {
 			? record.monthlyRecords
 			: [];
 		if (!monthlyRecords.length) {
-			return `<div class="rounded-2xl border border-dashed border-base-300 px-4 py-6 text-center text-sm text-base-content/60">${escapeHtml(i18n.emptyMonthlyTable)}</div>`;
+			return `<div class="rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm text-base-content/60">${escapeHtml(i18n.emptyMonthlyTable)}</div>`;
 		}
 
 		// 표 이름(aria-label)에 연도를 넣는다 - 연도마다 표가 하나씩이라 이름이 같으면 구분이 안 된다(실측 2026-09-09: 이름 없는 표 42개가 전부 이 표).

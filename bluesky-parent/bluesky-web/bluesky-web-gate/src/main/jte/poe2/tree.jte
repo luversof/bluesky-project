@@ -35,7 +35,7 @@
 			</div>
 			<div id="poe2TreeShell" class="space-y-3">
 			<%-- 툴바 — PoE1 과 같은 모바일 "도구" 접기(details.poe-tools · 데스크톱 펼침은 common.ts). 포인트는 접힘과 무관하게 밖에 둔다(10-12 C271) --%>
-			<div class="flex items-start gap-2 rounded-2xl bg-base-100 p-3 shadow-sm">
+			<div class="flex items-start gap-2 rounded-box bg-base-100 p-3 shadow-sm">
 			<details class="poe-tools min-w-0 flex-1">
 				<summary class="btn btn-sm btn-outline sm:hidden">${MessageUtil.getMessage("poe.tree.tool.toggle")}</summary>
 				<div class="flex flex-wrap items-center gap-2 pt-2 sm:pt-0">
@@ -90,7 +90,7 @@
 			<%-- 변형(From Nothing 핵심 · Controlled Metamorphosis 고리 · 장대한 파장 …) — 고르기 창의 둘째 단계(10-03 C74) --%>
 			<div id="poe2TreeJewelVariants" hidden>@for(Poe2.Unique tj : treeJewels)@if(tj.variants() != null && tj.variants().size() > 1)@for(Poe2.UniqueVariant tv : tj.variants())<span data-slug="${tj.slug()}" data-index="${tv.index()}" data-name="${tv.name()}" data-name-ko="${tv.nameKo() != null ? tv.nameKo() : tv.name()}" data-kw="${net.luversof.web.gate.poe2.Poe2View.keywordData(tv.keywords())}" data-explicits="${tv.explicits() == null ? "" : String.join("\n", tv.explicits())}" data-explicits-ko="${tv.explicitsKo() == null ? "" : String.join("\n", tv.explicitsKo())}"></span>@endfor@endif@endfor</div>
 			<div class="relative">
-				<canvas id="poe2TreeCanvas" class="w-full h-[72vh] rounded-2xl shadow-sm cursor-grab touch-none" style="background:#0e1116"
+				<canvas id="poe2TreeCanvas" class="w-full h-[72vh] rounded-box shadow-sm cursor-grab touch-none" style="background:#0e1116"
 				        data-locale="${PoeText.isKorean() ? "ko" : "en"}" data-tree-src="/poe-data/poe2/passive-tree.json${net.luversof.web.gate.poe.config.PoeDataVersion.q("/poe-data/poe2/passive-tree.json")}" data-sprite-base="/poe-data/poe2/tree-sprites/"
 				        role="img" aria-label="${pageTitle}"></canvas>
 				<div id="poe2TreeTooltip" class="pointer-events-none absolute hidden z-10 max-w-xs poe-node-popup overflow-hidden"></div>

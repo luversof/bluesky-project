@@ -29,7 +29,7 @@
 		<div class="space-y-4">
 			@template.poe2.header(title = pageTitle, meta = meta)
 			@template.poe2.itemTabs(active = "uniques")
-			<div class="space-y-2 rounded-2xl bg-base-100 p-3 shadow-sm">
+			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">
 				<form id="poe2UniqueFilter" class="flex flex-wrap gap-2 items-center"
 				      hx-get="/poe2/htmx/uniques" hx-target="#poe2UniqueList" hx-swap="innerHTML"
 				      hx-trigger="input changed delay:300ms, change" data-url-sync="true">

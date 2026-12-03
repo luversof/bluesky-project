@@ -22,7 +22,7 @@
 }
 
 @if(hasTagOptions)
-	<div class="rounded-2xl border border-base-200 bg-base-200/35 px-3 py-3" data-stock-tag-filter>
+	<div class="rounded-box border border-base-200 bg-base-200/35 px-3 py-3" data-stock-tag-filter>
 		<select name="stockTagList" class="hidden" multiple data-no-multi="1" data-stock-tag-select>
 			@for(String stockTag : stockTagList)
 				<option value="${stockTag}" selected="${selectedStockTags != null && selectedStockTags.contains(stockTag)}">${stockTag}</option>

@@ -64,7 +64,7 @@
 			</div>
 
 			<!-- 최적 조합 탐색: 젬 + 목표 선택 → 보조 젬/트리/아이템 greedy 탐색 -->
-			<div data-poe-sim-panel="optimize" class="space-y-3 rounded-2xl bg-base-100 p-4 shadow-sm">
+			<div data-poe-sim-panel="optimize" class="space-y-3 rounded-box bg-base-100 p-4 shadow-sm">
 				<div class="text-sm text-base-content/60">${optimizeDesc}</div>
 				<form class="space-y-3" data-no-success-toast
 				      hx-post="/poe/htmx/sim/optimize"
@@ -192,7 +192,7 @@
 			</div>
 
 			<!-- 젬 DPS 랭킹 (탭) — 제목은 탭 라벨이 대신한다 -->
-			<div data-poe-sim-panel="ranking" class="hidden space-y-3 rounded-2xl bg-base-100 p-4 shadow-sm">
+			<div data-poe-sim-panel="ranking" class="hidden space-y-3 rounded-box bg-base-100 p-4 shadow-sm">
 				<!-- 배치 실행/상태 (고정 래퍼가 interval 폴링, 유휴 시 286 으로 중단. 완료 시 랭킹을 새로 불러온다) -->
 				@template.poe.htmx.simWrap()
 				<div id="poeSimRanking"></div>

@@ -44,9 +44,11 @@
 	   못 받아왔을 때를 대비해 시스템 스택을 뒤에 그대로 남긴다. */
 	--font-sans: "Pretendard Variable", Pretendard, ui-sans-serif, system-ui, -apple-system,
 		"Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-	--radius-box: 0.875rem;
-	--radius-field: 0.5rem;
-	--radius-selector: 0.375rem;
+	/* 카드 · 표 상자 8px - dynamiccrud2 와 같게(2026-12-03 사용자, 예전 14px) */
+	--radius-box: 0.5rem;
+	/* 단추 · 입력칸 · 툴팁 · 체크박스 4px - dynamiccrud2 와 같게(2026-12-03 사용자: 모서리가 너무 둥글다, 예전 8px · 6px) */
+	--radius-field: 0.25rem;
+	--radius-selector: 0.25rem;
 	/* 카드 표면. 1px 회색 테두리만 있으면 종이 위 표처럼 밋밋하다 - 엷은 테두리 + 낮고 넓은 그림자로 띄운다. */
 	--shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
 	--shadow-card-hover: 0 2px 4px rgba(15, 23, 42, 0.06), 0 12px 24px -8px rgba(15, 23, 42, 0.14);
@@ -267,8 +269,9 @@ html.poe-theme [data-theme-toggle] { display: none; }
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-		height: 3rem;
-		min-height: 3rem;
+		/* 36px - 입력칸과 같은 높이(dynamiccrud2 와 같게, 2026-12-03. 예전 48px 는 14px 글자에 비해 투박했다) */
+		height: 2.25rem;
+		min-height: 2.25rem;
 		padding-inline: 1rem;
 		font-size: 0.875rem;
 		font-weight: 600;
@@ -550,11 +553,18 @@ html.poe-theme [data-theme-toggle] { display: none; }
 		background-color: var(--color-base-100); border: 1px solid var(--color-base-300);
 		border-radius: var(--radius-field);
 	}
-	.input, .select { height: 3rem; padding-inline: 0.75rem; display: inline-flex; align-items: center; }
-	.textarea { padding: 0.5rem 0.75rem; }
-	.input:focus, .textarea:focus, .select:focus { outline: 2px solid var(--color-primary); outline-offset: 0; border-color: var(--color-primary); }
+	/* 입력칸은 dynamiccrud2 와 같게(2026-12-03): 36px · 4px, 마우스를 올리면 테두리를 진하게, 입력 중이면 기본색 테두리 + 옅은 둘레.
+	   평소 테두리는 배경과 3:1(--color-control-line) - 더 흐리게 하지 않는다. */
+	.input, .select { height: 2.25rem; padding-inline: 0.625rem; display: inline-flex; align-items: center; }
+	.textarea { padding: 0.375rem 0.625rem; }
+	.input, .textarea, .select { transition: border-color .15s, box-shadow .15s; }
 	.input-bordered, .select-bordered, .textarea-bordered { border-color: var(--color-base-300); }
-	.input-sm, .select-sm { height: 2rem; min-height: 2rem; padding-inline: 0.75rem; font-size: 0.8125rem; }
+	.input:hover, .textarea:hover, .select:hover { border-color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+	.input:focus, .textarea:focus, .select:focus {
+		outline: none; border-color: var(--color-primary);
+		box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 22%, transparent);
+	}
+	.input-sm, .select-sm { height: 2rem; min-height: 2rem; padding-inline: 0.5rem; font-size: 0.8125rem; }
 	.select {
 		appearance: none; -webkit-appearance: none; padding-right: 2rem;
 		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");

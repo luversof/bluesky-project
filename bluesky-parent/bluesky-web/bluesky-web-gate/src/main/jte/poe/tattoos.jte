@@ -42,7 +42,7 @@
 			</div>
 
 			<%-- 타입 칩 + 검색 — 클라이언트 필터(데이터 169건이라 서버 왕복 불필요) --%>
-			<div class="flex flex-wrap items-center gap-1.5 rounded-2xl bg-base-100 p-3 shadow-sm">
+			<div class="flex flex-wrap items-center gap-1.5 rounded-box bg-base-100 p-3 shadow-sm">
 				<a class="poe-chip badge badge-primary cursor-pointer" data-tattoo-type-chip="">${ko ? "전체" : "All"}</a>
 				@for(var t : typeLabels.entrySet())
 					<a class="poe-chip badge badge-ghost cursor-pointer" data-tattoo-type-chip="${t.getKey()}">${t.getValue()}</a>

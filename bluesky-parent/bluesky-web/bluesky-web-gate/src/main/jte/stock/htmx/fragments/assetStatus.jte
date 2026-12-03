@@ -147,7 +147,7 @@
 			<div class="mb-3 flex flex-col gap-3">
 				<p class="text-xs text-base-content/60">${accountSelectionHelpLabel}</p>
 				<div class="selection-reveal"><div>
-				<div class="rounded-2xl border border-secondary/15 bg-secondary/5 px-4 py-3"
+				<div class="rounded-box border border-secondary/15 bg-secondary/5 px-4 py-3"
 					 data-asset-status-account-selection-summary
 					 data-count-template="${accountSelectionCountTemplate}"
 					 data-total-evaluation-amount="${totalEvaluationAmount != null ? totalEvaluationAmount.toPlainString() : BigDecimal.ZERO.toPlainString()}"
@@ -424,7 +424,7 @@
 					 같은 이름의 값이 화면마다 다른 이유를 알 길이 없다. 판 종목이 없으면 종전 문구 그대로. --%>
 				<p class="text-xs text-base-content/60" data-asset-status-held-only-note data-amount-basis-text data-amount-basis="${soldOutStockCount > 0 ? MessageFormat.format(heldOnlyDetailNote, String.valueOf(soldOutStockCount), String.format("%,d", StockFormatUtil.displayWon(soldOutRealizedProfit)), String.format("%,d", StockFormatUtil.displayWon(soldOutDividend))) : heldOnlyNote}">${soldOutStockCount > 0 ? MessageFormat.format(heldOnlyDetailNote, String.valueOf(soldOutStockCount), String.format("%,d", StockFormatUtil.displayWon(soldOutRealizedProfit)), String.format("%,d", StockFormatUtil.displayWon(soldOutDividend))) : heldOnlyNote}</p>
 				<div class="selection-reveal"><div>
-				<div class="rounded-2xl border border-info/15 bg-info/5 px-4 py-3"
+				<div class="rounded-box border border-info/15 bg-info/5 px-4 py-3"
 					 data-asset-status-stock-selection-summary
 					 data-count-template="${stockSelectionCountTemplate}"
 					 data-total-evaluation-amount="${totalEvaluationAmount != null ? totalEvaluationAmount.toPlainString() : BigDecimal.ZERO.toPlainString()}"

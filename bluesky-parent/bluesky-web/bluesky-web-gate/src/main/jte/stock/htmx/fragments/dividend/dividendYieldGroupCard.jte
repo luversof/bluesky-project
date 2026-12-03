@@ -123,7 +123,7 @@
 					<div class="mb-3 flex flex-col gap-3">
 						<p class="text-xs text-base-content/60">${selectionHelperLabel}</p>
 						<div class="selection-reveal"><div>
-						<div class="rounded-2xl border ${summaryToneClass} px-4 py-3"
+						<div class="rounded-box border ${summaryToneClass} px-4 py-3"
 							 data-dividend-yield-selection-summary
 							 data-count-template="${selectionCountLabel}"
 							 data-total-net-amount="${safeAllNet.toPlainString()}"

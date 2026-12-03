@@ -24,7 +24,7 @@
 	contentPoe = @`
 		<div class="space-y-4">
 			@template.poe2.header(title = pageTitle, meta = meta)
-			<form id="poe2BuildImport" data-no-success-toast class="space-y-2 rounded-2xl bg-base-100 p-3 shadow-sm"
+			<form id="poe2BuildImport" data-no-success-toast class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm"
 			      hx-post="/poe2/htmx/build/import" hx-target="#poe2BuildResult" hx-swap="innerHTML">
 				<%-- 설명 · 코드 칸 · 오른쪽 단추 = PoE1 빌드 입력 카드와 같은 차림(10-12 C276) --%>
 				<div class="text-sm text-base-content/60">${MessageUtil.getMessage("poe2.build.desc")}</div>

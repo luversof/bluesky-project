@@ -31,7 +31,7 @@
 			     (navbar 가 sticky top-0 h-16 이라 그 아래에). 저장 목록이 길어져도 화면을 다 덮지 않게 70vh 안에서 스크롤 --%>
 			<div class="sticky top-16 z-30 -mx-4 px-4 pb-2 bg-base-100 space-y-4 max-h-[70vh] overflow-y-auto">
 			<%-- 결과 정규식 --%>
-			<div class="rounded-2xl bg-base-100 p-3 shadow-md space-y-2">
+			<div class="rounded-box bg-base-100 p-3 shadow-md space-y-2">
 				<div class="flex flex-wrap items-center gap-2">
 					<code id="poeRegexOut" class="flex-1 min-w-[min(16rem,100%)] rounded-lg bg-base-200 px-3 py-2 font-mono text-sm break-all select-all min-h-[2.5rem]"></code>
 					<span id="poeRegexLen" class="text-xs font-mono text-base-content/60 whitespace-nowrap">0 / 250</span>
@@ -49,7 +49,7 @@
 			</div>
 
 			<%-- 프리셋 저장/불러오기 --%>
-			<div class="rounded-2xl bg-base-100 p-3 shadow-sm space-y-2">
+			<div class="rounded-box bg-base-100 p-3 shadow-sm space-y-2">
 				<div class="flex flex-wrap items-center gap-2">
 					<span class="text-sm font-semibold">${MessageUtil.getMessage("poe.regex.saved")}</span>
 					<input id="poeRegexPresetName" type="text" class="input input-sm input-bordered w-48 max-w-full min-w-0" placeholder="${MessageUtil.getMessage("poe.regex.name.placeholder")}" maxlength="40" autocomplete="off" aria-label="${MessageUtil.getMessage("poe.regex.name.aria")}">
@@ -64,7 +64,7 @@
 			</div>
 
 			<%-- 조건: 탭/검색/임계값/옵션 --%>
-			<div class="rounded-2xl bg-base-100 p-3 shadow-sm space-y-3">
+			<div class="rounded-box bg-base-100 p-3 shadow-sm space-y-3">
 				<div class="flex flex-wrap items-center gap-2">
 					<div class="join" role="tablist">
 						<button class="btn btn-sm join-item" data-regex-tab="normal">${MessageUtil.getMessage("poe.regex.tab.normal")}</button>

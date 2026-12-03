@@ -7,7 +7,7 @@
      space-y-6 이 margin-block-end: 1.5rem 을 준다), top:0 + bottom:0 과 겹치면 높이가 뷰포트보다 그만큼
      짧아져 화면 아래 24px 이 안 덮인다. 부모가 어떤 간격을 주든 뷰포트를 꽉 채우게 못박는다. --%>
 <div data-submit-overlay-panel="true" class="hidden fixed inset-0 m-0 z-50 flex items-center justify-center bg-black/50">
-	<div class="flex flex-col items-center gap-4 rounded-2xl bg-base-100 px-8 py-8 shadow-xl">
+	<div class="flex flex-col items-center gap-4 rounded-box bg-base-100 px-8 py-8 shadow-xl">
 		<span class="loading loading-spinner loading-lg text-primary"></span>
 		<div data-submit-overlay-heading="true" class="text-lg font-semibold">${MessageUtil.getMessage("common.message.submit.overlay.title")}</div>
 		<div data-submit-overlay-note="true" class="text-sm opacity-70">${MessageUtil.getMessage("stock.admin.message.please.wait")}</div>

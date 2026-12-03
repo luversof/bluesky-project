@@ -34,7 +34,7 @@
 	!{ boolean comparing = !against.isBlank(); boolean ko = PoeText.isKorean(); }
 	<div class="space-y-2" data-sim-ranking>
 		<div class="text-xs text-base-content/60">${basisLabel}</div>
-		<div class="overflow-x-auto rounded-2xl bg-base-100 shadow-sm">
+		<div class="overflow-x-auto rounded-box bg-base-100 shadow-sm">
 			<table class="table table-sm">
 				<thead>
 					<tr>

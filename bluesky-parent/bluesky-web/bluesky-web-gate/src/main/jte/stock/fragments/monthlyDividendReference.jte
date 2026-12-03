@@ -187,7 +187,7 @@
 	@endif
 	</div>
 
-	<div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm">
+	<div class="rounded-box border border-base-300 bg-base-100 p-4 shadow-sm">
 		<div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
 			<div class="space-y-2">
 				<h2 class="text-lg font-semibold">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.title")}</h2>
@@ -199,24 +199,24 @@
 	</div>
 
 	<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-		<div class="rounded-2xl border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+		<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
 			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.payout.count")}</p>
 			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">${amountFormat.format(payoutCount)}</p>
 			<p class="mt-2 text-sm text-base-content/60">${selectedMonthlyDividendSymbol}</p>
 		</div>
-		<div class="rounded-2xl border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+		<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
 			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.latest.dividend")}</p>
 			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">₩${amountFormat.format(latestDividend)}</p>
 			<p class="mt-2 text-sm text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.per.share")}</p>
 		</div>
-		<div class="rounded-2xl border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+		<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
 			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.average.dividend")}</p>
 			<%-- 평균은 넷째 자리까지 구해 두고 **표시할 때 한 번만** 반올림한다. 그대로 찍으면 같은 카드가
 			     종목에 따라 ₩32.25 와 ₩106.3636 으로 갈린다(실측 2026-09-16). --%>
 			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">₩${amountFormat.format(averageDividend.setScale(2, RoundingMode.HALF_UP))}</p>
 			<p class="mt-2 text-sm text-base-content/60">${MessageFormat.format(basisRowsTemplate, averageBasisRows)}</p>
 		</div>
-		<div class="rounded-2xl border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+		<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
 			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.average.taxable.ratio")}</p>
 			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">@if(averageTaxableRatio == null)<span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span>@else${percentFormat.format(averageTaxableRatio)}%@endif</p>
 			<p class="mt-2 text-sm text-base-content/60">${MessageFormat.format(basisRowsTemplate, taxableBasisRows)}</p>
@@ -333,7 +333,7 @@
 						<h2 class="card-title">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.title")}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.desc")}</p>
 					</div>
-					<div class="rounded-2xl border border-base-300 bg-base-50/70 p-4">
+					<div class="rounded-box border border-base-300 bg-base-50/70 p-4">
 						<%-- 출처에서 가져오기는 프로필 목록의 행 단추로 옮겼다(사용자 요청 2026-10-14 - 따로 구성하지 말고 목록에 단추). --%>
 						<div class="space-y-2">
 							<h3 class="text-sm font-semibold text-base-content">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.import.title")}</h3>
@@ -368,7 +368,7 @@
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.desc")}</p>
 						<p class="text-xs leading-5 text-base-content/60" id="monthlyReferenceReorderNote">${profileReorderEnabled ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.reorder.enabled") : (profileWindowFiltered ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.reorder.filtered") : MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.reorder.disabled"))}</p>
 					</div>
-					<div class="rounded-2xl border border-base-300 bg-base-50/70 p-4">
+					<div class="rounded-box border border-base-300 bg-base-50/70 p-4">
 						<div class="space-y-1">
 							<h3 class="text-sm font-semibold text-base-content">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.import.source.bulk.title")}</h3>
 							<p class="text-xs leading-5 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.import.source.bulk.desc")}</p>
@@ -391,7 +391,7 @@
 							</form>
 						</div>
 					</div>
-					<div class="rounded-2xl border border-base-300 bg-base-50/70 p-4" data-profile-facts-refresh>
+					<div class="rounded-box border border-base-300 bg-base-50/70 p-4" data-profile-facts-refresh>
 						<div class="space-y-1">
 							<h3 class="text-sm font-semibold text-base-content">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.facts.refresh.title")}</h3>
 							<p class="text-xs leading-5 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.facts.refresh.desc")}</p>
@@ -420,7 +420,7 @@
 					</div>
 					<div id="monthlyDividendProfileOrderStatus" class="hidden"></div>
 					@if(monthlyDividendProfiles == null || monthlyDividendProfiles.isEmpty())
-						<div class="rounded-2xl border border-dashed border-base-300 bg-base-50 px-6 py-10 text-center text-sm text-base-content/60" data-profile-list-empty>${profileWindowFiltered ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.window.empty") : MessageUtil.getMessage("stock.page.dividend.monthly.reference.empty")}</div>
+						<div class="rounded-box border border-dashed border-base-300 bg-base-50 px-6 py-10 text-center text-sm text-base-content/60" data-profile-list-empty>${profileWindowFiltered ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.window.empty") : MessageUtil.getMessage("stock.page.dividend.monthly.reference.empty")}</div>
 					@else
 						<div class="overflow-x-auto">
 							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.title")}">
@@ -567,7 +567,7 @@
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.list.desc")}</p>
 					</div>
 					@if(monthlyDividendPayouts == null || monthlyDividendPayouts.isEmpty())
-						<div class="rounded-2xl border border-dashed border-base-300 bg-base-50 px-6 py-10 text-center text-sm text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.empty")}</div>
+						<div class="rounded-box border border-dashed border-base-300 bg-base-50 px-6 py-10 text-center text-sm text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.empty")}</div>
 					@else
 						<div class="overflow-x-auto">
 							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.list.title")}">

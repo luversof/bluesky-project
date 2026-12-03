@@ -53,7 +53,7 @@
 
 			<%-- poedb 식 — 이 베이스를 쓰는 고유 아이템(호버 툴팁 + 상세 링크) --%>
 			@if(baseUniques != null && !baseUniques.isEmpty())
-				<div class="rounded-2xl bg-base-100 p-4 shadow-sm">
+				<div class="rounded-box bg-base-100 p-4 shadow-sm">
 					<div class="mb-2 flex flex-wrap items-baseline gap-2">
 						<h2 class="font-semibold text-orange-500">${MessageUtil.getMessage("poe.items.base.uniques")}</h2>
 						<span class="text-xs font-mono text-base-content/60">${baseUniques.size()}</span>
@@ -73,7 +73,7 @@
 
 			<%-- 전체 제작 모드 풀(poedb식) — 장비 클래스만. 큐레이션(위 툴팁)보다 훨씬 많아 별도 섹션으로 --%>
 			@if(fullMods != null)
-				<div class="rounded-2xl bg-base-100 p-4 shadow-sm">
+				<div class="rounded-box bg-base-100 p-4 shadow-sm">
 					<div class="mb-2 flex flex-wrap items-baseline gap-2">
 						<h2 class="font-semibold">${ko ? "전체 제작 옵션" : "All craftable modifiers"}</h2>
 						!{
@@ -95,7 +95,7 @@
 
 			<%-- 섬뜩한 고정 속성(총주교/포식자) — 부여 가능한 슬롯만(방어구·목걸이). 화폐로 붙이는 고정 속성이라 제작 모드와 별도 --%>
 			@if(eldritch != null)
-				<div class="rounded-2xl bg-base-100 p-4 shadow-sm">
+				<div class="rounded-box bg-base-100 p-4 shadow-sm">
 					<div class="mb-2 flex flex-wrap items-baseline gap-2">
 						<h2 class="font-semibold">${ko ? "섬뜩한 고정 속성" : "Eldritch implicits"}</h2>
 						<span class="text-sm text-base-content/60">${ko ? "총주교·포식자 화폐로 부여 — 팩션당 1개씩 최대 2개" : "Exarch + Eater — up to one each"}</span>

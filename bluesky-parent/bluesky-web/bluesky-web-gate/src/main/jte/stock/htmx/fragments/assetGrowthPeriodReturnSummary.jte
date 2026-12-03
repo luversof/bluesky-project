@@ -129,7 +129,7 @@
 		|| currentDrawdownAvailable;
 }
 
-<div id="assetGrowthPeriodReturnSummary" class="rounded-2xl border border-base-300/60 bg-base-100/80 px-4 py-3 mb-3">
+<div id="assetGrowthPeriodReturnSummary" class="rounded-box border border-base-300/60 bg-base-100/80 px-4 py-3 mb-3">
 
 	<%-- 주지표: 기간 손익 — 이 화면은 기간을 고르는 화면이므로, 고른 기간에 답하는 값이 맨 위에 와야 한다.
 		 예전에는 평가손익이 주지표였는데 그 값은 <b>기간이 끝나는 날</b>만 따라간다. 화면의 프리셋

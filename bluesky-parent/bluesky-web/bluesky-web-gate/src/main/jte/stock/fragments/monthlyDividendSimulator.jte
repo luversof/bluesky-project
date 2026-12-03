@@ -291,7 +291,7 @@
 		     칩 · 폼이 위아래로 밀렸다(사용자 지적 2026-10-13: 전체 ↔ 월중 · 월말 위치가 달랐다). --%>
 		<div class="space-y-6" id="monthlyDividendResults" hx-target="#monthlyDividendResults" hx-select="#monthlyDividendResults" hx-select-oob="#simulatorTabs,#monthlyDividendFilterCarrySave,#monthlyDividendFilterCarryImport" hx-swap="outerHTML show:none" hx-push-url="false" hx-replace-url="true" data-swap-anchor="#monthlyDividendCompareTable" data-swap-announce="${MessageUtil.getMessage("stock.simulator.monthly.section.table.title")}">
 			<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-				<div class="rounded-2xl border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+				<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
 					<div class="text-xs text-base-content/60">${selectionOverviewLabel}</div>
 					<div class="mt-3 space-y-3">
 						<div class="flex items-center justify-between gap-3 text-sm">
@@ -350,7 +350,7 @@
 						</p>
 					</div>
 				</div>
-				<div class="rounded-2xl border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+				<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
 					<div class="text-xs text-base-content/60">${selectionDividendLabel}</div>
 					<div class="mt-3 space-y-3">
 						<div>
@@ -368,7 +368,7 @@
 						</div>
 					</div>
 				</div>
-				<div class="rounded-2xl border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+				<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
 					<div class="text-xs text-base-content/60">${selectionInvestmentLabel}</div>
 					<div class="mt-3 space-y-3">
 						<div>
@@ -391,7 +391,7 @@
 						</div>
 					</div>
 				</div>
-				<div class="rounded-2xl border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+				<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
 					<div class="text-xs text-base-content/60">${selectionEfficiencyLabel}</div>
 					<div class="mt-3 space-y-3">
 						<div>
@@ -516,7 +516,7 @@
 					@endif
 
 					@if(monthlyDividendRows == null || monthlyDividendRows.isEmpty())
-						<div class="rounded-2xl border border-dashed border-base-300 bg-base-50 px-6 py-10 text-center">
+						<div class="rounded-box border border-dashed border-base-300 bg-base-50 px-6 py-10 text-center">
 							@if(monthlyDividendHasSavedRows)
 								<p class="text-lg font-semibold text-base-content">${MessageUtil.getMessage("stock.simulator.monthly.empty.filtered.title")}</p>
 								<p class="mt-2 text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.empty.filtered.desc")}</p>
@@ -531,7 +531,7 @@
 							<div id="monthlyDividendSimulatorOrderStatus" class="hidden"></div>
 							<p class="text-xs ${monthlyDividendReorderEnabled ? "text-primary" : "text-base-content/60"}">${monthlyDividendReorderEnabled ? monthlyDividendReorderEnabledLabel : monthlyDividendReorderDisabledLabel}</p>
 							<div class="selection-reveal"><div>
-							<div class="rounded-2xl border border-primary/15 bg-primary/5 px-4 py-3"
+							<div class="rounded-box border border-primary/15 bg-primary/5 px-4 py-3"
 								 data-monthly-selection-summary
 								 data-count-template="${selectionCountTemplate}"
 								 data-total-expected-monthly-dividend="${totalExpectedMonthlyDividend.toPlainString()}"

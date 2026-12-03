@@ -148,7 +148,7 @@
 						<span><span class="mr-1 inline-block h-2 w-2 rounded-full" style="background: var(--color-compound-profit)"></span>${seriesProfitLabel} <span id="stockCompoundRatioProfitPct" class="font-mono tabular-nums font-semibold"></span></span>
 					</div>
 				</div>
-				<div class="chart-box h-80 w-full rounded-2xl bg-base-100 p-2">
+				<div class="chart-box h-80 w-full rounded-box bg-base-100 p-2">
 					<canvas id="stockCompoundGrowthChart" role="img" aria-label="${chartTitle}" class="amount-chart"></canvas>
 				</div>
 		`)

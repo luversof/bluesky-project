@@ -36,7 +36,7 @@
 
 			@template.poe.itemTabs(activeTab = "uniques")
 
-			<div class="space-y-2 rounded-2xl bg-base-100 p-3 shadow-sm">
+			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">
 				<form id="poeUniqueFilter" class="flex flex-wrap gap-2 items-center"
 				      hx-get="/poe/htmx/uniques"
 				      hx-target="#poeUniqueList"

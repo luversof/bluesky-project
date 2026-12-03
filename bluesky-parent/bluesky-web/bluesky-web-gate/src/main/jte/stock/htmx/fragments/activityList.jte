@@ -227,7 +227,7 @@
 	}
 
 	@if(!activityMonths.isEmpty())
-		<div class="rounded-2xl bg-base-100 p-3 shadow-sm mb-4">
+		<div class="rounded-box bg-base-100 p-3 shadow-sm mb-4">
 			<%-- 성격이 다른 둘을 각자 축으로 그린다. 배당은 매달 꾸준하고 작고, 실현손익은 판 달에만
 				 크게 난다 - 한 축에 두면 배당이 1px 이 된다. 부호는 손익 차트에만 뜻이 있다
 				 (플러스는 벌었고 마이너스는 잃은 것이라 설명이 필요 없다).
@@ -278,7 +278,7 @@
 						// 올해 기준 월 카드의 합이 114 인데 헤더는 214 였다(전체 기간은 310 대 460).
 						int monthActivityCount = activityByDate.subMap(monthFirstDay, true, activityMonth.atEndOfMonth(), true).values().stream().flatMap(List::stream).mapToInt(Activity::recordCount).sum();
 					}
-					<details class="rounded-2xl bg-base-100 p-3 shadow-sm" open="${activityMonth.equals(latestActivityMonth)}">
+					<details class="rounded-box bg-base-100 p-3 shadow-sm" open="${activityMonth.equals(latestActivityMonth)}">
 						!{BigDecimal[] monthSummary = monthlyChartAmounts.getOrDefault(activityMonth, new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO });}
 						<summary class="flex flex-wrap items-baseline gap-x-2 gap-y-1 cursor-pointer select-none tap-target-24">
 							<span class="text-sm font-semibold">${monthTitle}</span>
@@ -362,7 +362,7 @@
 						<div class="selection-reveal mt-2" data-cal-panel="${ymKey}">
 							<div>
 								@for(Map.Entry<LocalDate, List<Activity>> dayEntry : activityByDate.subMap(monthFirstDay, true, activityMonth.atEndOfMonth(), true).entrySet())
-									<div class="hidden rounded-xl bg-base-200/50 p-2 mb-1" id="cal-detail-${dayEntry.getKey().toString()}" data-cal-detail="${dayEntry.getKey().toString()}">
+									<div class="hidden rounded-field bg-base-200/50 p-2 mb-1" id="cal-detail-${dayEntry.getKey().toString()}" data-cal-detail="${dayEntry.getKey().toString()}">
 										<div class="text-xs font-semibold mb-1">${dayEntry.getKey().toString()}</div>
 										<div class="space-y-1">
 											@for(Activity dayDetailActivity : dayEntry.getValue())
@@ -426,7 +426,7 @@
 		@if(activityByDate.isEmpty())
 			@template._components.ui.emptyState(message = noActivityDataLabel, widenRangeAction = !isAllMode)
 		@else
-			<div class="rounded-2xl bg-base-100 p-4 shadow-sm">
+			<div class="rounded-box bg-base-100 p-4 shadow-sm">
 				<%-- 타임라인은 날짜 묶음이 쭉 이어질 뿐이라 5.5화면을 굴려도 지금이 몇 월인지 알 수 없었다
 				     (실측 2026-09-10: 이 화면의 제목 수 0, 날짜 묶음 42개). 달이 바뀌는 자리에 구역 제목을 넣는다. --%>
 				!{ YearMonth tlPrevMonth = null; }

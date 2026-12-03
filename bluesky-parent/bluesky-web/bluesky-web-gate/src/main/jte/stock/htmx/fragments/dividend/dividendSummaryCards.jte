@@ -184,7 +184,7 @@
 			</div>
 			<%-- 선택 합산 패널: 수익률 랭킹(data-dividend-yield-selection-summary)과 동일한 UX --%>
 			<div class="selection-reveal"><div>
-			<div class="rounded-2xl border border-info/15 bg-info/5 px-4 py-3 mb-3"
+			<div class="rounded-box border border-info/15 bg-info/5 px-4 py-3 mb-3"
 				 data-dividend-change-summary
 				 data-count-template="${selectionCountTemplate}"
 				 aria-live="polite">
