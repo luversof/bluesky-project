@@ -8,6 +8,8 @@
 @param StatsPage page
 @param KindView view
 @param String base
+<%-- 기간 주소에 지켜 둘 파라미터(이름 · 값 순서, 분류 빼고). 분류 줄을 누르면 categoryId 를 더해 화면 전체를 그 분류로 거른다. --%>
+@param String[] keep = new String[0]
 
 <%-- 분류별 한 종류(지출 또는 수입): 원 그래프 + 표(줄을 누르면 소분류로 펼친다). 화면이 지출 · 수입을 나란히 둔다. --%>
 !{ var period = page.period(); }
@@ -21,7 +23,7 @@
 	<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
 		<h2 data-page-section id="bk-stats-${kindName}" class="text-base font-semibold">${title}</h2>
 		@if(view.parent() != null)
-			<a href="${period.href(base, "currency", page.currency())}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.stats.back")}</a>
+			<a href="${period.href(base, keep)}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.stats.back")}</a>
 		@endif
 	</div>
 	@if(view.slices().isEmpty())
@@ -56,7 +58,7 @@
 								<tr>
 									<td class="wrap-anywhere">
 										@if(s.drillParentId() != null)
-											<a class="link" href="${period.href(base, "currency", page.currency(), "parent", s.drillParentId().toString())}">${s.name()}</a>
+											<a class="link" href="${period.href(base, net.luversof.web.gate.bookkeeping.support.Period.with(keep, "categoryId", s.drillParentId().toString()))}">${s.name()}</a>
 										@else
 											${s.name()}
 										@endif

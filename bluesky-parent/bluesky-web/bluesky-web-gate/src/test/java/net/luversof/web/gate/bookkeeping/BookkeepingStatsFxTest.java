@@ -100,7 +100,9 @@ class BookkeepingStatsFxTest {
                 new KindView(CategoryKind.INCOME, null, List.of(), Map.of(), null, null)),
             List.of("USD 2026-10"));
     assertThat(page.displayCurrency()).isEqualTo("KRW");
-    var html = BookkeepingScreenTest.render("bookkeeping/stats.jte", Map.of("page", page));
+    var html =
+        BookkeepingScreenTest.render(
+            "bookkeeping/analysis.jte", Map.of("page", BookkeepingAnalysisTest.wrap(page)));
     assertThat(html).contains("<option value=\"FX\" selected>기준통화(KRW) 환산</option>");
     assertThat(html).contains("환율이 없어 빠짐: USD 2026-10");
     assertThat(html).contains("currency=FX");

@@ -13,7 +13,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.luversof.web.gate.bookkeeping.constant.EntryType;
-import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.CashflowPage;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.AnalysisPage;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.Filter;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.EntryForm;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.OverviewPage;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthTotal;
@@ -98,7 +99,7 @@ class BookkeepingAnalysisTest {
   }
 
   @Test
-  void cashflowPageRendersCardsChartAndPriorColumns() {
+  void analysisPageRendersCardsChartAndPriorColumns() {
     var p = new Period("last3", YearMonth.of(2026, 9), NOV, Period.Unit.MONTH);
     var rows =
         StatsView.flowRows(
@@ -106,26 +107,79 @@ class BookkeepingAnalysisTest {
     var prior =
         StatsView.flowRows(List.of(total(YearMonth.of(2025, 9), "800", "300")), p.yearAgo());
     var page =
-        new CashflowPage(
-            BookkeepingScreenTest.book(),
+        analysis(
             p,
-            "KRW",
-            List.of("KRW"),
+            new Filter(BookkeepingScreenTest.CASH.id(), null, "점심"),
             rows,
-            StatsView.flowTotal(rows, "합계"),
             true,
             prior,
-            StatsView.flowTotal(prior, "합계"),
-            null);
-    var html = BookkeepingScreenTest.render("bookkeeping/cashflow.jte", Map.of("page", page));
-    assertThat(html).contains("<title>우리집 수입 · 지출 · Bluesky 가계부</title>");
+            null,
+            List.of());
+    var html = BookkeepingScreenTest.render("bookkeeping/analysis.jte", Map.of("page", page));
+    assertThat(html).contains("<title>우리집 분석 · Bluesky 가계부</title>");
     assertThat(html).contains("저축률").contains("26.7%"); // (1500-1100)/1500
-    assertThat(html).contains("전년 수입").contains("report?month=2026-10\">2026-10</a>");
+    // 월 칸 → 같은 조건으로 그 달 하나
+    assertThat(html).contains("전년 수입").contains("start=2026-10").contains(">2026-10</a>");
     assertThat(html).contains("data-bk-chart=\"bar\"").contains("dashed");
     assertThat(html).contains("compare=true"); // 기간을 바꿔도 비교를 유지
+    // 조건이 기간 줄 주소에 남고, 고른 자산이 선택돼 있다
+    assertThat(html).contains("assetId=" + BookkeepingScreenTest.CASH.id()).contains("q=");
+    assertThat(html).contains("value=\"" + BookkeepingScreenTest.CASH.id() + "\" selected");
     // 모바일(좌측 메뉴 없음)용 분석 묶음 이동 줄
-    assertThat(html).contains("lg:hidden -mx-4").contains("/stats\"").contains("/report\"");
+    assertThat(html).contains("lg:hidden -mx-4").contains("/analysis\"").contains("/networth\"");
+    assertThat(html).doesNotContain("/cashflow").doesNotContain("/report");
     assertThat(html).contains("/js/vendor/chart.umd.min.js").contains("/js/stock-charts.js");
+  }
+
+  /** 분류별만 채운 분석 화면(추이 · 큰 지출 없음). */
+  static AnalysisPage wrap(
+      net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage stats) {
+    var rows = StatsView.flowRows(List.of(), stats.period());
+    var screen = BookkeepingScreenTest.page(List.of(), List.of(), EntryForm.closed());
+    return new AnalysisPage(
+        stats,
+        new Filter(null, null, null),
+        List.of(BookkeepingScreenTest.CASH),
+        List.of(BookkeepingScreenTest.FOOD),
+        rows,
+        StatsView.flowTotal(rows, "합계"),
+        false,
+        null,
+        null,
+        null,
+        null,
+        List.of(),
+        screen.assetsById(),
+        screen.categoriesById());
+  }
+
+  /** 분석 화면 한 장(분류별은 비어 있음). */
+  static AnalysisPage analysis(
+      Period p,
+      Filter filter,
+      List<StatsView.FlowRow> rows,
+      boolean compare,
+      List<StatsView.FlowRow> prior,
+      BigDecimal[] netWorth,
+      List<net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.KindView>
+          kinds) {
+    var screen = BookkeepingScreenTest.page(List.of(), List.of(), EntryForm.closed());
+    return new AnalysisPage(
+        new net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage(
+            BookkeepingScreenTest.book(), p, "KRW", List.of("KRW"), kinds, null),
+        filter,
+        List.of(BookkeepingScreenTest.CASH),
+        List.of(BookkeepingScreenTest.FOOD),
+        rows,
+        StatsView.flowTotal(rows, "합계"),
+        compare,
+        prior == null ? null : StatsView.flowTotal(prior, "합계"),
+        compare ? prior : null,
+        netWorth == null ? null : netWorth[0],
+        netWorth == null ? null : netWorth[1],
+        List.of(),
+        screen.assetsById(),
+        screen.categoriesById());
   }
 
   @Test
@@ -185,7 +239,7 @@ class BookkeepingAnalysisTest {
     assertThat(html).contains("edit=" + entry.id()); // 최근 내역 줄 → 고치기 창
     assertThat(html).contains("categoryId=" + food.id()); // 지출 많은 분류 → 그 달 그 분류 내역
     assertThat(html).contains("/settings#bk-set-budgets"); // 예산이 없으면 정하기 안내
-    assertThat(html).contains("aria-current=\"page\"").contains("/cashflow");
+    assertThat(html).contains("aria-current=\"page\"").contains("/analysis");
   }
 
   @Test
@@ -202,7 +256,7 @@ class BookkeepingAnalysisTest {
     // 가계부 안과 같은 전체 메뉴(첫 가계부 기준)
     assertThat(html)
         .contains("href=\"/bookkeeping/" + BookkeepingScreenTest.BOOK + "/overview\"")
-        .contains("href=\"/bookkeeping/" + BookkeepingScreenTest.BOOK + "/cashflow\"");
+        .contains("href=\"/bookkeeping/" + BookkeepingScreenTest.BOOK + "/analysis\"");
   }
 
   @Test
@@ -402,30 +456,33 @@ class BookkeepingAnalysisTest {
             food.id(),
             "장보기");
     var page = BookkeepingScreenTest.page(List.of(entry), List.of(), EntryForm.closed());
+    var one = rows.subList(1, 2);
     var report =
-        new net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.ReportPage(
-            BookkeepingScreenTest.book(),
-            new net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange(
-                NOV, LocalDate.of(2026, 10, 25), LocalDate.of(2026, 11, 24)),
+        new AnalysisPage(
             stats,
-            rows.get(1),
-            rows.get(0),
+            new Filter(null, null, null),
+            List.of(BookkeepingScreenTest.CASH),
+            List.of(food),
+            one,
+            StatsView.flowTotal(one, "합계"),
+            false,
+            StatsView.flowTotal(rows.subList(0, 1), "합계"),
+            null,
             new BigDecimal("50000"),
             new BigDecimal("40000"),
             List.of(entry),
             page.assetsById(),
-            page.categoriesById(),
-            List.of());
-    var html = BookkeepingScreenTest.render("bookkeeping/report.jte", Map.of("page", report));
-    assertThat(html).contains("<title>우리집 월간 리포트 · Bluesky 가계부</title>");
-    assertThat(html).contains("+10,000"); // 순자산 변화
+            page.categoriesById());
+    var html = BookkeepingScreenTest.render("bookkeeping/analysis.jte", Map.of("page", report));
+    assertThat(html).contains("<title>우리집 분석 · Bluesky 가계부</title>");
+    assertThat(html).contains("+10,000"); // 순자산 변화(한 달 · 조건 없음)
     assertThat(html).contains("가장 큰 지출").contains("장보기");
     assertThat(html).contains("+100.0%"); // 식비 지난달 1000 → 2000
-    assertThat(html).contains("report?month=2026-10").contains("aria-current=\"page\"");
+    assertThat(html).contains("전기").contains("aria-current=\"page\"");
+    assertThat(html).doesNotContain("data-bk-chart=\"bar\""); // 한 칸이면 추이 그래프 없음
     assertThat(html)
-        .contains("이 달 내역")
+        .contains("이 조건의 내역")
         .contains("/bookkeeping/" + BookkeepingScreenTest.BOOK + "?month=2026-11");
-    assertThat(html).contains("type=\"month\" name=\"month\" value=\"2026-11\""); // 달 바로 가기
   }
 
   static net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset asset(

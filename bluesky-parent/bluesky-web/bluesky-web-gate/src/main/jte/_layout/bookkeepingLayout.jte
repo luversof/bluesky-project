@@ -46,10 +46,8 @@
 					@template._components.sidebar.link(href = base, label = BookkeepingView.msg("bookkeeping.nav.month"), active = "month".equals(active), messageCode = "bookkeeping.nav.month")
 					@template._components.sidebar.link(href = base + "/assets", label = BookkeepingView.msg("bookkeeping.nav.assets"), active = "assets".equals(active), messageCode = "bookkeeping.nav.assets")
 					@template._components.sidebar.group(label = BookkeepingView.msg("bookkeeping.nav.group.analysis"))
-					@template._components.sidebar.link(href = base + "/cashflow", label = BookkeepingView.msg("bookkeeping.nav.cashflow"), active = "cashflow".equals(active), messageCode = "bookkeeping.nav.cashflow")
-					@template._components.sidebar.link(href = base + "/stats", label = BookkeepingView.msg("bookkeeping.nav.stats"), active = "stats".equals(active), messageCode = "bookkeeping.nav.stats")
+					@template._components.sidebar.link(href = base + "/analysis", label = BookkeepingView.msg("bookkeeping.nav.analysis"), active = "analysis".equals(active), messageCode = "bookkeeping.nav.analysis")
 					@template._components.sidebar.link(href = base + "/networth", label = BookkeepingView.msg("bookkeeping.nav.networth"), active = "networth".equals(active), messageCode = "bookkeeping.nav.networth")
-					@template._components.sidebar.link(href = base + "/report", label = BookkeepingView.msg("bookkeeping.nav.report"), active = "report".equals(active), messageCode = "bookkeeping.nav.report")
 					@template._components.sidebar.group(label = BookkeepingView.msg("bookkeeping.nav.group.manage"))
 					@template._components.sidebar.link(href = base + "/settings", label = BookkeepingView.msg("bookkeeping.nav.settings"), active = "settings".equals(active), messageCode = "bookkeeping.nav.settings")
 					@template._components.sidebar.link(href = "/bookkeeping?all=1", label = BookkeepingView.msg("bookkeeping.nav.books"), active = "books".equals(active), messageCode = "bookkeeping.nav.books")
@@ -61,16 +59,14 @@
 					@template._components.sidebar.dockItem(href = base + "/overview", label = BookkeepingView.msg("bookkeeping.nav.overview"), active = "overview".equals(active), messageCode = "bookkeeping.nav.overview")
 					@template._components.sidebar.dockItem(href = base, label = BookkeepingView.msg("bookkeeping.nav.month"), active = "month".equals(active), messageCode = "bookkeeping.nav.month")
 					@template._components.sidebar.dockItem(href = base + "/assets", label = BookkeepingView.msg("bookkeeping.nav.assets"), active = "assets".equals(active), messageCode = "bookkeeping.nav.assets")
-					@template._components.sidebar.dockItem(href = base + "/cashflow", label = BookkeepingView.msg("bookkeeping.nav.analysis"), active = "cashflow".equals(active) || "stats".equals(active) || "networth".equals(active) || "report".equals(active), messageCode = "bookkeeping.nav.cashflow")
+					@template._components.sidebar.dockItem(href = base + "/analysis", label = BookkeepingView.msg("bookkeeping.nav.analysis"), active = "analysis".equals(active) || "networth".equals(active), messageCode = "bookkeeping.nav.analysis")
 					@template._components.sidebar.dockItem(href = base + "/settings", label = BookkeepingView.msg("bookkeeping.nav.settings"), active = "settings".equals(active) || "books".equals(active) || "import".equals(active) || "mmbak".equals(active), messageCode = "bookkeeping.nav.settings")
 				`,
 				content = @`
-					@if("cashflow".equals(active) || "stats".equals(active) || "networth".equals(active) || "report".equals(active))
+					@if("analysis".equals(active) || "networth".equals(active))
 						@template._components.sidebar.subnav(label = BookkeepingView.msg("bookkeeping.nav.group.analysis"), items = @`
-							@template._components.sidebar.subnavItem(href = base + "/cashflow", label = BookkeepingView.msg("bookkeeping.nav.cashflow"), active = "cashflow".equals(active))
-							@template._components.sidebar.subnavItem(href = base + "/stats", label = BookkeepingView.msg("bookkeeping.nav.stats"), active = "stats".equals(active))
+							@template._components.sidebar.subnavItem(href = base + "/analysis", label = BookkeepingView.msg("bookkeeping.nav.analysis"), active = "analysis".equals(active))
 							@template._components.sidebar.subnavItem(href = base + "/networth", label = BookkeepingView.msg("bookkeeping.nav.networth"), active = "networth".equals(active))
-							@template._components.sidebar.subnavItem(href = base + "/report", label = BookkeepingView.msg("bookkeeping.nav.report"), active = "report".equals(active))
 						`)
 					@elseif("settings".equals(active) || "books".equals(active) || "import".equals(active) || "mmbak".equals(active))
 						@template._components.sidebar.subnav(label = BookkeepingView.msg("bookkeeping.nav.group.manage"), items = @`

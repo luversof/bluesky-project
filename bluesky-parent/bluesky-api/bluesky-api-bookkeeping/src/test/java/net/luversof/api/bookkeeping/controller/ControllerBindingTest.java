@@ -204,7 +204,7 @@ class ControllerBindingTest {
                 .param("start", "2025-01")
                 .param("end", "2026-11"))
         .andExpect(status().isOk());
-    verify(statsService).categories(BOOK, USER, start, end);
+    verify(statsService).categories(BOOK, USER, start, end, null, null);
     mvc.perform(
             get("/api/books/{bookId}/stats/balances", BOOK)
                 .param("userId", USER.toString())

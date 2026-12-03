@@ -203,7 +203,25 @@ public class EntryQuery {
   public record CategoryDayTotal(
       LocalDate date, UUID categoryId, CategoryKind kind, String currency, BigDecimal amount) {}
 
-  public List<CategoryDayTotal> categoryDailyTotals(UUID bookId, LocalDate from, LocalDate to) {
+  /**
+   * @param assetIds 이 자산들의 내역만, null 이면 조건 없음
+   * @param q 내용 · 메모 부분 일치(대소문자 무시), 비면 조건 없음
+   */
+  public List<CategoryDayTotal> categoryDailyTotals(
+      UUID bookId, LocalDate from, LocalDate to, Collection<UUID> assetIds, String q) {
+    var where = new StringBuilder();
+    var params = new HashMap<String, Object>();
+    params.put("bookId", bookId);
+    params.put("from", from);
+    params.put("to", to);
+    if (assetIds != null) {
+      where.append(" AND e.\"asset_id\" IN (:assetIds)");
+      params.put("assetIds", assetIds);
+    }
+    if (q != null && !q.isBlank()) {
+      where.append(" AND (e.\"content\" ILIKE :q ESCAPE '\\' OR e.\"memo\" ILIKE :q ESCAPE '\\')");
+      params.put("q", "%" + escapeLike(q.strip()) + "%");
+    }
     return jdbcClient
         .sql(
             """
@@ -213,12 +231,14 @@ public class EntryQuery {
               JOIN "Asset" a ON a."id" = e."asset_id"
               JOIN "Category" c ON c."id" = e."category_id"
              WHERE e."book_id" = :bookId AND e."type" <> 'TRANSFER'
-               AND e."entryDate" BETWEEN :from AND :to
-             GROUP BY e."entryDate", e."category_id", c."kind", a."currency"
-            """)
-        .param("bookId", bookId)
-        .param("from", from)
-        .param("to", to)
+               AND e."entryDate" BETWEEN :from AND :to\
+            """
+                + where
+                + """
+
+                 GROUP BY e."entryDate", e."category_id", c."kind", a."currency"
+                """)
+        .params(params)
         .query((rs, rowNum) ->
             new CategoryDayTotal(
                 rs.getObject("date", LocalDate.class),

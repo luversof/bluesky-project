@@ -183,6 +183,13 @@ public record Period(String preset, YearMonth start, YearMonth end, Unit unit) {
     return builder.encode().toUriString();
   }
 
+  /** 이름 · 값 쌍 둘을 잇는다(화면이 지켜 둘 파라미터 뒤에 하나 더 붙일 때). */
+  public static String[] with(String[] pairs, String... more) {
+    var result = java.util.Arrays.copyOf(pairs, pairs.length + more.length);
+    System.arraycopy(more, 0, result, pairs.length, more.length);
+    return result;
+  }
+
   /** 프리셋만 바꾼 주소(단위 · 나머지 파라미터는 그대로). */
   public String presetHref(String path, String newPreset, String... pairs) {
     return new Period(newPreset, start, end, unit).href(path, pairs);

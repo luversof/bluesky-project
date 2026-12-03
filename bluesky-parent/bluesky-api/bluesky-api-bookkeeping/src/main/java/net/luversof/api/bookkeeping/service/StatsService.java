@@ -83,7 +83,28 @@ public class StatsService {
   /** start ~ end 달(양 끝 포함, 최대 240개월)의 달 · 분류 · 통화별 합. */
   public List<MonthCategoryTotal> categories(
       UUID bookId, UUID userId, YearMonth start, YearMonth end) {
+    return categories(bookId, userId, start, end, null, null);
+  }
+
+  /**
+   * 조건을 건 분류별 합(분석 화면).
+   *
+   * @param assetId 이 자산의 내역만. 은행이면 연결된 체크카드 내역까지(잔액과 같은 규칙 - AssetService.balanceSources). null 이면
+   *     조건 없음
+   * @param q 내용 · 메모 부분 일치, 비면 조건 없음
+   */
+  public List<MonthCategoryTotal> categories(
+      UUID bookId, UUID userId, YearMonth start, YearMonth end, UUID assetId, String q) {
     bookAccess.requireMember(bookId, userId);
+    List<UUID> assetIds = null;
+    if (assetId != null) {
+      assetIds =
+          AssetService.balanceSources(assetRepository.findByBookIdOrderByDisplayOrder(bookId))
+              .get(assetId);
+      if (assetIds == null) {
+        throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+      }
+    }
     if (start == null
         || end == null
         || start.isAfter(end)
@@ -94,7 +115,7 @@ public class StatsService {
     var first = MonthRange.of(start, startDay);
     var last = MonthRange.of(end, startDay);
     var sums = new TreeMap<String, MonthCategoryTotal>();
-    for (var d : entryQuery.categoryDailyTotals(bookId, first.from(), last.to())) {
+    for (var d : entryQuery.categoryDailyTotals(bookId, first.from(), last.to(), assetIds, q)) {
       var month = MonthRange.monthOf(d.date(), startDay);
       sums.merge(
           month + "|" + d.categoryId() + "|" + d.currency(),

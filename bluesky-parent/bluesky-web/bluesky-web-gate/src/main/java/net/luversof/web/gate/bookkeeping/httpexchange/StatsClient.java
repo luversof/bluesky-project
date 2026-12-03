@@ -73,4 +73,14 @@ public interface StatsClient {
       @RequestParam UUID userId,
       @RequestParam String start,
       @RequestParam String end);
+
+  /** categories 에 조건을 건 것. assetId 는 은행이면 연결된 체크카드까지, q 는 내용 · 메모 부분 일치. null 이면 조건 없음. */
+  @GetExchange("/categories")
+  List<MonthCategoryTotal> categories(
+      @PathVariable UUID bookId,
+      @RequestParam UUID userId,
+      @RequestParam String start,
+      @RequestParam String end,
+      @RequestParam(required = false) UUID assetId,
+      @RequestParam(required = false) String q);
 }

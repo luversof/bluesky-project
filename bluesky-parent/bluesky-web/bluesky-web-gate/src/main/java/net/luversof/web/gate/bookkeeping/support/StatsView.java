@@ -266,6 +266,28 @@ public final class StatsView {
     return result;
   }
 
+  /** 월 · 분류별 합을 월 · 통화별 수입 · 지출로(분석 화면은 분류별 한 번 받은 것으로 추이까지 그린다). */
+  public static List<MonthTotal> monthTotals(List<MonthCategoryTotal> rows) {
+    var sums = new java.util.TreeMap<String, MonthTotal>();
+    for (var t : rows) {
+      boolean income = t.kind() == CategoryKind.INCOME;
+      sums.merge(
+          t.month() + "|" + t.currency(),
+          new MonthTotal(
+              t.month(),
+              t.currency(),
+              income ? t.amount() : BigDecimal.ZERO,
+              income ? BigDecimal.ZERO : t.amount()),
+          (a, b) ->
+              new MonthTotal(
+                  a.month(),
+                  a.currency(),
+                  a.income().add(b.income()),
+                  a.expense().add(b.expense())));
+    }
+    return List.copyOf(sums.values());
+  }
+
   /** 칸들의 합(label 은 표 바닥 줄 이름). */
   public static FlowRow flowTotal(List<FlowRow> rows, String label) {
     var income = rows.stream().map(FlowRow::income).reduce(BigDecimal.ZERO, BigDecimal::add);

@@ -121,15 +121,17 @@ class BookkeepingStatsScreenTest {
                                 new BigDecimal("50000"))))),
                 new KindView(CategoryKind.INCOME, null, List.of(), Map.of(), null, null)),
             null);
-    var html = BookkeepingScreenTest.render("bookkeeping/stats.jte", Map.of("page", page));
-    assertThat(html).contains("<title>우리집 분류별 · Bluesky 가계부</title>");
+    var html =
+        BookkeepingScreenTest.render(
+            "bookkeeping/analysis.jte", Map.of("page", BookkeepingAnalysisTest.wrap(page)));
+    assertThat(html).contains("<title>우리집 분석 · Bluesky 가계부</title>");
     assertThat(html).contains("+100.0%"); // 택시 30,000 → 60,000(바로 앞 기간 대비)
     assertThat(html).contains("preset=lastMonth"); // 공통 기간 줄
     assertThat(html).contains("수입 분류별").doesNotContain("kind="); // 지출 · 수입을 함께, 종류 탭 없음
     assertThat(html).contains("지출 분류별").contains("60.0%").contains("100,000");
     assertThat(html).contains(">예산</th>").contains("50,000").contains("200,000"); // 예산 열
-    assertThat(html).contains("parent=" + FOOD.id()); // 식비만 펼치기 링크
-    assertThat(html).doesNotContain("parent=" + TAXI.id());
+    assertThat(html).contains("categoryId=" + FOOD.id()); // 식비만 펼치기 링크
+    assertThat(html).doesNotContain("categoryId=" + TAXI.id() + "&amp;");
     assertThat(html).contains("data-bk-chart=\"doughnut\"").contains("role=\"img\"");
     assertThat(html)
         .contains("\\&#34;택시\\&#34;") // JSON 이스케이프(\") 위에 HTML 속성 이스케이프(&#34;)
@@ -187,7 +189,9 @@ class BookkeepingStatsScreenTest {
                 new KindView(CategoryKind.EXPENSE, null, slices, Map.of(), heat, null),
                 new KindView(CategoryKind.INCOME, null, List.of(), Map.of(), null, null)),
             null);
-    var html = BookkeepingScreenTest.render("bookkeeping/stats.jte", Map.of("page", page));
+    var html =
+        BookkeepingScreenTest.render(
+            "bookkeeping/analysis.jte", Map.of("page", BookkeepingAnalysisTest.wrap(page)));
     assertThat(html).contains("월별 흐름").contains(">2026-10</th>").contains("bg-primary/60");
     assertThat(html).contains("?month=2026-11&amp;categoryId=" + TAXI.id()); // 월 칸 → 그 달 그 분류 내역
     assertThat(html).doesNotContain(">예산</th>"); // 여러 달이면 예산 열 없음

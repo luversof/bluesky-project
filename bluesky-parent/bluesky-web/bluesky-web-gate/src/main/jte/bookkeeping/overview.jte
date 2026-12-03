@@ -72,7 +72,7 @@
 				<section aria-labelledby="bk-ov-trend" class="mb-6">
 					<div class="flex items-center justify-between mb-2">
 						<h2 id="bk-ov-trend" class="text-base font-semibold">${trendTitle} (${cur})</h2>
-						<a href="${base}/cashflow" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
+						<a href="${base}/analysis?preset=last12" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
 					</div>
 					@template._components.ui.card(bodyClass = "p-2", body = @`<div class="w-full overflow-x-auto">
 						<div class="chart-box min-w-[20rem] h-64">
@@ -84,7 +84,7 @@
 				<section aria-labelledby="bk-ov-top" class="mb-6">
 					<div class="flex items-center justify-between mb-2">
 						<h2 id="bk-ov-top" class="text-base font-semibold">${topTitle}</h2>
-						<a href="${base}/stats" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
+						<a href="${base}/analysis" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.overview.more")}</a>
 					</div>
 					@if(overview.top().isEmpty())
 						@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")

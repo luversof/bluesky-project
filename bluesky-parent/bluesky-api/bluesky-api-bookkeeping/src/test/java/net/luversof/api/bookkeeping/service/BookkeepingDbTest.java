@@ -854,6 +854,15 @@ class BookkeepingDbTest {
         .filteredOn(b -> b.assetId().equals(bank.id()))
         .extracting(b -> b.balance().intValue())
         .containsExactly(0, -700);
+    // 분석 조건: 은행을 고르면 연결된 체크카드 지출까지, 검색어가 안 맞으면 빈 합
+    var oct = YearMonth.of(2026, 10);
+    assertThat(statsService.categories(book.id(), owner, oct, oct, bank.id(), null))
+        .singleElement()
+        .satisfies(t -> assertThat(t.amount()).isEqualByComparingTo("700"));
+    assertThat(statsService.categories(book.id(), owner, oct, oct, null, "없는말")).isEmpty();
+    assertError(
+        () -> statsService.categories(book.id(), owner, oct, oct, UUID.randomUUID(), null),
+        BookkeepingErrorCode.INVALID_REQUEST);
     bookService.delete(book.id(), owner);
   }
 
