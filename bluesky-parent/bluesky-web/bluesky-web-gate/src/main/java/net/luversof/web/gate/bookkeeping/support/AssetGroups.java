@@ -22,15 +22,11 @@ public final class AssetGroups {
   /** 한 종류의 자산(목록 순서 그대로)과 통화별 소계. */
   public record Group(AssetKind kind, List<AssetBalance> assets, List<CurrencyAmount> subtotals) {}
 
-  /**
-   * 화면 한 장: 종류별 묶음(자산 없는 종류는 빼고 AssetKind 순서), 통화별 총액, 숨긴 자산, 체크카드 사용 누적(통화별, 총액에 이미 들어 있다), 자산
-   * 이름(체크카드 연결 계좌 표시용).
-   */
+  /** 화면 한 장: 종류별 묶음(자산 없는 종류는 빼고 AssetKind 순서), 통화별 총액(체크카드 제외), 숨긴 자산, 자산 이름(체크카드 연결 계좌 표시용). */
   public record Page(
       List<Group> groups,
       List<CurrencyAmount> totals,
       List<AssetBalance> hidden,
-      List<CurrencyAmount> debitUsage,
       Map<UUID, String> names) {
 
     public String name(UUID assetId) {
@@ -51,10 +47,8 @@ public final class AssetGroups {
     all.forEach(a -> names.put(a.asset().id(), a.asset().name()));
     return new Page(
         groups,
-        sumByCurrency(visible),
+        sumByCurrency(visible.stream().filter(a -> a.asset().kind().inNetWorth()).toList()),
         all.stream().filter(a -> a.asset().hidden()).toList(),
-        sumByCurrency(
-            visible.stream().filter(a -> a.asset().kind() == AssetKind.DEBIT_CARD).toList()),
         names);
   }
 

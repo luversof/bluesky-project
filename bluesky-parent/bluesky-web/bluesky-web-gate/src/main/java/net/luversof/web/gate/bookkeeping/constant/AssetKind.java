@@ -9,5 +9,12 @@ public enum AssetKind {
   DEBIT_CARD,
   INVESTMENT,
   LOAN,
-  ETC
+  ETC;
+
+  /**
+   * 자산 총액 · 순자산 · 자산 추이에 넣는지. 체크카드는 뺀다(2026-12-03 사용자 확인): 사용 누적을 빼면 이미 실제보다 작은 연결 계좌를 한 번 더 깎는다.
+   */
+  public boolean inNetWorth() {
+    return this != DEBIT_CARD;
+  }
 }

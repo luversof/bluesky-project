@@ -25,12 +25,21 @@ public record Period(String preset, YearMonth start, YearMonth end, Unit unit) {
 
   public static final String CUSTOM = "custom";
 
+  /** 전체: 첫 자료 달부터 이번 달까지(화면이 자료를 받은 뒤 startingAt 으로 줄인다). */
+  public static final String ALL = "all";
+
   /** 화면에 늘어놓는 순서. */
   public static final List<String> PRESETS =
-      List.of("thisMonth", "lastMonth", "last3", "last6", "last12", "thisYear", "lastYear");
+      List.of("thisMonth", "lastMonth", "last3", "last6", "last12", "thisYear", "lastYear", ALL);
 
   /** api 통계 한 번에 받을 수 있는 최대 길이(20년). */
   public static final int MAX_MONTHS = 240;
+
+  /**
+   * shortcut: "전체" 는 최근 228개월(19년)까지만 본다 - 전년 동기 비교(12개월 앞) · 시작 잔액(1개월 앞)까지 api 한 번 상한(240개월) 안에
+   * 들게. 전기 대비(같은 길이 앞)는 전체에서 받지 않는다. 19년보다 오래된 자료가 생기면 api 에 첫 내역 달을 더하고 이 상한을 없앤다.
+   */
+  public static final int ALL_MONTHS = MAX_MONTHS - 12;
 
   /**
    * 주소 파라미터로 기간을 정한다. 틀린 값은 버리고 fallback 프리셋을 쓴다.
@@ -68,6 +77,7 @@ public record Period(String preset, YearMonth start, YearMonth end, Unit unit) {
               YearMonth.of(current.getYear() - 1, 1),
               YearMonth.of(current.getYear() - 1, 12),
               u);
+      case ALL -> new Period(ALL, current.minusMonths(ALL_MONTHS - 1L), current, u);
       default -> new Period("thisMonth", current, current, u);
     };
   }
@@ -89,6 +99,23 @@ public record Period(String preset, YearMonth start, YearMonth end, Unit unit) {
       }
     }
     return Unit.MONTH;
+  }
+
+  public boolean isAll() {
+    return ALL.equals(preset);
+  }
+
+  /** 전체 기간을 첫 자료 달부터로 줄인다. 전체가 아니거나 자료가 없거나(null) 시작보다 앞이면 그대로. */
+  public Period startingAt(YearMonth first) {
+    if (!isAll() || first == null || !first.isAfter(start)) {
+      return this;
+    }
+    return new Period(preset, first.isAfter(end) ? end : first, end, unit);
+  }
+
+  /** 같은 길이로 앞(-1) · 뒤(1)로 옮긴 기간의 주소. */
+  public String shiftHref(String path, int direction, String... pairs) {
+    return shift(-months() * direction).href(path, pairs);
   }
 
   public long months() {

@@ -111,11 +111,8 @@ class BookkeepingAssetScreenTest {
     var page = AssetGroups.of(List.of(bank, check));
     assertThat(page.totals())
         .extracting(s -> s.amount().toPlainString())
-        .as("순자산은 사용 누적을 그대로 뺀다")
-        .containsExactly("454322");
-    assertThat(page.debitUsage())
-        .extracting(s -> s.amount().toPlainString())
-        .containsExactly("-345678");
+        .as("체크카드 사용 누적은 총액에 넣지 않는다")
+        .containsExactly("800000");
     // 월말 잔액 -300,000 → -345,678: 이번 달 45,678 사용
     assertThat(
             AssetGroups.monthUsage(List.of(new BigDecimal("-300000"), new BigDecimal("-345678"))))
@@ -138,11 +135,7 @@ class BookkeepingAssetScreenTest {
         .contains(">체크카드<")
         .contains("이번 달 사용 45,678")
         .contains("시험 통장에서 나감")
-        .contains("체크카드 사용 누적");
-    assertThat(html.indexOf("-345,678"))
-        .as("음수 누적은 목록이 아니라 총액 아래 설명에만")
-        .isGreaterThan(html.indexOf("체크카드 사용 누적"))
-        .isLessThan(html.indexOf(">체크카드<"));
+        .doesNotContain("-345,678");
   }
 
   static AssetBalance balance(

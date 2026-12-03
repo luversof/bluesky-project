@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 
@@ -58,6 +59,30 @@ public final class NetWorthView {
   }
 
   /**
+   * 어느 자산이든 월말 잔액이 앞 달과 달라진 첫 달(= 첫 내역이 있는 달). 시작 잔액만 있고 바뀐 적이 없으면 null. "전체" 기간의 시작으로 쓴다 - 시작 잔액이
+   * 있는 자산은 모든 달에 0 이 아닌 잔액이 있어 "0 이 아닌 첫 달" 로는 줄지 않는다.
+   */
+  public static YearMonth firstChange(List<AssetMonthBalance> balances) {
+    var byAsset = new HashMap<UUID, TreeMap<YearMonth, BigDecimal>>();
+    balances.forEach(b ->
+        byAsset.computeIfAbsent(b.assetId(), k -> new TreeMap<>()).put(b.month(), b.balance()));
+    YearMonth first = null;
+    for (var months : byAsset.values()) {
+      BigDecimal prev = null;
+      for (var e : months.entrySet()) {
+        if (prev != null && prev.compareTo(e.getValue()) != 0) {
+          if (first == null || e.getKey().isBefore(first)) {
+            first = e.getKey();
+          }
+          break;
+        }
+        prev = e.getValue();
+      }
+    }
+    return first;
+  }
+
+  /**
    * @param balances 시작 달 바로 앞 달부터 끝 달까지의 월말 잔액
    * @param assets 가계부의 모든 자산(숨긴 것 포함)
    * @param rates 달 → 통화 → 기준통화 rate
@@ -69,7 +94,8 @@ public final class NetWorthView {
       Map<YearMonth, Map<String, BigDecimal>> rates,
       Period period) {
     Map<UUID, Asset> byId = new LinkedHashMap<>();
-    assets.forEach(a -> byId.put(a.id(), a));
+    // 체크카드는 순자산에 넣지 않는다(AssetKind.inNetWorth)
+    assets.stream().filter(a -> a.kind().inNetWorth()).forEach(a -> byId.put(a.id(), a));
     var at = new HashMap<String, BigDecimal>(); // 달|자산 → 잔액
     balances.forEach(b -> at.put(b.month() + "|" + b.assetId(), b.balance()));
     var missing = new TreeSet<String>();

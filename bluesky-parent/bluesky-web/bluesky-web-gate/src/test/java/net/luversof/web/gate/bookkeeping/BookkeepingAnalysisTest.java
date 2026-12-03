@@ -223,6 +223,66 @@ class BookkeepingAnalysisTest {
   }
 
   @Test
+  void netWorthLeavesDebitCardOut() {
+    var cash = asset("현금", net.luversof.web.gate.bookkeeping.constant.AssetKind.CASH, "KRW");
+    var check = asset("체크", net.luversof.web.gate.bookkeeping.constant.AssetKind.DEBIT_CARD, "KRW");
+    var r =
+        net.luversof.web.gate.bookkeeping.support.NetWorthView.of(
+            List.of(bal(NOV, cash, "200"), bal(NOV, check, "-80")),
+            List.of(cash, check),
+            "KRW",
+            Map.of(),
+            new Period("custom", NOV, NOV, Period.Unit.MONTH));
+    assertThat(r.net()).isEqualByComparingTo("200");
+    assertThat(r.liabilities()).isZero();
+    assertThat(r.rows()).extracting(row -> row.asset().name()).containsExactly("현금");
+  }
+
+  @Test
+  void firstChangeIsTheFirstMonthABalanceMoved() {
+    var cash = asset("현금", net.luversof.web.gate.bookkeeping.constant.AssetKind.CASH, "KRW");
+    var bank = asset("통장", net.luversof.web.gate.bookkeeping.constant.AssetKind.BANK, "KRW");
+    var sep = YearMonth.of(2026, 9);
+    var oct = YearMonth.of(2026, 10);
+    // 통장은 시작 잔액만(늘 500), 현금은 10월에 처음 바뀐다
+    var balances =
+        List.of(
+            bal(sep, bank, "500"),
+            bal(oct, bank, "500"),
+            bal(NOV, bank, "500"),
+            bal(sep, cash, "0"),
+            bal(oct, cash, "30"),
+            bal(NOV, cash, "30"));
+    assertThat(net.luversof.web.gate.bookkeeping.support.NetWorthView.firstChange(balances))
+        .isEqualTo(oct);
+    assertThat(
+            net.luversof.web.gate.bookkeeping.support.NetWorthView.firstChange(
+                List.of(bal(sep, bank, "500"), bal(oct, bank, "500"))))
+        .isNull();
+  }
+
+  @Test
+  void allPeriodStartsAtTheFirstMonthWithDataAndShiftsByItsLength() {
+    var all = Period.of("all", null, null, null, NOV, "last12");
+    assertThat(all.isAll()).isTrue();
+    assertThat(all.months()).isEqualTo(Period.ALL_MONTHS);
+    var trimmed = all.startingAt(YearMonth.of(2024, 3));
+    assertThat(trimmed.start()).isEqualTo(YearMonth.of(2024, 3));
+    assertThat(trimmed.end()).isEqualTo(NOV);
+    assertThat(trimmed.href("/p")).contains("preset=all").doesNotContain("start=");
+    assertThat(all.startingAt(null)).isEqualTo(all);
+    assertThat(
+            Period.of("last3", null, null, null, NOV, "last12")
+                .startingAt(YearMonth.of(2026, 10))
+                .start())
+        .as("전체가 아니면 그대로")
+        .isEqualTo(YearMonth.of(2026, 9));
+    var last3 = Period.of("last3", null, null, null, NOV, "last12");
+    assertThat(last3.shiftHref("/p", -1)).contains("start=2026-06").contains("end=2026-08");
+    assertThat(last3.shiftHref("/p", 1)).contains("start=2026-12").contains("end=2027-02");
+  }
+
+  @Test
   void netWorthStacksKindsAndConvertsPerMonth() {
     var cash = asset("현금", net.luversof.web.gate.bookkeeping.constant.AssetKind.CASH, "KRW");
     var card = asset("카드", net.luversof.web.gate.bookkeeping.constant.AssetKind.CREDIT_CARD, "KRW");

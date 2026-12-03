@@ -41,6 +41,9 @@ class DateRangeEdgeArrowNameTest {
     return found;
   }
 
+  /** Shared button (period bar of stock and bookkeeping, 2026-12-03). */
+  private static final String BUTTON = "src/main/jte/_components/ui/rangeButton.jte";
+
   /** Each jump button carries its own name, and the glyph is hidden so it is not read as one. */
   @Test
   void 양_끝_화살표가_이름을_가진다() throws IOException {
@@ -49,70 +52,26 @@ class DateRangeEdgeArrowNameTest {
     String last = String.valueOf((char) 187);
     assertThat(jte)
         .as("earliest button")
-        .contains(
-            "aria-label="
-                + Q
-                + "${jumpEarliestLabel}"
-                + Q
-                + " data-picker="
-                + Q
-                + "${pickerName}"
-                + Q
-                + " data-picker-action="
-                + Q
-                + "jump"
-                + Q
-                + " data-picker-arg="
-                + Q
-                + "start"
-                + Q
-                + ">"
-                + "<span aria-hidden="
-                + Q
-                + "true"
-                + Q
-                + ">"
-                + first
-                + "</span></button>");
+        .contains("label = " + Q + first + Q + ", glyph = true, tip = jumpEarliestLabel")
+        .contains("pickerAction = " + Q + "jump" + Q + ", pickerArg = " + Q + "start" + Q);
     assertThat(jte)
         .as("latest button")
-        .contains(
-            "aria-label="
-                + Q
-                + "${jumpLatestLabel}"
-                + Q
-                + " data-picker="
-                + Q
-                + "${pickerName}"
-                + Q
-                + " data-picker-action="
-                + Q
-                + "jump"
-                + Q
-                + " data-picker-arg="
-                + Q
-                + "end"
-                + Q
-                + ">"
-                + "<span aria-hidden="
-                + Q
-                + "true"
-                + Q
-                + ">"
-                + last
-                + "</span></button>");
-    assertThat(jte).as("no bare glyph left in a button").doesNotContain(">" + first + "</button>");
-    assertThat(jte).as("no bare glyph left in a button").doesNotContain(">" + last + "</button>");
+        .contains("label = " + Q + last + Q + ", glyph = true, tip = jumpLatestLabel")
+        .contains("pickerAction = " + Q + "jump" + Q + ", pickerArg = " + Q + "end" + Q);
+    assertThat(read(BUTTON))
+        .as("a glyph-only button is named by its tip and hides the glyph")
+        .contains("aria-label=" + Q + "${tip}" + Q)
+        .contains("@if(glyph)<span aria-hidden=" + Q + "true" + Q + ">${label}</span>");
   }
 
   /** The one-step buttons keep their own wording - the jump must not borrow it. */
   @Test
   void 한_칸_이동_이름을_빌려_쓰지_않는다() throws IOException {
     String jte = read(TEMPLATE);
-    assertThat(count(jte, "aria-label=" + Q + "${previousLabel}" + Q))
+    assertThat(count(jte, "tip = previousLabel"))
         .as("previous belongs to the one-step button only")
         .isEqualTo(1);
-    assertThat(count(jte, "aria-label=" + Q + "${nextLabel}" + Q))
+    assertThat(count(jte, "tip = nextLabel"))
         .as("next belongs to the one-step button only")
         .isEqualTo(1);
   }

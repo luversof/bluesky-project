@@ -1,3 +1,4 @@
+@import net.luversof.web.gate.bookkeeping.support.Period
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.StatsView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.CashflowPage
@@ -31,7 +32,7 @@
 	content = @`
 		@template._components.ui.pageHeader(title = book.name(), description = title + " · " + period.label())
 
-		@template.bookkeeping.fragments.periodBar(period = period, path = base, keep = new String[] {"currency", page.currency(), "compare", compareValue})
+		@template.bookkeeping.fragments.periodBar(period = period, path = base, keep = new String[] {"currency", page.currency(), "compare", compareValue}, current = Period.currentMonth(book.monthStartDay()))
 
 		<div class="flex flex-wrap items-end gap-3 mb-4">
 			<a href="${period.href(base, "currency", page.currency(), "compare", page.compare() ? null : "true")}" class="btn btn-sm ${page.compare() ? "btn-primary" : "btn-outline"}" aria-pressed="${page.compare() ? "true" : "false"}">${BookkeepingView.msg("bookkeeping.cashflow.compare")}</a>

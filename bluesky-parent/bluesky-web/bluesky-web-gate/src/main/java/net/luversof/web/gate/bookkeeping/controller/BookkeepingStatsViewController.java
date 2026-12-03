@@ -1,6 +1,7 @@
 package net.luversof.web.gate.bookkeeping.controller;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -166,10 +167,25 @@ public class BookkeepingStatsViewController {
     } catch (BlueskyException e) {
       return BookkeepingViewController.forbidden(e, response, model);
     }
-    var period =
+    var asked =
         Period.of(preset, start, end, unit, Period.currentMonth(book.monthStartDay()), "thisMonth");
+    // 전체는 전기 대비를 받지 않는다(같은 길이 앞이면 api 상한을 넘는다) - 증감 칸은 "-"
+    var data =
+        loader.categories(
+            bookId,
+            userId,
+            book,
+            asked.isAll() ? asked.start() : asked.previous().start(),
+            asked.end(),
+            currency);
+    var period =
+        asked.startingAt(
+            data.rows().stream()
+                .map(StatsClient.MonthCategoryTotal::month)
+                .filter(asked::contains)
+                .min(Comparator.naturalOrder())
+                .orElse(null));
     var previous = period.previous();
-    var data = loader.categories(bookId, userId, book, previous.start(), period.end(), currency);
     var categories = categoryClient.list(bookId, userId);
     var kinds = kindViews(bookId, userId, book, data, categories, period, previous, parent);
     model.addAttribute(
@@ -353,17 +369,25 @@ public class BookkeepingStatsViewController {
     } catch (BlueskyException e) {
       return BookkeepingViewController.forbidden(e, response, model);
     }
-    var period =
+    var asked =
         Period.of(preset, start, end, unit, Period.currentMonth(book.monthStartDay()), "last12");
-    var yearAgo = period.yearAgo();
     var data =
         loader.flow(
             bookId,
             userId,
             book,
-            compare ? yearAgo.start() : period.start(),
-            period.end(),
+            compare ? asked.yearAgo().start() : asked.start(),
+            asked.end(),
             currency);
+    var period =
+        asked.startingAt(
+            data.rows().stream()
+                .filter(m -> asked.contains(m.month()))
+                .filter(m -> m.income().signum() != 0 || m.expense().signum() != 0)
+                .map(StatsClient.MonthTotal::month)
+                .min(Comparator.naturalOrder())
+                .orElse(null));
+    var yearAgo = period.yearAgo();
     var totalLabel = BookkeepingView.msg("bookkeeping.stats.total");
     var rows = StatsView.flowRows(data.rows(), period);
     var priorRows = compare ? StatsView.flowRows(data.rows(), yearAgo) : null;
@@ -417,11 +441,12 @@ public class BookkeepingStatsViewController {
     } catch (BlueskyException e) {
       return BookkeepingViewController.forbidden(e, response, model);
     }
-    var period =
+    var asked =
         Period.of(preset, start, end, unit, Period.currentMonth(book.monthStartDay()), "last12");
-    var from = period.start().minusMonths(1); // 시작 잔액 = 시작 달 바로 앞 달 끝
+    var from = asked.start().minusMonths(1); // 시작 잔액 = 시작 달 바로 앞 달 끝
     var assets = assetClient.list(bookId, userId).stream().map(AssetBalance::asset).toList();
-    var balances = loader.balances(bookId, userId, from, period.end());
+    var balances = loader.balances(bookId, userId, from, asked.end());
+    var period = asked.startingAt(NetWorthView.firstChange(balances));
     var result =
         NetWorthView.of(
             balances,

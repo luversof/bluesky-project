@@ -1,3 +1,4 @@
+@import net.luversof.web.gate.bookkeeping.support.Period
 @import java.util.EnumMap
 @import net.luversof.web.gate.bookkeeping.constant.AssetKind
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
@@ -32,7 +33,7 @@
 	content = @`
 		@template._components.ui.pageHeader(title = book.name(), description = title + " · " + period.label())
 
-		@template.bookkeeping.fragments.periodBar(period = period, path = base)
+		@template.bookkeeping.fragments.periodBar(period = period, path = base, current = Period.currentMonth(book.monthStartDay()))
 
 		@if(!r.missing().isEmpty())
 			<p role="status" class="mb-2 text-xs"><span class="badge badge-warning badge-sm">${BookkeepingView.msg("bookkeeping.stats.fxMissing", String.join(", ", r.missing()))}</span></p>
