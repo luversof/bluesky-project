@@ -35,9 +35,13 @@
 	/* ---- join (merged controls) ---- */
 	.join { display: inline-flex; align-items: stretch; }
 	.join > .join-item, .join > :where(button, input, select) { border-radius: 0; }
-	.join > *:not(:first-child) { margin-left: -1px; }
-	.join > *:first-child { border-start-start-radius: var(--radius-field); border-end-start-radius: var(--radius-field); }
-	.join > *:last-child { border-start-end-radius: var(--radius-field); border-end-end-radius: var(--radius-field); }
+	/* 처음 · 끝은 보이는 칸 기준 - 폼이 검색 조건을 hidden input 으로 앞에 넣으면(달 바로 가기) 첫 칸이 :first-child 가 아니라
+	   왼쪽 모서리가 각졌다(2026-12-04) */
+	.join > :not(:nth-child(1 of :not([type="hidden"]))) { margin-left: -1px; }
+	.join > :nth-child(1 of :not([type="hidden"])) { border-start-start-radius: var(--radius-field); border-end-start-radius: var(--radius-field); }
+	.join > :nth-last-child(1 of :not([type="hidden"])) { border-start-end-radius: var(--radius-field); border-end-end-radius: var(--radius-field); }
+	/* 붙은 칸끼리 테두리 1px 를 겹치므로, 마우스를 올리거나 입력 중인 칸을 위로 올려 바뀐 테두리 · 둘레가 옆 칸에 가리지 않게 */
+	.join > :is(:hover, :focus, :focus-visible) { position: relative; z-index: 1; }
 
 	/* ---- tabs ---- */
 	.tabs { display: flex; flex-wrap: wrap; align-items: center; }

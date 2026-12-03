@@ -54,13 +54,15 @@ class SharedTokensTest {
   }
 
   @Test
-  void dynamiccrud2TakesButtonAndInputFromSharedFiles() throws IOException {
+  void dynamiccrud2TakesSharedComponentsItImports() throws IOException {
     var css = Files.readString(DYNAMICCRUD2, StandardCharsets.UTF_8);
-    assertThat(css)
-        .contains(UI + "components/button.css\";")
-        .contains(UI + "components/input.css\";");
+    for (String file : new String[] {"button", "badge", "table", "input"}) {
+      assertThat(css).contains(UI + "components/" + file + ".css\";");
+    }
     for (String sel :
-        new String[] {".btn", ".input, .select, .textarea", ".input-sm, .select-sm"}) {
+        new String[] {
+          ".btn", ".badge", ".table", ".input, .select, .textarea", ".input-sm, .select-sm"
+        }) {
       assertThat(css)
           .as("dynamiccrud2 main.css 가 " + sel + " 를 다시 정의한다 - 공통 파일을 쓴다")
           .doesNotContainPattern(defines(sel));

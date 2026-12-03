@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "../../../../bluesky-web-ui/tokens.css";
 @import "../../../../bluesky-web-ui/components/button.css";
+@import "../../../../bluesky-web-ui/components/badge.css";
+@import "../../../../bluesky-web-ui/components/table.css";
 @import "../../../../bluesky-web-ui/components/input.css";
 @source "../jte";
 @source "../resources/static/js";
@@ -18,8 +20,8 @@
 	:where(p, h1, h2, h3, li, label, .btn, .badge):not(:where(table *)) { word-break: keep-all; overflow-wrap: anywhere; }
 }
 
-/* 컴포넌트 - 단추(.btn)와 입력칸(.input · .select · .textarea)은 공통(bluesky-web-ui/components/)을 쓴다.
-   카드 · 표 · 배지 · 알림 · 라벨 · 링크 · 체크박스는 gate 와 모양이 달라(카드에 바로 여백, 표 머리 배경 등) 아직 이 앱 것을 쓴다. */
+/* 컴포넌트 - 단추 · 배지 · 표 · 입력칸은 공통(bluesky-web-ui/components/)을 쓴다(표 · 배지는 2026-12-04 사용자: gate 모양으로).
+   카드 · 알림 · 라벨 · 링크 · 체크박스는 gate 와 모양이 달라(카드에 바로 여백 등) 아직 이 앱 것을 쓴다. */
 @layer components {
 	/* .btn:hover 가 특이도가 높아 덮으면 회색 바탕에 흰 글자가 된다(2026-11-17 실측) */
 	.btn-error:hover { background-color: color-mix(in oklab, var(--color-error) 88%, black); }
@@ -363,14 +365,11 @@
 	.table-compact :where(th, td) { padding: 0.25rem 0.5rem; }
 	.hint { font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 65%, transparent); }
 
-	.table { width: 100%; border-collapse: collapse; font-size: 0.875rem; text-align: left; }
-	.table :where(th, td) { padding: 0.5rem 0.75rem; vertical-align: middle; border-bottom: 1px solid var(--color-base-300); }
-	.table thead :where(th) { font-size: 0.75rem; font-weight: 600; background-color: var(--color-base-200); }
 	/* 오른쪽 끝에 붙는 칸(사용 화면 목록의 수정 단추 칸): 표가 가로로 스크롤돼도 늘 보인다. 아래 칸이 비치지 않게 배경을 깔고,
 	   왼쪽 그림자로 스크롤되는 칸과 나눈다(사용자 요청 11-24) */
 	.table :where(th, td).sticky-end { position: sticky; right: 0; z-index: 1; background-color: var(--color-base-100);
 		box-shadow: -6px 0 6px -6px color-mix(in oklab, var(--color-base-content) 35%, transparent); }
-	.table thead :where(th).sticky-end { background-color: var(--color-base-200); }
+	.table thead :where(th).sticky-end { background-color: var(--table-head-bg); }
 	/* 화면 위에 붙는 머리(사용 화면의 제목 + 검색): 세로로 스크롤해도 남는다. 안 붙었을 때 자리는 그대로(음수 margin 이 padding 을 상쇄),
 	   붙으면 배경이 지나가는 목록을 가린다(사용자 요청 11-24) */
 	/* 행 자세히(js/row-detail.js): 제목 | 값 두 칸, 값은 줄바꿈 · 긴 글자 그대로(JSON 펼침 포함). 좁으면 한 칸으로 */
@@ -392,13 +391,6 @@
 	.table-scroll .table thead { position: relative; z-index: 2; }
 	.table-scroll .table thead th { white-space: nowrap; }
 
-	.badge {
-		display: inline-flex; align-items: center; height: 1.375rem; padding-inline: 0.5rem; font-size: 0.75rem;
-		border-radius: 9999px; background-color: var(--color-base-200); white-space: nowrap;
-	}
-	.badge-primary { background-color: var(--color-primary); color: var(--color-primary-content); }
-	.badge-warning { background-color: var(--color-warning); color: var(--color-warning-content); }
-	.badge-error { background-color: var(--color-error); color: var(--color-error-content); }
 
 	.alert { display: flex; align-items: flex-start; gap: 0.5rem; border-radius: var(--radius-field); padding: 0.75rem 1rem; font-size: 0.875rem; border: 1px solid; }
 	.alert-icon { display: inline-flex; padding-top: 0.125rem; }

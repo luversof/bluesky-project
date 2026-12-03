@@ -6,14 +6,14 @@ bluesky 웹 화면(jte + Tailwind v4)이 함께 쓰는 CSS. daisyUI 를 쓰지 �
 |---|---|
 | `tokens.css` | 디자인 토큰: 색(light · dark), 둥글기(`--radius-box` 8px · `--radius-field` 4px), 그림자, 표면선 · 입력칸 경계선 |
 | `components.css` | 아래 컴포넌트 전부를 gate 에 있던 순서대로 가져온다 |
-| `components/button.css` | `.btn` (크기 · 색 · ghost · outline) |
+| `components/button.css` | `.btn` (크기 · 색 · ghost · outline). 기본 단추는 입력칸과 같은 흰 바탕 + 경계선(`--color-control-line`), 색 단추는 경계선 없음 |
 | `components/card.css` | `.card` · `.card-body` · `.card-title` · `.card-actions` |
 | `components/badge.css` | `.badge` (크기 · 색 · outline) |
-| `components/table.css` | `.table` (-sm · -xs · -zebra · -pin-rows, 줄 hover) |
+| `components/table.css` | `.table` (-sm · -xs · -zebra · -pin-rows, 줄 hover). 머리 칸 바탕 `--table-head-bg` 는 불투명 - 앱의 붙는(sticky) 칸이 같은 값을 쓴다 |
 | `components/label.css` | `.label` · `.label-text` · `.form-control` |
 | `components/input.css` | `.input` · `.textarea` · `.select` (-sm · -xs) + 컨트롤 경계선 색 |
 | `components/checkbox.css` | `.checkbox` · `.toggle` |
-| `components/misc.css` | loading · alert · stats · join · tabs · menu · navbar · dock · dropdown · tooltip · collapse · divider · link · toast · footer · skeleton · 색 변형 |
+| `components/misc.css` | loading · alert · stats · join · tabs · menu · navbar · dock · dropdown · tooltip · collapse · divider · link · toast · footer · skeleton · 색 변형. `.join` 은 hidden input 을 빼고 처음 · 끝 칸을 고른다 |
 
 ## 쓰는 법
 
@@ -25,11 +25,13 @@ bluesky 웹 화면(jte + Tailwind v4)이 함께 쓰는 CSS. daisyUI 를 쓰지 �
 @import "../../../../bluesky-web-ui/components.css";
 ```
 
-일부만 쓰면 daisyUI 의 include 처럼 파일을 고른다(dynamiccrud2 는 단추 · 입력칸만):
+일부만 쓰면 daisyUI 의 include 처럼 파일을 고른다(dynamiccrud2 는 단추 · 배지 · 표 · 입력칸):
 
 ```css
 @import "../../../../bluesky-web-ui/tokens.css";
 @import "../../../../bluesky-web-ui/components/button.css";
+@import "../../../../bluesky-web-ui/components/badge.css";
+@import "../../../../bluesky-web-ui/components/table.css";
 @import "../../../../bluesky-web-ui/components/input.css";
 ```
 
@@ -49,11 +51,9 @@ gate 의 CSS 원본 검사 테스트는 `GateCss.source()`(토큰 + 컴포넌트
 
 ## 아직 앱마다 다른 것
 
-dynamiccrud2 는 카드 · 표 · 배지 · 알림 · 라벨 · 링크 · 체크박스를 자기 것으로 쓴다. 모양이 gate 와 다르다:
+dynamiccrud2 는 카드 · 알림 · 라벨 · 링크 · 체크박스를 자기 것으로 쓴다. 모양이 gate 와 다르다:
 
 - 카드에 바로 안쪽 여백(gate 는 `.card-body`)
-- 표 머리 배경 · 칸 아래 선(gate 는 작은 회색 머리글 · 줄 위 선)
-- 배지는 알약 모양 · 테두리 없음
 - 알림은 옅은 바탕 + 같은 색 글자
 - 라벨은 블록 · 작은 굵은 글자
 - 링크는 밑줄 없는 기본색
