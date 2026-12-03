@@ -64,8 +64,10 @@ public class MenuPageController {
 
   /** 사용 안내(상단 오른쪽 "가이드"). 주소 guide 는 프로젝트 code 로 쓸 수 없다(MenuService.RESERVED_PROJECT_CODES) */
   @GetMapping("/guide")
-  public String guide() {
+  public String guide(Model model) {
     authorizer.checkLoggedIn();
+    // 설정(관리 화면) 안내는 관리 권한(ROLE_ADMIN 이상)일 때만 - 아니면 사용 화면 안내만(DMT2 12-03)
+    model.addAttribute("setup", authorizer.canManageSettings());
     return "menu/guide";
   }
 

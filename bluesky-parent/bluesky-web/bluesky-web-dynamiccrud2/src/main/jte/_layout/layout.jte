@@ -21,10 +21,10 @@
 <%-- 관리 링크는 관리 권한이 있는 사용자에게만(메뉴 목록은 MenuPageService.visibleTree 가 메뉴 권한으로 거른다) --%>
 !{var canManage = loggedIn && ApplicationContextUtil.getApplicationContext().getBean(net.luversof.web.dynamiccrud2.security.MenuAuthorizer.class).canManageSettings();}
 !{var loginUrl =ApplicationContextUtil.getApplicationContext().getBean(ClientUserProperties.class).getLoginUrl();}
-<%-- 지금 구역: /admin 아래면 관리, 그 밖(오류 화면 제외)은 사용 화면 --%>
+<%-- 지금 구역(상단 오른쪽 탭): /admin 아래면 관리, /guide 는 가이드. 사용 화면 · 전체 메뉴는 탭 없이 왼쪽 위치 줄이 보인다 --%>
 !{var requestAttributes = org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();}
 !{var path = requestAttributes instanceof org.springframework.web.context.request.ServletRequestAttributes sra ? sra.getRequest().getRequestURI() : "";}
-!{var section = !showUser ? null : path.startsWith("/admin") ? "admin" : path.equals("/guide") ? "guide" : "menu";}
+!{var section = !showUser ? null : path.startsWith("/admin") ? "admin" : path.equals("/guide") ? "guide" : null;}
 
 <!DOCTYPE html>
 <html lang="${net.luversof.web.dynamiccrud2.config.Msg.locale().getLanguage()}">
@@ -47,6 +47,53 @@
 			try { width = localStorage.getItem('dc2-sidebar-w'); } catch (e) {}
 			if (width && +width > 0) document.documentElement.style.setProperty('--dc2-sidebar-w', +width + 'px');
 		})();
+		// 즐겨찾기(DMT2 12-03): [data-fav-list="저장 키"] 안 항목([data-fav-key])의 별을 누르면 맨 위 묶음([data-fav-group])에
+		// 그 항목을 한 번 더 보인다 - 원래 자리 · 관리자가 정한 순서는 그대로. 이 브라우저에만(localStorage), 별을 단 순서대로.
+		// 목록 바로 뒤 스크립트가 dc2Fav(목록)을 불러 그리기 전에 채운다(나중에 채우면 목록이 한 번 밀린다)
+		window.dc2Fav = (list) => {
+			let keys = [];
+			try { keys = JSON.parse(localStorage.getItem(list.dataset.favList) || '[]'); } catch (e) {}
+			const holder = list.querySelector('[data-fav-items]');
+			const items = [...list.querySelectorAll('[data-fav-key]')].filter((item) => !holder.contains(item));
+			holder.replaceChildren(...keys.map((key) => items.find((item) => item.dataset.favKey === key)).filter(Boolean).map((item) => {
+				const copy = item.cloneNode(true);
+				copy.querySelectorAll('[aria-current]').forEach((link) => link.removeAttribute('aria-current'));
+				// 묶음에서는 어디 것인지(data-fav-context, 예: 메인 메뉴 이름)를 이름 아래 작게
+				const link = copy.querySelector('a');
+				if (item.dataset.favContext && link) {
+					const where = document.createElement('span');
+					where.className = 'fav-context';
+					where.textContent = item.dataset.favContext;
+					link.title = item.dataset.favContext + ' › ' + link.textContent.trim();
+					link.append(where);
+				}
+				return copy;
+			}));
+			list.querySelector('[data-fav-group]').hidden = !holder.children.length;
+			list.querySelectorAll('[data-fav-toggle]').forEach((star) => {
+				const on = keys.includes(star.closest('[data-fav-key]').dataset.favKey);
+				const label = on ? star.dataset.labelRemove : star.dataset.labelAdd;
+				star.setAttribute('aria-pressed', String(on));
+				star.setAttribute('aria-label', label);
+				star.title = label;
+			});
+		};
+		document.addEventListener('click', (event) => {
+			const star = event.target.closest('[data-fav-toggle]');
+			if (!star) return;
+			event.preventDefault();
+			const list = star.closest('[data-fav-list]');
+			const key = star.closest('[data-fav-key]').dataset.favKey;
+			let keys = [];
+			try { keys = JSON.parse(localStorage.getItem(list.dataset.favList) || '[]'); } catch (e) {}
+			keys = keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key];
+			try { localStorage.setItem(list.dataset.favList, JSON.stringify(keys)); } catch (e) {}
+			const inGroup = !!star.closest('[data-fav-items]');
+			window.dc2Fav(list);
+			// 묶음 안 별로 뺐으면 그 자리가 사라지므로 원래 자리의 별로 초점을 옮긴다
+			const items = [...list.querySelectorAll('[data-fav-key]')].filter((item) => item.dataset.favKey === key);
+			(inGroup ? items[items.length - 1] : items.find((item) => !item.closest('[data-fav-items]')))?.querySelector('[data-fav-toggle]')?.focus();
+		});
 	</script>
 	<link href="/main.css" rel="stylesheet" />
 	<link rel="icon" href="data:," />

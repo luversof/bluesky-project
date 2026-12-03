@@ -11,9 +11,14 @@
 <details class="nav-dropdown" data-dropdown>
 	<%-- select-none: 빠르게 두 번 누르면 이름 글자가 선택되던 것(DMT2 80c8003) --%>
 	<summary class="font-semibold hover:underline select-none" aria-label="${t("layout.project.switch", current.getName())}">${current.getName()} <span class="nav-dropdown-caret" aria-hidden="true">▾</span></summary>
-	<ul class="nav-dropdown-list">
+	<%-- 즐겨찾기(별, _components/favStar)한 프로젝트는 맨 위 묶음에 한 번 더(DMT2 b4cc9a2) --%>
+	<ul class="nav-dropdown-list" data-fav-list="dc2-fav-projects">
+		<li class="fav-group" data-fav-group hidden><p class="fav-title">${t("layout.fav.title")}</p><ul data-fav-items></ul></li>
 		@for(var project : projects)
-			<li><a href="/${project.getCode()}" aria-current="${project.getId().equals(current.getId()) ? "page" : null}">${project.getName()}</a></li>
+			<li class="fav-item" data-fav-key="${project.getCode()}"><a href="/${project.getCode()}" aria-current="${project.getId().equals(current.getId()) ? "page" : null}">${project.getName()}</a>@template._components.favStar(name = project.getName())</li>
 		@endfor
+		<%-- 모든 프로젝트 · 메뉴 목록(/)으로 - 상단 탭에서 뺀 전체 메뉴(DMT2 12-03) --%>
+		<li class="nav-dropdown-all"><a href="/">${t("layout.nav.menus")}</a></li>
 	</ul>
+	<script>dc2Fav(document.currentScript.previousElementSibling)</script>
 </details>

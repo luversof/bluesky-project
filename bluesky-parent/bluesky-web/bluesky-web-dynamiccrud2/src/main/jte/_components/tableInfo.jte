@@ -1,8 +1,8 @@
 <%-- 테이블 정보 카드(접힘): 테이블마다 컬럼 표(_components/columnTable) → 인덱스 표(_components/indexTable).
-     쿼리 추가 · 편집 화면(펼침 - 쿼리를 쓰며 본다)과 메뉴 관리 화면 검색 설정 위(접힘 - 검색칸마다 인덱스 사용 여부가 이미 보여 필요할 때만)가 같이 쓴다 --%>
+     쿼리 추가 · 편집 레이어와 메뉴 관리 화면 검색 설정 위가 같이 쓴다. 처음엔 둘 다 접힘(보조 안내, DMT2 12-03), 펼친 상태는 rememberKey 로 기억 --%>
 @import static net.luversof.web.dynamiccrud2.config.Msg.t
 @param java.util.List<net.luversof.web.dynamiccrud2.admin.service.SearchService.TableIndexes> tables
-@param boolean open = true
+@param boolean open = false
 @param String targetNoun = net.luversof.web.dynamiccrud2.config.Msg.t("target.table")
 @param String rememberKey = null
 

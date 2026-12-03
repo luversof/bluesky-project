@@ -143,7 +143,7 @@ class MenuPageControllerTest implements GeneralWebTest {
                   .andReturn()
                   .getResponse()
                   .getContentAsString(java.nio.charset.StandardCharsets.UTF_8),
-              "<section class=\"card\">");
+              "data-index-project=\"");
       var usePage =
           mvc.perform(get(base).with(normalUser()))
               .andReturn()
@@ -156,10 +156,15 @@ class MenuPageControllerTest implements GeneralWebTest {
       } else {
         assertThat(usePage).doesNotContain("data-dropdown");
       }
-      // 가이드: 상단 오른쪽 링크, 로그인한 사용자 누구나
+      // 가이드: 상단 오른쪽 링크, 로그인한 사용자 누구나. 설정(관리 화면) 탭은 관리 권한(ROLE_ADMIN 이상)일 때만(12-03)
+      mvc.perform(get("/guide").with(user("guide-admin").roles("ADMIN")))
+          .andExpect(content().string(Matchers.containsString("<section id=\"search\">")));
       mvc.perform(get("/guide").with(normalUser()))
           .andExpect(status().isOk())
-          .andExpect(content().string(Matchers.containsString("<section id=\"search\">")))
+          .andExpect(
+              content().string(Matchers.containsString("<div id=\"use-screen\" role=\"tabpanel\"")))
+          .andExpect(
+              content().string(Matchers.not(Matchers.containsString("<section id=\"search\">"))))
           .andExpect(
               content()
                   .string(
