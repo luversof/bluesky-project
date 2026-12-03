@@ -55,7 +55,7 @@
 					<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
 						@for(Poe2.BaseItem b : group.getValue())
 							!{ int cw = b.width() != null && b.width() > 0 ? b.width() : 2; int ch = b.height() != null && b.height() > 0 ? b.height() : 2; int unit = 58; }
-							<div class="poe-hover card bg-base-100 shadow-sm border border-base-200 cursor-help transition-colors duration-300 hover:border-primary/40 hover:duration-75"
+							<div class="poe-hover card cursor-help transition-colors duration-300 hover:border-primary/40 hover:duration-75"
 							     hx-get="/poe2/htmx/items/detail?slug=${b.slug()}" hx-target="#poePreview" hx-trigger="mouseenter delay:100ms" hx-swap="innerHTML">
 								<div class="card-body p-3 gap-1">
 									<div class="flex gap-3 items-start">

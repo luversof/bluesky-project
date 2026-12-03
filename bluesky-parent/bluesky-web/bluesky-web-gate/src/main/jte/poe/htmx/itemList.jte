@@ -60,7 +60,7 @@
 					if (item.flask().durationSeconds() > 0) summary.append(String.format(java.util.Locale.ROOT, "%.1f", item.flask().durationSeconds())).append(koSum ? "초" : "s");
 				}
 			}
-			<div class="poe-hover card bg-base-100 shadow-sm border border-base-200 cursor-pointer transition-colors duration-300 hover:border-primary/40 hover:duration-75"
+			<div class="poe-hover card cursor-pointer transition-colors duration-300 hover:border-primary/40 hover:duration-75"
 			     hx-get="/poe/htmx/items/detail?slug=${item.slug()}"
 			     hx-target="#poePreview"
 			     hx-trigger="mouseenter delay:100ms"

@@ -48,7 +48,7 @@
 					if (imps == null) imps = List.of();
 					if (exps == null) exps = List.of();
 				}
-				<div class="poe-hover card bg-base-100 shadow-sm border border-base-200 cursor-pointer transition-colors duration-300 hover:border-orange-400/50 hover:duration-75"
+				<div class="poe-hover card cursor-pointer transition-colors duration-300 hover:border-orange-400/50 hover:duration-75"
 				     hx-get="/poe2/htmx/uniques/detail?slug=${u.slug()}" hx-target="#poePreview" hx-trigger="mouseenter delay:100ms" hx-swap="innerHTML" data-unique-card>
 					<div class="card-body p-3">
 					<div class="flex gap-3 items-start">

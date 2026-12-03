@@ -56,7 +56,7 @@
       );
     }
 
-    const card = element('div', 'card grid gap-3');
+    const card = element('div', 'card p-4 grid gap-3');
     card.append(element('h2', 'font-semibold', holder.dataset.title), list, actions);
     panel.replaceChildren(card);
     dialog.showModal();

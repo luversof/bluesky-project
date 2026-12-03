@@ -22,4 +22,12 @@ public class IndexController {
   public String uiCatalog() {
     return "dev/uiCatalog";
   }
+
+  /**
+   * 공통 컴포넌트 견본(2026-12-04): bluesky-web-ui/components/ 의 클래스를 한 벌씩 그린다. 공통 CSS 를 고친 뒤 확인하는 개발용 화면.
+   */
+  @GetMapping("/dev/components")
+  public String components() {
+    return "dev/components";
+  }
 }

@@ -10,7 +10,7 @@
 
 !{var query = form.query();}
 
-<form class="card grid gap-3" hx-post="${menuPath}/action/${query.getId().toString()}/run" hx-target="#actionPanel">
+<form class="card p-4 grid gap-3" hx-post="${menuPath}/action/${query.getId().toString()}/run" hx-target="#actionPanel">
 	<div class="flex items-center gap-2">
 		<h2 class="font-semibold">${query.getName()}</h2>
 		@if(!form.rows().isEmpty())

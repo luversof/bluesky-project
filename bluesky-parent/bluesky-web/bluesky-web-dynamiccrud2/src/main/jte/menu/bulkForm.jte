@@ -12,7 +12,7 @@
 
 !{var queryId = form.query().getId().toString();}
 
-<form class="card grid gap-3" hx-post="${menuPath}/action/${queryId}/bulk" hx-encoding="multipart/form-data" hx-target="#actionPanel">
+<form class="card p-4 grid gap-3" hx-post="${menuPath}/action/${queryId}/bulk" hx-encoding="multipart/form-data" hx-target="#actionPanel">
 	<h2 class="font-semibold">${t("menu.bulk.title", form.query().getName())}</h2>
 	@template._components.alert(message = error, cssClass = "")
 	@if(!errors.isEmpty())

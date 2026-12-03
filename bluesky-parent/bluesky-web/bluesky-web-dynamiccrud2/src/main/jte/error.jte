@@ -7,7 +7,7 @@
 
 <%-- 오류 화면 요청에는 세션이 안 붙어 로그인해 있어도 "로그인" 이 보이므로 사용자 영역을 숨긴다 --%>
 @template._layout.layout(title = t("error.title", String.valueOf(status)), showUser = false, content = @`
-	<div class="card max-w-xl grid gap-3">
+	<div class="card p-4 max-w-xl grid gap-3">
 		<p class="text-lg font-semibold">${status}</p>
 		<p>${message}</p>
 		@if(path != null)

@@ -17,7 +17,7 @@
 				
 				<div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
 					<!-- 공지사항 카드 -->
-					<div class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow">
+					<div class="card hover:shadow-md transition-shadow">
 						<div class="card-body">
 							<h2 class="card-title">
 								<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -33,7 +33,7 @@
 					</div>
 					
 					<!-- 자유게시판 카드 -->
-					<div class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow">
+					<div class="card hover:shadow-md transition-shadow">
 						<div class="card-body">
 							<h2 class="card-title">
 								<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -49,7 +49,7 @@
 					</div>
 					
 					<!-- Q&A 카드 -->
-					<div class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow">
+					<div class="card hover:shadow-md transition-shadow">
 						<div class="card-body">
 							<h2 class="card-title">
 								<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

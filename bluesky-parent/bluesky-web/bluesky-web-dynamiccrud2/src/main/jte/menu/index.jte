@@ -22,7 +22,7 @@
 		<div class="index-grid" data-index-grid>
 			@for(var project : tree)
 				!{var menuCount = project.mainMenus().stream().mapToInt(m -> m.menus().size()).sum();}
-				<details class="card index-card" data-index-project="${project.project().getCode()}" data-index-name="${project.project().getName().toLowerCase()}" open>
+				<details class="card p-4 index-card" data-index-project="${project.project().getCode()}" data-index-name="${project.project().getName().toLowerCase()}" open>
 					<summary class="index-summary">
 						<svg class="dc2-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 6 8 9.5 11.5 6"/></svg>
 						<a class="text-lg font-semibold hover:underline" href="/${project.project().getCode()}">${project.project().getName()}</a>

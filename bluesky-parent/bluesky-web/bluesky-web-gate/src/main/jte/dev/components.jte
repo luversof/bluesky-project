@@ -1,0 +1,174 @@
+@import java.util.List
+
+@param boolean isAuthenticated = false
+@param String username = ""
+@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
+@param String profile = "local"
+
+<%-- 공통 컴포넌트 견본(2026-12-04 사용자: "공통 컴포넌트를 확인할 수 있는 페이지"). bluesky-web-ui/components/ 의 클래스를
+     파일 순서대로 한 벌씩 그린다 - 공통 CSS 를 고친 뒤 여기서 라이트 · 다크(머리글의 테마 단추)를 함께 본다.
+     dynamiccrud2 는 이 중 단추 · 카드 · 배지 · 표 · 입력칸 · 알림을 가져간다. 메뉴에는 없다(/dev/components 로 직접 연다).
+     가짜 데이터만 쓰고, 개발용이라 문구는 한국어로만 둔다. 고르는 화면(후보 비교)은 /dev/ui-catalog. --%>
+!{
+	String box = "flex flex-wrap items-center gap-2 rounded-box border border-base-300/60 p-3";
+}
+
+@template._layout.stockLayout(
+	pageTitle = "공통 컴포넌트",
+	isAuthenticated = isAuthenticated,
+	username = username,
+	loginUrl = loginUrl,
+	profile = profile,
+	contentStock = @`
+		<div class="space-y-8" data-component-gallery>
+			@template._components.ui.pageHeader(title = "공통 컴포넌트", description = "bluesky-web-ui/components/ 의 클래스를 파일마다 한 벌씩 그렸습니다. 공통 CSS 를 고친 뒤 라이트 · 다크로 확인합니다.")
+			<nav aria-label="컴포넌트 목록" class="flex flex-wrap gap-2 text-sm">
+				@for(var s : List.of(List.of("cmp-button", "button"), List.of("cmp-card", "card"), List.of("cmp-badge", "badge"), List.of("cmp-table", "table"), List.of("cmp-input", "label · input"), List.of("cmp-checkbox", "checkbox"), List.of("cmp-alert", "alert"), List.of("cmp-misc", "misc")))
+					<a class="link link-hover" href="#${s.get(0)}">${s.get(1)}</a>
+				@endfor
+			</nav>
+
+			<%-- ===== button.css ===== --%>
+			<section aria-labelledby="cmp-button" class="space-y-3">
+				<h2 id="cmp-button" class="text-lg font-semibold">button.css <code class="text-sm font-normal text-base-content/60">.btn</code></h2>
+				<div class="${box}">
+					<button type="button" class="btn">기본</button>
+					<button type="button" class="btn btn-primary">primary</button>
+					<button type="button" class="btn btn-secondary">secondary</button>
+					<button type="button" class="btn btn-neutral">neutral</button>
+					<button type="button" class="btn btn-warning">warning</button>
+					<button type="button" class="btn btn-error">error</button>
+					<button type="button" class="btn btn-outline">outline</button>
+					<button type="button" class="btn btn-ghost">ghost</button>
+					<button type="button" class="btn btn-active">active</button>
+					<button type="button" class="btn" disabled>disabled</button>
+				</div>
+				<div class="${box}">
+					<button type="button" class="btn">기본 36px</button>
+					<button type="button" class="btn btn-sm">btn-sm 32px</button>
+					<button type="button" class="btn btn-xs">btn-xs 24px</button>
+					<button type="button" class="btn btn-circle" aria-label="원형">+</button>
+					<button type="button" class="btn btn-primary btn-sm">저장</button>
+					<button type="button" class="btn btn-outline btn-error btn-sm">삭제</button>
+				</div>
+			</section>
+
+			<%-- ===== card.css ===== --%>
+			<section aria-labelledby="cmp-card" class="space-y-3">
+				<h2 id="cmp-card" class="text-lg font-semibold">card.css <code class="text-sm font-normal text-base-content/60">.card · .card-body · .card-title · .card-actions</code></h2>
+				<p class="text-sm text-base-content/70">바탕 · 엷은 선 · 그림자는 .card 하나로 끝납니다. 마크업에 bg-base-100 · border · shadow-sm 을 붙이지 않습니다.</p>
+				<div class="grid gap-4 md:grid-cols-2">
+					<div class="card">
+						<div class="card-body">
+							<h3 class="card-title">card-body (여백 24px)</h3>
+							<p class="text-sm text-base-content/70">카드 본문 글자는 14px 입니다.</p>
+							<div class="card-actions justify-end"><button type="button" class="btn btn-sm">취소</button><button type="button" class="btn btn-primary btn-sm">확인</button></div>
+						</div>
+					</div>
+					@template._components.ui.card(title = "_components/ui/card (여백 16px)", body = @`
+						<p class="text-sm text-base-content/70">gate 화면이 쓰는 카드 컴포넌트입니다. dynamiccrud2 는 자기 _components/card 로 같은 모양(.card + p-4)을 냅니다.</p>
+					`)
+				</div>
+			</section>
+
+			<%-- ===== badge.css ===== --%>
+			<section aria-labelledby="cmp-badge" class="space-y-3">
+				<h2 id="cmp-badge" class="text-lg font-semibold">badge.css <code class="text-sm font-normal text-base-content/60">.badge</code></h2>
+				@for(var v : List.of("", "badge-outline", "badge-ghost"))
+					<div class="${box}">
+						<span class="text-xs text-base-content/60 w-24">${v.isEmpty() ? "채움" : v}</span>
+						<span class="badge ${v}">기본</span>
+						<span class="badge ${v} badge-primary">primary</span>
+						<span class="badge ${v} badge-success">success</span>
+						<span class="badge ${v} badge-warning">warning</span>
+						<span class="badge ${v} badge-error">error</span>
+						<span class="badge ${v} badge-info">info</span>
+						<span class="badge ${v} badge-neutral">neutral</span>
+					</div>
+				@endfor
+				<div class="${box}">
+					<span class="badge badge-xs">badge-xs</span>
+					<span class="badge badge-sm">badge-sm</span>
+					<span class="badge">기본</span>
+				</div>
+			</section>
+
+			<%-- ===== table.css ===== --%>
+			<section aria-labelledby="cmp-table" class="space-y-3">
+				<h2 id="cmp-table" class="text-lg font-semibold">table.css <code class="text-sm font-normal text-base-content/60">.table</code></h2>
+				@for(var v : List.of("table", "table table-sm table-zebra"))
+					<div class="card overflow-x-auto">
+						<table class="${v}">
+							<caption class="sr-only">${v} 견본</caption>
+							<thead><tr><th scope="col">이름</th><th scope="col">분류</th><th scope="col" class="text-right">금액</th><th scope="col">상태</th></tr></thead>
+							<tbody>
+								<tr><td>견본 항목 하나</td><td>식비</td><td class="text-right tabular-nums">12,000</td><td><span class="badge badge-sm badge-outline badge-success">완료</span></td></tr>
+								<tr><td>견본 항목 둘</td><td>교통</td><td class="text-right tabular-nums">3,400</td><td><span class="badge badge-sm badge-outline badge-warning">대기</span></td></tr>
+								<tr><td>이름이 아주 긴 견본 항목 셋</td><td>기타</td><td class="text-right tabular-nums">150,000</td><td><span class="badge badge-sm badge-outline">-</span></td></tr>
+							</tbody>
+						</table>
+						<p class="px-3 py-2 text-xs text-base-content/60"><code>${v}</code></p>
+					</div>
+				@endfor
+			</section>
+
+			<%-- ===== label.css · input.css ===== --%>
+			<section aria-labelledby="cmp-input" class="space-y-3">
+				<h2 id="cmp-input" class="text-lg font-semibold">label.css · input.css <code class="text-sm font-normal text-base-content/60">.form-control · .label-text · .input · .select · .textarea</code></h2>
+				@for(var v : List.of("", "-sm"))
+					<div class="flex flex-wrap items-end gap-3 rounded-box border border-base-300/60 p-3">
+						<label class="form-control w-48"><span class="label-text">글자${v}</span><input type="text" class="input input${v} w-full" placeholder="입력" /></label>
+						<label class="form-control w-48"><span class="label-text">달</span><input type="month" class="input input${v} w-full" value="2026-12" /></label>
+						<label class="form-control w-48"><span class="label-text">고르기</span><select class="select select${v} w-full"><option>전체</option><option>하나</option></select></label>
+						<label class="form-control w-48"><span class="label-text">사용 못 함</span><input type="text" class="input input${v} w-full" value="disabled" disabled /></label>
+						<button type="button" class="btn btn-primary btn${v}">조회</button>
+					</div>
+				@endfor
+				<label class="form-control max-w-md"><span class="label-text">여러 줄</span><textarea class="textarea w-full" rows="2">textarea</textarea></label>
+			</section>
+
+			<%-- ===== checkbox.css ===== --%>
+			<section aria-labelledby="cmp-checkbox" class="space-y-3">
+				<h2 id="cmp-checkbox" class="text-lg font-semibold">checkbox.css <code class="text-sm font-normal text-base-content/60">.checkbox · .toggle</code></h2>
+				<div class="${box}">
+					<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" checked /> 고름</label>
+					<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" /> 안 고름</label>
+					<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="toggle" checked /> 켬</label>
+					<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="toggle" /> 끔</label>
+				</div>
+			</section>
+
+			<%-- ===== alert.css ===== --%>
+			<section aria-labelledby="cmp-alert" class="space-y-3">
+				<h2 id="cmp-alert" class="text-lg font-semibold">alert.css <code class="text-sm font-normal text-base-content/60">.alert · .alert-icon</code></h2>
+				<div class="space-y-2 rounded-box border border-base-300/60 p-3">
+					<div role="alert" class="alert alert-error"><span>데이터를 불러오지 못했습니다.</span></div>
+					<div role="alert" class="alert alert-warning"><span>값이 3일 전 것입니다.</span></div>
+					<div role="status" class="alert alert-success"><span>저장했습니다.</span></div>
+					<div role="note" class="alert alert-info"><span>안내 문구입니다. 길어지면 여러 줄로 내려가고, 앞 아이콘은 첫 줄에 맞춥니다. 안내 문구입니다. 길어지면 여러 줄로 내려갑니다.</span></div>
+					<div role="note" class="alert"><span>색 변형 없는 .alert (중립)</span></div>
+				</div>
+			</section>
+
+			<%-- ===== misc.css ===== --%>
+			<section aria-labelledby="cmp-misc" class="space-y-3">
+				<h2 id="cmp-misc" class="text-lg font-semibold">misc.css <code class="text-sm font-normal text-base-content/60">join · tabs · tooltip · loading · link</code></h2>
+				<form class="join" onsubmit="return false">
+					<input type="hidden" name="q" value="hidden 이 앞에 있어도 모서리가 둥글다" />
+					<input type="month" class="input join-item" value="2026-12" aria-label="달" />
+					<button type="submit" class="btn join-item">이동</button>
+				</form>
+				<div role="tablist" aria-label="탭 견본" class="tabs tabs-box w-full bg-base-200/70 p-1">
+					<a role="tab" href="#cmp-misc" class="tab flex-1 tab-active" aria-selected="true">연도별</a>
+					<a role="tab" href="#cmp-misc" class="tab flex-1" aria-selected="false">월별</a>
+					<a role="tab" href="#cmp-misc" class="tab flex-1" aria-selected="false">항목별</a>
+				</div>
+				<div class="${box}">
+					@template._components.ui.tooltip(text = "툴팁 글자", content = @`<span class="btn btn-sm">tooltip</span>`, focusable = true)
+					<span class="loading loading-sm" aria-label="불러오는 중"></span>
+					<a href="#cmp-misc" class="link link-hover">link link-hover</a>
+				</div>
+			</section>
+		</div>
+	`
+)

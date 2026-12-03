@@ -42,7 +42,7 @@
 				String intLabel = MessageUtil.getMessage("poe.gems.attr.blue");
 				String levelLabel = MessageUtil.getMessage("poe.gems.detail.required.level");
 			}
-			<div class="poe-hover card bg-base-100 shadow-sm border border-base-200 cursor-pointer transition-colors duration-300 hover:border-orange-400/50 hover:duration-75"
+			<div class="poe-hover card cursor-pointer transition-colors duration-300 hover:border-orange-400/50 hover:duration-75"
 			     hx-get="/poe/htmx/uniques/detail?slug=${item.slug()}"
 			     hx-target="#poePreview"
 			     hx-trigger="mouseenter delay:100ms"

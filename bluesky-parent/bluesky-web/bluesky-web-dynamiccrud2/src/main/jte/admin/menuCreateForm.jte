@@ -6,7 +6,7 @@
 
 !{var prefix = "nm-" + mainMenuId;}
 
-<form id="add-menu-${mainMenuId}" method="post" action="/admin/mainMenu/${mainMenuId}/menu" class="card mt-2 ml-6 max-w-5xl grid gap-3 sm:grid-cols-2 xl:grid-cols-4" hidden
+<form id="add-menu-${mainMenuId}" method="post" action="/admin/mainMenu/${mainMenuId}/menu" class="card p-4 mt-2 ml-6 max-w-5xl grid gap-3 sm:grid-cols-2 xl:grid-cols-4" hidden
 	aria-label="${t("admin.menuCreate.label", mainMenuName)}">
 	@template._components.field(label = t("admin.menuCreate.name"), forId = prefix + "-name", help = t("component.codeName.nameHelp", t("noun.menu")), content = @`
 		<input id="${prefix}-name" class="input input-sm w-full" name="name" required maxlength="100" />

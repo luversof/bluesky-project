@@ -12,7 +12,7 @@
 
 <%-- rememberKey: 접고 편 상태를 이 브라우저에 기억해 다음에 열 때 그대로(js/ui.js, localStorage "card-open:키"). open 은 기억이 없을 때의 처음 상태 --%>
 @if(collapsible)
-	<details class="card card-collapsible ${cssClass}" open="${open}" data-remember-open="${rememberKey}">
+	<details class="card card-collapsible p-4 ${cssClass}" open="${open}" data-remember-open="${rememberKey}">
 		<summary class="card-summary">
 			<h2 class="font-semibold">${title}</h2>
 			@if(help != null)@template._components.help(text = help, label = t("common.helpFor", title))@endif
@@ -20,7 +20,7 @@
 		<div class="mt-2">${body}</div>
 	</details>
 @else
-	<section class="card ${cssClass}">
+	<section class="card p-4 ${cssClass}">
 		@if(title != null || actions != null)
 			<div class="flex flex-wrap items-center gap-2 mb-2">
 				@if(title != null)<h2 class="font-semibold">${title}</h2>@endif
