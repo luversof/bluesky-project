@@ -230,14 +230,21 @@
 		<div class="rounded-2xl bg-base-100 p-3 shadow-sm mb-4">
 			<%-- 성격이 다른 둘을 각자 축으로 그린다. 배당은 매달 꾸준하고 작고, 실현손익은 판 달에만
 				 크게 난다 - 한 축에 두면 배당이 1px 이 된다. 부호는 손익 차트에만 뜻이 있다
-				 (플러스는 벌었고 마이너스는 잃은 것이라 설명이 필요 없다). --%>
-			<div class="mb-1 text-xs font-medium text-base-content/70">${dividendChartTitle}</div>
-			<div class="chart-box relative w-full" style="height:150px">
-				<canvas id="activityDividendChart" role="img" aria-label="${dividendLabel}" class="amount-chart"></canvas>
-			</div>
-			<div class="mt-3 mb-1 text-xs font-medium text-base-content/70">${realizedChartTitle}</div>
-			<div class="chart-box relative w-full" style="height:150px">
-				<canvas id="activityRealizedChart" role="img" aria-label="${realizedProfitLabel}" class="amount-chart"></canvas>
+				 (플러스는 벌었고 마이너스는 잃은 것이라 설명이 필요 없다).
+				 둘은 축도 가리키기도 따로라 아주 넓은 화면(2xl)에서는 나란히 둔다(2026-12-03). 칸은 min-w-0 - 없으면 그려 둔 canvas 폭이 칸을 붙잡아 창을 줄여도 안 줄어든다. --%>
+			<div class="grid gap-x-4 2xl:grid-cols-2">
+				<div class="min-w-0">
+					<div class="mb-1 text-xs font-medium text-base-content/70">${dividendChartTitle}</div>
+					<div class="chart-box relative w-full h-[150px]">
+						<canvas id="activityDividendChart" role="img" aria-label="${dividendLabel}" class="amount-chart"></canvas>
+					</div>
+				</div>
+				<div class="min-w-0">
+					<div class="mt-3 2xl:mt-0 mb-1 text-xs font-medium text-base-content/70">${realizedChartTitle}</div>
+					<div class="chart-box relative w-full h-[150px]">
+						<canvas id="activityRealizedChart" role="img" aria-label="${realizedProfitLabel}" class="amount-chart"></canvas>
+					</div>
+				</div>
 			</div>
 		</div>
 	@endif

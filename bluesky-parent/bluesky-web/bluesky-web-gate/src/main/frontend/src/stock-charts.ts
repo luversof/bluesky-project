@@ -100,7 +100,10 @@ function chartGridColor(): string {
 	return chartGridLineColor;
 }
 
-/** 선 하나. 점은 가리킬 때만, 곡선은 monotone(이웃한 두 점보다 높거나 낮게 휘지 않는다 - 없던 고점 · 저점, 2026-10-27). */
+/**
+ * 선 하나. 점은 가리킬 때만, 점 사이는 곧은 선분(2026-12-03). 곡선은 잰 적 없는 값을 그린다 - 예전 tension 은 없던 고점 · 저점을
+ * 그렸고(2026-10-27) monotone 은 그건 막았지만 여전히 점 사이를 휘었다. monotone 은 tension 을 무시하니 모드도 default 로 둔다.
+ */
 function lineStyle(color: string, extra?: any) {
 	return Object.assign(
 		{
@@ -112,8 +115,8 @@ function lineStyle(color: string, extra?: any) {
 			pointHoverRadius: 4,
 			pointHoverBorderWidth: 2,
 			pointHoverBackgroundColor: color,
-			tension: 0.25,
-			cubicInterpolationMode: "monotone",
+			tension: 0,
+			cubicInterpolationMode: "default",
 			fill: false,
 		},
 		extra || {},
@@ -139,18 +142,39 @@ function areaStyle(color: string, fill: any = "origin", extra?: any) {
 	return Object.assign(base, { fill, backgroundColor: flat, areaFill: color });
 }
 
-/** 막대. 둥근 모서리 4 · 두께 상한 36(쌓은 막대는 칸마다 둥글어지니 호출부가 borderRadius 를 줄인다). */
+/** 막대 두께 상한. 36 은 11px 글자 옆에서 뭉툭했다(2026-12-03 실측: 월별 12~13 칸이 25px) - 12px 이 글자와 균형이 맞다. */
+const BAR_MAX_THICKNESS = 12;
+
+/** 막대. 둥근 모서리 2 · 두께 상한 BAR_MAX_THICKNESS(쌓은 막대도 같은 2 - 칸마다 둥글어진다). */
 function barStyle(color: any, extra?: any) {
-	return Object.assign({ backgroundColor: color, borderRadius: 4, maxBarThickness: 36 }, extra || {});
+	return Object.assign({ backgroundColor: color, borderRadius: 2, maxBarThickness: BAR_MAX_THICKNESS }, extra || {});
+}
+
+/** PC 폭(lg)에서 가로축 눈금 하나에 줄 그림 폭. */
+const X_TICK_SPACING_PX = 110;
+
+/**
+ * 가로축 눈금 수 상한. 호출부 값(5 · 8 · 11 · 12)은 휴대폰 폭에 맞춘 것이라 PC 폭(lg, 64rem 이상)의 넓은 그림에서는
+ * 그림 폭 110px 마다 하나까지 늘린다(2026-12-03 - 1615px 캔들에 눈금이 8 개뿐이었다). 좁은 화면은 호출부 값 그대로.
+ * Chart.js 의 scriptable 값이라 그릴 때마다(크기가 바뀌어도) 다시 푼다. 글자가 겹칠 만큼은 autoSkip 이 여전히 건너뛴다.
+ */
+function xTickLimit(base: number) {
+	return (ctx: any) =>
+		window.matchMedia?.("(min-width: 64rem)").matches
+			? Math.max(base, Math.floor((ctx?.chart?.width || 0) / X_TICK_SPACING_PX))
+			: base;
 }
 
 /** 가로축: 세로 격자 없음, 눕히지 않고 건너뛴다(휴대폰 폭에서 눕힌 눈금이 그림 높이를 먹었다 - 2026-10-28). */
 function xAxisStyle(extra?: any) {
 	const e = extra || {};
+	const ticks = Object.assign({ font: { size: 11 }, maxRotation: 0, autoSkip: true, padding: 6 }, e.ticks || {});
+	// 상한이 없는 축은 autoSkip 이 이미 폭만큼 단다. 해 눈금(dateAxisTicks, autoSkip false)은 스스로 폭을 본다.
+	if (typeof ticks.maxTicksLimit === "number") ticks.maxTicksLimit = xTickLimit(ticks.maxTicksLimit);
 	return Object.assign({}, e, {
 		grid: Object.assign({ display: false }, e.grid || {}),
 		border: Object.assign({ color: chartGridColor }, e.border || {}),
-		ticks: Object.assign({ font: { size: 11 }, maxRotation: 0, autoSkip: true, padding: 6 }, e.ticks || {}),
+		ticks,
 	});
 }
 
@@ -1210,7 +1234,7 @@ StockCharts.createChart = function (
 			const chartIsBar = config.type === "bar";
 			datasets.forEach((d: any) => {
 				if ((chartIsBar || d.type === "bar") && d.maxBarThickness == null) {
-					d.maxBarThickness = 36;
+					d.maxBarThickness = BAR_MAX_THICKNESS;
 				}
 			});
 		}
@@ -1422,7 +1446,7 @@ StockCharts.holdingsChartConfig = function (series: any, texts: any, opts?: any)
 			// 그 화면만 조용히 정지 화면이 됐다.
 			animation: animate === false ? false : { duration: CHART_ANIMATION_MS },
 			normalized: true,
-			// 곡선 · 점 모양은 데이터셋에 있다(lineStyle - monotone: 없던 고점 · 저점을 그리지 않는다, 2026-10-27).
+			// 선 · 점 모양은 데이터셋에 있다(lineStyle - 점 사이 곧은 선분: 잰 적 없는 값을 그리지 않는다, 2026-12-03).
 			layout: { padding: { top: 20, bottom: 5 } },
 			responsive: true,
 			maintainAspectRatio: false,
@@ -1989,6 +2013,8 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 			keepEdge: true,
 			barPercentage: 0.12,
 			categoryPercentage: 1,
+			// 봉은 보통 막대의 두께 상한(BAR_MAX_THICKNESS)을 따르지 않는다 - 봉 폭은 칸 비율(barPercentage)이 정한다.
+			maxBarThickness: 36,
 			grouped: false,
 			order: 2,
 		},
@@ -2002,6 +2028,7 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 			keepEdge: true,
 			barPercentage: 0.7,
 			categoryPercentage: 0.9,
+			maxBarThickness: 36,
 			grouped: false,
 			order: 1,
 		},

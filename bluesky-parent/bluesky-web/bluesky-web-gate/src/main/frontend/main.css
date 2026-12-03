@@ -2178,11 +2178,16 @@ thead [data-sort-key] {
 	/* 부모가 세로 flex(카드 본문 - 자산 성장)면 inline 이 블록으로 바뀐다. 그 부모만 줄바꿈 가로 flex 로 두고 나머지 칸은 한 줄 전체. */
 	[data-density="compact"] .card-body:has(> .date-range-bar) { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 0; }
 	[data-density="compact"] .card-body:has(> .date-range-bar) > :not(.date-range-bar):not(details[data-detail-filter]:not([open])) { flex-basis: 100%; }
-	/* 그래프는 보조 - 표가 중심이다. 높이 상한 200px(그래프 틀마다 chart-box). */
-	[data-density="compact"] .chart-box { max-height: 200px; }
-	/* 예외: 이벤트 표시가 많은 자산 성장 큰 그래프는 200px 이면 표시가 겹친다(사용자 선택 2026-12-03). */
-	[data-density="compact"] .chart-box-full { max-height: none; }
-	/* 정사각 도넛(가로 세로 비율 고정)은 높이 상한이 먹지 않아 폭으로 줄인다. */
+	/* 그래프 높이는 폭을 따른다(그래프 틀마다 chart-box, 2026-12-03 2차): 가로 3.2 : 세로 1, 240 ~ 400px.
+	   1차의 높이 상한 200px 는 1920 폭에서 8 ~ 11 : 1 띠였다(실측: 캔들 1615 x 200, 활동 1625 x 150 - 휴대폰 크기 그래프).
+	   width 100% 를 빼면 max-height 가 비율을 타고 폭 상한(400 x 3.2 = 1280px)이 되어 틀이 좁아진다.
+	   틀의 h-* class 는 덮지만 인라인 style 높이는 못 덮는다 - 틀 높이는 class 로 적는다.
+	   예외 둘은 그대로: 자산 성장 큰 그래프(chart-box-full, 450px - 이벤트 표시가 겹친다, 사용자 선택 2026-12-03)와
+	   고정 크기 정사각 도넛(chart-box-square). */
+	[data-density="compact"] .chart-box:not(.chart-box-square):not(.chart-box-full) {
+		width: 100%; height: auto; aspect-ratio: 3.2 / 1; min-height: 240px; max-height: 400px;
+	}
+	/* 정사각 도넛(가로 세로 비율 고정)은 폭으로 줄인다. */
 	[data-density="compact"] .chart-box-square { max-width: 200px; }
 
 	/* 요약 줄(statStrip): 숫자 카드 격자를 테두리 하나 안의 한 줄("라벨 값 보조")로 편다. 칸 사이는 세로 줄.

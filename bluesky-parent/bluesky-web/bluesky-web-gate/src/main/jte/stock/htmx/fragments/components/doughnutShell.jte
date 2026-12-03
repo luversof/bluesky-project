@@ -34,7 +34,7 @@
 		     종목별 비중이 안 보이던 자리다.
 		     최소 폭은 min(10rem, 100%) - 10rem 만 두면 글꼴을 키울 때 같이 커져 320px + 글꼴 200% 에서 320px 이 되고 카드 밖으로 65px 삐져 페이지를 밀었다(실측 2026-09-17: 매매 · 배당 · 배당 이번달). --%>
 		<div id="${canvasId}Panel" role="tabpanel" class="flex flex-wrap gap-3">
-			<div class="chart-box flex-shrink-0 w-[200px] h-[200px]">
+			<div class="chart-box chart-box-square flex-shrink-0 w-[200px] h-[200px]">
 				<canvas id="${canvasId}" role="img" aria-label="${resolvedTitle}" class="amount-chart"></canvas>
 			</div>
 			<div class="flex flex-col min-w-[min(10rem,100%)] flex-1 h-[200px] overflow-hidden">

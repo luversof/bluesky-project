@@ -190,7 +190,7 @@ interface AssetGrowthConfig {
             });
 
             win.ensureStockCharts(function() {
-            // 색 · 선 · 면 · 축은 공통 규칙(StockCharts.style). 누적 값은 계단처럼 바뀌어 곡선 대신 직선(tension 0)으로 긋는다.
+            // 색 · 선 · 면 · 축은 공통 규칙(StockCharts.style - 점 사이는 곧은 선분이라 계단처럼 바뀌는 누적 값도 휘지 않는다).
             var S = win.StockCharts.style;
             dividendChart = win.StockCharts.createChart('dividendChart', {
                 type: 'line',
@@ -200,13 +200,11 @@ interface AssetGrowthConfig {
                         S.area(S.colors.realized, 'origin', {
                             label: L.cumulativeRealized,
                             data: cumulativeRealizedProfitData,
-                            tension: 0,
                             yAxisID: 'y'
                         }),
                         S.area(S.colors.dividend, '-1', {
                             label: L.cumulativeTotal,
                             data: totalCumulativeProfitData,
-                            tension: 0,
                             yAxisID: 'y'
                         })
                     ]

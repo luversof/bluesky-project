@@ -399,7 +399,7 @@
 			window.dashboardTrendChartInst = null;
 		}
 		<%-- 선 · 면 · 축은 공통 규칙(StockCharts.style). 총 자산은 자산 성장 그래프의 평가액 선과 같은 색(value) - 예전엔 이 그래프만 파랑이었다. --%>
-		<%-- 곡선은 monotone(lineStyle): 두 점 사이에서 둘보다 낮게 휘어 없던 저점을 그렸다(실측 2026-10-27: 07-31 15.66억 · 08-31 15.68억 사이). --%>
+		<%-- 점 사이는 곧은 선분(lineStyle): 곡선은 두 점 사이에서 둘보다 낮게 휘어 없던 저점을 그렸다(실측 2026-10-27: 07-31 15.66억 · 08-31 15.68억 사이). --%>
 		var S = StockCharts.style;
 		window.dashboardTrendChartInst = new Chart(trendCanvas, {
 			type: 'line',

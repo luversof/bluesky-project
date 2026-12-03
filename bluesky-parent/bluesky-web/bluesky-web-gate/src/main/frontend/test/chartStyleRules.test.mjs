@@ -83,6 +83,34 @@ test("범례: 선은 짧은 선 · 단색, 막대는 둥근 네모", () => {
 	assert.equal(items[1].fillStyle, "rgba(1, 2, 3, 0.7)");
 });
 
+test("선은 점 사이 곧은 선분 - monotone 은 tension 0 을 무시하고 휜다(2026-12-03)", () => {
+	for (const ds of [S.line(S.colors.value), S.area(S.colors.value)]) {
+		assert.equal(ds.tension, 0);
+		assert.equal(ds.cubicInterpolationMode, "default");
+	}
+});
+
+test("막대 두께 상한 12 · 모서리 2, 두께를 안 준 막대도 12, 봉은 제 상한(36) 그대로", () => {
+	assert.equal(S.bar("red").maxBarThickness, 12);
+	assert.equal(S.bar("red").borderRadius, 2);
+	const SC = globalThis.window.StockCharts;
+	const prevChart = globalThis.Chart;
+	const prevGet = globalThis.document.getElementById;
+	globalThis.Chart = function (ctx, config) { this.config = config; };
+	globalThis.document.getElementById = () => ({ getContext: () => ({}) });
+	try {
+		const plain = SC.createChart("c", { type: "bar", data: { datasets: [{ data: [1] }] } });
+		assert.equal(plain.config.data.datasets[0].maxBarThickness, 12);
+		const days = ["2026-09-21", "2026-09-22", "2026-09-23"];
+		const series = { labels: days, open: [100, 100, 100], high: [110, 110, 110], low: [90, 90, 90], close: [100, 105, 102], avg: [95, 95, 95] };
+		const candle = SC.createChart("c", SC.candleChartConfig(series, {}).config);
+		assert.deepEqual(candle.config.data.datasets.filter((d) => d.type === "bar").map((d) => d.maxBarThickness), [36, 36], "봉 폭은 칸 비율이 정한다");
+	} finally {
+		globalThis.Chart = prevChart;
+		globalThis.document.getElementById = prevGet;
+	}
+});
+
 test("축: 호출부 눈금 설정이 공통값을 덮되 나머지 공통값은 남는다", () => {
 	const y = S.y({ min: 0, ticks: { maxTicksLimit: 4 } });
 	assert.equal(y.min, 0);
@@ -91,4 +119,23 @@ test("축: 호출부 눈금 설정이 공통값을 덮되 나머지 공통값은
 	assert.equal(y.border.display, false);
 	assert.equal(typeof y.grid.color, "function", "테마가 바뀌면 다시 읽는다");
 	assert.equal(S.x().grid.display, false);
+});
+
+test("가로축 눈금 수: PC 폭(lg)의 넓은 그림에서만 110px 마다 하나까지 늘고, 크기가 바뀌면 다시 잰다", () => {
+	const limit = S.x({ ticks: { maxTicksLimit: 8 } }).ticks.maxTicksLimit;
+	const at = (lg, width) => {
+		globalThis.window.matchMedia = (q) => ({ matches: lg && q === "(min-width: 64rem)" });
+		return limit({ chart: { width } });
+	};
+	try {
+		assert.equal(at(true, 1615), 14, "1920 폭 캔들");
+		assert.equal(at(true, 945), 8, "호출부 값 아래로는 줄지 않는다");
+		assert.equal(at(false, 1615), 8, "lg 미만 화면은 호출부 값 그대로");
+	} finally {
+		delete globalThis.window.matchMedia;
+	}
+	assert.equal(S.x().ticks.maxTicksLimit, undefined, "상한이 없던 축은 그대로(autoSkip 이 폭만큼 단다)");
+	const yearTicks = S.x({ ticks: globalThis.window.StockCharts.dateAxisTicks(["2014-01-02", "2026-12-01"]) }).ticks;
+	assert.equal(yearTicks.maxTicksLimit, undefined, "해 눈금은 스스로 폭을 본다");
+	assert.equal(yearTicks.autoSkip, false);
 });

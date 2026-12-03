@@ -41,7 +41,8 @@
 					datasets: data.series.map(function (s, i) {
 						var color = palette[i % palette.length];
 						var line = s.type === "line";
-						return {
+						// 막대 두께 상한 · 모서리는 주식 차트와 같은 공통 규칙(StockCharts.style.bar)
+						return Object.assign(line ? {} : StockCharts.style.bar(color), {
 							type: line ? "line" : "bar",
 							label: s.label,
 							data: s.values,
@@ -54,7 +55,7 @@
 							order: line ? 0 : 1,
 							// 쌓는 차트(자산 추이): 막대끼리만 쌓고 선(순자산)은 따로
 							stack: data.stacked ? (line ? "line" : "bars") : undefined
-						};
+						});
 					})
 				},
 				options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: text } } }, scales: { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stacked: !!data.stacked, beginAtZero: !data.series.every(function (s) { return s.type === "line"; }), ticks: { color: text, callback: function (v) { return compact.format(v); } } } } }
