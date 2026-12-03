@@ -14,6 +14,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import net.luversof.web.gate.frontend.TsSource;
+import net.luversof.web.gate.view.GateCss;
 
 /**
  * 붙박이 막대(상단바 · 구역 막대)와 표의 고정 머리가 키보드 포커스를 가리거나 페이지를 튀게 하지 않는다(WCAG 2.4.11, 2026-09-17).
@@ -40,9 +41,7 @@ class StickyBarFocusTest {
   }
 
   private static String cssSource() throws IOException {
-    return read("src/main/frontend/main.css")
-        .replaceAll("(?s)/\\*.*?\\*/", "")
-        .replaceAll("\\s+", " ");
+    return GateCss.source().replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("\\s+", " ");
   }
 
   private static String cssBuilt() throws IOException {

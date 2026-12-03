@@ -1,0 +1,12 @@
+/* bluesky 웹 화면 공통 컴포넌트 전부 - daisyUI 를 쓰지 않고 같은 이름(.btn · .card · .input · .badge …)으로 다시 만든 것.
+   bluesky-web-gate 의 main.css 에서 옮겨 왔다(2026-12-04 사용자: 공통 CSS 모듈 2단계). 값은 tokens.css 토큰만 쓴다.
+   전부 쓰는 앱은 이 파일을, 일부만 쓰는 앱은 components/ 의 파일을 골라 tokens.css 다음에 @import 한다(daisyUI 의 include 처럼).
+   앱 자신의 @layer components 규칙은 이 뒤에 오므로 같은 우선순위면 앱이 이긴다. 순서는 gate 에 있던 순서 그대로다 - 바꾸면 같은 우선순위 규칙의 승부가 바뀔 수 있다. */
+@import "./components/button.css";
+@import "./components/card.css";
+@import "./components/badge.css";
+@import "./components/table.css";
+@import "./components/label.css";
+@import "./components/input.css";
+@import "./components/checkbox.css";
+@import "./components/misc.css";

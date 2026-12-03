@@ -13,6 +13,8 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 
+import net.luversof.web.gate.view.GateCss;
+
 /**
  * 큰 글꼴 + 폰 폭에서 탭 글자와 카드 글자가 한두 자씩 세로로 쌓이지 않는다(사용자 선택 2026-09-17: 탭 줄 · 2 열 카드부터).
  *
@@ -35,9 +37,7 @@ class LargeFontTabsAndCardGridTest {
   }
 
   private static String cssSource() throws IOException {
-    return read("src/main/frontend/main.css")
-        .replaceAll("(?s)/\\*.*?\\*/", "")
-        .replaceAll("\\s+", " ");
+    return GateCss.source().replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("\\s+", " ");
   }
 
   private static String built() throws IOException {

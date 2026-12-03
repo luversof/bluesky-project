@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "../../../../bluesky-web-ui/tokens.css";
+@import "../../../../bluesky-web-ui/components.css";
 @source "../jte";
 @source "./src";
 @plugin "@tailwindcss/typography";
@@ -7,84 +9,12 @@
    (10-01 PoE 대비 감사 2.57:1 발견 — PoE 화면은 인게임 다크 고정이라 항상 해당). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* 디자인 토큰 (daisyUI 대체). light 기본, dark 는 [data-theme="dark"].
-   Tailwind @theme 이 bg-base 계열 색 유틸을 자동 생성한다. */
+/* 디자인 토큰은 공통 파일(bluesky-web-ui/tokens.css)에 있다. gate 만 쓰는 값만 여기 둔다. */
 @theme {
-	/* 가장 작은 글자 단계. 11px 아래로는 내리지 않는다(unslop) */
-	--text-2xs: 0.6875rem;
-	--color-base-100: #ffffff;
-	--color-base-200: #f5f7fa;
-	--color-base-300: #e5e9f0;
-	/* 라이트 테마에서 text-base-content/60 이 AA(4.5:1)에 못 미쳤다(실측 4.29).
-	   흰 배경뿐 아니라 표 줄무늬/헤더(base-200)에서도 넘기도록 명도를 낮춘다
-	   (계산·실측: /60 이 base-100 4.75 / base-200 4.64). 본문 대비는 15.9 -> 18.1 이라
-	   눈에 띄는 변화는 없다. /50 이하는 토큰을 검정으로 해도 4.5 를 못 넘기므로(검정에서 /50=3.98)
-	   stock 화면은 /60 이상만 쓴다. */
-	--color-base-content: #0d111b;
-	/* 라이트에서 text-primary 가 옅은 primary 배경(bg-primary/10, 예: 네비바 '금액 숨김' 칩)
-	   위에서 AA 미달이었다(실측 4.17). 명도를 조금 낮추면 tint 위 4.75, 흰 배경 4.76->5.44,
-	   흰 글자 버튼 4.76->5.44 로 모두 올라간다. 다크 primary(#4dabf7)는 미달이 없어 그대로 둔다. */
-	--color-primary: #3763d0;
-	--color-primary-content: #ffffff;
-	--color-secondary: #4b5563;
-	--color-secondary-content: #ffffff;
-	--color-accent: #0ea5e9;
-	--color-accent-content: #ffffff;
-	--color-neutral: #1f2937;
-	--color-neutral-content: #ffffff;
-	--color-info: #2062ab;
-	--color-info-content: #ffffff;
-	--color-success: #15803d;
-	--color-success-content: #ffffff;
-	--color-warning: #92400e;
-	--color-warning-content: #ffffff;
-	--color-error: #c30115;
-	--color-error-content: #ffffff;
 	/* 본문 폰트. Pretendard 를 jsDelivr 의 동적 서브셋으로 받는다(사용자 결정 2026-09-10).
 	   못 받아왔을 때를 대비해 시스템 스택을 뒤에 그대로 남긴다. */
 	--font-sans: "Pretendard Variable", Pretendard, ui-sans-serif, system-ui, -apple-system,
 		"Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-	/* 카드 · 표 상자 8px - dynamiccrud2 와 같게(2026-12-03 사용자, 예전 14px) */
-	--radius-box: 0.5rem;
-	/* 단추 · 입력칸 · 툴팁 · 체크박스 4px - dynamiccrud2 와 같게(2026-12-03 사용자: 모서리가 너무 둥글다, 예전 8px · 6px) */
-	--radius-field: 0.25rem;
-	--radius-selector: 0.25rem;
-	/* 카드 표면. 1px 회색 테두리만 있으면 종이 위 표처럼 밋밋하다 - 엷은 테두리 + 낮고 넓은 그림자로 띄운다. */
-	--shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
-	--shadow-card-hover: 0 2px 4px rgba(15, 23, 42, 0.06), 0 12px 24px -8px rgba(15, 23, 42, 0.14);
-	--color-surface-line: rgba(15, 23, 42, 0.07);
-	/* 폼 컨트롤(입력칸·체크박스) 경계. 표면선(base-300)을 쓰면 컨트롤이 배경과 구분되지 않는다
-	   - 실측 2026-09-10: 컨트롤의 자체 배경이 주변과 완전히 같고(대비 1.00) 경계선만이 유일한 단서인데
-	   라이트 1.22 · 다크 1.34 로 WCAG 1.4.11(비텍스트 3:1)에 한참 못 미쳤다(화면당 10~16개).
-	   3:1 을 넘는 최소선에 여유를 둔 값이다(라이트 3.25 · 다크 3.34). */
-	--color-control-line: #868fa1;
-}
-
-[data-theme="dark"] {
-	--color-base-100: #0f1623;
-	--color-base-200: #161f2e;
-	--color-base-300: #232f42;
-	--color-base-content: #e6eaf2;
-	--color-primary: #4dabf7;
-	--color-primary-content: #07101f;
-	--color-secondary: #94a3b8;
-	--color-secondary-content: #0b1220;
-	--color-accent: #38bdf8;
-	--color-accent-content: #07101f;
-	--color-neutral: #e2e8f0;
-	--color-neutral-content: #0b1220;
-	--color-info: #60a5fa;
-	--color-info-content: #07101f;
-	--color-success: #4ade80;
-	--color-success-content: #07101f;
-	--shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
-	--shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.5), 0 14px 28px -10px rgba(0, 0, 0, 0.6);
-	--color-surface-line: rgba(255, 255, 255, 0.10);
-	--color-control-line: #5e6a84;
-	--color-warning: #fbbf24;
-	--color-warning-content: #1a1203;
-	--color-error: #f87171;
-	--color-error-content: #1a0606;
 }
 
 /* PoE 화면 전용 인게임 테마(10-01 사용자 결정: PoE1·PoE2 화면은 인게임 다크 고정) — poeLayout 이 <html data-theme="dark" class="poe-theme">.
@@ -166,7 +96,7 @@ html.poe-theme [data-theme-toggle] { display: none; }
 }
 
 /* ============================================================
-   컴포넌트 (daisyUI 대체) — 앱에서 쓰는 클래스만 재구현
+   컴포넌트 - 공통(.btn · .card · .input · .badge …)은 bluesky-web-ui/components.css. 여기는 게이트 화면 전용만 둔다.
    ============================================================ */
 @layer components {
 	/* 고른 줄은 맨 위로 · 강조(C458 — 공용 data-picked-list, common.ts syncPicked) */
@@ -262,68 +192,6 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	[data-picked-list] > [data-picked] {
 		order: -1;
 		background: color-mix(in oklab, var(--color-primary) 14%, transparent);
-	}
-	/* ---- button ---- */
-	.btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		/* 36px - 입력칸과 같은 높이(dynamiccrud2 와 같게, 2026-12-03. 예전 48px 는 14px 글자에 비해 투박했다) */
-		height: 2.25rem;
-		min-height: 2.25rem;
-		padding-inline: 1rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		line-height: 1;
-		border-radius: var(--radius-field);
-		border: 1px solid transparent;
-		background-color: var(--color-base-200);
-		color: var(--color-base-content);
-		cursor: pointer;
-		user-select: none;
-		text-align: center;
-		/* daisyUI 원본 .btn 에 있는 속성인데 대체 구현에서 빠져 있었다 —
-		   폭이 좁아지면 한글이 **글자 단위로** 줄바꿈된다(실측: 헤더 로그인 버튼이 768px 이하에서
-		   "로/그/인" 3줄, 데스크톱 1500px 에서는 1줄이라 눈에 안 띄었다). */
-		white-space: nowrap;
-		transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s;
-	}
-	.btn:hover { background-color: var(--color-base-300); }
-	.btn-sm { height: 2rem; min-height: 2rem; padding-inline: 0.75rem; font-size: 0.8125rem; }
-	.btn-xs { height: 1.5rem; min-height: 1.5rem; padding-inline: 0.5rem; font-size: 0.75rem; }
-	.btn-block { width: 100%; }
-	.btn-circle { padding-inline: 0; aspect-ratio: 1 / 1; border-radius: 9999px; }
-	.btn-primary { background-color: var(--color-primary); color: var(--color-primary-content); }
-	.btn-primary:hover { background-color: color-mix(in oklab, var(--color-primary) 88%, black); }
-	.btn-secondary { background-color: var(--color-secondary); color: var(--color-secondary-content); }
-	.btn-warning { background-color: var(--color-warning); color: var(--color-warning-content); }
-	.btn-error { background-color: var(--color-error); color: var(--color-error-content); }
-	.btn-neutral { background-color: var(--color-neutral); color: var(--color-neutral-content); }
-	.btn-ghost { background-color: transparent; border-color: transparent; }
-	.btn-ghost:hover { background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent); }
-	.btn-outline { background-color: transparent; border-color: var(--color-base-300); color: var(--color-base-content); }
-	.btn-outline:hover { background-color: var(--color-base-200); }
-	.btn-active { background-color: var(--color-base-300); }
-	.btn-disabled, .btn:disabled, .btn[disabled] { opacity: .5; cursor: not-allowed; pointer-events: none; }
-	/* 라디오/체크박스를 버튼으로(세그먼트 컨트롤) — input 은 텍스트를 못 담으므로 aria-label 을 그린다 */
-	.btn:is(input[type="checkbox"], input[type="radio"]) { appearance: none; -webkit-appearance: none; }
-	.btn:is(input[type="checkbox"], input[type="radio"])::after { content: attr(aria-label); }
-	.btn:is(input[type="checkbox"], input[type="radio"]):checked {
-		background-color: var(--color-primary); color: var(--color-primary-content); border-color: var(--color-primary);
-	}
-
-	/* ---- card ---- */
-	/* 카드 표면: 회색 1px 테두리만으로는 종이 위 표처럼 보인다. 엷은 선 + 낮고 넓은 그림자로 층을 준다.
-	   .card 를 쓰는 곳이 화면마다 border-base-200 을 직접 붙여 왔으므로 그 테두리 색도 여기서 부드럽게 덮는다. */
-	.card { position: relative; display: flex; flex-direction: column; border-radius: var(--radius-box);
-		box-shadow: var(--shadow-card); }
-	.card.border, .card.border-base-200, .card.border-base-300 { border-color: var(--color-surface-line); }
-	/* 입력칸·체크박스는 배경이 주변과 같아 경계선이 유일한 단서다 - 3:1 을 넘는 색을 쓴다(위 토큰 주석 참조).
-	   daisyUI 규칙이 `border: 2px solid var(--color-base-300)` 이라 :where() 로 덮으면 특이도 0 이라 진다.
-	   그 변수를 컨트롤 안에서만 바꿔 daisyUI 자신의 규칙이 새 값을 집게 한다(특이도 다툼 없음). */
-	.input, .textarea, .select, .checkbox, .radio, .toggle {
-		--color-base-300: var(--color-control-line);
 	}
 	/* ---- 지표 카드 ---- */
 	/* 회색 상자 + 작은 글자 두 줄이던 것을 카드 표면 + 아이콘 칩 + 큰 값 + 알약 보조문구로 바꿨다. */
@@ -460,128 +328,10 @@ html.poe-theme [data-theme-toggle] { display: none; }
 		background-color: color-mix(in oklch, var(--color-primary) 10%, transparent);
 		color: var(--color-primary);
 	}
-
-	.card-body { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.5rem; flex: 1 1 auto; }
-	/* 크기는 위 .card-title(16px, 사용자 선택 CT1 2026-11-10) 하나 - 여기에도 1.125rem 이 있어 뒤에 적힌 이쪽이 이겨 카드 제목이 18px 로 나왔다(2026-12-02). */
-	.card-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
-	.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-
-	/* ---- badge ---- */
-	.badge {
-		display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-		height: 1.5rem; padding-inline: 0.6rem; font-size: 0.8125rem; font-weight: 500;
-		border-radius: var(--radius-box); border: 1px solid var(--color-base-300);
-		background-color: var(--color-base-200); color: var(--color-base-content); white-space: nowrap;
-	}
-	.badge-sm { height: 1.25rem; padding-inline: 0.5rem; font-size: 0.75rem; }
-	/* 기간 배지는 날짜 둘이라 길다. .badge 기본이 nowrap 이라 유틸(whitespace-normal)로는 못 이겨
-	   글꼴이 커지면 배지 하나가 창보다 넓어진다 - 실측 2026-09-16(320px·글꼴 200%): 배지 394px, 창 320px.
-	   이 두 배지만 줄을 바꾸게 하고 높이도 따라 늘린다(기본 글꼴에서는 198x20 그대로다). */
-	.badge[data-range-text], .badge[data-covered-range] { white-space: normal; height: auto; }
-	.badge-xs { height: 1rem; padding-inline: 0.4rem; font-size: 0.6875rem; }
-	.badge-lg { height: 1.75rem; padding-inline: 0.75rem; font-size: 0.875rem; }
-	.badge-primary { background-color: var(--color-primary); color: var(--color-primary-content); border-color: transparent; }
-	.badge-secondary { background-color: var(--color-secondary); color: var(--color-secondary-content); border-color: transparent; }
-	.badge-info { background-color: var(--color-info); color: var(--color-info-content); border-color: transparent; }
-	.badge-success { background-color: var(--color-success); color: var(--color-success-content); border-color: transparent; }
-	.badge-error { background-color: var(--color-error); color: var(--color-error-content); border-color: transparent; }
-	/* badge-warning 은 템플릿 29 곳(주식 "갱신 확인" · PoE 경고 칩)이 쓰는데 정의가 없어 맨 배지로 그려졌다(2026-10-20 확인). */
-	.badge-warning { background-color: var(--color-warning); color: var(--color-warning-content); border-color: transparent; }
-	.badge-ghost { background-color: var(--color-base-200); color: var(--color-base-content); border-color: transparent; }
-	/* outline 배지가 글자색과 같은 굵기의 테두리를 두르면 작은 칩이 시끄럽다
-	   - 테두리는 옅게 낮추고 같은 색 옅은 바탕을 깐다 - 10% 로 깔았더니 success 배지가 4.38 로 AA 미달이라 6% 로 낮췄다(실측 4.62). */
-	.badge-outline { background-color: color-mix(in oklch, currentColor 6%, transparent);
-		border-color: color-mix(in oklch, currentColor 28%, transparent); color: inherit; }
-	/* outline + 의미색 조합: outline 의 color:inherit 가 의미색을 지우지 않도록 복원 (daisyUI 동작) */
-	.badge-primary.badge-outline { color: var(--color-primary);
-		background-color: color-mix(in oklch, var(--color-primary) 6%, transparent);
-		border-color: color-mix(in oklch, var(--color-primary) 28%, transparent); }
-	.badge-secondary.badge-outline { color: var(--color-secondary);
-		background-color: color-mix(in oklch, var(--color-secondary) 6%, transparent);
-		border-color: color-mix(in oklch, var(--color-secondary) 28%, transparent); }
-	.badge-info.badge-outline { color: var(--color-info);
-		background-color: color-mix(in oklch, var(--color-info) 6%, transparent);
-		border-color: color-mix(in oklch, var(--color-info) 28%, transparent); }
-	.badge-success.badge-outline { color: var(--color-success);
-		background-color: color-mix(in oklch, var(--color-success) 6%, transparent);
-		border-color: color-mix(in oklch, var(--color-success) 28%, transparent); }
-	.badge-error.badge-outline { color: var(--color-error);
-		background-color: color-mix(in oklch, var(--color-error) 6%, transparent);
-		border-color: color-mix(in oklch, var(--color-error) 28%, transparent); }
-	.badge-warning.badge-outline { color: var(--color-warning);
-		background-color: color-mix(in oklch, var(--color-warning) 6%, transparent);
-		border-color: color-mix(in oklch, var(--color-warning) 28%, transparent); }
-
-	/* ---- table ---- */
-	.table { width: 100%; border-collapse: collapse; font-size: 0.875rem; text-align: left; }
-	.table :where(th, td) { padding: 0.75rem 1rem; vertical-align: middle; }
-	/* 표 머리가 본문과 같은 무게로 보이면 어디부터 자료인지 눈에 안 들어온다
-	   - 글자를 조금 굵게, 자간을 벌리고, 아래에 진한 선을 둬서 머리 띠로 읽히게 한다. */
-	.table :where(thead, tfoot) { font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
-	.table thead :where(th, td) {
-		font-weight: 600; letter-spacing: 0.02em;
-		background-color: color-mix(in oklch, var(--color-base-200) 45%, transparent);
-		border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 12%, transparent);
-	}
-	/* 숫자 칸이 자리마다 흔들리면 표가 지저분해 보인다. */
-	.table :where(th, td) { font-variant-numeric: tabular-nums; }
-	.table :where(tbody tr):last-child :where(th, td):first-child { border-end-start-radius: var(--radius-box); }
-	.table :where(tbody tr):last-child :where(th, td):last-child { border-end-end-radius: var(--radius-box); }
-	.table :where(tbody tr) { border-top: 1px solid var(--color-surface-line); }
-	.table-sm :where(th, td) { padding: 0.4rem 0.75rem; font-size: 0.8125rem; }
-	.table-xs :where(th, td) { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
-	.table-zebra tbody tr:nth-child(even) { background-color: color-mix(in oklab, var(--color-base-200) 38%, transparent); }
-	.table-pin-rows thead tr { position: sticky; top: 0; z-index: 1; background-color: var(--color-base-100); }
-	.table-pin-rows tfoot tr { position: sticky; bottom: 0; z-index: 1; background-color: var(--color-base-100); }
-	/* 행 hover 는 모든 테이블 공통 기본 동작 (in 즉각 / out 스르륵 — 메뉴와 동일한 비대칭) */
-	.table :where(tbody tr) { transition: background-color .3s ease; }
-	.table :where(tbody tr):hover { background-color: color-mix(in oklab, var(--color-base-200) 70%, transparent); transition-duration: .075s; }
 	/* 주식 화면 표의 기준 모양 - 사용자 선택 2026-11-10(/dev/ui-catalog): D2 촘촘 · Z2 줄 사이 선만(줄무늬 없음) · N1 본문 글꼴 + 자릿수 맞춤 ·
 	   W2 칸 안 줄바꿈. 표마다 table-xs/sm · table-zebra · whitespace-nowrap · font-mono 를 골라 14 가지로 갈라졌던 것을 이 한 벌로 모았다.
 	   표 모양은 여기서만 바꾼다 - 화면에서는 class="table data-table" 만 쓴다(TableConsistencyTest). PoE · 가계부 표는 아직 대상이 아니다. */
 	.data-table :where(th, td) { padding: 0.4rem 0.75rem; font-size: 0.8125rem; white-space: normal; }
-
-	/* ---- form label ---- */
-	.label { display: flex; align-items: center; gap: 0.5rem; }
-	.label-text { font-size: 0.875rem; color: var(--color-base-content); }
-	.label-text-alt { font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
-	.form-control { display: flex; flex-direction: column; }
-
-	/* ---- input / textarea / select ---- */
-	.input, .textarea, .select {
-		width: auto; font-size: 0.875rem; color: var(--color-base-content);
-		background-color: var(--color-base-100); border: 1px solid var(--color-base-300);
-		border-radius: var(--radius-field);
-	}
-	/* 입력칸은 dynamiccrud2 와 같게(2026-12-03): 36px · 4px, 마우스를 올리면 테두리를 진하게, 입력 중이면 기본색 테두리 + 옅은 둘레.
-	   평소 테두리는 배경과 3:1(--color-control-line) - 더 흐리게 하지 않는다. */
-	.input, .select { height: 2.25rem; padding-inline: 0.625rem; display: inline-flex; align-items: center; }
-	.textarea { padding: 0.375rem 0.625rem; }
-	.input, .textarea, .select { transition: border-color .15s, box-shadow .15s; }
-	.input-bordered, .select-bordered, .textarea-bordered { border-color: var(--color-base-300); }
-	.input:hover, .textarea:hover, .select:hover { border-color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
-	.input:focus, .textarea:focus, .select:focus {
-		outline: none; border-color: var(--color-primary);
-		box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 22%, transparent);
-	}
-	.input-sm, .select-sm { height: 2rem; min-height: 2rem; padding-inline: 0.5rem; font-size: 0.8125rem; }
-	.select {
-		appearance: none; -webkit-appearance: none; padding-right: 2rem;
-		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-		background-repeat: no-repeat; background-position: right 0.6rem center; background-size: 1rem;
-	}
-	.select[multiple] { background-image: none; padding-right: 0.75rem; height: auto; align-items: stretch; }
-	/* xs 크기(10-22 Q8) — 쓰는 곳은 많은데 정의가 없어 기본 3rem(48px)으로 나왔다. 여러 곳이 h-7 min-h-0 으로 28px 에 맞춰 둔 값에 맞춘다 */
-	.input-xs, .select-xs { height: 1.75rem; min-height: 1.75rem; padding-inline: 0.5rem; font-size: 0.75rem; }
-	.select-xs { padding-right: 1.75rem; background-position: right 0.4rem center; background-size: 0.85rem; }
-
-	/* ---- checkbox / toggle ---- */
-	.checkbox {
-		appearance: none; -webkit-appearance: none; width: 1.25rem; height: 1.25rem; flex-shrink: 0;
-		border: 2px solid var(--color-base-300); border-radius: var(--radius-selector); cursor: pointer;
-		background-color: var(--color-base-100);
-	}
-	.checkbox-sm { width: 1rem; height: 1rem; }
 	/* 선택 가능한 표의 행 앞머리 체크박스를 감싸는 라벨. 24px 목표 크기(WCAG 2.5.8)는 이 라벨이 만든다.
 	   체크박스는 common.js 가 만들어 넣으므로(표마다 마크업을 고치지 않는다) 여기가 유일한 모양 정의다. */
 	.row-select-box {
@@ -595,21 +345,6 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	   - 실측 2026-09-10: 최대 행 높이 81 → 99px, 페이지 N → 7,733px. 첫 칸에 최소 폭을 준다
 	   (130px 로 주면 끊김이 사라져 행 63px·페이지 7,247px 로 체크박스가 없던 때보다도 짧아진다). */
 	table:has(tr[data-row-select]) tr > :first-child { min-width: 8.125rem; }
-	.checkbox:checked { background-color: var(--color-primary); border-color: var(--color-primary);
-		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.5'%3e%3cpath d='M3 8l3.5 3.5L13 4.5'/%3e%3c/svg%3e");
-		background-repeat: no-repeat; background-position: center; background-size: 0.9rem; }
-	.toggle {
-		appearance: none; -webkit-appearance: none; position: relative; width: 3rem; height: 1.5rem; flex-shrink: 0;
-		border-radius: 9999px; background-color: var(--color-base-300); cursor: pointer; transition: background-color .15s;
-	}
-	.toggle-xs { width: 2rem; height: 1rem; }
-	.toggle::before { content: ""; position: absolute; top: 50%; left: 0.15rem; transform: translateY(-50%);
-		width: 1.2rem; height: 1.2rem; border-radius: 9999px; background: #fff; transition: left .15s; }
-	.toggle-xs::before { width: 0.8rem; height: 0.8rem; }
-	.toggle:checked { background-color: var(--color-primary); }
-	.toggle:checked::before { left: calc(100% - 1.35rem); }
-	.toggle-xs:checked::before { left: calc(100% - 0.9rem); }
-
 	/* ---- 활동 달력 날짜 칸 ---- 유틸리티 묶음(min-h-14 rounded-lg p-1 text-[11px] text-center border)과 같은 토큰.
 	   칸이 전체 기간에 2,625개라 클래스 문자열이 조각의 1/4 이었다(실측 2026-09-09). 테두리 색·투명도는 유틸리티(border-primary, opacity-30)가 덧입힌다. */
 	.cal-day { min-height: calc(var(--spacing) * 14); border-radius: var(--radius-lg); padding: calc(var(--spacing) * 1);
@@ -618,202 +353,6 @@ html.poe-theme [data-theme-toggle] { display: none; }
 		transition-timing-function: var(--tw-ease, ease); transition-duration: 300ms; }
 	.cal-day-act:hover { background-color: var(--color-base-200); transition-duration: 75ms; }
 	.cal-day-num { font-weight: 500; color: color-mix(in oklab, var(--color-base-content) 70%, transparent); }
-
-	/* ---- loading spinner ---- */
-	.loading { display: inline-block; width: 1.5rem; height: 1.5rem; vertical-align: middle;
-		border: 3px solid currentColor; border-right-color: transparent; border-radius: 9999px;
-		animation: loading-spin 0.7s linear infinite; }
-	.loading-spinner { /* alias */ }
-	.loading-xs { width: 1rem; height: 1rem; border-width: 2px; }
-	.loading-sm { width: 1.25rem; height: 1.25rem; border-width: 2px; }
-	.loading-md { /* = 기본 크기 */ }
-	.loading-lg { width: 2.5rem; height: 2.5rem; border-width: 4px; }
-
-	/* ---- alert ---- */
-	.alert {
-		display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
-		border-radius: var(--radius-box); border: 1px solid var(--color-base-300);
-		background-color: var(--color-base-200); color: var(--color-base-content); font-size: 0.875rem;
-	}
-	.alert-info { background-color: color-mix(in oklab, var(--color-info) 12%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-info) 30%, transparent); }
-	.alert-success { background-color: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-success) 30%, transparent); }
-	.alert-error { background-color: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-error) 30%, transparent); }
-	/* 10-18 C442 UX QA — 정의가 없어 19개 화면의 경고가 기본 회색 배너로 보였다 */
-	.alert-warning { background-color: color-mix(in oklab, var(--color-warning) 12%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-warning) 30%, transparent); }
-
-	/* ---- stat ---- */
-	.stats { display: inline-grid; grid-auto-flow: column; border-radius: var(--radius-box); }
-	/* 텍스트는 1열에 행으로 쌓이고, figure(아이콘)는 2열 1~3행 우측 세로중앙에 겹친다 (daisyUI 배치) */
-	.stat { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; row-gap: 0.25rem; padding: 1rem 1.5rem; }
-	.stat-title, .stat-value, .stat-desc { grid-column-start: 1; }
-	.stat-figure { grid-column-start: 2; grid-row: 1 / span 3; place-self: center; justify-self: end; }
-	.stat-title { font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
-	.stat-value { font-size: 1.5rem; font-weight: 600; }
-	.stat-desc { font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 55%, transparent); }
-
-	/* ---- join (merged controls) ---- */
-	.join { display: inline-flex; align-items: stretch; }
-	.join > .join-item, .join > :where(button, input, select) { border-radius: 0; }
-	.join > *:not(:first-child) { margin-left: -1px; }
-	.join > *:first-child { border-start-start-radius: var(--radius-field); border-end-start-radius: var(--radius-field); }
-	.join > *:last-child { border-start-end-radius: var(--radius-field); border-end-end-radius: var(--radius-field); }
-
-	/* ---- tabs ---- */
-	.tabs { display: flex; flex-wrap: wrap; align-items: center; }
-	.tabs-box { background-color: var(--color-base-200); border-radius: var(--radius-box); padding: 0.25rem; gap: 0.25rem; }
-	.tab { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2rem; padding-inline: 0.75rem;
-		font-size: 0.875rem; cursor: pointer; border-radius: var(--radius-field); color: color-mix(in oklab, var(--color-base-content) 70%, transparent); }
-	.tab-active, .tab.tab-active, .tab[aria-selected="true"] { background-color: var(--color-base-100); color: var(--color-base-content); font-weight: 600; }
-	/* 탭 줄이 글자에 비해 좁으면 탭을 줄이지 않고 줄 안에서 가로로 스크롤한다(사용자 선택 2026-09-17: 큰 글꼴 + 폰 폭 세로 글자).
-	   flex-1 탭은 자리가 남으면 똑같이 나누고, 모자라면 제 글자 폭 밑으로 줄지 않는다 - 전에는 높이 2rem 탭 안에서 글자가 여러 줄로
-	   접혀 탭 밖으로 넘쳤다. 실측(브라우저 기본 글꼴 설정): 글꼴 200% 375px 시뮬레이터 탭 "지속가능성" 5 줄 · 자산 성장 표 탭 4 ~ 7 줄,
-	   기본 글꼴에서도 폰 폭 자산 성장 표 탭 2 ~ 4 줄(320 · 375 · 414px) · 시뮬레이터 · 관리 탭 2 줄(320px). 768px 이상은 모두 한 줄이라 그대로다.
-	   스크롤 상자라 안쪽 절대배치 sr-only 가 문서를 밀지 않게 relative. */
-	.tabs-scroll { flex-wrap: nowrap; overflow-x: auto; position: relative; }
-	.tabs-scroll > .tab { min-width: max-content; white-space: nowrap; }
-
-	/* ---- menu (sidebar / dropdown lists) ---- */
-	.menu { display: flex; flex-direction: column; gap: 0.125rem; padding: 0.5rem; list-style: none; }
-	.menu :where(li) > * { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem;
-		font-size: 0.875rem; border-radius: var(--radius-field); color: var(--color-base-content); text-decoration: none;
-		transition: background-color .3s ease, color .3s ease; }
-	/* hover in 은 즉각(75ms), out 은 기본 상태의 .3s 로 스르륵 빠진다 */
-	.menu :where(li) > *:hover { background-color: var(--color-base-200); transition-duration: .075s; }
-	.menu-sm :where(li) > * { padding: 0.35rem 0.6rem; font-size: 0.875rem; }
-	.menu-horizontal { flex-direction: row; align-items: center; }
-	.menu-horizontal > li { flex-direction: row; }
-
-	/* ---- navbar ---- */
-	/* 오른쪽 묶음이 넘치면 줄을 바꾼다. 라벨을 뷰포트 폭(xl:)으로만 숨겨 두면 **글자가 커지는 축**은 못 막는다
-	   - 실측 2026-09-16(글꼴 200%, 1440px): 11 화면 모두 문서가 486px 가로로 넘쳤고 진원지는 .navbar-end 하나였다.
-	   줄바꿈을 허용하면 넘침 0, 헤더 높이는 224 -> 252px 만 는다. 기본 글꼴에서는 여섯 폭 모두 그대로다(64/71px). */
-	.navbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 4rem; padding: 0.5rem 1rem; width: 100%; }
-	.navbar-start { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 0; justify-content: flex-start; }
-	.navbar-center { display: flex; align-items: center; gap: 0.5rem; }
-	.navbar-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; flex: 1 1 0; justify-content: flex-end; }
-	/* lg 미만엔 가운데 메뉴가 없다. 반반(flex-basis 0)으로 나누면 오른쪽 묶음(207px)이 제 반쪽(180px)에서 접혀 375px 기본 글꼴에서도
-	   상단바가 100px(두 줄)이었고, 글꼴 150~200% 에선 제목이 오른쪽 항목을 덮었다(실측 2026-09-17: 84개 조건 중 21개).
-	   내용 폭을 기준으로 두면 들어갈 때는 한 줄(375px 64px), 안 들어가면 묶음째 다음 줄로 간다. 항목에 제 여백이 있어 줄 사이 틈은 없앤다. */
-	@media (width < 64rem) {
-		.navbar { row-gap: 0; }
-		.navbar-start, .navbar-end { flex-basis: auto; }
-	}
-
-	/* ---- dock (mobile bottom nav) ----
-	   메뉴가 많으면 좌우 스와이프로 넘긴다: 항목은 min-width 를 갖고(flex 축소 금지),
-	   합이 화면 폭을 넘으면 overflow-x 스크롤. 여유가 있으면 flex-grow 로 고르게 채움. */
-	.dock { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center;
-		min-height: 4rem; background-color: var(--color-base-100);
-		overflow-x: auto; scrollbar-width: none;
-		padding-bottom: env(safe-area-inset-bottom); /* iOS 홈 인디케이터와 겹침 방지 */ }
-	.dock::-webkit-scrollbar { display: none; }
-	.dock > * { display: flex; flex-direction: column; align-items: center; gap: 0.125rem;
-		flex: 1 0 auto; min-width: 4.25rem; padding: 0.25rem 0.5rem;
-		color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
-	.dock-active { color: var(--color-primary); }
-	.dock-label { font-size: 0.625rem; white-space: nowrap; }
-	.dock-sm { min-height: 3.5rem; }
-
-	/* ---- dropdown ---- */
-	.dropdown { position: relative; display: inline-block; }
-	.dropdown-content { position: absolute; z-index: 50; display: none; }
-	.dropdown:focus-within > .dropdown-content,
-	.dropdown[open] > .dropdown-content { display: block; }
-	.dropdown-end > .dropdown-content { right: 0; left: auto; }
-
-	/* ---- tooltip (hover bubble via ::before/::after or .tooltip-content) ---- */
-	/* 툴팁은 _components/ui/tooltip.jte 하나로만 그린다(2026-11-10 통합). 커서 · 말풍선 모양은 여기 한곳에서 정한다. */
-	/* 표 칸 · 글 줄 안의 요소에도 붙으므로(값 설명 - 옛 title 자리) display 는 바꾸지 않는다. 감싸는 칸(tooltip.jte)은 inline-block 을 스스로 단다.
-	   커서는 실제로 문구가 있을 때만 - 조건부 문구(${cond ? x : null})가 비면 data-tip 이 빠진다. 단추 · 링크는 원래 커서를 둔다. */
-	.tooltip { position: relative; }
-	.tooltip:is([data-tip], :has(> .tooltip-content)):not(a, button) { cursor: help; }
-	/* 여러 줄 내용 상자(tooltip-content)를 쓰는 툴팁은 data-tip 이 없다 - 빈 짧은 말풍선(::before)이 같이 뜨지 않게 한다. */
-	.tooltip:not([data-tip]):before { display: none; }
-	.tooltip > .tooltip-content, .tooltip:before {
-		/* visibility 는 0.2s 뒤에 숨긴다: 트리거와 말풍선 사이 0.25rem 틈을 포인터가 건널 시간(WCAG 1.4.13 hoverable). */
-		position: absolute; z-index: 40; opacity: 0; visibility: hidden; transition: opacity .12s, visibility 0s linear .2s, scale 0s linear .2s;
-		bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-0.25rem);
-		/* pointer-events: none 을 두지 않는다(2026-09-30). hover 가 풀리는 순간 바로 걸려서, 0.25rem 틈을 건너는 동안 말풍선이
-		   포인터를 못 받아 다시 올라가도 hover 가 안 살아났다(실측: 트리거에서 곧장 아래로 옮기면 400ms 뒤 hidden - 1.4.13 hoverable 위반).
-		   숨김은 visibility 가 0.2s 뒤에 맡는다(visibility:hidden 은 포인터를 안 받는다). */
-		/* 숨은 말풍선도 자리를 차지해 문서 가로 폭을 넓혔다(실측 2026-09-30: 영어 320px · 글꼴 200% 배당 화면 48px - 긴 영어 제목이
-		   도움말 단추를 오른쪽으로 밀어 가운데 정렬 말풍선이 화면 밖으로). 숨어 있는 동안은 점으로 줄인다. scale 은 transform 과
-		   따로 합쳐져 위치 규칙을 건드리지 않고, visibility 와 같이 0.2s 뒤에 줄어 포인터가 틈을 건너는 동안은 그대로다.
-		   값을 변수로 둔다: 그냥 "scale: 0" 이면 빌드(최소화)가 같은 규칙의 transform 에 scale(0) 으로 합쳐 버려, 위치 변형 규칙
-		   (tooltip-bottom 등)이 transform 을 덮는 순간 줄이기가 사라졌다(실측: 숨은 말풍선 288x176 그대로). */
-		scale: var(--tooltip-hidden-scale, 0);
-	}
-	.tooltip:before {
-		content: attr(data-tip); white-space: nowrap; padding: 0.25rem 0.5rem; font-size: 0.75rem;
-		border-radius: var(--radius-field); background: var(--color-neutral); color: var(--color-neutral-content);
-	}
-	/* 키보드 포커스에서도 연다(실측 2026-09-09: tabindex 를 줘도 hover 규칙뿐이라 4/4 툴팁이 포커스 시 0/hidden).
-	   :focus-visible 이라 마우스 클릭으로 받은 포커스는 열지 않는다(hover 가 대신 연다). */
-	/* 안쪽 링크가 초점을 받는 툴팁(tooltip.jte focusable=false)은 그 초점에서 연다 - 감싼 칸에 tabindex 를 또 주면 탭 정지가 겹친다. */
-	.tooltip:is(:hover, :focus-visible, [data-tooltip-inner-focus]:has(:focus-visible)) > .tooltip-content, .tooltip:is(:hover, :focus-visible, [data-tooltip-inner-focus]:has(:focus-visible)):before {
-		/* pointer-events 를 되살려 말풍선 위에서도 .tooltip:hover 가 유지된다(실측: none 이면 4/4 가 포인터를 옮기는 순간 hidden). */
-		opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; scale: 1;
-	}
-	/* Escape 로 닫은 툴팁(common.ts 가 붙임) - 포커스·hover 가 남아 있어도 숨긴다(WCAG 1.4.13 dismissable). 표시 규칙 뒤에 둬야 이긴다. */
-	.tooltip.tooltip-dismissed > .tooltip-content, .tooltip.tooltip-dismissed:before { opacity: 0; visibility: hidden; pointer-events: none; scale: 0; }
-	/* .tooltip:before(짧은 말풍선)와 달리 .tooltip-content 는 블록 내용을 담으므로
-	   자체 안쪽 여백을 준다. (0 이면 텍스트가 박스 가장자리에 붙어 답답해 보인다.) */
-	/* 짧은 말풍선(::before)과 같은 모양 - 색 · 모서리 · 글자. 폭만 여러 줄 내용에 맞게 넓다. */
-	.tooltip-content {
-		width: min(18rem, calc(100vw - 2rem)); padding: 0.5rem; font-size: 0.75rem; line-height: calc(1.25 / 0.875); text-align: left;
-		border-radius: var(--radius-field); background: var(--color-neutral); color: var(--color-neutral-content);
-	}
-	.tooltip-bottom > .tooltip-content, .tooltip-bottom:before { bottom: auto; top: 100%; transform: translateX(-50%) translateY(0.25rem); }
-	.tooltip-right > .tooltip-content, .tooltip-right:before { bottom: auto; top: 50%; left: 100%; transform: translateY(-50%) translateX(0.25rem); }
-	.tooltip-bottom-end > .tooltip-content, .tooltip-bottom-end:before { bottom: auto; top: 100%; left: auto; right: 0; transform: translateY(0.25rem); }
-	/* 트리거가 화면 왼쪽에 있을 때 쓰는 변형: 트리거 왼쪽 끝에 맞춰 오른쪽으로 펼친다.
-	   (-end 로 두면 넓은 툴팁이 왼쪽으로 펼쳐지며 뷰포트 밖으로 나가 잘린다.) */
-	.tooltip-bottom-start > .tooltip-content, .tooltip-bottom-start:before { bottom: auto; top: 100%; left: 0; right: auto; transform: translateY(0.25rem); }
-
-	/* ---- collapse ---- checkbox 는 제목 위에 겹친 투명 클릭 레이어, 내용은 grid rows 로 접고 편다 */
-	.collapse { position: relative; display: grid; grid-template-rows: max-content 0fr; overflow: hidden; transition: grid-template-rows .2s ease; }
-	.collapse > input[type="checkbox"] { grid-area: 1 / 1; appearance: none; -webkit-appearance: none; opacity: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; z-index: 1; }
-	.collapse-title { grid-area: 1 / 1; padding: 0.75rem 1rem; cursor: pointer; }
-	.collapse-content { grid-row: 2; grid-column: 1; min-height: 0; visibility: hidden; padding: 0 1rem; }
-	.collapse:has(> input:checked) { grid-template-rows: max-content 1fr; }
-	.collapse:has(> input:checked) > .collapse-content { visibility: visible; padding-bottom: 0.75rem; }
-
-	/* ---- divider ---- */
-	.divider { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0; color: color-mix(in oklab, var(--color-base-content) 50%, transparent); font-size: 0.75rem; }
-	.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--color-base-300); }
-
-	/* ---- link ---- */
-	.link { text-decoration: underline; cursor: pointer; }
-	.link-hover { text-decoration: none; }
-	.link-hover:hover { text-decoration: underline; }
-
-	/* ---- toast ---- */
-	.toast { position: fixed; z-index: 100; display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; }
-	.toast-top { top: 0; bottom: auto; }
-	.toast-end { right: 0; left: auto; align-items: flex-end; }
-
-	/* ---- footer ---- */
-	.footer { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem; font-size: 0.875rem; }
-	.footer-center { justify-content: center; align-items: center; text-align: center; }
-
-	/* ---- skeleton (로딩 자리표시) ---- */
-	.skeleton { border-radius: var(--radius-field); background-color: var(--color-base-300); animation: skeleton-pulse 1.6s ease-in-out infinite; }
-
-	/* ---- mockup-code (코드 블록) ---- */
-	.mockup-code { position: relative; overflow: auto; border-radius: var(--radius-box); background-color: var(--color-neutral); color: var(--color-neutral-content); padding: 1.25rem 1.5rem; font-family: var(--font-mono, monospace); font-size: 0.8125rem; line-height: 1.6; }
-
-	/* ---- loading 변형 (ring 은 spinner 로 대체) ---- */
-	.loading-ring { border-style: solid; }
-
-	/* ---- tabs 크기 변형 ---- */
-	.tabs-xs .tab, .tab.tabs-xs { height: 1.5rem; padding-inline: 0.5rem; font-size: 0.75rem; }
-	.tab-lg { height: 2.5rem; padding-inline: 1rem; font-size: 1rem; }
-
-	/* ---- 색 변형 ---- */
-	.link-primary { color: var(--color-primary); }
-	.checkbox-primary:checked { background-color: var(--color-primary); border-color: var(--color-primary); }
-	.toggle-primary:checked { background-color: var(--color-primary); }
-	.badge-neutral { background-color: var(--color-neutral); color: var(--color-neutral-content); border-color: transparent; }
 
 	/* PoE 화면: 배지 · 단추가 칸보다 길면 줄을 바꾼다(10-02 C12). 320px + 글꼴 200%(WCAG 1.4.10)에서 한 줄 고정 배지
 	   ("Mercenaries of Trarthus" +141px) · 단추("Optimize with this unique →" +114px)가 문서를 넓혔다.
@@ -1821,7 +1360,6 @@ html.poe-alt .poe-kw-hint,
 .poe-def-lightning { color: #ca8a04; }
 [data-theme="dark"] .poe-def-lightning { color: #facc15; }
 
-
 [data-theme="dark"] #poeTattooList .text-amber-400 { color: #fbbf24; }
 
 .poe-tooltip .poe-val, .poe-node-popup .poe-val { color: #fff; font-weight: 500; }
@@ -1906,7 +1444,6 @@ html.poe-alt .poe-kw-hint,
 
 @keyframes loading-spin { to { transform: rotate(360deg); } }
 @keyframes skeleton-pulse { 50% { opacity: 0.45; } }
-
 
 /* 툴팁은 뷰포트 충돌 회피가 없어, 좁은 화면에서 중앙 정렬된 내용이 그대로 화면 밖으로 나간다.
    (오른쪽 배치는 문서 가로 스크롤까지 만들어 tooltip-bottom 으로 바꿨다.)

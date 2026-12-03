@@ -9,6 +9,8 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
 
+import net.luversof.web.gate.view.GateCss;
+
 /**
  * 넘칠 수 있는 줄은 <b>줄을 바꾼다</b> &mdash; 넘침을 뷰포트 폭으로만 막으면 <b>글자가 커지는 축</b>에는 안 듣는다.
  *
@@ -41,10 +43,17 @@ class WrapWhenFontGrowsTest {
   private static final String DETAIL_FILTER =
       "src/main/jte/stock/htmx/fragments/components/detailDateFilter.jte";
 
+  /** 원본은 공통 토큰 · 컴포넌트(bluesky-web-ui)까지 이은 글자, 산출물은 빌드한 파일. */
+  private static String text(String css) throws IOException {
+    return CSS_SOURCE.equals(css)
+        ? GateCss.source()
+        : Files.readString(Path.of(css), StandardCharsets.UTF_8);
+  }
+
   @Test
   void 상단바는_원본과_산출물_모두_줄바꿈을_허용한다() throws IOException {
     for (String css : new String[] {CSS_SOURCE, CSS_BUILT}) {
-      String text = Files.readString(Path.of(css), StandardCharsets.UTF_8);
+      String text = text(css);
       assertThat(ruleOf(text, ".navbar")).as(css + " 의 .navbar").contains("flex-wrap");
       assertThat(ruleOf(text, ".navbar-end")).as(css + " 의 .navbar-end").contains("flex-wrap");
     }
@@ -54,9 +63,7 @@ class WrapWhenFontGrowsTest {
   @Test
   void 금액은_자리가_모자라면_줄을_바꾼다() throws IOException {
     for (String css : new String[] {CSS_SOURCE, CSS_BUILT}) {
-      assertThat(Files.readString(Path.of(css), StandardCharsets.UTF_8))
-          .as(css)
-          .contains("overflow-wrap");
+      assertThat(text(css)).as(css).contains("overflow-wrap");
     }
   }
 
@@ -72,9 +79,7 @@ class WrapWhenFontGrowsTest {
     for (String mark : new String[] {"data-range-text", "data-covered-range"}) {
       assertThat(jte).as(RANGE_BAR + " 의 " + mark).contains(mark);
       for (String css : new String[] {CSS_SOURCE, CSS_BUILT}) {
-        assertThat(Files.readString(Path.of(css), StandardCharsets.UTF_8))
-            .as(css + " 가 " + mark + " 를 집는 규칙")
-            .contains("[" + mark + "]");
+        assertThat(text(css)).as(css + " 가 " + mark + " 를 집는 규칙").contains("[" + mark + "]");
       }
     }
   }

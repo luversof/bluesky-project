@@ -6,7 +6,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const css = readFileSync(new URL("../main.css", import.meta.url), "utf8");
+// 툴팁 규칙은 공통 컴포넌트(bluesky-web-ui/components/misc.css)로 옮겨졌다 - main.css 와 함께 읽는다
+const css = [
+	"../../../../../bluesky-web-ui/components/misc.css",
+	"../main.css",
+].map((p) => readFileSync(new URL(p, import.meta.url), "utf8")).join("\n");
 
 test("툴팁 표시 규칙에 :focus-visible 이 hover 와 나란히 있다", () => {
 	const rules = css.split("}").filter((r) => /opacity:\s*1;\s*visibility:\s*visible/.test(r) && r.includes(".tooltip"));

@@ -1,0 +1,14 @@
+/* 카드 .card · .card-body · .card-title · .card-actions */
+@layer components {
+	/* ---- card ---- */
+	/* 카드 표면: 회색 1px 테두리만으로는 종이 위 표처럼 보인다. 엷은 선 + 낮고 넓은 그림자로 층을 준다.
+	   .card 를 쓰는 곳이 화면마다 border-base-200 을 직접 붙여 왔으므로 그 테두리 색도 여기서 부드럽게 덮는다. */
+	.card { position: relative; display: flex; flex-direction: column; border-radius: var(--radius-box);
+		box-shadow: var(--shadow-card); }
+	.card.border, .card.border-base-200, .card.border-base-300 { border-color: var(--color-surface-line); }
+
+	.card-body { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.5rem; flex: 1 1 auto; }
+	/* 크기는 위 .card-title(16px, 사용자 선택 CT1 2026-11-10) 하나 - 여기에도 1.125rem 이 있어 뒤에 적힌 이쪽이 이겨 카드 제목이 18px 로 나왔다(2026-12-02). */
+	.card-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+	.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+}

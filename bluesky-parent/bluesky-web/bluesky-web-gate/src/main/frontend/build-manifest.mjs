@@ -17,8 +17,16 @@ const OUT = resolve("../resources/frontend-build.json");
 const CR = String.fromCharCode(13);
 
 /** 지문에 넣을 소스. 빌드 결과를 바꿀 수 있는 것만 넣는다. */
-const ROOTS = ["src"];
-const FILES = ["main.css", "tailwind.config.js", "tsconfig.json", "package.json"];
+// 공통 컴포넌트(bluesky-web-ui/components)와 토큰도 main.css 가 @import 하므로 넣는다(2026-12-04).
+const ROOTS = ["src", "../../../../bluesky-web-ui/components"];
+const FILES = [
+  "main.css",
+  "tailwind.config.js",
+  "tsconfig.json",
+  "package.json",
+  "../../../../bluesky-web-ui/tokens.css",
+  "../../../../bluesky-web-ui/components.css",
+];
 
 function walk(dir, acc) {
   for (const entry of readdirSync(dir)) {

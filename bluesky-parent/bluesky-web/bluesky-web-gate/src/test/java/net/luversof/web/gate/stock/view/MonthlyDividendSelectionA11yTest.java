@@ -11,6 +11,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import net.luversof.web.gate.view.GateCss;
+
 /**
  * 선택 가능한 표의 행 선택은 보조기술에 상태가 전달되고, 선택한 행의 글자도 읽힌다.
  *
@@ -94,7 +96,7 @@ class MonthlyDividendSelectionA11yTest {
     assertThat(js).as("체크박스 change 를 듣지 않는다").contains("change");
     assertThat(js).as("24px 목표 크기를 만드는 라벨 클래스를 쓰지 않는다").contains("row-select-box");
 
-    String css = Files.readString(CSS, StandardCharsets.UTF_8);
+    String css = GateCss.source();
     assertThat(css).as("row-select-box 모양 정의가 없다").contains(".row-select-box {");
 
     for (String fragment : SELECTABLE_FRAGMENTS) {
@@ -107,7 +109,7 @@ class MonthlyDividendSelectionA11yTest {
 
   @Test
   void 라이트_warning_글자는_선택한_행에서도_AA_를_넘는다() throws IOException {
-    String css = Files.readString(CSS, StandardCharsets.UTF_8);
+    String css = GateCss.source();
     int theme = css.indexOf("@theme {");
     assertThat(theme).as("@theme 블록을 찾지 못했다").isGreaterThan(-1);
     int at = css.indexOf(WARNING_KEY, theme);

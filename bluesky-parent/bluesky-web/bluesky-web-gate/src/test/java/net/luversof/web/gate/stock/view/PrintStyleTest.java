@@ -9,6 +9,8 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
 
+import net.luversof.web.gate.view.GateCss;
+
 /**
  * 인쇄에서 화면 전용 장치(고정 막대·가로 스크롤)가 종이를 망치지 않는다.
  *
@@ -19,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class PrintStyleTest {
 
   private static String css() throws IOException {
-    return Files.readString(Path.of("src/main/frontend/main.css"), StandardCharsets.UTF_8);
+    return GateCss.source();
   }
 
   private static String printBlock() throws IOException {

@@ -1,0 +1,198 @@
+/* 그 밖의 daisyUI 대체 클래스: loading · alert · stats · join · tabs · menu · navbar · dock · dropdown · tooltip · collapse · divider · link · toast · footer · skeleton · mockup-code · 색 변형 */
+@layer components {
+	/* ---- loading spinner ---- */
+	.loading { display: inline-block; width: 1.5rem; height: 1.5rem; vertical-align: middle;
+		border: 3px solid currentColor; border-right-color: transparent; border-radius: 9999px;
+		animation: loading-spin 0.7s linear infinite; }
+	.loading-spinner { /* alias */ }
+	.loading-xs { width: 1rem; height: 1rem; border-width: 2px; }
+	.loading-sm { width: 1.25rem; height: 1.25rem; border-width: 2px; }
+	.loading-md { /* = 기본 크기 */ }
+	.loading-lg { width: 2.5rem; height: 2.5rem; border-width: 4px; }
+
+	/* ---- alert ---- */
+	.alert {
+		display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+		border-radius: var(--radius-box); border: 1px solid var(--color-base-300);
+		background-color: var(--color-base-200); color: var(--color-base-content); font-size: 0.875rem;
+	}
+	.alert-info { background-color: color-mix(in oklab, var(--color-info) 12%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-info) 30%, transparent); }
+	.alert-success { background-color: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-success) 30%, transparent); }
+	.alert-error { background-color: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-error) 30%, transparent); }
+	/* 10-18 C442 UX QA — 정의가 없어 19개 화면의 경고가 기본 회색 배너로 보였다 */
+	.alert-warning { background-color: color-mix(in oklab, var(--color-warning) 12%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-warning) 30%, transparent); }
+
+	/* ---- stat ---- */
+	.stats { display: inline-grid; grid-auto-flow: column; border-radius: var(--radius-box); }
+	/* 텍스트는 1열에 행으로 쌓이고, figure(아이콘)는 2열 1~3행 우측 세로중앙에 겹친다 (daisyUI 배치) */
+	.stat { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; row-gap: 0.25rem; padding: 1rem 1.5rem; }
+	.stat-title, .stat-value, .stat-desc { grid-column-start: 1; }
+	.stat-figure { grid-column-start: 2; grid-row: 1 / span 3; place-self: center; justify-self: end; }
+	.stat-title { font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+	.stat-value { font-size: 1.5rem; font-weight: 600; }
+	.stat-desc { font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 55%, transparent); }
+
+	/* ---- join (merged controls) ---- */
+	.join { display: inline-flex; align-items: stretch; }
+	.join > .join-item, .join > :where(button, input, select) { border-radius: 0; }
+	.join > *:not(:first-child) { margin-left: -1px; }
+	.join > *:first-child { border-start-start-radius: var(--radius-field); border-end-start-radius: var(--radius-field); }
+	.join > *:last-child { border-start-end-radius: var(--radius-field); border-end-end-radius: var(--radius-field); }
+
+	/* ---- tabs ---- */
+	.tabs { display: flex; flex-wrap: wrap; align-items: center; }
+	.tabs-box { background-color: var(--color-base-200); border-radius: var(--radius-box); padding: 0.25rem; gap: 0.25rem; }
+	.tab { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2rem; padding-inline: 0.75rem;
+		font-size: 0.875rem; cursor: pointer; border-radius: var(--radius-field); color: color-mix(in oklab, var(--color-base-content) 70%, transparent); }
+	.tab-active, .tab.tab-active, .tab[aria-selected="true"] { background-color: var(--color-base-100); color: var(--color-base-content); font-weight: 600; }
+	/* 탭 줄이 글자에 비해 좁으면 탭을 줄이지 않고 줄 안에서 가로로 스크롤한다(사용자 선택 2026-09-17: 큰 글꼴 + 폰 폭 세로 글자).
+	   flex-1 탭은 자리가 남으면 똑같이 나누고, 모자라면 제 글자 폭 밑으로 줄지 않는다 - 전에는 높이 2rem 탭 안에서 글자가 여러 줄로
+	   접혀 탭 밖으로 넘쳤다. 실측(브라우저 기본 글꼴 설정): 글꼴 200% 375px 시뮬레이터 탭 "지속가능성" 5 줄 · 자산 성장 표 탭 4 ~ 7 줄,
+	   기본 글꼴에서도 폰 폭 자산 성장 표 탭 2 ~ 4 줄(320 · 375 · 414px) · 시뮬레이터 · 관리 탭 2 줄(320px). 768px 이상은 모두 한 줄이라 그대로다.
+	   스크롤 상자라 안쪽 절대배치 sr-only 가 문서를 밀지 않게 relative. */
+	.tabs-scroll { flex-wrap: nowrap; overflow-x: auto; position: relative; }
+	.tabs-scroll > .tab { min-width: max-content; white-space: nowrap; }
+
+	/* ---- menu (sidebar / dropdown lists) ---- */
+	.menu { display: flex; flex-direction: column; gap: 0.125rem; padding: 0.5rem; list-style: none; }
+	.menu :where(li) > * { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem;
+		font-size: 0.875rem; border-radius: var(--radius-field); color: var(--color-base-content); text-decoration: none;
+		transition: background-color .3s ease, color .3s ease; }
+	/* hover in 은 즉각(75ms), out 은 기본 상태의 .3s 로 스르륵 빠진다 */
+	.menu :where(li) > *:hover { background-color: var(--color-base-200); transition-duration: .075s; }
+	.menu-sm :where(li) > * { padding: 0.35rem 0.6rem; font-size: 0.875rem; }
+	.menu-horizontal { flex-direction: row; align-items: center; }
+	.menu-horizontal > li { flex-direction: row; }
+
+	/* ---- navbar ---- */
+	/* 오른쪽 묶음이 넘치면 줄을 바꾼다. 라벨을 뷰포트 폭(xl:)으로만 숨겨 두면 **글자가 커지는 축**은 못 막는다
+	   - 실측 2026-09-16(글꼴 200%, 1440px): 11 화면 모두 문서가 486px 가로로 넘쳤고 진원지는 .navbar-end 하나였다.
+	   줄바꿈을 허용하면 넘침 0, 헤더 높이는 224 -> 252px 만 는다. 기본 글꼴에서는 여섯 폭 모두 그대로다(64/71px). */
+	.navbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 4rem; padding: 0.5rem 1rem; width: 100%; }
+	.navbar-start { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 0; justify-content: flex-start; }
+	.navbar-center { display: flex; align-items: center; gap: 0.5rem; }
+	.navbar-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; flex: 1 1 0; justify-content: flex-end; }
+	/* lg 미만엔 가운데 메뉴가 없다. 반반(flex-basis 0)으로 나누면 오른쪽 묶음(207px)이 제 반쪽(180px)에서 접혀 375px 기본 글꼴에서도
+	   상단바가 100px(두 줄)이었고, 글꼴 150~200% 에선 제목이 오른쪽 항목을 덮었다(실측 2026-09-17: 84개 조건 중 21개).
+	   내용 폭을 기준으로 두면 들어갈 때는 한 줄(375px 64px), 안 들어가면 묶음째 다음 줄로 간다. 항목에 제 여백이 있어 줄 사이 틈은 없앤다. */
+	@media (width < 64rem) {
+		.navbar { row-gap: 0; }
+		.navbar-start, .navbar-end { flex-basis: auto; }
+	}
+
+	/* ---- dock (mobile bottom nav) ----
+	   메뉴가 많으면 좌우 스와이프로 넘긴다: 항목은 min-width 를 갖고(flex 축소 금지),
+	   합이 화면 폭을 넘으면 overflow-x 스크롤. 여유가 있으면 flex-grow 로 고르게 채움. */
+	.dock { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center;
+		min-height: 4rem; background-color: var(--color-base-100);
+		overflow-x: auto; scrollbar-width: none;
+		padding-bottom: env(safe-area-inset-bottom); /* iOS 홈 인디케이터와 겹침 방지 */ }
+	.dock::-webkit-scrollbar { display: none; }
+	.dock > * { display: flex; flex-direction: column; align-items: center; gap: 0.125rem;
+		flex: 1 0 auto; min-width: 4.25rem; padding: 0.25rem 0.5rem;
+		color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+	.dock-active { color: var(--color-primary); }
+	.dock-label { font-size: 0.625rem; white-space: nowrap; }
+	.dock-sm { min-height: 3.5rem; }
+
+	/* ---- dropdown ---- */
+	.dropdown { position: relative; display: inline-block; }
+	.dropdown-content { position: absolute; z-index: 50; display: none; }
+	.dropdown:focus-within > .dropdown-content,
+	.dropdown[open] > .dropdown-content { display: block; }
+	.dropdown-end > .dropdown-content { right: 0; left: auto; }
+
+	/* ---- tooltip (hover bubble via ::before/::after or .tooltip-content) ---- */
+	/* 툴팁은 _components/ui/tooltip.jte 하나로만 그린다(2026-11-10 통합). 커서 · 말풍선 모양은 여기 한곳에서 정한다. */
+	/* 표 칸 · 글 줄 안의 요소에도 붙으므로(값 설명 - 옛 title 자리) display 는 바꾸지 않는다. 감싸는 칸(tooltip.jte)은 inline-block 을 스스로 단다.
+	   커서는 실제로 문구가 있을 때만 - 조건부 문구(${cond ? x : null})가 비면 data-tip 이 빠진다. 단추 · 링크는 원래 커서를 둔다. */
+	.tooltip { position: relative; }
+	.tooltip:is([data-tip], :has(> .tooltip-content)):not(a, button) { cursor: help; }
+	/* 여러 줄 내용 상자(tooltip-content)를 쓰는 툴팁은 data-tip 이 없다 - 빈 짧은 말풍선(::before)이 같이 뜨지 않게 한다. */
+	.tooltip:not([data-tip]):before { display: none; }
+	.tooltip > .tooltip-content, .tooltip:before {
+		/* visibility 는 0.2s 뒤에 숨긴다: 트리거와 말풍선 사이 0.25rem 틈을 포인터가 건널 시간(WCAG 1.4.13 hoverable). */
+		position: absolute; z-index: 40; opacity: 0; visibility: hidden; transition: opacity .12s, visibility 0s linear .2s, scale 0s linear .2s;
+		bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-0.25rem);
+		/* pointer-events: none 을 두지 않는다(2026-09-30). hover 가 풀리는 순간 바로 걸려서, 0.25rem 틈을 건너는 동안 말풍선이
+		   포인터를 못 받아 다시 올라가도 hover 가 안 살아났다(실측: 트리거에서 곧장 아래로 옮기면 400ms 뒤 hidden - 1.4.13 hoverable 위반).
+		   숨김은 visibility 가 0.2s 뒤에 맡는다(visibility:hidden 은 포인터를 안 받는다). */
+		/* 숨은 말풍선도 자리를 차지해 문서 가로 폭을 넓혔다(실측 2026-09-30: 영어 320px · 글꼴 200% 배당 화면 48px - 긴 영어 제목이
+		   도움말 단추를 오른쪽으로 밀어 가운데 정렬 말풍선이 화면 밖으로). 숨어 있는 동안은 점으로 줄인다. scale 은 transform 과
+		   따로 합쳐져 위치 규칙을 건드리지 않고, visibility 와 같이 0.2s 뒤에 줄어 포인터가 틈을 건너는 동안은 그대로다.
+		   값을 변수로 둔다: 그냥 "scale: 0" 이면 빌드(최소화)가 같은 규칙의 transform 에 scale(0) 으로 합쳐 버려, 위치 변형 규칙
+		   (tooltip-bottom 등)이 transform 을 덮는 순간 줄이기가 사라졌다(실측: 숨은 말풍선 288x176 그대로). */
+		scale: var(--tooltip-hidden-scale, 0);
+	}
+	.tooltip:before {
+		content: attr(data-tip); white-space: nowrap; padding: 0.25rem 0.5rem; font-size: 0.75rem;
+		border-radius: var(--radius-field); background: var(--color-neutral); color: var(--color-neutral-content);
+	}
+	/* 키보드 포커스에서도 연다(실측 2026-09-09: tabindex 를 줘도 hover 규칙뿐이라 4/4 툴팁이 포커스 시 0/hidden).
+	   :focus-visible 이라 마우스 클릭으로 받은 포커스는 열지 않는다(hover 가 대신 연다). */
+	/* 안쪽 링크가 초점을 받는 툴팁(tooltip.jte focusable=false)은 그 초점에서 연다 - 감싼 칸에 tabindex 를 또 주면 탭 정지가 겹친다. */
+	.tooltip:is(:hover, :focus-visible, [data-tooltip-inner-focus]:has(:focus-visible)) > .tooltip-content, .tooltip:is(:hover, :focus-visible, [data-tooltip-inner-focus]:has(:focus-visible)):before {
+		/* pointer-events 를 되살려 말풍선 위에서도 .tooltip:hover 가 유지된다(실측: none 이면 4/4 가 포인터를 옮기는 순간 hidden). */
+		opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; scale: 1;
+	}
+	/* Escape 로 닫은 툴팁(common.ts 가 붙임) - 포커스·hover 가 남아 있어도 숨긴다(WCAG 1.4.13 dismissable). 표시 규칙 뒤에 둬야 이긴다. */
+	.tooltip.tooltip-dismissed > .tooltip-content, .tooltip.tooltip-dismissed:before { opacity: 0; visibility: hidden; pointer-events: none; scale: 0; }
+	/* .tooltip:before(짧은 말풍선)와 달리 .tooltip-content 는 블록 내용을 담으므로
+	   자체 안쪽 여백을 준다. (0 이면 텍스트가 박스 가장자리에 붙어 답답해 보인다.) */
+	/* 짧은 말풍선(::before)과 같은 모양 - 색 · 모서리 · 글자. 폭만 여러 줄 내용에 맞게 넓다. */
+	.tooltip-content {
+		width: min(18rem, calc(100vw - 2rem)); padding: 0.5rem; font-size: 0.75rem; line-height: calc(1.25 / 0.875); text-align: left;
+		border-radius: var(--radius-field); background: var(--color-neutral); color: var(--color-neutral-content);
+	}
+	.tooltip-bottom > .tooltip-content, .tooltip-bottom:before { bottom: auto; top: 100%; transform: translateX(-50%) translateY(0.25rem); }
+	.tooltip-right > .tooltip-content, .tooltip-right:before { bottom: auto; top: 50%; left: 100%; transform: translateY(-50%) translateX(0.25rem); }
+	.tooltip-bottom-end > .tooltip-content, .tooltip-bottom-end:before { bottom: auto; top: 100%; left: auto; right: 0; transform: translateY(0.25rem); }
+	/* 트리거가 화면 왼쪽에 있을 때 쓰는 변형: 트리거 왼쪽 끝에 맞춰 오른쪽으로 펼친다.
+	   (-end 로 두면 넓은 툴팁이 왼쪽으로 펼쳐지며 뷰포트 밖으로 나가 잘린다.) */
+	.tooltip-bottom-start > .tooltip-content, .tooltip-bottom-start:before { bottom: auto; top: 100%; left: 0; right: auto; transform: translateY(0.25rem); }
+
+	/* ---- collapse ---- checkbox 는 제목 위에 겹친 투명 클릭 레이어, 내용은 grid rows 로 접고 편다 */
+	.collapse { position: relative; display: grid; grid-template-rows: max-content 0fr; overflow: hidden; transition: grid-template-rows .2s ease; }
+	.collapse > input[type="checkbox"] { grid-area: 1 / 1; appearance: none; -webkit-appearance: none; opacity: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; z-index: 1; }
+	.collapse-title { grid-area: 1 / 1; padding: 0.75rem 1rem; cursor: pointer; }
+	.collapse-content { grid-row: 2; grid-column: 1; min-height: 0; visibility: hidden; padding: 0 1rem; }
+	.collapse:has(> input:checked) { grid-template-rows: max-content 1fr; }
+	.collapse:has(> input:checked) > .collapse-content { visibility: visible; padding-bottom: 0.75rem; }
+
+	/* ---- divider ---- */
+	.divider { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0; color: color-mix(in oklab, var(--color-base-content) 50%, transparent); font-size: 0.75rem; }
+	.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--color-base-300); }
+
+	/* ---- link ---- */
+	.link { text-decoration: underline; cursor: pointer; }
+	.link-hover { text-decoration: none; }
+	.link-hover:hover { text-decoration: underline; }
+
+	/* ---- toast ---- */
+	.toast { position: fixed; z-index: 100; display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; }
+	.toast-top { top: 0; bottom: auto; }
+	.toast-end { right: 0; left: auto; align-items: flex-end; }
+
+	/* ---- footer ---- */
+	.footer { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem; font-size: 0.875rem; }
+	.footer-center { justify-content: center; align-items: center; text-align: center; }
+
+	/* ---- skeleton (로딩 자리표시) ---- */
+	.skeleton { border-radius: var(--radius-field); background-color: var(--color-base-300); animation: skeleton-pulse 1.6s ease-in-out infinite; }
+
+	/* ---- mockup-code (코드 블록) ---- */
+	.mockup-code { position: relative; overflow: auto; border-radius: var(--radius-box); background-color: var(--color-neutral); color: var(--color-neutral-content); padding: 1.25rem 1.5rem; font-family: var(--font-mono, monospace); font-size: 0.8125rem; line-height: 1.6; }
+
+	/* ---- loading 변형 (ring 은 spinner 로 대체) ---- */
+	.loading-ring { border-style: solid; }
+
+	/* ---- tabs 크기 변형 ---- */
+	.tabs-xs .tab, .tab.tabs-xs { height: 1.5rem; padding-inline: 0.5rem; font-size: 0.75rem; }
+	.tab-lg { height: 2.5rem; padding-inline: 1rem; font-size: 1rem; }
+
+	/* ---- 색 변형 ---- */
+	.link-primary { color: var(--color-primary); }
+	.checkbox-primary:checked { background-color: var(--color-primary); border-color: var(--color-primary); }
+	.toggle-primary:checked { background-color: var(--color-primary); }
+	.badge-neutral { background-color: var(--color-neutral); color: var(--color-neutral-content); border-color: transparent; }
+}

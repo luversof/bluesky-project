@@ -77,12 +77,23 @@ class FrontendAssetFreshnessTest {
 
   private Map<String, String> currentSources() throws IOException {
     Map<String, String> current = new TreeMap<>();
-    try (Stream<Path> sources = Files.walk(FRONTEND.resolve("src"))) {
-      for (Path path : sources.filter(Files::isRegularFile).toList()) {
-        current.put(key(path), digest(path));
+    // 공통 컴포넌트(bluesky-web-ui/components)도 main.css 가 @import 하므로 산출물을 바꾼다
+    for (String root : List.of("src", "../../../../bluesky-web-ui/components")) {
+      try (Stream<Path> sources = Files.walk(FRONTEND.resolve(root))) {
+        for (Path path : sources.filter(Files::isRegularFile).toList()) {
+          current.put(key(path), digest(path));
+        }
       }
     }
-    for (String name : List.of("main.css", "tailwind.config.js", "tsconfig.json", "package.json")) {
+    // 공통 디자인 토큰 · 컴포넌트 목록도 main.css 가 @import 하므로 산출물을 바꾼다
+    for (String name :
+        List.of(
+            "main.css",
+            "tailwind.config.js",
+            "tsconfig.json",
+            "package.json",
+            "../../../../bluesky-web-ui/tokens.css",
+            "../../../../bluesky-web-ui/components.css")) {
       current.put(name, digest(FRONTEND.resolve(name)));
     }
     return current;

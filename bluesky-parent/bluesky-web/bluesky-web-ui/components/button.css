@@ -1,0 +1,52 @@
+/* 단추 .btn (크기 -sm · -xs, 색 -primary · -secondary · -warning · -error · -neutral · -ghost · -outline) */
+@layer components {
+	/* ---- button ---- */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		/* 36px - 입력칸과 같은 높이(dynamiccrud2 와 같게, 2026-12-03. 예전 48px 는 14px 글자에 비해 투박했다) */
+		height: 2.25rem;
+		min-height: 2.25rem;
+		padding-inline: 1rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1;
+		border-radius: var(--radius-field);
+		border: 1px solid transparent;
+		background-color: var(--color-base-200);
+		color: var(--color-base-content);
+		cursor: pointer;
+		user-select: none;
+		text-align: center;
+		/* daisyUI 원본 .btn 에 있는 속성인데 대체 구현에서 빠져 있었다 —
+		   폭이 좁아지면 한글이 **글자 단위로** 줄바꿈된다(실측: 헤더 로그인 버튼이 768px 이하에서
+		   "로/그/인" 3줄, 데스크톱 1500px 에서는 1줄이라 눈에 안 띄었다). */
+		white-space: nowrap;
+		transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s;
+	}
+	.btn:hover { background-color: var(--color-base-300); }
+	.btn-sm { height: 2rem; min-height: 2rem; padding-inline: 0.75rem; font-size: 0.8125rem; }
+	.btn-xs { height: 1.5rem; min-height: 1.5rem; padding-inline: 0.5rem; font-size: 0.75rem; }
+	.btn-block { width: 100%; }
+	.btn-circle { padding-inline: 0; aspect-ratio: 1 / 1; border-radius: 9999px; }
+	.btn-primary { background-color: var(--color-primary); color: var(--color-primary-content); }
+	.btn-primary:hover { background-color: color-mix(in oklab, var(--color-primary) 88%, black); }
+	.btn-secondary { background-color: var(--color-secondary); color: var(--color-secondary-content); }
+	.btn-warning { background-color: var(--color-warning); color: var(--color-warning-content); }
+	.btn-error { background-color: var(--color-error); color: var(--color-error-content); }
+	.btn-neutral { background-color: var(--color-neutral); color: var(--color-neutral-content); }
+	.btn-ghost { background-color: transparent; border-color: transparent; }
+	.btn-ghost:hover { background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent); }
+	.btn-outline { background-color: transparent; border-color: var(--color-base-300); color: var(--color-base-content); }
+	.btn-outline:hover { background-color: var(--color-base-200); }
+	.btn-active { background-color: var(--color-base-300); }
+	.btn-disabled, .btn:disabled, .btn[disabled] { opacity: .5; cursor: not-allowed; pointer-events: none; }
+	/* 라디오/체크박스를 버튼으로(세그먼트 컨트롤) — input 은 텍스트를 못 담으므로 aria-label 을 그린다 */
+	.btn:is(input[type="checkbox"], input[type="radio"]) { appearance: none; -webkit-appearance: none; }
+	.btn:is(input[type="checkbox"], input[type="radio"])::after { content: attr(aria-label); }
+	.btn:is(input[type="checkbox"], input[type="radio"]):checked {
+		background-color: var(--color-primary); color: var(--color-primary-content); border-color: var(--color-primary);
+	}
+}

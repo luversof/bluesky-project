@@ -9,6 +9,8 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
 
+import net.luversof.web.gate.view.GateCss;
+
 /**
  * 입력칸·체크박스는 배경이 주변과 완전히 같아(실측 대비 1.00) 경계선이 유일한 식별 단서다.
  *
@@ -27,7 +29,7 @@ class ControlBorderContrastTest {
 
   @Test
   void controlLineIsDefinedForEveryPalette() throws IOException {
-    String css = Files.readString(MAIN_CSS, StandardCharsets.UTF_8);
+    String css = GateCss.source();
 
     long definitions = css.lines().filter(l -> l.contains("--color-control-line:")).count();
 
@@ -44,7 +46,7 @@ class ControlBorderContrastTest {
    */
   @Test
   void controlLineMeetsThreeToOneInEveryPaletteWithBackgrounds() throws IOException {
-    String css = Files.readString(MAIN_CSS, StandardCharsets.UTF_8);
+    String css = GateCss.source();
     java.util.regex.Matcher block =
         java.util.regex.Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
     java.util.List<String> measured = new java.util.ArrayList<>();
@@ -97,7 +99,7 @@ class ControlBorderContrastTest {
 
   @Test
   void controlsOverrideTheVariableNotTheProperty() throws IOException {
-    String css = Files.readString(MAIN_CSS, StandardCharsets.UTF_8);
+    String css = GateCss.source();
     int at = css.indexOf(".input, .textarea, .select, .checkbox");
 
     assertThat(at).as("컨트롤 경계 규칙을 찾지 못했다").isGreaterThan(0);

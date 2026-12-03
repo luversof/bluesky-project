@@ -1,0 +1,8 @@
+/* 라벨 .label · .label-text · .form-control */
+@layer components {
+	/* ---- form label ---- */
+	.label { display: flex; align-items: center; gap: 0.5rem; }
+	.label-text { font-size: 0.875rem; color: var(--color-base-content); }
+	.label-text-alt { font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+	.form-control { display: flex; flex-direction: column; }
+}

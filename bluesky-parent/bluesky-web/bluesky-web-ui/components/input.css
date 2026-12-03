@@ -1,0 +1,36 @@
+/* 입력칸 .input · .textarea · .select (-sm · -xs) + 컨트롤 경계선 색 */
+@layer components {
+	/* ---- input / textarea / select ---- */
+	/* 입력칸·체크박스는 배경이 주변과 같아 경계선이 유일한 단서다 - 3:1 을 넘는 색을 쓴다(위 토큰 주석 참조).
+	   daisyUI 규칙이 `border: 2px solid var(--color-base-300)` 이라 :where() 로 덮으면 특이도 0 이라 진다.
+	   그 변수를 컨트롤 안에서만 바꿔 daisyUI 자신의 규칙이 새 값을 집게 한다(특이도 다툼 없음). */
+	.input, .textarea, .select, .checkbox, .radio, .toggle {
+		--color-base-300: var(--color-control-line);
+	}
+	.input, .textarea, .select {
+		width: auto; font-size: 0.875rem; color: var(--color-base-content);
+		background-color: var(--color-base-100); border: 1px solid var(--color-base-300);
+		border-radius: var(--radius-field);
+	}
+	/* 입력칸은 dynamiccrud2 와 같게(2026-12-03): 36px · 4px, 마우스를 올리면 테두리를 진하게, 입력 중이면 기본색 테두리 + 옅은 둘레.
+	   평소 테두리는 배경과 3:1(--color-control-line) - 더 흐리게 하지 않는다. */
+	.input, .select { height: 2.25rem; padding-inline: 0.625rem; display: inline-flex; align-items: center; }
+	.textarea { padding: 0.375rem 0.625rem; }
+	.input, .textarea, .select { transition: border-color .15s, box-shadow .15s; }
+	.input-bordered, .select-bordered, .textarea-bordered { border-color: var(--color-base-300); }
+	.input:hover, .textarea:hover, .select:hover { border-color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+	.input:focus, .textarea:focus, .select:focus {
+		outline: none; border-color: var(--color-primary);
+		box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 22%, transparent);
+	}
+	.input-sm, .select-sm { height: 2rem; min-height: 2rem; padding-inline: 0.5rem; font-size: 0.8125rem; }
+	.select {
+		appearance: none; -webkit-appearance: none; padding-right: 2rem;
+		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+		background-repeat: no-repeat; background-position: right 0.6rem center; background-size: 1rem;
+	}
+	.select[multiple] { background-image: none; padding-right: 0.75rem; height: auto; align-items: stretch; }
+	/* xs 크기(10-22 Q8) — 쓰는 곳은 많은데 정의가 없어 기본 3rem(48px)으로 나왔다. 여러 곳이 h-7 min-h-0 으로 28px 에 맞춰 둔 값에 맞춘다 */
+	.input-xs, .select-xs { height: 1.75rem; min-height: 1.75rem; padding-inline: 0.5rem; font-size: 0.75rem; }
+	.select-xs { padding-right: 1.75rem; background-position: right 0.4rem center; background-size: 0.85rem; }
+}

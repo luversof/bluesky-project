@@ -1,0 +1,76 @@
+/* bluesky 웹 화면 공통 디자인 토큰 - bluesky-web-gate · bluesky-web-dynamiccrud2 가 main.css 에서 @import 한다.
+   색 · 둥글기 · 그림자 · 경계선 값은 여기서만 바꾼다(2026-12-04 사용자: 공통 CSS 모듈). light 기본, dark 는 [data-theme="dark"].
+   Tailwind @theme 이 bg-base-100 · rounded-box 같은 유틸을 만든다. 앱 전용 토큰(gate 의 본문 폰트 · PoE 인게임 · 인쇄 팔레트)은 앱 main.css 에 둔다. */
+@theme {
+	/* 가장 작은 글자 단계. 11px 아래로는 내리지 않는다(unslop) */
+	--text-2xs: 0.6875rem;
+	--color-base-100: #ffffff;
+	--color-base-200: #f5f7fa;
+	--color-base-300: #e5e9f0;
+	/* 라이트 테마에서 text-base-content/60 이 AA(4.5:1)에 못 미쳤다(실측 4.29).
+	   흰 배경뿐 아니라 표 줄무늬/헤더(base-200)에서도 넘기도록 명도를 낮춘다
+	   (계산·실측: /60 이 base-100 4.75 / base-200 4.64). 본문 대비는 15.9 -> 18.1 이라
+	   눈에 띄는 변화는 없다. /50 이하는 토큰을 검정으로 해도 4.5 를 못 넘기므로(검정에서 /50=3.98)
+	   stock 화면은 /60 이상만 쓴다. */
+	--color-base-content: #0d111b;
+	/* 라이트에서 text-primary 가 옅은 primary 배경(bg-primary/10, 예: 네비바 '금액 숨김' 칩)
+	   위에서 AA 미달이었다(실측 4.17). 명도를 조금 낮추면 tint 위 4.75, 흰 배경 4.76->5.44,
+	   흰 글자 버튼 4.76->5.44 로 모두 올라간다. 다크 primary(#4dabf7)는 미달이 없어 그대로 둔다. */
+	--color-primary: #3763d0;
+	--color-primary-content: #ffffff;
+	--color-secondary: #4b5563;
+	--color-secondary-content: #ffffff;
+	--color-accent: #0ea5e9;
+	--color-accent-content: #ffffff;
+	--color-neutral: #1f2937;
+	--color-neutral-content: #ffffff;
+	--color-info: #2062ab;
+	--color-info-content: #ffffff;
+	--color-success: #15803d;
+	--color-success-content: #ffffff;
+	--color-warning: #92400e;
+	--color-warning-content: #ffffff;
+	--color-error: #c30115;
+	--color-error-content: #ffffff;
+	/* 카드 · 표 상자 · 배지 · 아이콘 칩 8px(2026-12-03 사용자, 예전 14px) */
+	--radius-box: 0.5rem;
+	/* 단추 · 입력칸 · 툴팁 · 체크박스 4px(2026-12-03 사용자: 모서리가 너무 둥글다, 예전 8px · 6px) */
+	--radius-field: 0.25rem;
+	--radius-selector: 0.25rem;
+	/* 카드 표면. 1px 회색 테두리만 있으면 종이 위 표처럼 밋밋하다 - 엷은 테두리 + 낮고 넓은 그림자로 띄운다. */
+	--shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+	--shadow-card-hover: 0 2px 4px rgba(15, 23, 42, 0.06), 0 12px 24px -8px rgba(15, 23, 42, 0.14);
+	--color-surface-line: rgba(15, 23, 42, 0.07);
+	/* 폼 컨트롤(입력칸·체크박스) 경계. 표면선(base-300)을 쓰면 컨트롤이 배경과 구분되지 않는다
+	   - 실측 2026-09-10: 컨트롤의 자체 배경이 주변과 완전히 같고(대비 1.00) 경계선만이 유일한 단서인데
+	   라이트 1.22 · 다크 1.34 로 WCAG 1.4.11(비텍스트 3:1)에 한참 못 미쳤다(화면당 10~16개).
+	   3:1 을 넘는 최소선에 여유를 둔 값이다(라이트 3.25 · 다크 3.34). */
+	--color-control-line: #868fa1;
+}
+
+[data-theme="dark"] {
+	--color-base-100: #0f1623;
+	--color-base-200: #161f2e;
+	--color-base-300: #232f42;
+	--color-base-content: #e6eaf2;
+	--color-primary: #4dabf7;
+	--color-primary-content: #07101f;
+	--color-secondary: #94a3b8;
+	--color-secondary-content: #0b1220;
+	--color-accent: #38bdf8;
+	--color-accent-content: #07101f;
+	--color-neutral: #e2e8f0;
+	--color-neutral-content: #0b1220;
+	--color-info: #60a5fa;
+	--color-info-content: #07101f;
+	--color-success: #4ade80;
+	--color-success-content: #07101f;
+	--shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+	--shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.5), 0 14px 28px -10px rgba(0, 0, 0, 0.6);
+	--color-surface-line: rgba(255, 255, 255, 0.10);
+	--color-control-line: #5e6a84;
+	--color-warning: #fbbf24;
+	--color-warning-content: #1a1203;
+	--color-error: #f87171;
+	--color-error-content: #1a0606;
+}

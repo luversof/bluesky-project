@@ -9,6 +9,8 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
 
+import net.luversof.web.gate.view.GateCss;
+
 /**
  * 아이콘만 남는 자리에도 이름과 키보드 길이 있다.
  *
@@ -46,7 +48,7 @@ class TooltipAndMenuTriggerA11yTest {
         .contains("tabindex=\"${focusable ? \"0\" : null}\"")
         .contains("aria-label=\"${focusable ? text : null}\"")
         .contains("data-tooltip-inner-focus=\"${focusable ? null : \"true\"}\"");
-    String css = Files.readString(Path.of("src/main/frontend/main.css"), StandardCharsets.UTF_8);
+    String css = GateCss.source();
     assertThat(css).contains("[data-tooltip-inner-focus]:has(:focus-visible)");
   }
 }
