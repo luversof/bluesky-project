@@ -5,6 +5,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.data.jdbc.core.JdbcAggregateOperations;
@@ -92,11 +93,35 @@ public class AssetService {
   public List<AssetBalance> list(UUID bookId, UUID userId) {
     bookAccess.requireMember(bookId, userId);
     var deltas = entryQuery.balanceDeltas(bookId);
-    return assetRepository.findByBookIdOrderByDisplayOrder(bookId).stream()
-        .map(a ->
-            new AssetBalance(
-                a, a.openingBalance().add(deltas.getOrDefault(a.id(), BigDecimal.ZERO))))
+    var assets = assetRepository.findByBookIdOrderByDisplayOrder(bookId);
+    var sources = balanceSources(assets);
+    return assets.stream()
+        .map(a -> {
+          var balance = a.openingBalance();
+          for (var id : sources.get(a.id())) {
+            balance = balance.add(deltas.getOrDefault(id, BigDecimal.ZERO));
+          }
+          return new AssetBalance(a, balance);
+        })
         .toList();
+  }
+
+  /**
+   * 자산 → 잔액에 쌓을 내역의 자산들: 자기 자신, 은행이면 거기에 연결된 체크카드까지. 체크카드 사용은 연결 계좌에서 바로 빠진다(편한가계부도 그렇게 센다,
+   * 2026-12-03 - 빼지 않으면 계좌가 카드 사용 누적만큼 부푼다). 체크카드 자신의 잔액은 사용 누적 그대로 두고, 순자산에는 넣지 않는다(gate
+   * AssetKind.inNetWorth).
+   */
+  static Map<UUID, List<UUID>> balanceSources(List<Asset> assets) {
+    var result = new LinkedHashMap<UUID, List<UUID>>();
+    assets.forEach(a -> result.put(a.id(), new ArrayList<>(List.of(a.id()))));
+    for (var a : assets) {
+      if (a.kind() == AssetKind.DEBIT_CARD
+          && a.linkedAssetId() != null
+          && result.containsKey(a.linkedAssetId())) {
+        result.get(a.linkedAssetId()).add(a.id());
+      }
+    }
+    return result;
   }
 
   @Transactional(transactionManager = "bookkeepingTransactionManager")

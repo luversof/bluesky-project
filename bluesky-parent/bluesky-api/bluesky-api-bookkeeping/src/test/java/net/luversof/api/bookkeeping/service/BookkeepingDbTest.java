@@ -839,6 +839,21 @@ class BookkeepingDbTest {
                 .orElseThrow()
                 .balance())
         .isEqualByComparingTo("-105000");
+    // 체크카드 사용은 연결 계좌에서 바로 빠진다. 카드 자신은 사용 누적
+    var balances = assetService.list(book.id(), owner);
+    assertThat(balances)
+        .filteredOn(a -> a.asset().id().equals(bank.id()))
+        .singleElement()
+        .satisfies(a -> assertThat(a.balance()).isEqualByComparingTo("-700"));
+    assertThat(balances)
+        .filteredOn(a -> a.asset().id().equals(check.id()))
+        .singleElement()
+        .satisfies(a -> assertThat(a.balance()).isEqualByComparingTo("-700"));
+    assertThat(
+            statsService.balances(book.id(), owner, YearMonth.of(2026, 9), YearMonth.of(2026, 10)))
+        .filteredOn(b -> b.assetId().equals(bank.id()))
+        .extracting(b -> b.balance().intValue())
+        .containsExactly(0, -700);
     bookService.delete(book.id(), owner);
   }
 

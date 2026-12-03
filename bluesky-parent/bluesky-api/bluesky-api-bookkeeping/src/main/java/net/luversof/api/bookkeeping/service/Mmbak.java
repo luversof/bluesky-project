@@ -41,9 +41,8 @@ final class Mmbak {
   private static final int CLOSED = 3;
 
   /**
-   * 체크카드 그룹 → DEBIT_CARD(2026-12-03). 사용 내역이 카드 자산에 쌓여 잔액은 사용 누적(음수)이다. 연결 계좌(ZCARDASSETUID)로 합치면
-   * 계좌가 앱 잔액과 달라지고 마이너스가 됐다 - 원본은 카드 사용을 계좌에서 빼지 않는다(ZISREFLECT = 0, 2026-12-01). 연결 계좌는
-   * linkedAssetId 로만 잇는다.
+   * 체크카드 그룹 → DEBIT_CARD(2026-12-03). 사용 내역은 카드 자산에 두고 연결 계좌(ZCARDASSETUID)는 linkedAssetId 로 잇는다.
+   * 계좌 잔액은 카드 사용까지 빼서 센다(AssetService.balanceSources) - 앱도 그렇게 센다.
    */
   static final String CHECK_CARD_GROUP = "체크카드";
 

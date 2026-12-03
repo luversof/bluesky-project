@@ -106,7 +106,10 @@ public class StatsService {
     return new ArrayList<>(sums.values());
   }
 
-  /** start ~ end 달(양 끝 포함, 최대 240개월)마다 그 달 끝의 자산별 잔액 = openingBalance + 그때까지 내역 증감. */
+  /**
+   * start ~ end 달(양 끝 포함, 최대 240개월)마다 그 달 끝의 자산별 잔액 = openingBalance + 그때까지 내역 증감. 은행은 연결된 체크카드 사용도
+   * 뺀다 (AssetService.balanceSources).
+   */
   public List<AssetMonthBalance> balances(
       UUID bookId, UUID userId, YearMonth start, YearMonth end) {
     bookAccess.requireMember(bookId, userId);
@@ -129,10 +132,18 @@ public class StatsService {
       }
     }
     var result = new ArrayList<AssetMonthBalance>();
-    for (var a : assetRepository.findByBookIdOrderByDisplayOrder(bookId)) {
-      var balance = a.openingBalance().add(running.getOrDefault(a.id(), BigDecimal.ZERO));
+    var assets = assetRepository.findByBookIdOrderByDisplayOrder(bookId);
+    var sources = AssetService.balanceSources(assets);
+    for (var a : assets) {
+      var ids = sources.get(a.id());
+      var balance = a.openingBalance();
+      for (var id : ids) {
+        balance = balance.add(running.getOrDefault(id, BigDecimal.ZERO));
+      }
       for (var m = start; !m.isAfter(end); m = m.plusMonths(1)) {
-        balance = balance.add(byMonth.getOrDefault(m + "|" + a.id(), BigDecimal.ZERO));
+        for (var id : ids) {
+          balance = balance.add(byMonth.getOrDefault(m + "|" + id, BigDecimal.ZERO));
+        }
         result.add(new AssetMonthBalance(m, a.id(), balance));
       }
     }
