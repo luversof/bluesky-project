@@ -49,5 +49,9 @@ class RadiusTokenTest {
   void tokensMatchDynamicCrud2() throws IOException {
     var css = Files.readString(Path.of("src/main/frontend/main.css"), StandardCharsets.UTF_8);
     assertThat(css).contains("--radius-box: 0.5rem;").contains("--radius-field: 0.25rem;");
+    // 사이드바 메뉴 항목도 카드와 같은 8px(2026-12-03 사용자)
+    assertThat(css)
+        .containsPattern(
+            "\\.stock-sidebar \\.sidebar-link \\{\\s*border-radius: var\\(--radius-box\\);");
   }
 }
