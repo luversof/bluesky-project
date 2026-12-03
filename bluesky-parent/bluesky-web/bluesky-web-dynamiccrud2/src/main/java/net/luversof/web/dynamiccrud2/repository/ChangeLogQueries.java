@@ -11,14 +11,15 @@ public interface ChangeLogQueries {
 
   List<ChangeLog> search(
       UUID menuId,
-      String username,
-      UUID queryId,
+      List<String> usernames,
+      List<UUID> queryIds,
       Instant fromDate,
       Instant toDate,
       int limit,
       long offset);
 
-  long countSearch(UUID menuId, String username, UUID queryId, Instant fromDate, Instant toDate);
+  long countSearch(
+      UUID menuId, List<String> usernames, List<UUID> queryIds, Instant fromDate, Instant toDate);
 
   /** 사용자 거르기 후보 */
   List<String> findUsernames(UUID menuId);

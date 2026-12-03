@@ -394,9 +394,9 @@ public class AdminController {
   public String history(
       @PathVariable UUID id,
       @RequestParam(defaultValue = "settings") String tab,
-      @RequestParam(required = false) String user,
-      @RequestParam(required = false) UUID query,
-      @RequestParam(required = false) String target,
+      @RequestParam(required = false) List<String> user,
+      @RequestParam(required = false) List<UUID> query,
+      @RequestParam(required = false) List<String> target,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @RequestParam(defaultValue = "0") int page,
@@ -457,8 +457,8 @@ public class AdminController {
   /** 전체 설정 변경 이력(프로젝트 관리 왼쪽 목록 아래 링크): 모든 프로젝트 + 어느 프로젝트에도 속하지 않는 변경(프로젝트 순서 등) */
   @GetMapping("/history")
   public String allHistory(
-      @RequestParam(required = false) String user,
-      @RequestParam(required = false) String target,
+      @RequestParam(required = false) List<String> user,
+      @RequestParam(required = false) List<String> target,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @RequestParam(defaultValue = "0") int page,
@@ -483,8 +483,8 @@ public class AdminController {
   @GetMapping("/project/{id}/history")
   public String projectHistory(
       @PathVariable UUID id,
-      @RequestParam(required = false) String user,
-      @RequestParam(required = false) String target,
+      @RequestParam(required = false) List<String> user,
+      @RequestParam(required = false) List<String> target,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @RequestParam(defaultValue = "0") int page,
@@ -514,7 +514,7 @@ public class AdminController {
   public String tableHistory(
       @PathVariable UUID id,
       @RequestParam(required = false) UUID menu,
-      @RequestParam(required = false) String user,
+      @RequestParam(required = false) List<String> user,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @RequestParam(defaultValue = "0") int page,
@@ -550,13 +550,19 @@ public class AdminController {
   /** 값이 있는 것만 이름=값& 로(값은 URL 인코딩) */
   private static String queryString(Map<String, Object> params) {
     var result = new StringBuilder();
+    // 여러 개 고른 거르기(사용자 · 대상 · 작업)는 같은 이름을 되풀이한다(user=a&user=b)
     params.forEach((name, value) -> {
-      if (value != null && !value.toString().isBlank()) {
-        result
-            .append(name)
-            .append('=')
-            .append(URLEncoder.encode(value.toString(), StandardCharsets.UTF_8))
-            .append('&');
+      for (var one :
+          value instanceof java.util.Collection<?> values
+              ? values
+              : java.util.Collections.singletonList(value)) {
+        if (one != null && !one.toString().isBlank()) {
+          result
+              .append(name)
+              .append('=')
+              .append(URLEncoder.encode(one.toString(), StandardCharsets.UTF_8))
+              .append('&');
+        }
       }
     });
     return result.toString();

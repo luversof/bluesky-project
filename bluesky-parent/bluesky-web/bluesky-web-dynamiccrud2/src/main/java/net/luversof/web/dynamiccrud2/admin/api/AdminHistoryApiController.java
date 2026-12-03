@@ -1,6 +1,7 @@
 package net.luversof.web.dynamiccrud2.admin.api;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.format.annotation.DateTimeFormat;
@@ -68,10 +69,12 @@ public class AdminHistoryApiController {
       description = "모든 프로젝트 + 어느 프로젝트에도 속하지 않는 변경(프로젝트 순서 · 테이블 필드 등)")
   @GetMapping("/history")
   public SettingLogService.HistoryPage allHistory(
-      @Parameter(description = "사용자") @RequestParam(required = false) String user,
-      @Parameter(description = "대상(PROJECT · MAIN_MENU · MENU · QUERY · SEARCH · FIELD …)")
+      @Parameter(description = "사용자(여러 개면 user=a&user=b - 그중 하나)") @RequestParam(required = false)
+          List<String> user,
+      @Parameter(
+              description = "대상(PROJECT · MAIN_MENU · MENU · QUERY · SEARCH · FIELD …, 여러 개면 되풀이)")
           @RequestParam(required = false)
-          String target,
+          List<String> target,
       @Parameter(description = "시작일(그날 포함)")
           @RequestParam(required = false)
           @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -91,8 +94,8 @@ public class AdminHistoryApiController {
   @GetMapping("/projects/{id}/history")
   public SettingLogService.HistoryPage projectHistory(
       @PathVariable UUID id,
-      @RequestParam(required = false) String user,
-      @RequestParam(required = false) String target,
+      @RequestParam(required = false) List<String> user,
+      @RequestParam(required = false) List<String> target,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @RequestParam(defaultValue = "0") int page) {
@@ -105,8 +108,8 @@ public class AdminHistoryApiController {
   @GetMapping("/menus/{id}/history/settings")
   public SettingLogService.HistoryPage menuSettingHistory(
       @PathVariable UUID id,
-      @RequestParam(required = false) String user,
-      @RequestParam(required = false) String target,
+      @RequestParam(required = false) List<String> user,
+      @RequestParam(required = false) List<String> target,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @RequestParam(defaultValue = "0") int page) {
@@ -120,8 +123,9 @@ public class AdminHistoryApiController {
   @GetMapping("/menus/{id}/history/data")
   public ChangeLogService.HistoryPage menuDataHistory(
       @PathVariable UUID id,
-      @RequestParam(required = false) String user,
-      @Parameter(description = "작업(쿼리) id") @RequestParam(required = false) UUID query,
+      @RequestParam(required = false) List<String> user,
+      @Parameter(description = "작업(쿼리) id(여러 개면 되풀이)") @RequestParam(required = false)
+          List<UUID> query,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @RequestParam(defaultValue = "0") int page) {
@@ -133,7 +137,7 @@ public class AdminHistoryApiController {
   @GetMapping("/tables/{id}/history")
   public SettingLogService.HistoryPage tableHistory(
       @PathVariable UUID id,
-      @RequestParam(required = false) String user,
+      @RequestParam(required = false) List<String> user,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @RequestParam(defaultValue = "0") int page) {

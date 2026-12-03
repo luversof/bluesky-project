@@ -22,16 +22,13 @@
 		@if(settingsTab)<input type="hidden" name="tab" value="settings" />@endif
 		@if(keepMenu != null)<input type="hidden" name="menu" value="${keepMenu}" />@endif
 		@template._components.field(label = t("admin.history.user"), forId = "s-user-input", content = @`
-			@template.admin.userPicker(id = "s-user", usernames = settings.usernames(), selected = filter.username())
+			@template.admin.userPicker(id = "s-user", usernames = settings.usernames(), selected = filter.usernames())
 		`)
 		@if(showTarget)
-		@template._components.field(label = t("admin.history.target"), forId = "s-target", content = @`
-			<select id="s-target" class="select w-full" name="target">
-				<option value="">${t("admin.history.all")}</option>
-				@for(var target : SettingLog.Target.values())
-					<option value="${target.name()}" selected="${target.name().equals(filter.target())}">${t("setting.target." + target.name())}</option>
-				@endfor
-			</select>
+		@template._components.field(label = t("admin.history.target"), forId = "s-target-input", content = @`
+			@template._components.multiPick(id = "s-target", name = "target",
+				keys = java.util.Arrays.stream(SettingLog.Target.values()).map(Enum::name).toList(),
+				labelOf = name -> t("setting.target." + name), selected = filter.targets(), placeholder = t("admin.history.targetPlaceholder"))
 		`)
 		@endif
 		@template._components.field(label = t("admin.history.from"), forId = "s-from", content = @`

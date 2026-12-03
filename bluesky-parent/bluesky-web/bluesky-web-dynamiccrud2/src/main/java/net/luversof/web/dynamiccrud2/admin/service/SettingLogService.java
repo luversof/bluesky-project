@@ -268,8 +268,26 @@ public class SettingLogService {
 
   // ---- 조회 ----
 
-  /** 거르기(빈 값 = 안 거름). target = SettingLog.Target 이름. from · to 는 그날 포함 */
-  public record Filter(String username, String target, LocalDate from, LocalDate to) {}
+  /**
+   * 거르기(빈 목록 = 안 거름, 여러 개면 그중 하나 - DMT2 12-03). targets = SettingLog.Target 이름. from · to 는 그날 포함
+   */
+  public record Filter(List<String> usernames, List<String> targets, LocalDate from, LocalDate to) {
+    public Filter {
+      usernames = picked(usernames);
+      targets = picked(targets);
+    }
+
+    /** 고른 값들: 빈 칸 · 겹침을 뺀다(null = 없음) */
+    static List<String> picked(List<String> values) {
+      return values == null
+          ? List.of()
+          : values.stream()
+              .filter(v -> v != null && !v.isBlank())
+              .map(String::strip)
+              .distinct()
+              .toList();
+    }
+  }
 
   /** 항목 하나의 이전 → 이후(이름은 지금 언어) */
   public record Change(String label, String before, String after) {}
@@ -305,10 +323,9 @@ public class SettingLogService {
     Instant from = filter.from() == null ? null : filter.from().atStartOfDay(zone).toInstant();
     Instant to =
         filter.to() == null ? null : filter.to().plusDays(1).atStartOfDay(zone).toInstant();
-    var username = blankToNull(filter.username());
-    var target = blankToNull(filter.target());
     var total =
-        settingLogRepository.countSearch(menuId, tableId, scopeProject, username, target, from, to);
+        settingLogRepository.countSearch(
+            menuId, tableId, scopeProject, filter.usernames(), filter.targets(), from, to);
     var lastPage = total <= 0 ? 0 : (int) ((total - 1) / PAGE_SIZE);
     var current = Math.min(Math.max(page, 0), lastPage);
     var rows = new ArrayList<Row>();
@@ -317,8 +334,8 @@ public class SettingLogService {
             menuId,
             tableId,
             scopeProject,
-            username,
-            target,
+            filter.usernames(),
+            filter.targets(),
             from,
             to,
             PAGE_SIZE,
@@ -374,9 +391,5 @@ public class SettingLogService {
 
   private static String text(Object value) {
     return value == null ? null : String.valueOf(value);
-  }
-
-  private static String blankToNull(String value) {
-    return value == null || value.isBlank() ? null : value;
   }
 }

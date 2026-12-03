@@ -40,8 +40,16 @@ public class ChangeLogService {
     this.fieldService = fieldService;
   }
 
-  /** 거르기 조건(빈 값 = 안 거름). from · to 는 그날 포함 */
-  public record Filter(String username, UUID queryId, LocalDate from, LocalDate to) {}
+  /** 거르기 조건(빈 목록 = 안 거름, 여러 개면 그중 하나 - DMT2 12-03). from · to 는 그날 포함 */
+  public record Filter(List<String> usernames, List<UUID> queryIds, LocalDate from, LocalDate to) {
+    public Filter {
+      usernames = SettingLogService.Filter.picked(usernames);
+      queryIds =
+          queryIds == null
+              ? List.of()
+              : queryIds.stream().filter(java.util.Objects::nonNull).distinct().toList();
+    }
+  }
 
   /**
    * 이력 한 줄.
@@ -82,16 +90,16 @@ public class ChangeLogService {
     Instant from = filter.from() == null ? null : filter.from().atStartOfDay(zone).toInstant();
     Instant to =
         filter.to() == null ? null : filter.to().plusDays(1).atStartOfDay(zone).toInstant();
-    var username =
-        filter.username() == null || filter.username().isBlank() ? null : filter.username();
-    var total = changeLogRepository.countSearch(menu.getId(), username, filter.queryId(), from, to);
+    var total =
+        changeLogRepository.countSearch(
+            menu.getId(), filter.usernames(), filter.queryIds(), from, to);
     var lastPage = total <= 0 ? 0 : (int) ((total - 1) / PAGE_SIZE);
     var current = Math.min(Math.max(page, 0), lastPage);
     var logs =
         changeLogRepository.search(
             menu.getId(),
-            username,
-            filter.queryId(),
+            filter.usernames(),
+            filter.queryIds(),
             from,
             to,
             PAGE_SIZE,

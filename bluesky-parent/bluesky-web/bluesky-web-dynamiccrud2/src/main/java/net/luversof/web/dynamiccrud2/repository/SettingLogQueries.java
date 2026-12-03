@@ -16,8 +16,8 @@ public interface SettingLogQueries {
       UUID menuId,
       UUID tableId,
       UUID projectId,
-      String username,
-      String target,
+      List<String> usernames,
+      List<String> targets,
       Instant fromDate,
       Instant toDate,
       int limit,
@@ -27,8 +27,8 @@ public interface SettingLogQueries {
       UUID menuId,
       UUID tableId,
       UUID projectId,
-      String username,
-      String target,
+      List<String> usernames,
+      List<String> targets,
       Instant fromDate,
       Instant toDate);
 

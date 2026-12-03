@@ -353,7 +353,8 @@ class AdminControllerTest implements GeneralWebTest {
       net.luversof.web.dynamiccrud2.TestSettingLogs.purge(settingLogRepository, second.getId());
       // 프로젝트 순서 변경은 어느 프로젝트에도 속하지 않는다 - 이 시험이 시작한 뒤의 것만
       settingLogRepository.deleteAll(
-          settingLogRepository.search(null, null, null, null, "PROJECT", startedAt, null, 100, 0));
+          settingLogRepository.search(
+              null, null, null, null, List.of("PROJECT"), startedAt, null, 100, 0));
     }
   }
 

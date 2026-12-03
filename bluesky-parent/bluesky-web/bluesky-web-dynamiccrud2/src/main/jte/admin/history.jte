@@ -40,17 +40,18 @@
 			class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem_10rem_auto] items-end">
 			<input type="hidden" name="tab" value="data" />
 			@template._components.field(label = t("admin.history.user"), forId = "h-user-input", content = @`
-				@template.admin.userPicker(id = "h-user", usernames = history.usernames(), selected = filter.username())
+				@template.admin.userPicker(id = "h-user", usernames = history.usernames(), selected = filter.usernames())
 			`)
-			@template._components.field(label = t("admin.history.query"), forId = "h-query", content = @`
-				<select id="h-query" class="select w-full" name="query">
-					<option value="">${t("admin.history.all")}</option>
-					@for(var query : menu.getQueries())
-						@if(query.getKind() != QueryKind.READ)
-							<option value="${query.getId().toString()}" selected="${query.getId().equals(filter.queryId())}">${query.getName()} (${query.getKind().name()})</option>
-						@endif
-					@endfor
-				</select>
+			!{var queryLabels = new java.util.LinkedHashMap<String, String>();}
+			@for(var query : menu.getQueries())
+				@if(query.getKind() != QueryKind.READ)
+					!{queryLabels.put(query.getId().toString(), query.getName() + " (" + query.getKind().name() + ")");}
+				@endif
+			@endfor
+			@template._components.field(label = t("admin.history.query"), forId = "h-query-input", content = @`
+				@template._components.multiPick(id = "h-query", name = "query", keys = new java.util.ArrayList<>(queryLabels.keySet()),
+					labelOf = id -> queryLabels.getOrDefault(id, id), selected = filter.queryIds().stream().map(java.util.UUID::toString).toList(),
+					placeholder = t("admin.history.queryPlaceholder"))
 			`)
 			@template._components.field(label = t("admin.history.from"), forId = "h-from", content = @`
 				<input id="h-from" class="input input-sm w-full" type="date" name="from" value="${filter.from() == null ? null : filter.from().toString()}" />

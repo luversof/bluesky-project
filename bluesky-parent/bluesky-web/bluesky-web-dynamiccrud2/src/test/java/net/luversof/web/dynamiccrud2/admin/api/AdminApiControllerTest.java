@@ -394,7 +394,9 @@ class AdminApiControllerTest implements GeneralWebTest {
       if (preexisting.isEmpty() && tableId.isPresent()) {
         dbTableRepository.deleteById(tableId.get());
       }
-      settingLogRepository.search(null, null, null, "admin", null, null, null, 1000, 0).stream()
+      settingLogRepository
+          .search(null, null, null, java.util.List.of("admin"), null, null, null, 1000, 0)
+          .stream()
           .filter(log ->
               log.getTargetName() != null
                   && (log.getTargetName().startsWith("api-p")

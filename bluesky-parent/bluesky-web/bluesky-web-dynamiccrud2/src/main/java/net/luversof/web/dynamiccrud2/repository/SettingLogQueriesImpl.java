@@ -52,13 +52,13 @@ class SettingLogQueriesImpl implements SettingLogQueries {
       UUID menuId,
       UUID tableId,
       UUID projectId,
-      String username,
-      String target,
+      List<String> usernames,
+      List<String> targets,
       Instant fromDate,
       Instant toDate) {
     return scope(menuId, tableId, projectId)
-        .when(username, "\"username\" = :username", "username")
-        .when(target, "\"target\" = :target", "target")
+        .whenAny(usernames, "\"username\" IN (:usernames)", "usernames")
+        .whenAny(targets, "\"target\" IN (:targets)", "targets")
         .when(fromDate, "\"createdDate\" >= :fromDate", "fromDate")
         .when(toDate, "\"createdDate\" < :toDate", "toDate");
   }
@@ -68,14 +68,14 @@ class SettingLogQueriesImpl implements SettingLogQueries {
       UUID menuId,
       UUID tableId,
       UUID projectId,
-      String username,
-      String target,
+      List<String> usernames,
+      List<String> targets,
       Instant fromDate,
       Instant toDate,
       int limit,
       long offset) {
     var where =
-        where(menuId, tableId, projectId, username, target, fromDate, toDate)
+        where(menuId, tableId, projectId, usernames, targets, fromDate, toDate)
             .param("limit", limit)
             .param("offset", offset);
     var ids =
@@ -93,11 +93,11 @@ class SettingLogQueriesImpl implements SettingLogQueries {
       UUID menuId,
       UUID tableId,
       UUID projectId,
-      String username,
-      String target,
+      List<String> usernames,
+      List<String> targets,
       Instant fromDate,
       Instant toDate) {
-    var where = where(menuId, tableId, projectId, username, target, fromDate, toDate);
+    var where = where(menuId, tableId, projectId, usernames, targets, fromDate, toDate);
     var count =
         jdbc.queryForObject(
             "SELECT COUNT(*) FROM \"SettingLog\"" + where.sql(), where.params(), Long.class);

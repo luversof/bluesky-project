@@ -22,6 +22,7 @@ public final class TestSettingLogs {
   public static void purgeFields(
       SettingLogRepository repository, UUID menuId, UUID tableId, Instant since) {
     repository.deleteAll(
-        repository.search(menuId, tableId, null, null, "FIELD", since, null, 10_000, 0));
+        repository.search(
+            menuId, tableId, null, null, java.util.List.of("FIELD"), since, null, 10_000, 0));
   }
 }

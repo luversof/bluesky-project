@@ -30,6 +30,11 @@ final class SqlWhere {
     return this;
   }
 
+  /** 값이 하나라도 있을 때만 "조건"(IN (:name)) 을 붙인다 - 빈 목록 = 안 거름 */
+  SqlWhere whenAny(java.util.Collection<?> values, String condition, String name) {
+    return when(values == null || values.isEmpty() ? null : values, condition, name);
+  }
+
   /** 늘 붙는 조건(범위 등) */
   SqlWhere always(String condition, Map<String, Object> values) {
     conditions.add(condition);

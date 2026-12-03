@@ -25,11 +25,11 @@ class ChangeLogQueriesImpl implements ChangeLogQueries {
   }
 
   private static SqlWhere where(
-      UUID menuId, String username, UUID queryId, Instant fromDate, Instant toDate) {
+      UUID menuId, List<String> usernames, List<UUID> queryIds, Instant fromDate, Instant toDate) {
     return new SqlWhere()
         .always("\"menu_id\" = :menuId", Map.of("menuId", menuId))
-        .when(username, "\"username\" = :username", "username")
-        .when(queryId, "\"menuQuery_id\" = :queryId", "queryId")
+        .whenAny(usernames, "\"username\" IN (:usernames)", "usernames")
+        .whenAny(queryIds, "\"menuQuery_id\" IN (:queryIds)", "queryIds")
         .when(fromDate, "\"createdDate\" >= :fromDate", "fromDate")
         .when(toDate, "\"createdDate\" < :toDate", "toDate");
   }
@@ -37,14 +37,14 @@ class ChangeLogQueriesImpl implements ChangeLogQueries {
   @Override
   public List<ChangeLog> search(
       UUID menuId,
-      String username,
-      UUID queryId,
+      List<String> usernames,
+      List<UUID> queryIds,
       Instant fromDate,
       Instant toDate,
       int limit,
       long offset) {
     var where =
-        where(menuId, username, queryId, fromDate, toDate)
+        where(menuId, usernames, queryIds, fromDate, toDate)
             .param("limit", limit)
             .param("offset", offset);
     var ids =
@@ -59,8 +59,8 @@ class ChangeLogQueriesImpl implements ChangeLogQueries {
 
   @Override
   public long countSearch(
-      UUID menuId, String username, UUID queryId, Instant fromDate, Instant toDate) {
-    var where = where(menuId, username, queryId, fromDate, toDate);
+      UUID menuId, List<String> usernames, List<UUID> queryIds, Instant fromDate, Instant toDate) {
+    var where = where(menuId, usernames, queryIds, fromDate, toDate);
     var count =
         jdbc.queryForObject(
             "SELECT COUNT(*) FROM \"ChangeLog\"" + where.sql(), where.params(), Long.class);
