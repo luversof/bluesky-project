@@ -53,5 +53,7 @@ class RadiusTokenTest {
     assertThat(css)
         .containsPattern(
             "\\.stock-sidebar \\.sidebar-link \\{\\s*border-radius: var\\(--radius-box\\);");
+    // 아이콘 칩도 8px(2026-12-04 사용자)
+    assertThat(css).containsPattern("\\.stat-chip \\{[^}]*border-radius: var\\(--radius-box\\);");
   }
 }

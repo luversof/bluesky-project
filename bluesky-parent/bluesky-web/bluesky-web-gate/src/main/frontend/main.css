@@ -389,7 +389,7 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	/* 아이콘 칩: 성격별로 옅은 색 바탕에 같은 계열 선 아이콘. */
 	.stat-chip {
 		display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-		width: 2rem; height: 2rem; border-radius: 0.625rem;
+		width: 2rem; height: 2rem; border-radius: var(--radius-box);
 	}
 	.stat-chip svg { width: 1.125rem; height: 1.125rem; }
 	.stat-chip-primary { background-color: color-mix(in oklch, var(--color-primary) 12%, transparent); color: var(--color-primary); }
