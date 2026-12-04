@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.KindView;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsScreen;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthTotal;
 import net.luversof.web.gate.bookkeeping.support.StatsView;
@@ -87,7 +88,6 @@ class BookkeepingStatsFxTest {
             List.of(
                 new KindView(
                     CategoryKind.EXPENSE,
-                    null,
                     StatsView.slices(
                         BookkeepingStatsScreenTest.TOTALS,
                         BookkeepingStatsScreenTest.CATS,
@@ -97,12 +97,25 @@ class BookkeepingStatsFxTest {
                     Map.of(),
                     null,
                     null),
-                new KindView(CategoryKind.INCOME, null, List.of(), Map.of(), null, null)),
+                new KindView(CategoryKind.INCOME, List.of(), Map.of(), null, null)),
             List.of("USD 2026-10"));
     assertThat(page.displayCurrency()).isEqualTo("KRW");
+    var row = BookkeepingStatsScreenTest.flow("2026-11", "0", "100000");
     var html =
-        BookkeepingScreenTest.render(
-            "bookkeeping/analysis.jte", Map.of("page", BookkeepingAnalysisTest.wrap(page)));
+        BookkeepingStatsScreenTest.render(
+            new StatsScreen(
+                page,
+                false,
+                YearMonth.of(2026, 11),
+                List.of(2026),
+                List.of(row),
+                row,
+                null,
+                List.of(),
+                CategoryKind.EXPENSE,
+                List.of(),
+                Map.of(),
+                Map.of()));
     assertThat(html).contains("<option value=\"FX\" selected>기준통화(KRW) 환산</option>");
     assertThat(html).contains("환율이 없어 빠짐: USD 2026-10");
     assertThat(html).contains("currency=FX");

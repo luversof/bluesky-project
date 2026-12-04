@@ -30,9 +30,18 @@ public class EntryService {
   // shortcut: 한 번에 최대 2000건, 화면이 페이지를 넘기게 되면 그때 페이지 단위로 바꾼다.
   static final int SEARCH_LIMIT = 2000;
 
-  /** 검색 조건. from · to 필수(양 끝 포함), 나머지는 null 이면 조건 없음. */
+  /** 자동완성 후보 수. */
+  static final int SUGGEST_LIMIT = 10;
+
+  /** 자동완성은 두 글자부터. */
+  static final int SUGGEST_MIN_LENGTH = 2;
+
+  /**
+   * 검색 조건. 기간은 양 끝 포함이고 null 이면 그쪽 끝이 없다(둘 다 null = 전체 기간). 나머지는 null · 비면 조건 없음. 분류끼리 · 자산끼리는
+   * "또는", 서로 다른 조건은 "그리고".
+   */
   public record EntrySearch(
-      LocalDate from, LocalDate to, String q, UUID categoryId, UUID assetId) {}
+      LocalDate from, LocalDate to, String q, List<UUID> categoryIds, List<UUID> assetIds) {}
 
   private final EntryRepository entryRepository;
   private final EntryQuery entryQuery;
@@ -70,13 +79,37 @@ public class EntryService {
 
   public List<Entry> search(UUID bookId, UUID userId, EntrySearch s) {
     bookAccess.requireMember(bookId, userId);
-    if (s.from() == null || s.to() == null || s.from().isAfter(s.to())) {
+    if (s.from() != null && s.to() != null && s.from().isAfter(s.to())) {
       throw BookkeepingErrorCode.INVALID_REQUEST.exception();
     }
     var categoryIds =
-        s.categoryId() == null ? null : categoryService.selfAndChildIds(bookId, s.categoryId());
-    return entryQuery.search(
-        bookId, s.from(), s.to(), s.q(), categoryIds, s.assetId(), SEARCH_LIMIT);
+        isEmpty(s.categoryIds())
+            ? null
+            : s.categoryIds().stream()
+                .flatMap(id -> categoryService.selfAndChildIds(bookId, id).stream())
+                .distinct()
+                .toList();
+    var assetIds = isEmpty(s.assetIds()) ? null : s.assetIds();
+    return entryQuery.search(bookId, s.from(), s.to(), s.q(), categoryIds, assetIds, SEARCH_LIMIT);
+  }
+
+  /** 검색 자동완성 후보: q(두 글자부터)가 들어간 내용 · 메모를 많이 쓴 순으로 최대 10개. */
+  public List<String> suggest(UUID bookId, UUID userId, String q) {
+    bookAccess.requireMember(bookId, userId);
+    if (q == null || q.strip().length() < SUGGEST_MIN_LENGTH) {
+      return List.of();
+    }
+    return entryQuery.suggest(bookId, q, SUGGEST_LIMIT);
+  }
+
+  /** 가장 이른 내역 날짜(월 이동의 연도 목록 시작). 내역이 없으면 null. */
+  public LocalDate firstDate(UUID bookId, UUID userId) {
+    bookAccess.requireMember(bookId, userId);
+    return entryQuery.firstDate(bookId);
+  }
+
+  private static boolean isEmpty(List<?> list) {
+    return list == null || list.isEmpty();
   }
 
   @Transactional(transactionManager = "bookkeepingTransactionManager")

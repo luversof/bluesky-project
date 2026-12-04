@@ -5,13 +5,13 @@
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage
 @param MonthPage page
 
-<%-- 내역 입력 · 수정 모달. ?new=1 / ?edit= 로 서버가 열어 그린다(JS 없음). 종류 버튼은 같은 모달을 그 종류로 다시 연다 -
+<%-- 내역 입력 · 수정 모달(드문 칸까지 다 있는 "자세히"). ?new=1 / ?edit= 로 서버가 열어 그린다(JS 없음). 종류 버튼은 같은 모달을 그 종류로 다시 연다 -
      종류마다 받는 칸이 달라서다(수입 · 지출 = 분류, 이체 = 받는 자산 · 받는 금액). 닫기는 모달 없는 같은 화면 주소. --%>
 !{ var book = page.book(); }
 !{ var month = page.range().month(); }
 !{ var f = page.form(); }
 !{ boolean editing = f.entryId() != null; }
-!{ String closeHref = BookkeepingView.href(book.id(), month, "day", BookkeepingView.str(page.day()), "q", page.q(), "categoryId", BookkeepingView.str(page.categoryId()), "assetId", BookkeepingView.str(page.assetId())); }
+!{ String closeHref = page.here(); }
 !{ String title = BookkeepingView.msg(editing ? "bookkeeping.entry.edit" : "bookkeeping.entry.add"); }
 <%-- 이 게이트는 daisyUI 플러그인이 없어(main.css 가 컴포넌트를 직접 정의, modal 없음) 유틸리티로 그린다. 배경 링크가 닫기다. --%>
 <%-- z-[60]: 하단 dock(z-50)보다 위 - 같으면 dock 이 입력 창 아래쪽(저장 단추)을 가렸다(2026-12-02) --%>
@@ -42,6 +42,10 @@
 		<form method="post" action="/bookkeeping/${book.id().toString()}/entries" class="grid gap-3">
 			<input type="hidden" name="type" value="${f.type().name()}" />
 			<input type="hidden" name="month" value="${month.toString()}" />
+			<%-- 검색어 · 필터: 저장하면 보던 화면(검색 결과 등)으로 돌아간다 --%>
+			@for(int i = 0; i + 1 < page.keep().length; i += 2)
+				<input type="hidden" name="${page.keep()[i]}" value="${page.keep()[i + 1]}" />
+			@endfor
 			@if(editing)
 				<input type="hidden" name="entryId" value="${f.entryId().toString()}" />
 			@endif
@@ -163,6 +167,9 @@
 		@if(editing)
 			<form method="post" action="/bookkeeping/${book.id().toString()}/entries/${f.entryId().toString()}/delete" class="mt-2">
 				<input type="hidden" name="month" value="${month.toString()}" />
+				@for(int i = 0; i + 1 < page.keep().length; i += 2)
+					<input type="hidden" name="${page.keep()[i]}" value="${page.keep()[i + 1]}" />
+				@endfor
 				<button type="submit" class="btn btn-sm btn-ghost text-error">${BookkeepingView.msg("bookkeeping.entry.delete")}</button>
 			</form>
 		@endif

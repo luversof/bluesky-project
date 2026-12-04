@@ -29,6 +29,7 @@ import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
 import net.luversof.web.gate.bookkeeping.constant.EntryType;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.EntryForm;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.QuickForm;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book;
@@ -166,7 +167,7 @@ class BookkeepingScreenTest {
   // ---- 화면 렌더
 
   @Test
-  void monthPageRendersSummaryCalendarEntriesAndModal() {
+  void monthPageRendersSummaryQuickEntryDateGroupsAndModal() {
     var lunch =
         entry(
             EntryType.EXPENSE,
@@ -198,19 +199,135 @@ class BookkeepingScreenTest {
 
     assertThat(html).contains("<title>우리집 2026년 11월 · Bluesky 가계부</title>");
     assertThat(html).contains("10.25 ~ 11.24");
+    // 월 이동: 연도 · 월 고르기, 이전 · 다음
     assertThat(html)
-        .contains("action=\"/bookkeeping/" + BOOK + "/export.csv\"")
-        .contains("name=\"from\" value=\"2026-10-25\"")
-        .contains("name=\"to\" value=\"2026-11-24\"");
+        .contains("name=\"y\"")
+        .contains("name=\"m\"")
+        .contains("month=2026-10")
+        .contains("month=2026-12");
+    // 요약: 수입 · 지출 · 합계
+    assertThat(html).contains("합계").contains("12,000");
+    // 빠른 입력 줄: 지출 기본, 저장 뒤 같은 화면(next=quick)
+    assertThat(html)
+        .contains("name=\"next\" value=\"quick\"")
+        .contains("value=\"EXPENSE\" checked")
+        .contains("list=\"bk-suggest\"");
+    // 날짜별 묶음: 최근 날짜 먼저, 날짜 머리에 그날 지출
+    assertThat(html.indexOf("11월 3일")).isLessThan(html.indexOf("11월 2일"));
     assertThat(html).contains("식비 &gt; 커피").contains("점심 &lt;b&gt;"); // 이스케이프
     assertThat(html).contains("현금 → 달러 통장").contains("→ 100.25 USD");
     assertThat(html).contains("-12,000");
     assertThat(html).contains("aria-labelledby=\"bk-entry-title\"").contains("내역 수정");
     assertThat(html).contains("name=\"entryId\" value=\"" + lunch.id() + "\"");
-    assertThat(html).contains("name=\"expenseCategoryId\"").doesNotContain("name=\"toAssetId\"");
+    assertThat(html).contains("name=\"expenseCategoryId\"");
     assertThat(html).contains("/entries/" + lunch.id() + "/delete");
     assertThat(html).doesNotContain("숨긴 통장");
-    assertThat(html).contains("aria-label=\"달력\"");
+    // 기본은 목록 - 달력은 보기를 바꿔야 그린다
+    assertThat(html)
+        .contains("tab tab-active\" aria-current=\"page\"")
+        .doesNotContain("aria-label=\"달력\"");
+    assertThat(html).doesNotContain("export.csv");
+  }
+
+  @Test
+  void calendarViewRendersCalendarAndKeepsViewInLinks() {
+    var html =
+        render("bookkeeping/month.jte", Map.of("page", new Month().view("calendar").build()));
+    assertThat(html).contains("aria-label=\"달력\"").contains("view=calendar");
+  }
+
+  @Test
+  void searchCoversAllPeriodsWithoutMonthNavOrQuickEntry() {
+    var old =
+        entry(
+            EntryType.EXPENSE,
+            LocalDate.of(2019, 3, 4),
+            "5000",
+            null,
+            CASH.id(),
+            null,
+            COFFEE.id(),
+            "커피");
+    var html =
+        render("bookkeeping/month.jte", Map.of("page", new Month().q("커피").entries(old).build()));
+    assertThat(html).contains("\"커피\" 검색 결과").contains("월별 내역으로");
+    assertThat(html).contains("2019년 3월 4일"); // 여러 해에 걸치므로 연도까지
+    assertThat(html).doesNotContain("name=\"next\" value=\"quick\"").doesNotContain("name=\"y\"");
+    // 수정 링크는 검색어를 지키고 달을 붙이지 않는다
+    assertThat(html).contains("?q=%EC%BB%A4%ED%94%BC&amp;edit=" + old.id());
+  }
+
+  @Test
+  void filtersShowCheckedBoxesAndRemovableChips() {
+    var html =
+        render(
+            "bookkeeping/month.jte",
+            Map.of(
+                "page",
+                new Month()
+                    .categoryIds(List.of(FOOD.id(), SALARY.id()))
+                    .assetIds(List.of(CASH.id()))
+                    .build()));
+    assertThat(html)
+        .contains("name=\"categoryId\" value=\"" + FOOD.id() + "\" checked")
+        .contains("name=\"assetId\" value=\"" + CASH.id() + "\" checked")
+        .contains("name=\"categoryId\" value=\"" + COFFEE.id() + "\" class");
+    // 칩 하나를 빼면 나머지는 남는다. 필터만이면 한 달 단위 그대로(month=)
+    assertThat(html)
+        .contains(
+            "href=\"/bookkeeping/"
+                + BOOK
+                + "?month=2026-11&amp;categoryId="
+                + SALARY.id()
+                + "&amp;assetId="
+                + CASH.id()
+                + "\"")
+        .contains("식비 ✕")
+        .contains("현금 ✕");
+    assertThat(html).contains("조건에 맞는 내역이 없습니다.");
+  }
+
+  @Test
+  void dueRecurringShowsAsPlannedRowOnItsDate() {
+    var rent =
+        new net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Recurring(
+            UUID.randomUUID(),
+            BOOK,
+            EntryType.EXPENSE,
+            new BigDecimal("500000"),
+            null,
+            CASH.id(),
+            null,
+            FOOD.id(),
+            "월세",
+            null,
+            "MONTHLY",
+            24,
+            null,
+            null,
+            LocalDate.of(2026, 1, 24),
+            null,
+            UUID.randomUUID(),
+            Instant.now());
+    var html =
+        render(
+            "bookkeeping/month.jte",
+            Map.of(
+                "page",
+                new Month()
+                    .due(
+                        List.of(
+                            new net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due(
+                                rent, LocalDate.of(2026, 11, 24))))
+                    .build()));
+    assertThat(html)
+        .contains("11월 24일")
+        .contains("예정")
+        .contains("/recurrings/" + rent.id() + "/confirm")
+        .contains("name=\"date\" value=\"2026-11-24\"")
+        .contains("-500,000");
+    assertThat(render("bookkeeping/month.jte", Map.of("page", new Month().due(null).build())))
+        .contains("반복 내역을 불러오지 못했습니다.");
   }
 
   @Test
@@ -220,12 +337,8 @@ class BookkeepingScreenTest {
             true, null, EntryType.TRANSFER, "2026-11-03", "", "", "", null, null, null, "", "");
     var html = render("bookkeeping/month.jte", Map.of("page", page(List.of(), List.of(), form)));
     assertThat(html).contains("name=\"toAssetId\"").contains("name=\"toAmount\"");
-    assertThat(html).doesNotContain("CategoryId\"").doesNotContain("name=\"entryId\"");
+    assertThat(html).doesNotContain("name=\"entryId\"");
     assertThat(html).contains("value=\"continue\"").contains("내역이 없습니다.");
-    // 상세 조회는 조건이 없으면 접혀 있다(주식과 같다)
-    assertThat(html)
-        .contains("data-filter-active=\"false\">")
-        .doesNotContain("data-filter-active=\"false\" open");
   }
 
   @Test
@@ -269,27 +382,99 @@ class BookkeepingScreenTest {
   }
 
   static MonthPage page(List<Entry> entries, List<DailyTotal> daily, EntryForm form) {
-    var assets = List.of(balance(CASH), balance(USD), balance(OLD));
-    var categories = List.of(FOOD, COFFEE, SALARY);
-    return new MonthPage(
-        book(),
-        RANGE,
-        BookkeepingView.totals(daily),
-        BookkeepingView.calendar(RANGE, daily),
-        entries,
-        null,
-        "",
-        null,
-        null,
-        assets,
-        BookkeepingView.assetsById(assets),
-        categories,
-        BookkeepingView.categoriesById(categories),
-        form,
-        net.luversof.web.gate.bookkeeping.support.BudgetView.Status.none(),
-        List.of(),
-        List.of(),
-        null);
+    return new Month().entries(entries).daily(daily).form(form).build();
+  }
+
+  /** 내역 화면 한 장(가짜). 바꿀 칸만 고르고 build(). */
+  static final class Month {
+    private List<Entry> entries = List.of();
+    private List<DailyTotal> daily = List.of();
+    private EntryForm form = EntryForm.closed();
+    private String q = "";
+    private List<UUID> categoryIds = List.of();
+    private List<UUID> assetIds = List.of();
+    private String view = "list";
+    private List<net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.Favorite> favorites =
+        List.of();
+    private List<net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due> due =
+        List.of();
+
+    Month entries(List<Entry> v) {
+      entries = v;
+      return this;
+    }
+
+    Month entries(Entry... v) {
+      entries = List.of(v);
+      return this;
+    }
+
+    Month daily(List<DailyTotal> v) {
+      daily = v;
+      return this;
+    }
+
+    Month form(EntryForm v) {
+      form = v;
+      return this;
+    }
+
+    Month q(String v) {
+      q = v;
+      return this;
+    }
+
+    Month categoryIds(List<UUID> v) {
+      categoryIds = v;
+      return this;
+    }
+
+    Month assetIds(List<UUID> v) {
+      assetIds = v;
+      return this;
+    }
+
+    Month view(String v) {
+      view = v;
+      return this;
+    }
+
+    Month favorites(
+        List<net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.Favorite> v) {
+      favorites = v;
+      return this;
+    }
+
+    Month due(List<net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due> v) {
+      due = v;
+      return this;
+    }
+
+    MonthPage build() {
+      var assets = List.of(balance(CASH), balance(USD), balance(OLD));
+      var categories = List.of(FOOD, COFFEE, SALARY);
+      return new MonthPage(
+          book(),
+          RANGE,
+          !q.isEmpty(),
+          BookkeepingView.totals(daily),
+          BookkeepingView.calendar(RANGE, daily),
+          entries,
+          null,
+          q,
+          categoryIds,
+          assetIds,
+          view,
+          List.of(2025, 2026),
+          assets,
+          BookkeepingView.assetsById(assets),
+          categories,
+          BookkeepingView.categoriesById(categories),
+          form,
+          new QuickForm(EntryType.EXPENSE, "2026-11-01", null),
+          favorites,
+          due);
+    }
   }
 
   static Entry entry(

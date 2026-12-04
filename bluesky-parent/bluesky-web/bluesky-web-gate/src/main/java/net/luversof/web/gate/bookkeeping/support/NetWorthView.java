@@ -9,7 +9,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 
@@ -56,30 +55,6 @@ public final class NetWorthView {
     public BigDecimal netChange() {
       return net.subtract(netStart);
     }
-  }
-
-  /**
-   * 어느 자산이든 월말 잔액이 앞 달과 달라진 첫 달(= 첫 내역이 있는 달). 시작 잔액만 있고 바뀐 적이 없으면 null. "전체" 기간의 시작으로 쓴다 - 시작 잔액이
-   * 있는 자산은 모든 달에 0 이 아닌 잔액이 있어 "0 이 아닌 첫 달" 로는 줄지 않는다.
-   */
-  public static YearMonth firstChange(List<AssetMonthBalance> balances) {
-    var byAsset = new HashMap<UUID, TreeMap<YearMonth, BigDecimal>>();
-    balances.forEach(b ->
-        byAsset.computeIfAbsent(b.assetId(), k -> new TreeMap<>()).put(b.month(), b.balance()));
-    YearMonth first = null;
-    for (var months : byAsset.values()) {
-      BigDecimal prev = null;
-      for (var e : months.entrySet()) {
-        if (prev != null && prev.compareTo(e.getValue()) != 0) {
-          if (first == null || e.getKey().isBefore(first)) {
-            first = e.getKey();
-          }
-          break;
-        }
-        prev = e.getValue();
-      }
-    }
-    return first;
   }
 
   /**
@@ -156,54 +131,7 @@ public final class NetWorthView {
     return v;
   }
 
-  /** 차트 JSON: 종류별 막대(위) · 부채 막대(아래)를 쌓고 순자산 선. 이름은 화면이 넘긴다. */
-  public static String chartJson(
-      List<Point> points,
-      Map<AssetKind, String> kindLabels,
-      String liabilityLabel,
-      String netLabel) {
-    var labels = new ArrayList<String>();
-    points.forEach(p -> labels.add(StatsView.jsonString(p.label())));
-    var series = new ArrayList<String>();
-    for (var kind : AssetKind.values()) {
-      if (points.stream().anyMatch(p -> p.byKind().containsKey(kind))) {
-        series.add(
-            series(
-                kindLabels.get(kind),
-                points.stream().map(p -> p.byKind().getOrDefault(kind, BigDecimal.ZERO)).toList(),
-                "bar"));
-      }
-    }
-    if (points.stream().anyMatch(p -> p.liabilities().signum() != 0)) {
-      series.add(series(liabilityLabel, points.stream().map(Point::liabilities).toList(), "bar"));
-    }
-    series.add(series(netLabel, points.stream().map(Point::net).toList(), "line"));
-    return "{\"stacked\":true,\"labels\":["
-        + String.join(",", labels)
-        + "],\"series\":["
-        + String.join(",", series)
-        + "]}";
-  }
-
-  /** 자산 하나의 칸별 잔액(그 칸 마지막 달 끝, 자산 통화). Point.net 에 담는다. */
-  public static List<Point> assetPoints(
-      List<AssetMonthBalance> balances, UUID assetId, Period period) {
-    var at = new HashMap<YearMonth, BigDecimal>();
-    balances.stream()
-        .filter(b -> b.assetId().equals(assetId))
-        .forEach(b -> at.put(b.month(), b.balance()));
-    var lastOfBucket = new LinkedHashMap<String, YearMonth>();
-    for (var m = period.start(); !m.isAfter(period.end()); m = m.plusMonths(1)) {
-      lastOfBucket.put(period.bucket(m), m);
-    }
-    var points = new ArrayList<Point>();
-    lastOfBucket.forEach((label, month) ->
-        points.add(
-            new Point(label, Map.of(), BigDecimal.ZERO, at.getOrDefault(month, BigDecimal.ZERO))));
-    return points;
-  }
-
-  /** 순자산 선 하나(개요). */
+  /** 순자산 선 하나(자산 화면 추이). */
   public static String lineJson(List<Point> points, String label) {
     var labels = points.stream().map(p -> StatsView.jsonString(p.label())).toList();
     return "{\"labels\":["

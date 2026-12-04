@@ -278,7 +278,33 @@ class BookkeepingDbTest {
             entryService.search(
                 book.id(), owner, new EntrySearch(day, day.minusDays(1), null, null, null)),
         BookkeepingErrorCode.INVALID_REQUEST);
+    // 기간 없이 = 전체 기간. 분류끼리 · 자산끼리는 "또는", 서로 다른 조건은 "그리고"
+    var all = new EntrySearch(null, null, null, null, null);
+    assertThat(entryService.search(book.id(), owner, all)).hasSize(4);
+    assertThat(search(book, owner, all, "later", null, null)).hasSize(1);
+    assertThat(
+            entryService.search(
+                book.id(),
+                owner,
+                new EntrySearch(null, null, null, null, List.of(cash.id(), bank.id()))))
+        .hasSize(4);
+    assertThat(
+            entryService.search(
+                book.id(),
+                owner,
+                new EntrySearch(
+                    null, null, null, List.of(coffee.id()), List.of(cash.id(), bank.id()))))
+        .hasSize(1);
+    // 자동완성: 두 글자부터, 내용 · 메모를 많이 쓴 순
+    entryService.create(
+        book.id(), owner, expense(day.plusDays(2), "4500", cash.id(), coffee.id(), "latte"));
+    assertThat(entryService.suggest(book.id(), owner, "a")).isEmpty();
+    assertThat(entryService.suggest(book.id(), owner, "LA")).containsExactly("latte", "later");
+    assertThat(entryService.firstDate(book.id(), owner)).isEqualTo(day);
     bookService.delete(book.id(), owner);
+    var empty = newBook(owner, 1);
+    assertThat(entryService.firstDate(empty.id(), owner)).isNull();
+    bookService.delete(empty.id(), owner);
   }
 
   // ---- 통계
@@ -1231,7 +1257,14 @@ class BookkeepingDbTest {
   List<?> search(
       Book book, UUID userId, EntrySearch base, String q, UUID categoryId, UUID assetId) {
     return entryService.search(
-        book.id(), userId, new EntrySearch(base.from(), base.to(), q, categoryId, assetId));
+        book.id(),
+        userId,
+        new EntrySearch(
+            base.from(),
+            base.to(),
+            q,
+            categoryId == null ? null : List.of(categoryId),
+            assetId == null ? null : List.of(assetId)));
   }
 
   static Map<UUID, Category> byId(List<Category> list) {

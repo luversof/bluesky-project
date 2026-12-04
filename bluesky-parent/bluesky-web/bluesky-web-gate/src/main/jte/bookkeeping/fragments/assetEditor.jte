@@ -1,22 +1,25 @@
 @import java.util.List
 @import net.luversof.web.gate.bookkeeping.constant.AssetKind
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
-@import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage
-@param SettingsPage page
+@import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book
+@import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance
+@param Book book
+@param List<AssetBalance> assets
+@param java.util.UUID editAsset = null
 @param List<String> currencies
 
-<%-- 자산: 추가 · 수정(?editAsset=) · 숨김 · 순서(같은 종류 안) · 삭제(내역 있으면 숨김). 결제일은 신용카드, 연결 계좌는 체크카드만 쓴다. --%>
-!{ String base = "/bookkeeping/" + page.book().id() + "/settings/assets"; }
-<section aria-labelledby="bk-set-assets" class="mb-6">
-	<h2 data-page-section id="bk-set-assets" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.assets")}</h2>
+<%-- 자산 관리(자산 화면 아래): 추가 · 수정(?editAsset=) · 숨김 · 순서(같은 종류 안) · 삭제(내역 있으면 숨김). 결제일은 신용카드, 연결 계좌는 체크카드만 쓴다. --%>
+!{ String base = "/bookkeeping/" + book.id() + "/assets"; }
+<details id="bk-asset-manage" class="mt-6" open="${editAsset != null}">
+	<summary class="tap-target-24 cursor-pointer text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.assets.manage")}</summary>
 	@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
 		@for(var kind : AssetKind.values())
-			@for(var ab : page.assets())
+			@for(var ab : assets)
 				!{ var a = ab.asset(); }
 				@if(a.kind() == kind)
 					<li class="px-3 py-2">
-						@if(a.id().equals(page.editAsset()))
-							@template.bookkeeping.fragments.settingsAssetForm(action = base + "/" + a.id(), currencies = currencies, kind = a.kind(), name = a.name(), currency = a.currency(), openingBalance = BookkeepingView.plainAmount(a.openingBalance()), paymentDay = a.paymentDay(), hidden = a.hidden(), editing = true, cancelHref = "/bookkeeping/" + page.book().id() + "/settings", banks = page.assets().stream().map(x -> x.asset()).filter(x -> x.kind() == AssetKind.BANK && !x.hidden()).toList(), linkedAssetId = a.linkedAssetId())
+						@if(a.id().equals(editAsset))
+							@template.bookkeeping.fragments.assetForm(action = base + "/" + a.id(), currencies = currencies, kind = a.kind(), name = a.name(), currency = a.currency(), openingBalance = BookkeepingView.plainAmount(a.openingBalance()), paymentDay = a.paymentDay(), hidden = a.hidden(), editing = true, cancelHref = base, banks = assets.stream().map(x -> x.asset()).filter(x -> x.kind() == AssetKind.BANK && !x.hidden()).toList(), linkedAssetId = a.linkedAssetId())
 						@else
 							<div class="flex flex-wrap items-center gap-2">
 								<span class="min-w-0 flex-1 text-sm wrap-anywhere ${a.hidden() ? "text-base-content/50" : ""}">
@@ -32,7 +35,7 @@
 									<input type="hidden" name="direction" value="down" />
 									<button type="submit" class="btn btn-xs btn-ghost" aria-label="${BookkeepingView.msg("bookkeeping.settings.down", a.name())}">↓</button>
 								</form>
-								<a href="/bookkeeping/${page.book().id().toString()}/settings?editAsset=${a.id().toString()}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.edit")}</a>
+								<a href="${base}?editAsset=${a.id().toString()}#bk-asset-manage" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.edit")}</a>
 								<form method="post" action="${base}/${a.id().toString()}/delete" class="contents">
 									<button type="submit" class="btn btn-xs btn-ghost text-error">${BookkeepingView.msg("bookkeeping.settings.delete")}</button>
 								</form>
@@ -45,6 +48,6 @@
 	</ul>`)
 	@template._components.ui.card(cssClass = "mt-3", bodyClass = "p-3", body = @`<div>
 		<h3 class="text-sm font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.asset.add")}</h3>
-		@template.bookkeeping.fragments.settingsAssetForm(action = base, currencies = currencies, kind = AssetKind.BANK, name = "", currency = page.book().baseCurrency(), openingBalance = "", paymentDay = null, hidden = false, editing = false, cancelHref = "", banks = page.assets().stream().map(x -> x.asset()).filter(x -> x.kind() == AssetKind.BANK && !x.hidden()).toList(), linkedAssetId = null)
+		@template.bookkeeping.fragments.assetForm(action = base, currencies = currencies, kind = AssetKind.BANK, name = "", currency = book.baseCurrency(), openingBalance = "", paymentDay = null, hidden = false, editing = false, cancelHref = "", banks = assets.stream().map(x -> x.asset()).filter(x -> x.kind() == AssetKind.BANK && !x.hidden()).toList(), linkedAssetId = null)
 	</div>`)
-</section>
+</details>

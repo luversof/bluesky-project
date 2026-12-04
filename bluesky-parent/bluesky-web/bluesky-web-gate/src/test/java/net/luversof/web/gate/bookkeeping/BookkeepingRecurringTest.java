@@ -22,7 +22,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Recurring;
 import net.luversof.web.gate.bookkeeping.support.RecurringView;
 
-/** 반복: 주기 문구 · 월 화면 예정 반복(넣기) · 모달 반복으로 저장 · 설정 목록. */
+/** 반복: 주기 문구 · 모달 반복으로 저장 · 설정 목록(내역의 "예정" 줄은 BookkeepingScreenTest). */
 class BookkeepingRecurringTest {
 
   static final UUID BOOK = BookkeepingScreenTest.BOOK;
@@ -67,20 +67,6 @@ class BookkeepingRecurringTest {
   }
 
   @Test
-  void monthShowsDueWithConfirmFormOrNote() {
-    var html = render(with(EntryForm.closed(), List.of(new Due(RENT, LocalDate.of(2026, 11, 24)))));
-    assertThat(html).contains("예정 반복 1건").contains("식비 · 월세 &lt;집&gt;");
-    assertThat(html)
-        .contains("action=\"/bookkeeping/" + BOOK + "/recurrings/" + RENT.id() + "/confirm\"")
-        .contains("name=\"date\" value=\"2026-11-24\"")
-        .contains("-500,000");
-    assertThat(render(with(EntryForm.closed(), List.of()))).doesNotContain("bk-recurring-title");
-    assertThat(render(with(EntryForm.closed(), null)))
-        .contains("반복 내역을 불러오지 못했습니다.")
-        .doesNotContain("bk-recurring-title");
-  }
-
-  @Test
   void entryModalOffersSaveAsRecurringFromItsDate() {
     var form =
         new EntryForm(
@@ -102,8 +88,9 @@ class BookkeepingRecurringTest {
   }
 
   static SettingsPage settings(List<Recurring> recurrings) {
-    var p = BookkeepingSettingsScreenTest.page(BookRole.MEMBER, null, null, null, null);
+    var p = BookkeepingSettingsScreenTest.page("plan", BookRole.MEMBER, null, null, null);
     return new SettingsPage(
+        p.tab(),
         p.book(),
         p.myRole(),
         p.categories(),
@@ -112,33 +99,15 @@ class BookkeepingRecurringTest {
         null,
         null,
         null,
+        List.of(),
+        List.of(),
+        recurrings,
         null,
-        List.of(),
-        List.of(),
-        recurrings);
+        List.of());
   }
 
   static MonthPage with(EntryForm form, List<Due> due) {
-    var p = BookkeepingScreenTest.page(List.of(), List.of(), form);
-    return new MonthPage(
-        p.book(),
-        p.range(),
-        p.totals(),
-        p.weeks(),
-        p.entries(),
-        p.day(),
-        p.q(),
-        p.categoryId(),
-        p.assetId(),
-        p.assets(),
-        p.assetsById(),
-        p.categories(),
-        p.categoriesById(),
-        p.form(),
-        p.budget(),
-        p.favorites(),
-        due,
-        p.fx());
+    return new BookkeepingScreenTest.Month().form(form).due(due).build();
   }
 
   static String render(MonthPage page) {

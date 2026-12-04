@@ -3,6 +3,7 @@ package net.luversof.web.gate.bookkeeping.controller;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
@@ -24,14 +25,13 @@ import io.github.luversof.boot.exception.BlueskyException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import net.luversof.client.user.util.UserUtil;
-import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
+import net.luversof.web.gate.bookkeeping.constant.AssetKind;
 import net.luversof.web.gate.bookkeeping.constant.EntryType;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.BookCommand;
-import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient;
@@ -40,8 +40,6 @@ import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.EntryCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.Favorite;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.FavoriteCommand;
-import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient;
-import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient.FxRateCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.MemberClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due;
@@ -51,13 +49,6 @@ import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CalendarDay;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CurrencyTotal;
-import net.luversof.web.gate.bookkeeping.support.BudgetView;
-import net.luversof.web.gate.bookkeeping.support.FxView;
-import net.luversof.web.gate.bookkeeping.support.NetWorthView;
-import net.luversof.web.gate.bookkeeping.support.Period;
-import net.luversof.web.gate.bookkeeping.support.StatsView;
-import net.luversof.web.gate.bookkeeping.support.StatsView.FlowRow;
-import net.luversof.web.gate.bookkeeping.support.StatsView.Slice;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 
 /**
@@ -74,31 +65,134 @@ public class BookkeepingViewController {
 
   static final String ERROR = "error";
 
-  /** 환율 입력 칸 이름: rate.USD 처럼. */
-  static final String FX_PREFIX = "rate.";
-
   static final String FORBIDDEN_VIEW = "bookkeeping/error";
 
-  /** 월 화면 한 장에 필요한 것. */
+  /**
+   * 내역 화면 한 장. search 면 검색어가 있어 전체 기간(월 이동 없음), 아니면 range 한 달. 분류 · 자산 필터(categoryIds · assetIds)는
+   * 둘 다에 걸린다. totals 는 보이는 내역의 통화별 수입 · 지출(필터가 없으면 그 달 전체). recurringDue 는 필터 · 검색이 없을 때만 채운다(목록 안의
+   * "예정" 줄).
+   */
   public record MonthPage(
       Book book,
       MonthRange range,
+      boolean search,
       List<CurrencyTotal> totals,
       List<List<CalendarDay>> weeks,
       List<Entry> entries,
       LocalDate day,
       String q,
-      UUID categoryId,
-      UUID assetId,
+      List<UUID> categoryIds,
+      List<UUID> assetIds,
+      String view,
+      List<Integer> years,
       List<AssetBalance> assets,
       Map<UUID, AssetBalance> assetsById,
       List<Category> categories,
       Map<UUID, Category> categoriesById,
       EntryForm form,
-      BudgetView.Status budget,
+      QuickForm quick,
       List<Favorite> favorites,
-      List<Due> recurringDue,
-      FxView.Summary fx) {}
+      List<Due> recurringDue) {
+
+    /** 분류 · 자산 필터가 걸렸나. */
+    public boolean filtered() {
+      return !categoryIds.isEmpty() || !assetIds.isEmpty();
+    }
+
+    /** 달력 보기(검색 중에는 목록만). */
+    public boolean calendar() {
+      return "calendar".equals(view) && !search;
+    }
+
+    /** 검색어 · 필터를 지켜 둘 파라미터(이름 · 값 순서, 같은 이름 여러 번). */
+    public String[] keep() {
+      return keep(q, categoryIds, assetIds);
+    }
+
+    /** 필터만(검색어 빼고) - 월 이동 · 보기 전환. */
+    public String[] keepFilters() {
+      return keep(null, categoryIds, assetIds);
+    }
+
+    /** 지금 보는 화면(그 달 또는 검색 결과, 고른 날 · 검색어 · 필터 유지)의 주소에 more 를 더한 것. */
+    public String here(String... more) {
+      var pairs = new java.util.ArrayList<>(List.of(keep()));
+      if (calendar()) {
+        pairs.add("view");
+        pairs.add("calendar");
+      }
+      if (day != null) {
+        pairs.add("day");
+        pairs.add(day.toString());
+      }
+      pairs.addAll(List.of(more));
+      return BookkeepingView.href(
+          book.id(), search ? null : range.month(), pairs.toArray(String[]::new));
+    }
+
+    /** 이 칩(분류 · 자산 · 검색어 중 하나)을 뺀 주소. */
+    public String without(String name, UUID id) {
+      var month = search ? null : range.month();
+      return BookkeepingView.href(
+          book.id(),
+          month,
+          keep(
+              "q".equals(name) ? null : q,
+              "categoryId".equals(name)
+                  ? categoryIds.stream().filter(c -> !c.equals(id)).toList()
+                  : categoryIds,
+              "assetId".equals(name)
+                  ? assetIds.stream().filter(a -> !a.equals(id)).toList()
+                  : assetIds));
+    }
+
+    /** 이 날의 아직 안 넣은 반복 회차. */
+    public List<Due> dueOn(LocalDate date) {
+      return recurringDue == null
+          ? List.of()
+          : recurringDue.stream().filter(d -> d.date().equals(date)).toList();
+    }
+
+    /** 목록에 그릴 날짜(최근 먼저): 내역이 있는 날과 예정 회차가 있는 날. */
+    public List<LocalDate> dates() {
+      var dates = new java.util.TreeSet<LocalDate>(java.util.Comparator.reverseOrder());
+      entries.forEach(e -> dates.add(e.entryDate()));
+      if (recurringDue != null) {
+        recurringDue.forEach(d -> dates.add(d.date()));
+      }
+      return List.copyOf(dates);
+    }
+
+    /** 이 날의 내역(받은 순서 = 최근 시간 먼저). */
+    public List<Entry> entriesOn(LocalDate date) {
+      return entries.stream().filter(e -> e.entryDate().equals(date)).toList();
+    }
+
+    /** 이 날의 통화별 수입 · 지출(날짜 머리). */
+    public List<CurrencyTotal> dayTotals(LocalDate date) {
+      return entryTotals(entriesOn(date), assetsById);
+    }
+
+    private static String[] keep(String q, List<UUID> categoryIds, List<UUID> assetIds) {
+      var pairs = new java.util.ArrayList<String>();
+      if (q != null && !q.isEmpty()) {
+        pairs.add("q");
+        pairs.add(q);
+      }
+      categoryIds.forEach(c -> {
+        pairs.add("categoryId");
+        pairs.add(c.toString());
+      });
+      assetIds.forEach(a -> {
+        pairs.add("assetId");
+        pairs.add(a.toString());
+      });
+      return pairs.toArray(String[]::new);
+    }
+  }
+
+  /** 빠른 입력 줄의 처음 값: 종류 · 날짜 · 자산(저장한 뒤에는 직전 값). */
+  public record QuickForm(EntryType type, String date, UUID assetId) {}
 
   /** 입력 모달의 값. open 이 false 면 모달을 그리지 않는다. 저장이 실패하면 받은 값 그대로 다시 그린다. */
   public record EntryForm(
@@ -192,11 +286,8 @@ public class BookkeepingViewController {
   private final CategoryClient categoryClient;
   private final EntryClient entryClient;
   private final StatsClient statsClient;
-  private final BudgetClient budgetClient;
   private final FavoriteClient favoriteClient;
   private final RecurringClient recurringClient;
-  private final FxRateClient fxRateClient;
-  private final BookkeepingStatsLoader statsLoader;
 
   public BookkeepingViewController(
       BookClient bookClient,
@@ -205,36 +296,29 @@ public class BookkeepingViewController {
       CategoryClient categoryClient,
       EntryClient entryClient,
       StatsClient statsClient,
-      BudgetClient budgetClient,
       FavoriteClient favoriteClient,
-      RecurringClient recurringClient,
-      FxRateClient fxRateClient,
-      BookkeepingStatsLoader statsLoader) {
+      RecurringClient recurringClient) {
     this.bookClient = bookClient;
     this.memberClient = memberClient;
     this.assetClient = assetClient;
     this.categoryClient = categoryClient;
     this.entryClient = entryClient;
     this.statsClient = statsClient;
-    this.budgetClient = budgetClient;
     this.favoriteClient = favoriteClient;
     this.recurringClient = recurringClient;
-    this.fxRateClient = fxRateClient;
-    this.statsLoader = statsLoader;
   }
 
   // ---- 목록 · 만들기
 
-  /** 1권이면 바로 그 가계부로(목록을 보려면 ?all=1). */
+  /** 가계부가 있으면 첫 가계부의 내역으로(다른 가계부는 머리의 가계부 고르기로, 목록 · 새 가계부는 설정의 가계부 목록 탭). 없으면 첫 가계부를 만드는 화면. */
   @GetMapping
-  public String index(
-      @RequestParam(required = false) String all, HttpServletRequest request, Model model) {
+  public String index(HttpServletRequest request, Model model) {
     if (StockViewSupport.isNotAuthenticated()) {
       return StockViewSupport.loginRedirectView(request);
     }
     var books = bookClient.list(UserUtil.requireUserId());
-    if (books.size() == 1 && all == null) {
-      return "redirect:/bookkeeping/" + books.get(0).book().id() + "/overview";
+    if (!books.isEmpty()) {
+      return "redirect:/bookkeeping/" + books.get(0).book().id();
     }
     model.addAttribute("books", books);
     model.addAttribute("currencies", BookkeepingView.CURRENCIES);
@@ -251,7 +335,7 @@ public class BookkeepingViewController {
     var userId = UserUtil.requireUserId();
     try {
       var book = bookClient.create(userId, new BookCommand(name, baseCurrency, monthStartDay));
-      return "redirect:/bookkeeping/" + book.id() + "/overview";
+      return "redirect:/bookkeeping/" + book.id();
     } catch (BlueskyException e) {
       failed(e, response, model);
       model.addAttribute("books", bookClient.list(userId));
@@ -281,7 +365,7 @@ public class BookkeepingViewController {
   public String accept(@PathVariable String token, HttpServletResponse response, Model model) {
     try {
       var member = memberClient.accept(token, UserUtil.requireUserId());
-      return "redirect:/bookkeeping/" + member.bookId() + "/overview";
+      return "redirect:/bookkeeping/" + member.bookId();
     } catch (BlueskyException e) {
       failed(e, response, model);
       model.addAttribute("token", token);
@@ -294,153 +378,31 @@ public class BookkeepingViewController {
     }
   }
 
-  // ---- 개요
+  // ---- 내역 화면
 
-  /** 개요에 더 싣는 것(월 화면 한 장 page 와 함께 그린다 - 예산 · 반복 조각을 그대로 쓴다). */
-  public record OverviewPage(
-      BigDecimal netWorth,
-      BigDecimal netWorthBefore,
-      List<NetWorthView.Point> worthTrend,
-      String currency,
-      FlowRow now,
-      FlowRow before,
-      List<FlowRow> trend,
-      String topCurrency,
-      List<Slice> top,
-      Map<UUID, BigDecimal> topBefore,
-      boolean topLastMonth,
-      List<Entry> recent,
-      List<String> fxMissing) {}
-
-  static final int OVERVIEW_MONTHS = 12;
-  static final int OVERVIEW_TOP = 5;
-  static final int OVERVIEW_RECENT = 10;
-
-  /** 개요: 이번 달 핵심 숫자 · 12개월 수입 · 지출 · 지출 많은 분류 · 예산 · 다가오는 반복 · 최근 내역. 외화가 있으면 기준통화로 환산. */
-  @GetMapping("/{bookId}/overview")
-  public String overview(
-      @PathVariable UUID bookId,
-      HttpServletRequest request,
-      HttpServletResponse response,
-      Model model) {
-    if (StockViewSupport.isNotAuthenticated()) {
-      return StockViewSupport.loginRedirectView(request);
-    }
-    var userId = UserUtil.requireUserId();
-    var view =
-        monthView(
-            bookId, userId, null, null, null, null, null, null, null, null, null, null, response,
-            model);
-    if (!"bookkeeping/month".equals(view)) {
-      return view;
-    }
-    var page = (MonthPage) model.getAttribute("page");
-    var book = page.book();
-    var current = page.range().month();
-    var last12 =
-        new Period("last12", current.minusMonths(OVERVIEW_MONTHS - 1L), current, Period.Unit.MONTH);
-    var flow = statsLoader.flow(bookId, userId, book, last12.start(), current, StatsView.CONVERTED);
-    var trend = StatsView.flowRows(flow.rows(), last12);
-    var cats =
-        statsLoader.categories(
-            bookId, userId, book, current.minusMonths(2), current, StatsView.CONVERTED);
-    var top = expenseSlices(cats.rows(), page, cats.displayCurrency(), current);
-    // 월초라 이번 달 지출이 없으면 지난달 것을 보여 준다(2026-12-02 - 개요가 텅 비었다)
-    var topMonth = top.isEmpty() ? current.minusMonths(1) : current;
-    if (top.isEmpty()) {
-      top = expenseSlices(cats.rows(), page, cats.displayCurrency(), topMonth);
-    }
-    // 순자산: 최근 12개월 월말(자산 추이와 같은 계산) - 끝 칸이 이번 달, 그 앞이 지난달
-    var assets = page.assets().stream().map(AssetBalance::asset).toList();
-    var worthFrom = last12.start().minusMonths(1);
-    var worth =
-        NetWorthView.of(
-            statsLoader.balances(bookId, userId, worthFrom, current),
-            assets,
-            book.baseCurrency(),
-            assets.stream().anyMatch(a -> !a.currency().equals(book.baseCurrency()))
-                ? statsLoader.rates(bookId, userId, worthFrom, current)
-                : Map.of(),
-            last12);
-    var worthPoints = worth.points();
-    var missing = new java.util.TreeSet<String>(worth.missing());
-    if (flow.fxMissing() != null) {
-      missing.addAll(flow.fxMissing());
-    }
-    if (cats.fxMissing() != null) {
-      missing.addAll(cats.fxMissing());
-    }
-    model.addAttribute(
-        "overview",
-        new OverviewPage(
-            worth.net(),
-            worthPoints.get(worthPoints.size() - 2).net(),
-            worthPoints,
-            flow.displayCurrency(),
-            trend.get(trend.size() - 1),
-            trend.get(trend.size() - 2),
-            trend,
-            cats.displayCurrency(),
-            top.subList(0, Math.min(OVERVIEW_TOP, top.size())),
-            StatsView.amounts(
-                expenseSlices(cats.rows(), page, cats.displayCurrency(), topMonth.minusMonths(1))),
-            !topMonth.equals(current),
-            recent(bookId, userId, page),
-            List.copyOf(missing)));
-    return "bookkeeping/overview";
-  }
-
-  /** 한 달의 지출 대분류(큰 것 먼저). */
-  private static List<Slice> expenseSlices(
-      List<net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal> rows,
-      MonthPage page,
-      String currency,
-      java.time.YearMonth month) {
-    return StatsView.slices(
-        StatsView.sumCategories(rows, new Period("custom", month, month, Period.Unit.MONTH)),
-        page.categories(),
-        currency,
-        CategoryKind.EXPENSE,
-        null);
-  }
-
-  /** 최근 내역: 이번 달이 모자라면 지난달로 채운다 - 월초에는 이번 달이 비어 개요가 텅 비었다(2026-12-02). */
-  private List<Entry> recent(UUID bookId, UUID userId, MonthPage page) {
-    var recent = new java.util.ArrayList<>(page.entries());
-    if (recent.size() < OVERVIEW_RECENT) {
-      var from = page.range().from();
-      try {
-        recent.addAll(
-            entryClient.search(
-                bookId,
-                userId,
-                from.minusMonths(1).toString(),
-                from.minusDays(1).toString(),
-                null,
-                null,
-                null));
-      } catch (RuntimeException e) {
-        log.warn("bookkeeping recent entries unavailable", e);
-      }
-    }
-    return recent.subList(0, Math.min(OVERVIEW_RECENT, recent.size()));
-  }
-
-  // ---- 월 화면
-
+  /**
+   * 내역 화면. 기본은 가계부 월(시작일 기준) 한 달이고, 검색어(q)가 있으면 전체 기간에서 찾는다. 분류 · 자산 필터는 여러 개(같은 종류끼리 "또는")이고 월 단위를
+   * 그대로 둔다. 연도 · 월 고르기(y · m)는 month 와 같다.
+   */
   @GetMapping("/{bookId}")
   public String month(
       @PathVariable UUID bookId,
       @RequestParam(required = false) String month,
+      @RequestParam(required = false) Integer y,
+      @RequestParam(required = false) Integer m,
       @RequestParam(required = false) String day,
       @RequestParam(required = false) String q,
-      @RequestParam(required = false) UUID categoryId,
-      @RequestParam(required = false) UUID assetId,
+      @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
+      @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
+      @RequestParam(required = false) String view,
       @RequestParam(name = "new", required = false) String newEntry,
       @RequestParam(required = false) UUID edit,
       @RequestParam(required = false) EntryType type,
       @RequestParam(required = false) String date,
       @RequestParam(required = false) UUID fav,
+      @RequestParam(required = false) EntryType qt,
+      @RequestParam(required = false) UUID qa,
+      @RequestParam(required = false) String qd,
       HttpServletRequest request,
       HttpServletResponse response,
       Model model) {
@@ -458,25 +420,45 @@ public class BookkeepingViewController {
               .map(f -> EntryForm.of(f, (formDate == null ? LocalDate.now() : formDate).toString()))
               .orElse(null);
     }
+    var picked =
+        month == null && y != null && m != null && m >= 1 && m <= 12
+            ? YearMonth.of(y, m).toString()
+            : month;
     return monthView(
         bookId,
         userId,
-        month,
-        day,
-        q,
-        categoryId,
-        assetId,
-        newEntry,
-        edit,
-        type,
-        date,
+        new MonthQuery(
+            picked, day, q, categoryIds, assetIds, view, newEntry, edit, type, date, qt, qa, qd),
         forced,
         response,
         model);
   }
 
+  /** 내역 화면을 여는 조건. 저장이 실패해 다시 그릴 때는 {@link #back}. */
+  record MonthQuery(
+      String month,
+      String day,
+      String q,
+      List<UUID> categoryIds,
+      List<UUID> assetIds,
+      String view,
+      String newEntry,
+      UUID edit,
+      EntryType type,
+      String date,
+      EntryType quickType,
+      UUID quickAsset,
+      String quickDate) {
+
+    /** 그 달(검색 · 필터 유지) - 저장 실패 뒤 다시 그린다. */
+    static MonthQuery back(String month, String q, List<UUID> categoryIds, List<UUID> assetIds) {
+      return new MonthQuery(
+          month, null, q, categoryIds, assetIds, null, null, null, null, null, null, null, null);
+    }
+  }
+
   /**
-   * 월 화면을 그린다. forced 가 있으면(저장 실패) 그 입력값으로 모달을 연다.
+   * 내역 화면을 그린다. forced 가 있으면(저장 실패) 그 입력값으로 모달을 연다.
    *
    * <p>실패를 리다이렉트 + 플래시로 넘기지 않는다 — 게이트 세션 저장소(api-user createSession)가 지운 속성을 지우지 않아 플래시가 다음 요청들에도
    * 계속 남았다(2026-11-03 실측: 한 번 실패한 입력 모달이 3분 동안 매 화면에 다시 열림).
@@ -484,15 +466,7 @@ public class BookkeepingViewController {
   private String monthView(
       UUID bookId,
       UUID userId,
-      String month,
-      String day,
-      String q,
-      UUID categoryId,
-      UUID assetId,
-      String newEntry,
-      UUID edit,
-      EntryType type,
-      String date,
+      MonthQuery mq,
       EntryForm forced,
       HttpServletResponse response,
       Model model) {
@@ -502,36 +476,48 @@ public class BookkeepingViewController {
     } catch (BlueskyException e) {
       return forbidden(e, response, model);
     }
-    var parsedMonth = BookkeepingView.parseMonth(month);
+    var parsedMonth = BookkeepingView.parseMonth(mq.month());
     var stats =
         statsClient.month(bookId, userId, parsedMonth == null ? null : parsedMonth.toString());
     var range = stats.range();
-    var selectedDay = BookkeepingView.parseDate(day);
+    var query = mq.q() == null || mq.q().isBlank() ? null : mq.q().strip();
+    var search = query != null;
+    var selectedDay = search ? null : BookkeepingView.parseDate(mq.day());
     if (selectedDay != null
         && (selectedDay.isBefore(range.from()) || selectedDay.isAfter(range.to()))) {
       selectedDay = null;
     }
-    var from = selectedDay == null ? range.from() : selectedDay;
-    var to = selectedDay == null ? range.to() : selectedDay;
-    var query = q == null || q.isBlank() ? null : q.strip();
-    var entries =
-        entryClient.search(
-            bookId, userId, from.toString(), to.toString(), query, categoryId, assetId);
     var assets = assetClient.list(bookId, userId);
     var categories = categoryClient.list(bookId, userId);
+    var assetsById = BookkeepingView.assetsById(assets);
+    var categoriesById = BookkeepingView.categoriesById(categories);
+    // 이 가계부에 없는 분류 · 자산은 필터에서 뺀다
+    var categoryIds = known(mq.categoryIds(), categoriesById.keySet());
+    var assetIds = known(mq.assetIds(), assetsById.keySet());
+    var from = search ? null : (selectedDay == null ? range.from() : selectedDay).toString();
+    var to = search ? null : (selectedDay == null ? range.to() : selectedDay).toString();
+    var entries =
+        entryClient.search(
+            bookId,
+            userId,
+            from,
+            to,
+            query,
+            categoryIds.isEmpty() ? null : categoryIds,
+            assetIds.isEmpty() ? null : withLinkedDebitCards(assetIds, assets));
 
     var form = forced;
     if (form == null) {
       form = EntryForm.closed();
-      if (edit != null) {
+      if (mq.edit() != null) {
         form =
             entries.stream()
-                .filter(e -> e.id().equals(edit))
+                .filter(e -> e.id().equals(mq.edit()))
                 .findFirst()
                 .map(EntryForm::of)
                 .orElse(form);
-      } else if (newEntry != null) {
-        var formDate = BookkeepingView.parseDate(date);
+      } else if (mq.newEntry() != null) {
+        var formDate = BookkeepingView.parseDate(mq.date());
         if (formDate == null) {
           formDate = selectedDay != null ? selectedDay : defaultDate(range);
         }
@@ -539,7 +525,7 @@ public class BookkeepingViewController {
             new EntryForm(
                 true,
                 null,
-                type == null ? EntryType.EXPENSE : type,
+                mq.type() == null ? EntryType.EXPENSE : mq.type(),
                 formDate.toString(),
                 "",
                 "",
@@ -551,34 +537,113 @@ public class BookkeepingViewController {
                 "");
       }
     }
-    if (form.open() && type != null && form.entryId() == null) {
-      form = withType(form, type);
+    if (form.open() && mq.type() != null && form.entryId() == null) {
+      form = withType(form, mq.type());
     }
-
-    var totals = BookkeepingView.totals(stats.daily());
-    var rates = rates(bookId, userId, range);
+    var filtered = search || !categoryIds.isEmpty() || !assetIds.isEmpty();
+    var quickDate = BookkeepingView.parseDate(mq.quickDate());
     model.addAttribute(
         "page",
         new MonthPage(
             book,
             range,
-            totals,
+            search,
+            filtered ? entryTotals(entries, assetsById) : BookkeepingView.totals(stats.daily()),
             BookkeepingView.calendar(range, stats.daily()),
             entries,
             selectedDay,
             query == null ? "" : query,
-            categoryId,
-            assetId,
+            categoryIds,
+            assetIds,
+            "calendar".equals(mq.view()) ? "calendar" : "list",
+            years(entryClient, bookId, userId, range.month()),
             assets,
-            BookkeepingView.assetsById(assets),
+            assetsById,
             categories,
-            BookkeepingView.categoriesById(categories),
+            categoriesById,
             form,
-            budget(bookId, userId, book, stats.categories(), categories, rates),
+            new QuickForm(
+                mq.quickType() == null ? EntryType.EXPENSE : mq.quickType(),
+                (quickDate == null ? quickDate(range) : quickDate).toString(),
+                assetsById.containsKey(mq.quickAsset()) ? mq.quickAsset() : null),
             form.open() && form.entryId() == null ? favorites(bookId, userId) : List.of(),
-            recurringDue(bookId, userId, range),
-            FxView.summary(totals, book.baseCurrency(), rates)));
+            filtered ? List.of() : recurringDue(bookId, userId, range)));
     return "bookkeeping/month";
+  }
+
+  /** 받은 id 중 이 가계부에 있는 것만(순서 유지, 겹침 없이). */
+  static List<UUID> known(List<UUID> ids, java.util.Set<UUID> existing) {
+    return ids == null ? List.of() : ids.stream().filter(existing::contains).distinct().toList();
+  }
+
+  /** 자산 필터: 은행을 고르면 그 계좌에 연결된 체크카드의 내역도 함께(체크카드 사용은 그 계좌에서 나간 돈이라). */
+  static List<UUID> withLinkedDebitCards(List<UUID> ids, List<AssetBalance> assets) {
+    return assets.stream()
+        .map(AssetBalance::asset)
+        .filter(a ->
+            ids.contains(a.id())
+                || (a.kind() == AssetKind.DEBIT_CARD && ids.contains(a.linkedAssetId())))
+        .map(AssetClient.Asset::id)
+        .toList();
+  }
+
+  /** 보이는 내역의 통화별 수입 · 지출(통화는 자산 통화, 이체는 빠진다 - 합계 = 수입 - 지출). */
+  static List<CurrencyTotal> entryTotals(List<Entry> entries, Map<UUID, AssetBalance> assets) {
+    var sums = new java.util.TreeMap<String, BigDecimal[]>();
+    for (var e : entries) {
+      if (e.type() == EntryType.TRANSFER) {
+        continue;
+      }
+      var s =
+          sums.computeIfAbsent(
+              BookkeepingView.assetCurrency(assets, e.assetId()),
+              k -> new BigDecimal[] {BigDecimal.ZERO, BigDecimal.ZERO});
+      var i = e.type() == EntryType.INCOME ? 0 : 1;
+      s[i] = s[i].add(e.amount());
+    }
+    var result = new java.util.ArrayList<CurrencyTotal>();
+    sums.forEach((currency, s) -> result.add(new CurrencyTotal(currency, s[0], s[1])));
+    return result;
+  }
+
+  /** 빠른 입력 줄의 날짜: 오늘이 그 달 안이면 오늘, 아니면 그 달 첫날. */
+  static LocalDate quickDate(MonthRange range) {
+    var today = LocalDate.now();
+    return today.isBefore(range.from()) || today.isAfter(range.to()) ? range.from() : today;
+  }
+
+  /** 연도 고르기: 가장 이른 내역의 해부터 올해까지(최근 먼저). 보고 있는 달의 해는 늘 넣는다. 곁가지 - 못 불러오면 올해부터. */
+  static List<Integer> years(EntryClient entryClient, UUID bookId, UUID userId, YearMonth shown) {
+    var last = Math.max(YearMonth.now().getYear(), shown.getYear());
+    var first = Math.min(YearMonth.now().getYear(), shown.getYear());
+    try {
+      var date = entryClient.firstDate(bookId, userId).date();
+      if (date != null) {
+        first = Math.min(first, date.getYear());
+      }
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping first entry date unavailable", e);
+    }
+    var years = new java.util.ArrayList<Integer>();
+    for (int year = last; year >= first; year--) {
+      years.add(year);
+    }
+    return years;
+  }
+
+  /** 검색칸 자동완성: 내용 · 메모 후보(두 글자부터). 실패하면 빈 목록 - 검색은 그대로 된다. */
+  @GetMapping(value = "/{bookId}/suggestions", produces = MediaType.APPLICATION_JSON_VALUE)
+  @org.springframework.web.bind.annotation.ResponseBody
+  public List<String> suggestions(@PathVariable UUID bookId, @RequestParam String q) {
+    if (StockViewSupport.isNotAuthenticated()) {
+      return List.of();
+    }
+    try {
+      return entryClient.suggestions(bookId, UserUtil.requireUserId(), q);
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping suggestions unavailable", e);
+      return List.of();
+    }
   }
 
   /**
@@ -604,9 +669,13 @@ public class BookkeepingViewController {
       @RequestParam(required = false) Integer installmentMonths,
       @RequestParam(required = false) String month,
       @RequestParam(required = false) String next,
+      @RequestParam(required = false) String q,
+      @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
+      @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
+    var back = MonthQuery.back(month, q, categoryIds, assetIds);
     var categoryId =
         switch (type) {
           case INCOME -> incomeCategoryId;
@@ -629,7 +698,6 @@ public class BookkeepingViewController {
             nullToEmpty(content),
             nullToEmpty(memo),
             installment);
-    var back = monthUrl(bookId, month);
     try {
       var command =
           new EntryCommand(
@@ -652,20 +720,21 @@ public class BookkeepingViewController {
     } catch (DateTimeParseException | NumberFormatException e) {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
-      return monthView(
-          bookId, userId, month, null, null, null, null, null, null, null, null, form, response,
-          model);
+      return monthView(bookId, userId, back, form, response, model);
     } catch (BlueskyException e) {
       failed(e, response, model);
-      return monthView(
-          bookId, userId, month, null, null, null, null, null, null, null, null, form, response,
-          model);
+      return monthView(bookId, userId, back, form, response, model);
     }
     if ("continue".equals(next)) {
       return "redirect:"
           + monthUrl(bookId, month, "new", "1", "type", type.name(), "date", entryDate);
     }
-    return "redirect:" + back;
+    if ("quick".equals(next)) {
+      // 빠른 입력 줄: 같은 화면에 남고 종류 · 날짜 · 자산은 직전 값 그대로
+      return "redirect:"
+          + monthUrl(bookId, month, "qt", type.name(), "qa", assetId.toString(), "qd", entryDate);
+    }
+    return "redirect:" + keepUrl(bookId, month, q, categoryIds, assetIds);
   }
 
   /** 입력 모달의 값으로 즐겨찾기를 만든다(비어 있는 칸은 비워 둔다). 끝나면 새 내역 모달로 돌아가 단추가 보인다. */
@@ -727,13 +796,11 @@ public class BookkeepingViewController {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
       return monthView(
-          bookId, userId, month, null, null, null, null, null, null, null, null, form, response,
-          model);
+          bookId, userId, MonthQuery.back(month, null, null, null), form, response, model);
     } catch (BlueskyException e) {
       failed(e, response, model);
       return monthView(
-          bookId, userId, month, null, null, null, null, null, null, null, null, form, response,
-          model);
+          bookId, userId, MonthQuery.back(month, null, null, null), form, response, model);
     }
     return "redirect:"
         + monthUrl(bookId, month, "new", "1", "type", type.name(), "date", entryDate);
@@ -808,54 +875,11 @@ public class BookkeepingViewController {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
       return monthView(
-          bookId, userId, month, null, null, null, null, null, null, null, null, form, response,
-          model);
+          bookId, userId, MonthQuery.back(month, null, null, null), form, response, model);
     } catch (BlueskyException e) {
       failed(e, response, model);
       return monthView(
-          bookId, userId, month, null, null, null, null, null, null, null, null, form, response,
-          model);
-    }
-    return "redirect:" + monthUrl(bookId, month);
-  }
-
-  /** 그 달 환율 저장: rate.<통화> 칸 중 바뀐 것만 보낸다(빈 칸 = 지우기). */
-  @PostMapping("/{bookId}/fx-rates")
-  public String saveFxRates(
-      @PathVariable UUID bookId,
-      @RequestParam String month,
-      @RequestParam Map<String, String> params,
-      HttpServletResponse response,
-      Model model) {
-    var userId = UserUtil.requireUserId();
-    var parsed = BookkeepingView.parseMonth(month);
-    try {
-      if (parsed == null) {
-        throw new NumberFormatException(month);
-      }
-      var current = FxView.rates(fxRateClient.list(bookId, userId, parsed.toString()));
-      for (var p : params.entrySet()) {
-        if (!p.getKey().startsWith(FX_PREFIX)) {
-          continue;
-        }
-        var currency = p.getKey().substring(FX_PREFIX.length());
-        var rate = number(p.getValue());
-        var before = current.get(currency);
-        if (before == null ? rate != null : rate == null || before.compareTo(rate) != 0) {
-          fxRateClient.set(bookId, userId, new FxRateCommand(parsed.toString(), currency, rate));
-        }
-      }
-    } catch (NumberFormatException e) {
-      response.setStatus(HttpStatus.BAD_REQUEST.value());
-      model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
-      return monthView(
-          bookId, userId, month, null, null, null, null, null, null, null, null, null, response,
-          model);
-    } catch (BlueskyException e) {
-      failed(e, response, model);
-      return monthView(
-          bookId, userId, month, null, null, null, null, null, null, null, null, null, response,
-          model);
+          bookId, userId, MonthQuery.back(month, null, null, null), form, response, model);
     }
     return "redirect:" + monthUrl(bookId, month);
   }
@@ -875,8 +899,7 @@ public class BookkeepingViewController {
     } catch (BlueskyException e) {
       failed(e, response, model);
       return monthView(
-          bookId, userId, month, null, null, null, null, null, null, null, null, null, response,
-          model);
+          bookId, userId, MonthQuery.back(month, null, null, null), null, response, model);
     }
     return "redirect:" + monthUrl(bookId, month);
   }
@@ -886,6 +909,9 @@ public class BookkeepingViewController {
       @PathVariable UUID bookId,
       @PathVariable UUID entryId,
       @RequestParam(required = false) String month,
+      @RequestParam(required = false) String q,
+      @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
+      @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
@@ -894,10 +920,9 @@ public class BookkeepingViewController {
     } catch (BlueskyException e) {
       failed(e, response, model);
       return monthView(
-          bookId, userId, month, null, null, null, null, null, null, null, null, null, response,
-          model);
+          bookId, userId, MonthQuery.back(month, q, categoryIds, assetIds), null, response, model);
     }
-    return "redirect:" + monthUrl(bookId, month);
+    return "redirect:" + keepUrl(bookId, month, q, categoryIds, assetIds);
   }
 
   // ---- 도우미
@@ -910,6 +935,27 @@ public class BookkeepingViewController {
 
   static String monthUrl(UUID bookId, String month, String... pairs) {
     return BookkeepingView.href(bookId, BookkeepingView.parseMonth(month), pairs);
+  }
+
+  /** 검색 중이면 검색 결과로(월 없이), 아니면 그 달로 - 검색어 · 필터를 지켜 돌아간다. */
+  static String keepUrl(
+      UUID bookId, String month, String q, List<UUID> categoryIds, List<UUID> assetIds) {
+    var pairs = new java.util.ArrayList<String>();
+    var search = q != null && !q.isBlank();
+    if (search) {
+      pairs.add("q");
+      pairs.add(q.strip());
+    }
+    for (var c : categoryIds == null ? List.<UUID>of() : categoryIds) {
+      pairs.add("categoryId");
+      pairs.add(c.toString());
+    }
+    for (var a : assetIds == null ? List.<UUID>of() : assetIds) {
+      pairs.add("assetId");
+      pairs.add(a.toString());
+    }
+    return BookkeepingView.href(
+        bookId, search ? null : BookkeepingView.parseMonth(month), pairs.toArray(String[]::new));
   }
 
   /** "12,000" 처럼 쓴 금액도 받는다. 비우면 null(API 가 INVALID_AMOUNT 로 거절). */
@@ -952,37 +998,6 @@ public class BookkeepingViewController {
     log.warn("bookkeeping action failed", e);
     response.setStatus(e.getStatus() > 0 ? e.getStatus() : HttpStatus.BAD_REQUEST.value());
     model.addAttribute(ERROR, failure(e));
-  }
-
-  /** 예산은 곁가지 - 못 불러와도(API 미배포 · 스키마 미적용 등) 월 화면은 뜨고 한 줄 안내만 보인다. */
-  private BudgetView.Status budget(
-      UUID bookId,
-      UUID userId,
-      Book book,
-      List<StatsClient.CategoryTotal> totals,
-      List<Category> categories,
-      Map<String, BigDecimal> rates) {
-    try {
-      return BudgetView.status(
-          budgetClient.list(bookId, userId),
-          totals,
-          categories,
-          book.baseCurrency(),
-          rates == null ? Map.of() : rates);
-    } catch (RuntimeException e) {
-      log.warn("bookkeeping budgets unavailable", e);
-      return BudgetView.Status.unavailable();
-    }
-  }
-
-  /** 환율도 곁가지 - 못 불러오면 null(환산 줄에 안내). */
-  private Map<String, BigDecimal> rates(UUID bookId, UUID userId, MonthRange range) {
-    try {
-      return FxView.rates(fxRateClient.list(bookId, userId, range.month().toString()));
-    } catch (RuntimeException e) {
-      log.warn("bookkeeping fx rates unavailable", e);
-      return null;
-    }
   }
 
   /** 반복도 곁가지 - 못 불러오면 null(한 줄 안내). */

@@ -196,44 +196,7 @@ public final class StatsView {
     return all.stream().filter(t -> t.currency().equals(currency)).toList();
   }
 
-  /** 차트 데이터(JSON). 숫자는 원래 자릿수 그대로, 이름은 JSON 이스케이프. HTML 속성에 넣을 때는 jte 가 다시 이스케이프한다. */
-  public static String breakdownJson(List<Slice> slices) {
-    var labels = new ArrayList<String>();
-    var values = new ArrayList<String>();
-    for (var s : slices) {
-      labels.add(jsonString(s.name()));
-      values.add(s.amount().stripTrailingZeros().toPlainString());
-    }
-    return "{\"labels\":["
-        + String.join(",", labels)
-        + "],\"values\":["
-        + String.join(",", values)
-        + "]}";
-  }
-
-  public static String trendJson(List<MonthTotal> trend, String incomeLabel, String expenseLabel) {
-    var labels = new ArrayList<String>();
-    var income = new ArrayList<String>();
-    var expense = new ArrayList<String>();
-    for (var t : trend) {
-      labels.add(jsonString(t.month().toString()));
-      income.add(t.income().stripTrailingZeros().toPlainString());
-      expense.add(t.expense().stripTrailingZeros().toPlainString());
-    }
-    return "{\"labels\":["
-        + String.join(",", labels)
-        + "],\"series\":[{\"label\":"
-        + jsonString(incomeLabel)
-        + ",\"values\":["
-        + String.join(",", income)
-        + "]},{\"label\":"
-        + jsonString(expenseLabel)
-        + ",\"values\":["
-        + String.join(",", expense)
-        + "]}]}";
-  }
-
-  // ---- 기간 통계(분석 화면 공통 기간 Period)
+  // ---- 기간 통계(통계 화면 기간 Period)
 
   /** 현금흐름 표 한 줄. cumulative 는 기간 처음부터 이 칸까지 순수입 합. */
   public record FlowRow(
@@ -423,6 +386,20 @@ public final class StatsView {
         + "],\"series\":["
         + String.join(",", series)
         + "]}";
+  }
+
+  /** 막대 한 계열 차트 JSON(통계 월 보기의 일별 지출). */
+  public static String barJson(List<String> labels, String label, List<BigDecimal> values) {
+    return "{\"labels\":["
+        + String.join(",", labels.stream().map(StatsView::jsonString).toList())
+        + "],\"series\":["
+        + seriesJson(label, values, "bar", false)
+        + "]}";
+  }
+
+  /** 차트 칸마다 누를 주소(data-bk-links, 칸과 같은 순서). */
+  public static String linksJson(List<String> links) {
+    return "[" + String.join(",", links.stream().map(StatsView::jsonString).toList()) + "]";
   }
 
   private static String seriesJson(

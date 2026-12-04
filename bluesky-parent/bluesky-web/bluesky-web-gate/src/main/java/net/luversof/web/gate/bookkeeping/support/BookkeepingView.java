@@ -115,6 +115,15 @@ public final class BookkeepingView {
             msg("bookkeeping.day.pattern"), LocaleContextHolder.getLocale()));
   }
 
+  /** 날짜 머리 - withYear 면 연도까지(검색 결과는 여러 해에 걸친다). */
+  public static String dayLabel(LocalDate date, boolean withYear) {
+    return withYear
+        ? date.format(
+            DateTimeFormatter.ofPattern(
+                msg("bookkeeping.day.patternYear"), LocaleContextHolder.getLocale()))
+        : dayLabel(date);
+  }
+
   /** 달력 한 칸. date 가 null 이면 기간 밖 빈칸. */
   public record CalendarDay(LocalDate date, boolean today, List<DailyTotal> totals) {}
 

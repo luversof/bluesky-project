@@ -3,6 +3,7 @@ package net.luversof.web.gate.bookkeeping.controller;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.ContentDisposition;
@@ -74,8 +75,8 @@ public class BookkeepingExportController {
                 chunk[0].toString(),
                 chunk[1].toString(),
                 query,
-                categoryId,
-                assetId));
+                categoryId == null ? null : List.of(categoryId),
+                assetId == null ? null : List.of(assetId)));
       }
       var body =
           CsvExport.csv(

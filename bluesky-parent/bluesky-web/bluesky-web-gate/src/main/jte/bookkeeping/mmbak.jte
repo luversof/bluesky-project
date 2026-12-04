@@ -12,14 +12,15 @@
 	title = book.name() + " " + title,
 	bookId = book.id(),
 	bookName = book.name(),
-	active = "mmbak",
+	active = "settings",
 	isAuthenticated = isAuthenticated,
 	username = username,
 	profile = profile,
 	content = @`
 		<%-- 폼 화면: 화면 폭 전부면 입력칸과 문장이 너무 길어진다 --%>
 		<div class="max-w-4xl">
-			@template._components.ui.pageHeader(title = book.name(), description = title)
+			@template._components.ui.pageHeader(title = BookkeepingView.msg("bookkeeping.title.settings"))
+			@template.bookkeeping.fragments.settingsTabs(bookId = book.id(), active = "data", sub = "mmbak")
 
 			@template._components.ui.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-mmbak-upload">
 				<h2 id="bk-mmbak-upload" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.import.upload")}</h2>

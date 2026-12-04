@@ -24,7 +24,7 @@ import net.luversof.api.bookkeeping.service.EntryService.EntrySearch;
 /**
  * 가계부 내역
  *
- * <p>검색은 기간(양 끝 포함) 필수, 최근 날짜 먼저.
+ * <p>검색은 최근 날짜 먼저. 기간을 주지 않으면 전체 기간.
  */
 @RestController
 @RequestMapping(value = "/api/books/{bookId}/entries", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -39,27 +39,56 @@ public class EntryController {
   /**
    * 내역 검색
    *
-   * <p>기간(양 끝 포함) 안의 내역. 최근 날짜 먼저.
+   * <p>기간(양 끝 포함) 안의 내역. 최근 날짜 먼저. 분류 · 자산은 여러 번 줄 수 있다(같은 종류끼리 "또는").
    *
    * @param bookId 가계부 id
    * @param userId 요청한 사용자
-   * @param from 시작일
-   * @param to 종료일
+   * @param from 시작일(선택, 없으면 처음부터)
+   * @param to 종료일(선택, 없으면 끝까지)
    * @param q 검색어(선택)
-   * @param categoryId 분류(선택)
-   * @param assetId 자산(선택)
+   * @param categoryIds 분류(선택, 여러 개)
+   * @param assetIds 자산(선택, 여러 개)
    * @return 내역 목록
    */
   @GetMapping
   public List<Entry> search(
       @PathVariable UUID bookId,
       @RequestParam UUID userId,
-      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @RequestParam(required = false) String q,
-      @RequestParam(required = false) UUID categoryId,
-      @RequestParam(required = false) UUID assetId) {
-    return entryService.search(bookId, userId, new EntrySearch(from, to, q, categoryId, assetId));
+      @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
+      @RequestParam(name = "assetId", required = false) List<UUID> assetIds) {
+    return entryService.search(bookId, userId, new EntrySearch(from, to, q, categoryIds, assetIds));
+  }
+
+  /**
+   * 검색 자동완성
+   *
+   * @param bookId 가계부 id
+   * @param userId 요청한 사용자
+   * @param q 입력한 글자(두 글자부터)
+   * @return q 가 들어간 내용 · 메모, 많이 쓴 순 최대 10개
+   */
+  @GetMapping("/suggestions")
+  public List<String> suggestions(
+      @PathVariable UUID bookId, @RequestParam UUID userId, @RequestParam String q) {
+    return entryService.suggest(bookId, userId, q);
+  }
+
+  /** 가장 이른 내역 날짜. 내역이 없으면 date 가 null. */
+  public record FirstDate(LocalDate date) {}
+
+  /**
+   * 가장 이른 내역 날짜
+   *
+   * @param bookId 가계부 id
+   * @param userId 요청한 사용자
+   * @return 가장 이른 날짜(내역이 없으면 null)
+   */
+  @GetMapping("/first-date")
+  public FirstDate firstDate(@PathVariable UUID bookId, @RequestParam UUID userId) {
+    return new FirstDate(entryService.firstDate(bookId, userId));
   }
 
   /**

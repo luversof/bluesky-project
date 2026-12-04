@@ -3,6 +3,7 @@ package net.luversof.web.gate.bookkeeping;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -14,10 +15,13 @@ import org.junit.jupiter.api.Test;
 import net.luversof.web.gate.bookkeeping.constant.AssetKind;
 import net.luversof.web.gate.bookkeeping.constant.BookRole;
 import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.FxForm;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.MemberRow;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
+import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book;
+import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.BookSummary;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 
@@ -57,7 +61,8 @@ class BookkeepingSettingsScreenTest {
   @Test
   void ownerSeesEditDeleteInviteAndKick() {
     var html =
-        render(page(BookRole.OWNER, null, null, "https://gate/bookkeeping/invite/tok", "저장했습니다."));
+        render(
+            page("book", BookRole.OWNER, null, "https://gate/bookkeeping/invite/tok", "저장했습니다."));
     assertThat(html).contains("<title>우리집 설정 · Bluesky 가계부</title>");
     assertThat(html)
         .contains("/settings/book")
@@ -75,17 +80,15 @@ class BookkeepingSettingsScreenTest {
         .doesNotContain("/members/" + ME + "/owner");
     assertThat(html).contains("친구님에게 소유자를 넘깁니다");
     assertThat(html).contains("role=\"status\"").contains("저장했습니다.");
-    assertThat(html).contains("· 커피").contains("숨김"); // 소분류 · 숨긴 표시
-    assertThat(html)
-        .contains("/settings/categories/" + FOOD.id() + "/move")
-        .contains("/settings/assets/" + CARD.id() + "/delete");
+    // 다른 탭의 내용은 그리지 않는다
+    assertThat(html).doesNotContain("/settings/categories/" + FOOD.id() + "/move");
   }
 
   @Test
   void memberCannotEditBookOrInviteButCanLeave() {
-    var html = render(page(BookRole.MEMBER, null, null, null, null));
+    var html = render(page("book", BookRole.MEMBER, null, null, null));
     assertThat(html)
-        .doesNotContain("/settings/book")
+        .doesNotContain("action=\"/bookkeeping/" + BOOK + "/settings/book\"")
         .doesNotContain("/settings/delete")
         .doesNotContain("/settings/invites");
     assertThat(html).contains("/members/" + ME + "/remove").contains("나가기");
@@ -93,14 +96,82 @@ class BookkeepingSettingsScreenTest {
   }
 
   @Test
-  void editFormsPrefillValues() {
-    var html = render(page(BookRole.OWNER, CARD.id(), COFFEE.id(), null, null));
+  void tabsHaveTheirOwnUrlsAndMarkTheActiveOne() {
+    var html = render(page("categories", BookRole.OWNER, null, null, null));
+    var base = "/bookkeeping/" + BOOK;
     assertThat(html)
-        .contains("action=\"/bookkeeping/" + BOOK + "/settings/assets/" + CARD.id() + "\"");
-    assertThat(html).contains("value=\"-5000\"").contains("value=\"14\"");
+        .contains("href=\"" + base + "/settings/plan\"")
+        .contains("href=\"" + base + "/settings/fx\"")
+        .contains("href=\"" + base + "/import\"")
+        .contains("href=\"" + base + "/settings/book\"")
+        .contains("href=\"" + base + "/settings/books\"")
+        .contains("aria-current=\"page\" href=\"" + base + "/settings/categories\"");
+    assertThat(html).contains("· 커피").contains("숨김"); // 소분류 · 숨긴 표시
+    assertThat(html).contains("/settings/categories/" + FOOD.id() + "/move");
+    assertThat(html).doesNotContain("/assets/" + CARD.id());
+  }
+
+  @Test
+  void categoryEditFormPrefillsAndCancelsBackToItsTab() {
+    var html = render(page("categories", BookRole.OWNER, COFFEE.id(), null, null));
     assertThat(html)
-        .contains("action=\"/bookkeeping/" + BOOK + "/settings/categories/" + COFFEE.id() + "\"");
-    assertThat(html).contains("value=\"커피\"");
+        .contains("action=\"/bookkeeping/" + BOOK + "/settings/categories/" + COFFEE.id() + "\"")
+        .contains("value=\"커피\"")
+        .contains("href=\"/bookkeeping/" + BOOK + "/settings/categories\"");
+  }
+
+  @Test
+  void fxTabListsForeignCurrenciesWithCurrentRates() {
+    var withUsd =
+        with(
+            page("fx", BookRole.OWNER, null, null, null),
+            new FxForm(
+                YearMonth.of(2026, 11),
+                List.of("USD"),
+                Map.of("USD", new BigDecimal("1380.5000"))));
+    var html = render(withUsd);
+    assertThat(html)
+        .contains("action=\"/bookkeeping/" + BOOK + "/settings/fx\"")
+        .contains("name=\"month\" value=\"2026-11\"")
+        .contains("name=\"rate.USD\" value=\"1380.5\"")
+        .contains("/settings/fx?month=2026-10")
+        .contains("/settings/fx?month=2026-12");
+    var none =
+        with(
+            page("fx", BookRole.OWNER, null, null, null),
+            new FxForm(YearMonth.of(2026, 11), List.of(), Map.of()));
+    assertThat(render(none)).contains("환율이 필요 없습니다").doesNotContain("name=\"rate.");
+  }
+
+  @Test
+  void booksTabListsBooksAndCreateForm() {
+    var p = page("books", BookRole.OWNER, null, null, null);
+    var other =
+        new Book(UUID.randomUUID(), "여행", "USD", 1, BookkeepingScreenTest.book().createdDate());
+    var html =
+        render(
+            new SettingsPage(
+                p.tab(),
+                p.book(),
+                p.myRole(),
+                p.categories(),
+                p.assets(),
+                p.members(),
+                null,
+                null,
+                null,
+                List.of(),
+                List.of(),
+                List.of(),
+                null,
+                List.of(
+                    new BookSummary(p.book(), BookRole.OWNER),
+                    new BookSummary(other, BookRole.MEMBER))));
+    assertThat(html)
+        .contains("href=\"/bookkeeping/" + other.id() + "\"")
+        .contains("멤버 · USD")
+        .contains("지금 가계부")
+        .contains("action=\"/bookkeeping\"");
   }
 
   static String render(SettingsPage page) {
@@ -108,25 +179,45 @@ class BookkeepingSettingsScreenTest {
         "bookkeeping/settings.jte", Map.of("page", page, "currencies", BookkeepingView.CURRENCIES));
   }
 
+  static SettingsPage with(SettingsPage p, FxForm fx) {
+    return new SettingsPage(
+        p.tab(),
+        p.book(),
+        p.myRole(),
+        p.categories(),
+        p.assets(),
+        p.members(),
+        p.editCategory(),
+        p.inviteUrl(),
+        p.notice(),
+        p.budgets(),
+        p.favorites(),
+        p.recurrings(),
+        fx,
+        p.books());
+  }
+
   static SettingsPage page(
-      BookRole myRole, UUID editAsset, UUID editCategory, String inviteUrl, String notice) {
+      String tab, BookRole myRole, UUID editCategory, String inviteUrl, String notice) {
     var owner = myRole == BookRole.OWNER;
     var members =
         List.of(
             new MemberRow(owner ? ME : OTHER, owner ? "나" : "주인", BookRole.OWNER, owner),
             new MemberRow(owner ? OTHER : ME, owner ? "친구" : "나", BookRole.MEMBER, !owner));
     return new SettingsPage(
+        tab,
         BookkeepingScreenTest.book(),
         myRole,
         List.of(FOOD, COFFEE),
         List.of(new AssetBalance(CARD, new BigDecimal("-5000"))),
         members,
-        editAsset,
         editCategory,
         inviteUrl,
         notice,
         List.of(),
         List.of(),
+        List.of(),
+        null,
         List.of());
   }
 }

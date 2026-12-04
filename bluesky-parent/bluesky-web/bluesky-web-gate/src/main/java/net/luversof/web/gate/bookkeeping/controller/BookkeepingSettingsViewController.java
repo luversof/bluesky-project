@@ -1,6 +1,7 @@
 package net.luversof.web.gate.bookkeeping.controller;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -24,15 +25,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import net.luversof.client.user.util.UserUtil;
 import net.luversof.web.gate.board.service.BoardUserInfoService;
-import net.luversof.web.gate.bookkeeping.constant.AssetKind;
 import net.luversof.web.gate.bookkeeping.constant.BookRole;
 import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
-import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.BookCommand;
+import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.BookSummary;
 import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient.Budget;
 import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient.BudgetCommand;
@@ -41,14 +41,19 @@ import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.CategoryCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.Favorite;
+import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient.FxRateCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.MemberClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Recurring;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
+import net.luversof.web.gate.bookkeeping.support.FxView;
+import net.luversof.web.gate.bookkeeping.support.Period;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 
 /**
- * 설정 화면: 가계부 정보 · 분류 · 자산 · 멤버.
+ * 설정 화면: 탭마다 주소가 따로다 - 분류 · 예산 · 반복 · 즐겨찾기(plan) · 환율 · 가계부(정보 · 멤버) · 가계부 목록. 데이터 탭은 CSV 가져오기 ·
+ * 편한가계부 동기화 화면(BookkeepingImportController · BookkeepingMmbakImportController). 자산 편집은 자산 화면.
  *
  * <p>쓰기는 성공하면 설정 화면으로 돌려보내고(PRG, 알릴 것은 ?notice=), 실패하면 그 자리에서 오류와 함께 다시 그린다(플래시를 쓰지 않는 이유는
  * BookkeepingViewController.monthView 주석). 권한(OWNER 전용 등)은 api-bookkeeping 이 판정하고, 화면은 역할에 맞는 단추만
@@ -66,26 +71,43 @@ public class BookkeepingSettingsViewController {
 
   static final String BUDGET_TOTAL = BUDGET_PREFIX + "total";
 
+  /** 환율 입력 칸 이름: rate.<통화>. */
+  static final String FX_PREFIX = "rate.";
+
+  /** 탭(주소 /settings/<탭>). 첫 탭이 기본. */
+  static final List<String> TABS = List.of("categories", "plan", "fx", "book", "books");
+
+  /** 환율 탭: 그 달 기준통화 밖 통화(자산 통화)와 지금 값. rates 가 null 이면 못 불러옴. */
+  public record FxForm(YearMonth month, List<String> foreign, Map<String, BigDecimal> rates) {
+
+    public String input(String currency) {
+      var v = rates == null ? null : rates.get(currency);
+      return v == null ? "" : v.stripTrailingZeros().toPlainString();
+    }
+  }
+
   /** 멤버 한 줄. */
   public record MemberRow(UUID userId, String name, BookRole role, boolean me) {}
 
   /**
-   * 설정 화면 한 장. editAsset · editCategory 는 그 줄을 수정 폼으로 그린다. inviteUrl 은 방금 만든 초대 링크. budgets 가 null
-   * 이면 예산을 불러오지 못했다.
+   * 설정 화면 한 장. tab 이 고른 탭 - 그 탭에 필요한 것만 채운다(나머지는 빈 목록 · null). editCategory 는 그 줄을 수정 폼으로 그린다.
+   * inviteUrl 은 방금 만든 초대 링크. budgets · favorites · recurrings 가 null 이면 불러오지 못했다.
    */
   public record SettingsPage(
+      String tab,
       Book book,
       BookRole myRole,
       List<Category> categories,
       List<AssetBalance> assets,
       List<MemberRow> members,
-      UUID editAsset,
       UUID editCategory,
       String inviteUrl,
       String notice,
       List<Budget> budgets,
       List<Favorite> favorites,
-      List<Recurring> recurrings) {
+      List<Recurring> recurrings,
+      FxForm fx,
+      List<BookSummary> books) {
 
     public boolean owner() {
       return myRole == BookRole.OWNER;
@@ -104,6 +126,7 @@ public class BookkeepingSettingsViewController {
   private final BudgetClient budgetClient;
   private final FavoriteClient favoriteClient;
   private final RecurringClient recurringClient;
+  private final FxRateClient fxRateClient;
   private final BoardUserInfoService userInfoService;
 
   public BookkeepingSettingsViewController(
@@ -114,6 +137,7 @@ public class BookkeepingSettingsViewController {
       BudgetClient budgetClient,
       FavoriteClient favoriteClient,
       RecurringClient recurringClient,
+      FxRateClient fxRateClient,
       BoardUserInfoService userInfoService) {
     this.bookClient = bookClient;
     this.memberClient = memberClient;
@@ -122,14 +146,16 @@ public class BookkeepingSettingsViewController {
     this.budgetClient = budgetClient;
     this.favoriteClient = favoriteClient;
     this.recurringClient = recurringClient;
+    this.fxRateClient = fxRateClient;
     this.userInfoService = userInfoService;
   }
 
-  @GetMapping
+  @GetMapping({"", "/{tab}"})
   public String settings(
       @PathVariable UUID bookId,
-      @RequestParam(required = false) UUID editAsset,
+      @PathVariable(required = false) String tab,
       @RequestParam(required = false) UUID editCategory,
+      @RequestParam(required = false) String month,
       @RequestParam(required = false) String notice,
       HttpServletRequest request,
       HttpServletResponse response,
@@ -137,16 +163,21 @@ public class BookkeepingSettingsViewController {
     if (StockViewSupport.isNotAuthenticated()) {
       return StockViewSupport.loginRedirectView(request);
     }
+    if (tab != null && !TABS.contains(tab)) {
+      response.setStatus(HttpStatus.NOT_FOUND.value());
+      tab = null;
+    }
     return view(
-        bookId,
-        UserUtil.requireUserId(),
-        editAsset,
+        new Req(bookId, UserUtil.requireUserId(), tab, month),
         editCategory,
         null,
         notice(notice),
         response,
         model);
   }
+
+  /** 다시 그릴 탭 · 달. */
+  record Req(UUID bookId, UUID userId, String tab, String month) {}
 
   // ---- 가계부
 
@@ -160,9 +191,10 @@ public class BookkeepingSettingsViewController {
       Model model) {
     return act(
         bookId,
+        "book",
         userId -> {
           bookClient.update(bookId, userId, new BookCommand(name, baseCurrency, monthStartDay));
-          return back(bookId, "saved");
+          return back(bookId, "book", "saved");
         },
         response,
         model);
@@ -177,12 +209,13 @@ public class BookkeepingSettingsViewController {
       Model model) {
     return act(
         bookId,
+        "book",
         userId -> {
           if (confirm == null) {
-            return back(bookId, null);
+            return back(bookId, "book", null);
           }
           bookClient.delete(bookId, userId);
-          return "redirect:/bookkeeping?all=1";
+          return "redirect:/bookkeeping";
         },
         response,
         model);
@@ -200,9 +233,10 @@ public class BookkeepingSettingsViewController {
       Model model) {
     return act(
         bookId,
+        "categories",
         userId -> {
           categoryClient.create(bookId, userId, new CategoryCommand(parentId, kind, name, null));
-          return back(bookId, "saved");
+          return back(bookId, "categories", "saved");
         },
         response,
         model);
@@ -218,10 +252,11 @@ public class BookkeepingSettingsViewController {
       Model model) {
     return act(
         bookId,
+        "categories",
         userId -> {
           categoryClient.update(
               bookId, categoryId, userId, new CategoryCommand(null, null, name, hidden != null));
-          return back(bookId, "saved");
+          return back(bookId, "categories", "saved");
         },
         response,
         model);
@@ -235,9 +270,11 @@ public class BookkeepingSettingsViewController {
       Model model) {
     return act(
         bookId,
+        "categories",
         userId ->
             back(
                 bookId,
+                "categories",
                 categoryClient.delete(bookId, categoryId, userId).deleted() ? "deleted" : "hidden"),
         response,
         model);
@@ -252,9 +289,10 @@ public class BookkeepingSettingsViewController {
       Model model) {
     return act(
         bookId,
+        "categories",
         userId -> {
           categoryClient.move(bookId, categoryId, userId, direction);
-          return back(bookId, null);
+          return back(bookId, "categories", null);
         },
         response,
         model);
@@ -270,9 +308,10 @@ public class BookkeepingSettingsViewController {
       Model model) {
     return act(
         bookId,
+        "plan",
         userId -> {
           favoriteClient.delete(bookId, favoriteId, userId);
-          return back(bookId, "deleted");
+          return back(bookId, "plan", "deleted");
         },
         response,
         model);
@@ -288,9 +327,10 @@ public class BookkeepingSettingsViewController {
       Model model) {
     return act(
         bookId,
+        "plan",
         userId -> {
           recurringClient.delete(bookId, recurringId, userId);
-          return back(bookId, "deleted");
+          return back(bookId, "plan", "deleted");
         },
         response,
         model);
@@ -307,6 +347,7 @@ public class BookkeepingSettingsViewController {
       Model model) {
     return act(
         bookId,
+        "plan",
         userId -> {
           var current = budgetClient.list(bookId, userId);
           for (var p : params.entrySet()) {
@@ -329,7 +370,7 @@ public class BookkeepingSettingsViewController {
               budgetClient.set(bookId, userId, new BudgetCommand(categoryId, amount));
             }
           }
-          return back(bookId, "saved");
+          return back(bookId, "plan", "saved");
         },
         response,
         model);
@@ -345,100 +386,6 @@ public class BookkeepingSettingsViewController {
 
   static boolean sameAmount(BigDecimal a, BigDecimal b) {
     return a == null || b == null ? a == b : a.compareTo(b) == 0;
-  }
-
-  // ---- 자산
-
-  @PostMapping("/assets")
-  public String addAsset(
-      @PathVariable UUID bookId,
-      @RequestParam AssetKind kind,
-      @RequestParam String name,
-      @RequestParam String currency,
-      @RequestParam(required = false) String openingBalance,
-      @RequestParam(required = false) Integer paymentDay,
-      @RequestParam(required = false) UUID linkedAssetId,
-      HttpServletResponse response,
-      Model model) {
-    return act(
-        bookId,
-        userId -> {
-          assetClient.create(
-              bookId,
-              userId,
-              new AssetCommand(
-                  kind, name, currency, number(openingBalance), paymentDay, linkedAssetId, null));
-          return back(bookId, "saved");
-        },
-        response,
-        model);
-  }
-
-  @PostMapping("/assets/{assetId}")
-  public String updateAsset(
-      @PathVariable UUID bookId,
-      @PathVariable UUID assetId,
-      @RequestParam AssetKind kind,
-      @RequestParam String name,
-      @RequestParam String currency,
-      @RequestParam(required = false) String openingBalance,
-      @RequestParam(required = false) Integer paymentDay,
-      @RequestParam(required = false) UUID linkedAssetId,
-      @RequestParam(required = false) String hidden,
-      HttpServletResponse response,
-      Model model) {
-    return act(
-        bookId,
-        userId -> {
-          assetClient.update(
-              bookId,
-              assetId,
-              userId,
-              new AssetCommand(
-                  kind,
-                  name,
-                  currency,
-                  number(openingBalance),
-                  paymentDay,
-                  linkedAssetId,
-                  hidden != null));
-          return back(bookId, "saved");
-        },
-        response,
-        model);
-  }
-
-  @PostMapping("/assets/{assetId}/delete")
-  public String deleteAsset(
-      @PathVariable UUID bookId,
-      @PathVariable UUID assetId,
-      HttpServletResponse response,
-      Model model) {
-    return act(
-        bookId,
-        userId ->
-            back(
-                bookId,
-                assetClient.delete(bookId, assetId, userId).deleted() ? "deleted" : "hidden"),
-        response,
-        model);
-  }
-
-  @PostMapping("/assets/{assetId}/move")
-  public String moveAsset(
-      @PathVariable UUID bookId,
-      @PathVariable UUID assetId,
-      @RequestParam String direction,
-      HttpServletResponse response,
-      Model model) {
-    return act(
-        bookId,
-        userId -> {
-          assetClient.move(bookId, assetId, userId, direction);
-          return back(bookId, null);
-        },
-        response,
-        model);
   }
 
   // ---- 멤버
@@ -457,9 +404,9 @@ public class BookkeepingSettingsViewController {
               .toUriString();
     } catch (BlueskyException e) {
       BookkeepingViewController.failed(e, response, model);
-      return view(bookId, userId, null, null, null, null, response, model);
+      return view(new Req(bookId, userId, "book", null), null, null, null, response, model);
     }
-    return view(bookId, userId, null, null, url, null, response, model);
+    return view(new Req(bookId, userId, "book", null), null, url, null, response, model);
   }
 
   /** 본인이면 나가기(목록으로), 남이면 추방(OWNER). */
@@ -471,11 +418,12 @@ public class BookkeepingSettingsViewController {
       Model model) {
     return act(
         bookId,
+        "book",
         userId -> {
           memberClient.remove(bookId, memberUserId, userId);
           return userId.equals(memberUserId)
-              ? "redirect:/bookkeeping?all=1"
-              : back(bookId, "saved");
+              ? "redirect:/bookkeeping"
+              : back(bookId, "book", "saved");
         },
         response,
         model);
@@ -491,12 +439,54 @@ public class BookkeepingSettingsViewController {
       Model model) {
     return act(
         bookId,
+        "book",
         userId -> {
           if (confirm == null) {
-            return back(bookId, null);
+            return back(bookId, "book", null);
           }
           memberClient.transferOwner(bookId, memberUserId, userId);
-          return back(bookId, "saved");
+          return back(bookId, "book", "saved");
+        },
+        response,
+        model);
+  }
+
+  // ---- 환율
+
+  /** 그 달 환율 저장: rate.<통화> 칸 중 바뀐 것만 보낸다(빈 칸 = 지우기). */
+  @PostMapping("/fx")
+  public String saveFxRates(
+      @PathVariable UUID bookId,
+      @RequestParam String month,
+      @RequestParam Map<String, String> params,
+      HttpServletResponse response,
+      Model model) {
+    var parsed = BookkeepingView.parseMonth(month);
+    return act(
+        bookId,
+        "fx",
+        month,
+        userId -> {
+          if (parsed == null) {
+            throw new NumberFormatException(month);
+          }
+          var current = FxView.rates(fxRateClient.list(bookId, userId, parsed.toString()));
+          for (var p : params.entrySet()) {
+            if (!p.getKey().startsWith(FX_PREFIX)) {
+              continue;
+            }
+            var currency = p.getKey().substring(FX_PREFIX.length());
+            var rate = number(p.getValue());
+            if (!sameAmount(current.get(currency), rate)) {
+              fxRateClient.set(
+                  bookId, userId, new FxRateCommand(parsed.toString(), currency, rate));
+            }
+          }
+          return "redirect:/bookkeeping/"
+              + bookId
+              + "/settings/fx?month="
+              + parsed
+              + "&notice=saved";
         },
         response,
         model);
@@ -504,7 +494,18 @@ public class BookkeepingSettingsViewController {
 
   // ---- 도우미
 
-  private String act(UUID bookId, Action action, HttpServletResponse response, Model model) {
+  private String act(
+      UUID bookId, String tab, Action action, HttpServletResponse response, Model model) {
+    return act(bookId, tab, null, action, response, model);
+  }
+
+  private String act(
+      UUID bookId,
+      String tab,
+      String month,
+      Action action,
+      HttpServletResponse response,
+      Model model) {
     var userId = UserUtil.requireUserId();
     try {
       return action.run(userId);
@@ -515,18 +516,19 @@ public class BookkeepingSettingsViewController {
     } catch (BlueskyException e) {
       BookkeepingViewController.failed(e, response, model);
     }
-    return view(bookId, userId, null, null, null, null, response, model);
+    return view(new Req(bookId, userId, tab, month), null, null, null, response, model);
   }
 
   private String view(
-      UUID bookId,
-      UUID userId,
-      UUID editAsset,
+      Req req,
       UUID editCategory,
       String inviteUrl,
       String notice,
       HttpServletResponse response,
       Model model) {
+    var bookId = req.bookId();
+    var userId = req.userId();
+    var tab = req.tab() == null ? TABS.get(0) : req.tab();
     Book book;
     try {
       book = bookClient.get(bookId, userId);
@@ -551,23 +553,49 @@ public class BookkeepingSettingsViewController {
             .map(MemberRow::role)
             .findFirst()
             .orElse(BookRole.MEMBER);
+    var plan = "plan".equals(tab);
+    var assets =
+        plan || "fx".equals(tab) ? assetClient.list(bookId, userId) : List.<AssetBalance>of();
     model.addAttribute(
         "page",
         new SettingsPage(
+            tab,
             book,
             myRole,
-            categoryClient.list(bookId, userId),
-            assetClient.list(bookId, userId),
-            rows,
-            editAsset,
+            "categories".equals(tab) || plan ? categoryClient.list(bookId, userId) : List.of(),
+            assets,
+            "book".equals(tab) ? rows : List.of(),
             editCategory,
             inviteUrl,
             notice,
-            budgets(bookId, userId),
-            favoritesOrNull(bookId, userId),
-            recurringsOrNull(bookId, userId)));
+            plan ? budgets(bookId, userId) : List.of(),
+            plan ? favoritesOrNull(bookId, userId) : List.of(),
+            plan ? recurringsOrNull(bookId, userId) : List.of(),
+            "fx".equals(tab) ? fx(bookId, userId, book, assets, req.month()) : null,
+            "books".equals(tab) ? bookClient.list(userId) : List.of()));
     model.addAttribute("currencies", BookkeepingView.CURRENCIES);
     return "bookkeeping/settings";
+  }
+
+  /** 환율 탭: 고른 달(없거나 틀리면 이번 달)의 자산 통화 중 기준통화 밖 것. */
+  private FxForm fx(UUID bookId, UUID userId, Book book, List<AssetBalance> assets, String month) {
+    var parsed = BookkeepingView.parseMonth(month);
+    var shown = parsed == null ? Period.currentMonth(book.monthStartDay()) : parsed;
+    var foreign =
+        assets.stream()
+            .map(a -> a.asset().currency())
+            .filter(c -> !c.equals(book.baseCurrency()))
+            .distinct()
+            .sorted()
+            .toList();
+    Map<String, BigDecimal> rates;
+    try {
+      rates = FxView.rates(fxRateClient.list(bookId, userId, shown.toString()));
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping fx rates unavailable", e);
+      rates = null;
+    }
+    return new FxForm(shown, foreign, rates);
   }
 
   /** 예산은 곁가지 - 못 불러와도 설정 화면은 뜬다(null = 안내만). */
@@ -600,10 +628,11 @@ public class BookkeepingSettingsViewController {
     }
   }
 
-  private static String back(UUID bookId, String notice) {
+  private static String back(UUID bookId, String tab, String notice) {
     return "redirect:/bookkeeping/"
         + bookId
-        + "/settings"
+        + "/settings/"
+        + tab
         + (notice == null ? "" : "?notice=" + notice);
   }
 

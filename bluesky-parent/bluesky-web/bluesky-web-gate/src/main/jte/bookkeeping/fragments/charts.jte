@@ -1,6 +1,6 @@
 @import net.luversof.web.gate.util.CspNonceHolder
 
-<%-- 가계부 차트 공통(분류별 · 수입 · 지출 · 개요). canvas[data-bk-chart] 의 data-bk-data(JSON)를 그린다.
+<%-- 가계부 차트 공통(통계 · 자산). canvas[data-bk-chart] 의 data-bk-data(JSON)를 그린다.
      doughnut: {labels, values}. bar: {labels, series:[{label, values, type: bar|line, dashed}]} - 선 계열은 막대 위에 겹친다. --%>
 <script src="/js/vendor/chart.umd.min.js"></script>
 <%-- 차트 테마 색 · 애니메이션 기본값을 다른 화면과 맞춘다(ChartSupportScriptTest). --%>
@@ -34,6 +34,7 @@
 				});
 				return;
 			}
+			var links = canvas.hasAttribute("data-bk-links") ? JSON.parse(canvas.getAttribute("data-bk-links")) : null;
 			new Chart(canvas, {
 				type: "bar",
 				data: {
@@ -58,7 +59,8 @@
 						});
 					})
 				},
-				options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: text } } }, scales: { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stacked: !!data.stacked, beginAtZero: !data.series.every(function (s) { return s.type === "line"; }), ticks: { color: text, callback: function (v) { return compact.format(v); } } } } }
+				// data-bk-links: 칸마다 누를 주소(통계 → 그 날 · 그 달 내역). 한 계열이면 범례를 뺀다
+				options: { maintainAspectRatio: false, onClick: links ? function (_, items) { if (items.length && links[items[0].index]) { location.href = links[items[0].index]; } } : undefined, onHover: links ? function (e, items) { e.native.target.style.cursor = items.length ? "pointer" : "default"; } : undefined, plugins: { legend: { display: data.series.length > 1, labels: { color: text } } }, scales: { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stacked: !!data.stacked, beginAtZero: !data.series.every(function (s) { return s.type === "line"; }), ticks: { color: text, callback: function (v) { return compact.format(v); } } } } }
 			});
 		});
 	})();

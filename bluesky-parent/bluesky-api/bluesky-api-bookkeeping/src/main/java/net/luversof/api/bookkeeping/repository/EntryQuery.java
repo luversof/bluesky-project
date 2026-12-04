@@ -104,11 +104,13 @@ public class EntryQuery {
   }
 
   /**
-   * 기간 검색. 최근 날짜 · 시간 먼저.
+   * 내역 검색. 최근 날짜 · 시간 먼저.
    *
+   * @param from 시작일(포함), null 이면 처음부터
+   * @param to 종료일(포함), null 이면 끝까지
    * @param q 내용 · 메모 부분 일치(대소문자 무시), null 이면 조건 없음
    * @param categoryIds 이 분류들 중 하나(대분류를 고르면 서비스가 소분류까지 넣는다), null 이면 조건 없음
-   * @param assetId 나가거나 들어온 자산, null 이면 조건 없음
+   * @param assetIds 이 자산들 중 하나에서 나가거나 들어온 것, null 이면 조건 없음
    * @param limit 최대 행 수
    */
   public List<Entry> search(
@@ -117,17 +119,22 @@ public class EntryQuery {
       LocalDate to,
       String q,
       Collection<UUID> categoryIds,
-      UUID assetId,
+      Collection<UUID> assetIds,
       int limit) {
     var sql =
         new StringBuilder("SELECT ")
             .append(COLUMNS)
-            .append(" FROM \"Entry\" WHERE \"book_id\" = :bookId")
-            .append(" AND \"entryDate\" BETWEEN :from AND :to");
+            .append(" FROM \"Entry\" WHERE \"book_id\" = :bookId");
     var params = new HashMap<String, Object>();
     params.put("bookId", bookId);
-    params.put("from", from);
-    params.put("to", to);
+    if (from != null) {
+      sql.append(" AND \"entryDate\" >= :from");
+      params.put("from", from);
+    }
+    if (to != null) {
+      sql.append(" AND \"entryDate\" <= :to");
+      params.put("to", to);
+    }
     if (q != null && !q.isBlank()) {
       sql.append(" AND (\"content\" ILIKE :q ESCAPE '\\' OR \"memo\" ILIKE :q ESCAPE '\\')");
       params.put("q", "%" + escapeLike(q.strip()) + "%");
@@ -136,14 +143,43 @@ public class EntryQuery {
       sql.append(" AND \"category_id\" IN (:categoryIds)");
       params.put("categoryIds", categoryIds);
     }
-    if (assetId != null) {
-      sql.append(" AND (\"asset_id\" = :assetId OR \"toAsset_id\" = :assetId)");
-      params.put("assetId", assetId);
+    if (assetIds != null) {
+      sql.append(" AND (\"asset_id\" IN (:assetIds) OR \"toAsset_id\" IN (:assetIds))");
+      params.put("assetIds", assetIds);
     }
     sql.append(
         " ORDER BY \"entryDate\" DESC, \"entryTime\" DESC NULLS LAST, \"createdDate\" DESC LIMIT :limit");
     params.put("limit", limit);
     return jdbcClient.sql(sql.toString()).params(params).query(EntryQuery::mapEntry).list();
+  }
+
+  /** 검색 자동완성: q 가 들어간 내용 · 메모를 많이 쓴 순(같으면 가나다). */
+  public List<String> suggest(UUID bookId, String q, int limit) {
+    return jdbcClient
+        .sql(
+            """
+            SELECT t FROM (
+              SELECT "content" AS t FROM "Entry" WHERE "book_id" = :bookId AND "content" ILIKE :q ESCAPE '\\'
+              UNION ALL
+              SELECT "memo" AS t FROM "Entry" WHERE "book_id" = :bookId AND "memo" ILIKE :q ESCAPE '\\'
+            ) s GROUP BY t ORDER BY COUNT(*) DESC, t LIMIT :limit
+            """)
+        .param("bookId", bookId)
+        .param("q", "%" + escapeLike(q.strip()) + "%")
+        .param("limit", limit)
+        .query(String.class)
+        .list();
+  }
+
+  /** 가장 이른 내역 날짜. 내역이 없으면 null. */
+  public LocalDate firstDate(UUID bookId) {
+    var rows =
+        jdbcClient
+            .sql("SELECT MIN(\"entryDate\") FROM \"Entry\" WHERE \"book_id\" = :bookId")
+            .param("bookId", bookId)
+            .query(LocalDate.class)
+            .list();
+    return rows.isEmpty() ? null : rows.get(0);
   }
 
   /** 하루 · 통화별 수입 · 지출 합. 통화는 내역 자산의 통화. 내역 없는 날은 빠진다. */

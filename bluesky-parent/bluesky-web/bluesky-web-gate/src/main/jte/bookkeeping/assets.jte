@@ -8,11 +8,16 @@
 @param Book book
 @param AssetGroups.Page page
 @param CardBillView cardBills = null
+@param java.util.List<net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance> assets = java.util.List.of()
+@param java.util.UUID editAsset = null
+@param java.util.List<String> currencies = java.util.List.of()
+@param net.luversof.web.gate.bookkeeping.controller.BookkeepingAssetViewController.Worth worth = null
+@param String error = null
 @param boolean isAuthenticated = false
 @param String username = ""
 @param String profile = "local"
 
-<%-- 자산 화면: 종류별 자산과 잔액. 금액은 색 없이 부호로(음수 = 카드 · 대출 잔액). 자산을 누르면 월 화면에서 그 자산의 내역만 본다. --%>
+<%-- 자산 화면: 순자산 · 자산 · 부채(기준통화 환산)와 최근 12개월 순자산 추이, 종류별 자산과 잔액, 아래에 자산 관리(추가 · 수정). 금액은 색 없이 부호로(음수 = 카드 · 대출 잔액). 자산을 누르면 월 화면에서 그 자산의 내역만 본다. --%>
 !{ String title = BookkeepingView.msg("bookkeeping.title.assets"); }
 @template._layout.bookkeepingLayout(
 	title = book.name() + " " + title,
@@ -23,7 +28,28 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(title = book.name(), description = title)
+		@template._components.ui.pageHeader(title = title)
+		@if(error != null)
+			<div role="alert" class="alert alert-error mb-4"><span>${error}</span></div>
+		@endif
+		@if(worth != null)
+			!{ var w = worth.result(); }
+			<section aria-labelledby="bk-worth-title" class="mb-6">
+				<h2 id="bk-worth-title" class="sr-only">${BookkeepingView.msg("bookkeeping.assets.net")}</h2>
+				@template._components.ui.statStrip(content = @`
+					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.net") + " (" + worth.base() + ")", value = BookkeepingView.amount(w.net(), worth.base()), tone = w.net().signum() < 0 ? "text-error" : "")
+					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.positive"), value = BookkeepingView.amount(w.assets(), worth.base()))
+					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.liabilities"), value = BookkeepingView.amount(w.liabilities(), worth.base()))
+				`)
+				@if(!w.missing().isEmpty())
+					<p role="status" class="mt-2 text-xs"><span class="badge badge-warning badge-sm">${BookkeepingView.msg("bookkeeping.stats.fxMissing", String.join(", ", w.missing()))}</span></p>
+				@endif
+				<%-- 최근 12개월 월말 순자산 - 작게(2026-12-04 화면 개편: 추이 화면을 따로 두지 않는다) --%>
+				<div class="chart-box h-32 mt-3">
+					<canvas data-bk-chart="bar" data-bk-data="${worth.chart()}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.assets.trend")}"></canvas>
+				</div>
+			</section>
+		@endif
 
 		@if(page.groups().isEmpty())
 			@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.assets.empty"), boxed = true)
@@ -31,7 +57,6 @@
 			<section aria-labelledby="bk-assets-total-title" class="mb-4">
 				<div class="flex items-center justify-between gap-2 mb-1">
 					<h2 id="bk-assets-total-title" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.assets.total")}</h2>
-					<a href="/bookkeeping/${book.id().toString()}/networth" class="link text-sm tap-target-24">${BookkeepingView.msg("bookkeeping.nav.networth")}</a>
 				</div>
 				<div class="flex flex-wrap gap-x-6 gap-y-1">
 					@for(var t : page.totals())
@@ -79,7 +104,7 @@
 											!{ String points = spark == null ? null : Sparkline.points(spark); }
 											@if(points != null)
 												!{ int dir = Sparkline.direction(spark); }
-												<%-- 최근 12개월 월말 잔액 추이(2026-12-02). 장식 - 정확한 값은 자산 추이 화면 --%>
+												<%-- 최근 12개월 월말 잔액 추이(2026-12-02). 장식 - 정확한 값은 내역 --%>
 												@template._components.ui.sparkline(points = points, tone = dir > 0 ? "text-success" : dir < 0 ? "text-error" : "text-base-content/40", cssClass = "amount-chart")
 											@endif
 											<span class="shrink-0 text-right text-sm font-semibold amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency())} <span class="text-xs font-normal text-base-content/60">${a.asset().currency()}</span></span>
@@ -111,6 +136,11 @@
 					@endfor
 				</ul>`)
 			</details>
+		@endif
+
+		@template.bookkeeping.fragments.assetEditor(book = book, assets = assets, editAsset = editAsset, currencies = currencies)
+		@if(worth != null)
+			@template.bookkeeping.fragments.charts()
 		@endif
 	`
 )

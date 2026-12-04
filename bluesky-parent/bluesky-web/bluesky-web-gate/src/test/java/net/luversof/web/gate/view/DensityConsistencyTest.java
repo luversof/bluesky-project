@@ -30,8 +30,7 @@ class DensityConsistencyTest {
       Set.of(
           "stock/dashboard.jte",
           "stock/htmx/dashboardContent.jte",
-          "stock/htmx/fragments/summary.jte",
-          "bookkeeping/overview.jte");
+          "stock/htmx/fragments/summary.jte");
 
   private record Source(String path, String[] lines) {
 
@@ -59,8 +58,7 @@ class DensityConsistencyTest {
   void 대시보드만_dashboard_밀도를_고른다() throws IOException {
     var choosers =
         sources().stream().filter(s -> s.text().contains("dashboard = true")).map(Source::path);
-    assertThat(choosers)
-        .containsExactlyInAnyOrder("stock/dashboard.jte", "bookkeeping/overview.jte");
+    assertThat(choosers).containsExactlyInAnyOrder("stock/dashboard.jte");
   }
 
   @Test

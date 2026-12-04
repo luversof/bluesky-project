@@ -16,14 +16,15 @@
 	title = book.name() + " " + title,
 	bookId = book.id(),
 	bookName = book.name(),
-	active = "import",
+	active = "settings",
 	isAuthenticated = isAuthenticated,
 	username = username,
 	profile = profile,
 	content = @`
 		<%-- 폼 화면: 화면 폭 전부면 입력칸과 문장이 너무 길어진다 --%>
 		<div class="max-w-4xl">
-			@template._components.ui.pageHeader(title = book.name(), description = title)
+			@template._components.ui.pageHeader(title = BookkeepingView.msg("bookkeeping.title.settings"))
+			@template.bookkeeping.fragments.settingsTabs(bookId = book.id(), active = "data", sub = "csv")
 			@if(error != null)
 				<div role="alert" class="alert alert-error mb-4"><span>${error}</span></div>
 			@endif
@@ -43,7 +44,7 @@
 				</form>
 			</section>`)
 
-			<%-- 데이터 묶음(가져오기 · 동기화 · 내보내기, docs/design/bookkeeping-ui-v2.md): 내보내기는 월 화면 안 접힌 칸에만 있어 찾기 어려웠다 --%>
+			<%-- 데이터 묶음(가져오기 · 동기화 · 내보내기, docs/design/bookkeeping-ui-v3.md): 설정의 데이터 탭 --%>
 			!{ var today = java.time.LocalDate.now(); }
 			@template._components.ui.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-import-export">
 				<h2 id="bk-import-export" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.export.title")}</h2>

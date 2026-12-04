@@ -12,9 +12,12 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.luversof.web.gate.bookkeeping.constant.AssetKind;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingAssetViewController;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.support.AssetGroups;
+import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
+import net.luversof.web.gate.bookkeeping.support.NetWorthView;
 
 /** 자산 화면: 종류별 묶음 · 통화별 합계 · 숨긴 자산 · 렌더. */
 class BookkeepingAssetScreenTest {
@@ -89,6 +92,43 @@ class BookkeepingAssetScreenTest {
             "bookkeeping/assets.jte",
             Map.of("book", BookkeepingScreenTest.book(), "page", AssetGroups.of(List.of())));
     assertThat(empty).contains("자산이 없습니다.").doesNotContain("숨긴 자산");
+  }
+
+  @Test
+  void netWorthSummaryTrendAndAssetEditorRender() {
+    var card = balance(AssetKind.CREDIT_CARD, "카드", "KRW", "-120000", false, 14);
+    var cash = balance(AssetKind.CASH, "현금", "KRW", "50000", false, null);
+    var assets = List.of(cash, card);
+    var result =
+        new NetWorthView.Result(
+            List.of(),
+            List.of(),
+            new BigDecimal("50000"),
+            new BigDecimal("-120000"),
+            new BigDecimal("-70000"),
+            BigDecimal.ZERO,
+            List.of("USD 2026-11"));
+    var model = new java.util.HashMap<String, Object>();
+    model.put("book", BookkeepingScreenTest.book());
+    model.put("page", AssetGroups.of(assets));
+    model.put("assets", assets);
+    model.put("editAsset", card.asset().id());
+    model.put("currencies", BookkeepingView.CURRENCIES);
+    model.put(
+        "worth",
+        new BookkeepingAssetViewController.Worth(result, "KRW", "{\"labels\":[],\"series\":[]}"));
+    var html = BookkeepingScreenTest.render("bookkeeping/assets.jte", model);
+    assertThat(html).contains("순자산 (KRW)").contains(">부채<").contains("-70,000");
+    assertThat(html).contains("환율이 없어 빠짐: USD 2026-11");
+    assertThat(html).contains("data-bk-chart=\"bar\"").contains("/js/vendor/chart.umd.min.js");
+    assertThat(html).doesNotContain("/networth");
+    // 자산 관리: 고칠 자산은 폼으로 열리고, 추가 폼은 자산 화면 주소로 보낸다
+    assertThat(html)
+        .contains("id=\"bk-asset-manage\" class=\"mt-6\" open")
+        .contains("action=\"/bookkeeping/" + BOOK + "/assets/" + card.asset().id() + "\"")
+        .contains("value=\"카드\"")
+        .contains("action=\"/bookkeeping/" + BOOK + "/assets\"")
+        .contains("/assets/" + cash.asset().id() + "/move");
   }
 
   @Test

@@ -148,14 +148,16 @@
 
 | 경로 | 화면 |
 |---|---|
+메뉴는 내역 / 통계 / 자산 / 설정 넷이다. 화면 구성은 `docs/design/bookkeeping-ui-v3.md`.
+
+| 경로 | 화면 |
+|---|---|
 | `/bookkeeping` | 내 가계부 목록·만들기. 1권이면 바로 들어가고, 0권이면 만들기 화면 |
 | `/bookkeeping/invite/{token}` | 초대 미리보기·수락 |
-| `/bookkeeping/{bookId}` | 월 화면: 달력(날짜별 수입·지출 합), 일별 내역, 통화별 월 합계, 검색(기간·내용·메모·분류·자산), 이전/다음 달 |
-| `/bookkeeping/{bookId}/assets` | 그룹(kind)별 자산·잔액, 자산을 누르면 그 자산의 내역 |
-| `/bookkeeping/{bookId}/overview` | 개요 대시보드: 이번 달 수입 · 지출 · 저축률, 순자산 추이, 지출 많은 분류, 최근 내역 |
-| `/bookkeeping/{bookId}/analysis` | 분석: 기간 + 조건(자산 · 분류 · 내용 · 메모)으로 요약 · 추이 · 분류별 · 분류 × 월 표 · 큰 지출 |
-| `/bookkeeping/{bookId}/networth` | 자산 추이: 달마다 순자산 · 자산별 잔액 |
-| `/bookkeeping/{bookId}/settings` | 가계부 정보, 분류·자산 편집(위/아래 단추), 멤버·초대 링크 |
+| `/bookkeeping/{bookId}` | 내역: 한 달(월 시작일 기준) 수입 · 지출 · 합계, 빠른 입력 줄, 검색(내용 · 메모, 자동완성) · 분류 · 자산 필터(여럿), 날짜별 목록 또는 달력, 예정 반복 내역 |
+| `/bookkeeping/{bookId}/stats` | 통계: 월 \| 연. 요약 · 분류별 · 추이 · 표, 누르면 필터가 걸린 내역 |
+| `/bookkeeping/{bookId}/assets` | 자산: 순자산 · 자산 · 부채, 12개월 추이, 종류별 자산 · 잔액, 자산 관리 |
+| `/bookkeeping/{bookId}/settings/{tab}` | 설정: categories · plan(예산 · 반복 · 즐겨찾기) · fx · book · books. 데이터 탭은 `/import` · `/import/mmbak` |
 
 - 구현 방식(2026-11-03, 6-1 · 6-2):
   - 화면은 서버가 다 그리고, 쓰기는 일반 폼 POST 뒤 월 화면으로 돌려보낸다(PRG). 실패 사유는 플래시로 보여 준다(`StockViewSupport.failureMessage`).
@@ -164,15 +166,13 @@
   - 금액에는 색을 박지 않고 부호(+ 수입, - 지출)로 가른다(`AmountColorConventionTest`). 수입 · 지출 구분은 라벨과 유형 배지로 한다.
   - 문구는 `bookkeepingUiMessage(_ko).properties` 에 둔다(`spring.messages.basename` 에 추가). 렌더 · 도우미 시험은 `BookkeepingScreenTest`.
   - 실패는 리다이렉트 + 플래시로 넘기지 않고 그 자리에서 다시 그린다(400 등). 게이트 세션 저장소(api-user `createSession`)가 지운 속성을 지우지 않아 플래시가 계속 남았다(2026-11-03 실측). 이 저장소 문제는 별도 작업으로 고쳤다(미배포).
-- 6-3 자산(`BookkeepingAssetViewController`, `AssetGroups`, `assets.jte`): 종류별 묶음 · 통화별 소계 · 보이는 자산 총액(음수 포함), 숨긴 자산은 접어 둔다. 자산을 누르면 월 화면의 자산 필터. 월 이동 링크는 필터(검색어 · 분류 · 자산)를 유지한다.
-- 6-5 분석(`BookkeepingStatsViewController.analysis`, `StatsView`, `analysis.jte`, 2026-12-03 통합): 수입 · 지출, 분류별, 월간 리포트 세 화면이 모두 "기간의 수입 · 지출을 나눠 본다" 여서 하나로 합쳤다.
-  - 위: 공통 기간 줄(`periodBar`, 기본 이번 달 · 전체까지)과 조건(자산 · 분류 · 내용 · 메모 · 통화 · 전년 비교). 조건은 기간을 바꿔도 주소에 남는다.
-  - 요약 줄: 수입 · 지출 · 순수입 · 저축률과 비교(전기, 전년 비교를 켜면 전년 같은 기간). 한 달 · 조건 없음이면 순자산 변화도(옛 월간 리포트).
-  - 본문: 추이 막대 · 칸별 표(칸이 둘 이상일 때, 월 칸을 누르면 같은 조건의 그 달), 지출 · 수입 분류별(도넛 + 표, 줄을 누르면 화면 전체가 그 분류로 걸러진다), 분류 × 칸 표(칸을 누르면 그 달 그 분류 내역), 큰 지출 5건과 "이 조건의 내역" 링크.
-  - 자료는 api `/stats/categories` 한 번(조건 포함)이고 추이도 거기서 만든다(`StatsView.monthTotals`). 분류 조건은 게이트가 거른다(대분류면 소분류까지).
-  - 옛 주소 `/stats` · `/cashflow` 는 같은 파라미터로 `/analysis` 로, `/report?month=` 는 그 달 하나를 고른 분석으로 넘긴다.
+- 6-3 자산(`BookkeepingAssetViewController`, `AssetGroups`, `NetWorthView`, `assets.jte`, 2026-12-04 v3): 위에 순자산 · 자산 · 부채와 12개월 추이(`BookkeepingStatsLoader` 의 잔액 · 환율로 계산), 아래에 종류별 묶음 · 통화별 소계, 숨긴 자산은 접어 둔다. 자산을 누르면 내역의 자산 필터. 자산 추가 · 수정 · 삭제 · 순서는 이 화면(`assetEditor`, POST 뒤 `/assets` 로 PRG, 수정 줄은 `?editAsset=`).
+- 6-5 내역 · 통계(2026-12-04 v3, 개요 · 분석 · 자산 추이를 없앴다):
+  - 내역(`BookkeepingViewController`, `month.jte`, `entries.jte`, `entrySearch.jte`): 한 달 단위. 검색어(`q`)가 있으면 전체 기간을 찾고 월 이동을 숨긴다. 분류 · 자산 필터는 여러 개(`categoryId` · `assetId` 반복 파라미터)이고 칩으로 보인다. 자동완성은 게이트 `/{bookId}/suggestions` → api `/entries/suggestions`(내용 · 메모, 많이 쓴 순). 달 고르기의 연도 범위는 api `/entries/first-date` 부터.
+  - 통계(`BookkeepingStatsViewController.stats`, `StatsView`, `stats.jte`): `mode=month|year`. 자료는 api `/stats/categories` 한 번이고 추이도 거기서 만든다. 누르는 곳은 모두 필터가 걸린 내역 주소다. 통계 화면엔 필터가 없다.
+  - 옛 주소(`/overview` · `/analysis` · `/networth` · `/cashflow` · `/report`)는 넘기지 않는다.
   - 차트 데이터는 canvas `data-bk-data`(JSON)로 싣고 nonce 인라인 스크립트가 Chart.js(`/js/vendor/chart.umd.min.js`)로 그린다. 표가 키보드 경로다.
-- 6-4 설정(`BookkeepingSettingsViewController`, `settings.jte` + 조각 5개): 성공은 `?notice=saved|deleted|hidden` 으로 PRG, 수정 줄은 `?editAsset=` · `?editCategory=`. 초대 링크는 만든 직후 한 번만 보인다. 멤버 이름은 `BoardUserInfoService.fetchUsernames`. 가계부 삭제는 확인 칸 필수.
+- 6-4 설정(`BookkeepingSettingsViewController`, `settings.jte` + `settingsTabs`): 탭마다 주소(`/settings/{categories|plan|fx|book|books}`, 모르는 탭은 404), 탭이 쓰는 자료만 부른다. 환율 저장은 `POST /settings/fx`. 성공은 `?notice=saved|deleted|hidden` 으로 같은 탭에 PRG, 수정 줄은 `?editCategory=`. 초대 링크는 만든 직후 한 번만 보인다. 멤버 이름은 `BoardUserInfoService.fetchUsernames`. 가계부 삭제는 확인 칸 필수, 삭제 · 나가기 뒤엔 `/bookkeeping`.
 - 내역 입력·수정은 수입/지출/이체 탭이 있는 모달 하나로 한다.
   - 날짜는 오늘 또는 달력에서 고른 날로 채운다.
   - "저장 후 계속 입력" 단추를 둔다.

@@ -1,4 +1,5 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
+@import net.luversof.web.gate.bookkeeping.support.Period
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage
 @param MonthPage page
 @param String error = null
@@ -6,11 +7,18 @@
 @param String username = ""
 @param String profile = "local"
 
+<%-- 내역(가계부 첫 화면, docs/design/bookkeeping-ui-v3.md): 한 칸 세로 배치 - 월 이동 → 수입 · 지출 · 합계 → 빠른 입력 줄 → 검색 · 필터 →
+     날짜별 목록(최근 날짜 위, 반복 회차는 그 날에 "예정" 줄). 목록 | 달력 보기 전환. 검색어가 있으면 전체 기간이라 월 이동 · 빠른 입력이 숨는다.
+     오른쪽 칸(요약 · 환율 · 예산 · 반복)은 없앴다(2026-12-04 사용자 - 모바일처럼 작은 구역에 몰려 있었다): 환율은 설정, 예산은 통계. --%>
 !{ var book = page.book(); }
 !{ var month = page.range().month(); }
 !{ String monthLabel = BookkeepingView.monthLabel(month); }
+!{ String base = "/bookkeeping/" + book.id(); }
+!{ var current = Period.currentMonth(book.monthStartDay()); }
+!{ String[] keepNav = Period.with(page.keepFilters(), "view", page.calendar() ? "calendar" : null); }
+!{ String title = BookkeepingView.msg("bookkeeping.nav.month"); }
 @template._layout.bookkeepingLayout(
-	title = book.name() + " " + monthLabel,
+	title = book.name() + " " + (page.search() ? BookkeepingView.msg("bookkeeping.search.result", page.q()) : monthLabel),
 	bookId = book.id(),
 	bookName = book.name(),
 	active = "month",
@@ -18,75 +26,56 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(
-			title = book.name(),
-			description = monthLabel + " (" + BookkeepingView.rangeLabel(page.range()) + ")",
-			actions = @`
-				<div class="flex flex-wrap items-center gap-2">
-					<a href="${BookkeepingView.href(book.id(), month.minusMonths(1), "q", page.q(), "categoryId", BookkeepingView.str(page.categoryId()), "assetId", BookkeepingView.str(page.assetId()))}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.month.prev")}</a>
-					<a href="${BookkeepingView.href(book.id(), month.plusMonths(1), "q", page.q(), "categoryId", BookkeepingView.str(page.categoryId()), "assetId", BookkeepingView.str(page.assetId()))}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.month.next")}</a>
-					@template.bookkeeping.fragments.monthPicker(action = "/bookkeeping/" + book.id(), month = month, keep = new String[] {"q", page.q(), "categoryId", BookkeepingView.str(page.categoryId()), "assetId", BookkeepingView.str(page.assetId())})
-					<a href="${BookkeepingView.href(book.id(), month, "new", "1", "date", BookkeepingView.str(page.day()))}" class="btn btn-sm btn-primary">${BookkeepingView.msg("bookkeeping.entry.add")}</a>
-				</div>
-			`
-		)
+		@template._components.ui.pageHeader(title = title, description = page.search() ? BookkeepingView.msg("bookkeeping.search.result", page.q()) : monthLabel + " (" + BookkeepingView.rangeLabel(page.range()) + ")")
 		@if(error != null)
 			<div role="alert" class="alert alert-error mb-4"><span>${error}</span></div>
 		@endif
 
-		<%-- xl 이상: 왼쪽(넓게) 달력 · 내역, 오른쪽(22.5rem, 따라오는 sticky) 요약 · 환율 · 예산 · 반복. 좁으면 지금 순서대로 한 줄 - 그래서 DOM 은 오른쪽 칸이 먼저다. --%>
-		<div class="xl:grid xl:grid-cols-[minmax(0,1fr)_22.5rem] xl:gap-6 xl:items-start">
-			<aside class="min-w-0 xl:col-start-2 xl:row-start-1 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
-				<section aria-labelledby="bk-summary-title" class="mb-4">
-					<h2 id="bk-summary-title" class="sr-only">${BookkeepingView.msg("bookkeeping.summary.title")}</h2>
-					@if(page.totals().isEmpty())
-						@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.summary.empty"), boxed = true, padding = "py-6")
-					@else
-						<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-							@for(var t : page.totals())
-								@template._components.ui.card(bodyClass = "p-4", body = @`
-										<p class="text-xs text-base-content/60">${t.currency()}</p>
-										<dl class="grid grid-cols-3 gap-2 text-sm">
-											<div><dt class="text-base-content/60">${BookkeepingView.msg("bookkeeping.summary.income")}</dt><dd class="font-semibold amount-value">${BookkeepingView.amount(t.income(), t.currency())}</dd></div>
-											<div><dt class="text-base-content/60">${BookkeepingView.msg("bookkeeping.summary.expense")}</dt><dd class="font-semibold amount-value">${BookkeepingView.amount(t.expense(), t.currency())}</dd></div>
-											<div><dt class="text-base-content/60">${BookkeepingView.msg("bookkeeping.summary.net")}</dt><dd class="font-semibold amount-value">${BookkeepingView.amount(t.net(), t.currency())}</dd></div>
-										</dl>
-								`)
-							@endfor
-						</div>
-					@endif
-				</section>
-
-				@template.bookkeeping.fragments.monthFx(page = page)
-				@template.bookkeeping.fragments.monthBudget(page = page)
-				@template.bookkeeping.fragments.monthRecurring(page = page)
-			</aside>
-			<div class="min-w-0 xl:col-start-1 xl:row-start-1">
-				@template.bookkeeping.fragments.calendar(page = page)
-				@template.bookkeeping.fragments.entries(page = page)
-				<details class="mt-4">
-					<summary class="tap-target-24 cursor-pointer text-sm text-base-content/70">${BookkeepingView.msg("bookkeeping.export.title")}</summary>
-					<form method="get" action="/bookkeeping/${book.id().toString()}/export.csv" class="mt-2 flex flex-wrap items-end gap-3">
-						<label class="form-control">
-							<span class="label-text text-xs">${BookkeepingView.msg("bookkeeping.export.from")}</span>
-							<input type="date" name="from" value="${page.range().from().toString()}" required class="input input-sm input-bordered" />
-						</label>
-						<label class="form-control">
-							<span class="label-text text-xs">${BookkeepingView.msg("bookkeeping.export.to")}</span>
-							<input type="date" name="to" value="${page.range().to().toString()}" required class="input input-sm input-bordered" />
-						</label>
-						@if(page.q() != null)<input type="hidden" name="q" value="${page.q()}" />@endif
-						@if(page.categoryId() != null)<input type="hidden" name="categoryId" value="${page.categoryId().toString()}" />@endif
-						@if(page.assetId() != null)<input type="hidden" name="assetId" value="${page.assetId().toString()}" />@endif
-						<button type="submit" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.export.submit")}</button>
-						@if(page.q() != null || page.categoryId() != null || page.assetId() != null)
-							<span class="text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.export.filtered")}</span>
-						@endif
-					</form>
-					<a href="/bookkeeping/${book.id().toString()}/import" class="link text-xs mt-2 inline-block tap-target-24">${BookkeepingView.msg("bookkeeping.import.link")}</a> <a href="/bookkeeping/${book.id().toString()}/import/mmbak" class="link text-xs mt-2 ml-3 inline-block tap-target-24">${BookkeepingView.msg("bookkeeping.mmbak.link")}</a>
-				</details>
-			</div>
+		<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+			@if(page.search())
+				<a href="${page.without("q", null)}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.backToMonth")}</a>
+			@else
+				@template.bookkeeping.fragments.monthNav(action = base, years = page.years(), year = month.getYear(), month = month.getMonthValue(), prevHref = BookkeepingView.href(book.id(), month.minusMonths(1), keepNav), nextHref = BookkeepingView.href(book.id(), month.plusMonths(1), keepNav), todayHref = month.equals(current) ? null : BookkeepingView.href(book.id(), current, keepNav), todayLabel = BookkeepingView.msg("bookkeeping.nav.thisMonth"), keep = keepNav)
+				<nav class="tabs tabs-box" aria-label="${BookkeepingView.msg("bookkeeping.view.label")}">
+					<a class="tab ${page.calendar() ? "" : "tab-active"}" aria-current="${page.calendar() ? null : "page"}" href="${BookkeepingView.href(book.id(), month, page.keepFilters())}">${BookkeepingView.msg("bookkeeping.view.list")}</a>
+					<a class="tab ${page.calendar() ? "tab-active" : ""}" aria-current="${page.calendar() ? "page" : null}" href="${BookkeepingView.href(book.id(), month, Period.with(page.keepFilters(), "view", "calendar"))}">${BookkeepingView.msg("bookkeeping.view.calendar")}</a>
+				</nav>
+			@endif
 		</div>
+
+		<section aria-labelledby="bk-summary-title" class="mb-4">
+			<h2 id="bk-summary-title" class="sr-only">${BookkeepingView.msg("bookkeeping.summary.title")}</h2>
+			@if(page.totals().isEmpty())
+				@template._components.ui.statStrip(cols = "grid-cols-1 sm:grid-cols-3", content = @`
+					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income"), value = BookkeepingView.amount(java.math.BigDecimal.ZERO, book.baseCurrency()))
+					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense"), value = BookkeepingView.amount(java.math.BigDecimal.ZERO, book.baseCurrency()))
+					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.net"), value = BookkeepingView.amount(java.math.BigDecimal.ZERO, book.baseCurrency()))
+				`)
+			@else
+				<div class="grid gap-2">
+					@for(var t : page.totals())
+						!{ String suffix = page.totals().size() > 1 ? " (" + t.currency() + ")" : ""; }
+						@template._components.ui.statStrip(cols = "grid-cols-1 sm:grid-cols-3", content = @`
+							@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income") + suffix, value = BookkeepingView.amount(t.income(), t.currency()))
+							@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense") + suffix, value = BookkeepingView.amount(t.expense(), t.currency()))
+							@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.net") + suffix, value = BookkeepingView.amount(t.net(), t.currency()), tone = t.net().signum() < 0 ? "text-error" : "")
+						`)
+					@endfor
+				</div>
+			@endif
+		</section>
+
+		@if(!page.search())
+			@template.bookkeeping.fragments.quickEntry(page = page)
+		@endif
+
+		@template.bookkeeping.fragments.entrySearch(page = page)
+
+		@if(page.calendar())
+			@template.bookkeeping.fragments.calendar(page = page)
+		@endif
+		@template.bookkeeping.fragments.entries(page = page)
+
 		@if(page.form().open())
 			@template.bookkeeping.fragments.entryModal(page = page)
 		@endif

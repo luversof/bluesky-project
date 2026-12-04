@@ -29,7 +29,7 @@
 								<td class="p-1"></td>
 							@else
 								<td class="p-1 align-top">
-									<a href="${BookkeepingView.href(book.id(), month, "day", cell.date().toString())}" class="block rounded-box p-1 min-h-14 hover:bg-base-200 ${cell.date().equals(page.day()) ? "bg-primary/10 ring-1 ring-primary" : ""}" aria-current="${cell.date().equals(page.day()) ? "date" : null}">
+									<a href="${BookkeepingView.href(book.id(), month, net.luversof.web.gate.bookkeeping.support.Period.with(page.keepFilters(), "view", "calendar", "day", cell.date().toString()))}" class="block rounded-box p-1 min-h-14 hover:bg-base-200 ${cell.date().equals(page.day()) ? "bg-primary/10 ring-1 ring-primary" : ""}" aria-current="${cell.date().equals(page.day()) ? "date" : null}">
 										<span class="font-semibold ${cell.today() ? "text-primary" : ""}">${cell.date().getDayOfMonth()}</span>
 										@for(var t : cell.totals())
 											@if(t.income().signum() > 0)

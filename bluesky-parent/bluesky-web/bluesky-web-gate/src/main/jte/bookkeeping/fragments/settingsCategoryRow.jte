@@ -15,7 +15,7 @@
 				${BookkeepingView.msg("bookkeeping.settings.hidden")}
 			</label>
 			<button type="submit" class="btn btn-xs btn-primary">${BookkeepingView.msg("bookkeeping.settings.save")}</button>
-			<a href="/bookkeeping/${page.book().id().toString()}/settings" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.cancel")}</a>
+			<a href="/bookkeeping/${page.book().id().toString()}/settings/categories" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.cancel")}</a>
 		</form>
 	@else
 		<div class="flex flex-wrap items-center gap-2">
@@ -30,7 +30,7 @@
 				<input type="hidden" name="direction" value="down" />
 				<button type="submit" class="btn btn-xs btn-ghost" aria-label="${BookkeepingView.msg("bookkeeping.settings.down", c.name())}">↓</button>
 			</form>
-			<a href="/bookkeeping/${page.book().id().toString()}/settings?editCategory=${c.id().toString()}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.edit")}</a>
+			<a href="/bookkeeping/${page.book().id().toString()}/settings/categories?editCategory=${c.id().toString()}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.edit")}</a>
 			<form method="post" action="${base}/delete" class="contents">
 				<button type="submit" class="btn btn-xs btn-ghost text-error">${BookkeepingView.msg("bookkeeping.settings.delete")}</button>
 			</form>

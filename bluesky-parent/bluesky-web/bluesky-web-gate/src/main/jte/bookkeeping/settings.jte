@@ -8,7 +8,9 @@
 @param String username = ""
 @param String profile = "local"
 
+<%-- 설정: 탭마다 주소가 따로다(fragments/settingsTabs). 탭에 필요한 것만 컨트롤러가 채운다. --%>
 !{ String title = BookkeepingView.msg("bookkeeping.title.settings"); }
+!{ String tab = page.tab(); }
 @template._layout.bookkeepingLayout(
 	title = page.book().name() + " " + title,
 	bookId = page.book().id(),
@@ -18,22 +20,34 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(title = page.book().name(), description = title)
+		@template._components.ui.pageHeader(title = title)
+		@template.bookkeeping.fragments.settingsTabs(bookId = page.book().id(), active = tab)
 		@if(error != null)
 			<div role="alert" class="alert alert-error mb-4"><span>${error}</span></div>
 		@endif
 		@if(page.notice() != null)
 			<div role="status" class="alert alert-success mb-4"><span>${page.notice()}</span></div>
 		@endif
-		<%-- xl 이상 2열. 분류는 안에서 이미 2열이라 두 칸을 다 쓴다. 칸 높이가 달라 위쪽 정렬. --%>
-		<div class="grid gap-x-6 xl:grid-cols-2 items-start">
-			@template.bookkeeping.fragments.settingsBook(page = page, currencies = currencies)
-			@template.bookkeeping.fragments.settingsMembers(page = page)
-			<div class="min-w-0 xl:col-span-2">@template.bookkeeping.fragments.settingsCategories(page = page)</div>
-			@template.bookkeeping.fragments.settingsAssets(page = page, currencies = currencies)
-			@template.bookkeeping.fragments.settingsBudgets(page = page)
-			@template.bookkeeping.fragments.settingsFavorites(page = page)
-			@template.bookkeeping.fragments.settingsRecurrings(page = page)
-		</div>
+		@if("categories".equals(tab))
+			@template.bookkeeping.fragments.settingsCategories(page = page)
+		@elseif("plan".equals(tab))
+			<%-- xl 이상 2열. 칸 높이가 달라 위쪽 정렬. --%>
+			<div class="grid gap-x-6 xl:grid-cols-2 items-start">
+				@template.bookkeeping.fragments.settingsBudgets(page = page)
+				<div class="min-w-0">
+					@template.bookkeeping.fragments.settingsRecurrings(page = page)
+					@template.bookkeeping.fragments.settingsFavorites(page = page)
+				</div>
+			</div>
+		@elseif("fx".equals(tab))
+			@template.bookkeeping.fragments.settingsFx(page = page)
+		@elseif("book".equals(tab))
+			<div class="grid gap-x-6 xl:grid-cols-2 items-start">
+				@template.bookkeeping.fragments.settingsBook(page = page, currencies = currencies)
+				@template.bookkeeping.fragments.settingsMembers(page = page)
+			</div>
+		@elseif("books".equals(tab))
+			@template.bookkeeping.fragments.bookList(books = page.books(), currencies = currencies, current = page.book().id())
+		@endif
 	`
 )

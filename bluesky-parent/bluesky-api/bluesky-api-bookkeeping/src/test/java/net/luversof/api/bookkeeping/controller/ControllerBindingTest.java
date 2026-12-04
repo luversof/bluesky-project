@@ -161,7 +161,11 @@ class ControllerBindingTest {
             BOOK,
             USER,
             new EntrySearch(
-                LocalDate.of(2026, 10, 25), LocalDate.of(2026, 11, 24), "점심", category, null));
+                LocalDate.of(2026, 10, 25),
+                LocalDate.of(2026, 11, 24),
+                "점심",
+                List.of(category),
+                null));
   }
 
   @Test
@@ -256,12 +260,7 @@ class ControllerBindingTest {
     // UUID 형식 오류
     mvc.perform(get("/api/books/{bookId}", "not-a-uuid").param("userId", USER.toString()))
         .andExpect(status().isBadRequest());
-    // 기간 누락 · 날짜 형식 오류
-    mvc.perform(
-            get("/api/books/{bookId}/entries", BOOK)
-                .param("userId", USER.toString())
-                .param("from", "2026-11-01"))
-        .andExpect(status().isBadRequest());
+    // 날짜 형식 오류(기간은 선택 - 없으면 전체 기간)
     mvc.perform(
             get("/api/books/{bookId}/entries", BOOK)
                 .param("userId", USER.toString())

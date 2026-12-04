@@ -55,20 +55,31 @@ public interface EntryClient {
       Integer installmentMonths) {}
 
   /**
-   * 기간 검색(양 끝 포함), 최근 날짜 먼저.
+   * 검색(기간 양 끝 포함), 최근 날짜 먼저. 분류끼리 · 자산끼리는 "또는".
    *
-   * @param from yyyy-MM-dd(LocalDate.toString()). 날짜 형식이 포맷 설정을 타지 않게 문자열로 넘긴다
-   * @param to yyyy-MM-dd
+   * @param from yyyy-MM-dd(LocalDate.toString()), null 이면 처음부터. 날짜 형식이 포맷 설정을 타지 않게 문자열로 넘긴다
+   * @param to yyyy-MM-dd, null 이면 끝까지
    */
   @GetExchange
   List<Entry> search(
       @PathVariable UUID bookId,
       @RequestParam UUID userId,
-      @RequestParam String from,
-      @RequestParam String to,
+      @RequestParam(required = false) String from,
+      @RequestParam(required = false) String to,
       @RequestParam(required = false) String q,
-      @RequestParam(required = false) UUID categoryId,
-      @RequestParam(required = false) UUID assetId);
+      @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
+      @RequestParam(name = "assetId", required = false) List<UUID> assetIds);
+
+  /** 검색 자동완성: q(두 글자부터)가 들어간 내용 · 메모, 많이 쓴 순 최대 10개. */
+  @GetExchange("/suggestions")
+  List<String> suggestions(
+      @PathVariable UUID bookId, @RequestParam UUID userId, @RequestParam String q);
+
+  /** 가장 이른 내역 날짜(내역이 없으면 date 가 null). */
+  record FirstDate(LocalDate date) {}
+
+  @GetExchange("/first-date")
+  FirstDate firstDate(@PathVariable UUID bookId, @RequestParam UUID userId);
 
   /** 가져오기 결과. */
   record ImportResult(int count) {}

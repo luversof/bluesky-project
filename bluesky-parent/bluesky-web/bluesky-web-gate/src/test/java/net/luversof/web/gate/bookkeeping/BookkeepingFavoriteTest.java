@@ -98,8 +98,9 @@ class BookkeepingFavoriteTest {
   }
 
   static SettingsPage settings(List<Favorite> favorites) {
-    var p = BookkeepingSettingsScreenTest.page(BookRole.MEMBER, null, null, null, null);
+    var p = BookkeepingSettingsScreenTest.page("plan", BookRole.MEMBER, null, null, null);
     return new SettingsPage(
+        p.tab(),
         p.book(),
         p.myRole(),
         p.categories(),
@@ -108,33 +109,15 @@ class BookkeepingFavoriteTest {
         null,
         null,
         null,
-        null,
         List.of(),
         favorites,
+        List.of(),
+        null,
         List.of());
   }
 
   static MonthPage with(EntryForm form, List<Favorite> favorites) {
-    var p = BookkeepingScreenTest.page(List.of(), List.of(), form);
-    return new MonthPage(
-        p.book(),
-        p.range(),
-        p.totals(),
-        p.weeks(),
-        p.entries(),
-        p.day(),
-        p.q(),
-        p.categoryId(),
-        p.assetId(),
-        p.assets(),
-        p.assetsById(),
-        p.categories(),
-        p.categoriesById(),
-        p.form(),
-        p.budget(),
-        favorites,
-        p.recurringDue(),
-        p.fx());
+    return new BookkeepingScreenTest.Month().form(form).favorites(favorites).build();
   }
 
   static String render(MonthPage page) {
