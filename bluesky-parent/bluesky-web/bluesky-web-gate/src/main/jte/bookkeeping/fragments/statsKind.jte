@@ -2,31 +2,26 @@
 @import net.luversof.web.gate.bookkeeping.constant.CategoryKind
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.StatsView
+@import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.KindView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsScreen
 @param StatsScreen page
+@param KindView view
 
-<%-- 통계의 분류별: 지출 | 수입 탭, 대분류 표(금액 · 비중 막대, 월별이면 전년 대비 · 예산). 기간 합계는 누를 곳이 없다
+<%-- 통계의 분류별 한 종류(지출 또는 수입 - stats.jte 가 둘을 나란히 둔다): 대분류 표(금액 · 비중 막대, 월별이면 전년 대비 · 예산). 기간 합계는 누를 곳이 없다
      (내역은 한 달씩 - 그 달은 아래 분류 × 칸 표의 칸으로 간다). --%>
 !{ var stats = page.stats(); }
-!{ var view = page.kindView(); }
 !{ boolean expense = view.kind() == CategoryKind.EXPENSE; }
 !{ var total = StatsView.sum(view.slices()); }
 !{ String cur = stats.displayCurrency(); }
 !{ String title = BookkeepingView.msg("bookkeeping.stats.breakdown", BookkeepingView.msg("bookkeeping.kind." + view.kind().name())); }
-<section aria-labelledby="bk-st-kind" class="mb-6">
-	<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-		<h2 data-page-section id="bk-st-kind" class="text-base font-semibold">${title}</h2>
-		<nav class="tabs tabs-box" aria-label="${BookkeepingView.msg("bookkeeping.field.category")}">
-			@for(var k : new CategoryKind[] {CategoryKind.EXPENSE, CategoryKind.INCOME})
-				<a class="tab ${k == view.kind() ? "tab-active" : ""}" aria-current="${k == view.kind() ? "page" : null}" href="${page.href(page.year(), page.month(), k)}">${BookkeepingView.msg("bookkeeping.kind." + k.name())}</a>
-			@endfor
-		</nav>
-	</div>
+!{ String id = "bk-st-kind-" + view.kind().name(); }
+<section aria-labelledby="${id}" class="mb-6 min-w-0">
+	<h2 data-page-section id="${id}" class="text-base font-semibold mb-2">${title}</h2>
 	@if(view.slices().isEmpty())
 		@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")
 	@else
 		@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">
-			<table class="table data-table" aria-labelledby="bk-st-kind">
+			<table class="table data-table" aria-labelledby="${id}">
 				<thead>
 					<tr>
 						<th scope="col">${BookkeepingView.msg("bookkeeping.field.category")}</th>

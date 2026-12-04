@@ -185,7 +185,6 @@ class BookkeepingStatsScreenTest {
             rows,
             StatsView.flowTotal(rows, "합계"),
             flow("2025", "0", "30000"),
-            CategoryKind.EXPENSE,
             filter(new String[] {"year", "2026"}, null, List.of(), List.of()));
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2026년 · Bluesky 가계부</title>");
@@ -198,6 +197,12 @@ class BookkeepingStatsScreenTest {
     assertThat(html).contains("year=2025"); // 이전 해
     assertThat(html).contains("mode=year"); // 월별 | 연별 전환
     assertThat(html).contains("name=\"currency\"").contains("/js/vendor/chart.umd.min.js");
+    // 지출 · 수입은 탭(누를 때마다 새로 읽기)이 아니라 둘 다 보인다
+    assertThat(html)
+        .contains("id=\"bk-st-kind-EXPENSE\"")
+        .contains("id=\"bk-st-kind-INCOME\"")
+        .doesNotContain("kind=INCOME")
+        .contains("chart-box-fill");
   }
 
   @Test
@@ -240,7 +245,6 @@ class BookkeepingStatsScreenTest {
             rows,
             StatsView.flowTotal(rows, "합계"),
             null,
-            CategoryKind.EXPENSE,
             filter(new String[] {"mode", "year"}, null, List.of(), List.of()));
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2024년 ~ 2026년 · Bluesky 가계부</title>");

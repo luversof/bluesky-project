@@ -113,7 +113,6 @@ class BookkeepingStatsFxTest {
                 List.of(row),
                 row,
                 null,
-                CategoryKind.EXPENSE,
                 BookkeepingStatsScreenTest.filter(
                     new String[] {"year", "2026"}, null, List.of(), List.of())));
     assertThat(html).contains("<option value=\"FX\" selected>기준통화(KRW) 환산</option>");

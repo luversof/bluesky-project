@@ -113,7 +113,6 @@ public class BookkeepingStatsViewController {
    * @param month 월별이면 고른 해의 1월, 연별이면 올해 1월
    * @param rows 월별이면 1~12월, 연별이면 해마다
    * @param prior 월별의 전년 합, 연별이거나 받지 못했으면 null
-   * @param kind 분류별 탭(지출 · 수입)
    * @param filter 검색 · 필터 칸
    */
   public record StatsScreen(
@@ -124,7 +123,6 @@ public class BookkeepingStatsViewController {
       List<FlowRow> rows,
       FlowRow total,
       FlowRow prior,
-      CategoryKind kind,
       SearchFilter filter) {
 
     public Book book() {
@@ -135,13 +133,8 @@ public class BookkeepingStatsViewController {
       return stats.period();
     }
 
-    /** 고른 탭의 분류별. */
-    public KindView kindView() {
-      return stats.kinds().stream().filter(k -> k.kind() == kind).findFirst().orElseThrow();
-    }
-
-    /** 통계 주소(같은 통화 · 탭). 월별은 그 해, 연별은 해가 없다. */
-    public String href(boolean yearMode, YearMonth m, CategoryKind k) {
+    /** 통계 주소(같은 통화). 월별은 그 해, 연별은 해가 없다. */
+    public String href(boolean yearMode, YearMonth m) {
       var b = UriComponentsBuilder.fromPath("/bookkeeping/" + book().id() + "/stats");
       if (yearMode) {
         b.queryParam("mode", "year");
@@ -151,16 +144,13 @@ public class BookkeepingStatsViewController {
       if (stats.currencies().size() > 1) {
         b.queryParam("currency", stats.currency());
       }
-      if (k == CategoryKind.INCOME) {
-        b.queryParam("kind", k.name());
-      }
       addPairs(b, conditions());
       return b.encode().toUriString();
     }
 
     /** 월별의 이전 · 다음 해. */
     public String shiftHref(int direction) {
-      return href(false, month.plusYears(direction), kind);
+      return href(false, month.plusYears(direction));
     }
 
     /** 자산 현황 탭(월말, 보던 해). */
@@ -169,7 +159,7 @@ public class BookkeepingStatsViewController {
           book().id(), false, month.getYear(), conditions());
     }
 
-    /** 해 이동 폼이 지켜 둘 것: 통화 · 탭과 조건. filter.keep() 의 첫 쌍(해)은 폼의 해 칸이 대신한다. */
+    /** 해 이동 폼이 지켜 둘 것: 통화와 조건. filter.keep() 의 첫 쌍(해)은 폼의 해 칸이 대신한다. */
     public String[] navKeep() {
       var keep = filter.keep();
       var conditions = conditions();
@@ -326,7 +316,6 @@ public class BookkeepingStatsViewController {
       @RequestParam(required = false) Integer year,
       @RequestParam(required = false) String month,
       @RequestParam(required = false) String currency,
-      @RequestParam(required = false) CategoryKind kind,
       @RequestParam(required = false) String unit,
       @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
       @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
@@ -407,15 +396,12 @@ public class BookkeepingStatsViewController {
     }
     // 예산은 분류 전체 기준이라 조건(검색 · 필터)이 걸리면 견주지 않는다
     var unconditioned = query == null && cats.isEmpty() && assetFilter.isEmpty();
-    var shownKind = kind == CategoryKind.INCOME ? CategoryKind.INCOME : CategoryKind.EXPENSE;
     var keep =
         new String[] {
           yearMode ? "mode" : "year",
           yearMode ? "year" : String.valueOf(shown.getYear()),
           "currency",
-          data.currencies().size() > 1 ? data.currency() : null,
-          "kind",
-          shownKind == CategoryKind.INCOME ? "INCOME" : null
+          data.currencies().size() > 1 ? data.currency() : null
         };
     var kinds = new ArrayList<KindView>();
     for (var k : List.of(CategoryKind.EXPENSE, CategoryKind.INCOME)) {
@@ -455,7 +441,6 @@ public class BookkeepingStatsViewController {
             previous == null
                 ? null
                 : StatsView.flowTotal(StatsView.flowRows(monthly, previous), totalLabel),
-            shownKind,
             filter(book, keep, query, cats, assetFilter, true, assets, categories)));
     return "bookkeeping/stats";
   }

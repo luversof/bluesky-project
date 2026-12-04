@@ -105,7 +105,6 @@ class BookkeepingStatsFilterTest {
                 List.of(row),
                 row,
                 null,
-                CategoryKind.EXPENSE,
                 BookkeepingStatsScreenTest.filter(
                     new String[] {"year", "2026"}, "커피", List.of(taxi), List.of(asset))));
     assertThat(html).contains("role=\"search\"").contains("\"커피\" ✕");

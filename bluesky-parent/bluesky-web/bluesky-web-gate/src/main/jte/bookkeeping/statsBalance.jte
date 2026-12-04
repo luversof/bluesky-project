@@ -10,7 +10,7 @@
 @param String profile = "local"
 
 <%-- 통계 › 자산 현황(GLOSSARY.md): 칸 끝 시점의 총 자산 · 부채 · 순자산(기준통화 환산). 월말 = 고른 해의 달마다(이번 달까지), 연말 = 해마다(올해는 이번 달 끝).
-     요약(마지막 칸) → 총 자산 · 순자산 선 → 칸별 표(앞 칸 대비) → 종류별 잔액 표. 자산 필터만 쓴다(검색 · 분류는 숨기되 주소에는 남긴다).
+     요약(마지막 칸) → 총 자산 · 순자산 선 | 칸별 표(앞 칸 대비, 넓은 화면에서 나란히) → 종류별 잔액 표. 자산 필터만 쓴다(검색 · 분류는 숨기되 주소에는 남긴다).
      달 칸은 그 달의 내역, 해 칸은 그 해의 월말 자산 현황, 종류 칸은 그 종류의 자산으로 거른 내역으로 간다. --%>
 !{ var book = page.book(); }
 !{ var result = page.result(); }
@@ -61,15 +61,16 @@
 				`)
 			</section>
 
-			<section aria-labelledby="bk-bal-trend" class="mb-6">
+			<div class="grid gap-x-6 xl:grid-cols-2">
+			<section aria-labelledby="bk-bal-trend" class="mb-6 flex flex-col min-w-0">
 				<h2 data-page-section id="bk-bal-trend" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.stats.balance.trend")} (${cur})</h2>
 				!{ var links = points.stream().map(page::cellHref).toList(); }
-				<div class="chart-box h-48">
+				<div class="chart-box chart-box-fill h-48">
 					<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${NetWorthView.linesJson(points, BookkeepingView.msg("bookkeeping.stats.balance.assets"), BookkeepingView.msg("bookkeeping.assets.net"))}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.stats.balance.trend")}"></canvas>
 				</div>
 			</section>
 
-			<section aria-labelledby="bk-bal-table" class="mb-6">
+			<section aria-labelledby="bk-bal-table" class="mb-6 min-w-0">
 				<h2 data-page-section id="bk-bal-table" class="text-base font-semibold mb-2">${BookkeepingView.msg(yearUnit ? "bookkeeping.stats.balance.table.year" : "bookkeeping.stats.balance.table.month")}</h2>
 				@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">
 					<table class="table data-table" aria-labelledby="bk-bal-table">
@@ -98,6 +99,7 @@
 					</table>
 				</div>`)
 			</section>
+			</div>
 
 			@if(!page.kinds().isEmpty())
 				<section aria-labelledby="bk-bal-kind" class="mb-6">
