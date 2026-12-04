@@ -115,6 +115,14 @@ public final class StatsView {
     public BigDecimal of(UUID categoryId) {
       return byCategory.get(categoryId);
     }
+
+    /** 월 예산을 months 달치로(통계 월별은 한 해 합과 견준다). */
+    public Budgets times(int months) {
+      var m = BigDecimal.valueOf(months);
+      var scaled = new LinkedHashMap<UUID, BigDecimal>();
+      byCategory.forEach((k, v) -> scaled.put(k, v.multiply(m)));
+      return new Budgets(scaled, total == null ? null : total.multiply(m));
+    }
   }
 
   /** 분류별 합에 나온 통화(이름 순). */

@@ -18,6 +18,7 @@ import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewControll
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsScreen;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthTotal;
+import net.luversof.web.gate.bookkeeping.support.Period;
 import net.luversof.web.gate.bookkeeping.support.StatsView;
 
 /** 통계 기준통화 환산: 분류별 · 추이를 달마다 그 달 환율로, 없는 통화 · 달은 빼고 알림. */
@@ -82,7 +83,8 @@ class BookkeepingStatsFxTest {
     var page =
         new StatsPage(
             BookkeepingScreenTest.book(),
-            BookkeepingStatsScreenTest.NOV,
+            new Period(
+                Period.CUSTOM, YearMonth.of(2026, 1), YearMonth.of(2026, 12), Period.Unit.MONTH),
             StatsView.CONVERTED,
             List.of("KRW", "USD"),
             List.of(
@@ -106,16 +108,12 @@ class BookkeepingStatsFxTest {
             new StatsScreen(
                 page,
                 false,
-                YearMonth.of(2026, 11),
+                YearMonth.of(2026, 1),
                 List.of(2026),
                 List.of(row),
                 row,
                 null,
-                List.of(),
-                CategoryKind.EXPENSE,
-                List.of(),
-                Map.of(),
-                Map.of()));
+                CategoryKind.EXPENSE));
     assertThat(html).contains("<option value=\"FX\" selected>기준통화(KRW) 환산</option>");
     assertThat(html).contains("환율이 없어 빠짐: USD 2026-10");
     assertThat(html).contains("currency=FX");
