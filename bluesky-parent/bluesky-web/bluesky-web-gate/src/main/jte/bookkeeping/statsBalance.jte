@@ -61,18 +61,14 @@
 				`)
 			</section>
 
-			<div class="grid gap-x-6 xl:grid-cols-2">
-			<section aria-labelledby="bk-bal-trend" class="mb-6 flex flex-col min-w-0">
-				<h2 data-page-section id="bk-bal-trend" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.stats.balance.trend")} (${cur})</h2>
-				!{ var links = points.stream().map(page::cellHref).toList(); }
-				<div class="chart-box chart-box-fill h-48">
-					<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${NetWorthView.linesJson(points, BookkeepingView.msg("bookkeeping.stats.balance.assets"), BookkeepingView.msg("bookkeeping.assets.net"))}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.stats.balance.trend")}"></canvas>
-				</div>
-			</section>
-
-			<section aria-labelledby="bk-bal-table" class="mb-6 min-w-0">
-				<h2 data-page-section id="bk-bal-table" class="text-base font-semibold mb-2">${BookkeepingView.msg(yearUnit ? "bookkeeping.stats.balance.table.year" : "bookkeeping.stats.balance.table.month")}</h2>
-				@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">
+			!{ var links = points.stream().map(page::cellHref).toList(); }
+			@template._components.ui.chartBesideTable(
+				chartId = "bk-bal-trend",
+				chartTitle = BookkeepingView.msg("bookkeeping.stats.balance.trend") + " (" + cur + ")",
+				chart = @`<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${NetWorthView.linesJson(points, BookkeepingView.msg("bookkeeping.stats.balance.assets"), BookkeepingView.msg("bookkeeping.assets.net"))}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.stats.balance.trend")}"></canvas>`,
+				tableId = "bk-bal-table",
+				tableTitle = BookkeepingView.msg(yearUnit ? "bookkeeping.stats.balance.table.year" : "bookkeeping.stats.balance.table.month"),
+				table = @`
 					<table class="table data-table" aria-labelledby="bk-bal-table">
 						<thead>
 							<tr>
@@ -97,9 +93,7 @@
 							@endfor
 						</tbody>
 					</table>
-				</div>`)
-			</section>
-			</div>
+				`)
 
 			@if(!page.kinds().isEmpty())
 				<section aria-labelledby="bk-bal-kind" class="mb-6">

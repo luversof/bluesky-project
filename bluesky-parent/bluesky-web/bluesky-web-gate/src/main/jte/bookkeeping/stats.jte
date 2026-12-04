@@ -81,23 +81,16 @@
 			`)
 		</section>
 
-		<div class="grid gap-x-6 xl:grid-cols-2">
-		<section aria-labelledby="bk-st-trend" class="mb-6 flex flex-col min-w-0">
-			<h2 data-page-section id="bk-st-trend" class="text-base font-semibold mb-2">${BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly")} (${cur})</h2>
-			@if(total.income().signum() == 0 && total.expense().signum() == 0)
-				@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")
-			@else
-				<%-- 막대: 월별은 그 달의 내역, 연별은 그 해의 월별 통계 --%>
-				!{ var links = page.rows().stream().map(r -> yearly ? page.href(false, YearMonth.of(Integer.parseInt(r.label()), 1)) : page.entriesHref(YearMonth.parse(r.label()))).toList(); }
-				<div class="chart-box chart-box-fill h-48">
-					<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${StatsView.flowJson(page.rows(), null, BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.summary.net"), "", "")}" role="img" aria-label="${BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly")}"></canvas>
-				</div>
-			@endif
-		</section>
-
-		<section aria-labelledby="bk-st-table" class="mb-6 min-w-0">
-			<h2 data-page-section id="bk-st-table" class="text-base font-semibold mb-2">${BookkeepingView.msg(yearly ? "bookkeeping.stats.yearlyTable" : "bookkeeping.stats.monthlyTable")}</h2>
-			@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">
+		<%-- 막대: 월별은 그 달의 내역, 연별은 그 해의 월별 통계 --%>
+		!{ var links = page.rows().stream().map(r -> yearly ? page.href(false, YearMonth.of(Integer.parseInt(r.label()), 1)) : page.entriesHref(YearMonth.parse(r.label()))).toList(); }
+		@template._components.ui.chartBesideTable(
+			chartId = "bk-st-trend",
+			chartTitle = BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly") + " (" + cur + ")",
+			chartEmpty = total.income().signum() == 0 && total.expense().signum() == 0 ? @`@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")` : null,
+			chart = @`<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${StatsView.flowJson(page.rows(), null, BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.summary.net"), "", "")}" role="img" aria-label="${BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly")}"></canvas>`,
+			tableId = "bk-st-table",
+			tableTitle = BookkeepingView.msg(yearly ? "bookkeeping.stats.yearlyTable" : "bookkeeping.stats.monthlyTable"),
+			table = @`
 				<table class="table data-table" aria-labelledby="bk-st-table">
 					<thead>
 						<tr>
@@ -137,9 +130,7 @@
 						</tr>
 					</tfoot>
 				</table>
-			</div>`)
-		</section>
-		</div>
+			`)
 
 		@for(var view : stats.kinds())
 			@template.bookkeeping.fragments.statsKind(page = page, view = view)
