@@ -92,13 +92,11 @@ public class BookkeepingStatsViewController {
    * 분류별 한 종류(대분류). budgets 는 월별 · 지출 · 기준통화일 때만.
    *
    * @param prior 전년의 조각별 금액(연별은 빈 맵)
-   * @param heat 분류 × 칸(달 · 해) 표
    */
   public record KindView(
       CategoryKind kind,
       List<Slice> slices,
       Map<UUID, BigDecimal> prior,
-      StatsView.Heat heat,
       StatsView.Budgets budgets) {
 
     public BigDecimal priorTotal() {
@@ -176,12 +174,6 @@ public class BookkeepingStatsViewController {
     /** 그 달의 내역(같은 조건). */
     public String entriesHref(YearMonth m) {
       return BookkeepingView.href(book().id(), m, conditions());
-    }
-
-    /** 그 달 그 분류의 내역 - 분류 필터는 그 분류 하나로 바꾸고 검색어 · 자산은 지킨다. */
-    public String entriesHref(YearMonth m, UUID categoryId) {
-      return BookkeepingView.href(
-          book().id(), m, SearchFilter.pairs(filter.q(), List.of(categoryId), filter.assetIds()));
     }
   }
 
@@ -415,7 +407,6 @@ public class BookkeepingStatsViewController {
                   : StatsView.amounts(
                       StatsView.slices(
                           StatsView.sumCategories(picked, previous), categories, display, k, null)),
-              StatsView.heat(picked, categories, display, k, null, period),
               !yearMode
                       && k == CategoryKind.EXPENSE
                       && display.equals(book.baseCurrency())

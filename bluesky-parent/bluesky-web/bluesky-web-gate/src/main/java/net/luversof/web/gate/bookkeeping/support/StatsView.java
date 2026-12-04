@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -317,54 +316,14 @@ public final class StatsView {
     return percent(now.subtract(before), before.abs());
   }
 
-  /**
-   * 분류 × 기간 칸 표. 행은 slices 와 같은 묶음(대분류 또는 펼친 대분류의 소분류), 칸 색 농도는 표 전체 최대값 대비.
-   *
-   * @param cells 조각 id → 칸마다 금액(columns 와 같은 순서)
-   */
-  public record Heat(List<String> columns, Map<UUID, List<BigDecimal>> cells, BigDecimal max) {
-
-    public List<BigDecimal> row(UUID categoryId) {
-      return cells.getOrDefault(categoryId, Collections.nCopies(columns.size(), BigDecimal.ZERO));
-    }
-
-    /** 0(빈 칸) ~ 5(가장 진함). */
-    public int level(BigDecimal amount) {
-      if (amount.signum() <= 0 || max.signum() <= 0) {
-        return 0;
-      }
-      int level =
-          amount.multiply(BigDecimal.valueOf(5)).divide(max, 0, RoundingMode.CEILING).intValue();
-      return Math.clamp(level, 1, 5);
-    }
-  }
-
-  public static Heat heat(
-      List<MonthCategoryTotal> monthly,
-      List<Category> categories,
-      String currency,
-      CategoryKind kind,
-      UUID parent,
-      Period period) {
-    var columns = period.buckets();
-    var cells = new LinkedHashMap<UUID, List<BigDecimal>>();
-    var max = BigDecimal.ZERO;
-    for (int i = 0; i < columns.size(); i++) {
-      var column = columns.get(i);
-      var inColumn =
-          monthly.stream()
-              .filter(t -> period.contains(t.month()) && period.bucket(t.month()).equals(column))
-              .toList();
-      for (var s : slices(sumCategories(inColumn, period), categories, currency, kind, parent)) {
-        cells
-            .computeIfAbsent(
-                s.categoryId(),
-                k -> new ArrayList<>(Collections.nCopies(columns.size(), BigDecimal.ZERO)))
-            .set(i, s.amount());
-        max = max.max(s.amount());
-      }
-    }
-    return new Heat(columns, cells, max);
+  /** 도넛 차트 JSON(분류별 조각, slices 와 같은 순서 - 표 줄과 색이 맞는다). */
+  public static String doughnutJson(List<Slice> slices) {
+    return "{\"labels\":["
+        + String.join(",", slices.stream().map(x -> jsonString(x.name())).toList())
+        + "],\"values\":["
+        + String.join(
+            ",", slices.stream().map(x -> x.amount().stripTrailingZeros().toPlainString()).toList())
+        + "]}";
   }
 
   /** 현금흐름 차트 JSON: 수입 · 지출 막대와 순수입 선. prior 가 있으면 전년 수입 · 지출 점선을 더한다. */

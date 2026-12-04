@@ -97,9 +97,8 @@ class BookkeepingStatsFxTest {
                         CategoryKind.EXPENSE,
                         null),
                     Map.of(),
-                    null,
                     null),
-                new KindView(CategoryKind.INCOME, List.of(), Map.of(), null, null)),
+                new KindView(CategoryKind.INCOME, List.of(), Map.of(), null)),
             List.of("USD 2026-10"));
     assertThat(page.displayCurrency()).isEqualTo("KRW");
     var row = BookkeepingStatsScreenTest.flow("2026-11", "0", "100000");

@@ -90,9 +90,8 @@ class BookkeepingStatsFilterTest {
                         CategoryKind.EXPENSE,
                         null),
                     Map.of(),
-                    StatsView.heat(monthly, cats, "KRW", CategoryKind.EXPENSE, null, period),
                     null),
-                new KindView(CategoryKind.INCOME, List.of(), Map.of(), null, null)),
+                new KindView(CategoryKind.INCOME, List.of(), Map.of(), null)),
             null);
     var row = BookkeepingStatsScreenTest.flow("2026-11", "0", "55000");
     var html =

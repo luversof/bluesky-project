@@ -145,12 +145,6 @@ class BookkeepingStatsScreenTest {
   void monthlyModeShowsMonthsOfTheYearWithPriorYearAndBudget() {
     var period =
         new Period(Period.CUSTOM, YearMonth.of(2026, 1), YearMonth.of(2026, 12), Period.Unit.MONTH);
-    var heat = StatsView.heat(MONTHLY, CATS, "KRW", CategoryKind.EXPENSE, null, period);
-    assertThat(heat.columns()).hasSize(12).startsWith("2026-01").endsWith("2026-12");
-    assertThat(heat.row(TAXI.id()).get(10)).isEqualByComparingTo("50000");
-    assertThat(heat.row(FOOD.id()).get(10)).isEqualByComparingTo("5000"); // 커피는 식비로 묶인다
-    assertThat(heat.level(new BigDecimal("50000"))).isEqualTo(5);
-    assertThat(heat.level(BigDecimal.ZERO)).isZero();
     var stats =
         new StatsPage(
             BookkeepingScreenTest.book(),
@@ -167,9 +161,8 @@ class BookkeepingStatsScreenTest {
                         CategoryKind.EXPENSE,
                         null),
                     Map.of(TAXI.id(), new BigDecimal("30000")),
-                    heat,
                     BUDGETS.times(11)),
-                new KindView(CategoryKind.INCOME, List.of(), Map.of(), null, null)),
+                new KindView(CategoryKind.INCOME, List.of(), Map.of(), null)),
             null);
     var rows =
         List.of(
@@ -191,8 +184,7 @@ class BookkeepingStatsScreenTest {
     assertThat(html).contains("합계").contains("전년 ").doesNotContain("순수입").doesNotContain("day=");
     assertThat(html).contains("+100.0%"); // 택시 30,000 → 60,000(전년 대비)
     assertThat(html).contains(">예산</th>").contains("550,000"); // 식비 월 예산 50,000 × 11달
-    assertThat(html).contains(">월</th>").contains(">11월</th>").contains("bg-primary/60");
-    assertThat(html).contains("?month=2026-11&amp;categoryId=" + TAXI.id()); // 달 칸 → 그 달 그 분류 내역
+    assertThat(html).contains(">월</th>");
     assertThat(html).contains("month=2026-09"); // 달 막대 · 줄 → 그 달 내역
     assertThat(html).contains("year=2025"); // 이전 해
     assertThat(html).contains("mode=year"); // 월별 | 연별 전환
@@ -203,17 +195,17 @@ class BookkeepingStatsScreenTest {
         .contains("id=\"bk-st-kind-INCOME\"")
         .doesNotContain("kind=INCOME")
         .contains("chart-box-fill");
+    // 분류별은 도넛 | 표(표 줄이 범례), 분류 × 달 표는 없다(2026-12-05)
+    assertThat(html)
+        .contains("data-bk-chart=\"doughnut\"")
+        .contains("data-bk-legend=\"bk-st-kind-EXPENSE-table\"")
+        .doesNotContain("bk-st-heat");
   }
 
   @Test
   void yearlyModeShowsOneColumnPerYearWithoutPrior() {
     var period =
         new Period(Period.CUSTOM, YearMonth.of(2024, 1), YearMonth.of(2026, 12), Period.Unit.YEAR);
-    var heat = StatsView.heat(MONTHLY, CATS, "KRW", CategoryKind.EXPENSE, null, period);
-    assertThat(heat.columns()).containsExactly("2024", "2025", "2026");
-    assertThat(heat.row(TAXI.id()))
-        .extracting(BigDecimal::toPlainString)
-        .containsExactly("0", "30000", "60000");
     var stats =
         new StatsPage(
             BookkeepingScreenTest.book(),
@@ -230,9 +222,8 @@ class BookkeepingStatsScreenTest {
                         CategoryKind.EXPENSE,
                         null),
                     Map.of(),
-                    heat,
                     null),
-                new KindView(CategoryKind.INCOME, List.of(), Map.of(), null, null)),
+                new KindView(CategoryKind.INCOME, List.of(), Map.of(), null)),
             null);
     var rows =
         List.of(flow("2024", "0", "0"), flow("2025", "0", "30000"), flow("2026", "0", "65000"));
@@ -248,7 +239,7 @@ class BookkeepingStatsScreenTest {
             filter(new String[] {"mode", "year"}, null, List.of(), List.of()));
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2024년 ~ 2026년 · Bluesky 가계부</title>");
-    assertThat(html).contains(">연</th>").contains(">2025년</th>");
+    assertThat(html).contains(">연</th>").contains(">2025년</a>");
     assertThat(html).contains("stats?year=2025"); // 해 줄 · 칸 · 막대 → 그 해의 월별 통계
     assertThat(html).doesNotContain("전년 ").doesNotContain(">예산</th>");
   }
