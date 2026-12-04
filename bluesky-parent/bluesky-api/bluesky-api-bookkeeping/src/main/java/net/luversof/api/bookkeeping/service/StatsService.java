@@ -89,21 +89,26 @@ public class StatsService {
   /**
    * 조건을 건 분류별 합(분석 화면).
    *
-   * @param assetId 이 자산의 내역만. 은행이면 연결된 체크카드 내역까지(잔액과 같은 규칙 - AssetService.balanceSources). null 이면
-   *     조건 없음
+   * @param assetIds 이 자산들의 내역만. 은행이면 연결된 체크카드 내역까지(잔액과 같은 규칙 - AssetService.balanceSources). null
+   *     이거나 비면 조건 없음
    * @param q 내용 · 메모 부분 일치, 비면 조건 없음
    */
   public List<MonthCategoryTotal> categories(
-      UUID bookId, UUID userId, YearMonth start, YearMonth end, UUID assetId, String q) {
+      UUID bookId, UUID userId, YearMonth start, YearMonth end, List<UUID> assetIds, String q) {
     bookAccess.requireMember(bookId, userId);
-    List<UUID> assetIds = null;
-    if (assetId != null) {
-      assetIds =
-          AssetService.balanceSources(assetRepository.findByBookIdOrderByDisplayOrder(bookId))
-              .get(assetId);
-      if (assetIds == null) {
-        throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+    List<UUID> sources = null;
+    if (assetIds != null && !assetIds.isEmpty()) {
+      var byAsset =
+          AssetService.balanceSources(assetRepository.findByBookIdOrderByDisplayOrder(bookId));
+      var union = new java.util.LinkedHashSet<UUID>();
+      for (var assetId : assetIds) {
+        var ids = byAsset.get(assetId);
+        if (ids == null) {
+          throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+        }
+        union.addAll(ids);
       }
+      sources = List.copyOf(union);
     }
     if (start == null
         || end == null
@@ -115,7 +120,7 @@ public class StatsService {
     var first = MonthRange.of(start, startDay);
     var last = MonthRange.of(end, startDay);
     var sums = new TreeMap<String, MonthCategoryTotal>();
-    for (var d : entryQuery.categoryDailyTotals(bookId, first.from(), last.to(), assetIds, q)) {
+    for (var d : entryQuery.categoryDailyTotals(bookId, first.from(), last.to(), sources, q)) {
       var month = MonthRange.monthOf(d.date(), startDay);
       sums.merge(
           month + "|" + d.categoryId() + "|" + d.currency(),

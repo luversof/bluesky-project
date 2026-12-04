@@ -173,21 +173,34 @@ public class BookkeepingViewController {
       return entryTotals(entriesOn(date), assetsById);
     }
 
-    private static String[] keep(String q, List<UUID> categoryIds, List<UUID> assetIds) {
-      var pairs = new java.util.ArrayList<String>();
-      if (q != null && !q.isEmpty()) {
-        pairs.add("q");
-        pairs.add(q);
+    /** 검색 · 필터 칸(entrySearch). 검색 중이면 달 · 보기를 지키지 않는다(전체 기간). */
+    public net.luversof.web.gate.bookkeeping.support.SearchFilter filter() {
+      var context = new java.util.ArrayList<String>();
+      if (!search) {
+        context.add("month");
+        context.add(range.month().toString());
+        if (calendar()) {
+          context.add("view");
+          context.add("calendar");
+        }
       }
-      categoryIds.forEach(c -> {
-        pairs.add("categoryId");
-        pairs.add(c.toString());
-      });
-      assetIds.forEach(a -> {
-        pairs.add("assetId");
-        pairs.add(a.toString());
-      });
-      return pairs.toArray(String[]::new);
+      return new net.luversof.web.gate.bookkeeping.support.SearchFilter(
+          book.id(),
+          "/bookkeeping/" + book.id(),
+          context.toArray(String[]::new),
+          q,
+          categoryIds,
+          assetIds,
+          true,
+          true,
+          assets,
+          assetsById,
+          categories,
+          categoriesById);
+    }
+
+    private static String[] keep(String q, List<UUID> categoryIds, List<UUID> assetIds) {
+      return net.luversof.web.gate.bookkeeping.support.SearchFilter.pairs(q, categoryIds, assetIds);
     }
   }
 

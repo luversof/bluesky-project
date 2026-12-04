@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -17,29 +20,43 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import io.github.luversof.boot.exception.BlueskyException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import net.luversof.client.user.util.UserUtil;
+import net.luversof.web.gate.bookkeeping.constant.AssetKind;
 import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
+import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book;
 import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
+import net.luversof.web.gate.bookkeeping.support.NetWorthView;
 import net.luversof.web.gate.bookkeeping.support.Period;
+import net.luversof.web.gate.bookkeeping.support.SearchFilter;
 import net.luversof.web.gate.bookkeeping.support.StatsView;
 import net.luversof.web.gate.bookkeeping.support.StatsView.FlowRow;
 import net.luversof.web.gate.bookkeeping.support.StatsView.Slice;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 
 /**
- * 통계 화면: 월별(고른 해의 1~12월, 한 칸 = 한 달) 또는 연별(첫 내역의 해부터 올해까지, 한 칸 = 한 해)의 수입 · 지출. 임의 기간 · 필터는 없다 - 좁혀
- * 보는 것은 내역이 맡는다(docs/design/bookkeeping-ui-v3.md).
+ * 통계 화면(docs/design/bookkeeping-ui-v3.md), 탭 셋:
  *
- * <p>요약 → 칸별 막대 → 칸별 표 → 분류별(지출 | 수입) → 분류 × 칸 표. 월별은 전년 대비와 예산(월 예산 × 지난 달 수)을 붙인다.
+ * <ul>
+ *   <li>월별(고른 해의 1~12월, 한 칸 = 한 달) · 연별(첫 내역의 해부터 올해까지, 한 칸 = 한 해)의 수입 · 지출. 요약 → 칸별 막대 → 칸별 표 →
+ *       분류별(지출 | 수입) → 분류 × 칸 표. 월별은 전년 대비와 예산(월 예산 × 지난 달 수)을 붙인다.
+ *   <li>자산 현황(mode=balance): 월말(고른 해의 달마다, 이번 달까지) 또는 연말(해마다, 올해는 오늘) 총 자산 · 부채 · 순자산과 종류별 잔액.
+ * </ul>
+ *
+ * <p>검색 · 분류 · 자산 필터는 내역과 같은 칸(SearchFilter)으로 걸고 탭 · 해를 옮겨도 주소에 남는다. 조건이 하나라도 걸리면 예산 열은 뺀다(예산은 분류
+ * 전체 기준). 자산 현황은 자산 필터만 쓴다.
  */
 @Controller
 @RequestMapping(value = "/bookkeeping", produces = MediaType.TEXT_HTML_VALUE)
@@ -97,6 +114,7 @@ public class BookkeepingStatsViewController {
    * @param rows 월별이면 1~12월, 연별이면 해마다
    * @param prior 월별의 전년 합, 연별이거나 받지 못했으면 null
    * @param kind 분류별 탭(지출 · 수입)
+   * @param filter 검색 · 필터 칸
    */
   public record StatsScreen(
       StatsPage stats,
@@ -106,7 +124,8 @@ public class BookkeepingStatsViewController {
       List<FlowRow> rows,
       FlowRow total,
       FlowRow prior,
-      CategoryKind kind) {
+      CategoryKind kind,
+      SearchFilter filter) {
 
     public Book book() {
       return stats.book();
@@ -123,9 +142,7 @@ public class BookkeepingStatsViewController {
 
     /** 통계 주소(같은 통화 · 탭). 월별은 그 해, 연별은 해가 없다. */
     public String href(boolean yearMode, YearMonth m, CategoryKind k) {
-      var b =
-          org.springframework.web.util.UriComponentsBuilder.fromPath(
-              "/bookkeeping/" + book().id() + "/stats");
+      var b = UriComponentsBuilder.fromPath("/bookkeeping/" + book().id() + "/stats");
       if (yearMode) {
         b.queryParam("mode", "year");
       } else {
@@ -137,12 +154,146 @@ public class BookkeepingStatsViewController {
       if (k == CategoryKind.INCOME) {
         b.queryParam("kind", k.name());
       }
+      addPairs(b, conditions());
       return b.encode().toUriString();
     }
 
     /** 월별의 이전 · 다음 해. */
     public String shiftHref(int direction) {
       return href(false, month.plusYears(direction), kind);
+    }
+
+    /** 자산 현황 탭(월말, 보던 해). */
+    public String balanceHref() {
+      return BookkeepingStatsViewController.balanceHref(
+          book().id(), false, month.getYear(), conditions());
+    }
+
+    /** 해 이동 폼이 지켜 둘 것: 통화 · 탭과 조건. filter.keep() 의 첫 쌍(해)은 폼의 해 칸이 대신한다. */
+    public String[] navKeep() {
+      var keep = filter.keep();
+      var conditions = conditions();
+      var out = java.util.Arrays.copyOfRange(keep, 2, keep.length + conditions.length);
+      System.arraycopy(conditions, 0, out, keep.length - 2, conditions.length);
+      return out;
+    }
+
+    /** 걸린 조건(검색어 · 분류 · 자산) - 해 이동 폼 · 통화 폼이 지켜 둔다. */
+    public String[] conditions() {
+      return BookkeepingStatsViewController.conditions(filter);
+    }
+
+    /** 그 달의 내역(같은 조건). */
+    public String entriesHref(YearMonth m) {
+      return BookkeepingView.href(book().id(), m, conditions());
+    }
+
+    /** 그 달 그 분류의 내역 - 분류 필터는 그 분류 하나로 바꾸고 검색어 · 자산은 지킨다. */
+    public String entriesHref(YearMonth m, UUID categoryId) {
+      return BookkeepingView.href(
+          book().id(), m, SearchFilter.pairs(filter.q(), List.of(categoryId), filter.assetIds()));
+    }
+  }
+
+  /**
+   * 자산 현황 한 장.
+   *
+   * @param yearUnit 연말(해마다 한 칸)인가, 아니면 월말(고른 해의 달마다)
+   * @param year 월말이면 고른 해, 연말이면 올해
+   * @param result 칸별 잔액(기준통화). 잔액을 못 불러오면 null
+   * @param kinds 종류별 표에 둘 종류(어느 칸에든 잔액이 있는 것, 종류 순서)
+   * @param kindAssets 종류 → 그 종류의 자산(자산 필터 안) - 종류 칸을 누르면 이 자산들로 거른 내역
+   */
+  public record BalanceScreen(
+      Book book,
+      SearchFilter filter,
+      boolean yearUnit,
+      int year,
+      List<Integer> years,
+      NetWorthView.Result result,
+      List<AssetKind> kinds,
+      Map<AssetKind, List<UUID>> kindAssets) {
+
+    public String base() {
+      return book.baseCurrency();
+    }
+
+    /** 자산 현황 주소(같은 조건). */
+    public String href(boolean unitYear, int y) {
+      return balanceHref(book.id(), unitYear, y, conditions(filter));
+    }
+
+    /** 월별 · 연별 탭(같은 조건, 월별은 보던 해). */
+    public String flowHref(boolean yearMode) {
+      var b = UriComponentsBuilder.fromPath("/bookkeeping/" + book.id() + "/stats");
+      if (yearMode) {
+        b.queryParam("mode", "year");
+      } else {
+        b.queryParam("year", year);
+      }
+      addPairs(b, conditions(filter));
+      return b.encode().toUriString();
+    }
+
+    /** 해 이동 폼이 지켜 둘 것: 탭과 조건. */
+    public String[] navKeep() {
+      var conditions = conditions(filter);
+      var out = new String[conditions.length + 2];
+      out[0] = "mode";
+      out[1] = "balance";
+      System.arraycopy(conditions, 0, out, 2, conditions.length);
+      return out;
+    }
+
+    /** 칸 → 월말이면 그 달의 내역(자산 필터만), 연말이면 그 해의 월말 자산 현황. */
+    public String cellHref(NetWorthView.Point p) {
+      return yearUnit
+          ? href(false, p.month().getYear())
+          : BookkeepingView.href(
+              book.id(), p.month(), SearchFilter.pairs(null, List.of(), filter.assetIds()));
+    }
+
+    /** 종류 칸 → 그 종류의 자산으로 거른 그 달의 내역(연말이면 그 해의 월말 자산 현황). */
+    public String kindHref(NetWorthView.Point p, AssetKind kind) {
+      var ids = kindAssets.getOrDefault(kind, List.of());
+      if (yearUnit) {
+        return balanceHref(
+            book.id(),
+            false,
+            p.month().getYear(),
+            SearchFilter.pairs(filter.q(), filter.categoryIds(), ids));
+      }
+      return BookkeepingView.href(book.id(), p.month(), SearchFilter.pairs(null, List.of(), ids));
+    }
+
+    /** 칸 i 의 순자산 변화(첫 칸은 기간 바로 앞 달 끝과 견준다). */
+    public BigDecimal change(int i) {
+      var points = result.points();
+      var before = i == 0 ? result.netStart() : points.get(i - 1).net();
+      return points.get(i).net().subtract(before);
+    }
+  }
+
+  static String balanceHref(UUID bookId, boolean unitYear, int year, String[] conditions) {
+    var b =
+        UriComponentsBuilder.fromPath("/bookkeeping/" + bookId + "/stats")
+            .queryParam("mode", "balance");
+    if (unitYear) {
+      b.queryParam("unit", "year");
+    } else {
+      b.queryParam("year", year);
+    }
+    addPairs(b, conditions);
+    return b.encode().toUriString();
+  }
+
+  static String[] conditions(SearchFilter filter) {
+    return SearchFilter.pairs(filter.q(), filter.categoryIds(), filter.assetIds());
+  }
+
+  private static void addPairs(UriComponentsBuilder b, String[] pairs) {
+    for (int i = 0; i + 1 < pairs.length; i += 2) {
+      b.queryParam(pairs[i], pairs[i + 1]);
     }
   }
 
@@ -151,18 +302,21 @@ public class BookkeepingStatsViewController {
   private final BudgetClient budgetClient;
   private final BookkeepingStatsLoader loader;
   private final EntryClient entryClient;
+  private final AssetClient assetClient;
 
   public BookkeepingStatsViewController(
       BookClient bookClient,
       CategoryClient categoryClient,
       BudgetClient budgetClient,
       BookkeepingStatsLoader loader,
-      EntryClient entryClient) {
+      EntryClient entryClient,
+      AssetClient assetClient) {
     this.bookClient = bookClient;
     this.categoryClient = categoryClient;
     this.budgetClient = budgetClient;
     this.loader = loader;
     this.entryClient = entryClient;
+    this.assetClient = assetClient;
   }
 
   @GetMapping("/{bookId}/stats")
@@ -173,6 +327,10 @@ public class BookkeepingStatsViewController {
       @RequestParam(required = false) String month,
       @RequestParam(required = false) String currency,
       @RequestParam(required = false) CategoryKind kind,
+      @RequestParam(required = false) String unit,
+      @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
+      @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
+      @RequestParam(required = false) String q,
       HttpServletRequest request,
       HttpServletResponse response,
       Model model) {
@@ -187,6 +345,30 @@ public class BookkeepingStatsViewController {
       return BookkeepingViewController.forbidden(e, response, model);
     }
     var current = Period.currentMonth(book.monthStartDay());
+    var cats =
+        categoryIds == null ? List.<UUID>of() : List.copyOf(new LinkedHashSet<>(categoryIds));
+    var assetFilter =
+        assetIds == null ? List.<UUID>of() : List.copyOf(new LinkedHashSet<>(assetIds));
+    var query = q == null || q.isBlank() ? null : q.strip();
+    var categories = categoryClient.list(bookId, userId);
+    var assets = assetClient.list(bookId, userId);
+    if ("balance".equals(mode)) {
+      var yearUnit = "year".equals(unit);
+      var shownYear = yearUnit || year == null ? current.getYear() : year;
+      var keep =
+          new String[] {
+            "mode",
+            "balance",
+            "unit",
+            yearUnit ? "year" : null,
+            "year",
+            yearUnit ? null : String.valueOf(shownYear)
+          };
+      var filter = filter(book, keep, query, cats, assetFilter, false, assets, categories);
+      model.addAttribute(
+          "page", balance(bookId, userId, book, current, yearUnit, shownYear, filter, assets));
+      return "bookkeeping/statsBalance";
+    }
     var yearMode = "year".equals(mode);
     // month=yyyy-MM 은 내역 · 옛 링크에서 온다 - 그 달의 해로 본다.
     var parsed = BookkeepingView.parseMonth(month);
@@ -202,7 +384,6 @@ public class BookkeepingStatsViewController {
                 Period.Unit.YEAR)
             : new Period(Period.CUSTOM, shown, shown.plusMonths(11), Period.Unit.MONTH);
     var previous = yearMode ? null : period.previous();
-    var categories = categoryClient.list(bookId, userId);
 
     var data =
         loader.categories(
@@ -211,8 +392,11 @@ public class BookkeepingStatsViewController {
             book,
             previous == null ? period.start() : previous.start(),
             period.end(),
-            currency);
-    var monthly = StatsView.monthTotals(data.rows());
+            currency,
+            assetFilter,
+            query);
+    var picked = byCategory(data.rows(), cats, categories);
+    var monthly = StatsView.monthTotals(picked);
     var totalLabel = BookkeepingView.msg("bookkeeping.stats.total");
     var rows = StatsView.flowRows(monthly, period);
     var display = data.displayCurrency();
@@ -221,24 +405,35 @@ public class BookkeepingStatsViewController {
     if (data.fxMissing() != null) {
       missing.addAll(data.fxMissing());
     }
+    // 예산은 분류 전체 기준이라 조건(검색 · 필터)이 걸리면 견주지 않는다
+    var unconditioned = query == null && cats.isEmpty() && assetFilter.isEmpty();
+    var shownKind = kind == CategoryKind.INCOME ? CategoryKind.INCOME : CategoryKind.EXPENSE;
+    var keep =
+        new String[] {
+          yearMode ? "mode" : "year",
+          yearMode ? "year" : String.valueOf(shown.getYear()),
+          "currency",
+          data.currencies().size() > 1 ? data.currency() : null,
+          "kind",
+          shownKind == CategoryKind.INCOME ? "INCOME" : null
+        };
     var kinds = new ArrayList<KindView>();
     for (var k : List.of(CategoryKind.EXPENSE, CategoryKind.INCOME)) {
       kinds.add(
           new KindView(
               k,
               StatsView.slices(
-                  StatsView.sumCategories(data.rows(), period), categories, display, k, null),
+                  StatsView.sumCategories(picked, period), categories, display, k, null),
               previous == null
                   ? Map.of()
                   : StatsView.amounts(
                       StatsView.slices(
-                          StatsView.sumCategories(data.rows(), previous),
-                          categories,
-                          display,
-                          k,
-                          null)),
-              StatsView.heat(data.rows(), categories, display, k, null, period),
-              !yearMode && k == CategoryKind.EXPENSE && display.equals(book.baseCurrency())
+                          StatsView.sumCategories(picked, previous), categories, display, k, null)),
+              StatsView.heat(picked, categories, display, k, null, period),
+              !yearMode
+                      && k == CategoryKind.EXPENSE
+                      && display.equals(book.baseCurrency())
+                      && unconditioned
                   ? budgets(bookId, userId, budgetMonths(period, current))
                   : null));
     }
@@ -260,8 +455,106 @@ public class BookkeepingStatsViewController {
             previous == null
                 ? null
                 : StatsView.flowTotal(StatsView.flowRows(monthly, previous), totalLabel),
-            kind == CategoryKind.INCOME ? CategoryKind.INCOME : CategoryKind.EXPENSE));
+            shownKind,
+            filter(book, keep, query, cats, assetFilter, true, assets, categories)));
     return "bookkeeping/stats";
+  }
+
+  private static SearchFilter filter(
+      Book book,
+      String[] keep,
+      String q,
+      List<UUID> categoryIds,
+      List<UUID> assetIds,
+      boolean flow,
+      List<AssetBalance> assets,
+      List<Category> categories) {
+    return new SearchFilter(
+        book.id(),
+        "/bookkeeping/" + book.id() + "/stats",
+        keep,
+        q,
+        categoryIds,
+        assetIds,
+        flow,
+        flow,
+        assets,
+        BookkeepingView.assetsById(assets),
+        categories,
+        BookkeepingView.categoriesById(categories));
+  }
+
+  /** 분류 필터: 고른 분류와 그 소분류(대분류를 고르면 소분류까지). 비면 모두. */
+  public static List<MonthCategoryTotal> byCategory(
+      List<MonthCategoryTotal> rows, List<UUID> categoryIds, List<Category> categories) {
+    if (categoryIds.isEmpty()) {
+      return rows;
+    }
+    var picked = new HashSet<>(categoryIds);
+    categories.stream()
+        .filter(c -> c.parentId() != null && categoryIds.contains(c.parentId()))
+        .forEach(c -> picked.add(c.id()));
+    return rows.stream().filter(r -> picked.contains(r.categoryId())).toList();
+  }
+
+  /** 자산 현황. 월말 = 고른 해의 1월 ~ 12월(이번 달까지), 연말 = 첫 내역의 해 ~ 올해(올해 칸은 이번 달 끝). 자산 필터가 있으면 그 자산만 센다. */
+  private BalanceScreen balance(
+      UUID bookId,
+      UUID userId,
+      Book book,
+      YearMonth current,
+      boolean yearUnit,
+      int shownYear,
+      SearchFilter filter,
+      List<AssetBalance> assets) {
+    var years =
+        BookkeepingViewController.years(entryClient, bookId, userId, YearMonth.of(shownYear, 1));
+    Period period;
+    if (yearUnit) {
+      var first = years.stream().min(Integer::compare).orElse(current.getYear());
+      period = new Period(Period.CUSTOM, YearMonth.of(first, 1), current, Period.Unit.YEAR);
+    } else {
+      var start = YearMonth.of(shownYear, 1);
+      var end = YearMonth.of(shownYear, 12);
+      if (end.isAfter(current)) {
+        end = current.isBefore(start) ? start : current;
+      }
+      period = new Period(Period.CUSTOM, start, end, Period.Unit.MONTH);
+    }
+    var picked =
+        assets.stream()
+            .map(AssetBalance::asset)
+            .filter(a -> filter.assetIds().isEmpty() || filter.assetIds().contains(a.id()))
+            .toList();
+    var kindAssets = new EnumMap<AssetKind, List<UUID>>(AssetKind.class);
+    picked.stream()
+        .filter(a -> a.kind().inNetWorth())
+        .forEach(a -> kindAssets.computeIfAbsent(a.kind(), k -> new ArrayList<>()).add(a.id()));
+    NetWorthView.Result result = null;
+    if (!picked.isEmpty()) {
+      try {
+        var from = period.start().minusMonths(1);
+        result =
+            NetWorthView.of(
+                loader.balances(bookId, userId, from, period.end()),
+                picked,
+                book.baseCurrency(),
+                loader.rates(bookId, userId, from, period.end()),
+                period);
+      } catch (RuntimeException e) {
+        log.warn("bookkeeping balances unavailable", e);
+      }
+    }
+    var kinds =
+        result == null
+            ? List.<AssetKind>of()
+            : result.points().stream()
+                .flatMap(p -> p.kinds().keySet().stream())
+                .distinct()
+                .sorted()
+                .toList();
+    return new BalanceScreen(
+        book, filter, yearUnit, shownYear, years, result, kinds, Map.copyOf(kindAssets));
   }
 
   /** 예산과 견줄 달 수: 올해면 이번 달까지, 지난 해 · 앞으로의 해는 12. */

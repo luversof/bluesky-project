@@ -69,7 +69,7 @@
 			@template.bookkeeping.fragments.quickEntry(page = page)
 		@endif
 
-		@template.bookkeeping.fragments.entrySearch(page = page)
+		@template.bookkeeping.fragments.entrySearch(f = page.filter())
 
 		@if(page.calendar())
 			@template.bookkeeping.fragments.calendar(page = page)

@@ -1,10 +1,9 @@
-@import net.luversof.web.gate.util.Sparkline
 @import net.luversof.web.gate.bookkeeping.constant.AssetKind
 @import net.luversof.web.gate.bookkeeping.support.AssetGroups
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.CardBillView
 @import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book
-@param java.util.Map<java.util.UUID, java.util.List<java.math.BigDecimal>> sparks = java.util.Map.of()
+@param java.util.Map<java.util.UUID, java.util.List<java.math.BigDecimal>> monthEnds = java.util.Map.of()
 @param Book book
 @param AssetGroups.Page page
 @param CardBillView cardBills = null
@@ -17,7 +16,8 @@
 @param String username = ""
 @param String profile = "local"
 
-<%-- 자산 화면: 순자산 · 자산 · 부채(기준통화 환산)와 최근 12개월 순자산 추이, 종류별 자산과 잔액, 아래에 자산 관리(추가 · 수정). 금액은 색 없이 부호로(음수 = 카드 · 대출 잔액). 자산을 누르면 월 화면에서 그 자산의 내역만 본다. --%>
+<%-- 자산 화면: 지금의 순자산 · 자산 · 부채(기준통화 환산), 종류별 자산과 잔액, 아래에 자산 관리(추가 · 수정). 시간에 따른 변화(그래프 · 추이선)는
+     통계의 자산 현황이 맡는다(2026-12-05). 금액은 색 없이 부호로(음수 = 카드 · 대출 잔액). 자산을 누르면 내역에서 그 자산의 내역만 본다. --%>
 !{ String title = BookkeepingView.msg("bookkeeping.title.assets"); }
 @template._layout.bookkeepingLayout(
 	title = book.name() + " " + title,
@@ -44,10 +44,6 @@
 				@if(!w.missing().isEmpty())
 					<p role="status" class="mt-2 text-xs"><span class="badge badge-warning badge-sm">${BookkeepingView.msg("bookkeeping.stats.fxMissing", String.join(", ", w.missing()))}</span></p>
 				@endif
-				<%-- 최근 12개월 월말 순자산 - 작게(2026-12-04 화면 개편: 추이 화면을 따로 두지 않는다) --%>
-				<div class="chart-box h-32 mt-3">
-					<canvas data-bk-chart="bar" data-bk-data="${worth.chart()}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.assets.trend")}"></canvas>
-				</div>
 			</section>
 		@endif
 
@@ -95,18 +91,11 @@
 												<span class="block text-xs text-base-content/60 amount-value">${BookkeepingView.msg("bookkeeping.assets.cardBill", BookkeepingView.amount(cardBills.thisMonth(a.asset().id()), a.asset().currency()), BookkeepingView.amount(cardBills.nextMonth(a.asset().id()), a.asset().currency()))}</span>
 											@endif
 										</span>
-										!{ var spark = sparks.get(a.asset().id()); }
 										@if(a.asset().kind() == AssetKind.DEBIT_CARD)
-											<%-- 체크카드: 잔액(사용 누적 음수) 대신 이번 달 사용액. 누적은 늘 내려가기만 해 추이선도 그리지 않는다(2026-12-03) --%>
-											!{ var used = AssetGroups.monthUsage(spark); }
+											<%-- 체크카드: 잔액(사용 누적 음수) 대신 이번 달 사용액(2026-12-03) --%>
+											!{ var used = AssetGroups.monthUsage(monthEnds.get(a.asset().id())); }
 											<span class="shrink-0 text-right text-sm amount-value">${BookkeepingView.msg("bookkeeping.assets.debitMonth", used == null ? "-" : BookkeepingView.amount(used, a.asset().currency()))} <span class="text-xs text-base-content/60">${a.asset().currency()}</span></span>
 										@else
-											!{ String points = spark == null ? null : Sparkline.points(spark); }
-											@if(points != null)
-												!{ int dir = Sparkline.direction(spark); }
-												<%-- 최근 12개월 월말 잔액 추이(2026-12-02). 장식 - 정확한 값은 내역 --%>
-												@template._components.ui.sparkline(points = points, tone = dir > 0 ? "text-success" : dir < 0 ? "text-error" : "text-base-content/40", cssClass = "amount-chart")
-											@endif
 											<span class="shrink-0 text-right text-sm font-semibold amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency())} <span class="text-xs font-normal text-base-content/60">${a.asset().currency()}</span></span>
 										@endif
 									</a>
@@ -139,8 +128,5 @@
 		@endif
 
 		@template.bookkeeping.fragments.assetEditor(book = book, assets = assets, editAsset = editAsset, currencies = currencies)
-		@if(worth != null)
-			@template.bookkeeping.fragments.charts()
-		@endif
 	`
 )

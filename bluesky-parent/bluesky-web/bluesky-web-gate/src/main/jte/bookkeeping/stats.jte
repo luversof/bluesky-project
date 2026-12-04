@@ -9,7 +9,8 @@
 @param String username = ""
 @param String profile = "local"
 
-<%-- 통계(docs/design/bookkeeping-ui-v3.md): 월별(고른 해의 1~12월, 한 칸 = 한 달) | 연별(해마다 한 칸), 필터 없음.
+<%-- 통계(docs/design/bookkeeping-ui-v3.md): 월별(고른 해의 1~12월, 한 칸 = 한 달) | 연별(해마다 한 칸) | 자산 현황(statsBalance.jte).
+     검색 · 분류 · 자산 필터는 내역과 같은 칸(entrySearch)이고, 걸린 조건은 칸 숫자 · 링크 · 탭 이동에 모두 따라간다.
      요약 → 칸별 막대 → 칸별 표 → 분류별 → 분류 × 칸 표. 월별의 달 칸은 그 달의 내역으로, 연별의 해 칸은 그 해의 월별 통계로 간다.
      그래프는 흐름만 보는 용도라 낮게 고정한다(2026-12-04 사용자 - 큰 막대가 화면을 많이 차지했다). 이체는 빠진다. --%>
 !{ var book = page.book(); }
@@ -38,12 +39,9 @@
 		@template._components.ui.pageHeader(title = title, description = label)
 
 		<div class="flex flex-wrap items-center gap-3 mb-4">
-			<nav class="tabs tabs-box" aria-label="${BookkeepingView.msg("bookkeeping.stats.mode")}">
-				<a class="tab ${yearly ? "" : "tab-active"}" aria-current="${yearly ? null : "page"}" href="${page.href(false, page.month(), page.kind())}">${BookkeepingView.msg("bookkeeping.stats.mode.month")}</a>
-				<a class="tab ${yearly ? "tab-active" : ""}" aria-current="${yearly ? "page" : null}" href="${page.href(true, page.month(), page.kind())}">${BookkeepingView.msg("bookkeeping.stats.mode.year")}</a>
-			</nav>
+			@template.bookkeeping.fragments.statsTabs(active = yearly ? "year" : "month", monthHref = page.href(false, page.month(), page.kind()), yearHref = page.href(true, page.month(), page.kind()), balanceHref = page.balanceHref())
 			@if(!yearly)
-				@template.bookkeeping.fragments.monthNav(action = base, years = page.years(), year = page.month().getYear(), prevHref = page.shiftHref(-1), nextHref = page.shiftHref(1), todayHref = page.month().getYear() == current.getYear() ? null : page.href(false, current, page.kind()), todayLabel = BookkeepingView.msg("bookkeeping.nav.thisYear"), keep = new String[] {"currency", stats.currencies().size() > 1 ? stats.currency() : null, "kind", page.kind() == CategoryKind.INCOME ? "INCOME" : null}, yearName = "year")
+				@template.bookkeeping.fragments.monthNav(action = base, years = page.years(), year = page.month().getYear(), prevHref = page.shiftHref(-1), nextHref = page.shiftHref(1), todayHref = page.month().getYear() == current.getYear() ? null : page.href(false, current, page.kind()), todayLabel = BookkeepingView.msg("bookkeeping.nav.thisYear"), keep = page.navKeep(), yearName = "year")
 			@endif
 			@if(stats.currencies().size() > 1)
 				<form method="get" action="${base}" class="ms-auto" data-bk-autosubmit>
@@ -52,6 +50,10 @@
 					@else
 						<input type="hidden" name="year" value="${page.month().getYear()}" />
 					@endif
+					!{ var conditions = page.conditions(); }
+					@for(int i = 0; i + 1 < conditions.length; i += 2)
+						<input type="hidden" name="${conditions[i]}" value="${conditions[i + 1]}" />
+					@endfor
 					<select name="currency" class="select select-sm select-bordered" aria-label="${BookkeepingView.msg("bookkeeping.settings.asset.currency")}">
 						@for(var c : stats.currencies())
 							<option value="${c}" selected="${c.equals(stats.currency())}">${c}</option>
@@ -61,6 +63,8 @@
 				</form>
 			@endif
 		</div>
+
+		@template.bookkeeping.fragments.entrySearch(f = page.filter())
 
 		@if(stats.fxMissing() != null && !stats.fxMissing().isEmpty())
 			<p role="status" class="mb-2 text-xs"><span class="badge badge-warning badge-sm">${BookkeepingView.msg("bookkeeping.stats.fxMissing", String.join(", ", stats.fxMissing()))}</span></p>
@@ -82,7 +86,7 @@
 				@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")
 			@else
 				<%-- 막대: 월별은 그 달의 내역, 연별은 그 해의 월별 통계 --%>
-				!{ var links = page.rows().stream().map(r -> yearly ? page.href(false, YearMonth.of(Integer.parseInt(r.label()), 1), page.kind()) : BookkeepingView.href(book.id(), YearMonth.parse(r.label()))).toList(); }
+				!{ var links = page.rows().stream().map(r -> yearly ? page.href(false, YearMonth.of(Integer.parseInt(r.label()), 1), page.kind()) : page.entriesHref(YearMonth.parse(r.label()))).toList(); }
 				<div class="chart-box h-48">
 					<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${StatsView.flowJson(page.rows(), null, BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.summary.net"), "", "")}" role="img" aria-label="${BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly")}"></canvas>
 				</div>
@@ -112,7 +116,7 @@
 								@else
 									!{ var m = YearMonth.parse(r.label()); }
 									<%-- 달 → 그 달의 내역 --%>
-									<th scope="row" class="font-normal whitespace-nowrap"><a class="link link-hover" href="${BookkeepingView.href(book.id(), m)}">${BookkeepingView.monthLabel(m)}</a></th>
+									<th scope="row" class="font-normal whitespace-nowrap"><a class="link link-hover" href="${page.entriesHref(m)}">${BookkeepingView.monthLabel(m)}</a></th>
 								@endif
 								<td class="text-right amount-value">${BookkeepingView.amount(r.income(), cur)}</td>
 								<td class="text-right amount-value">${BookkeepingView.amount(r.expense(), cur)}</td>
@@ -164,7 +168,7 @@
 												<a class="hover:underline" href="${page.href(false, YearMonth.of(Integer.parseInt(heat.columns().get(i)), 1), page.kind())}">${BookkeepingView.amount(v, cur)}</a>
 											@elseif(v.signum() != 0 && !s.ownOfParent())
 												<%-- 칸 → 그 달 그 분류의 내역(대분류는 소분류까지) --%>
-												<a class="hover:underline" href="${BookkeepingView.href(book.id(), YearMonth.parse(heat.columns().get(i)), "categoryId", s.categoryId().toString())}">${BookkeepingView.amount(v, cur)}</a>
+												<a class="hover:underline" href="${page.entriesHref(YearMonth.parse(heat.columns().get(i)), s.categoryId())}">${BookkeepingView.amount(v, cur)}</a>
 											@elseif(v.signum() != 0)
 												${BookkeepingView.amount(v, cur)}
 											@endif

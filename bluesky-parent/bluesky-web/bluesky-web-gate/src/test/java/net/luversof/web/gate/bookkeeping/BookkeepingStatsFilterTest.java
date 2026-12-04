@@ -1,0 +1,192 @@
+package net.luversof.web.gate.bookkeeping;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import net.luversof.web.gate.bookkeeping.constant.AssetKind;
+import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.BalanceScreen;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.KindView;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsScreen;
+import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.AssetMonthBalance;
+import net.luversof.web.gate.bookkeeping.support.NetWorthView;
+import net.luversof.web.gate.bookkeeping.support.Period;
+import net.luversof.web.gate.bookkeeping.support.StatsView;
+
+/** 통계의 검색 · 필터(월별 · 연별)와 자산 현황 탭. 금액은 지어낸 값. */
+class BookkeepingStatsFilterTest {
+
+  static final UUID BOOK = BookkeepingScreenTest.BOOK;
+
+  @BeforeAll
+  static void messages() {
+    BookkeepingScreenTest.messages();
+  }
+
+  @AfterAll
+  static void reset() {
+    BookkeepingScreenTest.reset();
+  }
+
+  @Test
+  void categoryFilterKeepsPickedCategoryAndItsChildren() {
+    var rows = BookkeepingStatsScreenTest.MONTHLY;
+    var cats = BookkeepingStatsScreenTest.CATS;
+    var food = BookkeepingStatsScreenTest.FOOD.id();
+    assertThat(BookkeepingStatsViewController.byCategory(rows, List.of(food), cats))
+        .as("식비를 고르면 소분류 커피까지")
+        .extracting(r -> r.categoryId())
+        .containsExactly(BookkeepingStatsScreenTest.COFFEE.id());
+    assertThat(BookkeepingStatsViewController.byCategory(rows, List.of(), cats)).isSameAs(rows);
+  }
+
+  @Test
+  void chipsDropOneConditionAndClearDropsAll() {
+    var asset = UUID.randomUUID();
+    var taxi = BookkeepingStatsScreenTest.TAXI.id();
+    var f =
+        BookkeepingStatsScreenTest.filter(
+            new String[] {"year", "2026", "currency", null}, "커피", List.of(taxi), List.of(asset));
+    var base = "/bookkeeping/" + BOOK + "/stats?year=2026";
+    assertThat(f.without("q", null)).isEqualTo(base + "&categoryId=" + taxi + "&assetId=" + asset);
+    assertThat(f.without("categoryId", taxi))
+        .isEqualTo(base + "&q=%EC%BB%A4%ED%94%BC&assetId=" + asset);
+    assertThat(f.cleared()).isEqualTo(base);
+  }
+
+  @Test
+  void flowStatsCarryConditionsIntoLinksAndTabs() {
+    var period =
+        new Period(Period.CUSTOM, YearMonth.of(2026, 1), YearMonth.of(2026, 12), Period.Unit.MONTH);
+    var monthly = BookkeepingStatsScreenTest.MONTHLY;
+    var cats = BookkeepingStatsScreenTest.CATS;
+    var taxi = BookkeepingStatsScreenTest.TAXI.id();
+    var asset = UUID.randomUUID();
+    var stats =
+        new StatsPage(
+            BookkeepingScreenTest.book(),
+            period,
+            "KRW",
+            List.of("KRW"),
+            List.of(
+                new KindView(
+                    CategoryKind.EXPENSE,
+                    StatsView.slices(
+                        StatsView.sumCategories(monthly, period),
+                        cats,
+                        "KRW",
+                        CategoryKind.EXPENSE,
+                        null),
+                    Map.of(),
+                    StatsView.heat(monthly, cats, "KRW", CategoryKind.EXPENSE, null, period),
+                    null),
+                new KindView(CategoryKind.INCOME, List.of(), Map.of(), null, null)),
+            null);
+    var row = BookkeepingStatsScreenTest.flow("2026-11", "0", "55000");
+    var html =
+        BookkeepingStatsScreenTest.render(
+            new StatsScreen(
+                stats,
+                false,
+                YearMonth.of(2026, 1),
+                List.of(2026),
+                List.of(row),
+                row,
+                null,
+                CategoryKind.EXPENSE,
+                BookkeepingStatsScreenTest.filter(
+                    new String[] {"year", "2026"}, "커피", List.of(taxi), List.of(asset))));
+    assertThat(html).contains("role=\"search\"").contains("\"커피\" ✕");
+    // 달 줄 → 같은 조건의 내역
+    assertThat(html)
+        .contains(
+            "?month=2026-11&amp;q=%EC%BB%A4%ED%94%BC&amp;categoryId="
+                + taxi
+                + "&amp;assetId="
+                + asset);
+    // 탭을 옮겨도 조건이 남는다
+    assertThat(html)
+        .contains("mode=year&amp;q=%EC%BB%A4%ED%94%BC")
+        .contains("mode=balance&amp;year=2026&amp;q=");
+    assertThat(html).doesNotContain(">예산</th>");
+  }
+
+  @Test
+  void balanceTabShowsMonthEndTotalsChangesAndKinds() {
+    var cash = BookkeepingAssetScreenTest.balance(AssetKind.CASH, "현금", "KRW", "0", false, null);
+    var card =
+        BookkeepingAssetScreenTest.balance(AssetKind.CREDIT_CARD, "카드", "KRW", "0", false, 14);
+    var c = cash.asset().id();
+    var k = card.asset().id();
+    var balances =
+        List.of(
+            new AssetMonthBalance(YearMonth.of(2025, 12), c, new BigDecimal("100")),
+            new AssetMonthBalance(YearMonth.of(2026, 1), c, new BigDecimal("200")),
+            new AssetMonthBalance(YearMonth.of(2026, 2), c, new BigDecimal("300")),
+            new AssetMonthBalance(YearMonth.of(2026, 2), k, new BigDecimal("-50")),
+            new AssetMonthBalance(YearMonth.of(2026, 3), c, new BigDecimal("250")),
+            new AssetMonthBalance(YearMonth.of(2026, 3), k, new BigDecimal("-80")));
+    var period =
+        new Period(Period.CUSTOM, YearMonth.of(2026, 1), YearMonth.of(2026, 3), Period.Unit.MONTH);
+    var result =
+        NetWorthView.of(balances, List.of(cash.asset(), card.asset()), "KRW", Map.of(), period);
+    assertThat(result.points())
+        .extracting(p -> p.assets().toPlainString() + " " + p.net().toPlainString())
+        .containsExactly("200 200", "300 250", "250 170");
+    var food = BookkeepingStatsScreenTest.FOOD.id();
+    List<AssetBalance> assets = List.of(cash, card);
+    var page =
+        new BalanceScreen(
+            BookkeepingScreenTest.book(),
+            BookkeepingStatsScreenTest.filter(
+                new String[] {"mode", "balance", "year", "2026"},
+                null,
+                List.of(food),
+                List.of(),
+                false,
+                assets),
+            false,
+            2026,
+            List.of(2026),
+            result,
+            List.of(AssetKind.CASH, AssetKind.CREDIT_CARD),
+            Map.of(AssetKind.CASH, List.of(c), AssetKind.CREDIT_CARD, List.of(k)));
+    assertThat(page.change(0)).isEqualByComparingTo("100"); // 첫 칸은 지난해 12월 끝과
+    assertThat(page.change(2)).isEqualByComparingTo("-80");
+
+    var html = BookkeepingScreenTest.render("bookkeeping/statsBalance.jte", Map.of("page", page));
+    assertThat(html).contains("총 자산 (KRW)").contains(">종류별 잔액<").contains("+100");
+    assertThat(html).contains("?month=2026-03\""); // 달 칸 → 그 달의 내역
+    assertThat(html).contains("?month=2026-03&amp;assetId=" + k); // 종류 칸 → 그 종류의 자산만
+    assertThat(html).contains("mode=balance&amp;unit=year"); // 월말 | 연말
+    // 자산 필터만: 검색칸 · 분류 필터는 숨기되 분류 조건은 주소에 남는다
+    assertThat(html).doesNotContain("role=\"search\"");
+    assertThat(html).contains("type=\"hidden\" name=\"categoryId\" value=\"" + food + "\"");
+    assertThat(html).contains("stats?year=2026&amp;categoryId=" + food); // 월별 탭
+
+    var yearly =
+        new BalanceScreen(
+            page.book(),
+            page.filter(),
+            true,
+            2026,
+            List.of(2026),
+            result,
+            page.kinds(),
+            page.kindAssets());
+    assertThat(yearly.cellHref(result.points().get(0)))
+        .isEqualTo("/bookkeeping/" + BOOK + "/stats?mode=balance&year=2026&categoryId=" + food);
+  }
+}

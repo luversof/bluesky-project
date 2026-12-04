@@ -209,6 +209,17 @@ class ControllerBindingTest {
                 .param("end", "2026-11"))
         .andExpect(status().isOk());
     verify(statsService).categories(BOOK, USER, start, end, null, null);
+    var a1 = UUID.randomUUID();
+    var a2 = UUID.randomUUID();
+    mvc.perform(
+            get("/api/books/{bookId}/stats/categories", BOOK)
+                .param("userId", USER.toString())
+                .param("start", "2025-01")
+                .param("end", "2026-11")
+                .param("assetId", a1.toString(), a2.toString())
+                .param("q", "커피"))
+        .andExpect(status().isOk());
+    verify(statsService).categories(BOOK, USER, start, end, List.of(a1, a2), "커피");
     mvc.perform(
             get("/api/books/{bookId}/stats/balances", BOOK)
                 .param("userId", USER.toString())

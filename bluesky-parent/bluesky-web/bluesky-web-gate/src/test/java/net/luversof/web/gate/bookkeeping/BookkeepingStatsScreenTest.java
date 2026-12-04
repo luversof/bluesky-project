@@ -17,10 +17,13 @@ import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewControll
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.KindView;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsScreen;
+import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
+import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.Period;
+import net.luversof.web.gate.bookkeeping.support.SearchFilter;
 import net.luversof.web.gate.bookkeeping.support.StatsView;
 
 /** 통계: 대분류로 묶기 · 펼치기 · 통화 고르기 · 차트 JSON · 렌더. */
@@ -182,7 +185,8 @@ class BookkeepingStatsScreenTest {
             rows,
             StatsView.flowTotal(rows, "합계"),
             flow("2025", "0", "30000"),
-            CategoryKind.EXPENSE);
+            CategoryKind.EXPENSE,
+            filter(new String[] {"year", "2026"}, null, List.of(), List.of()));
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2026년 · Bluesky 가계부</title>");
     assertThat(html).contains("합계").contains("전년 ").doesNotContain("순수입").doesNotContain("day=");
@@ -236,12 +240,39 @@ class BookkeepingStatsScreenTest {
             rows,
             StatsView.flowTotal(rows, "합계"),
             null,
-            CategoryKind.EXPENSE);
+            CategoryKind.EXPENSE,
+            filter(new String[] {"mode", "year"}, null, List.of(), List.of()));
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2024년 ~ 2026년 · Bluesky 가계부</title>");
     assertThat(html).contains(">연</th>").contains(">2025년</th>");
     assertThat(html).contains("stats?year=2025"); // 해 줄 · 칸 · 막대 → 그 해의 월별 통계
     assertThat(html).doesNotContain("전년 ").doesNotContain(">예산</th>");
+  }
+
+  static SearchFilter filter(String[] keep, String q, List<UUID> cats, List<UUID> assetIds) {
+    return filter(keep, q, cats, assetIds, true, List.of());
+  }
+
+  static SearchFilter filter(
+      String[] keep,
+      String q,
+      List<UUID> cats,
+      List<UUID> assetIds,
+      boolean flow,
+      List<AssetBalance> assets) {
+    return new SearchFilter(
+        BOOK,
+        "/bookkeeping/" + BOOK + "/stats",
+        keep,
+        q,
+        cats,
+        assetIds,
+        flow,
+        flow,
+        assets,
+        BookkeepingView.assetsById(assets),
+        CATS,
+        BookkeepingView.categoriesById(CATS));
   }
 
   static String render(StatsScreen screen) {

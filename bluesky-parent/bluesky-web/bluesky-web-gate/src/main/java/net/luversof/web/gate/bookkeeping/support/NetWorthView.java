@@ -17,7 +17,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.AssetMonthBalance;
 
 /**
- * 자산 추이: 월말 자산 잔액을 기간 단위 칸으로 묶고 기준통화로 환산한다. 칸 값은 그 칸 마지막 달의 잔액(흐름이 아니라 시점 값).
+ * 자산 현황: 월말 자산 잔액을 기간 단위 칸으로 묶고 기준통화로 환산한다. 칸 값은 그 칸 마지막 달의 잔액(흐름이 아니라 시점 값).
  *
  * <p>플러스 잔액은 자산 종류별로 쌓고, 마이너스 잔액(카드 · 대출 등)은 부채 하나로 아래에 쌓는다. 자산별 표는 자산 통화 그대로.
  */
@@ -25,9 +25,24 @@ public final class NetWorthView {
 
   private NetWorthView() {}
 
-  /** 한 칸: 종류별 플러스 합, 부채(마이너스 합), 순자산. 기준통화. */
+  /**
+   * 한 칸: 종류별 플러스 합, 종류별 잔액 합(부호 그대로 - 카드 · 대출은 음수), 부채(마이너스 합), 순자산. 기준통화.
+   *
+   * @param month 칸의 마지막 달(잔액을 읽은 달)
+   */
   public record Point(
-      String label, Map<AssetKind, BigDecimal> byKind, BigDecimal liabilities, BigDecimal net) {}
+      String label,
+      YearMonth month,
+      Map<AssetKind, BigDecimal> byKind,
+      Map<AssetKind, BigDecimal> kinds,
+      BigDecimal liabilities,
+      BigDecimal net) {
+
+    /** 총 자산(플러스 합). */
+    public BigDecimal assets() {
+      return byKind.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+  }
 
   /** 자산 하나의 기간 시작(시작 달 바로 앞 달 끝) · 끝 잔액. 자산 통화. */
   public record AssetRow(Asset asset, BigDecimal start, BigDecimal end) {
@@ -83,9 +98,13 @@ public final class NetWorthView {
     var points = new ArrayList<Point>();
     lastOfBucket.forEach((label, month) -> {
       var byKind = new EnumMap<AssetKind, BigDecimal>(AssetKind.class);
+      var kinds = new EnumMap<AssetKind, BigDecimal>(AssetKind.class);
       var liabilities = BigDecimal.ZERO;
       for (var a : byId.values()) {
         var v = converted(at.get(month + "|" + a.id()), a, base, rates, month, missing);
+        if (at.containsKey(month + "|" + a.id())) {
+          kinds.merge(a.kind(), v, BigDecimal::add);
+        }
         if (v.signum() > 0) {
           byKind.merge(a.kind(), v, BigDecimal::add);
         } else {
@@ -93,7 +112,7 @@ public final class NetWorthView {
         }
       }
       var net = byKind.values().stream().reduce(liabilities, BigDecimal::add);
-      points.add(new Point(label, byKind, liabilities, net));
+      points.add(new Point(label, month, byKind, kinds, liabilities, net));
     });
 
     var before = period.start().minusMonths(1);
@@ -108,9 +127,14 @@ public final class NetWorthView {
       }
     }
     var last = points.get(points.size() - 1);
-    var positive = last.byKind().values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
     return new Result(
-        points, rows, positive, last.liabilities(), last.net(), netStart, List.copyOf(missing));
+        points,
+        rows,
+        last.assets(),
+        last.liabilities(),
+        last.net(),
+        netStart,
+        List.copyOf(missing));
   }
 
   private static BigDecimal converted(
@@ -131,13 +155,15 @@ public final class NetWorthView {
     return v;
   }
 
-  /** 순자산 선 하나(자산 화면 추이). */
-  public static String lineJson(List<Point> points, String label) {
+  /** 총 자산 · 순자산 선 둘(통계 자산 현황). */
+  public static String linesJson(List<Point> points, String assetsLabel, String netLabel) {
     var labels = points.stream().map(p -> StatsView.jsonString(p.label())).toList();
     return "{\"labels\":["
         + String.join(",", labels)
         + "],\"series\":["
-        + series(label, points.stream().map(Point::net).toList(), "line")
+        + series(assetsLabel, points.stream().map(Point::assets).toList(), "line")
+        + ","
+        + series(netLabel, points.stream().map(Point::net).toList(), "line")
         + "]}";
   }
 

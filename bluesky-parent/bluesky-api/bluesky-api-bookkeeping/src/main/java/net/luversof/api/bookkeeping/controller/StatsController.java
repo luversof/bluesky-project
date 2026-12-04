@@ -103,7 +103,7 @@ public class StatsController {
    * @param userId 요청한 사용자
    * @param start 첫 달
    * @param end 마지막 달(양 끝 포함, 최대 240개월)
-   * @param assetId 이 자산의 내역만(은행이면 연결된 체크카드 내역까지), 없으면 전부
+   * @param assetIds 이 자산들의 내역만(은행이면 연결된 체크카드 내역까지), 없으면 전부
    * @param q 내용 · 메모 부분 일치, 없으면 전부
    * @return 월 · 분류 · 통화별 합계
    */
@@ -113,8 +113,8 @@ public class StatsController {
       @RequestParam UUID userId,
       @RequestParam YearMonth start,
       @RequestParam YearMonth end,
-      @RequestParam(required = false) UUID assetId,
+      @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
       @RequestParam(required = false) String q) {
-    return statsService.categories(bookId, userId, start, end, assetId, q);
+    return statsService.categories(bookId, userId, start, end, assetIds, q);
   }
 }

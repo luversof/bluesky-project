@@ -77,10 +77,10 @@ class BookkeepingStatsLoader {
   /** start ~ end 월 · 분류별 합. */
   Picked<MonthCategoryTotal> categories(
       UUID bookId, UUID userId, Book book, YearMonth start, YearMonth end, String requested) {
-    return categories(bookId, userId, book, start, end, requested, null, null);
+    return categories(bookId, userId, book, start, end, requested, List.of(), null);
   }
 
-  /** 조건(자산 · 검색어)을 건 월 · 분류별 합. 둘 다 null 이면 조건 없음. */
+  /** 조건(자산 여럿 · 검색어)을 건 월 · 분류별 합. 둘 다 비면 조건 없음. */
   Picked<MonthCategoryTotal> categories(
       UUID bookId,
       UUID userId,
@@ -88,12 +88,12 @@ class BookkeepingStatsLoader {
       YearMonth start,
       YearMonth end,
       String requested,
-      UUID assetId,
+      List<UUID> assetIds,
       String q) {
     var all =
-        assetId == null && q == null
+        assetIds.isEmpty() && q == null
             ? statsClient.categories(bookId, userId, start.toString(), end.toString())
-            : statsClient.categories(bookId, userId, start.toString(), end.toString(), assetId, q);
+            : statsClient.categories(bookId, userId, start.toString(), end.toString(), assetIds, q);
     return pick(
         bookId,
         userId,

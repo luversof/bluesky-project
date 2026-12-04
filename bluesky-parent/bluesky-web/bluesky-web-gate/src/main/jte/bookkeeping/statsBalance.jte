@@ -1,0 +1,138 @@
+@import java.time.YearMonth
+@import net.luversof.web.gate.bookkeeping.support.BookkeepingView
+@import net.luversof.web.gate.bookkeeping.support.NetWorthView
+@import net.luversof.web.gate.bookkeeping.support.Period
+@import net.luversof.web.gate.bookkeeping.support.StatsView
+@import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.BalanceScreen
+@param BalanceScreen page
+@param boolean isAuthenticated = false
+@param String username = ""
+@param String profile = "local"
+
+<%-- 통계 › 자산 현황(GLOSSARY.md): 칸 끝 시점의 총 자산 · 부채 · 순자산(기준통화 환산). 월말 = 고른 해의 달마다(이번 달까지), 연말 = 해마다(올해는 이번 달 끝).
+     요약(마지막 칸) → 총 자산 · 순자산 선 → 칸별 표(앞 칸 대비) → 종류별 잔액 표. 자산 필터만 쓴다(검색 · 분류는 숨기되 주소에는 남긴다).
+     달 칸은 그 달의 내역, 해 칸은 그 해의 월말 자산 현황, 종류 칸은 그 종류의 자산으로 거른 내역으로 간다. --%>
+!{ var book = page.book(); }
+!{ var result = page.result(); }
+!{ boolean yearUnit = page.yearUnit(); }
+!{ String cur = page.base(); }
+!{ String title = BookkeepingView.msg("bookkeeping.title.stats"); }
+!{ var current = Period.currentMonth(book.monthStartDay()); }
+!{ String label = BookkeepingView.msg("bookkeeping.stats.mode.balance") + " · " + (yearUnit ? BookkeepingView.msg("bookkeeping.stats.balance.year") : BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(page.year()))); }
+@template._layout.bookkeepingLayout(
+	title = book.name() + " " + title + " " + label,
+	bookId = book.id(),
+	bookName = book.name(),
+	active = "stats",
+	isAuthenticated = isAuthenticated,
+	username = username,
+	profile = profile,
+	content = @`
+		@template._components.ui.pageHeader(title = title, description = label)
+
+		<div class="flex flex-wrap items-center gap-3 mb-4">
+			@template.bookkeeping.fragments.statsTabs(active = "balance", monthHref = page.flowHref(false), yearHref = page.flowHref(true), balanceHref = page.href(yearUnit, page.year()))
+			<nav class="join" aria-label="${BookkeepingView.msg("bookkeeping.stats.balance.unit")}">
+				<a class="join-item btn btn-sm ${yearUnit ? "btn-outline" : "btn-primary"}" aria-current="${yearUnit ? null : "page"}" href="${page.href(false, page.year())}">${BookkeepingView.msg("bookkeeping.stats.balance.month")}</a>
+				<a class="join-item btn btn-sm ${yearUnit ? "btn-primary" : "btn-outline"}" aria-current="${yearUnit ? "page" : null}" href="${page.href(true, page.year())}">${BookkeepingView.msg("bookkeeping.stats.balance.year")}</a>
+			</nav>
+			@if(!yearUnit)
+				@template.bookkeeping.fragments.monthNav(action = "/bookkeeping/" + book.id() + "/stats", years = page.years(), year = page.year(), prevHref = page.href(false, page.year() - 1), nextHref = page.href(false, page.year() + 1), todayHref = page.year() == current.getYear() ? null : page.href(false, current.getYear()), todayLabel = BookkeepingView.msg("bookkeeping.nav.thisYear"), keep = page.navKeep(), yearName = "year")
+			@endif
+		</div>
+
+		@template.bookkeeping.fragments.entrySearch(f = page.filter())
+
+		@if(result == null)
+			@template._components.ui.emptyState(message = BookkeepingView.msg(page.kindAssets().isEmpty() ? "bookkeeping.assets.empty" : "bookkeeping.stats.balance.unavailable"), boxed = true)
+		@else
+			!{ var points = result.points(); }
+			!{ var last = points.get(points.size() - 1); }
+			@if(!result.missing().isEmpty())
+				<p role="status" class="mb-2 text-xs"><span class="badge badge-warning badge-sm">${BookkeepingView.msg("bookkeeping.stats.fxMissing", String.join(", ", result.missing()))}</span></p>
+			@endif
+
+			<section aria-labelledby="bk-bal-summary" class="mb-6">
+				<h2 id="bk-bal-summary" class="sr-only">${label}</h2>
+				@template._components.ui.statStrip(content = @`
+					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.stats.balance.assets") + " (" + cur + ")", value = BookkeepingView.amount(last.assets(), cur))
+					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.liabilities"), value = BookkeepingView.amount(last.liabilities(), cur))
+					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.net"), value = BookkeepingView.amount(last.net(), cur), tone = last.net().signum() < 0 ? "text-error" : "", subBefore = BookkeepingView.msg("bookkeeping.stats.balance.change") + " ", subAmount = (page.change(points.size() - 1).signum() > 0 ? "+" : "") + BookkeepingView.amount(page.change(points.size() - 1), cur))
+				`)
+			</section>
+
+			<section aria-labelledby="bk-bal-trend" class="mb-6">
+				<h2 data-page-section id="bk-bal-trend" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.stats.balance.trend")} (${cur})</h2>
+				!{ var links = points.stream().map(page::cellHref).toList(); }
+				<div class="chart-box h-48">
+					<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${NetWorthView.linesJson(points, BookkeepingView.msg("bookkeeping.stats.balance.assets"), BookkeepingView.msg("bookkeeping.assets.net"))}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.stats.balance.trend")}"></canvas>
+				</div>
+			</section>
+
+			<section aria-labelledby="bk-bal-table" class="mb-6">
+				<h2 data-page-section id="bk-bal-table" class="text-base font-semibold mb-2">${BookkeepingView.msg(yearUnit ? "bookkeeping.stats.balance.table.year" : "bookkeeping.stats.balance.table.month")}</h2>
+				@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">
+					<table class="table data-table" aria-labelledby="bk-bal-table">
+						<thead>
+							<tr>
+								<th scope="col">${BookkeepingView.msg(yearUnit ? "bookkeeping.period.unit.YEAR" : "bookkeeping.period.unit.MONTH")}</th>
+								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.balance.assets")}</th>
+								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.assets.liabilities")}</th>
+								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.assets.net")}</th>
+								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.balance.change")}</th>
+							</tr>
+						</thead>
+						<tbody>
+							@for(int i = 0; i < points.size(); i++)
+								!{ var p = points.get(i); }
+								!{ var change = page.change(i); }
+								<tr>
+									<th scope="row" class="font-normal whitespace-nowrap"><a class="link link-hover" href="${page.cellHref(p)}">${yearUnit ? BookkeepingView.msg("bookkeeping.nav.yearOption", p.label()) : BookkeepingView.monthLabel(p.month())}</a></th>
+									<td class="text-right amount-value">${BookkeepingView.amount(p.assets(), cur)}</td>
+									<td class="text-right amount-value">${BookkeepingView.amount(p.liabilities(), cur)}</td>
+									<td class="text-right amount-value ${p.net().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(p.net(), cur)}</td>
+									<td class="text-right amount-value ${change.signum() < 0 ? "text-error" : ""}">${change.signum() > 0 ? "+" : ""}${BookkeepingView.amount(change, cur)}</td>
+								</tr>
+							@endfor
+						</tbody>
+					</table>
+				</div>`)
+			</section>
+
+			@if(!page.kinds().isEmpty())
+				<section aria-labelledby="bk-bal-kind" class="mb-6">
+					<h2 data-page-section id="bk-bal-kind" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.stats.balance.byKind")}</h2>
+					@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">
+						<table class="table data-table text-xs" aria-labelledby="bk-bal-kind">
+							<thead>
+								<tr>
+									<th scope="col" class="sticky left-0 bg-base-100">${BookkeepingView.msg("bookkeeping.settings.asset.kind")}</th>
+									@for(var p : points)
+										<th scope="col" class="text-right whitespace-nowrap">${yearUnit ? BookkeepingView.msg("bookkeeping.nav.yearOption", p.label()) : BookkeepingView.msg("bookkeeping.nav.monthOption", String.valueOf(p.month().getMonthValue()))}</th>
+									@endfor
+								</tr>
+							</thead>
+							<tbody>
+								@for(var k : page.kinds())
+									<tr>
+										<th scope="row" class="sticky left-0 bg-base-100 font-normal whitespace-nowrap">${BookkeepingView.msg("bookkeeping.assetKind." + k.name())}</th>
+										@for(var p : points)
+											!{ var v = p.kinds().get(k); }
+											<td class="text-right whitespace-nowrap amount-value">
+												@if(v != null)
+													<a class="hover:underline" href="${page.kindHref(p, k)}">${BookkeepingView.amount(v, cur)}</a>
+												@endif
+											</td>
+										@endfor
+									</tr>
+								@endfor
+							</tbody>
+						</table>
+					</div>`)
+				</section>
+			@endif
+		@endif
+
+		@template.bookkeeping.fragments.charts()
+	`
+)

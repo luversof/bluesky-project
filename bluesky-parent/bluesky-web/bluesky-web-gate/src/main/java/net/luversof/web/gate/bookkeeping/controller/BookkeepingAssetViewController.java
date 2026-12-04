@@ -50,10 +50,8 @@ public class BookkeepingAssetViewController {
 
   private static final Logger log = LoggerFactory.getLogger(BookkeepingAssetViewController.class);
 
-  static final int TREND_MONTHS = 12;
-
-  /** 순자산 요약 · 추이. chart 는 순자산 선 JSON. */
-  public record Worth(NetWorthView.Result result, String base, String chart) {}
+  /** 이번 달 끝 순자산 요약(기준통화 환산). 시간에 따른 변화는 통계의 자산 현황이 맡는다. */
+  public record Worth(NetWorthView.Result result, String base) {}
 
   @FunctionalInterface
   interface Action {
@@ -192,7 +190,7 @@ public class BookkeepingAssetViewController {
     var assets = assetClient.list(bookId, userId);
     var end = Period.currentMonth(book.monthStartDay());
     var balances = balances(bookId, userId, end);
-    model.addAttribute("sparks", sparks(balances, end));
+    model.addAttribute("monthEnds", monthEnds(balances));
     model.addAttribute("worth", worth(bookId, userId, book, assets, balances, end));
     model.addAttribute("page", AssetGroups.of(assets));
     model.addAttribute("assets", assets);
@@ -204,28 +202,24 @@ public class BookkeepingAssetViewController {
     return "bookkeeping/assets";
   }
 
-  /** 추이 시작 바로 앞 달부터 이번 달까지 월말 잔액. 곁가지 - 못 불러오면 null(추이 · 미니선 없이 그린다). */
+  /** 지난달 끝과 이번 달 끝 잔액. 곁가지 - 못 불러오면 null(순자산 요약 없이 그린다). */
   private List<AssetMonthBalance> balances(UUID bookId, UUID userId, YearMonth end) {
     try {
-      return statsLoader.balances(bookId, userId, end.minusMonths(TREND_MONTHS), end);
+      return statsLoader.balances(bookId, userId, end.minusMonths(1), end);
     } catch (RuntimeException e) {
       log.warn("bookkeeping asset balances unavailable", e);
       return null;
     }
   }
 
-  /** 자산별 최근 12개월 월말 잔액(미니 추이선). */
-  static Map<UUID, List<BigDecimal>> sparks(List<AssetMonthBalance> balances, YearMonth end) {
+  /** 자산별 [지난달 끝, 이번 달 끝] 잔액 - 체크카드 이번 달 사용액(AssetGroups.monthUsage)에 쓴다. */
+  static Map<UUID, List<BigDecimal>> monthEnds(List<AssetMonthBalance> balances) {
     if (balances == null) {
       return Map.of();
     }
-    var from = end.minusMonths(TREND_MONTHS - 1L);
     var result = new LinkedHashMap<UUID, List<BigDecimal>>();
-    for (var b : balances) {
-      if (!b.month().isBefore(from)) {
-        result.computeIfAbsent(b.assetId(), k -> new ArrayList<>()).add(b.balance());
-      }
-    }
+    balances.forEach(
+        b -> result.computeIfAbsent(b.assetId(), k -> new ArrayList<>()).add(b.balance()));
     return result;
   }
 
@@ -239,19 +233,15 @@ public class BookkeepingAssetViewController {
     if (balances == null || assets.isEmpty()) {
       return null;
     }
-    var start = end.minusMonths(TREND_MONTHS - 1L);
-    var period = new Period(Period.CUSTOM, start, end, Period.Unit.MONTH);
+    var period = new Period(Period.CUSTOM, end, end, Period.Unit.MONTH);
     var result =
         NetWorthView.of(
             balances,
             assets.stream().map(AssetBalance::asset).toList(),
             book.baseCurrency(),
-            statsLoader.rates(bookId, userId, start.minusMonths(1), end),
+            statsLoader.rates(bookId, userId, end.minusMonths(1), end),
             period);
-    return new Worth(
-        result,
-        book.baseCurrency(),
-        NetWorthView.lineJson(result.points(), BookkeepingView.msg("bookkeeping.assets.net")));
+    return new Worth(result, book.baseCurrency());
   }
 
   /** 곁가지 - 못 불러오면 안내만. 결제 달은 오늘이 속한 달과 다음 달. */
