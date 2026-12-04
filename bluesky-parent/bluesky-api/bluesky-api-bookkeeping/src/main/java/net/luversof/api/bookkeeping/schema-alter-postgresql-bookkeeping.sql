@@ -182,3 +182,14 @@ ALTER TABLE "Asset" ADD CONSTRAINT "Asset_kind_check" CHECK ("kind" IN ('CASH', 
 -- ALTER TABLE "Asset" DROP CONSTRAINT IF EXISTS "Asset_kind_check";
 -- ALTER TABLE "Asset" ADD CONSTRAINT "Asset_kind_check" CHECK ("kind" IN ('CASH', 'BANK', 'CREDIT_CARD', 'INVESTMENT', 'LOAN', 'ETC'));
 -- ALTER TABLE "Asset" DROP COLUMN IF EXISTS "linkedAssetId";
+
+-- =====================================================================
+-- 2026-12-05 부동산 종류(REAL_ESTATE) - 편한가계부 "부동산" 그룹
+-- =====================================================================
+-- 다시 실행해도 안전하다. CHECK 바꾸기는 표 한 번 훑기.
+ALTER TABLE "Asset" DROP CONSTRAINT IF EXISTS "Asset_kind_check";
+ALTER TABLE "Asset" ADD CONSTRAINT "Asset_kind_check" CHECK ("kind" IN ('CASH', 'BANK', 'CREDIT_CARD', 'DEBIT_CARD', 'INVESTMENT', 'REAL_ESTATE', 'LOAN', 'ETC'));
+
+-- 되돌리기(REAL_ESTATE 자산이 있으면 실패한다 - 먼저 ETC 로 바꿀 것)
+-- ALTER TABLE "Asset" DROP CONSTRAINT IF EXISTS "Asset_kind_check";
+-- ALTER TABLE "Asset" ADD CONSTRAINT "Asset_kind_check" CHECK ("kind" IN ('CASH', 'BANK', 'CREDIT_CARD', 'DEBIT_CARD', 'INVESTMENT', 'LOAN', 'ETC'));

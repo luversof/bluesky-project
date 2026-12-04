@@ -110,7 +110,7 @@
 | `Category` | id, book_id, parent_id null, kind VARCHAR(10), name, displayOrder INT, hidden BOOL · idx(book_id) |
 | `Entry` | id, book_id, type VARCHAR(10), entryDate DATE, entryTime TIME null, amount NUMERIC(19,4), toAmount NUMERIC(19,4) null, asset_id, toAsset_id null, category_id null, content VARCHAR(200), memo VARCHAR(1000) null, createdBy UUID, createdDate TIMESTAMPTZ · idx(book_id, entryDate), idx(asset_id), idx(toAsset_id), idx(category_id) |
 
-- `Asset.kind` 는 CASH, BANK, CREDIT_CARD, DEBIT_CARD, INVESTMENT, LOAN, ETC 중 하나다. DEBIT_CARD(체크카드)는 연결 계좌 `linkedAssetId`(같은 가계부의 BANK)를 가진다(9절).
+- `Asset.kind` 는 CASH, BANK, CREDIT_CARD, DEBIT_CARD, INVESTMENT, REAL_ESTATE, LOAN, ETC 중 하나다. REAL_ESTATE(부동산, 2026-12-05)는 계산이 투자 · 기타와 같고 화면에서 따로 묶을 뿐이다. 편한가계부 그룹은 이름으로 종류에 대응하고(`Mmbak.GROUP_KIND`), 없는 이름은 ETC. DEBIT_CARD(체크카드)는 연결 계좌 `linkedAssetId`(같은 가계부의 BANK)를 가진다(9절).
 - 금액은 `CHECK (amount > 0)` 로 막는다.
 - type 별 칼럼 조합(이체 칼럼 · 분류 유무 · 자기 자신으로 이체 금지)은 DB `ck_entry_typeColumns` 로도 막는다. OWNER 1명은 부분 유니크 인덱스(`uk_bookMember_owner`)로 막는다.
 - 같은 가계부 여부, 분류 kind 일치, 같은 통화 이체의 `toAmount = amount` 는 서비스에서 검증한다.

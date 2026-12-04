@@ -61,6 +61,8 @@ final class Mmbak {
           AssetKind.CREDIT_CARD,
           "투자",
           AssetKind.INVESTMENT,
+          "부동산",
+          AssetKind.REAL_ESTATE,
           "대출",
           AssetKind.LOAN,
           "마이너스 통장",

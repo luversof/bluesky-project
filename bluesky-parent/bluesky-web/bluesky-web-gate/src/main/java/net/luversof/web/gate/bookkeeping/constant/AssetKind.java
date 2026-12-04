@@ -8,6 +8,7 @@ public enum AssetKind {
   /** 체크카드: 잔액은 사용 누적(음수)이라 화면은 이번 달 사용액 · 연결 계좌를 보인다. */
   DEBIT_CARD,
   INVESTMENT,
+  REAL_ESTATE,
   LOAN,
   ETC;
 

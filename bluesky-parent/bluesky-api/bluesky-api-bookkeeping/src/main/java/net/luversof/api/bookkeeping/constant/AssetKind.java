@@ -12,6 +12,8 @@ public enum AssetKind {
    */
   DEBIT_CARD,
   INVESTMENT,
+  /** 부동산(2026-12-05). 계산은 투자 · 기타와 같고 화면에서 따로 묶는다. */
+  REAL_ESTATE,
   LOAN,
   ETC
 }

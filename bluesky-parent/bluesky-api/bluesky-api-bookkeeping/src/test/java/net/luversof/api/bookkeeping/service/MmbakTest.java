@@ -183,6 +183,7 @@ class MmbakTest {
     assertThat(Mmbak.kind(" 저축 ")).isEqualTo(AssetKind.BANK);
     assertThat(Mmbak.kind("체크카드")).isEqualTo(AssetKind.DEBIT_CARD);
     assertThat(Mmbak.kind("투자")).isEqualTo(AssetKind.INVESTMENT);
+    assertThat(Mmbak.kind("부동산")).isEqualTo(AssetKind.REAL_ESTATE);
     assertThat(Mmbak.kind("대출")).isEqualTo(AssetKind.LOAN);
     assertThat(Mmbak.kind("보험")).isEqualTo(AssetKind.ETC);
     assertThat(Mmbak.kind(null)).isEqualTo(AssetKind.ETC);
