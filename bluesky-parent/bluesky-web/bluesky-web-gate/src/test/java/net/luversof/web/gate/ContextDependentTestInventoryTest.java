@@ -47,10 +47,10 @@ class ContextDependentTestInventoryTest {
 
   /**
    * 컨텍스트를 띄우는 것으로 알려진 클래스. 실측 2026-09-07: 이 다섯 개가 오류 9 건을 냈다(가계부 BookkeepingClientTest 는 2026-11-03
-   * 개편 때 삭제).
+   * 개편 때, BasicTest 는 2026-11-29 라이브러리 동작만 보던 시험이라 삭제).
    */
   private static final List<String> KNOWN =
-      List.of("BasicTest.java", "BlogArticleTest.java", "BoardArticleTest.java", "BoardTest.java");
+      List.of("BlogArticleTest.java", "BoardArticleTest.java", "BoardTest.java");
 
   private static final String SELF = "ContextDependentTestInventoryTest.java";
 
