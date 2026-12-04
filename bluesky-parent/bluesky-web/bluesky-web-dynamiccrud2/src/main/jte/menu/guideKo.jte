@@ -4,9 +4,9 @@
 @param boolean setup
 <div data-guide-tabs>
 	@if(setup)
-	<div class="app-nav w-fit mb-4" role="tablist" aria-label="가이드">
-		<button type="button" class="app-nav-link" role="tab" aria-selected="true" aria-controls="setup">설정(관리 화면)</button>
-		<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="use-screen">사용 화면</button>
+	<div class="tabs tabs-box w-fit mb-4" role="tablist" aria-label="가이드">
+		<button type="button" class="tab" role="tab" aria-selected="true" aria-controls="setup">설정(관리 화면)</button>
+		<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="use-screen">사용 화면</button>
 	</div>
 
 	<div id="setup" role="tabpanel" aria-label="설정(관리 화면)">
@@ -22,12 +22,12 @@
 		</section>
 
 		<div data-guide-tabs>
-			<div class="app-nav w-fit guide-subtabs" role="tablist" aria-label="설정 단계">
-				<button type="button" class="app-nav-link" role="tab" aria-selected="true" aria-controls="start">1. 프로젝트 · 메뉴 만들기</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="query">2. 조회 쿼리 · 검색</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="edit">3. 입력 · 수정 · 삭제</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="fields">4. 테이블 필드</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="manage">이력 · 망복사 · JSON</button>
+			<div class="tabs tabs-box w-fit guide-subtabs" role="tablist" aria-label="설정 단계">
+				<button type="button" class="tab" role="tab" aria-selected="true" aria-controls="start">1. 프로젝트 · 메뉴 만들기</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="query">2. 조회 쿼리 · 검색</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="edit">3. 입력 · 수정 · 삭제</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="fields">4. 테이블 필드</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="manage">이력 · 망복사 · JSON</button>
 			</div>
 
 			<div id="start" role="tabpanel" aria-label="1. 프로젝트 · 메뉴 만들기">
@@ -57,7 +57,7 @@
 						<li><b>메뉴 복사</b>: 쿼리 · 검색 설정까지 그대로, 숨김 상태로 만듭니다. 고친 뒤 보이게 켜세요.</li>
 					</ul>
 				</section>
-				<p class="guide-next"><a class="link" href="#query">다음: 2. 조회 쿼리 · 검색 →</a></p>
+				<p class="guide-next"><a class="link link-hover" href="#query">다음: 2. 조회 쿼리 · 검색 →</a></p>
 			</div>
 
 			<div id="query" role="tabpanel" aria-label="2. 조회 쿼리 · 검색" hidden>
@@ -69,14 +69,14 @@
 		<li><b>쿼리 테스트</b>: 실행하지 않고 DB 에 검사만 받아 파라미터 · 결과 컬럼 표를 다시 만듭니다. 저장할 때도 같은 검사를 하며, 문제가 있으면 저장되지 않습니다.</li>
 		<li><b>기본 쿼리 다시 만들기</b>(쿼리 편집): 테이블 컬럼이 바뀌었을 때 지금 테이블에 맞는 초안으로 바꿉니다.</li>
 		<li><b>목록 표시 여부</b>(메뉴 관리): 조회 결과 칸마다 목록에 보일지 고릅니다. 숨긴 칸은 목록과 행 자세히에서 빠지고 수정에는 보입니다. ⠿ 로 칸 순서를 바꾸면 조회 쿼리의 SELECT 순서가 바뀝니다.</li>
-						<li>메뉴마다 열 제목을 다르게 하려면 조회 쿼리에서 별칭을 씁니다(<a class="link" href="#fields">4. 테이블 필드</a>의 라벨 참고).</li>
+						<li>메뉴마다 열 제목을 다르게 하려면 조회 쿼리에서 별칭을 씁니다(<a class="link link-hover" href="#fields">4. 테이블 필드</a>의 라벨 참고).</li>
 	</ul>
 				</section>
 				<section id="search">
 	<h2>검색 설정</h2>
 	<p>조회 쿼리를 고치지 않고 목록 위에 검색칸을 둡니다. <b>+ 검색칸 추가</b>로 결과 컬럼을 고르고, ⠿ 로 순서를 바꿉니다.</p>
 	<ul>
-		<li><b>검색 방식</b>: 부분 일치 · 앞부분 일치 · 완전 일치 · 범위. 고른 방식이 인덱스를 쓰는지 배지로 보입니다(부분 · 앞부분 일치는 쓰지 못합니다). 인덱스를 쓰지 못하는 검색칸 · 통합 검색이 있으면 메뉴 관리 제목 아래에 경고가 보입니다 - 사용 화면 조회는 <a class="link" href="#use">10초 시간 제한</a>이 있습니다.</li>
+		<li><b>검색 방식</b>: 부분 일치 · 앞부분 일치 · 완전 일치 · 범위. 고른 방식이 인덱스를 쓰는지 배지로 보입니다(부분 · 앞부분 일치는 쓰지 못합니다). 인덱스를 쓰지 못하는 검색칸 · 통합 검색이 있으면 메뉴 관리 제목 아래에 경고가 보입니다 - 사용 화면 조회는 <a class="link link-hover" href="#use">10초 시간 제한</a>이 있습니다.</li>
 		<li><b>고르기</b>: 검색칸을 무엇으로 채울지.
 			<ul>
 				<li><b>직접 입력</b>: 입력칸</li>
@@ -90,7 +90,7 @@
 		<li><b>통합 검색 대상</b>: 검색어 하나로 고른 글자 컬럼들을 함께 찾습니다(대소문자 무시).</li>
 	</ul>
 				</section>
-				<p class="guide-next"><a class="link" href="#edit">다음: 3. 입력 · 수정 · 삭제 →</a></p>
+				<p class="guide-next"><a class="link link-hover" href="#edit">다음: 3. 입력 · 수정 · 삭제 →</a></p>
 			</div>
 
 			<div id="edit" role="tabpanel" aria-label="3. 입력 · 수정 · 삭제" hidden>
@@ -106,7 +106,7 @@
 			</ul>
 		</li>
 		<li>WHERE 에 파라미터가 없는 UPDATE · DELETE(전체 행을 바꾸는 쿼리)는 저장하지 않습니다.</li>
-						<li>행 키가 없는 입력 쿼리에는 사용 화면에 <b>엑셀로 (쿼리 이름)</b> 단추가 함께 생깁니다(<a class="link" href="#use-excel">엑셀</a>).</li>
+						<li>행 키가 없는 입력 쿼리에는 사용 화면에 <b>엑셀로 (쿼리 이름)</b> 단추가 함께 생깁니다(<a class="link link-hover" href="#use-excel">엑셀</a>).</li>
 	</ul>
 				</section>
 				<section id="query-run">
@@ -122,11 +122,11 @@
 			</ul>
 		</li>
 		<li><b>반영</b>: 검사가 통과하면 나옵니다. 확인창에 지금 망 이름(설정 <code>net-name</code>, 예: [RC])이 보이니 확인하고 누르세요. 문장 전부가 한 번에 반영되거나, 하나라도 실패하면 전부 취소됩니다. 검사한 뒤 쿼리를 고치면 반영되지 않으니 다시 검사하세요.</li>
-		<li>반영한 쿼리(문장 · 행 수)는 <a class="link" href="#history">변경 이력</a>에 <b>쿼리 실행(변경)</b>으로 남습니다. 되돌리기는 없으니, 되돌릴 쿼리는 직접 준비하세요.</li>
+		<li>반영한 쿼리(문장 · 행 수)는 <a class="link link-hover" href="#history">변경 이력</a>에 <b>쿼리 실행(변경)</b>으로 남습니다. 되돌리기는 없으니, 되돌릴 쿼리는 직접 준비하세요.</li>
 		<li>검사도 실제로 실행한 뒤 되돌리는 것이라 자동 증가 번호는 건너뛸 수 있고, DB 밖으로 나가는 부작용(연결 서버 호출 등)은 되돌리지 못합니다.</li>
 	</ul>
 				</section>
-				<p class="guide-next"><a class="link" href="#fields">다음: 4. 테이블 필드 →</a></p>
+				<p class="guide-next"><a class="link link-hover" href="#fields">다음: 4. 테이블 필드 →</a></p>
 			</div>
 
 			<div id="fields" role="tabpanel" aria-label="4. 테이블 필드" hidden>
@@ -143,12 +143,12 @@
 		<li><b>도움말</b>: 입력 · 수정 폼에서 라벨 옆 ⓘ 에 마우스를 올리면 보이는 설명.</li>
 		<li><b>정렬 허용</b>: 목록에서 열 제목을 눌러 정렬할 수 있게 합니다. 처음엔 인덱스 첫 컬럼만 켜지고, 인덱스를 쓰는지 함께 보여 줍니다.</li>
 		<li><b>수정</b>: 수정 작업에서 값을 바꿀 수 있는지. PK · unique · 자동 증가는 처음에 꺼져 있습니다.</li>
-		<li><b>망복사 행 구분 칸</b>(테이블마다): 다른 망으로 데이터를 복사할 때 받는 망에 같은 행이 있는지 가리는 칸(<a class="link" href="#netcopy">망복사</a>). 자동 증가가 아닌 PK · 유니크 키가 있으면 그것을 쓰고, 둘 다 없을 때만 씁니다.</li>
+		<li><b>망복사 행 구분 칸</b>(테이블마다): 다른 망으로 데이터를 복사할 때 받는 망에 같은 행이 있는지 가리는 칸(<a class="link link-hover" href="#netcopy">망복사</a>). 자동 증가가 아닌 PK · 유니크 키가 있으면 그것을 쓰고, 둘 다 없을 때만 씁니다.</li>
 	</ul>
 					<p class="hint">칸이 많아 <b>기본 · 목록 표시 · 입력 도움</b> 탭으로 나뉩니다. 고친 칸은 테두리 색이 바뀌고(숨은 탭에 고친 칸이 있으면 탭에 점), 표 아래 <b>저장</b>을 누르면 고친 필드를 한 번에 저장합니다(저장하지 않고 화면을 떠나면 묻습니다).</p>
 	<p class="hint">값 목록 · 날짜 형식은 보이는 모양만 바꿉니다. 엑셀 · JSON · 변경 이력은 저장값 그대로입니다. 테이블 컬럼이 바뀌면 <b>컬럼 다시 읽기</b>를 누르세요(직접 바꾼 정렬 허용 · 수정은 덮어쓰지 않습니다).</p>
 				</section>
-				<p class="guide-next"><a class="link" href="#manage">다음: 이력 · 망복사 · JSON →</a></p>
+				<p class="guide-next"><a class="link link-hover" href="#manage">다음: 이력 · 망복사 · JSON →</a></p>
 			</div>
 
 			<div id="manage" role="tabpanel" aria-label="이력 · 망복사 · JSON" hidden>
@@ -186,7 +186,7 @@
 		<li>메뉴마다 주소 · 파라미터 · 예시는 메뉴 관리 화면의 <b>JSON 호출</b> 카드에 있습니다.</li>
 		<li>관리(프로젝트 · 메인 메뉴 · 메뉴 · 쿼리 · 검색 설정 · 필드 · 변경 이력 · 되돌리기)도 <code>/admin/api/…</code> 로 부를 수 있습니다(설정 관리 권한).</li>
 	</ul>
-	<p>모든 JSON 호출의 주소 · 본문 · 응답은 <a class="link" href="/swagger-ui.html">API 문서(Swagger UI)</a>에서 보고 바로 시험할 수 있습니다(위 목록에서 사용 화면 · 관리 묶음을 고름).</p>
+	<p>모든 JSON 호출의 주소 · 본문 · 응답은 <a class="link link-hover" href="/swagger-ui.html">API 문서(Swagger UI)</a>에서 보고 바로 시험할 수 있습니다(위 목록에서 사용 화면 · 관리 묶음을 고름).</p>
 				</section>
 			</div>
 		</div>
@@ -196,11 +196,11 @@
 	<div id="use-screen" role="tabpanel" aria-label="사용 화면" hidden="${setup}">
 		<p class="mb-4"><b>전체 메뉴</b>(왼쪽 위 로고, 또는 상단 프로젝트 목록 맨 아래 <b>전체 메뉴 보기</b>)에서 메뉴를 고르면 열리는, 데이터를 보고 고치는 화면입니다. 주소는 <code>/프로젝트/메인 메뉴/메뉴</code> 입니다.</p>
 		<div data-guide-tabs>
-			<div class="app-nav w-fit guide-subtabs" role="tablist" aria-label="사용 화면 기능">
-				<button type="button" class="app-nav-link" role="tab" aria-selected="true" aria-controls="use-nav">메뉴 이동</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="use">검색 · 목록</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="use-edit">입력 · 수정 · 삭제</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="use-excel">엑셀</button>
+			<div class="tabs tabs-box w-fit guide-subtabs" role="tablist" aria-label="사용 화면 기능">
+				<button type="button" class="tab" role="tab" aria-selected="true" aria-controls="use-nav">메뉴 이동</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="use">검색 · 목록</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="use-edit">입력 · 수정 · 삭제</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="use-excel">엑셀</button>
 			</div>
 
 			<div id="use-nav" role="tabpanel" aria-label="메뉴 이동">
@@ -234,7 +234,7 @@
 					<ul>
 						<li>같은 화면을 다시 조회하면(다시 검색 · 새로 고침) 앞에서 돌던 조회는 멈춥니다. 느린 조회가 쌓여 화면이 안 뜨지 않게 하려는 것입니다.</li>
 						<li>한 연결에 조회가 몰리면(동시에 5개) 잠시 뒤 다시 검색하라는 안내가 보입니다.</li>
-						<li>@if(setup)<a class="link" href="#json">JSON 호출</a>@else JSON 호출@endif도 시간 제한 · 몰림 제한은 같습니다(앞 조회를 멈추지는 않습니다). 엑셀 내려받기는 30초입니다.</li>
+						<li>@if(setup)<a class="link link-hover" href="#json">JSON 호출</a>@else JSON 호출@endif도 시간 제한 · 몰림 제한은 같습니다(앞 조회를 멈추지는 않습니다). 엑셀 내려받기는 30초입니다.</li>
 					</ul>
 				</section>
 			</div>
@@ -247,10 +247,10 @@
 						<li>입력칸이 비어 있을 때 흐린 예시 글자(placeholder)가 보이고, 라벨 옆 ⓘ 에 마우스를 올리면 도움말이 보입니다.</li>
 						<li>수정 · 삭제는 목록을 연 뒤 다른 사람이 그 행을 바꿨으면 거부됩니다. 목록을 다시 열고 하세요.</li>
 						@if(setup)
-						<li>입력 · 수정 · 삭제한 기록은 메뉴 관리의 <a class="link" href="#history">변경 이력</a>(데이터 변경)에 남고, 수정 · 삭제는 거기서 되돌릴 수 있습니다.</li>
+						<li>입력 · 수정 · 삭제한 기록은 메뉴 관리의 <a class="link link-hover" href="#history">변경 이력</a>(데이터 변경)에 남고, 수정 · 삭제는 거기서 되돌릴 수 있습니다.</li>
 						@endif
 						@if(setup)
-						<li>체크한 행을 다른 망으로 보내는 <b>○○망으로 내보내기</b>는 <a class="link" href="#netcopy">망복사</a>를 보세요.</li>
+						<li>체크한 행을 다른 망으로 보내는 <b>○○망으로 내보내기</b>는 <a class="link link-hover" href="#netcopy">망복사</a>를 보세요.</li>
 						@endif
 					</ul>
 				</section>

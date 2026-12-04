@@ -59,25 +59,30 @@ class SharedTokensTest {
   }
 
   @Test
-  void dynamiccrud2TakesSharedComponentsItImports() throws IOException {
+  void dynamiccrud2TakesEverySharedComponent() throws IOException {
     var css = Files.readString(DYNAMICCRUD2, StandardCharsets.UTF_8);
-    for (String file : new String[] {"button", "card", "badge", "table", "input", "alert"}) {
-      assertThat(css).contains(UI + "components/" + file + ".css\";");
+    assertThat(css).contains(UI + "components.css\";");
+    // 공통 파일에 있는 클래스를 줄 맨 앞에서 그대로 정의하면(.link { · .label, …) 공통을 덮는다.
+    // .checkbox.is-dirty 처럼 상태를 덧붙이는 것은 괜찮다.
+    var classes = new java.util.TreeSet<String>();
+    try (Stream<Path> files = Files.list(GateCss.UI.resolve("components"))) {
+      for (Path f : files.toList()) {
+        var m =
+            Pattern.compile("\\.([a-zA-Z][\\w-]*)")
+                .matcher(
+                    Files.readString(f, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", ""));
+        while (m.find()) {
+          classes.add(m.group(1));
+        }
+      }
     }
-    for (String sel :
-        new String[] {
-          ".btn",
-          ".card",
-          ".badge",
-          ".table",
-          ".alert",
-          ".input, .select, .textarea",
-          ".input-sm, .select-sm"
-        }) {
-      assertThat(css)
-          .as("dynamiccrud2 main.css 가 " + sel + " 를 다시 정의한다 - 공통 파일을 쓴다")
-          .doesNotContainPattern(defines(sel));
+    List<String> redefined = new ArrayList<>();
+    for (String c : classes) {
+      if (Pattern.compile("(?m)^\\t\\." + Pattern.quote(c) + "\\s*[{,]").matcher(css).find()) {
+        redefined.add(c);
+      }
     }
+    assertThat(redefined).as("dynamiccrud2 main.css 가 공통 클래스를 다시 정의한다").isEmpty();
   }
 
   /** 카드 표면을 덮는 유틸리티 - 유틸리티 층이 공통 .card 를 이겨, 붙인 화면만 다른 카드가 된다(gate 카드가 그랬다, 2026-12-04). */

@@ -25,7 +25,7 @@
 	<ol class="text-sm grid gap-1 list-decimal pl-5">
 		<li>
 			${t("menu.bulk.step.template")}
-			<a class="link" href="${menuPath}/action/${queryId}/bulk-template">${t("menu.bulk.template")}</a>
+			<a class="link link-hover" href="${menuPath}/action/${queryId}/bulk-template">${t("menu.bulk.template")}</a>
 			<span class="hint">(${String.join(" · ", form.headers())})</span>
 		</li>
 		<li>${t("menu.bulk.step.fill", MenuPageService.BULK_MAX_ROWS)}</li>

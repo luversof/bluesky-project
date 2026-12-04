@@ -13,7 +13,7 @@
 
 <div class="${inline ? "flex items-center gap-2" : ""} ${cssClass}">
 	<div class="flex items-center gap-1 ${inline ? "shrink-0" : ""}">
-		<label class="label ${inline ? "mb-0 whitespace-nowrap" : ""}" for="${forId}">${label}@if(required) <span class="text-error">*</span>@endif</label>
+		<label class="label-text ${inline ? "whitespace-nowrap" : "block mb-1"}" for="${forId}">${label}@if(required) <span class="text-error">*</span>@endif</label>
 		@if(help != null)@template._components.help(text = help, label = t("common.helpFor", label), forId = forId)@endif
 	</div>
 	${content}

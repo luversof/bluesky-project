@@ -7,7 +7,7 @@
 
 <%-- 공통 컴포넌트 견본(2026-12-04 사용자: "공통 컴포넌트를 확인할 수 있는 페이지"). bluesky-web-ui/components/ 의 클래스를
      파일 순서대로 한 벌씩 그린다 - 공통 CSS 를 고친 뒤 여기서 라이트 · 다크(머리글의 테마 단추)를 함께 본다.
-     dynamiccrud2 는 이 중 단추 · 카드 · 배지 · 표 · 입력칸 · 알림을 가져간다. 메뉴에는 없다(/dev/components 로 직접 연다).
+     gate · dynamiccrud2 모두 전부 가져간다. 메뉴에는 없다(/dev/components 로 직접 연다).
      가짜 데이터만 쓰고, 개발용이라 문구는 한국어로만 둔다. 고르는 화면(후보 비교)은 /dev/ui-catalog. --%>
 !{
 	String box = "flex flex-wrap items-center gap-2 rounded-box border border-base-300/60 p-3";

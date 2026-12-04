@@ -10,15 +10,15 @@
 
 <dl class="grid gap-x-6 gap-y-1 grid-cols-[auto_1fr] sm:flex sm:flex-wrap sm:items-baseline ${cssClass}">
 	<div class="contents sm:flex sm:items-baseline sm:gap-2">
-		<dt class="label">connection</dt>
+		<dt class="label-text">connection</dt>
 		<dd class="font-mono text-sm">${dbTable.getConnectionName()}</dd>
 	</div>
 	<div class="contents sm:flex sm:items-baseline sm:gap-2">
-		<dt class="label">${t("source.dbType")}</dt>
+		<dt class="label-text">${t("source.dbType")}</dt>
 		<dd class="text-sm">${databaseType}</dd>
 	</div>
 	<div class="contents sm:flex sm:items-baseline sm:gap-2">
-		<dt class="label">${targetNoun}</dt>
+		<dt class="label-text">${targetNoun}</dt>
 		<dd class="font-mono text-sm">${dbTable.getCatalogName() == null || dbTable.getSchemaName() != null ? "" : dbTable.getCatalogName() + "."}${dbTable.getSchemaName() == null ? "" : dbTable.getSchemaName() + "."}${dbTable.getTableName()}</dd>
 	</div>
 </dl>

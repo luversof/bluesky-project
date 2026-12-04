@@ -109,7 +109,7 @@
 					<tr>
 						<td class="w-px"><span class="badge ${query.getKind() == QueryKind.READ ? "badge-primary" : ""}">${query.getKind().name()}</span></td>
 						!{var editUrl = "/admin/menu/" + menuId + "/query/" + query.getId();}
-						<td class="whitespace-nowrap"><a class="link" href="${editUrl}" hx-get="${editUrl}" hx-target="#queryPanel">${query.getName()}</a></td>
+						<td class="whitespace-nowrap"><a class="link link-hover" href="${editUrl}" hx-get="${editUrl}" hx-target="#queryPanel">${query.getName()}</a></td>
 						<td class="whitespace-nowrap">${query.getAuthority() == null ? t("admin.query.menuAuthority") : query.getAuthority()}</td>
 						<td class="font-mono text-xs max-w-0 w-full truncate" title="${query.getQueryText()}">${query.getQueryText()}</td>
 						<td class="w-px">

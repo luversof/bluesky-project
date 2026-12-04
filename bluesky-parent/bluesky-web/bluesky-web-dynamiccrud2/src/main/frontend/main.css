@@ -1,11 +1,6 @@
 @import "tailwindcss";
 @import "../../../../bluesky-web-ui/tokens.css";
-@import "../../../../bluesky-web-ui/components/button.css";
-@import "../../../../bluesky-web-ui/components/card.css";
-@import "../../../../bluesky-web-ui/components/badge.css";
-@import "../../../../bluesky-web-ui/components/table.css";
-@import "../../../../bluesky-web-ui/components/input.css";
-@import "../../../../bluesky-web-ui/components/alert.css";
+@import "../../../../bluesky-web-ui/components.css";
 @source "../jte";
 @source "../resources/static/js";
 @source "../java/net/luversof/web/dynamiccrud2/domain/InputType.java";
@@ -22,8 +17,8 @@
 	:where(p, h1, h2, h3, li, label, .btn, .badge):not(:where(table *)) { word-break: keep-all; overflow-wrap: anywhere; }
 }
 
-/* 컴포넌트 - 단추 · 카드 · 배지 · 표 · 입력칸 · 알림은 공통(bluesky-web-ui/components/)을 쓴다(2026-12-04 사용자).
-   카드 안쪽 여백은 마크업의 p-4. 라벨 · 링크 · 체크박스는 gate 와 모양이 달라 아직 이 앱 것을 쓴다. */
+/* 컴포넌트 - daisyUI 이름의 컴포넌트는 전부 공통(bluesky-web-ui/components.css)을 쓴다(2026-12-04 사용자: 전부 공통으로).
+   여기는 이 앱에만 있는 것(모달 · 고른 검색칸 · 상단 앱 이동 등)만 둔다. 카드 안쪽 여백은 마크업의 p-4. */
 @layer components {
 	/* .btn:hover 가 특이도가 높아 덮으면 회색 바탕에 흰 글자가 된다(2026-11-17 실측) */
 	.btn-error:hover { background-color: color-mix(in oklab, var(--color-error) 88%, black); }
@@ -248,11 +243,6 @@
 	   .select 의 화살표 자리(padding-right)를 덮어 글자와 화살표가 겹친다(2026-12-04 실측) */
 	.input:disabled, .select:disabled { opacity: .45; cursor: not-allowed; }
 	.textarea.code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8125rem; line-height: 1.5; }
-	.checkbox { width: 1rem; height: 1rem; accent-color: var(--color-primary); }
-	.label {
-		display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem;
-		color: color-mix(in oklab, var(--color-base-content) 78%, transparent);
-	}
 
 	/* 고른 검색칸 한 줄(_components/searchFieldRow) */
 	.pick-row {
@@ -263,7 +253,7 @@
 
 	/* 가이드 화면(menu/guide): 위 탭(설정 · 사용 화면) > 작은 탭(단계 · 기능) > 절마다 카드. 절 · 탭 줄로 옮길 때 위에 붙은 헤더(3.5rem)에
 	   제목이 가리지 않게 scroll-margin(사용자 지적 12-02) */
-	.guide-subtabs { flex-wrap: wrap; gap: 0.25rem; margin-bottom: 1rem; }
+	.guide-subtabs { margin-bottom: 1rem; }
 	.guide-doc [role="tablist"] { scroll-margin-top: 4.5rem; }
 	.guide-next { margin-bottom: 1rem; text-align: right; font-size: 0.875rem; }
 	.guide-doc section {
@@ -300,9 +290,6 @@
 	.app-nav-link:hover { color: var(--color-base-content); }
 	.app-nav-link[aria-current="page"], .app-nav-link[aria-selected="true"] { background-color: var(--color-base-100); color: var(--color-base-content); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
 
-	/* 눌러서 다른 화면으로 가는 글자 링크: 링크 색 + 마우스 올리면 밑줄 */
-	.link { color: var(--color-primary); font-weight: 500; }
-	.link:hover { text-decoration: underline; }
 
 	/* 인덱스 사용 여부(검색 방식마다) */
 	.index-badge { font-size: 0.75rem; min-width: 0; }

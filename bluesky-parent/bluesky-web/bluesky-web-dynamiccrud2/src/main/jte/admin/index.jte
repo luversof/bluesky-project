@@ -114,7 +114,7 @@
 											@template._components.dragHandle(name = menu.getName())
 											<%-- 프로젝트 · 메인 메뉴와 같게 ✎ 로 그 자리에서 이름 · 주소 이름을 고친다(나머지 설정은 이름을 눌러 메뉴 설정 화면) --%>
 											<div class="flex items-center gap-2" data-hidden-by="rename-m-${menuId}">
-												<a class="link" href="/admin/menu/${menuId}" title="${t("admin.openMenu")}">${menu.getName()}</a>
+												<a class="link link-hover" href="/admin/menu/${menuId}" title="${t("admin.openMenu")}">${menu.getName()}</a>
 												<a class="hint font-mono hover:underline" href="/${project.getCode()}/${mainMenu.getCode()}/${menu.getCode()}" title="${t("admin.openUse")}">/${menu.getCode()}</a>
 												@if(menu.getAuthority() != null)
 													<span class="badge">${menu.getAuthority()}</span>

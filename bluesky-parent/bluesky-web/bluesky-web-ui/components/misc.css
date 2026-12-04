@@ -36,7 +36,7 @@
 	.tabs-box { background-color: var(--color-base-200); border-radius: var(--radius-box); padding: 0.25rem; gap: 0.25rem; }
 	.tab { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2rem; padding-inline: 0.75rem;
 		font-size: 0.875rem; cursor: pointer; border-radius: var(--radius-field); color: color-mix(in oklab, var(--color-base-content) 70%, transparent); }
-	.tab-active, .tab.tab-active, .tab[aria-selected="true"] { background-color: var(--color-base-100); color: var(--color-base-content); font-weight: 600; }
+	.tab-active, .tab.tab-active, .tab[aria-selected="true"], .tab[aria-current="page"] { background-color: var(--color-base-100); color: var(--color-base-content); font-weight: 600; }
 	/* 탭 줄이 글자에 비해 좁으면 탭을 줄이지 않고 줄 안에서 가로로 스크롤한다(사용자 선택 2026-09-17: 큰 글꼴 + 폰 폭 세로 글자).
 	   flex-1 탭은 자리가 남으면 똑같이 나누고, 모자라면 제 글자 폭 밑으로 줄지 않는다 - 전에는 높이 2rem 탭 안에서 글자가 여러 줄로
 	   접혀 탭 밖으로 넘쳤다. 실측(브라우저 기본 글꼴 설정): 글꼴 200% 375px 시뮬레이터 탭 "지속가능성" 5 줄 · 자산 성장 표 탭 4 ~ 7 줄,
@@ -156,7 +156,9 @@
 	.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--color-base-300); }
 
 	/* ---- link ---- */
-	.link { text-decoration: underline; cursor: pointer; }
+	/* 강조색 · 중간 굵기 - 글자만으로도 누를 수 있는 것이 보인다(2026-12-04 사용자: dynamiccrud2 모양으로 전부 공통).
+	   예전엔 색이 없어 마우스를 올려야 밑줄로만 링크인 줄 알았다. 카드 머리 링크처럼 앱이 더 구체적인 선택자로 덮는 것은 그대로다. */
+	.link { color: var(--color-primary); font-weight: 500; text-decoration: underline; cursor: pointer; }
 	.link-hover { text-decoration: none; }
 	.link-hover:hover { text-decoration: underline; }
 

@@ -40,7 +40,7 @@
 	<%-- 함께 쓰는 메뉴는 안내를 펼치지 않아도 바로 가게 늘 보인다(사용자 요청 12-02) --%>
 	@if(!sharedMenus.isEmpty())
 		<p class="text-sm mb-4">${t("admin.table.sharedMenus", targetNoun, sharedMenus.size())}
-			@for(var i = 0; i < sharedMenus.size(); i++)@if(i > 0) · @endif<a class="link" href="${sharedMenus.get(i).href()}">${sharedMenus.get(i).label()}</a>@endfor
+			@for(var i = 0; i < sharedMenus.size(); i++)@if(i > 0) · @endif<a class="link link-hover" href="${sharedMenus.get(i).href()}">${sharedMenus.get(i).label()}</a>@endfor
 		</p>
 	@endif
 	<%-- 정렬 허용을 정할 때 보도록 필드 표 위에 둔다(메뉴 관리 화면과 같은 표) --%>
@@ -65,9 +65,9 @@
 	`, body = @`
 	@template._components.sourceInfo(dbTable = dbTable, databaseType = databaseType, targetNoun = targetNoun, cssClass = "mb-3 pb-3 border-b border-base-300")
 	<div data-field-tab="basic">
-	<div class="app-nav w-fit mb-2" role="tablist" aria-label="${t("admin.table.tabs")}">
+	<div class="tabs tabs-box w-fit mb-2" role="tablist" aria-label="${t("admin.table.tabs")}">
 		@for(var tab : java.util.List.of("basic", "display", "input"))
-			<button type="button" class="app-nav-link" role="tab" aria-selected="${"basic".equals(tab)}" data-field-tab-btn="${tab}">${t("admin.table.tab." + tab)}<span class="tab-dot" hidden></span></button>
+			<button type="button" class="tab" role="tab" aria-selected="${"basic".equals(tab)}" data-field-tab-btn="${tab}">${t("admin.table.tab." + tab)}<span class="tab-dot" hidden></span></button>
 		@endfor
 	</div>
 	<div class="relative overflow-x-auto">

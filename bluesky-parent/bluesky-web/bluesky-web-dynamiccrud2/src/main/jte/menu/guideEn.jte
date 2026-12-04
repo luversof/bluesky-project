@@ -2,9 +2,9 @@
 @param boolean setup
 <div data-guide-tabs>
 	@if(setup)
-	<div class="app-nav w-fit mb-4" role="tablist" aria-label="Guide">
-		<button type="button" class="app-nav-link" role="tab" aria-selected="true" aria-controls="setup">Setup (admin)</button>
-		<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="use-screen">Use screen</button>
+	<div class="tabs tabs-box w-fit mb-4" role="tablist" aria-label="Guide">
+		<button type="button" class="tab" role="tab" aria-selected="true" aria-controls="setup">Setup (admin)</button>
+		<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="use-screen">Use screen</button>
 	</div>
 
 	<div id="setup" role="tabpanel" aria-label="Setup (admin)">
@@ -20,12 +20,12 @@
 		</section>
 
 		<div data-guide-tabs>
-			<div class="app-nav w-fit guide-subtabs" role="tablist" aria-label="Setup steps">
-				<button type="button" class="app-nav-link" role="tab" aria-selected="true" aria-controls="start">1. Projects and menus</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="query">2. Read query and search</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="edit">3. Insert, update, delete</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="fields">4. Table fields</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="manage">History, net copy, JSON</button>
+			<div class="tabs tabs-box w-fit guide-subtabs" role="tablist" aria-label="Setup steps">
+				<button type="button" class="tab" role="tab" aria-selected="true" aria-controls="start">1. Projects and menus</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="query">2. Read query and search</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="edit">3. Insert, update, delete</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="fields">4. Table fields</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="manage">History, net copy, JSON</button>
 			</div>
 
 			<div id="start" role="tabpanel" aria-label="1. Projects and menus">
@@ -55,7 +55,7 @@
 						<li><b>Copy menu</b>: copies queries and search settings as a hidden menu. Show it after editing.</li>
 					</ul>
 				</section>
-				<p class="guide-next"><a class="link" href="#query">Next: 2. Read query and search →</a></p>
+				<p class="guide-next"><a class="link link-hover" href="#query">Next: 2. Read query and search →</a></p>
 			</div>
 
 			<div id="query" role="tabpanel" aria-label="2. Read query and search" hidden>
@@ -67,14 +67,14 @@
 						<li><b>Test query</b>: the DB checks the query without running it, and the parameter and result column tables are rebuilt. Saving runs the same check and refuses a broken query.</li>
 						<li><b>Regenerate default query</b> (query editor): after table columns change, replaces the query with a draft for the current table.</li>
 						<li><b>Show in list</b> (menu settings): choose which result columns the list shows. Hidden columns leave the list and row details but stay in update forms. Dragging ⠿ changes the SELECT order of the read query.</li>
-						<li>For a different column title in one menu, use an alias in the read query (see the label in <a class="link" href="#fields">4. Table fields</a>).</li>
+						<li>For a different column title in one menu, use an alias in the read query (see the label in <a class="link link-hover" href="#fields">4. Table fields</a>).</li>
 	</ul>
 				</section>
 				<section id="search">
 	<h2>Search settings</h2>
 					<p>Adds search boxes above the list without editing the read query. <b>+ Add a search field</b> picks a result column; drag ⠿ to reorder.</p>
 	<ul>
-						<li><b>Search method</b>: contains, starts with, equals, range. A badge shows whether the chosen method can use an index (contains and starts with cannot). When a search box or keyword search cannot use an index, a warning shows under the menu settings title - the use screen read has a <a class="link" href="#use">10-second time limit</a>.</li>
+						<li><b>Search method</b>: contains, starts with, equals, range. A badge shows whether the chosen method can use an index (contains and starts with cannot). When a search box or keyword search cannot use an index, a warning shows under the menu settings title - the use screen read has a <a class="link link-hover" href="#use">10-second time limit</a>.</li>
 						<li><b>Choice</b>: what fills the search box.
 			<ul>
 								<li><b>Type in</b>: a text box</li>
@@ -88,7 +88,7 @@
 						<li><b>Keyword search</b>: one keyword searches the chosen text columns together (case-insensitive).</li>
 	</ul>
 				</section>
-				<p class="guide-next"><a class="link" href="#edit">Next: 3. Insert, update, delete →</a></p>
+				<p class="guide-next"><a class="link link-hover" href="#edit">Next: 3. Insert, update, delete →</a></p>
 			</div>
 
 			<div id="edit" role="tabpanel" aria-label="3. Insert, update, delete" hidden>
@@ -104,7 +104,7 @@
 			</ul>
 		</li>
 						<li>An UPDATE or DELETE without a parameter in WHERE (changing every row) is not saved.</li>
-						<li>An insert query without a row key also gets a <b>(query name) from Excel</b> button on the use screen (<a class="link" href="#use-excel">Excel</a>).</li>
+						<li>An insert query without a row key also gets a <b>(query name) from Excel</b> button on the use screen (<a class="link link-hover" href="#use-excel">Excel</a>).</li>
 	</ul>
 				</section>
 				<section id="query-run">
@@ -120,11 +120,11 @@
 			</ul>
 		</li>
 						<li><b>Apply</b>: appears after a passing check. The confirmation shows the current network (e.g. [RC]). All statements apply together, or all are cancelled if one fails. Editing the query after the check blocks applying, so check again.</li>
-						<li>Applied queries (statements and row counts) are kept in <a class="link" href="#history">change history</a> as <b>Run query (changes)</b>. There is no revert, so prepare a query to undo it yourself.</li>
+						<li>Applied queries (statements and row counts) are kept in <a class="link link-hover" href="#history">change history</a> as <b>Run query (changes)</b>. There is no revert, so prepare a query to undo it yourself.</li>
 						<li>The check really runs and then rolls back, so auto-increment numbers may skip, and effects outside the DB (linked server calls and so on) are not rolled back.</li>
 	</ul>
 				</section>
-				<p class="guide-next"><a class="link" href="#fields">Next: 4. Table fields →</a></p>
+				<p class="guide-next"><a class="link link-hover" href="#fields">Next: 4. Table fields →</a></p>
 			</div>
 
 			<div id="fields" role="tabpanel" aria-label="4. Table fields" hidden>
@@ -141,12 +141,12 @@
 						<li><b>Help</b>: text shown when hovering the ⓘ next to a label in insert and update forms.</li>
 						<li><b>Sortable</b>: lets the list sort by clicking the column title. At first only first index columns are on, and index use is shown.</li>
 						<li><b>Update</b>: whether update actions can change the value. PK, unique and auto-increment columns start off.</li>
-						<li><b>Net copy row keys</b> (per table): columns that tell whether the receiving network already has the row when copying data (<a class="link" href="#netcopy">Net copy</a>). Used only when the table has neither a non-auto-increment PK nor a unique key.</li>
+						<li><b>Net copy row keys</b> (per table): columns that tell whether the receiving network already has the row when copying data (<a class="link link-hover" href="#netcopy">Net copy</a>). Used only when the table has neither a non-auto-increment PK nor a unique key.</li>
 	</ul>
 					<p class="hint">The columns are split into <b>Basic, List display and Input help</b> tabs. Changed boxes get a colored border (a hidden tab with changes shows a dot), and <b>Save</b> under the table saves every changed field at once (leaving without saving asks first).</p>
 	<p class="hint">Value lists and date formats change only how values look; Excel, JSON and change history keep stored values. When table columns change, press <b>Reread columns</b> (your own Sortable and Update choices are kept).</p>
 				</section>
-				<p class="guide-next"><a class="link" href="#manage">Next: History, net copy, JSON →</a></p>
+				<p class="guide-next"><a class="link link-hover" href="#manage">Next: History, net copy, JSON →</a></p>
 			</div>
 
 			<div id="manage" role="tabpanel" aria-label="History, net copy, JSON" hidden>
@@ -184,7 +184,7 @@
 						<li>Each menu's address, parameters and examples are on the <b>JSON calls</b> card in menu settings.</li>
 						<li>Admin (projects, main menus, menus, queries, search settings, fields, change history, revert) is also available under <code>/admin/api/…</code> (settings access).</li>
 	</ul>
-					<p>Every JSON call's address, body and response can be read and tried in the <a class="link" href="/swagger-ui.html">API docs (Swagger UI)</a> (pick the use screen or admin group at the top).</p>
+					<p>Every JSON call's address, body and response can be read and tried in the <a class="link link-hover" href="/swagger-ui.html">API docs (Swagger UI)</a> (pick the use screen or admin group at the top).</p>
 				</section>
 			</div>
 		</div>
@@ -194,11 +194,11 @@
 	<div id="use-screen" role="tabpanel" aria-label="Use screen" hidden="${setup}">
 		<p class="mb-4">The screen for viewing and changing data, opened by picking a menu from <b>All menus</b> (the logo at the top left, or <b>All menus</b> at the bottom of the project list at the top). Its address is <code>/project/main-menu/menu</code>.</p>
 		<div data-guide-tabs>
-			<div class="app-nav w-fit guide-subtabs" role="tablist" aria-label="Use screen features">
-				<button type="button" class="app-nav-link" role="tab" aria-selected="true" aria-controls="use-nav">Menus</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="use">Search and list</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="use-edit">Insert, update, delete</button>
-				<button type="button" class="app-nav-link" role="tab" aria-selected="false" aria-controls="use-excel">Excel</button>
+			<div class="tabs tabs-box w-fit guide-subtabs" role="tablist" aria-label="Use screen features">
+				<button type="button" class="tab" role="tab" aria-selected="true" aria-controls="use-nav">Menus</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="use">Search and list</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="use-edit">Insert, update, delete</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" aria-controls="use-excel">Excel</button>
 			</div>
 
 			<div id="use-nav" role="tabpanel" aria-label="Menus">
@@ -232,7 +232,7 @@
 					<ul>
 						<li>Reading the same screen again (searching again or reloading) stops the read still running before it, so slow reads cannot pile up and keep the screen from opening.</li>
 						<li>When reads crowd one connection (5 at once), a notice asks you to search again shortly.</li>
-						<li>@if(setup)<a class="link" href="#json">JSON calls</a>@else JSON calls@endif have the same time and crowding limits (an earlier call is not stopped). Excel downloads allow 30 seconds.</li>
+						<li>@if(setup)<a class="link link-hover" href="#json">JSON calls</a>@else JSON calls@endif have the same time and crowding limits (an earlier call is not stopped). Excel downloads allow 30 seconds.</li>
 					</ul>
 				</section>
 			</div>
@@ -245,10 +245,10 @@
 						<li>Empty boxes show faint example text (placeholder), and hovering the ⓘ next to a label shows help.</li>
 						<li>Update and delete are refused when someone changed the row after the list was opened. Reopen the list and try again.</li>
 						@if(setup)
-						<li>Inserts, updates and deletes are kept in <a class="link" href="#history">change history</a> (data changes) of menu settings, where updates and deletes can be reverted.</li>
+						<li>Inserts, updates and deletes are kept in <a class="link link-hover" href="#history">change history</a> (data changes) of menu settings, where updates and deletes can be reverted.</li>
 						@endif
 						@if(setup)
-						<li>For <b>Export to …</b>, which sends ticked rows to another network, see <a class="link" href="#netcopy">Net copy</a>.</li>
+						<li>For <b>Export to …</b>, which sends ticked rows to another network, see <a class="link link-hover" href="#netcopy">Net copy</a>.</li>
 						@endif
 					</ul>
 				</section>
