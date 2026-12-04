@@ -72,6 +72,7 @@
 		@endif
 		@template._components.body.navbar.end.profileArea(isAuthenticated = isAuthenticated, username = username, loginUrl = loginUrl)
 		@template._components.body.navbar.end.locale()
+		@template._components.body.navbar.end.components()
 		@template._components.body.navbar.end.theme()
 	</div>
 	<script nonce="${CspNonceHolder.getNonce()}">
