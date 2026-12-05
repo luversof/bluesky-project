@@ -27,6 +27,7 @@ import io.github.luversof.boot.uuid.UuidGenerator;
 import net.luversof.api.bookkeeping.constant.AssetKind;
 import net.luversof.api.bookkeeping.constant.BookkeepingErrorCode;
 import net.luversof.api.bookkeeping.domain.Asset;
+import net.luversof.api.bookkeeping.domain.Book;
 import net.luversof.api.bookkeeping.domain.Category;
 import net.luversof.api.bookkeeping.domain.Entry;
 import net.luversof.api.bookkeeping.repository.AssetRepository;
@@ -47,8 +48,11 @@ public class MmbakImportService {
   public record Counts(
       int created, int linked, int updated, int hidden, int deleted, int unchanged) {}
 
+  /** 기준일이 바뀌었을 때만 monthStartDay(전 → 후), 아니면 null. */
   public record MmbakImportResult(
-      boolean dryRun, Counts assets, Counts categories, Counts entries) {}
+      boolean dryRun, Counts assets, Counts categories, Counts entries, DayChange monthStartDay) {}
+
+  public record DayChange(int from, int to) {}
 
   private static final String CURRENCY =
       "KRW"; // shortcut: 원본이 원화뿐이라 고정, 외화 자산이 생기면 ZCURRENCYUID 를 읽는다
@@ -90,12 +94,24 @@ public class MmbakImportService {
     var categories = syncCategories(bookId, data.categories(), categoryCounts);
     var entryCounts = new Tally();
     syncEntries(bookId, userId, data.entries(), assets, categories, entryCounts);
+    var dayChange = syncMonthStartDay(bookId, data.monthStartDay());
 
     if (dryRun) {
       TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
     }
     return new MmbakImportResult(
-        dryRun, assetCounts.counts(), categoryCounts.counts(), entryCounts.counts());
+        dryRun, assetCounts.counts(), categoryCounts.counts(), entryCounts.counts(), dayChange);
+  }
+
+  /** 기준일도 원본이 이긴다(2026-12-06 사용자). 원본에 없으면 그대로 둔다. */
+  private DayChange syncMonthStartDay(UUID bookId, Integer source) {
+    var book = jdbcAggregateOperations.findById(bookId, Book.class);
+    if (source == null || book == null || book.monthStartDay() == source) {
+      return null;
+    }
+    jdbcAggregateOperations.update(
+        new Book(book.id(), book.name(), book.baseCurrency(), source, book.createdDate()));
+    return new DayChange(book.monthStartDay(), source);
   }
 
   // ---- 자산

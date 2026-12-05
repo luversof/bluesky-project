@@ -89,7 +89,8 @@ class DensityConsistencyTest {
         if (!lines[i].contains("<canvas")) {
           continue;
         }
-        boolean boxed = false;
+        // 공용 그래프 틀(ui/chartBesideTable · chartCard)에 chart 로 넘긴 canvas 는 그 컴포넌트가 chart-box 로 감싼다
+        boolean boxed = lines[i].contains("chart = @`<canvas");
         for (int j = Math.max(0, i - 3); j <= i; j++) {
           boxed |= lines[j].contains("chart-box");
         }

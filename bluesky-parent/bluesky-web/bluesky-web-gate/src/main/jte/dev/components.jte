@@ -173,8 +173,26 @@
 
 			<%-- ===== _components/ui 의 그래프 | 표 배치(가계부 통계 · 자산 현황) ===== --%>
 			<section aria-labelledby="cmp-chart" class="space-y-3">
-				<h2 id="cmp-chart" class="text-lg font-semibold">그래프 | 표 <code class="text-sm font-normal text-base-content/60">chartBesideTable · doughnutTable</code></h2>
+				<h2 id="cmp-chart" class="text-lg font-semibold">그래프 | 표 <code class="text-sm font-normal text-base-content/60">chartBesideTable · doughnutTable · chartCard</code></h2>
 				<p class="text-sm text-base-content/70">넓은 화면(xl)에서 그래프와 표가 나란히 서고 그래프가 표 높이를 채웁니다. 도넛 옆 표는 lg 부터 도넛 칸 높이를 넘으면 안에서 스크롤하고, 줄 앞 색이 범례입니다.</p>
+				<div class="grid gap-x-6 xl:grid-cols-2">
+					@template._components.ui.chartCard(
+						id = "cmp-chart-savings",
+						title = "chartCard - 저축률 추이(선 · % 축, 빈 달은 끊김)",
+						chart = @`<canvas data-bk-chart="bar" data-bk-data='{"percent":true,"labels":["1월","2월","3월","4월","5월","6월"],"series":[{"label":"저축률","type":"line","dashed":false,"values":[34,13,null,10,36,24]},{"label":"기간 저축률","type":"line","dashed":true,"values":[23,23,23,23,23,23]}]}' role="img" aria-label="저축률 추이 견본"></canvas>`)
+					@template._components.ui.chartCard(
+						id = "cmp-chart-stacked",
+						title = "chartCard - 쌓은 막대",
+						chart = @`<canvas data-bk-chart="bar" data-bk-data='{"stacked":true,"labels":["1월","2월","3월","4월","5월","6월"],"series":[{"label":"식비","type":"bar","dashed":false,"values":[90,110,80,120,100,95]},{"label":"교통","type":"bar","dashed":false,"values":[40,35,50,45,30,40]},{"label":"기타","type":"bar","dashed":false,"values":[80,115,60,115,100,115]}]}' role="img" aria-label="쌓은 막대 견본"></canvas>`)
+					@template._components.ui.chartCard(
+						id = "cmp-chart-waterfall",
+						title = "chartCard - 폭포(floating, 막대마다 색)",
+						chart = @`<canvas data-bk-chart="bar" data-bk-data='{"floating":true,"labels":["시작","수입","지출","그 밖의 변화","끝"],"series":[{"label":"순자산 변화","type":"bar","dashed":false,"colors":[9,0,1,2,9],"values":[[0,1000],[1000,1300],[1300,1120],[1120,1170],[0,1170]]}]}' role="img" aria-label="폭포 견본"></canvas>`)
+					@template._components.ui.chartCard(
+						id = "cmp-chart-empty",
+						title = "chartCard - empty",
+						empty = @`@template._components.ui.emptyState(message = "이 기간에는 내역이 없습니다.", boxed = true, padding = "py-6")`)
+				</div>
 				@template._components.ui.chartBesideTable(
 					chartId = "cmp-chart-flow",
 					chartTitle = "chartBesideTable - 달별 수입 · 지출",

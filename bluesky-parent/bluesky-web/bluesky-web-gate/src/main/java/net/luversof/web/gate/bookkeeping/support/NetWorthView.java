@@ -167,6 +167,56 @@ public final class NetWorthView {
         + "]}";
   }
 
+  /**
+   * 기간 동안 순자산이 바뀐 까닭(자산 현황 폭포 차트). 시작 + 수입 - 지출 + 그 밖의 변화 = 끝.
+   *
+   * @param start 기간 바로 앞 시점 순자산
+   * @param income 기간 수입(기준통화, 같은 자산 필터)
+   * @param expense 기간 지출
+   * @param end 기간 끝 순자산
+   */
+  public record Flow(BigDecimal start, BigDecimal income, BigDecimal expense, BigDecimal end) {
+
+    /** 그 밖의 변화(GLOSSARY.md): 합계로 설명되지 않는 몫 - 평가액 변동 · 잔액 수정 · 필터 밖 자산과의 이체. */
+    public BigDecimal other() {
+      return end.subtract(start).subtract(income).add(expense);
+    }
+  }
+
+  /**
+   * 폭포 차트 JSON: 막대 다섯(시작 · 수입 · 지출 · 그 밖의 변화 · 끝)을 [아래, 위] 로 띄운다. colors 는 차트 팔레트 번호.
+   *
+   * @param labels 막대 이름 다섯, 위 순서
+   */
+  public static String flowJson(Flow f, List<String> labels, String seriesLabel) {
+    var a = f.start();
+    var b = a.add(f.income());
+    var c = b.subtract(f.expense());
+    var bars =
+        List.of(
+            List.of(BigDecimal.ZERO, a),
+            List.of(a, b),
+            List.of(b, c),
+            List.of(c, f.end()),
+            List.of(BigDecimal.ZERO, f.end()));
+    var values =
+        bars.stream()
+            .map(p ->
+                "["
+                    + p.get(0).stripTrailingZeros().toPlainString()
+                    + ","
+                    + p.get(1).stripTrailingZeros().toPlainString()
+                    + "]")
+            .toList();
+    return "{\"floating\":true,\"labels\":["
+        + String.join(",", labels.stream().map(StatsView::jsonString).toList())
+        + "],\"series\":[{\"label\":"
+        + StatsView.jsonString(seriesLabel)
+        + ",\"type\":\"bar\",\"dashed\":false,\"colors\":[9,0,1,2,9],\"values\":["
+        + String.join(",", values)
+        + "]}]}";
+  }
+
   private static String series(String label, List<BigDecimal> values, String type) {
     var numbers = values.stream().map(v -> v.stripTrailingZeros().toPlainString()).toList();
     return "{\"label\":"

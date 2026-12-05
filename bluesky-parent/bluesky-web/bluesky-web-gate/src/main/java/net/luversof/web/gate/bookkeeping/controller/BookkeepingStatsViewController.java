@@ -64,6 +64,9 @@ public class BookkeepingStatsViewController {
 
   private static final Logger log = LoggerFactory.getLogger(BookkeepingStatsViewController.class);
 
+  /** 분류별 지출 추이에 따로 쌓을 대분류 수(나머지는 기타 하나). */
+  static final int KIND_TREND_TOP = 5;
+
   /**
    * 분류별 한 장에 쓰는 것(통화 · 기간 · 종류별 조각).
    *
@@ -112,6 +115,7 @@ public class BookkeepingStatsViewController {
    * @param rows 월별이면 1~12월, 연별이면 해마다
    * @param prior 월별의 전년 합, 연별이거나 받지 못했으면 null
    * @param filter 검색 · 필터 칸
+   * @param expenseTrend 분류별 지출 추이 차트 JSON(StatsView.kindTrendJson), 지출이 없으면 null
    */
   public record StatsScreen(
       StatsPage stats,
@@ -121,7 +125,8 @@ public class BookkeepingStatsViewController {
       List<FlowRow> rows,
       FlowRow total,
       FlowRow prior,
-      SearchFilter filter) {
+      SearchFilter filter,
+      String expenseTrend) {
 
     public Book book() {
       return stats.book();
@@ -185,6 +190,7 @@ public class BookkeepingStatsViewController {
    * @param result 칸별 잔액(기준통화). 잔액을 못 불러오면 null
    * @param kinds 종류별 표에 둘 종류(어느 칸에든 잔액이 있는 것, 종류 순서)
    * @param kindAssets 종류 → 그 종류의 자산(자산 필터 안) - 종류 칸을 누르면 이 자산들로 거른 내역
+   * @param flow 기간 순자산 변화를 수입 · 지출 · 그 밖의 변화로 나눈 것. 수입 · 지출을 기준통화로 못 받으면 null
    */
   public record BalanceScreen(
       Book book,
@@ -194,7 +200,8 @@ public class BookkeepingStatsViewController {
       List<Integer> years,
       NetWorthView.Result result,
       List<AssetKind> kinds,
-      Map<AssetKind, List<UUID>> kindAssets) {
+      Map<AssetKind, List<UUID>> kindAssets,
+      NetWorthView.Flow flow) {
 
     public String base() {
       return book.baseCurrency();
@@ -246,6 +253,14 @@ public class BookkeepingStatsViewController {
             SearchFilter.pairs(filter.q(), filter.categoryIds(), ids));
       }
       return BookkeepingView.href(book.id(), p.month(), SearchFilter.pairs(null, List.of(), ids));
+    }
+
+    /** 대비 열 이름: 월말은 전월 대비, 연말은 전년 대비(GLOSSARY.md). */
+    public String changeLabel() {
+      return BookkeepingView.msg(
+          yearUnit
+              ? "bookkeeping.stats.balance.change.year"
+              : "bookkeeping.stats.balance.change.month");
     }
 
     /** 칸 i 의 순자산 변화(첫 칸은 기간 바로 앞 달 끝과 견준다). */
@@ -432,7 +447,15 @@ public class BookkeepingStatsViewController {
             previous == null
                 ? null
                 : StatsView.flowTotal(StatsView.flowRows(monthly, previous), totalLabel),
-            filter(book, keep, query, cats, assetFilter, true, assets, categories)));
+            filter(book, keep, query, cats, assetFilter, true, assets, categories),
+            StatsView.kindTrendJson(
+                picked,
+                categories,
+                display,
+                CategoryKind.EXPENSE,
+                period,
+                KIND_TREND_TOP,
+                BookkeepingView.msg("bookkeeping.stats.kindTrend.other"))));
     return "bookkeeping/stats";
   }
 
@@ -530,7 +553,47 @@ public class BookkeepingStatsViewController {
                 .sorted()
                 .toList();
     return new BalanceScreen(
-        book, filter, yearUnit, shownYear, years, result, kinds, Map.copyOf(kindAssets));
+        book,
+        filter,
+        yearUnit,
+        shownYear,
+        years,
+        result,
+        kinds,
+        Map.copyOf(kindAssets),
+        result == null ? null : flow(bookId, userId, book, period, filter.assetIds(), result));
+  }
+
+  /** 곁가지 - 기간 수입 · 지출(같은 자산 필터, 기준통화 환산)을 못 받으면 폭포 차트를 빼고 그린다. */
+  private NetWorthView.Flow flow(
+      UUID bookId,
+      UUID userId,
+      Book book,
+      Period period,
+      List<UUID> assetIds,
+      NetWorthView.Result result) {
+    try {
+      var data =
+          loader.categories(
+              bookId,
+              userId,
+              book,
+              period.start(),
+              period.end(),
+              StatsView.CONVERTED,
+              assetIds,
+              null);
+      if (!data.displayCurrency().equals(book.baseCurrency())) {
+        return null;
+      }
+      var total =
+          StatsView.flowTotal(StatsView.flowRows(StatsView.monthTotals(data.rows()), period), "");
+      return new NetWorthView.Flow(
+          result.netStart(), total.income(), total.expense(), result.net());
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping balance flow unavailable", e);
+      return null;
+    }
   }
 
   /** 예산과 견줄 달 수: 올해면 이번 달까지, 지난 해 · 앞으로의 해는 12. */

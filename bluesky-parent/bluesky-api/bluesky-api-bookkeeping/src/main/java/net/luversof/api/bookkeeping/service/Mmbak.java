@@ -93,8 +93,12 @@ final class Mmbak {
       String content,
       String memo) {}
 
+  /** monthStartDay: 앱 설정의 기준일(1~28), 없거나 범위 밖이면 null. */
   record Data(
-      List<SourceAsset> assets, List<SourceCategory> categories, List<SourceEntry> entries) {}
+      List<SourceAsset> assets,
+      List<SourceCategory> categories,
+      List<SourceEntry> entries,
+      Integer monthStartDay) {}
 
   private Mmbak() {}
 
@@ -204,7 +208,31 @@ final class Mmbak {
                 new SourceCategory(rs.getString(1), kind, rs.getString(3), categories.size()));
           }
         });
-    return new Data(assets, categories, entries);
+    return new Data(assets, categories, entries, monthStartDay(connection));
+  }
+
+  /**
+   * 앱 설정의 기준일. ZETC 의 ZDATAYTYPEKEY = 'start_day' 줄(iOS 2.5.9 백업에서 확인, 2026-12-06). 표가 없는 옛 파일 · 29
+   * 이상(가계부는 1~28)은 null - 가져오기가 기준일을 그대로 둔다.
+   */
+  private static Integer monthStartDay(Connection connection) throws SQLException {
+    var found = new Integer[1];
+    var hasTable = new boolean[1];
+    query(
+        connection,
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ZETC'",
+        rs -> hasTable[0] = true);
+    if (!hasTable[0]) {
+      return null;
+    }
+    query(
+        connection,
+        "SELECT ZDATA FROM ZETC WHERE ZDATAYTYPEKEY = 'start_day' AND (ZISDEL = 0 OR ZISDEL IS NULL)",
+        rs -> {
+          var d = day(rs.getString(1));
+          found[0] = d != null && d <= 28 ? d : null;
+        });
+    return found[0];
   }
 
   static AssetKind kind(String groupName) {

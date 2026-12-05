@@ -17,7 +17,11 @@ public interface MmbakClient {
   /** 개수. 자산 · 분류는 deleted 대신 hidden, 내역은 linked · hidden 이 늘 0 이다. */
   record Counts(int created, int linked, int updated, int hidden, int deleted, int unchanged) {}
 
-  record MmbakImportResult(boolean dryRun, Counts assets, Counts categories, Counts entries) {}
+  /** monthStartDay: 기준일이 바뀌었을 때만(전 → 후), 아니면 null. */
+  record MmbakImportResult(
+      boolean dryRun, Counts assets, Counts categories, Counts entries, DayChange monthStartDay) {}
+
+  record DayChange(int from, int to) {}
 
   @PostExchange(contentType = MediaType.MULTIPART_FORM_DATA_VALUE)
   MmbakImportResult importMmbak(

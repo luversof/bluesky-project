@@ -105,7 +105,8 @@ class BookkeepingStatsFilterTest {
                 row,
                 null,
                 BookkeepingStatsScreenTest.filter(
-                    new String[] {"year", "2026"}, "커피", List.of(taxi), List.of(asset))));
+                    new String[] {"year", "2026"}, "커피", List.of(taxi), List.of(asset)),
+                null));
     assertThat(html).contains("role=\"search\"").contains("\"커피\" ✕");
     // 달 줄 → 같은 조건의 내역
     assertThat(html)
@@ -160,12 +161,23 @@ class BookkeepingStatsFilterTest {
             List.of(2026),
             result,
             List.of(AssetKind.CASH, AssetKind.CREDIT_CARD),
-            Map.of(AssetKind.CASH, List.of(c), AssetKind.CREDIT_CARD, List.of(k)));
+            Map.of(AssetKind.CASH, List.of(c), AssetKind.CREDIT_CARD, List.of(k)),
+            new NetWorthView.Flow(
+                new BigDecimal("100"), new BigDecimal("300"), new BigDecimal("180"), result.net()));
     assertThat(page.change(0)).isEqualByComparingTo("100"); // 첫 칸은 지난해 12월 끝과
     assertThat(page.change(2)).isEqualByComparingTo("-80");
 
     var html = BookkeepingScreenTest.render("bookkeeping/statsBalance.jte", Map.of("page", page));
     assertThat(html).contains("총 자산 (KRW)").contains(">종류별 잔액<").contains("+100");
+    // 대비 열은 단위 이름(전월 대비), 맨 아래 기간 합계 = 기간 순자산 변화(170 - 100)
+    assertThat(html).contains(">전월 대비</th>").doesNotContain("앞 칸").contains(">기간 합계</th>");
+    assertThat(html).contains("+70");
+    // 순자산 변화: 폭포 차트 + 금액 표, 그 밖의 변화 = 170 - 100 - 300 + 180
+    assertThat(page.flow().other()).isEqualByComparingTo("-50");
+    assertThat(html)
+        .contains("id=\"bk-bal-flow\"")
+        .contains("&#34;floating&#34;:true")
+        .contains(">그 밖의 변화</th>");
     assertThat(html).contains("?month=2026-03\""); // 달 칸 → 그 달의 내역
     assertThat(html).contains("?month=2026-03&amp;assetId=" + k); // 종류 칸 → 그 종류의 자산만
     assertThat(html).contains("mode=balance&amp;unit=year"); // 월말 | 연말
@@ -183,7 +195,9 @@ class BookkeepingStatsFilterTest {
             List.of(2026),
             result,
             page.kinds(),
-            page.kindAssets());
+            page.kindAssets(),
+            null);
+    assertThat(yearly.changeLabel()).isEqualTo("전년 대비");
     assertThat(yearly.cellHref(result.points().get(0)))
         .isEqualTo("/bookkeeping/" + BOOK + "/stats?mode=balance&year=2026&categoryId=" + food);
   }

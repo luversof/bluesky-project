@@ -1,7 +1,9 @@
 @import net.luversof.web.gate.util.CspNonceHolder
 
 <%-- 가계부 차트 공통(통계 · 자산). canvas[data-bk-chart] 의 data-bk-data(JSON)를 그린다.
-     doughnut: {labels, values}. bar: {labels, series:[{label, values, type: bar|line, dashed}]} - 선 계열은 막대 위에 겹친다. --%>
+     doughnut: {labels, values}. bar: {labels, series:[{label, values, type: bar|line, dashed, colors}]} - 선 계열은 막대 위에 겹친다.
+     bar 의 선택 칸: stacked(막대끼리 쌓기), percent(값이 % - 축 · 툴팁), floating(값이 [아래, 위] - 폭포, 툴팁은 위 - 아래),
+     colors(막대마다 팔레트 번호). 값 null 은 칸을 비운다. --%>
 <script src="/js/vendor/chart.umd.min.js"></script>
 <%-- 차트 테마 색 · 애니메이션 기본값을 다른 화면과 맞춘다(ChartSupportScriptTest). --%>
 <script src="/js/stock-charts.js"></script>
@@ -11,6 +13,7 @@
 		var text = getComputedStyle(document.body).color;
 		// 세로축은 짧게(1.2억 · 3,500만) - 전체 금액은 칸에 올리면 툴팁으로 본다
 		var compact = new Intl.NumberFormat(document.documentElement.lang || undefined, { notation: "compact", maximumFractionDigits: 1 });
+		var full = new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 2 });
 		document.querySelectorAll("canvas[data-bk-chart]").forEach(function (canvas) {
 			var data = JSON.parse(canvas.getAttribute("data-bk-data"));
 			// 금액 숨김(html.hide-amounts)일 때 주식 차트처럼 흐리게 가린다
@@ -62,6 +65,13 @@
 				return;
 			}
 			var links = canvas.hasAttribute("data-bk-links") ? JSON.parse(canvas.getAttribute("data-bk-links")) : null;
+			// 폭포: 시작 · 끝 막대(0 부터)가 축을 0 에 붙이면 수입 · 지출 계단이 납작하다 - 계단 끝값 둘레에서 축을 시작한다(시작 · 끝 막대는 아래가 잘린다)
+			var floorMin;
+			if (data.floating) {
+				var ends = data.series[0].values.reduce(function (a, v) { return a.concat(v); }, []).filter(function (v) { return v !== 0; });
+				var lo = Math.min.apply(null, ends), hi = Math.max.apply(null, ends);
+				floorMin = lo > 0 ? Math.max(0, lo - (hi - lo) * 0.3) : undefined;
+			}
 			new Chart(canvas, {
 				type: "bar",
 				data: {
@@ -74,7 +84,7 @@
 							type: line ? "line" : "bar",
 							label: s.label,
 							data: s.values,
-							backgroundColor: color,
+							backgroundColor: s.colors ? s.colors.map(function (n) { return palette[n % palette.length]; }) : color,
 							borderColor: color,
 							borderDash: s.dashed ? [6, 4] : undefined,
 							pointRadius: line ? 2 : undefined,
@@ -87,7 +97,7 @@
 					})
 				},
 				// data-bk-links: 칸마다 누를 주소(통계 → 그 날 · 그 달 내역). 한 계열이면 범례를 뺀다
-				options: { maintainAspectRatio: false, onClick: links ? function (_, items) { if (items.length && links[items[0].index]) { location.href = links[items[0].index]; } } : undefined, onHover: links ? function (e, items) { e.native.target.style.cursor = items.length ? "pointer" : "default"; } : undefined, plugins: { legend: { display: data.series.length > 1, labels: { color: text } } }, scales: { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stacked: !!data.stacked, beginAtZero: !data.series.every(function (s) { return s.type === "line"; }), ticks: { color: text, callback: function (v) { return compact.format(v); } } } } }
+				options: { maintainAspectRatio: false, onClick: links ? function (_, items) { if (items.length && links[items[0].index]) { location.href = links[items[0].index]; } } : undefined, onHover: links ? function (e, items) { e.native.target.style.cursor = items.length ? "pointer" : "default"; } : undefined, plugins: { legend: { display: data.series.length > 1, labels: { color: text } }, tooltip: { callbacks: { label: function (c) { var v = data.floating ? c.raw[1] - c.raw[0] : c.parsed.y; return (data.series.length > 1 ? c.dataset.label + ": " : "") + full.format(v) + (data.percent ? "%" : ""); } } } }, scales: { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stacked: !!data.stacked, min: floorMin, beginAtZero: floorMin === undefined && !data.series.every(function (s) { return s.type === "line"; }), ticks: { color: text, callback: function (v) { return data.percent ? v + "%" : compact.format(v); } } } } }
 			});
 		});
 	})();

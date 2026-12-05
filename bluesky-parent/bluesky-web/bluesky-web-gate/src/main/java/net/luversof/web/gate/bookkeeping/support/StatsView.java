@@ -355,6 +355,77 @@ public final class StatsView {
         + "]}";
   }
 
+  /**
+   * 저축률 추이 JSON: 칸마다 저축률 선(수입 없는 칸은 끊긴다)과 기간 저축률 점선. percent: 세로축 · 툴팁을 % 로. 어느 칸에도 수입이 없으면 null.
+   */
+  public static String savingsJson(
+      List<FlowRow> rows, FlowRow total, String rateLabel, String averageLabel) {
+    var average = total.savingsRate();
+    if (average == null) {
+      return null;
+    }
+    return "{\"percent\":true,\"labels\":["
+        + String.join(",", rows.stream().map(r -> jsonString(r.label())).toList())
+        + "],\"series\":["
+        + seriesJson(rateLabel, rows.stream().map(FlowRow::savingsRate).toList(), "line", false)
+        + ","
+        + seriesJson(averageLabel, rows.stream().map(r -> average).toList(), "line", true)
+        + "]}";
+  }
+
+  /**
+   * 분류별 추이 JSON(쌓은 막대): 기간 합이 큰 대분류 top 개를 칸마다, 나머지는 하나로(otherLabel). 하나만 남으면 묶지 않는다. 그 종류의 내역이 없으면
+   * null.
+   *
+   * @param monthly 표시 통화의 월 · 분류별 합(기간 밖 달은 버린다)
+   */
+  public static String kindTrendJson(
+      List<MonthCategoryTotal> monthly,
+      List<Category> categories,
+      String currency,
+      CategoryKind kind,
+      Period period,
+      int top,
+      String otherLabel) {
+    var overall = slices(sumCategories(monthly, period), categories, currency, kind, null);
+    if (overall.isEmpty()) {
+      return null;
+    }
+    var shown = overall.size() > top + 1 ? overall.subList(0, top) : overall;
+    var buckets = period.buckets();
+    var columns = new ArrayList<List<BigDecimal>>();
+    for (int i = 0; i <= shown.size(); i++) {
+      columns.add(new ArrayList<>());
+    }
+    for (var b : buckets) {
+      var inBucket =
+          monthly.stream()
+              .filter(t -> period.contains(t.month()) && period.bucket(t.month()).equals(b))
+              .toList();
+      var amounts =
+          amounts(slices(sumCategories(inBucket, period), categories, currency, kind, null));
+      var rest = amounts.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+      for (int i = 0; i < shown.size(); i++) {
+        var v = amounts.getOrDefault(shown.get(i).categoryId(), BigDecimal.ZERO);
+        columns.get(i).add(v);
+        rest = rest.subtract(v);
+      }
+      columns.get(shown.size()).add(rest);
+    }
+    var series = new ArrayList<String>();
+    for (int i = 0; i < shown.size(); i++) {
+      series.add(seriesJson(shown.get(i).name(), columns.get(i), "bar", false));
+    }
+    if (shown.size() < overall.size()) {
+      series.add(seriesJson(otherLabel, columns.get(shown.size()), "bar", false));
+    }
+    return "{\"stacked\":true,\"labels\":["
+        + String.join(",", buckets.stream().map(StatsView::jsonString).toList())
+        + "],\"series\":["
+        + String.join(",", series)
+        + "]}";
+  }
+
   /** 막대 한 계열 차트 JSON(통계 월 보기의 일별 지출). */
   public static String barJson(List<String> labels, String label, List<BigDecimal> values) {
     return "{\"labels\":["
@@ -371,7 +442,11 @@ public final class StatsView {
 
   private static String seriesJson(
       String label, List<BigDecimal> values, String type, boolean dashed) {
-    var numbers = values.stream().map(v -> v.stripTrailingZeros().toPlainString()).toList();
+    // null 은 칸을 비운다(선이 끊긴다 - 수입 없는 달의 저축률)
+    var numbers =
+        values.stream()
+            .map(v -> v == null ? "null" : v.stripTrailingZeros().toPlainString())
+            .toList();
     return "{\"label\":"
         + jsonString(label)
         + ",\"type\":\""

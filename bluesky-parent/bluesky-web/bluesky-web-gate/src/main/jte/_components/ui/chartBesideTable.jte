@@ -11,7 +11,7 @@
      chart: canvas 하나. chartEmpty 를 주면 그래프 틀 대신 그것을 그린다(데이터 없음). table: <table> - 가로 스크롤 상자 · 카드는 여기서 씌운다. --%>
 <div class="grid gap-x-6 xl:grid-cols-2">
 	<section aria-labelledby="${chartId}" class="mb-6 flex flex-col min-w-0">
-		<h2 data-page-section id="${chartId}" class="text-base font-semibold mb-2">${chartTitle}</h2>
+		<h2 data-page-section id="${chartId}" class="mb-2">${chartTitle}</h2>
 		@if(chartEmpty != null)
 			${chartEmpty}
 		@else
@@ -21,7 +21,7 @@
 		@endif
 	</section>
 	<section aria-labelledby="${tableId}" class="mb-6 min-w-0">
-		<h2 data-page-section id="${tableId}" class="text-base font-semibold mb-2">${tableTitle}</h2>
+		<h2 data-page-section id="${tableId}" class="mb-2">${tableTitle}</h2>
 		@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">${table}</div>`)
 	</section>
 </div>

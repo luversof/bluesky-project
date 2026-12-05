@@ -13,7 +13,7 @@
      검색 · 분류 · 자산 필터는 내역과 같은 칸(entrySearch)이고, 걸린 조건은 칸 숫자 · 링크 · 탭 이동에 모두 따라간다.
      요약 → 칸별 막대 | 칸별 표 → 지출 분류별 | 수입 분류별(각각 도넛 | 표, 폭이 모자라면 위아래). 월별의 달 칸은 그 달의 내역으로, 연별의 해 칸은 그 해의 월별 통계로 간다.
      지출 · 수입은 탭으로 바꾸지 않고 위아래로 둘 다 보인다(2026-12-05 사용자 - 누를 때마다 새로 읽었다). 넓은 화면(xl)에서는 막대와 칸별 표를 나란히 둔다.
-     분류 × 칸 표는 뺐다(2026-12-05 사용자 - 눈에 들어오지 않는다).
+     분류 × 칸 표는 뺐다(2026-12-05 사용자 - 눈에 들어오지 않는다). 대신 칸별 표 아래에 저축률 추이 | 분류별 지출 추이(쌓은 막대, 큰 대분류 5개 + 기타)를 둔다(2026-12-06 사용자 - 가공한 시각화).
      그래프는 흐름만 보는 용도라 낮게 고정한다(2026-12-04 사용자 - 큰 막대가 화면을 많이 차지했다). 이체는 빠진다. --%>
 !{ var book = page.book(); }
 !{ var stats = page.stats(); }
@@ -131,6 +131,22 @@
 					</tfoot>
 				</table>
 			`)
+
+		!{ String savings = StatsView.savingsJson(page.rows(), total, BookkeepingView.msg("bookkeeping.cashflow.savingsRate"), BookkeepingView.msg("bookkeeping.stats.savings.average")); }
+		!{ String noData = BookkeepingView.msg("bookkeeping.stats.empty"); }
+		!{ String trendTitle = BookkeepingView.msg("bookkeeping.stats.kindTrend", BookkeepingView.msg("bookkeeping.kind.EXPENSE")); }
+		<div class="grid gap-x-6 xl:grid-cols-2">
+			@template._components.ui.chartCard(
+				id = "bk-st-savings",
+				title = BookkeepingView.msg("bookkeeping.stats.savings.trend"),
+				empty = savings == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
+				chart = @`<canvas data-bk-chart="bar" data-bk-data="${savings}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.stats.savings.trend")}"></canvas>`)
+			@template._components.ui.chartCard(
+				id = "bk-st-expense-trend",
+				title = trendTitle + " (" + cur + ")",
+				empty = page.expenseTrend() == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
+				chart = @`<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${page.expenseTrend()}" role="img" aria-label="${trendTitle}"></canvas>`)
+		</div>
 
 		<%-- 지출 · 수입 분류별: 본문 폭이 넉넉하면(96rem, 도넛 24rem + 표) 한 줄에 둘, 아니면 위아래(2026-12-05 사용자) --%>
 		<div class="@container">

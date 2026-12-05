@@ -179,6 +179,31 @@ class MmbakTest {
   }
 
   @Test
+  void monthStartDayFromSettings() {
+    var etc =
+        "CREATE TABLE ZETC (Z_PK INTEGER PRIMARY KEY, ZDATAYTYPEKEY VARCHAR, ZDATA VARCHAR,"
+            + " ZISDEL INTEGER)";
+    assertThat(Mmbak.read(MmbakFixture.create(dir.resolve("none.mmbak")).file()).monthStartDay())
+        .as("ZETC 가 없는 옛 파일")
+        .isNull();
+    var set =
+        MmbakFixture.create(dir.resolve("set.mmbak"))
+            .sql(
+                etc,
+                "INSERT INTO ZETC (ZDATAYTYPEKEY, ZDATA, ZISDEL) VALUES ('theme_style', 'BLUE', 0),"
+                    + " ('start_day', '25', 0)")
+            .file();
+    assertThat(Mmbak.read(set).monthStartDay()).isEqualTo(25);
+    var outOfRange =
+        MmbakFixture.create(dir.resolve("big.mmbak"))
+            .sql(
+                etc,
+                "INSERT INTO ZETC (ZDATAYTYPEKEY, ZDATA, ZISDEL) VALUES ('start_day', '30', 0)")
+            .file();
+    assertThat(Mmbak.read(outOfRange).monthStartDay()).as("가계부 기준일은 1~28").isNull();
+  }
+
+  @Test
   void groupNameMapping() {
     assertThat(Mmbak.kind(" 저축 ")).isEqualTo(AssetKind.BANK);
     assertThat(Mmbak.kind("체크카드")).isEqualTo(AssetKind.DEBIT_CARD);

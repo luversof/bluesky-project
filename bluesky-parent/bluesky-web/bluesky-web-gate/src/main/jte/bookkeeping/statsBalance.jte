@@ -10,7 +10,8 @@
 @param String profile = "local"
 
 <%-- 통계 › 자산 현황(GLOSSARY.md): 칸 끝 시점의 총 자산 · 부채 · 순자산(기준통화 환산). 월말 = 고른 해의 달마다(이번 달까지), 연말 = 해마다(올해는 이번 달 끝).
-     요약(마지막 칸) → 총 자산 · 순자산 선 | 칸별 표(앞 칸 대비, 넓은 화면에서 나란히) → 종류별 잔액 표. 자산 필터만 쓴다(검색 · 분류는 숨기되 주소에는 남긴다).
+     요약(마지막 칸) → 총 자산 · 순자산 선 | 칸별 표(전월 · 전년 대비와 기간 합계, 넓은 화면에서 나란히) → 순자산 변화 폭포 | 금액 표 → 종류별 잔액 표.
+     순자산 변화(2026-12-06 사용자 - 가공한 시각화): 시작 + 수입 - 지출 + 그 밖의 변화 = 끝(GLOSSARY.md). 수입 · 지출을 못 받으면 뺀다. 자산 필터만 쓴다(검색 · 분류는 숨기되 주소에는 남긴다).
      달 칸은 그 달의 내역, 해 칸은 그 해의 월말 자산 현황, 종류 칸은 그 종류의 자산으로 거른 내역으로 간다. --%>
 !{ var book = page.book(); }
 !{ var result = page.result(); }
@@ -57,7 +58,7 @@
 				@template._components.ui.statStrip(content = @`
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.stats.balance.assets") + " (" + cur + ")", value = BookkeepingView.amount(last.assets(), cur))
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.liabilities"), value = BookkeepingView.amount(last.liabilities(), cur))
-					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.net"), value = BookkeepingView.amount(last.net(), cur), tone = last.net().signum() < 0 ? "text-error" : "", subBefore = BookkeepingView.msg("bookkeeping.stats.balance.change") + " ", subAmount = (page.change(points.size() - 1).signum() > 0 ? "+" : "") + BookkeepingView.amount(page.change(points.size() - 1), cur))
+					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.net"), value = BookkeepingView.amount(last.net(), cur), tone = last.net().signum() < 0 ? "text-error" : "", subBefore = page.changeLabel() + " ", subAmount = (page.change(points.size() - 1).signum() > 0 ? "+" : "") + BookkeepingView.amount(page.change(points.size() - 1), cur))
 				`)
 			</section>
 
@@ -76,7 +77,7 @@
 								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.balance.assets")}</th>
 								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.assets.liabilities")}</th>
 								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.assets.net")}</th>
-								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.balance.change")}</th>
+								<th scope="col" class="text-right">${page.changeLabel()}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -92,8 +93,47 @@
 								</tr>
 							@endfor
 						</tbody>
+						<%-- 대비 칸의 합 = 기간 동안 순자산이 바뀐 양. 잔액 칸은 더하면 뜻이 없어 비운다(2026-12-06 사용자). --%>
+						!{ var periodChange = result.netChange(); }
+						<tfoot>
+							<tr>
+								<th scope="row">${BookkeepingView.msg("bookkeeping.stats.balance.periodTotal")}</th>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td class="text-right font-semibold amount-value ${periodChange.signum() < 0 ? "text-error" : ""}">${periodChange.signum() > 0 ? "+" : ""}${BookkeepingView.amount(periodChange, cur)}</td>
+							</tr>
+						</tfoot>
 					</table>
 				`)
+
+			@if(page.flow() != null)
+				!{ var flow = page.flow(); }
+				!{ String flowTitle = BookkeepingView.msg("bookkeeping.stats.balance.flow"); }
+				!{ var flowLabels = java.util.List.of(BookkeepingView.msg("bookkeeping.stats.balance.flow.start"), BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.stats.balance.flow.other"), BookkeepingView.msg("bookkeeping.stats.balance.flow.end")); }
+				!{ var flowAmounts = java.util.List.of(flow.start(), flow.income(), flow.expense().negate(), flow.other(), flow.end()); }
+				@template._components.ui.chartBesideTable(
+					chartId = "bk-bal-flow",
+					chartTitle = flowTitle + " (" + cur + ")",
+					chart = @`<canvas data-bk-chart="bar" data-bk-data="${NetWorthView.flowJson(flow, flowLabels, flowTitle)}" role="img" aria-label="${flowTitle}"></canvas>`,
+					tableId = "bk-bal-flow-table",
+					tableTitle = BookkeepingView.msg("bookkeeping.stats.balance.flow.table"),
+					table = @`
+						<table class="table data-table" aria-labelledby="bk-bal-flow-table">
+							<tbody>
+								@for(int i = 0; i < flowLabels.size(); i++)
+									!{ var v = flowAmounts.get(i); }
+									!{ boolean step = i > 0 && i < flowLabels.size() - 1; }
+									<tr>
+										<th scope="row" class="font-normal">${flowLabels.get(i)}</th>
+										<td class="text-right amount-value ${v.signum() < 0 ? "text-error" : ""} ${step ? "" : "font-semibold"}">${step && v.signum() > 0 ? "+" : ""}${BookkeepingView.amount(v, cur)}</td>
+									</tr>
+								@endfor
+							</tbody>
+						</table>
+						<p class="px-4 py-2 text-xs opacity-70">${BookkeepingView.msg("bookkeeping.stats.balance.flow.note")}</p>
+					`)
+			@endif
 
 			@if(!page.kinds().isEmpty())
 				<section aria-labelledby="bk-bal-kind" class="mb-6">

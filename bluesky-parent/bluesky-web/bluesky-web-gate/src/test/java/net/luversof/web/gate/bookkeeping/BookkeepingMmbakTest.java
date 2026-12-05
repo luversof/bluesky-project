@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingMmbakImportController.MmbakResult;
 import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.Counts;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.DayChange;
 import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.MmbakImportResult;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 
@@ -50,14 +51,16 @@ class BookkeepingMmbakTest {
                 "result",
                 new MmbakResult(
                     BOOK,
-                    new MmbakImportResult(true, counts, counts, new Counts(7, 0, 8, 0, 9, 10)),
+                    new MmbakImportResult(
+                        true, counts, counts, new Counts(7, 0, 8, 0, 9, 10), new DayChange(1, 25)),
                     null)));
     assertThat(html)
         .contains(BookkeepingView.msg("bookkeeping.mmbak.previewDone"))
         .doesNotContain(BookkeepingView.msg("bookkeeping.mmbak.applied"))
         .contains(">7</td>")
         .contains(">9</td>")
-        .contains(">10</td>");
+        .contains(">10</td>")
+        .contains(BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", "1", "25"));
   }
 
   @Test
@@ -68,10 +71,11 @@ class BookkeepingMmbakTest {
             "bookkeeping/fragments/mmbakResult.jte",
             Map.of(
                 "result",
-                new MmbakResult(BOOK, new MmbakImportResult(false, zero, zero, zero), null)));
+                new MmbakResult(BOOK, new MmbakImportResult(false, zero, zero, zero, null), null)));
     assertThat(applied)
         .contains(BookkeepingView.msg("bookkeeping.mmbak.applied"))
-        .contains("href=\"/bookkeeping/" + BOOK + "\"");
+        .contains("href=\"/bookkeeping/" + BOOK + "\"")
+        .doesNotContain(BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", "1", "25"));
 
     var error =
         render(

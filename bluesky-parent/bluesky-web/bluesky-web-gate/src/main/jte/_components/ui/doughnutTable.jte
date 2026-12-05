@@ -12,7 +12,7 @@
      줄이 모자라면 tbody 끝의 빈 줄(data-filler)이 남는 높이를 받아 합계 줄이 늘 맨 아래에, 넘치면 상자 안에서 스크롤하며 머리 · 합계 줄은 붙어 있다.
      empty 를 주면 도넛 · 표 대신 그것을 그린다. --%>
 <section aria-labelledby="${id}" class="mb-6 min-w-0">
-	<h2 data-page-section id="${id}" class="text-base font-semibold mb-2">${title}</h2>
+	<h2 data-page-section id="${id}" class="mb-2">${title}</h2>
 	@if(empty != null)
 		${empty}
 	@else

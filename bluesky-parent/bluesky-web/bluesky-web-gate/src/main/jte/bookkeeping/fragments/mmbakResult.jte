@@ -13,6 +13,9 @@
 	@else
 		<div role="status" class="alert alert-success mb-3"><span>${BookkeepingView.msg("bookkeeping.mmbak.applied")}</span> <a href="/bookkeeping/${result.bookId().toString()}" class="link">${BookkeepingView.msg("bookkeeping.import.toMonth")}</a></div>
 	@endif
+	@if(r.monthStartDay() != null)
+		<p class="mb-3 text-sm">${BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", String.valueOf(r.monthStartDay().from()), String.valueOf(r.monthStartDay().to()))}</p>
+	@endif
 	@template._components.ui.tableCard(cssClass = "overflow-x-auto", body = @`
 		<table class="table data-table">
 			<thead>

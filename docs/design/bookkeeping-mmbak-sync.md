@@ -23,6 +23,7 @@
 | `ZASSET` | 자산 | `ZUID`, `ZGROUPUID`, `ZNICNAME`, `ZORDER`, `ZISDEL`, `ZCARD_DAYPAY` |
 | `ZCATEGORY` | 분류(1 단계) | `ZUID`, `ZDOTYPE`(0 수입 / 1 지출), `ZNAME`, `ZORDER`, `ZISDEL` |
 | `ZINOUTCOME` | 내역 | `ZUID`, `ZDO_TYPE`, `ZDATE`, `ZAMOUNT`, `ZASSETUID`, `ZTOASSETUID`, `ZCATEGORYUID`, `ZCONTENT`, `ZMEMO`, `ZISDEL`, `ZTXUIDTRANS` |
+| `ZETC` | 앱 설정(키 · 값) | `ZDATAYTYPEKEY`, `ZDATA`, `ZISDEL` - `start_day` 줄만 읽는다(가계부 기준일). 표가 없는 옛 파일도 받는다 |
 
 나머지(문자 매크로 `ZMESSAGEMACRO*`, 즐겨찾기, 태그, 예산, 반복, 사진)는 읽지 않는다. 자산 그룹은 `AssetKind` 로 바꾸는 데만 쓰고 저장하지 않는다.
 
@@ -80,6 +81,8 @@
 ## 동기화 규칙
 
 모든 원본 행은 `externalId = ZUID` 로 bluesky 행과 짝짓는다. 짝이 있는 행은 원본이 이긴다(매핑한 칼럼을 원본 값으로 덮는다).
+
+가계부 기준일도 원본이 이긴다(2026-12-06): `ZETC` 의 `start_day`(1~28)가 가계부 기준일과 다르면 바꾸고, 결과의 `monthStartDay` 에 전 → 후를 적는다(미리보기도 보여 준다). 없거나 29 이상이면 그대로 둔다.
 
 | 대상 | 원본에 있고 bluesky 에 없음 | 둘 다 있음 | bluesky 에만 있음(`externalId` 있음) |
 |---|---|---|---|

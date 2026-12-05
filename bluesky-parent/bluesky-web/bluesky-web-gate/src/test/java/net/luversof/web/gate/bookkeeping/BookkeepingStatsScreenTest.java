@@ -22,6 +22,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
+import net.luversof.web.gate.bookkeeping.support.NetWorthView;
 import net.luversof.web.gate.bookkeeping.support.Period;
 import net.luversof.web.gate.bookkeeping.support.SearchFilter;
 import net.luversof.web.gate.bookkeeping.support.StatsView;
@@ -129,6 +130,61 @@ class BookkeepingStatsScreenTest {
               new BigDecimal("5000")));
 
   @Test
+  void savingsRateTrendJson() {
+    var rows = List.of(flow("2026-01", "100", "60"), flow("2026-02", "0", "10"));
+    var json = StatsView.savingsJson(rows, StatsView.flowTotal(rows, "합계"), "저축률", "기간 저축률");
+    // 수입 없는 달은 null(선이 끊긴다), 기간 저축률 = (100 - 70) / 100
+    assertThat(json)
+        .startsWith("{\"percent\":true,")
+        .contains("\"label\":\"저축률\",\"type\":\"line\",\"dashed\":false,\"values\":[40,null]")
+        .contains("\"label\":\"기간 저축률\",\"type\":\"line\",\"dashed\":true,\"values\":[30,30]");
+    var noIncome = List.of(flow("2026-01", "0", "10"));
+    assertThat(StatsView.savingsJson(noIncome, StatsView.flowTotal(noIncome, "합계"), "a", "b"))
+        .isNull();
+  }
+
+  @Test
+  void kindTrendStacksTopCategoriesPerColumn() {
+    var period =
+        new Period(Period.CUSTOM, YearMonth.of(2026, 9), YearMonth.of(2026, 11), Period.Unit.MONTH);
+    // 큰 것 하나 + 기타 - 기타가 하나뿐이면 묶지 않고 그 이름 그대로(커피 → 대분류 식비)
+    var json = StatsView.kindTrendJson(MONTHLY, CATS, "KRW", CategoryKind.EXPENSE, period, 1, "기타");
+    assertThat(json)
+        .startsWith("{\"stacked\":true,\"labels\":[\"2026-09\",\"2026-10\",\"2026-11\"]")
+        .contains(
+            "\"label\":\"교통 \\\"택시\\\"\",\"type\":\"bar\",\"dashed\":false,\"values\":[10000,0,50000]")
+        .contains("\"label\":\"식비\",\"type\":\"bar\",\"dashed\":false,\"values\":[0,0,5000]")
+        .doesNotContain("기타");
+    // 셋 이상이면 나머지를 기타로
+    var more = new java.util.ArrayList<>(MONTHLY);
+    var etc = new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "생활", 2, false);
+    more.add(
+        new MonthCategoryTotal(
+            YearMonth.of(2026, 10), etc.id(), CategoryKind.EXPENSE, "KRW", new BigDecimal("700")));
+    var cats = new java.util.ArrayList<>(CATS);
+    cats.add(etc);
+    assertThat(StatsView.kindTrendJson(more, cats, "KRW", CategoryKind.EXPENSE, period, 1, "기타"))
+        .contains("\"label\":\"기타\",\"type\":\"bar\",\"dashed\":false,\"values\":[0,700,5000]");
+    assertThat(StatsView.kindTrendJson(MONTHLY, CATS, "KRW", CategoryKind.INCOME, period, 5, "기타"))
+        .isNull();
+  }
+
+  @Test
+  void netWorthFlowWaterfallJson() {
+    var flow =
+        new NetWorthView.Flow(
+            new BigDecimal("100"),
+            new BigDecimal("300"),
+            new BigDecimal("180"),
+            new BigDecimal("170"));
+    assertThat(flow.other()).isEqualByComparingTo("-50");
+    assertThat(NetWorthView.flowJson(flow, List.of("a", "b", "c", "d", "e"), "변화"))
+        .startsWith("{\"floating\":true,")
+        .contains("\"colors\":[9,0,1,2,9]")
+        .contains("\"values\":[[0,100],[100,400],[400,220],[220,170],[0,170]]");
+  }
+
+  @Test
   void budgetsScaleToMonthsSoFar() {
     var year =
         new Period(Period.CUSTOM, YearMonth.of(2026, 1), YearMonth.of(2026, 12), Period.Unit.MONTH);
@@ -178,7 +234,8 @@ class BookkeepingStatsScreenTest {
             rows,
             StatsView.flowTotal(rows, "합계"),
             flow("2025", "0", "30000"),
-            filter(new String[] {"year", "2026"}, null, List.of(), List.of()));
+            filter(new String[] {"year", "2026"}, null, List.of(), List.of()),
+            "{\"stacked\":true,\"labels\":[],\"series\":[]}");
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2026년 · Bluesky 가계부</title>");
     assertThat(html).contains("합계").contains("전년 ").doesNotContain("순수입").doesNotContain("day=");
@@ -200,6 +257,11 @@ class BookkeepingStatsScreenTest {
         .contains("data-bk-chart=\"doughnut\"")
         .contains("data-bk-legend=\"bk-st-kind-EXPENSE-table\"")
         .doesNotContain("bk-st-heat");
+    // 저축률 추이(수입이 없어 빈 상태) | 분류별 지출 추이(쌓은 막대)
+    assertThat(html)
+        .contains("id=\"bk-st-savings\"")
+        .contains("id=\"bk-st-expense-trend\"")
+        .contains("&#34;stacked&#34;:true");
   }
 
   @Test
@@ -236,7 +298,8 @@ class BookkeepingStatsScreenTest {
             rows,
             StatsView.flowTotal(rows, "합계"),
             null,
-            filter(new String[] {"mode", "year"}, null, List.of(), List.of()));
+            filter(new String[] {"mode", "year"}, null, List.of(), List.of()),
+            null);
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2024년 ~ 2026년 · Bluesky 가계부</title>");
     assertThat(html).contains(">연</th>").contains(">2025년</a>");
