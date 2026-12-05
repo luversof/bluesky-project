@@ -1,24 +1,37 @@
 @param String id
 @param String title
 @param String data
-@param gg.jte.Content table
+@param gg.jte.Content head = null
+@param gg.jte.Content rows = null
+@param gg.jte.Content foot = null
 @param gg.jte.Content empty = null
 
-<%-- 제목 + 왼쪽 도넛 | 오른쪽 표(가계부 통계 분류별, 2026-12-05 사용자). data: 도넛 JSON {labels, values}(StatsView.doughnutJson), 표 tbody 줄과 같은 순서 -
-     줄 앞 색 표시가 범례다(charts.jte 의 data-bk-legend 가 이 상자의 tbody tr 에 단다). 넓은 화면(lg)에서 표가 도넛 칸 높이(h-64)를 넘으면
-     표 상자 안에서 스크롤하고 머리 · 합계 줄은 붙어 있다(목록 길이가 표마다 달라도 높이가 튀지 않게). empty 를 주면 도넛 · 표 대신 그것을 그린다. --%>
-<section aria-labelledby="${id}" class="mb-6">
+<%-- 제목 + 왼쪽 도넛 | 오른쪽 표(가계부 통계 분류별, 2026-12-05 사용자). data: 도넛 JSON {labels, values}(StatsView.doughnutJson), rows 의 줄과 같은 순서 -
+     줄 앞 색 표시가 범례이고(charts.jte 의 data-bk-legend), 큰 조각에는 도넛 위에 이름 · 비중을 적는다.
+     head · rows · foot: thead 한 줄 · tbody 줄들 · tfoot 한 줄의 내용. 표 틀은 여기서 짠다 - 넓은 화면(lg)에서 표 상자는 도넛과 같은 높이(h-96)이고,
+     줄이 모자라면 tbody 끝의 빈 줄(data-filler)이 남는 높이를 받아 합계 줄이 늘 맨 아래에, 넘치면 상자 안에서 스크롤하며 머리 · 합계 줄은 붙어 있다.
+     empty 를 주면 도넛 · 표 대신 그것을 그린다. --%>
+<section aria-labelledby="${id}" class="mb-6 min-w-0">
 	<h2 data-page-section id="${id}" class="text-base font-semibold mb-2">${title}</h2>
 	@if(empty != null)
 		${empty}
 	@else
-		<div class="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-			<div class="flex items-center justify-center lg:h-64">
-				<div class="chart-box chart-box-square w-52 h-52">
+		<div class="grid gap-4 lg:grid-cols-[24rem_minmax(0,1fr)]">
+			<div class="flex items-center justify-center">
+				<div class="relative size-80 lg:size-96">
 					<canvas data-bk-chart="doughnut" data-bk-legend="${id}-table" data-bk-data="${data}" role="img" aria-label="${title}"></canvas>
 				</div>
 			</div>
-			@template._components.ui.tableCard(body = @`<div id="${id}-table" class="overflow-auto lg:max-h-64 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-base-100 [&_tfoot]:sticky [&_tfoot]:bottom-0 [&_tfoot]:z-10 [&_tfoot]:bg-base-100">${table}</div>`)
+			@template._components.ui.tableCard(body = @`<div id="${id}-table" class="overflow-auto lg:h-96 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-base-100 [&_tfoot]:sticky [&_tfoot]:bottom-0 [&_tfoot]:z-10 [&_tfoot]:bg-base-100">
+				<table class="table data-table lg:h-full" aria-labelledby="${id}">
+					<thead>${head}</thead>
+					<tbody>
+						${rows}
+						<tr data-filler aria-hidden="true" class="h-full"></tr>
+					</tbody>
+					<tfoot>${foot}</tfoot>
+				</table>
+			</div>`)
 		</div>
 	@endif
 </section>

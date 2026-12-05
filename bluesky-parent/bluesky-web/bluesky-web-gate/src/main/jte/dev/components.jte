@@ -8,6 +8,7 @@
 <%-- 공통 컴포넌트 견본(2026-12-04 사용자: "공통 컴포넌트를 확인할 수 있는 페이지"). bluesky-web-ui/components/ 의 클래스를
      파일 순서대로 한 벌씩 그린다 - 공통 CSS 를 고친 뒤 여기서 라이트 · 다크(머리글의 테마 단추)를 함께 본다.
      gate · dynamiccrud2 모두 전부 가져간다. 메뉴에는 없다(/dev/components 로 직접 연다).
+     _components/ui 의 그래프 | 표 배치(chartBesideTable · doughnutTable)도 맨 끝에 그린다.
      가짜 데이터만 쓰고, 개발용이라 문구는 한국어로만 둔다. 고르는 화면(후보 비교)은 /dev/ui-catalog. --%>
 !{
 	String box = "flex flex-wrap items-center gap-2 rounded-box border border-base-300/60 p-3";
@@ -23,7 +24,7 @@
 		<div class="space-y-8" data-component-gallery>
 			@template._components.ui.pageHeader(title = "공통 컴포넌트", description = "bluesky-web-ui/components/ 의 클래스를 파일마다 한 벌씩 그렸습니다. 공통 CSS 를 고친 뒤 라이트 · 다크로 확인합니다.")
 			<nav aria-label="컴포넌트 목록" class="flex flex-wrap gap-2 text-sm">
-				@for(var s : List.of(List.of("cmp-button", "button"), List.of("cmp-card", "card"), List.of("cmp-badge", "badge"), List.of("cmp-table", "table"), List.of("cmp-input", "label · input"), List.of("cmp-checkbox", "checkbox"), List.of("cmp-alert", "alert"), List.of("cmp-misc", "misc")))
+				@for(var s : List.of(List.of("cmp-button", "button"), List.of("cmp-card", "card"), List.of("cmp-badge", "badge"), List.of("cmp-table", "table"), List.of("cmp-input", "label · input"), List.of("cmp-checkbox", "checkbox"), List.of("cmp-alert", "alert"), List.of("cmp-misc", "misc"), List.of("cmp-chart", "그래프 | 표")))
 					<a class="link link-hover" href="#${s.get(0)}">${s.get(1)}</a>
 				@endfor
 			</nav>
@@ -169,6 +170,48 @@
 					<a href="#cmp-misc" class="link link-hover">link link-hover</a>
 				</div>
 			</section>
+
+			<%-- ===== _components/ui 의 그래프 | 표 배치(가계부 통계 · 자산 현황) ===== --%>
+			<section aria-labelledby="cmp-chart" class="space-y-3">
+				<h2 id="cmp-chart" class="text-lg font-semibold">그래프 | 표 <code class="text-sm font-normal text-base-content/60">chartBesideTable · doughnutTable</code></h2>
+				<p class="text-sm text-base-content/70">넓은 화면(xl)에서 그래프와 표가 나란히 서고 그래프가 표 높이를 채웁니다. 도넛 옆 표는 lg 부터 도넛 칸 높이를 넘으면 안에서 스크롤하고, 줄 앞 색이 범례입니다.</p>
+				@template._components.ui.chartBesideTable(
+					chartId = "cmp-chart-flow",
+					chartTitle = "chartBesideTable - 달별 수입 · 지출",
+					chart = @`<canvas data-bk-chart="bar" data-bk-data='{"labels":["1월","2월","3월","4월","5월","6월"],"series":[{"label":"수입","type":"bar","dashed":false,"values":[320,300,340,310,360,330]},{"label":"지출","type":"bar","dashed":false,"values":[210,260,190,280,230,250]},{"label":"합계","type":"line","dashed":false,"values":[110,40,150,30,130,80]}]}' role="img" aria-label="달별 수입 · 지출 견본"></canvas>`,
+					tableId = "cmp-chart-flow-table",
+					tableTitle = "칸별 표",
+					table = @`
+						<table class="table data-table" aria-labelledby="cmp-chart-flow-table">
+							<thead><tr><th scope="col">월</th><th scope="col" class="text-right">수입</th><th scope="col" class="text-right">지출</th><th scope="col" class="text-right">합계</th></tr></thead>
+							<tbody>
+								@for(var r : List.of(List.of("1월", "320", "210", "110"), List.of("2월", "300", "260", "40"), List.of("3월", "340", "190", "150"), List.of("4월", "310", "280", "30"), List.of("5월", "360", "230", "130"), List.of("6월", "330", "250", "80")))
+									<tr><th scope="row" class="font-normal">${r.get(0)}</th><td class="text-right amount-value">${r.get(1)}</td><td class="text-right amount-value">${r.get(2)}</td><td class="text-right amount-value">${r.get(3)}</td></tr>
+								@endfor
+							</tbody>
+						</table>
+					`)
+				@template._components.ui.doughnutTable(
+					id = "cmp-chart-donut",
+					title = "doughnutTable - 분류별(줄이 많아 표가 스크롤)",
+					data = "{\"labels\":[\"식비\",\"교통\",\"주거\",\"통신\",\"문화\",\"의료\",\"교육\",\"경조사\",\"쇼핑\",\"기타\",\"여행\",\"보험\",\"선물\"],\"values\":[30,15,25,5,8,4,6,3,10,2,7,5,1]}",
+					head = @`<tr><th scope="col">분류</th><th scope="col" class="text-right">금액</th></tr>`,
+					rows = @`
+						@for(var r : List.of(List.of("식비", "30"), List.of("교통", "15"), List.of("주거", "25"), List.of("통신", "5"), List.of("문화", "8"), List.of("의료", "4"), List.of("교육", "6"), List.of("경조사", "3"), List.of("쇼핑", "10"), List.of("기타", "2"), List.of("여행", "7"), List.of("보험", "5"), List.of("선물", "1")))
+							<tr><td>${r.get(0)}</td><td class="text-right amount-value">${r.get(1)}</td></tr>
+						@endfor
+					`,
+					foot = @`<tr><th scope="row">합계</th><td class="text-right font-semibold amount-value">121</td></tr>`)
+				@template._components.ui.doughnutTable(
+					id = "cmp-chart-donut-short",
+					title = "doughnutTable - 줄이 적어도 합계는 맨 아래",
+					data = "{\"labels\":[\"급여\",\"부수입\",\"이자\"],\"values\":[80,15,5]}",
+					head = @`<tr><th scope="col">분류</th><th scope="col" class="text-right">금액</th></tr>`,
+					rows = @`<tr><td>급여</td><td class="text-right amount-value">80</td></tr><tr><td>부수입</td><td class="text-right amount-value">15</td></tr><tr><td>이자</td><td class="text-right amount-value">5</td></tr>`,
+					foot = @`<tr><th scope="row">합계</th><td class="text-right font-semibold amount-value">100</td></tr>`)
+				@template._components.ui.doughnutTable(id = "cmp-chart-empty", title = "doughnutTable - 데이터 없음(empty)", data = "", empty = @`@template._components.ui.emptyState(message = "이 기간의 내역이 없습니다.", boxed = true, padding = "py-6")`)
+			</section>
 		</div>
+		@template.bookkeeping.fragments.charts()
 	`
 )

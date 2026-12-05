@@ -19,7 +19,7 @@
 				// data-bk-legend: 범례 대신 그 표의 줄(tbody tr, 조각과 같은 순서) 앞에 같은 색 표시를 단다
 				var legendTable = document.getElementById(canvas.getAttribute("data-bk-legend") || "");
 				if (legendTable) {
-					legendTable.querySelectorAll("tbody tr").forEach(function (row, i) {
+					legendTable.querySelectorAll("tbody tr:not([data-filler])").forEach(function (row, i) {
 						var swatch = document.createElement("span");
 						swatch.setAttribute("aria-hidden", "true");
 						swatch.className = "inline-block w-2.5 h-2.5 rounded-sm mr-2 align-middle";
@@ -30,7 +30,34 @@
 				new Chart(canvas, {
 					type: "doughnut",
 					data: { labels: data.labels, datasets: [{ data: data.values, backgroundColor: data.labels.map(function (_, i) { return palette[i % palette.length]; }) }] },
-					options: { plugins: { legend: { display: !legendTable, position: "bottom", labels: { color: text } } } }
+					options: { plugins: { legend: { display: !legendTable, position: "bottom", labels: { color: text } } } },
+					// 큰 조각(5% 이상)에는 이름 · 비중을 조각 위에 적는다(2026-12-05 사용자 - 항목이 눈에 보이게). 이름이 조각보다 길면 비중만.
+					plugins: [{
+						id: "bkSliceLabels",
+						afterDatasetsDraw: function (chart) {
+							var values = data.values, total = values.reduce(function (a, b) { return a + b; }, 0);
+							if (!total) return;
+							var ctx = chart.ctx;
+							ctx.save();
+							ctx.font = "600 12px " + getComputedStyle(document.body).fontFamily;
+							ctx.textAlign = "center";
+							ctx.textBaseline = "middle";
+							ctx.fillStyle = "#fff";
+							chart.getDatasetMeta(0).data.forEach(function (arc, i) {
+								if (values[i] / total < 0.05) return;
+								var p = arc.tooltipPosition();
+								var pct = Math.round(values[i] / total * 1000) / 10 + "%";
+								var room = (arc.innerRadius + arc.outerRadius) / 2 * arc.circumference;
+								if (ctx.measureText(data.labels[i]).width < room * 0.9) {
+									ctx.fillText(data.labels[i], p.x, p.y - 7);
+									ctx.fillText(pct, p.x, p.y + 8);
+								} else {
+									ctx.fillText(pct, p.x, p.y);
+								}
+							});
+							ctx.restore();
+						}
+					}]
 				});
 				return;
 			}

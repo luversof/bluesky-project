@@ -11,7 +11,7 @@
 
 <%-- 통계(docs/design/bookkeeping-ui-v3.md): 월별(고른 해의 1~12월, 한 칸 = 한 달) | 연별(해마다 한 칸) | 자산 현황(statsBalance.jte).
      검색 · 분류 · 자산 필터는 내역과 같은 칸(entrySearch)이고, 걸린 조건은 칸 숫자 · 링크 · 탭 이동에 모두 따라간다.
-     요약 → 칸별 막대 | 칸별 표 → 지출 분류별 → 수입 분류별(각각 도넛 | 표). 월별의 달 칸은 그 달의 내역으로, 연별의 해 칸은 그 해의 월별 통계로 간다.
+     요약 → 칸별 막대 | 칸별 표 → 지출 분류별 | 수입 분류별(각각 도넛 | 표, 폭이 모자라면 위아래). 월별의 달 칸은 그 달의 내역으로, 연별의 해 칸은 그 해의 월별 통계로 간다.
      지출 · 수입은 탭으로 바꾸지 않고 위아래로 둘 다 보인다(2026-12-05 사용자 - 누를 때마다 새로 읽었다). 넓은 화면(xl)에서는 막대와 칸별 표를 나란히 둔다.
      분류 × 칸 표는 뺐다(2026-12-05 사용자 - 눈에 들어오지 않는다).
      그래프는 흐름만 보는 용도라 낮게 고정한다(2026-12-04 사용자 - 큰 막대가 화면을 많이 차지했다). 이체는 빠진다. --%>
@@ -132,9 +132,14 @@
 				</table>
 			`)
 
-		@for(var view : stats.kinds())
-			@template.bookkeeping.fragments.statsKind(page = page, view = view)
-		@endfor
+		<%-- 지출 · 수입 분류별: 본문 폭이 넉넉하면(96rem, 도넛 24rem + 표) 한 줄에 둘, 아니면 위아래(2026-12-05 사용자) --%>
+		<div class="@container">
+			<div class="grid gap-x-6 @min-[96rem]:grid-cols-2">
+				@for(var view : stats.kinds())
+					@template.bookkeeping.fragments.statsKind(page = page, view = view)
+				@endfor
+			</div>
+		</div>
 
 		@template.bookkeeping.fragments.charts()
 	`
