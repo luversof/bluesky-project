@@ -19,6 +19,7 @@ import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewControll
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsScreen;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
@@ -235,10 +236,14 @@ class BookkeepingStatsScreenTest {
             StatsView.flowTotal(rows, "합계"),
             flow("2025", "0", "30000"),
             filter(new String[] {"year", "2026"}, null, List.of(), List.of()),
-            "{\"stacked\":true,\"labels\":[],\"series\":[]}");
+            "{\"stacked\":true,\"labels\":[],\"series\":[]}",
+            BookkeepingStatsViewController.ThisMonth.of(
+                LAST_RANGE,
+                List.of(day("2026-10-26", "9000"), day("2026-10-27", "3000")),
+                "{\"labels\":[],\"series\":[]}"));
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2026년 · Bluesky 가계부</title>");
-    assertThat(html).contains("합계").contains("전년 ").doesNotContain("순수입").doesNotContain("day=");
+    assertThat(html).contains("합계").contains("전년 ").doesNotContain("순수입");
     assertThat(html).contains("+100.0%"); // 택시 30,000 → 60,000(전년 대비)
     assertThat(html).contains(">예산</th>").contains("550,000"); // 식비 월 예산 50,000 × 11달
     assertThat(html).contains(">월</th>");
@@ -262,6 +267,100 @@ class BookkeepingStatsScreenTest {
         .contains("id=\"bk-st-savings\"")
         .contains("id=\"bk-st-expense-trend\"")
         .contains("&#34;stacked&#34;:true");
+    // 이번 달: 누적 지출 | 지출 달력(가장 큰 날 4, 무지출은 0, 칸 → 그날 내역)
+    assertThat(html)
+        .contains("id=\"bk-st-burnup\"")
+        .contains("id=\"bk-st-calendar\"")
+        .contains("data-heat=\"4\"")
+        .contains("data-heat=\"2\"")
+        .contains("무지출 29일")
+        .contains("day=2026-10-26");
+  }
+
+  static final StatsClient.MonthRange LAST_RANGE =
+      new StatsClient.MonthRange(
+          YearMonth.of(2026, 11),
+          java.time.LocalDate.of(2026, 10, 25),
+          java.time.LocalDate.of(2026, 11, 24));
+
+  static StatsClient.DailyTotal day(String date, String expense) {
+    return new StatsClient.DailyTotal(
+        java.time.LocalDate.parse(date), "KRW", BigDecimal.ZERO, new BigDecimal(expense));
+  }
+
+  @Test
+  void burnUpJsonCumulatesUntilTodayAgainstLastMonthAndBudget() {
+    var range =
+        new StatsClient.MonthRange(
+            YearMonth.of(2026, 12),
+            java.time.LocalDate.of(2026, 11, 25),
+            java.time.LocalDate.of(2026, 11, 27));
+    var previous =
+        new StatsClient.MonthRange(
+            YearMonth.of(2026, 11),
+            java.time.LocalDate.of(2026, 10, 25),
+            java.time.LocalDate.of(2026, 10, 26));
+    var json =
+        StatsView.burnUpJson(
+            range,
+            List.of(day("2026-11-25", "100"), day("2026-11-26", "50"), day("2026-11-27", "999")),
+            previous,
+            List.of(day("2026-10-26", "70")),
+            new BigDecimal("500"),
+            java.time.LocalDate.of(2026, 11, 26),
+            "이번 달",
+            "지난달",
+            "월 예산");
+    // 이번 달은 오늘(26일)까지만, 지난달은 같은 순번의 날까지(두 날뿐이라 셋째 칸은 빈다), 예산은 수평선
+    assertThat(json)
+        .startsWith("{\"zero\":true,\"labels\":[\"11.25\",\"11.26\",\"11.27\"]")
+        .contains("\"label\":\"이번 달\",\"type\":\"line\",\"dashed\":false,\"values\":[100,150,null]")
+        .contains("\"label\":\"지난달\",\"type\":\"line\",\"dashed\":true,\"values\":[0,70,null]")
+        .contains("\"label\":\"월 예산\",\"type\":\"line\",\"dashed\":true,\"values\":[500,500,500]");
+    assertThat(
+            StatsView.burnUpJson(
+                range, List.of(), previous, List.of(), null, range.to(), "a", "b", "c"))
+        .as("두 달 모두 지출 없음")
+        .isNull();
+  }
+
+  @Test
+  void dailyExpenseConvertsForeignCurrencyOrSkipsIt() {
+    var usd =
+        new StatsClient.DailyTotal(
+            java.time.LocalDate.of(2026, 11, 25), "USD", BigDecimal.ONE, new BigDecimal("2"));
+    var daily = List.of(day("2026-11-25", "100"), usd, day("2026-11-26", "5"));
+    var missing = new java.util.TreeSet<String>();
+    var converted =
+        StatsView.dailyExpense(
+            daily,
+            "KRW",
+            true,
+            YearMonth.of(2026, 12),
+            Map.of("USD", new BigDecimal("1000")),
+            missing);
+    assertThat(converted)
+        .extracting(StatsClient.DailyTotal::expense)
+        .usingElementComparator(BigDecimal::compareTo)
+        .containsExactly(new BigDecimal("2100"), new BigDecimal("5"));
+    assertThat(missing).isEmpty();
+    StatsView.dailyExpense(daily, "KRW", true, YearMonth.of(2026, 12), Map.of(), missing);
+    assertThat(missing).containsExactly("USD 2026-12");
+    assertThat(
+            StatsView.dailyExpense(daily, "USD", false, YearMonth.of(2026, 12), Map.of(), missing))
+        .extracting(StatsClient.DailyTotal::expense)
+        .usingElementComparator(BigDecimal::compareTo)
+        .containsExactly(new BigDecimal("2"));
+  }
+
+  @Test
+  void heatLevelSplitsIntoFourAgainstTheBiggestDay() {
+    var max = new BigDecimal("1000");
+    assertThat(StatsView.heatLevel(BigDecimal.ZERO, max)).isZero();
+    assertThat(StatsView.heatLevel(BigDecimal.ONE, max)).isEqualTo(1);
+    assertThat(StatsView.heatLevel(new BigDecimal("500"), max)).isEqualTo(2);
+    assertThat(StatsView.heatLevel(new BigDecimal("501"), max)).isEqualTo(3);
+    assertThat(StatsView.heatLevel(max, max)).isEqualTo(4);
   }
 
   @Test
@@ -299,6 +398,7 @@ class BookkeepingStatsScreenTest {
             StatsView.flowTotal(rows, "합계"),
             null,
             filter(new String[] {"mode", "year"}, null, List.of(), List.of()),
+            null,
             null);
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2024년 ~ 2026년 · Bluesky 가계부</title>");

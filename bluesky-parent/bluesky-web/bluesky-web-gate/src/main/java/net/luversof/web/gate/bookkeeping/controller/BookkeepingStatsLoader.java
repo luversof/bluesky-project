@@ -138,6 +138,11 @@ class BookkeepingStatsLoader {
     return statsClient.month(bookId, userId, month.toString()).range();
   }
 
+  /** 가계부 월 하나의 날짜 범위와 날짜별 합(통화별, 조건 없음). */
+  StatsClient.MonthStats month(UUID bookId, UUID userId, YearMonth month) {
+    return statsClient.month(bookId, userId, month.toString());
+  }
+
   /** start ~ end 월말 자산 잔액. */
   List<StatsClient.AssetMonthBalance> balances(
       UUID bookId, UUID userId, YearMonth start, YearMonth end) {

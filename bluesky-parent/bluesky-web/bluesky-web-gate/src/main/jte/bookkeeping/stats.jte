@@ -148,6 +148,20 @@
 				chart = @`<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${page.expenseTrend()}" role="img" aria-label="${trendTitle}"></canvas>`)
 		</div>
 
+		<%-- 이번 달(올해 · 조건 없을 때만, 2026-12-06 사용자): 누적 지출(이번 달 · 지난달 같은 날 · 월 예산) | 지출 달력 --%>
+		@if(page.thisMonth() != null)
+			!{ var thisMonth = page.thisMonth(); }
+			!{ String burnTitle = BookkeepingView.msg("bookkeeping.stats.thisMonth.burnUp"); }
+			<div class="grid gap-x-6 xl:grid-cols-2">
+				@template._components.ui.chartCard(
+					id = "bk-st-burnup",
+					title = burnTitle + " (" + BookkeepingView.rangeLabel(thisMonth.range()) + " · " + cur + ")",
+					empty = thisMonth.burnUp() == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
+					chart = @`<canvas data-bk-chart="bar" data-bk-data="${thisMonth.burnUp()}" role="img" aria-label="${burnTitle}"></canvas>`)
+				@template.bookkeeping.fragments.spendCalendar(bookId = book.id(), month = thisMonth, currency = cur)
+			</div>
+		@endif
+
 		<%-- 지출 · 수입 분류별: 본문 폭이 넉넉하면(96rem, 도넛 24rem + 표) 한 줄에 둘, 아니면 위아래(2026-12-05 사용자) --%>
 		<div class="@container">
 			<div class="grid gap-x-6 @min-[96rem]:grid-cols-2">

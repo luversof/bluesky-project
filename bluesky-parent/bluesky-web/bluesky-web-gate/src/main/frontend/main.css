@@ -193,6 +193,16 @@ html.poe-theme [data-theme-toggle] { display: none; }
 		order: -1;
 		background: color-mix(in oklab, var(--color-primary) 14%, transparent);
 	}
+	/* ---- 지출 달력(가계부 통계 이번 달, 2026-12-06) ----
+	   날짜 칸을 그날 지출로 칠한다: data-heat 0 무지출 ~ 4 그 달 가장 큰 날, -1 오지 않은 날. 손익 색(초록 · 빨강)과 겹치지 않게 경고색 농도만 쓴다. */
+	.spend-heat[data-heat="0"] { background: var(--color-base-200); }
+	.spend-heat[data-heat="-1"] { color: color-mix(in oklch, var(--color-base-content) 40%, transparent); }
+	[data-heat="1"] { background: color-mix(in oklab, var(--color-warning) 18%, transparent); }
+	[data-heat="2"] { background: color-mix(in oklab, var(--color-warning) 36%, transparent); }
+	[data-heat="3"] { background: color-mix(in oklab, var(--color-warning) 58%, transparent); }
+	[data-heat="4"] { background: color-mix(in oklab, var(--color-warning) 82%, transparent); color: var(--color-warning-content); }
+	.spend-heat-swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; vertical-align: middle; margin-inline: 1px; }
+	.spend-heat-swatch[data-heat="0"] { background: var(--color-base-200); }
 	/* ---- 지표 카드 ---- */
 	/* 회색 상자 + 작은 글자 두 줄이던 것을 카드 표면 + 아이콘 칩 + 큰 값 + 알약 보조문구로 바꿨다. */
 	.stat-card {

@@ -2,9 +2,12 @@ package net.luversof.web.gate.bookkeeping.support;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +20,9 @@ import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
 import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.DailyTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthTotal;
 
 /**
@@ -433,6 +438,114 @@ public final class StatsView {
         + "],\"series\":["
         + seriesJson(label, values, "bar", false)
         + "]}";
+  }
+
+  /**
+   * 날짜별 지출을 통계 통화 한 줄로. converted 면 그 달 환율로 기준통화에 더하고, 환율이 없는 외화는 빼고 missing 에. 아니면 display 통화만.
+   * 수입은 0 으로 둔다(누적 지출 · 지출 달력만 쓴다).
+   */
+  public static List<DailyTotal> dailyExpense(
+      List<DailyTotal> daily,
+      String display,
+      boolean converted,
+      YearMonth month,
+      Map<String, BigDecimal> rates,
+      Set<String> missing) {
+    var sums = new TreeMap<LocalDate, BigDecimal>();
+    for (var t : daily) {
+      BigDecimal v;
+      if (converted) {
+        v = FxView.toBase(t.expense(), t.currency(), display, rates);
+        if (v == null) {
+          if (t.expense().signum() != 0) {
+            missing.add(t.currency() + " " + month);
+          }
+          continue;
+        }
+      } else if (t.currency().equals(display)) {
+        v = t.expense();
+      } else {
+        continue;
+      }
+      sums.merge(t.date(), v, BigDecimal::add);
+    }
+    var result = new ArrayList<DailyTotal>();
+    sums.forEach((d, v) -> result.add(new DailyTotal(d, display, BigDecimal.ZERO, v)));
+    return result;
+  }
+
+  /**
+   * 이번 달 누적 지출 JSON(선, 축은 0 부터): 이번 달은 오늘까지, 지난달은 같은 순번의 날까지 겹치고, 월 예산이 있으면 수평 점선. 두 달 모두 지출이 없으면
+   * null.
+   *
+   * @param range 이번 가계부 월(칸 = 그 달의 날)
+   * @param previous 지난 가계부 월 - 날 수가 다르면 짧은 쪽 뒤는 비운다
+   */
+  public static String burnUpJson(
+      MonthRange range,
+      List<DailyTotal> daily,
+      MonthRange previous,
+      List<DailyTotal> previousDaily,
+      BigDecimal budget,
+      LocalDate today,
+      String currentLabel,
+      String previousLabel,
+      String budgetLabel) {
+    var current = cumulative(range, daily, today);
+    var before = cumulative(previous, previousDaily, previous.to());
+    int days = current.size();
+    if (Collections.max(nonNull(current)).signum() == 0
+        && Collections.max(nonNull(before)).signum() == 0) {
+      return null;
+    }
+    var labels = new ArrayList<String>();
+    var shifted = new ArrayList<BigDecimal>();
+    for (int i = 0; i < days; i++) {
+      var d = range.from().plusDays(i);
+      labels.add(jsonString(d.getMonthValue() + "." + d.getDayOfMonth()));
+      shifted.add(i < before.size() ? before.get(i) : null);
+    }
+    var json =
+        new StringBuilder("{\"zero\":true,\"labels\":[")
+            .append(String.join(",", labels))
+            .append("],\"series\":[")
+            .append(seriesJson(currentLabel, current, "line", false))
+            .append(",")
+            .append(seriesJson(previousLabel, shifted, "line", true));
+    if (budget != null) {
+      json.append(",")
+          .append(seriesJson(budgetLabel, Collections.nCopies(days, budget), "line", true));
+    }
+    return json.append("]}").toString();
+  }
+
+  /** 날마다 그날까지의 합. until 뒤(아직 오지 않은 날)는 null. */
+  private static List<BigDecimal> cumulative(
+      MonthRange range, List<DailyTotal> daily, LocalDate until) {
+    var byDate = new HashMap<LocalDate, BigDecimal>();
+    daily.forEach(t -> byDate.merge(t.date(), t.expense(), BigDecimal::add));
+    var out = new ArrayList<BigDecimal>();
+    var sum = BigDecimal.ZERO;
+    for (var d = range.from(); !d.isAfter(range.to()); d = d.plusDays(1)) {
+      sum = sum.add(byDate.getOrDefault(d, BigDecimal.ZERO));
+      out.add(d.isAfter(until) ? null : sum);
+    }
+    return out;
+  }
+
+  private static List<BigDecimal> nonNull(List<BigDecimal> values) {
+    var out = new ArrayList<BigDecimal>(List.of(BigDecimal.ZERO));
+    values.stream().filter(java.util.Objects::nonNull).forEach(out::add);
+    return out;
+  }
+
+  /** 지출 달력 칸의 진하기 0~4: 0 은 무지출, 나머지는 그 달 가장 큰 날에 견준 4등분. */
+  public static int heatLevel(BigDecimal expense, BigDecimal max) {
+    if (expense.signum() <= 0 || max.signum() <= 0) {
+      return 0;
+    }
+    return Math.max(
+        1, expense.multiply(BigDecimal.valueOf(4)).divide(max, 0, RoundingMode.CEILING).intValue());
   }
 
   /** 차트 칸마다 누를 주소(data-bk-links, 칸과 같은 순서). */

@@ -36,6 +36,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.NetWorthView;
@@ -116,7 +117,51 @@ public class BookkeepingStatsViewController {
    * @param prior 월별의 전년 합, 연별이거나 받지 못했으면 null
    * @param filter 검색 · 필터 칸
    * @param expenseTrend 분류별 지출 추이 차트 JSON(StatsView.kindTrendJson), 지출이 없으면 null
+   * @param thisMonth 이번 달 누적 지출 · 지출 달력, 월별 · 올해 · 조건 없음이 아니거나 받지 못했으면 null
    */
+  /**
+   * 통계 월별의 이번 달(가계부 월): 누적 지출 선과 날짜별 지출 달력. 금액은 통계 통화.
+   *
+   * @param burnUp StatsView.burnUpJson, 이번 달 · 지난달 모두 지출이 없으면 null
+   * @param weeks 달력 칸(totals 는 그날 지출 한 줄)
+   * @param noSpendDays 오늘까지 지출이 없던 날 수
+   */
+  public record ThisMonth(
+      StatsClient.MonthRange range,
+      String burnUp,
+      List<List<BookkeepingView.CalendarDay>> weeks,
+      BigDecimal max,
+      int noSpendDays) {
+
+    public static ThisMonth of(
+        StatsClient.MonthRange range, List<StatsClient.DailyTotal> daily, String burnUp) {
+      var today = java.time.LocalDate.now();
+      var max =
+          daily.stream()
+              .map(StatsClient.DailyTotal::expense)
+              .reduce(BigDecimal.ZERO, BigDecimal::max);
+      var spent = new HashSet<java.time.LocalDate>();
+      daily.stream().filter(t -> t.expense().signum() > 0).forEach(t -> spent.add(t.date()));
+      int noSpend = 0;
+      for (var d = range.from(); !d.isAfter(range.to()) && !d.isAfter(today); d = d.plusDays(1)) {
+        noSpend += spent.contains(d) ? 0 : 1;
+      }
+      return new ThisMonth(range, burnUp, BookkeepingView.calendar(range, daily), max, noSpend);
+    }
+
+    /** 그날 지출(없으면 0). */
+    public BigDecimal expense(BookkeepingView.CalendarDay day) {
+      return day.totals().isEmpty() ? BigDecimal.ZERO : day.totals().get(0).expense();
+    }
+
+    /** 칸의 진하기 0~4(StatsView.heatLevel). 오지 않은 날은 -1. */
+    public int level(BookkeepingView.CalendarDay day) {
+      return day.date().isAfter(java.time.LocalDate.now())
+          ? -1
+          : StatsView.heatLevel(expense(day), max);
+    }
+  }
+
   public record StatsScreen(
       StatsPage stats,
       boolean year,
@@ -126,7 +171,8 @@ public class BookkeepingStatsViewController {
       FlowRow total,
       FlowRow prior,
       SearchFilter filter,
-      String expenseTrend) {
+      String expenseTrend,
+      ThisMonth thisMonth) {
 
     public Book book() {
       return stats.book();
@@ -429,6 +475,11 @@ public class BookkeepingStatsViewController {
                   ? budgets(bookId, userId, budgetMonths(period, current))
                   : null));
     }
+    // 환율 없음(missing)이 요약 위 배지에 들어가도록 화면을 만들기 전에 받는다
+    var thisMonth =
+        !yearMode && period.contains(current) && unconditioned
+            ? thisMonth(bookId, userId, book, current, data, missing)
+            : null;
     model.addAttribute(
         "page",
         new StatsScreen(
@@ -455,7 +506,8 @@ public class BookkeepingStatsViewController {
                 CategoryKind.EXPENSE,
                 period,
                 KIND_TREND_TOP,
-                BookkeepingView.msg("bookkeeping.stats.kindTrend.other"))));
+                BookkeepingView.msg("bookkeeping.stats.kindTrend.other")),
+            thisMonth));
     return "bookkeeping/stats";
   }
 
@@ -594,6 +646,71 @@ public class BookkeepingStatsViewController {
       log.warn("bookkeeping balance flow unavailable", e);
       return null;
     }
+  }
+
+  /**
+   * 곁가지 - 이번 달 · 지난달 날짜별 지출(통계 통화)을 못 받으면 구역을 빼고 그린다. 날짜별 합은 조건을 걸 수 없어 조건 없을 때만 부른다. 예산선은 기준통화일
+   * 때만.
+   */
+  private ThisMonth thisMonth(
+      UUID bookId,
+      UUID userId,
+      Book book,
+      YearMonth current,
+      BookkeepingStatsLoader.Picked<?> data,
+      java.util.Set<String> missing) {
+    try {
+      var display = data.displayCurrency();
+      var rates =
+          data.converted()
+              ? loader.rates(bookId, userId, current.minusMonths(1), current)
+              : Map.<YearMonth, Map<String, BigDecimal>>of();
+      var now = loader.month(bookId, userId, current);
+      var before = loader.month(bookId, userId, current.minusMonths(1));
+      var daily =
+          StatsView.dailyExpense(
+              now.daily(),
+              display,
+              data.converted(),
+              current,
+              rates.getOrDefault(current, Map.of()),
+              missing);
+      var previousDaily =
+          StatsView.dailyExpense(
+              before.daily(),
+              display,
+              data.converted(),
+              current.minusMonths(1),
+              rates.getOrDefault(current.minusMonths(1), Map.of()),
+              missing);
+      var budget = display.equals(book.baseCurrency()) ? monthBudget(bookId, userId) : null;
+      var burnUp =
+          StatsView.burnUpJson(
+              now.range(),
+              daily,
+              before.range(),
+              previousDaily,
+              budget,
+              java.time.LocalDate.now(),
+              BookkeepingView.msg("bookkeeping.stats.thisMonth.current"),
+              BookkeepingView.msg("bookkeeping.stats.thisMonth.previous"),
+              BookkeepingView.msg("bookkeeping.stats.thisMonth.budget"));
+      return ThisMonth.of(now.range(), daily, burnUp);
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping this month unavailable", e);
+      return null;
+    }
+  }
+
+  /** 한 달 지출 예산: 전체 예산, 없으면 분류 예산의 합. 예산이 없거나 못 받으면 null. */
+  private BigDecimal monthBudget(UUID bookId, UUID userId) {
+    var budgets = budgets(bookId, userId, 1);
+    if (budgets == null) {
+      return null;
+    }
+    return budgets.total() != null
+        ? budgets.total()
+        : budgets.byCategory().values().stream().reduce(BigDecimal::add).orElse(null);
   }
 
   /** 예산과 견줄 달 수: 올해면 이번 달까지, 지난 해 · 앞으로의 해는 12. */
