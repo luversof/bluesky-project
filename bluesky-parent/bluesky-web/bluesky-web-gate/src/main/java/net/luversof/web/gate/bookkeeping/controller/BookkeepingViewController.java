@@ -551,7 +551,8 @@ public class BookkeepingViewController {
       String currency) {
 
     /** 그 달(검색 · 필터 유지) - 저장 실패 뒤 다시 그린다. */
-    static MonthQuery back(String month, String q, List<UUID> categoryIds, List<UUID> assetIds) {
+    static MonthQuery back(
+        String month, String q, List<UUID> categoryIds, List<UUID> assetIds, String currency) {
       return new MonthQuery(
           month,
           null,
@@ -567,7 +568,7 @@ public class BookkeepingViewController {
           null,
           null,
           null,
-          null);
+          currency);
     }
   }
 
@@ -891,7 +892,7 @@ public class BookkeepingViewController {
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
-    var back = MonthQuery.back(month, q, categoryIds, assetIds);
+    var back = MonthQuery.back(month, q, categoryIds, assetIds, currency);
     var categoryId =
         switch (type) {
           case INCOME -> incomeCategoryId;
@@ -1012,11 +1013,11 @@ public class BookkeepingViewController {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
       return monthView(
-          bookId, userId, MonthQuery.back(month, null, null, null), form, response, model);
+          bookId, userId, MonthQuery.back(month, null, null, null, null), form, response, model);
     } catch (BlueskyException e) {
       failed(e, response, model);
       return monthView(
-          bookId, userId, MonthQuery.back(month, null, null, null), form, response, model);
+          bookId, userId, MonthQuery.back(month, null, null, null, null), form, response, model);
     }
     return "redirect:"
         + monthUrl(bookId, month, "new", "1", "type", type.name(), "date", entryDate);
@@ -1091,11 +1092,11 @@ public class BookkeepingViewController {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
       return monthView(
-          bookId, userId, MonthQuery.back(month, null, null, null), form, response, model);
+          bookId, userId, MonthQuery.back(month, null, null, null, null), form, response, model);
     } catch (BlueskyException e) {
       failed(e, response, model);
       return monthView(
-          bookId, userId, MonthQuery.back(month, null, null, null), form, response, model);
+          bookId, userId, MonthQuery.back(month, null, null, null, null), form, response, model);
     }
     return "redirect:" + monthUrl(bookId, month);
   }
@@ -1115,7 +1116,7 @@ public class BookkeepingViewController {
     } catch (BlueskyException e) {
       failed(e, response, model);
       return monthView(
-          bookId, userId, MonthQuery.back(month, null, null, null), null, response, model);
+          bookId, userId, MonthQuery.back(month, null, null, null, null), null, response, model);
     }
     return "redirect:" + monthUrl(bookId, month);
   }
@@ -1137,7 +1138,12 @@ public class BookkeepingViewController {
     } catch (BlueskyException e) {
       failed(e, response, model);
       return monthView(
-          bookId, userId, MonthQuery.back(month, q, categoryIds, assetIds), null, response, model);
+          bookId,
+          userId,
+          MonthQuery.back(month, q, categoryIds, assetIds, currency),
+          null,
+          response,
+          model);
     }
     return "redirect:" + keepUrl(bookId, month, q, categoryIds, assetIds, currency);
   }
