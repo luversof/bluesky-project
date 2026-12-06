@@ -46,6 +46,9 @@
 			@endif
 		</div>
 
+		@if(!page.fxMissing().isEmpty())
+			<p role="status" class="mb-2 text-xs"><span class="badge badge-warning badge-sm">${BookkeepingView.msg("bookkeeping.stats.fxMissing", String.join(", ", page.fxMissing()))}</span></p>
+		@endif
 		<section aria-labelledby="bk-summary-title" class="mb-4">
 			<h2 id="bk-summary-title" class="sr-only">${BookkeepingView.msg(page.search() || page.spanned() ? "bookkeeping.summary.titleShown" : "bookkeeping.summary.title")}</h2>
 			@if(page.totals().isEmpty())

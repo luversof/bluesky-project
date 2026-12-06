@@ -351,10 +351,13 @@ class BookkeepingScreenTest {
                 "e"));
     var assets = BookkeepingView.assetsById(List.of(balance(CASH), balance(USD)));
     var rates = Map.of(YearMonth.of(2026, 11), Map.of("USD", new BigDecimal("1350")));
-    var totals = BookkeepingViewController.convertedTotals(entries, assets, book(), true, rates);
+    var missing = new java.util.TreeSet<String>();
+    var totals =
+        BookkeepingViewController.convertedTotals(entries, assets, book(), true, rates, missing);
     // 0.01 + 0.01 = 0.02 를 한 번에 바꾸면 27(하나씩 바꾸면 14 + 14 = 28) + 1000
     assertThat(totals)
         .containsExactly(new CurrencyTotal("KRW", BigDecimal.ZERO, new BigDecimal("1027")));
+    assertThat(missing).containsExactly("USD 2026-12");
   }
 
   @Test
@@ -398,7 +401,12 @@ class BookkeepingScreenTest {
     var fx =
         render(
             "bookkeeping/month.jte", Map.of("page", new Month().entries(e).currency("FX").build()));
-    assertThat(fx).contains(">기준통화(KRW) 환산 ✕</a>");
+    assertThat(fx).contains(">기준통화(KRW) 환산 ✕</a>").doesNotContain("환율이 없어 빠짐");
+    var missing =
+        render(
+            "bookkeeping/month.jte",
+            Map.of("page", new Month().entries(e).currency("FX").fxMissing("USD 2026-12").build()));
+    assertThat(missing).contains("환율이 없어 빠짐: USD 2026-12");
   }
 
   @Test
@@ -544,6 +552,7 @@ class BookkeepingScreenTest {
         List.of();
     private MonthRange span;
     private String currency;
+    private List<String> fxMissing = List.of();
 
     Month currency(String v) {
       currency = v;
@@ -552,6 +561,11 @@ class BookkeepingScreenTest {
 
     Month span(MonthRange v) {
       span = v;
+      return this;
+    }
+
+    Month fxMissing(String... v) {
+      fxMissing = List.of(v);
       return this;
     }
 
@@ -631,7 +645,8 @@ class BookkeepingScreenTest {
           favorites,
           due,
           span,
-          currency);
+          currency,
+          fxMissing);
     }
   }
 

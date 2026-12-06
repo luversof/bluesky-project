@@ -99,7 +99,8 @@ public class BookkeepingViewController {
       List<Favorite> favorites,
       List<Due> recurringDue,
       MonthRange span,
-      String currency) {
+      String currency,
+      List<String> fxMissing) {
 
     /** 여러 달에 걸쳐 보나(월 이동 · 달력 · 빠른 입력 없음). */
     public boolean spanned() {
@@ -667,6 +668,7 @@ public class BookkeepingViewController {
     }
     var filtered = search || span != null || !categoryIds.isEmpty() || !assetIds.isEmpty();
     var quickDate = BookkeepingView.parseDate(mq.quickDate());
+    var fxMissing = new java.util.TreeSet<String>();
     model.addAttribute(
         "page",
         new MonthPage(
@@ -680,7 +682,8 @@ public class BookkeepingViewController {
                     book,
                     !categoryIds.isEmpty(),
                     rates(
-                        bookId, userId, range.month(), span == null ? range.month() : span.month()))
+                        bookId, userId, range.month(), span == null ? range.month() : span.month()),
+                    fxMissing)
                 : filtered || currency != null
                     ? entryTotals(entries, assetsById)
                     : BookkeepingView.totals(stats.daily()),
@@ -704,7 +707,8 @@ public class BookkeepingViewController {
             form.open() && form.entryId() == null ? favorites(bookId, userId) : List.of(),
             filtered || currency != null ? List.of() : recurringDue(bookId, userId, range),
             span,
-            currency));
+            currency,
+            List.copyOf(fxMissing)));
     return "bookkeeping/month";
   }
 
@@ -722,14 +726,15 @@ public class BookkeepingViewController {
 
   /**
    * 기준통화로 환산한 수입 · 지출 한 줄. 통계와 같은 순서로 합친다 - 가계부 월 · 통화(분류 조건이 있으면 분류까지)별로 먼저 더한 뒤 그 달 환율로 한 번 바꿔야
-   * 반올림까지 통계 숫자와 같다. 환율이 없는 달 · 통화는 통계처럼 뺀다. 이체는 빠진다.
+   * 반올림까지 통계 숫자와 같다. 환율이 없는 달 · 통화는 통계처럼 빼고 missing 에 "USD 2026-11" 꼴로 남긴다. 이체는 빠진다.
    */
   public static List<CurrencyTotal> convertedTotals(
       List<Entry> entries,
       Map<UUID, AssetBalance> assets,
       Book book,
       boolean byCategory,
-      Map<YearMonth, Map<String, BigDecimal>> rates) {
+      Map<YearMonth, Map<String, BigDecimal>> rates,
+      java.util.Set<String> missing) {
     record Key(YearMonth month, UUID categoryId, String currency) {}
     var sums = new java.util.LinkedHashMap<Key, BigDecimal[]>();
     for (var e : entries) {
@@ -752,7 +757,9 @@ public class BookkeepingViewController {
       var monthRates = rates.getOrDefault(entry.getKey().month(), Map.of());
       var in = FxView.toBase(entry.getValue()[0], entry.getKey().currency(), base, monthRates);
       var out = FxView.toBase(entry.getValue()[1], entry.getKey().currency(), base, monthRates);
-      if (in != null) {
+      if (in == null) {
+        missing.add(entry.getKey().currency() + " " + entry.getKey().month());
+      } else {
         income = income.add(in);
         expense = expense.add(out);
       }

@@ -27,6 +27,15 @@ window.addEventListener("unhandledrejection", (e) => {
 	}
 });
 
+// data-bk-autosubmit 폼의 select 를 바꾸면 바로 제출(가계부 연 · 월 고르기, 통계 통화). 문서에 한 번 걸어 폼이 쪽 어디에 있든 받는다 -
+// 조각 안 스크립트로 걸면 그보다 뒤에 나오는 폼(통계 통화)은 빠졌다.
+document.addEventListener("change", (e) => {
+	const t = e.target;
+	if (t instanceof HTMLSelectElement && t.form?.hasAttribute("data-bk-autosubmit")) {
+		t.form.submit();
+	}
+});
+
 // 화면의 기준 **시간대**. 브라우저 시간대가 아니다.
 //
 // 서버는 StockZoneUtil 로 기준을 정한다 - 주소의 timeZone 이 있으면 그것, 없으면 서버 존.

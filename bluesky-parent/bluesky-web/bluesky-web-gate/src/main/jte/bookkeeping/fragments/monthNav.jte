@@ -1,5 +1,4 @@
 @import java.util.List
-@import net.luversof.web.gate.util.CspNonceHolder
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @param String action
 @param List<Integer> years
@@ -45,8 +44,3 @@
 		<a href="${todayHref}" class="btn btn-sm btn-ghost">${todayLabel}</a>
 	@endif
 </div>
-<script nonce="${CspNonceHolder.getNonce()}">
-	document.querySelectorAll("form[data-bk-autosubmit] select").forEach(function (s) {
-		s.addEventListener("change", function () { s.form.submit(); });
-	});
-</script>
