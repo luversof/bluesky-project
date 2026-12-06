@@ -12,6 +12,7 @@
 		<a href="${base}?month=${fx.month().minusMonths(1).toString()}" class="btn btn-sm btn-ghost" aria-label="${BookkeepingView.msg("bookkeeping.nav.prevMonth")}">◀</a>
 		<span class="text-base font-semibold">${BookkeepingView.monthLabel(fx.month())}</span>
 		<a href="${base}?month=${fx.month().plusMonths(1).toString()}" class="btn btn-sm btn-ghost" aria-label="${BookkeepingView.msg("bookkeeping.nav.nextMonth")}">▶</a>
+		@template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.fxRate", book.baseCurrency()))
 	</div>
 	@if(fx.foreign().isEmpty())
 		@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.fx.none", book.baseCurrency()), boxed = true)

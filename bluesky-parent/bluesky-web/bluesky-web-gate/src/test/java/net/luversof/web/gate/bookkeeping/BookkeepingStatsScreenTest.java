@@ -256,6 +256,12 @@ class BookkeepingStatsScreenTest {
     assertThat(html).contains("year=2025"); // 이전 해
     assertThat(html).contains("mode=year"); // 월별 | 연별 전환
     assertThat(html).contains("name=\"currency\"").contains("/js/vendor/chart.umd.min.js");
+    // 헷갈리는 용어 옆 ⓘ 설명(공용 infoTip): 통화 고르기 · 저축률 · 누적 합계 · 저축률 추이
+    assertThat(html)
+        .contains("aria-label=\"통화마다 그 통화 자산의 내역만 셉니다. 기준통화(KRW) 환산은")
+        .contains("aria-label=\"(수입 - 지출) ÷ 수입.")
+        .contains("aria-label=\"첫 칸부터 이 칸까지의 합계를 더한 값입니다.\"")
+        .contains("aria-label=\"선은 칸마다의 저축률");
     // 지출 · 수입은 탭(누를 때마다 새로 읽기)이 아니라 둘 다 보인다
     assertThat(html)
         .contains("id=\"bk-st-kind-EXPENSE\"")

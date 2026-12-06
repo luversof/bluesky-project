@@ -37,7 +37,7 @@
 			<section aria-labelledby="bk-worth-title" class="mb-6">
 				<h2 id="bk-worth-title" class="sr-only">${BookkeepingView.msg("bookkeeping.assets.net")}</h2>
 				@template._components.ui.statStrip(content = @`
-					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.net") + " (" + worth.base() + ")", value = BookkeepingView.amount(w.net(), worth.base()), tone = w.net().signum() < 0 ? "text-error" : "")
+					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.net") + " (" + worth.base() + ")", tip = BookkeepingView.msg("bookkeeping.help.netWorth"), value = BookkeepingView.amount(w.net(), worth.base()), tone = w.net().signum() < 0 ? "text-error" : "")
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.positive"), value = BookkeepingView.amount(w.assets(), worth.base()))
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.liabilities"), value = BookkeepingView.amount(w.liabilities(), worth.base()))
 				`)
@@ -52,7 +52,10 @@
 		@else
 			<section aria-labelledby="bk-assets-total-title" class="mb-4">
 				<div class="flex items-center justify-between gap-2 mb-1">
-					<h2 id="bk-assets-total-title" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.assets.total")}</h2>
+					<div class="flex items-center gap-1">
+						<h2 id="bk-assets-total-title" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.assets.total")}</h2>
+						@template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.assetsTotal"))
+					</div>
 				</div>
 				<div class="flex flex-wrap gap-x-6 gap-y-1">
 					@for(var t : page.totals())

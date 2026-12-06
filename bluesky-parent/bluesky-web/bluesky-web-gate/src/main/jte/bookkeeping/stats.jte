@@ -66,6 +66,7 @@
 						@endfor
 						<option value="FX" selected="${stats.converted()}">${BookkeepingView.msg("bookkeeping.stats.converted", book.baseCurrency())}</option>
 					</select>
+					@template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.currency", book.baseCurrency()), cssClass = "ms-1")
 				</form>
 			@endif
 		</div>
@@ -82,7 +83,7 @@
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income"), value = BookkeepingView.amount(total.income(), cur), subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.income(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense"), value = BookkeepingView.amount(total.expense(), cur), subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.expense(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.net"), value = BookkeepingView.amount(total.net(), cur), tone = total.net().signum() < 0 ? "text-error" : "", subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.net(), cur))
-				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.cashflow.savingsRate"), value = rate == null ? "-" : rate.toPlainString() + "%", amount = false, sub = prior == null || prior.savingsRate() == null ? "" : priorWord + prior.savingsRate().toPlainString() + "%")
+				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.cashflow.savingsRate"), tip = BookkeepingView.msg("bookkeeping.help.savingsRate"), value = rate == null ? "-" : rate.toPlainString() + "%", amount = false, sub = prior == null || prior.savingsRate() == null ? "" : priorWord + prior.savingsRate().toPlainString() + "%")
 			`)
 		</section>
 
@@ -103,7 +104,7 @@
 							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.summary.income")}</th>
 							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.summary.expense")}</th>
 							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.summary.net")}</th>
-							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.cashflow.cumulative")}</th>
+							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.cashflow.cumulative")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.cumulative"))</th>
 							<th scope="col"><span class="sr-only">${BookkeepingView.msg(yearly ? "bookkeeping.stats.column.monthly" : "bookkeeping.stats.column.entries")}</span></th>
 						</tr>
 					</thead>
@@ -141,6 +142,7 @@
 			@template._components.ui.chartCard(
 				id = "bk-st-savings",
 				title = BookkeepingView.msg("bookkeeping.stats.savings.trend"),
+				tip = BookkeepingView.msg("bookkeeping.help.savingsTrend"),
 				empty = savings == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
 				chart = @`<canvas data-bk-chart="bar" data-bk-data="${savings}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.stats.savings.trend")}"></canvas>`)
 			@template._components.ui.chartCard(
@@ -179,6 +181,7 @@
 										id = "bk-st-burnup",
 										section = false,
 										title = burnTitle + " (" + BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(page.month().getYear())) + " · " + cur + ")",
+										tip = BookkeepingView.msg("bookkeeping.help.burnUp"),
 										empty = spending.yearBurnUp() == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
 										chart = @`<canvas data-bk-chart="bar" data-bk-data="${spending.yearBurnUp()}" role="img" aria-label="${burnTitle}"></canvas>`)
 									@template.bookkeeping.fragments.spendYear(page = page, currency = cur)
@@ -189,6 +192,7 @@
 										id = "bk-st-burnup-" + column.key(),
 										section = false,
 										title = burnTitle + " (" + BookkeepingView.rangeLabel(month.range()) + " · " + cur + ")",
+										tip = BookkeepingView.msg("bookkeeping.help.burnUp"),
 										empty = month.burnUp() == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
 										chart = @`<canvas data-bk-chart="bar" data-bk-data="${month.burnUp()}" role="img" aria-label="${burnTitle}"></canvas>`)
 									@template.bookkeeping.fragments.spendCalendar(bookId = book.id(), month = month, currency = cur, id = "bk-st-calendar-" + column.key())

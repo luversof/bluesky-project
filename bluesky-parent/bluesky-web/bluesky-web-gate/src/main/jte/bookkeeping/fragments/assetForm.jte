@@ -38,15 +38,15 @@
 		</select>
 	</label>
 	<label class="form-control w-full">
-		<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.settings.asset.openingBalance")}</span>
+		<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.settings.asset.openingBalance")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.openingBalance"))</span>
 		<input type="text" name="openingBalance" value="${openingBalance}" inputmode="decimal" autocomplete="off" class="input input-sm input-bordered w-full" />
 	</label>
 	<label class="form-control w-full">
-		<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.settings.asset.paymentDay")}</span>
+		<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.settings.asset.paymentDay")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.paymentDay"))</span>
 		<input type="number" name="paymentDay" value="${paymentDay == null ? "" : paymentDay.toString()}" min="1" max="31" class="input input-sm input-bordered w-full" />
 	</label>
 	<label class="form-control w-full">
-		<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.settings.asset.linkedAsset")}</span>
+		<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.settings.asset.linkedAsset")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.linkedAsset"))</span>
 		<select name="linkedAssetId" class="select select-sm select-bordered w-full">
 			<option value="">-</option>
 			@for(var b : banks)

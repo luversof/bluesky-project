@@ -24,6 +24,8 @@
      라벨 글자가 같아 낭독기로는 구분되지 않았고, 카드를 덮는 링크 이름도 둘 다 "실현 손익" 이었다
      (목적지는 rangeMode=all 과 ytd 로 다르다). --%>
 @param String scopeNote = ""
+<%-- 라벨 옆 ⓘ 설명(infoTip). 용어 뜻이나 계산 방식을 알려 줄 때만 - 덮개 링크보다 위에 둔다. --%>
+@param String tip = null
 
 <%-- 지표 카드. 2026-09-10 까지는 회색 상자에 작은 글자 두 줄이었다(라벨 12px, 값 18px, 배경 base-200 한 가지)
      - 카드마다 성격이 달라도 똑같이 보여 화면이 밋밋했다. 앞머리에 성격을 나타내는 아이콘 칩을 두고 값을 키웠다.
@@ -41,6 +43,9 @@
 		<span class="${chip}">@template._components.ui.statIcon(name = icon)</span>
 		@endif
 		<span class="stat-card-label">${label}@if(scopeNote != null && !scopeNote.isEmpty())<span class="sr-only"> ${scopeNote}</span>@endif</span>
+		@if(tip != null)
+		@template._components.ui.infoTip(desc = tip, cssClass = "relative z-[1]")
+		@endif
 		@if(href != null)
 		<span class="stat-card-go" aria-hidden="true">→</span>
 		@endif
