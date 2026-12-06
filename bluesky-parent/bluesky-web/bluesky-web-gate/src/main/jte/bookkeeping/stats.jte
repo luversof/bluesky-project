@@ -205,10 +205,11 @@
 						if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
 						e.preventDefault();
 						var key = keys[i];
-						// 숨긴 채 만든 도넛은 크기가 0 이다 - 보이게 한 뒤 다시 잰다
+						// 숨긴 채 만든 도넛은 크기가 0 이다 - 보이게 한 뒤 다시 재고, 첫 로딩과 같은 그리기 애니메이션을 다시 돌린다
+						// (resize 만 하면 처음엔 0 에서 커지는 다른 모습, 그다음엔 아무 움직임이 없었다 - 2026-12-06 사용자)
 						box.querySelectorAll("[data-bk-col]").forEach(function (c) {
 							c.hidden = c.getAttribute("data-bk-col") !== key;
-							if (!c.hidden) c.querySelectorAll("canvas").forEach(function (cv) { var ch = Chart.getChart(cv); if (ch) ch.resize(); });
+							if (!c.hidden) c.querySelectorAll("canvas").forEach(function (cv) { var ch = Chart.getChart(cv); if (ch) { ch.resize(); ch.reset(); ch.update(); } });
 						});
 						picks.forEach(function (b, j) {
 							var on = j === i;
