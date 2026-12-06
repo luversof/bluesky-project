@@ -1338,13 +1338,14 @@ function tooltipFlipToBottom(top: number, bottom: number, bubbleHeight: number, 
 	if (wantBottom) return below >= need || below >= above;
 	return !(above >= need || above >= below);
 }
-// 말풍선을 자르는 상자: overflow 가 visible 이 아닌 가장 가까운 조상과 화면이 겹치는 세로 범위.
+// 말풍선을 자르는 상자: 세로 overflow 가 visible 이 아닌 가장 가까운 조상과 화면이 겹치는 세로 범위.
+// 가로만 자르는 상자(요약 줄 overflow-x: clip)는 세로로 자르지 않으니 건너뛴다.
 function tooltipClipBox(el: Element): { top: number; bottom: number } {
 	let top = 0;
 	let bottom = window.innerHeight || 0;
 	for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
 		const s = getComputedStyle(p);
-		if (s.overflowX !== "visible" || s.overflowY !== "visible") {
+		if (s.overflowY !== "visible") {
 			const r = p.getBoundingClientRect();
 			top = Math.max(top, r.top);
 			bottom = Math.min(bottom, r.bottom);
