@@ -48,6 +48,12 @@ public final class BookkeepingView {
     return format.format(value == null ? BigDecimal.ZERO : value);
   }
 
+  /** 금액에, 기준통화가 아니면 통화 코드를 붙인다("5.00 USD") - 통화가 섞인 목록에서 자릿수만으로는 구별이 안 된다. */
+  public static String amount(BigDecimal value, String currency, String base) {
+    var text = amount(value, currency);
+    return currency == null || currency.equals(base) ? text : text + " " + currency;
+  }
+
   /** 좁은 칸(모바일 달력, 칸 폭 약 40px)용 짧은 금액: 222만 · 1억(영어는 2M). 통화 자릿수는 보지 않는다. */
   public static String shortAmount(BigDecimal value) {
     var format =

@@ -398,6 +398,8 @@ class BookkeepingScreenTest {
                 + "?month=2026-11\" class=\"link link-hover text-xs\">");
     assertThat(html).contains("currency=USD&amp;edit=" + e.id());
     assertThat(html).contains("name=\"currency\" value=\"USD\"");
+    // 기준통화(KRW)가 아닌 금액에는 통화 코드가 붙는다(날짜 합계 · 줄)
+    assertThat(html).contains("-5.00 USD</span>");
     // 월 이동 · 목록/달력 전환도 통화를 지킨다
     assertThat(html).contains("?month=2026-10&amp;currency=USD\"");
     assertThat(BookkeepingViewController.keepUrl(BOOK, "2026-11", null, List.of(), List.of(), "FX"))

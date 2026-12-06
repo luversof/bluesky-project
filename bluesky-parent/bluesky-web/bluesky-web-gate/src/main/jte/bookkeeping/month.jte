@@ -60,7 +60,7 @@
 			@else
 				<div class="grid gap-2">
 					@for(var t : page.totals())
-						!{ String suffix = page.totals().size() > 1 ? " (" + t.currency() + ")" : ""; }
+						!{ String suffix = page.totals().size() > 1 || !t.currency().equals(book.baseCurrency()) ? " (" + t.currency() + ")" : ""; }
 						@template._components.ui.statStrip(cols = "grid-cols-1 sm:grid-cols-3", content = @`
 							@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income") + suffix, value = BookkeepingView.amount(t.income(), t.currency()))
 							@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense") + suffix, value = BookkeepingView.amount(t.expense(), t.currency()))

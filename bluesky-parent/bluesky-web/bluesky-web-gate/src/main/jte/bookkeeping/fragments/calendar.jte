@@ -33,12 +33,12 @@
 										<span class="font-semibold ${cell.today() ? "text-primary" : ""}">${cell.date().getDayOfMonth()}</span>
 										@for(var t : cell.totals())
 											@if(t.income().signum() > 0)
-												!{ String income = "+" + BookkeepingView.amount(t.income(), t.currency()) + (t.currency().equals(book.baseCurrency()) ? "" : " " + t.currency()); }
+												!{ String income = "+" + BookkeepingView.amount(t.income(), t.currency(), book.baseCurrency()); }
 												<%-- 좁은 화면은 칸이 좁아 "+2,…" 로 잘렸다(2026-12-02) - sm 미만은 짧은 금액(221.8만) --%>
 												<span class="block truncate amount-value" title="${income}"><span class="sm:hidden">+${BookkeepingView.shortAmount(t.income())}</span><span class="hidden sm:inline">${income}</span></span>
 											@endif
 											@if(t.expense().signum() > 0)
-												!{ String expense = "-" + BookkeepingView.amount(t.expense(), t.currency()) + (t.currency().equals(book.baseCurrency()) ? "" : " " + t.currency()); }
+												!{ String expense = "-" + BookkeepingView.amount(t.expense(), t.currency(), book.baseCurrency()); }
 												<span class="block truncate text-base-content/70 amount-value" title="${expense}"><span class="sm:hidden">-${BookkeepingView.shortAmount(t.expense())}</span><span class="hidden sm:inline">${expense}</span></span>
 											@endif
 										@endfor

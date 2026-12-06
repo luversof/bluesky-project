@@ -23,10 +23,10 @@
 					<span class="ml-auto flex flex-wrap justify-end gap-x-3 amount-value">
 						@for(var t : page.dayTotals(date))
 							@if(t.income().signum() != 0)
-								<span class="text-info">+${BookkeepingView.amount(t.income(), t.currency())}</span>
+								<span class="text-info">+${BookkeepingView.amount(t.income(), t.currency(), page.book().baseCurrency())}</span>
 							@endif
 							@if(t.expense().signum() != 0)
-								<span class="text-error">-${BookkeepingView.amount(t.expense(), t.currency())}</span>
+								<span class="text-error">-${BookkeepingView.amount(t.expense(), t.currency(), page.book().baseCurrency())}</span>
 							@endif
 						@endfor
 					</span>
@@ -38,7 +38,7 @@
 					<li class="flex items-center gap-3 px-3 py-2 text-base-content/70">
 						<span class="badge badge-sm badge-outline shrink-0">${BookkeepingView.msg("bookkeeping.recurring.planned")}</span>
 						<span class="min-w-0 flex-1 truncate text-sm">${RecurringView.title(r, page.assetsById(), page.categoriesById())}</span>
-						<span class="shrink-0 text-sm font-semibold amount-value">${sign}${BookkeepingView.amount(r.amount(), currency)}</span>
+						<span class="shrink-0 text-sm font-semibold amount-value">${sign}${BookkeepingView.amount(r.amount(), currency, page.book().baseCurrency())}</span>
 						<form method="post" action="/bookkeeping/${book.id().toString()}/recurrings/${r.id().toString()}/confirm">
 							<input type="hidden" name="date" value="${d.date().toString()}" />
 							<input type="hidden" name="month" value="${page.range().month().toString()}" />
@@ -60,7 +60,7 @@
 								@endif
 							</span>
 							<span class="shrink-0 text-right text-sm font-semibold amount-value">
-								${sign}${BookkeepingView.amount(e.amount(), currency)}
+								${sign}${BookkeepingView.amount(e.amount(), currency, page.book().baseCurrency())}
 								@if(e.type() == EntryType.TRANSFER && !currency.equals(BookkeepingView.assetCurrency(page.assetsById(), e.toAssetId())))
 									<span class="block text-xs font-normal text-base-content/60">→ ${BookkeepingView.amount(e.toAmount(), BookkeepingView.assetCurrency(page.assetsById(), e.toAssetId()))} ${BookkeepingView.assetCurrency(page.assetsById(), e.toAssetId())}</span>
 								@endif
