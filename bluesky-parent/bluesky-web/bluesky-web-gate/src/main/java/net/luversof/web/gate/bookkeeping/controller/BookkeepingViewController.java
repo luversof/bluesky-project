@@ -164,6 +164,17 @@ public class BookkeepingViewController {
           book.id(), search ? null : range.month(), Period.with(keep(), until()));
     }
 
+    /** 조건(검색어 · 분류 · 자산 · 통화)을 모두 푼 주소 - 달 · 끝 달 · 보기는 지킨다. */
+    public String cleared() {
+      var pairs = new java.util.ArrayList<>(java.util.Arrays.asList(until()));
+      if (calendar()) {
+        pairs.add("view");
+        pairs.add("calendar");
+      }
+      return BookkeepingView.href(
+          book.id(), search ? null : range.month(), pairs.toArray(String[]::new));
+    }
+
     /** 기준통화 환산인가. */
     public boolean converted() {
       return StatsView.CONVERTED.equals(currency);

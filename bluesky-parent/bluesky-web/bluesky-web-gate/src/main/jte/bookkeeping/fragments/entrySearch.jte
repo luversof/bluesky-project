@@ -3,6 +3,9 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.SearchFilter
 @param SearchFilter f
+<%-- 이 화면만의 조건 칩(내역의 통화 - 통계에서 넘어온 것). 있으면 칩 줄 끝에 붙고, "조건 지우기" 는 clearHref 로 그것까지 푼다. --%>
+@param gg.jte.Content extraChip = null
+@param String clearHref = null
 
 <%-- 검색 · 필터(GLOSSARY.md). 내역과 통계가 함께 쓴다. 검색칸: 내용 · 메모, 두 글자부터 자동완성(많이 쓴 순). 필터: 분류 · 자산 여러 개 -
      같은 종류끼리 "또는", 다른 종류끼리 "그리고". 걸린 조건은 칩으로 보이고 ✕ 로 하나씩 푼다. 자산 현황은 자산 필터만(searchable · categorizable 끔). --%>
@@ -74,7 +77,7 @@
 			</form>
 		</details>
 	</div>
-	@if((f.searchable() && f.searching()) || filtered)
+	@if((f.searchable() && f.searching()) || filtered || extraChip != null)
 		<ul class="mt-2 flex flex-wrap items-center gap-2" aria-label="${BookkeepingView.msg("bookkeeping.filter.active")}">
 			@if(f.searchable() && f.searching())
 				<li><a href="${f.without("q", null)}" class="badge badge-outline gap-1" aria-label="${BookkeepingView.msg("bookkeeping.filter.remove", f.q())}">"${f.q()}" ✕</a></li>
@@ -89,7 +92,10 @@
 				!{ String name = BookkeepingView.assetName(f.assetsById(), a); }
 				<li><a href="${f.without("assetId", a)}" class="badge badge-outline gap-1" aria-label="${BookkeepingView.msg("bookkeeping.filter.remove", name)}">${name} ✕</a></li>
 			@endfor
-			<li><a href="${f.cleared()}" class="link link-hover text-xs">${BookkeepingView.msg("bookkeeping.search.clear")}</a></li>
+			@if(extraChip != null)
+				<li>${extraChip}</li>
+			@endif
+			<li><a href="${clearHref == null ? f.cleared() : clearHref}" class="link link-hover text-xs">${BookkeepingView.msg("bookkeeping.search.clear")}</a></li>
 		</ul>
 	@endif
 </section>

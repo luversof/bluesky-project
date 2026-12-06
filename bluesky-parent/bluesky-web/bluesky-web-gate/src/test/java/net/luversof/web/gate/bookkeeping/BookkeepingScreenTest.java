@@ -384,6 +384,13 @@ class BookkeepingScreenTest {
     assertThat(html)
         .contains("?month=2026-11\" class=\"badge badge-outline gap-1\"")
         .contains(">USD ✕</a>");
+    // 다른 조건 칩과 같은 줄(칩 줄은 하나), "조건 지우기" 는 통화까지 푼다
+    assertThat(html)
+        .containsOnlyOnce("<ul class=\"mt-2 flex")
+        .contains(
+            "<a href=\"/bookkeeping/"
+                + BOOK
+                + "?month=2026-11\" class=\"link link-hover text-xs\">");
     assertThat(html).contains("currency=USD&amp;edit=" + e.id());
     assertThat(html).contains("name=\"currency\" value=\"USD\"");
     var fx =
