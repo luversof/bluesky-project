@@ -60,7 +60,8 @@ html.poe-theme .poe-scope .btn { font-family: var(--poe-font-sc); }
 html.poe-theme [data-theme-toggle] { display: none; }
 
 @layer base {
-	html { color-scheme: light; }
+	/* 세로 스크롤바 자리를 늘 비워 둔다 - 쪽 길이에 따라 스크롤바가 생기고 없어질 때 상단 헤더가 스크롤바 너비만큼 옆으로 밀리지 않게(dynamiccrud2 와 같다, 2026-12-06 사용자) */
+	html { color-scheme: light; scrollbar-gutter: stable; }
 	html[data-theme="dark"] { color-scheme: dark; }
 	body {
 		background-color: var(--color-base-100);
