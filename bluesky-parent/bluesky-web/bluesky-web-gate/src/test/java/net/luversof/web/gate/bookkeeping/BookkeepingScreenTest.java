@@ -398,6 +398,10 @@ class BookkeepingScreenTest {
                 + "?month=2026-11\" class=\"link link-hover text-xs\">");
     assertThat(html).contains("currency=USD&amp;edit=" + e.id());
     assertThat(html).contains("name=\"currency\" value=\"USD\"");
+    // 월 이동 · 목록/달력 전환도 통화를 지킨다
+    assertThat(html).contains("?month=2026-10&amp;currency=USD\"");
+    assertThat(BookkeepingViewController.keepUrl(BOOK, "2026-11", null, List.of(), List.of(), "FX"))
+        .endsWith("?month=2026-11&currency=FX");
     var fx =
         render(
             "bookkeeping/month.jte", Map.of("page", new Month().entries(e).currency("FX").build()));

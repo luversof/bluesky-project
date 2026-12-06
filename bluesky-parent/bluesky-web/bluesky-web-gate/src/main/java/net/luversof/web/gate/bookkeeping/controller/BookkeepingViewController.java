@@ -119,12 +119,12 @@ public class BookkeepingViewController {
 
     /** 검색어 · 필터를 지켜 둘 파라미터(이름 · 값 순서, 같은 이름 여러 번). */
     public String[] keep() {
-      return keep(q, categoryIds, assetIds);
+      return Period.with(keep(q, categoryIds, assetIds), currencyPair());
     }
 
     /** 필터만(검색어 빼고) - 월 이동 · 보기 전환. */
     public String[] keepFilters() {
-      return keep(null, categoryIds, assetIds);
+      return Period.with(keep(null, categoryIds, assetIds), currencyPair());
     }
 
     /** 지금 보는 화면(그 달 또는 검색 결과, 고른 날 · 검색어 · 필터 유지)의 주소에 more 를 더한 것. */
@@ -138,7 +138,7 @@ public class BookkeepingViewController {
         pairs.add("day");
         pairs.add(day.toString());
       }
-      pairs.addAll(java.util.Arrays.asList(extras()));
+      pairs.addAll(List.of(until()));
       pairs.addAll(List.of(more));
       return BookkeepingView.href(
           book.id(), search ? null : range.month(), pairs.toArray(String[]::new));
@@ -162,7 +162,9 @@ public class BookkeepingViewController {
     /** 통화 조건을 뺀 주소(통화 칩의 ✕). */
     public String withoutCurrency() {
       return BookkeepingView.href(
-          book.id(), search ? null : range.month(), Period.with(keep(), until()));
+          book.id(),
+          search ? null : range.month(),
+          Period.with(keep(q, categoryIds, assetIds), until()));
     }
 
     /** 조건(검색어 · 분류 · 자산 · 통화)을 모두 푼 주소 - 달 · 끝 달 · 보기는 지킨다. */
@@ -190,7 +192,12 @@ public class BookkeepingViewController {
 
     /** 화면이 지켜 둘 끝 달(until) · 통화 쌍. */
     private String[] extras() {
-      return Period.with(until(), "currency", currency);
+      return Period.with(until(), currencyPair());
+    }
+
+    /** 통화 조건 쌍(없으면 빈 배열). 검색어 · 필터처럼 월 이동 · 보기 전환에도 따라간다. */
+    private String[] currencyPair() {
+      return currency == null ? new String[0] : new String[] {"currency", currency};
     }
 
     /** 여러 달이면 끝 달(until) 쌍, 아니면 빈 배열. */
@@ -880,6 +887,7 @@ public class BookkeepingViewController {
       @RequestParam(required = false) String q,
       @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
       @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
+      @RequestParam(required = false) String currency,
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
@@ -942,7 +950,7 @@ public class BookkeepingViewController {
       return "redirect:"
           + monthUrl(bookId, month, "qt", type.name(), "qa", assetId.toString(), "qd", entryDate);
     }
-    return "redirect:" + keepUrl(bookId, month, q, categoryIds, assetIds);
+    return "redirect:" + keepUrl(bookId, month, q, categoryIds, assetIds, currency);
   }
 
   /** 입력 모달의 값으로 즐겨찾기를 만든다(비어 있는 칸은 비워 둔다). 끝나면 새 내역 모달로 돌아가 단추가 보인다. */
@@ -1120,6 +1128,7 @@ public class BookkeepingViewController {
       @RequestParam(required = false) String q,
       @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
       @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
+      @RequestParam(required = false) String currency,
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
@@ -1130,7 +1139,7 @@ public class BookkeepingViewController {
       return monthView(
           bookId, userId, MonthQuery.back(month, q, categoryIds, assetIds), null, response, model);
     }
-    return "redirect:" + keepUrl(bookId, month, q, categoryIds, assetIds);
+    return "redirect:" + keepUrl(bookId, month, q, categoryIds, assetIds, currency);
   }
 
   // ---- 도우미
@@ -1146,8 +1155,13 @@ public class BookkeepingViewController {
   }
 
   /** 검색 중이면 검색 결과로(월 없이), 아니면 그 달로 - 검색어 · 필터를 지켜 돌아간다. */
-  static String keepUrl(
-      UUID bookId, String month, String q, List<UUID> categoryIds, List<UUID> assetIds) {
+  public static String keepUrl(
+      UUID bookId,
+      String month,
+      String q,
+      List<UUID> categoryIds,
+      List<UUID> assetIds,
+      String currency) {
     var pairs = new java.util.ArrayList<String>();
     var search = q != null && !q.isBlank();
     if (search) {
@@ -1161,6 +1175,10 @@ public class BookkeepingViewController {
     for (var a : assetIds == null ? List.<UUID>of() : assetIds) {
       pairs.add("assetId");
       pairs.add(a.toString());
+    }
+    if (currency != null && !currency.isBlank()) {
+      pairs.add("currency");
+      pairs.add(currency);
     }
     return BookkeepingView.href(
         bookId, search ? null : BookkeepingView.parseMonth(month), pairs.toArray(String[]::new));
