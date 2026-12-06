@@ -288,6 +288,7 @@ class BookkeepingStatsScreenTest {
         .contains("data-bk-col-pick aria-pressed=\"false\"")
         .contains(">내역 ›</a>")
         .contains("<div class=\"@container\" data-bk-col=\"\">")
+        .contains("id=\"bk-st-columns\" class=\"scroll-mt-20\"")
         .doesNotContain("bk-st-breakdown");
 
     // 칸(11월) 한 벌을 더해 그 칸을 고른 채 열면: 그 칸만 보이고 제목에 그 달, 비교는 전월, 분류 → 그 달의 내역
