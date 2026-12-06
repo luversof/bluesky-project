@@ -281,7 +281,9 @@ class BookkeepingScreenTest {
                     .entries(e)
                     .span(span)
                     .build()));
-    assertThat(html).contains("2026년 11월 ~ 2026년 12월").contains("월별 내역으로");
+    assertThat(html)
+        .contains("2026년 11월 ~ 2026년 12월 (2026.10.25 ~ 2026.12.31)")
+        .contains("월별 내역으로");
     assertThat(html).contains("2026년 3월 4일");
     assertThat(html)
         .doesNotContain("name=\"next\" value=\"quick\"")

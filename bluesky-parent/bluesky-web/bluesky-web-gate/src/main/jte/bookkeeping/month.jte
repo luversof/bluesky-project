@@ -27,7 +27,7 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(title = title, description = page.search() ? BookkeepingView.msg("bookkeeping.search.result", page.q()) : monthLabel + " (" + BookkeepingView.rangeLabel(page.spanned() ? page.span() : page.range()) + ")")
+		@template._components.ui.pageHeader(title = title, description = page.search() ? BookkeepingView.msg("bookkeeping.search.result", page.q()) : monthLabel + " (" + (page.spanned() ? BookkeepingView.spanLabel(page.span()) : BookkeepingView.rangeLabel(page.range())) + ")")
 		@if(error != null)
 			<div role="alert" class="alert alert-error mb-4"><span>${error}</span></div>
 		@endif

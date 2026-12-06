@@ -109,6 +109,12 @@ public final class BookkeepingView {
     return range.from().format(f) + " ~ " + range.to().format(f);
   }
 
+  /** 여러 달 기간 표시 - 해를 넘을 수 있어 연도까지(예: 2025.12.25 ~ 2026.12.24). */
+  public static String spanLabel(MonthRange range) {
+    var f = DateTimeFormatter.ofPattern("yyyy.M.d");
+    return range.from().format(f) + " ~ " + range.to().format(f);
+  }
+
   public static String dayLabel(LocalDate date) {
     return date.format(
         DateTimeFormatter.ofPattern(
