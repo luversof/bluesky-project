@@ -85,6 +85,21 @@ test("표시가 없거나 칸이 화면 밖이면 화면 전체", () => {
 	assert.deepEqual(mod.tooltipBounds({ closest: () => wide }, 1280), { left: 0, width: 1280 });
 });
 
+// 요약 줄(overflow-x: clip, [173,778])의 첫 칸 ⓘ [241,257] 은 가운데 맞춤이면 말풍선 320 의 왼쪽이 줄 밖으로 잘렸다.
+test("가로로 자르는 조상이 있으면 그 상자를 경계로 잰다", () => {
+	const strip = { getBoundingClientRect: () => ({ left: 173, right: 778 }) };
+	const el = { closest: () => null, parentElement: strip };
+	const saved = globalThis.getComputedStyle;
+	globalThis.getComputedStyle = (p) => ({ overflowX: p === strip ? "clip" : "visible" });
+	try {
+		const b = mod.tooltipBounds(el, 1110);
+		assert.deepEqual(b, { left: 173, width: 605 });
+		assert.equal(mod.tooltipAlign(241 - b.left, 257 - b.left, 320, b.width), "start");
+	} finally {
+		globalThis.getComputedStyle = saved;
+	}
+});
+
 test("세로 변형과 마크업이 고른 끝 맞춤은 건너뛴다", () => {
 	const el = (names) => ({ classList: { contains: (n) => names.includes(n) } });
 	assert.equal(mod.tooltipAlignable(el(["tooltip", "tooltip-bottom"])), true);

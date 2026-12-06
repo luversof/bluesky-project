@@ -1320,12 +1320,25 @@ function tooltipAlignable(el: Element): boolean {
 // 화면 가장자리만 보면 고정 옆 메뉴 밑으로 말풍선이 들어간다. 실측 2026-10-21(대시보드 1280px): 옆 메뉴(fixed z-40, 불투명)가
 // [0,224] 를 덮는데 통합손익 계산 내역 말풍선이 가운데 맞춤으로 [197,517] 에 놓여 왼쪽 27px 이 메뉴에 가려 "잘려" 보였다
 // (말풍선 z 20 < 메뉴 40). 레이아웃이 본문 칸에 data-tooltip-bounds 를 달면 그 칸(화면과 겹치는 부분)을 경계로 잰다.
+// 가로로 자르는 조상(요약 줄 overflow-x: clip 등)이 있으면 그 상자도 경계다 - 없으면 칸 첫머리 ⓘ 말풍선이 가운데 맞춤으로 왼쪽이 잘렸다(2026-12-07).
 function tooltipBounds(el: Element, viewportWidth: number): { left: number; width: number } {
+	let left = 0;
+	let right = viewportWidth;
 	const host = el.closest("[data-tooltip-bounds]");
-	if (!host) return { left: 0, width: viewportWidth };
-	const r = host.getBoundingClientRect();
-	const left = Math.max(0, r.left);
-	const right = Math.min(viewportWidth, r.right);
+	if (host) {
+		const r = host.getBoundingClientRect();
+		left = Math.max(left, r.left);
+		right = Math.min(right, r.right);
+	}
+	for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+		const ox = getComputedStyle(p).overflowX;
+		if (ox && ox !== "visible") {
+			const r = p.getBoundingClientRect();
+			left = Math.max(left, r.left);
+			right = Math.min(right, r.right);
+			break;
+		}
+	}
 	return right > left ? { left, width: right - left } : { left: 0, width: viewportWidth };
 }
 // 위/아래: 가로 스크롤 표(overflow-x-auto)는 세로로도 잘라서, 위로 펴는 말풍선이 첫 줄에서 표 상자 위로 잘렸다(사용자 보고 2026-11-21,
