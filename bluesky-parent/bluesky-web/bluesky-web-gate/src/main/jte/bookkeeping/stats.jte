@@ -86,8 +86,7 @@
 			`)
 		</section>
 
-		<%-- 달 막대 · 표 줄 끝 링크는 그 달의 내역(월별) · 그 해의 월별(연별)로 간다. 분류별의 칸 고르기는 분류별 바로 위의 줄에서(2026-12-06 사용자 -
-		     위의 표를 누르면 사이의 누적 지출 · 달력은 그대로이고 멀리 아래가 바뀌어 배치가 어색했다). --%>
+		<%-- 달 막대 · 표 줄 끝 링크는 그 달의 내역(월별) · 그 해의 월별(연별)로 간다. 칸 고르기는 아래 기간 줄에서. --%>
 		!{ var links = page.rows().stream().map(r -> yearly ? page.href(false, YearMonth.of(Integer.parseInt(r.label()), 1)) : page.entriesHref(YearMonth.parse(r.label()))).toList(); }
 		@template._components.ui.chartBesideTable(
 			chartId = "bk-st-trend",
@@ -151,45 +150,69 @@
 				chart = @`<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${page.expenseTrend()}" role="img" aria-label="${trendTitle}"></canvas>`)
 		</div>
 
-		<%-- 이번 달(올해 · 조건 없을 때만, 2026-12-06 사용자): 누적 지출(이번 달 · 지난달 같은 날 · 월 예산) | 지출 달력 --%>
-		@if(page.thisMonth() != null)
-			!{ var thisMonth = page.thisMonth(); }
-			!{ String burnTitle = BookkeepingView.msg("bookkeeping.stats.thisMonth.burnUp"); }
-			<div class="grid gap-x-6 xl:grid-cols-2">
-				@template._components.ui.chartCard(
-					id = "bk-st-burnup",
-					title = burnTitle + " (" + BookkeepingView.rangeLabel(thisMonth.range()) + " · " + cur + ")",
-					empty = thisMonth.burnUp() == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
-					chart = @`<canvas data-bk-chart="bar" data-bk-data="${thisMonth.burnUp()}" role="img" aria-label="${burnTitle}"></canvas>`)
-				@template.bookkeeping.fragments.spendCalendar(bookId = book.id(), month = thisMonth, currency = cur)
-			</div>
-		@endif
-
-		<%-- 지출 · 수입 분류별(2026-12-06 사용자): 기간 전체 한 벌 + 칸(달 · 해)마다 한 벌을 그려 두고 고른 것만 보인다. 고르는 줄(연간 | 1월 … 12월,
-		     연별은 전체 | 해마다)은 분류별 바로 위에 두고 이 구역 안에서 화면 위(상단바 · 구역 막대 아래)에 붙어 따라온다. 한 줄이고 넘치면 줄 안에서 가로로 민다
-		     (375px 연별에서 접으면 3줄 96px 를 덮었다). 단추는 링크라 새 탭으로도 열리고,
-		     그냥 누르면 다시 불러오지 않고 바꾸며 주소창(&month= · &year=)만 바꾼다.
+		<%-- 기간 줄 아래 구역(2026-12-06 사용자): 누적 지출 | 지출 달력(월별 · 조건 없을 때만) → 지출 · 수입 분류별. 모두 기간 줄에서 고른 칸을 따른다.
+		     칸마다(연간 + 달 · 해) 한 벌씩 그려 두고 고른 것만 보인다 - 달은 한꺼번에 받아 두어 바꿀 때 다시 읽지 않는다. 연간은 달마다 누적 선 | 열두 달 칸,
+		     달은 그 달의 날마다 누적 선(전달과 겹침) | 그 달 달력. 오지 않은 달은 누적 · 달력이 없다.
+		     고르는 줄(연간 | 1월 … 12월, 연별은 전체 | 해마다)은 이 구역 안에서 화면 위(상단바 · 구역 막대 아래)에 붙어 따라온다(2026-12-06 사용자 -
+		     위의 표를 누르면 멀리 아래만 바뀌어 배치가 어색했다). 한 줄이고 넘치면 줄 안에서 가로로 민다(375px 연별에서 접으면 3줄 96px 를 덮었다).
+		     단추에 툴팁은 두지 않는다(가로로 미는 줄이 툴팁을 잘라 검은 띠로 보였고, 아래 제목이 기간을 말한다). 단추는 링크라 새 탭으로도 열리고, 그냥 누르면 다시 불러오지 않고 바꾸며 주소창(&month= · &year=)만 바꾼다.
+		     여러 벌 안의 제목은 구역 막대에 올리지 않고 감싸개가 한 번씩 올린다(숨은 벌을 가리키지 않게).
 		     본문 폭이 넉넉하면(96rem, 도넛 24rem + 표) 지출 · 수입을 한 줄에 둘, 아니면 위아래(2026-12-05 사용자). --%>
-		<div id="bk-st-columns" data-page-section="${BookkeepingView.msg("bookkeeping.stats.breakdown", BookkeepingView.msg("bookkeeping.kind.EXPENSE") + " · " + BookkeepingView.msg("bookkeeping.kind.INCOME"))}" data-bk-keys="${StatsView.linksJson(page.columns().stream().map(c -> c.key()).toList())}">
+		!{ String burnTitle = BookkeepingView.msg("bookkeeping.stats.thisMonth.burnUp"); }
+		!{ String calendarTitle = BookkeepingView.msg("bookkeeping.stats.thisMonth.calendar"); }
+		<div id="bk-st-columns" data-bk-keys="${StatsView.linksJson(page.columns().stream().map(c -> c.key()).toList())}">
 			<div class="sticky-below-nav -mx-1 mb-3 flex gap-1 overflow-x-auto px-1 py-2 [&>a]:shrink-0" role="group" aria-label="${BookkeepingView.msg("bookkeeping.stats.column.pick")}" data-bk-col-picker>
 				@for(var column : page.columns())
 					!{ String pickLabel = column.key().isEmpty() ? column.label() : yearly ? column.key() : BookkeepingView.msg("bookkeeping.nav.monthOption", YearMonth.parse(column.key()).getMonthValue()); }
-					@template._components.ui.rangeButton(label = pickLabel, href = page.selectHref(column.key()), active = column.key().equals(selected), tip = column.key().isEmpty() ? null : column.label())
+					@template._components.ui.rangeButton(label = pickLabel, href = page.selectHref(column.key()), active = column.key().equals(selected))
 				@endfor
 			</div>
-			@for(var column : page.columns())
-				<div class="@container" data-bk-col="${column.key()}" hidden="${!column.key().equals(selected)}">
-					<div class="grid gap-x-6 @min-[96rem]:grid-cols-2">
-						@for(var view : column.kinds())
-							@template.bookkeeping.fragments.statsKind(page = page, view = view, column = column)
-						@endfor
-					</div>
+			@if(page.spending() != null)
+				!{ var spending = page.spending(); }
+				<div data-page-section="${burnTitle + " · " + calendarTitle}">
+					@for(var column : page.columns())
+						!{ var month = column.key().isEmpty() ? null : spending.month(column.key()); }
+						<div data-bk-col="${column.key()}" hidden="${!column.key().equals(selected)}">
+							@if(column.key().isEmpty())
+								<div class="grid gap-x-6 xl:grid-cols-2">
+									@template._components.ui.chartCard(
+										id = "bk-st-burnup",
+										section = false,
+										title = burnTitle + " (" + BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(page.month().getYear())) + " · " + cur + ")",
+										empty = spending.yearBurnUp() == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
+										chart = @`<canvas data-bk-chart="bar" data-bk-data="${spending.yearBurnUp()}" role="img" aria-label="${burnTitle}"></canvas>`)
+									@template.bookkeeping.fragments.spendYear(page = page, currency = cur)
+								</div>
+							@elseif(month != null)
+								<div class="grid gap-x-6 xl:grid-cols-2">
+									@template._components.ui.chartCard(
+										id = "bk-st-burnup-" + column.key(),
+										section = false,
+										title = burnTitle + " (" + BookkeepingView.rangeLabel(month.range()) + " · " + cur + ")",
+										empty = month.burnUp() == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
+										chart = @`<canvas data-bk-chart="bar" data-bk-data="${month.burnUp()}" role="img" aria-label="${burnTitle}"></canvas>`)
+									@template.bookkeeping.fragments.spendCalendar(bookId = book.id(), month = month, currency = cur, id = "bk-st-calendar-" + column.key())
+								</div>
+							@endif
+						</div>
+					@endfor
 				</div>
-			@endfor
+			@endif
+			<div data-page-section="${BookkeepingView.msg("bookkeeping.stats.breakdown", BookkeepingView.msg("bookkeeping.kind.EXPENSE") + " · " + BookkeepingView.msg("bookkeeping.kind.INCOME"))}">
+				@for(var column : page.columns())
+					<div class="@container" data-bk-col="${column.key()}" hidden="${!column.key().equals(selected)}">
+						<div class="grid gap-x-6 @min-[96rem]:grid-cols-2">
+							@for(var view : column.kinds())
+								@template.bookkeeping.fragments.statsKind(page = page, view = view, column = column)
+							@endfor
+						</div>
+					</div>
+				@endfor
+			</div>
 		</div>
 
 		@template.bookkeeping.fragments.charts()
-		<%-- 칸 고르기: 고르는 줄의 단추(링크)를 누르면 그 칸의 분류별만 보이고 단추를 강조한다. 화면은 움직이지 않는다. 차트를 만든 뒤에 돈다. --%>
+		<%-- 칸 고르기: 고르는 줄의 단추(링크)나 연간 달력의 달 칸을 누르면 그 칸의 누적 지출 · 달력 · 분류별만 보이고 단추를 강조한다. 화면은 움직이지 않는다. 차트를 만든 뒤에 돈다. --%>
 		<script nonce="${CspNonceHolder.getNonce()}">
 			(function () {
 				var box = document.getElementById("bk-st-columns");
@@ -200,25 +223,32 @@
 				// 넘치는 줄이면 고른 단추가 보이게 줄만 민다(쪽은 움직이지 않는다)
 				var on = bar.querySelector("a[aria-current]");
 				if (on && on.offsetLeft + on.offsetWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
+				function select(i) {
+					var key = keys[i];
+					// 숨긴 채 만든 차트는 크기가 0 이다 - 보이게 한 뒤 다시 재고, 첫 로딩과 같은 그리기 애니메이션을 다시 돌린다
+					// (resize 만 하면 처음엔 0 에서 커지는 다른 모습, 그다음엔 아무 움직임이 없었다 - 2026-12-06 사용자)
+					box.querySelectorAll("[data-bk-col]").forEach(function (c) {
+						c.hidden = c.getAttribute("data-bk-col") !== key;
+						if (!c.hidden) c.querySelectorAll("canvas").forEach(function (cv) { var ch = Chart.getChart(cv); if (ch) { ch.resize(); ch.reset(); ch.update(); } });
+					});
+					picks.forEach(function (b, j) {
+						var on = j === i;
+						b.classList.toggle("btn-primary", on);
+						b.classList.toggle("btn-ghost", !on);
+						if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+					});
+					document.querySelectorAll("[data-bk-col-keep]").forEach(function (k) { k.value = key; k.disabled = key === ""; });
+					history.replaceState(null, "", picks[i].getAttribute("href"));
+				}
+				function plain(e) { return !(e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0); }
 				picks.forEach(function (a, i) {
-					a.addEventListener("click", function (e) {
-						if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-						e.preventDefault();
-						var key = keys[i];
-						// 숨긴 채 만든 도넛은 크기가 0 이다 - 보이게 한 뒤 다시 재고, 첫 로딩과 같은 그리기 애니메이션을 다시 돌린다
-						// (resize 만 하면 처음엔 0 에서 커지는 다른 모습, 그다음엔 아무 움직임이 없었다 - 2026-12-06 사용자)
-						box.querySelectorAll("[data-bk-col]").forEach(function (c) {
-							c.hidden = c.getAttribute("data-bk-col") !== key;
-							if (!c.hidden) c.querySelectorAll("canvas").forEach(function (cv) { var ch = Chart.getChart(cv); if (ch) { ch.resize(); ch.reset(); ch.update(); } });
-						});
-						picks.forEach(function (b, j) {
-							var on = j === i;
-							b.classList.toggle("btn-primary", on);
-							b.classList.toggle("btn-ghost", !on);
-							if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
-						});
-						document.querySelectorAll("[data-bk-col-keep]").forEach(function (k) { k.value = key; k.disabled = key === ""; });
-						history.replaceState(null, "", a.getAttribute("href"));
+					a.addEventListener("click", function (e) { if (plain(e)) { e.preventDefault(); select(i); } });
+				});
+				// 연간 달력의 달 칸 = 기간 줄에서 그 달 고르기
+				box.querySelectorAll("[data-bk-pick]").forEach(function (cell) {
+					cell.addEventListener("click", function (e) {
+						var i = keys.indexOf(cell.getAttribute("data-bk-pick"));
+						if (i >= 0 && plain(e)) { e.preventDefault(); select(i); }
 					});
 				});
 			})();

@@ -237,10 +237,13 @@ class BookkeepingStatsScreenTest {
             flow("2025", "0", "30000"),
             filter(new String[] {"year", "2026"}, null, List.of(), List.of()),
             "{\"stacked\":true,\"labels\":[],\"series\":[]}",
-            BookkeepingStatsViewController.ThisMonth.of(
-                LAST_RANGE,
-                List.of(day("2026-10-26", "9000"), day("2026-10-27", "3000")),
-                "{\"labels\":[],\"series\":[]}"),
+            new BookkeepingStatsViewController.Spending(
+                List.of(
+                    BookkeepingStatsViewController.ThisMonth.of(
+                        LAST_RANGE,
+                        List.of(day("2026-10-26", "9000"), day("2026-10-27", "3000")),
+                        "{\"labels\":[],\"series\":[]}")),
+                "{\"zero\":true,\"labels\":[],\"series\":[]}"),
             BookkeepingStatsScreenTest.columns(stats, false),
             null);
     var html = render(screen);
@@ -273,14 +276,15 @@ class BookkeepingStatsScreenTest {
         .contains("id=\"bk-st-savings\"")
         .contains("id=\"bk-st-expense-trend\"")
         .contains("&#34;stacked&#34;:true");
-    // 이번 달: 누적 지출 | 지출 달력(가장 큰 날 4, 무지출은 0, 칸 → 그날 내역)
+    // 기간 줄의 연간: 연간 누적 지출 | 열두 달 칸(가장 큰 달 4, 지출 없는 달 0, 칸 → 기간 줄에서 그 달 고르기)
     assertThat(html)
         .contains("id=\"bk-st-burnup\"")
-        .contains("id=\"bk-st-calendar\"")
+        .contains("id=\"bk-st-calendar-year\"")
+        .contains("data-bk-pick=\"2026-11\"")
         .contains("data-heat=\"4\"")
-        .contains("data-heat=\"2\"")
-        .contains("무지출 29일")
-        .contains("day=2026-10-26");
+        .contains("data-heat=\"1\"")
+        .contains("data-heat=\"0\"")
+        .doesNotContain("bk-st-calendar-2026-11"); // 칸(달) 한 벌이 없으면 그 달 달력도 없다
     // 분류별 칸은 분류별 바로 위의 붙는 줄(링크 단추)에서 고른다. 막대 · 표는 고르지 않고 그 달의 내역으로(줄 끝 링크)
     assertThat(html)
         .contains("data-bk-col-picker")
@@ -316,7 +320,7 @@ class BookkeepingStatsScreenTest {
             screen.prior(),
             screen.filter(),
             screen.expenseTrend(),
-            null,
+            screen.spending(),
             List.copyOf(columns),
             "2026-11");
     var one = render(november);
@@ -327,8 +331,17 @@ class BookkeepingStatsScreenTest {
         .contains("지출 분류별 (2026년 11월)")
         .contains(">전월 </th>")
         .contains("?month=2026-11&amp;categoryId=" + TAXI.id())
-        .contains("aria-current=\"true\" data-tip=\"2026년 11월\" aria-label=\"2026년 11월\">11월</a>")
+        .contains("class=\"btn btn-xs btn-primary\" aria-current=\"true\">11월</a>")
         .contains("<input type=\"hidden\" name=\"month\" value=\"2026-11\"");
+    // 누적 지출 · 달력도 그 달: 연간 벌은 숨고 그 달 달력(가장 큰 날 4, 무지출은 0, 칸 → 그날 내역)
+    assertThat(one)
+        .contains("<div data-bk-col=\"\" hidden>")
+        .contains("<div data-bk-col=\"2026-11\">")
+        .contains("id=\"bk-st-burnup-2026-11\"")
+        .contains("id=\"bk-st-calendar-2026-11\"")
+        .contains("data-heat=\"2\"")
+        .contains("무지출 29일")
+        .contains("day=2026-10-26");
   }
 
   /** 기간 전체 한 벌만(칸 고르기 없음). */
@@ -347,6 +360,41 @@ class BookkeepingStatsScreenTest {
   static StatsClient.DailyTotal day(String date, String expense) {
     return new StatsClient.DailyTotal(
         java.time.LocalDate.parse(date), "KRW", BigDecimal.ZERO, new BigDecimal(expense));
+  }
+
+  @Test
+  void yearBurnUpJsonCumulatesPassedMonthsAgainstPriorYearAndBudget() {
+    var rows =
+        List.of(
+            flow("2026-01", "0", "100"), flow("2026-02", "0", "50"), flow("2026-03", "0", "70"));
+    var prior =
+        List.of(flow("2025-01", "0", "10"), flow("2025-02", "0", "20"), flow("2025-03", "0", "30"));
+    var json =
+        StatsView.yearBurnUpJson(
+            List.of("1월", "2월", "3월"),
+            rows,
+            prior,
+            new BigDecimal("200"),
+            2,
+            "2026년",
+            "2025년",
+            "누적 예산");
+    assertThat(json)
+        .contains("\"zero\":true")
+        .contains("[100,150,null]") // 지난 두 달까지만
+        .contains("[10,30,60]")
+        .contains("[200,400,600]");
+    assertThat(
+            StatsView.yearBurnUpJson(
+                List.of("1월"),
+                List.of(flow("2026-01", "0", "0")),
+                List.of(),
+                null,
+                1,
+                "a",
+                "b",
+                "c"))
+        .isNull();
   }
 
   @Test

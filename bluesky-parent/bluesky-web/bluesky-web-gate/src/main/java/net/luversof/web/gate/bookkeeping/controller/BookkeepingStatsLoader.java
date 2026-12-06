@@ -6,10 +6,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book;
@@ -51,10 +54,15 @@ class BookkeepingStatsLoader {
 
   private final StatsClient statsClient;
   private final FxRateClient fxRateClient;
+  private final ExecutorService remoteCalls;
 
-  BookkeepingStatsLoader(StatsClient statsClient, FxRateClient fxRateClient) {
+  BookkeepingStatsLoader(
+      StatsClient statsClient,
+      FxRateClient fxRateClient,
+      @Qualifier("stockRemoteCallExecutor") ExecutorService remoteCalls) {
     this.statsClient = statsClient;
     this.fxRateClient = fxRateClient;
+    this.remoteCalls = remoteCalls;
   }
 
   /** start ~ end 월별 수입 · 지출. */
@@ -141,6 +149,19 @@ class BookkeepingStatsLoader {
   /** 가계부 월 하나의 날짜 범위와 날짜별 합(통화별, 조건 없음). */
   StatsClient.MonthStats month(UUID bookId, UUID userId, YearMonth month) {
     return statsClient.month(bookId, userId, month.toString());
+  }
+
+  /** 가계부 월 여러 개를 동시에 받는다(서로 독립인 /month 호출, 순서는 months 그대로). 하나라도 실패하면 RuntimeException. */
+  Map<YearMonth, StatsClient.MonthStats> months(UUID bookId, UUID userId, List<YearMonth> months) {
+    var calls =
+        months.stream()
+            .map(m -> CompletableFuture.supplyAsync(() -> month(bookId, userId, m), remoteCalls))
+            .toList();
+    var out = new java.util.LinkedHashMap<YearMonth, StatsClient.MonthStats>();
+    for (int i = 0; i < months.size(); i++) {
+      out.put(months.get(i), calls.get(i).join());
+    }
+    return out;
   }
 
   /** start ~ end 월말 자산 잔액. */

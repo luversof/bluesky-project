@@ -519,6 +519,53 @@ public final class StatsView {
     return json.append("]}").toString();
   }
 
+  /**
+   * 연간 누적 지출 JSON(선, 축은 0 부터): 고른 해는 지난 달까지, 전년은 열두 달, 월 예산이 있으면 달마다 쌓은 점선. 두 해 모두 지출이 없으면 null.
+   *
+   * @param rows 고른 해의 달(1~12월) 칸
+   * @param priorRows 전년 같은 달 칸(없으면 빈 목록)
+   * @param passed 고른 해에서 지난(오늘이 속한 달까지) 달 수 - 그 뒤는 비운다
+   */
+  public static String yearBurnUpJson(
+      List<String> labels,
+      List<FlowRow> rows,
+      List<FlowRow> priorRows,
+      BigDecimal monthBudget,
+      long passed,
+      String currentLabel,
+      String previousLabel,
+      String budgetLabel) {
+    var current = new ArrayList<BigDecimal>();
+    var before = new ArrayList<BigDecimal>();
+    var sum = BigDecimal.ZERO;
+    var priorSum = BigDecimal.ZERO;
+    for (int i = 0; i < rows.size(); i++) {
+      sum = sum.add(rows.get(i).expense());
+      current.add(i < passed ? sum : null);
+      priorSum = i < priorRows.size() ? priorSum.add(priorRows.get(i).expense()) : priorSum;
+      before.add(i < priorRows.size() ? priorSum : null);
+    }
+    if (Collections.max(nonNull(current)).signum() == 0
+        && Collections.max(nonNull(before)).signum() == 0) {
+      return null;
+    }
+    var json =
+        new StringBuilder("{\"zero\":true,\"labels\":[")
+            .append(String.join(",", labels.stream().map(StatsView::jsonString).toList()))
+            .append("],\"series\":[")
+            .append(seriesJson(currentLabel, current, "line", false))
+            .append(",")
+            .append(seriesJson(previousLabel, before, "line", true));
+    if (monthBudget != null) {
+      var budget = new ArrayList<BigDecimal>();
+      for (int i = 0; i < rows.size(); i++) {
+        budget.add(monthBudget.multiply(BigDecimal.valueOf(i + 1L)));
+      }
+      json.append(",").append(seriesJson(budgetLabel, budget, "line", true));
+    }
+    return json.append("]}").toString();
+  }
+
   /** 날마다 그날까지의 합. until 뒤(아직 오지 않은 날)는 null. */
   private static List<BigDecimal> cumulative(
       MonthRange range, List<DailyTotal> daily, LocalDate until) {

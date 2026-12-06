@@ -117,14 +117,32 @@ public class BookkeepingStatsViewController {
    * @param prior 월별의 전년 합, 연별이거나 받지 못했으면 null
    * @param filter 검색 · 필터 칸
    * @param expenseTrend 분류별 지출 추이 차트 JSON(StatsView.kindTrendJson), 지출이 없으면 null
-   * @param thisMonth 이번 달 누적 지출 · 지출 달력, 월별 · 올해 · 조건 없음이 아니거나 받지 못했으면 null
+   * @param spending 누적 지출 · 지출 달력(연간 + 지난 달마다), 월별 · 조건 없음이 아니거나 받지 못했으면 null
    * @param columns 분류별 한 벌씩: 첫째는 기간 전체(키 ""), 나머지는 칸(달 "2026-11" · 해 "2025")마다 - 칸을 누르면 화면이 바꿔 보인다
    * @param selected 처음 골라 둘 칸의 키(주소의 &month= · &year=), 없으면 null(기간 전체)
    */
   /**
-   * 통계 월별의 이번 달(가계부 월): 누적 지출 선과 날짜별 지출 달력. 금액은 통계 통화.
+   * 통계 월별의 누적 지출 · 지출 달력 - 기간 줄에서 고른 칸을 따른다(2026-12-06 사용자). 연간은 달마다 누적 선 | 열두 달 칸, 달은 아래
+   * ThisMonth.
    *
-   * @param burnUp StatsView.burnUpJson, 이번 달 · 지난달 모두 지출이 없으면 null
+   * @param months 고른 해의 달(오늘이 속한 가계부 월까지)마다 한 벌
+   * @param yearBurnUp StatsView.yearBurnUpJson, 올해 · 전년 모두 지출이 없으면 null
+   */
+  public record Spending(List<ThisMonth> months, String yearBurnUp) {
+
+    /** 그 달("2026-11") 한 벌, 없으면(오지 않은 달) null. */
+    public ThisMonth month(String key) {
+      return months.stream()
+          .filter(m -> m.range().month().toString().equals(key))
+          .findFirst()
+          .orElse(null);
+    }
+  }
+
+  /**
+   * 통계 월별의 한 달(가계부 월): 누적 지출 선과 날짜별 지출 달력. 금액은 통계 통화.
+   *
+   * @param burnUp StatsView.burnUpJson, 그 달 · 전달 모두 지출이 없으면 null
    * @param weeks 달력 칸(totals 는 그날 지출 한 줄)
    * @param noSpendDays 오늘까지 지출이 없던 날 수
    */
@@ -182,7 +200,7 @@ public class BookkeepingStatsViewController {
       FlowRow prior,
       SearchFilter filter,
       String expenseTrend,
-      ThisMonth thisMonth,
+      Spending spending,
       List<Column> columns,
       String selected) {
 
@@ -553,9 +571,17 @@ public class BookkeepingStatsViewController {
               kindViews(picked, categories, display, slice, prior, monthBudgets)));
     }
     // 환율 없음(missing)이 요약 위 배지에 들어가도록 화면을 만들기 전에 받는다
-    var thisMonth =
-        !yearMode && period.contains(current) && unconditioned
-            ? thisMonth(bookId, userId, book, current, data, missing)
+    var spending =
+        !yearMode && unconditioned
+            ? spending(
+                bookId,
+                userId,
+                book,
+                rows,
+                previous == null ? List.of() : StatsView.flowRows(monthly, previous),
+                current,
+                data,
+                missing)
             : null;
     model.addAttribute(
         "page",
@@ -584,7 +610,7 @@ public class BookkeepingStatsViewController {
                 period,
                 KIND_TREND_TOP,
                 BookkeepingView.msg("bookkeeping.stats.kindTrend.other")),
-            thisMonth,
+            spending,
             List.copyOf(columns),
             selected));
     return "bookkeeping/stats";
@@ -728,57 +754,91 @@ public class BookkeepingStatsViewController {
   }
 
   /**
-   * 곁가지 - 이번 달 · 지난달 날짜별 지출(통계 통화)을 못 받으면 구역을 빼고 그린다. 날짜별 합은 조건을 걸 수 없어 조건 없을 때만 부른다. 예산선은 기준통화일
-   * 때만.
+   * 곁가지 - 고른 해의 달마다(오늘이 속한 달까지) 날짜별 지출(통계 통화)과 연간 누적을 만든다. 달은 한꺼번에 동시에 받아 둔다(기간 줄로 바꿀 때 다시 읽지 않는다).
+   * 못 받으면 구역을 빼고 그린다. 날짜별 합은 조건을 걸 수 없어 조건 없을 때만 부른다. 예산선은 기준통화일 때만.
    */
-  private ThisMonth thisMonth(
+  private Spending spending(
       UUID bookId,
       UUID userId,
       Book book,
+      List<StatsView.FlowRow> rows,
+      List<StatsView.FlowRow> priorRows,
       YearMonth current,
       BookkeepingStatsLoader.Picked<?> data,
       java.util.Set<String> missing) {
     try {
       var display = data.displayCurrency();
+      var budget = display.equals(book.baseCurrency()) ? monthBudget(bookId, userId) : null;
+      var all = rows.stream().map(r -> YearMonth.parse(r.label())).toList();
+      int year = all.get(0).getYear();
+      var yearBurnUp =
+          StatsView.yearBurnUpJson(
+              all.stream().map(BookkeepingStatsViewController::monthName).toList(),
+              rows,
+              priorRows,
+              budget,
+              all.stream().filter(m -> !m.isAfter(current)).count(),
+              BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(year)),
+              BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(year - 1)),
+              BookkeepingView.msg("bookkeeping.stats.thisMonth.budgetCumulative"));
+      var shown = all.stream().filter(m -> !m.isAfter(current)).toList();
+      if (shown.isEmpty()) {
+        return new Spending(List.of(), yearBurnUp);
+      }
+      var first = shown.get(0).minusMonths(1);
+      var last = shown.get(shown.size() - 1);
       var rates =
           data.converted()
-              ? loader.rates(bookId, userId, current.minusMonths(1), current)
+              ? loader.rates(bookId, userId, first, last)
               : Map.<YearMonth, Map<String, BigDecimal>>of();
-      var now = loader.month(bookId, userId, current);
-      var before = loader.month(bookId, userId, current.minusMonths(1));
-      var daily =
-          StatsView.dailyExpense(
-              now.daily(),
-              display,
-              data.converted(),
-              current,
-              rates.getOrDefault(current, Map.of()),
-              missing);
-      var previousDaily =
-          StatsView.dailyExpense(
-              before.daily(),
-              display,
-              data.converted(),
-              current.minusMonths(1),
-              rates.getOrDefault(current.minusMonths(1), Map.of()),
-              missing);
-      var budget = display.equals(book.baseCurrency()) ? monthBudget(bookId, userId) : null;
-      var burnUp =
-          StatsView.burnUpJson(
-              now.range(),
-              daily,
-              before.range(),
-              previousDaily,
-              budget,
-              java.time.LocalDate.now(),
-              BookkeepingView.msg("bookkeeping.stats.thisMonth.current"),
-              BookkeepingView.msg("bookkeeping.stats.thisMonth.previous"),
-              BookkeepingView.msg("bookkeeping.stats.thisMonth.budget"));
-      return ThisMonth.of(now.range(), daily, burnUp);
+      var wanted = new ArrayList<YearMonth>();
+      for (var m = first; !m.isAfter(last); m = m.plusMonths(1)) {
+        wanted.add(m);
+      }
+      var stats = loader.months(bookId, userId, wanted);
+      var today = java.time.LocalDate.now();
+      var months = new ArrayList<ThisMonth>();
+      for (var m : shown) {
+        var now = stats.get(m);
+        var before = stats.get(m.minusMonths(1));
+        var daily =
+            StatsView.dailyExpense(
+                now.daily(),
+                display,
+                data.converted(),
+                m,
+                rates.getOrDefault(m, Map.of()),
+                missing);
+        var previousDaily =
+            StatsView.dailyExpense(
+                before.daily(),
+                display,
+                data.converted(),
+                m.minusMonths(1),
+                rates.getOrDefault(m.minusMonths(1), Map.of()),
+                missing);
+        var burnUp =
+            StatsView.burnUpJson(
+                now.range(),
+                daily,
+                before.range(),
+                previousDaily,
+                budget,
+                today,
+                monthName(m),
+                monthName(m.minusMonths(1)),
+                BookkeepingView.msg("bookkeeping.stats.thisMonth.budget"));
+        months.add(ThisMonth.of(now.range(), daily, burnUp));
+      }
+      return new Spending(List.copyOf(months), yearBurnUp);
     } catch (RuntimeException e) {
-      log.warn("bookkeeping this month unavailable", e);
+      log.warn("bookkeeping spending unavailable", e);
       return null;
     }
+  }
+
+  private static String monthName(YearMonth m) {
+    return BookkeepingView.msg("bookkeeping.nav.monthOption", m.getMonthValue());
   }
 
   /** 한 달 지출 예산: 전체 예산, 없으면 분류 예산의 합. 예산이 없거나 못 받으면 null. */
