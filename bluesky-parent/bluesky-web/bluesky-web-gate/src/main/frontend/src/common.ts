@@ -15,21 +15,17 @@ function appLocale(): string {
 (globalThis as any).appLocale = appLocale;
 (globalThis as any).__appLocaleInternals = { appLocale };
 
-// 페이지 간 크로스페이드(main.css 의 @view-transition)는 브라우저가 쪽마다 전환을 만든다. 새 쪽이 전환보다 먼저
-// 보이면(가려진 창 · 늦은 스냅샷) 전환이 취소되고, 아무도 받지 않은 그 promise 가 콘솔에
-// "Uncaught (in promise) InvalidStateError: Transition was aborted ... Page already revealed" 로 찍혔다(2026-12-06 사용자).
-// 취소는 전환만 건너뛸 뿐 쪽은 그대로 뜨므로 받아서 버린다. common.js 는 head 의 동기 스크립트라 첫 표시(pagereveal) 전에 붙는다.
-function quietViewTransition(e: Event): void {
-	const vt = (e as Event & { viewTransition?: { ready: Promise<unknown>; finished: Promise<unknown>; updateCallbackDone: Promise<unknown> } | null }).viewTransition;
-	if (vt) {
-		const ignore = () => {};
-		vt.ready.catch(ignore);
-		vt.finished.catch(ignore);
-		vt.updateCallbackDone.catch(ignore);
+// 페이지 간 크로스페이드(main.css 의 @view-transition)는 브라우저가 쪽마다 전환을 만든다. 옛 쪽 스냅샷이 늦어 새 쪽이 먼저
+// 보이면(pagereveal 이 지난 뒤) 브라우저가 전환을 만들자마자 취소하고, 받을 곳 없는 그 promise 가 콘솔에
+// "Uncaught (in promise) InvalidStateError: Transition was aborted because of invalid state. Page already revealed" 로 찍혔다
+// (2026-12-06 사용자). pagereveal 의 viewTransition 은 이때 이미 없어 거기서는 못 받는다. 취소는 전환만 건너뛸 뿐 쪽은
+// 그대로 뜨므로 이 거절만 골라 조용히 넘긴다 - 다른 거절은 그대로 찍힌다.
+window.addEventListener("unhandledrejection", (e) => {
+	const r = e.reason;
+	if (r instanceof DOMException && r.name === "InvalidStateError" && r.message.startsWith("Transition was aborted")) {
+		e.preventDefault();
 	}
-}
-window.addEventListener("pagereveal", quietViewTransition);
-window.addEventListener("pageswap", quietViewTransition);
+});
 
 // 화면의 기준 **시간대**. 브라우저 시간대가 아니다.
 //
