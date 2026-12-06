@@ -548,9 +548,11 @@ public final class StatsView {
         1, expense.multiply(BigDecimal.valueOf(4)).divide(max, 0, RoundingMode.CEILING).intValue());
   }
 
-  /** 차트 칸마다 누를 주소(data-bk-links, 칸과 같은 순서). */
+  /** 차트 칸마다 누를 주소(data-bk-links, 칸과 같은 순서). null 은 누를 곳 없음. */
   public static String linksJson(List<String> links) {
-    return "[" + String.join(",", links.stream().map(StatsView::jsonString).toList()) + "]";
+    return "["
+        + String.join(",", links.stream().map(l -> l == null ? "null" : jsonString(l)).toList())
+        + "]";
   }
 
   private static String seriesJson(

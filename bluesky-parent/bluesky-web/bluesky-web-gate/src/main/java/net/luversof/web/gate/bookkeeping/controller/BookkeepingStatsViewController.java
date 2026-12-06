@@ -222,6 +222,20 @@ public class BookkeepingStatsViewController {
       return BookkeepingStatsViewController.conditions(filter);
     }
 
+    /**
+     * 분류 줄 · 조각 → 그 분류의 내역(검색어 · 자산 조건은 그대로, 분류는 그것 하나 - 대분류면 소분류까지). 내역은 한 달씩이라 기간 안이면 이번 달, 지난 해면
+     * 그 해 마지막 달을 연다(달을 옮겨도 분류 조건은 남는다). 분류가 없으면 null.
+     */
+    public String categoryHref(java.util.UUID categoryId) {
+      if (categoryId == null) {
+        return null; // 분류 없는 내역은 거를 수 없다
+      }
+      var current = Period.currentMonth(book().monthStartDay());
+      var m = period().contains(current) ? current : period().end();
+      return BookkeepingView.href(
+          book().id(), m, SearchFilter.pairs(filter.q(), List.of(categoryId), filter.assetIds()));
+    }
+
     /** 그 달의 내역(같은 조건). */
     public String entriesHref(YearMonth m) {
       return BookkeepingView.href(book().id(), m, conditions());

@@ -18,6 +18,7 @@
 			var data = JSON.parse(canvas.getAttribute("data-bk-data"));
 			// 금액 숨김(html.hide-amounts)일 때 주식 차트처럼 흐리게 가린다
 			canvas.classList.add("amount-chart");
+			var links = canvas.hasAttribute("data-bk-links") ? JSON.parse(canvas.getAttribute("data-bk-links")) : null;
 			if (canvas.getAttribute("data-bk-chart") === "doughnut") {
 				// data-bk-legend: 범례 대신 그 표의 줄(tbody tr, 조각과 같은 순서) 앞에 같은 색 표시를 단다
 				var legendTable = document.getElementById(canvas.getAttribute("data-bk-legend") || "");
@@ -33,7 +34,8 @@
 				new Chart(canvas, {
 					type: "doughnut",
 					data: { labels: data.labels, datasets: [{ data: data.values, backgroundColor: data.labels.map(function (_, i) { return palette[i % palette.length]; }) }] },
-					options: { plugins: { legend: { display: !legendTable, position: "bottom", labels: { color: text } } } },
+					// data-bk-links: 조각 → 그 분류의 내역(통계 분류별)
+					options: { onClick: links ? function (_, items) { if (items.length && links[items[0].index]) { location.href = links[items[0].index]; } } : undefined, onHover: links ? function (e, items) { e.native.target.style.cursor = items.length ? "pointer" : "default"; } : undefined, plugins: { legend: { display: !legendTable, position: "bottom", labels: { color: text } } } },
 					// 큰 조각(5% 이상)에는 이름 · 비중을 조각 위에 적는다(2026-12-05 사용자 - 항목이 눈에 보이게). 이름이 조각보다 길면 비중만.
 					plugins: [{
 						id: "bkSliceLabels",
@@ -64,7 +66,6 @@
 				});
 				return;
 			}
-			var links = canvas.hasAttribute("data-bk-links") ? JSON.parse(canvas.getAttribute("data-bk-links")) : null;
 			// 폭포: 시작 · 끝 막대(0 부터)가 축을 0 에 붙이면 수입 · 지출 계단이 납작하다 - 계단 끝값 둘레에서 축을 시작한다(시작 · 끝 막대는 아래가 잘린다)
 			var floorMin;
 			if (data.floating) {

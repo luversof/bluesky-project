@@ -262,6 +262,10 @@ class BookkeepingStatsScreenTest {
         .contains("data-bk-chart=\"doughnut\"")
         .contains("data-bk-legend=\"bk-st-kind-EXPENSE-table\"")
         .doesNotContain("bk-st-heat");
+    // 분류 이름 · 조각 → 그 분류의 내역(기간 안이라 이번 달, 분류 조건은 그것 하나)
+    assertThat(html)
+        .contains("categoryId=" + TAXI.id() + "\" class=\"link link-hover\">교통")
+        .contains("data-bk-links=\"[&#34;/bookkeeping/" + BOOK + "?month=");
     // 저축률 추이(수입이 없어 빈 상태) | 분류별 지출 추이(쌓은 막대)
     assertThat(html)
         .contains("id=\"bk-st-savings\"")
