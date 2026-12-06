@@ -416,6 +416,32 @@ class BookkeepingScreenTest {
   }
 
   @Test
+  void entryModalSendsAssetFilterUnderOwnNameNotTheEntryAsset() {
+    var e =
+        entry(
+            EntryType.EXPENSE,
+            LocalDate.of(2026, 11, 3),
+            "5",
+            null,
+            USD.id(),
+            null,
+            FOOD.id(),
+            "x");
+    var html =
+        render(
+            "bookkeeping/month.jte",
+            Map.of(
+                "page",
+                new Month().entries(e).assetIds(List.of(CASH.id())).form(EntryForm.of(e)).build()));
+    // 내역의 자산 고르기(assetId)와 겹치면 서버가 필터 자산을 내역 자산으로 받는다
+    var start = html.lastIndexOf("action=\"/bookkeeping/" + BOOK + "/entries\"");
+    var modal = html.substring(start, html.indexOf("</form>", start));
+    assertThat(modal)
+        .contains("type=\"hidden\" name=\"filterAssetId\" value=\"" + CASH.id() + "\"")
+        .doesNotContain("type=\"hidden\" name=\"assetId\"");
+  }
+
+  @Test
   void filtersShowCheckedBoxesAndRemovableChips() {
     var html =
         render(

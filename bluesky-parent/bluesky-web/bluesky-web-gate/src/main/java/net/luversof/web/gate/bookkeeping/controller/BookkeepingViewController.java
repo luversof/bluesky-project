@@ -887,7 +887,7 @@ public class BookkeepingViewController {
       @RequestParam(required = false) String next,
       @RequestParam(required = false) String q,
       @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
-      @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
+      @RequestParam(name = "filterAssetId", required = false) List<UUID> assetIds,
       @RequestParam(required = false) String currency,
       HttpServletResponse response,
       Model model) {
@@ -1128,7 +1128,7 @@ public class BookkeepingViewController {
       @RequestParam(required = false) String month,
       @RequestParam(required = false) String q,
       @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
-      @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
+      @RequestParam(name = "filterAssetId", required = false) List<UUID> assetIds,
       @RequestParam(required = false) String currency,
       HttpServletResponse response,
       Model model) {

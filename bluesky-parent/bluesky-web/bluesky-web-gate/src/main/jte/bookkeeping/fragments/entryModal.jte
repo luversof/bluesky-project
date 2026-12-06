@@ -42,9 +42,10 @@
 		<form method="post" action="/bookkeeping/${book.id().toString()}/entries" class="grid gap-3">
 			<input type="hidden" name="type" value="${f.type().name()}" />
 			<input type="hidden" name="month" value="${month.toString()}" />
-			<%-- 검색어 · 필터: 저장하면 보던 화면(검색 결과 등)으로 돌아간다 --%>
+			<%-- 검색어 · 필터: 저장하면 보던 화면(검색 결과 등)으로 돌아간다. 자산 필터는 filterAssetId -
+			     아래 내역의 자산(assetId)과 이름이 겹치면 서버가 둘을 섞어 받는다. --%>
 			@for(int i = 0; i + 1 < page.keep().length; i += 2)
-				<input type="hidden" name="${page.keep()[i]}" value="${page.keep()[i + 1]}" />
+				<input type="hidden" name="${"assetId".equals(page.keep()[i]) ? "filterAssetId" : page.keep()[i]}" value="${page.keep()[i + 1]}" />
 			@endfor
 			@if(editing)
 				<input type="hidden" name="entryId" value="${f.entryId().toString()}" />
@@ -168,7 +169,7 @@
 			<form method="post" action="/bookkeeping/${book.id().toString()}/entries/${f.entryId().toString()}/delete" class="mt-2">
 				<input type="hidden" name="month" value="${month.toString()}" />
 				@for(int i = 0; i + 1 < page.keep().length; i += 2)
-					<input type="hidden" name="${page.keep()[i]}" value="${page.keep()[i + 1]}" />
+					<input type="hidden" name="${"assetId".equals(page.keep()[i]) ? "filterAssetId" : page.keep()[i]}" value="${page.keep()[i + 1]}" />
 				@endfor
 				<button type="submit" class="btn btn-sm btn-ghost text-error">${BookkeepingView.msg("bookkeeping.entry.delete")}</button>
 			</form>
