@@ -108,6 +108,7 @@ class BookkeepingStatsFilterTest {
                     new String[] {"year", "2026"}, "커피", List.of(taxi), List.of(asset)),
                 null,
                 null,
+                BookkeepingStatsScreenTest.columns(stats, false),
                 null));
     assertThat(html).contains("role=\"search\"").contains("\"커피\" ✕");
     // 달 줄 → 같은 조건의 내역

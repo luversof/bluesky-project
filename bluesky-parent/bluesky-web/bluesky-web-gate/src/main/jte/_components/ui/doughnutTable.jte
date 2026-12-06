@@ -2,6 +2,7 @@
 @param String title
 @param String data
 @param String links = null
+@param boolean pageSection = true
 @param gg.jte.Content head = null
 @param gg.jte.Content rows = null
 @param gg.jte.Content foot = null
@@ -12,9 +13,10 @@
      head · rows · foot: thead 한 줄 · tbody 줄들 · tfoot 한 줄의 내용. 표 틀은 여기서 짠다 - 넓은 화면(lg)에서 표 상자는 도넛과 같은 높이(h-96)이고,
      줄이 모자라면 tbody 끝의 빈 줄(data-filler)이 남는 높이를 받아 합계 줄이 늘 맨 아래에, 넘치면 상자 안에서 스크롤하며 머리 · 합계 줄은 붙어 있다.
      links: 조각마다 누를 주소 JSON(StatsView.linksJson, 조각 순서) - 주면 조각을 눌러 그곳으로 간다.
+     pageSection: 제목을 쪽 차례(data-page-section)에 넣을지 - 숨겼다 보였다 하는 여러 벌이면 false(부르는 쪽이 감싼 곳에 단다).
      empty 를 주면 도넛 · 표 대신 그것을 그린다. --%>
 <section aria-labelledby="${id}" class="mb-6 min-w-0">
-	<h2 data-page-section id="${id}" class="mb-2">${title}</h2>
+	<h2 data-page-section="${pageSection ? "" : null}" id="${id}" class="mb-2">${title}</h2>
 	@if(empty != null)
 		${empty}
 	@else

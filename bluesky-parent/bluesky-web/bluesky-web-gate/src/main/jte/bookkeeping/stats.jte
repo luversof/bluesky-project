@@ -28,6 +28,7 @@
 !{ var rate = total.savingsRate(); }
 !{ String priorWord = BookkeepingView.msg("bookkeeping.stats.vsPrevYear"); }
 !{ var current = Period.currentMonth(book.monthStartDay()); }
+!{ String selected = page.selected() == null ? "" : page.selected(); }
 !{ String label = yearly ? BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(period.start().getYear())) + " ~ " + BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(period.end().getYear())) : BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(page.month().getYear())); }
 @template._layout.bookkeepingLayout(
 	title = book.name() + " " + title + " " + label,
@@ -51,8 +52,8 @@
 						<input type="hidden" name="mode" value="year" />
 					@else
 						<input type="hidden" name="year" value="${page.month().getYear()}" />
-						@if(page.breakdown() != null)
-							<input type="hidden" name="month" value="${page.breakdown().toString()}" />
+						@if(page.selected() != null)
+							<input type="hidden" name="month" value="${page.selected()}" />
 						@endif
 					@endif
 					!{ var conditions = page.conditions(); }
@@ -85,13 +86,14 @@
 			`)
 		</section>
 
-		<%-- 막대: 월별은 그 달의 내역, 연별은 그 해의 월별 통계 --%>
+		<%-- 막대 · 표 줄을 누르면 아래 분류별이 그 칸으로 바뀐다. 그 달의 내역(월별) · 그 해의 월별(연별)은 표 줄 끝 링크. --%>
 		!{ var links = page.rows().stream().map(r -> yearly ? page.href(false, YearMonth.of(Integer.parseInt(r.label()), 1)) : page.entriesHref(YearMonth.parse(r.label()))).toList(); }
+		!{ String keysJson = StatsView.linksJson(page.rows().stream().map(r -> r.label()).toList()); }
 		@template._components.ui.chartBesideTable(
 			chartId = "bk-st-trend",
 			chartTitle = BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly") + " (" + cur + ")",
 			chartEmpty = total.income().signum() == 0 && total.expense().signum() == 0 ? @`@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")` : null,
-			chart = @`<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${StatsView.flowJson(page.rows(), null, BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.summary.net"), "", "")}" role="img" aria-label="${BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly")}"></canvas>`,
+			chart = @`<canvas data-bk-chart="bar" data-bk-select="${keysJson}" data-bk-data="${StatsView.flowJson(page.rows(), null, BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.summary.net"), "", "")}" role="img" aria-label="${BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly")}"></canvas>`,
 			tableId = "bk-st-table",
 			tableTitle = BookkeepingView.msg(yearly ? "bookkeeping.stats.yearlyTable" : "bookkeeping.stats.monthlyTable"),
 			table = @`
@@ -103,24 +105,20 @@
 							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.summary.expense")}</th>
 							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.summary.net")}</th>
 							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.cashflow.cumulative")}</th>
+							<th scope="col"><span class="sr-only">${BookkeepingView.msg(yearly ? "bookkeeping.stats.column.monthly" : "bookkeeping.stats.column.entries")}</span></th>
 						</tr>
 					</thead>
 					<tbody>
-						@for(var r : page.rows())
-							<tr>
-								@if(yearly)
-									!{ int y = Integer.parseInt(r.label()); }
-									<%-- 해 → 그 해의 월별 통계 --%>
-									<th scope="row" class="font-normal whitespace-nowrap"><a class="link link-hover" href="${page.href(false, YearMonth.of(y, 1))}">${BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(y))}</a></th>
-								@else
-									!{ var m = YearMonth.parse(r.label()); }
-									<%-- 달 → 그 달의 내역 --%>
-									<th scope="row" class="font-normal whitespace-nowrap"><a class="link link-hover" href="${page.entriesHref(m)}">${BookkeepingView.monthLabel(m)}</a></th>
-								@endif
+						@for(int i = 0; i < page.rows().size(); i++)
+							!{ var r = page.rows().get(i); }
+							<tr data-bk-col-row="${r.label()}" class="cursor-pointer ${r.label().equals(selected) ? "bg-primary/10" : ""}">
+								!{ String rowLabel = yearly ? BookkeepingView.msg("bookkeeping.nav.yearOption", r.label()) : BookkeepingView.monthLabel(YearMonth.parse(r.label())); }
+								<th scope="row" class="font-normal whitespace-nowrap"><button type="button" class="link link-hover" data-bk-col-pick aria-pressed="${r.label().equals(selected) ? "true" : "false"}">${rowLabel}</button></th>
 								<td class="text-right amount-value">${BookkeepingView.amount(r.income(), cur)}</td>
 								<td class="text-right amount-value">${BookkeepingView.amount(r.expense(), cur)}</td>
 								<td class="text-right amount-value ${r.net().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(r.net(), cur)}</td>
 								<td class="text-right amount-value ${r.cumulative().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(r.cumulative(), cur)}</td>
+								<td class="text-right whitespace-nowrap"><a class="link link-hover text-xs" href="${links.get(i)}">${BookkeepingView.msg(yearly ? "bookkeeping.stats.column.monthly" : "bookkeeping.stats.column.entries")} ›</a></td>
 							</tr>
 						@endfor
 					</tbody>
@@ -130,6 +128,7 @@
 							<td class="text-right font-semibold amount-value">${BookkeepingView.amount(total.income(), cur)}</td>
 							<td class="text-right font-semibold amount-value">${BookkeepingView.amount(total.expense(), cur)}</td>
 							<td class="text-right font-semibold amount-value">${BookkeepingView.amount(total.net(), cur)}</td>
+							<td></td>
 							<td></td>
 						</tr>
 					</tfoot>
@@ -166,39 +165,74 @@
 			</div>
 		@endif
 
-		<%-- 분류별 기간(월별만, 2026-12-06 사용자): 연간 | 한 달. 한 달이면 비교는 전월 대비, 예산은 월 예산 그대로, 분류를 누르면 그 달 내역.
-		     고르면 바로 간다(스크립트가 없으면 이동 단추). 위의 요약 · 막대 · 추이는 연간 그대로다. --%>
-		@if(!yearly)
-			!{ var keep = page.breakdownKeep(); }
-			<form method="get" action="${base}" class="flex items-center gap-2 mb-3" id="bk-st-breakdown-form">
-				@for(int i = 0; i + 1 < keep.length; i += 2)
-					@if(keep[i + 1] != null && !keep[i + 1].isEmpty())
-						<input type="hidden" name="${keep[i]}" value="${keep[i + 1]}" />
-					@endif
-				@endfor
-				<label for="bk-st-breakdown" class="text-sm">${BookkeepingView.msg("bookkeeping.stats.breakdown.period")}</label>
-				<select id="bk-st-breakdown" name="month" class="select select-sm select-bordered">
-					<option value="" selected="${page.breakdown() == null}">${BookkeepingView.msg("bookkeeping.stats.breakdown.whole")}</option>
-					@for(int m = 1; m <= 12; m++)
-						!{ var ym = YearMonth.of(page.month().getYear(), m); }
-						<option value="${ym.toString()}" selected="${ym.equals(page.breakdown())}">${BookkeepingView.msg("bookkeeping.nav.monthOption", String.valueOf(m))}</option>
-					@endfor
-				</select>
-				<noscript><button type="submit" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.month.go")}</button></noscript>
-			</form>
-			<script nonce="${CspNonceHolder.getNonce()}">
-				document.getElementById("bk-st-breakdown").addEventListener("change", function () { this.form.submit(); });
-			</script>
-		@endif
-		<%-- 지출 · 수입 분류별: 본문 폭이 넉넉하면(96rem, 도넛 24rem + 표) 한 줄에 둘, 아니면 위아래(2026-12-05 사용자) --%>
-		<div class="@container">
-			<div class="grid gap-x-6 @min-[96rem]:grid-cols-2">
-				@for(var view : stats.kinds())
-					@template.bookkeeping.fragments.statsKind(page = page, view = view)
-				@endfor
-			</div>
+		<%-- 지출 · 수입 분류별(2026-12-06 사용자): 기간 전체 한 벌 + 칸(달 · 해)마다 한 벌을 그려 두고 고른 것만 보인다 - 위의 막대 · 표 줄을 누르면
+		     다시 불러오지 않고 바뀌며 주소창(&month= · &year=)만 바꾼다. 같은 칸을 다시 누르거나 "연간 보기"를 누르면 기간 전체로.
+		     본문 폭이 넉넉하면(96rem, 도넛 24rem + 표) 지출 · 수입을 한 줄에 둘, 아니면 위아래(2026-12-05 사용자). --%>
+		!{ String whole = page.columns().get(0).label(); }
+		<div id="bk-st-columns" data-page-section="${BookkeepingView.msg("bookkeeping.stats.breakdown", BookkeepingView.msg("bookkeeping.kind.EXPENSE") + " · " + BookkeepingView.msg("bookkeeping.kind.INCOME"))}" data-bk-hrefs="${StatsView.linksJson(page.columns().stream().map(c -> page.selectHref(c.key())).toList())}" data-bk-keys="${StatsView.linksJson(page.columns().stream().map(c -> c.key()).toList())}">
+			<p class="mb-2 text-sm text-base-content/70">
+				<span data-bk-col-hint hidden="${!selected.isEmpty()}">${BookkeepingView.msg("bookkeeping.stats.column.pick")}</span>
+				<button type="button" class="btn btn-xs btn-outline" data-bk-col-clear hidden="${selected.isEmpty()}">${BookkeepingView.msg("bookkeeping.stats.column.clear", whole)}</button>
+			</p>
+			@for(var column : page.columns())
+				<div class="@container" data-bk-col="${column.key()}" hidden="${!column.key().equals(selected)}">
+					<div class="grid gap-x-6 @min-[96rem]:grid-cols-2">
+						@for(var view : column.kinds())
+							@template.bookkeeping.fragments.statsKind(page = page, view = view, column = column)
+						@endfor
+					</div>
+				</div>
+			@endfor
 		</div>
 
 		@template.bookkeeping.fragments.charts()
+		<%-- 칸 고르기: 표 줄 · 막대를 누르면 그 칸의 분류별만 보이고, 막대는 고른 칸 말고 흐리게, 표 줄은 강조. 차트를 만든 뒤에 돈다. --%>
+		<script nonce="${CspNonceHolder.getNonce()}">
+			(function () {
+				var box = document.getElementById("bk-st-columns");
+				if (!box) return;
+				var keys = JSON.parse(box.getAttribute("data-bk-keys"));
+				var hrefs = JSON.parse(box.getAttribute("data-bk-hrefs"));
+				var canvas = document.querySelector("canvas[data-bk-select]");
+				var current = "";
+				function show(key, record) {
+					current = key;
+					// 숨긴 채 만든 도넛은 크기가 0 이다 - 보이게 한 뒤 다시 잰다
+					box.querySelectorAll("[data-bk-col]").forEach(function (c) {
+						c.hidden = c.getAttribute("data-bk-col") !== key;
+						if (!c.hidden) c.querySelectorAll("canvas").forEach(function (cv) { var ch = Chart.getChart(cv); if (ch) ch.resize(); });
+					});
+					document.querySelectorAll("[data-bk-col-row]").forEach(function (r) {
+						var on = r.getAttribute("data-bk-col-row") === key;
+						r.classList.toggle("bg-primary/10", on);
+						var b = r.querySelector("button[data-bk-col-pick]");
+						if (b) b.setAttribute("aria-pressed", on ? "true" : "false");
+					});
+					box.querySelector("[data-bk-col-clear]").hidden = key === "";
+					box.querySelector("[data-bk-col-hint]").hidden = key !== "";
+					var chart = canvas && Chart.getChart(canvas);
+					if (chart) {
+						var pick = JSON.parse(canvas.getAttribute("data-bk-select")).indexOf(key);
+						chart.data.datasets.forEach(function (d) {
+							if (d.type === "line") return;
+							if (!d.bkBase) d.bkBase = d.backgroundColor;
+							d.backgroundColor = pick < 0 ? d.bkBase : chart.data.labels.map(function (_, i) { return i === pick ? d.bkBase : d.bkBase + "40"; });
+						});
+						chart.update("none");
+					}
+					if (record) history.replaceState(null, "", hrefs[keys.indexOf(key)]);
+				}
+				function toggle(key) { show(current === key ? "" : key, true); }
+				document.querySelectorAll("[data-bk-col-row]").forEach(function (r) {
+					r.addEventListener("click", function (e) {
+						if (e.target.closest("a")) return;
+						toggle(r.getAttribute("data-bk-col-row"));
+					});
+				});
+				if (canvas) canvas.addEventListener("bk-select", function (e) { toggle(JSON.parse(canvas.getAttribute("data-bk-select"))[e.detail]); });
+				box.querySelector("[data-bk-col-clear]").addEventListener("click", function () { show("", true); });
+				show("${selected}", false);
+			})();
+		</script>
 	`
 )

@@ -118,7 +118,8 @@ public class BookkeepingStatsViewController {
    * @param filter 검색 · 필터 칸
    * @param expenseTrend 분류별 지출 추이 차트 JSON(StatsView.kindTrendJson), 지출이 없으면 null
    * @param thisMonth 이번 달 누적 지출 · 지출 달력, 월별 · 올해 · 조건 없음이 아니거나 받지 못했으면 null
-   * @param breakdown 분류별을 한 달만 볼 때 그 달(월별의 &month=), 연간이면 null - 비교는 전월 대비, 예산은 월 예산 그대로
+   * @param columns 분류별 한 벌씩: 첫째는 기간 전체(키 ""), 나머지는 칸(달 "2026-11" · 해 "2025")마다 - 칸을 누르면 화면이 바꿔 보인다
+   * @param selected 처음 골라 둘 칸의 키(주소의 &month= · &year=), 없으면 null(기간 전체)
    */
   /**
    * 통계 월별의 이번 달(가계부 월): 누적 지출 선과 날짜별 지출 달력. 금액은 통계 통화.
@@ -163,6 +164,14 @@ public class BookkeepingStatsViewController {
     }
   }
 
+  /**
+   * 분류별 한 벌(통계 칸을 누르면 바꿔 보인다).
+   *
+   * @param key "" 은 기간 전체, 월별은 "2026-11", 연별은 "2025"
+   * @param compareLabel 비교 열 이름(전월 · 전년), 비교가 없으면 null
+   */
+  public record Column(String key, String label, String compareLabel, List<KindView> kinds) {}
+
   public record StatsScreen(
       StatsPage stats,
       boolean year,
@@ -174,16 +183,8 @@ public class BookkeepingStatsViewController {
       SearchFilter filter,
       String expenseTrend,
       ThisMonth thisMonth,
-      YearMonth breakdown) {
-
-    /** 분류별 기간 선택 폼이 지켜 둘 것: 해 · 통화 · 조건(달 칸은 폼의 선택이 대신한다). */
-    public String[] breakdownKeep() {
-      var keep = filter.keep();
-      var conditions = conditions();
-      var out = java.util.Arrays.copyOf(keep, keep.length + conditions.length);
-      System.arraycopy(conditions, 0, out, keep.length, conditions.length);
-      return out;
-    }
+      List<Column> columns,
+      String selected) {
 
     public Book book() {
       return stats.book();
@@ -234,17 +235,35 @@ public class BookkeepingStatsViewController {
     }
 
     /**
-     * 분류 줄 · 조각 → 그 분류의 내역(검색어 · 자산 조건은 그대로, 분류는 그것 하나 - 대분류면 소분류까지). 내역은 한 달씩이라 분류별이 한 달이면 그 달,
-     * 연간이면 기간 안일 때 이번 달 · 지난 해면 그 해 마지막 달을 연다(달을 옮겨도 분류 조건은 남는다). 분류가 없으면 null.
+     * 분류 줄 · 조각 → 그 분류의 내역(검색어 · 자산 조건은 그대로, 분류는 그것 하나 - 대분류면 소분류까지). 내역은 한 달씩이라 달 칸이면 그 달, 해 칸이면
+     * 올해는 이번 달 · 지난 해는 12월, 기간 전체(key "")면 기간 안일 때 이번 달 · 아니면 기간 끝 달을 연다(달을 옮겨도 분류 조건은 남는다). 분류가
+     * 없으면 null.
      */
-    public String categoryHref(java.util.UUID categoryId) {
+    public String categoryHref(java.util.UUID categoryId, String key) {
       if (categoryId == null) {
         return null; // 분류 없는 내역은 거를 수 없다
       }
       var current = Period.currentMonth(book().monthStartDay());
-      var m = breakdown != null ? breakdown : period().contains(current) ? current : period().end();
+      YearMonth m;
+      if (key.isEmpty()) {
+        m = period().contains(current) ? current : period().end();
+      } else if (year) {
+        int y = Integer.parseInt(key);
+        m = current.getYear() == y ? current : YearMonth.of(y, 12);
+      } else {
+        m = YearMonth.parse(key);
+      }
       return BookkeepingView.href(
           book().id(), m, SearchFilter.pairs(filter.q(), List.of(categoryId), filter.assetIds()));
+    }
+
+    /** 칸을 고른 주소(주소창만 바꾼다). 연별은 &year=. */
+    public String selectHref(String key) {
+      var b = UriComponentsBuilder.fromUriString(href(year, month));
+      if (!key.isEmpty()) {
+        b.queryParam(year ? "year" : "month", key);
+      }
+      return b.encode().toUriString();
     }
 
     /** 그 달의 내역(같은 조건). */
@@ -451,20 +470,11 @@ public class BookkeepingStatsViewController {
                 Period.Unit.YEAR)
             : new Period(Period.CUSTOM, shown, shown.plusMonths(11), Period.Unit.MONTH);
     var previous = yearMode ? null : period.previous();
-    // 분류별 한 달(&month=, 고른 해 안일 때만): 그 달 | 전월. 데이터는 전년 1월부터 받아 두니 1월의 전월(전년 12월)도 있다
-    var breakdown = !yearMode && parsed != null && period.contains(parsed) ? parsed : null;
-    var slicePeriod =
-        breakdown == null
-            ? period
-            : new Period(Period.CUSTOM, breakdown, breakdown, Period.Unit.MONTH);
-    var slicePrior =
-        breakdown == null
-            ? previous
-            : new Period(
-                Period.CUSTOM,
-                breakdown.minusMonths(1),
-                breakdown.minusMonths(1),
-                Period.Unit.MONTH);
+    // 칸(달 · 해)을 누르면 분류별이 그 칸으로 바뀐다(다시 불러오지 않는다). 주소의 &month=(월별) · &year=(연별)이면 그 칸을 골라 연다
+    String selected =
+        yearMode
+            ? (year != null && period.contains(YearMonth.of(year, 1)) ? String.valueOf(year) : null)
+            : (parsed != null && period.contains(parsed) ? parsed.toString() : null);
 
     var data =
         loader.categories(
@@ -495,28 +505,52 @@ public class BookkeepingStatsViewController {
           "currency",
           data.currencies().size() > 1 ? data.currency() : null
         };
-    var kinds = new ArrayList<KindView>();
-    for (var k : List.of(CategoryKind.EXPENSE, CategoryKind.INCOME)) {
-      kinds.add(
-          new KindView(
-              k,
-              StatsView.slices(
-                  StatsView.sumCategories(picked, slicePeriod), categories, display, k, null),
-              slicePrior == null
-                  ? Map.of()
-                  : StatsView.amounts(
-                      StatsView.slices(
-                          StatsView.sumCategories(picked, slicePrior),
-                          categories,
-                          display,
-                          k,
-                          null)),
-              !yearMode
-                      && k == CategoryKind.EXPENSE
-                      && display.equals(book.baseCurrency())
-                      && unconditioned
-                  ? budgets(bookId, userId, breakdown != null ? 1 : budgetMonths(period, current))
-                  : null));
+    // 예산은 월별 · 기준통화 · 조건 없음일 때만. 한 번 받아 연간은 지난 달 수만큼, 달 칸은 그대로 견준다
+    var monthBudgets =
+        !yearMode && display.equals(book.baseCurrency()) && unconditioned
+            ? budgets(bookId, userId, 1)
+            : null;
+    var kinds =
+        kindViews(
+            picked,
+            categories,
+            display,
+            period,
+            previous,
+            monthBudgets == null ? null : monthBudgets.times(budgetMonths(period, current)));
+    var columns = new ArrayList<Column>();
+    columns.add(
+        new Column(
+            "",
+            BookkeepingView.msg(
+                yearMode ? "bookkeeping.stats.column.all" : "bookkeeping.stats.column.year"),
+            yearMode ? null : BookkeepingView.msg("bookkeeping.stats.vsPrevYear"),
+            kinds));
+    for (var r : rows) {
+      Period slice;
+      Period prior;
+      String label;
+      if (yearMode) {
+        int y = Integer.parseInt(r.label());
+        slice =
+            new Period(Period.CUSTOM, YearMonth.of(y, 1), YearMonth.of(y, 12), Period.Unit.YEAR);
+        prior =
+            new Period(
+                Period.CUSTOM, YearMonth.of(y - 1, 1), YearMonth.of(y - 1, 12), Period.Unit.YEAR);
+        label = BookkeepingView.msg("bookkeeping.nav.yearOption", r.label());
+      } else {
+        var m = YearMonth.parse(r.label());
+        slice = new Period(Period.CUSTOM, m, m, Period.Unit.MONTH);
+        prior = new Period(Period.CUSTOM, m.minusMonths(1), m.minusMonths(1), Period.Unit.MONTH);
+        label = BookkeepingView.monthLabel(m);
+      }
+      columns.add(
+          new Column(
+              r.label(),
+              label,
+              BookkeepingView.msg(
+                  yearMode ? "bookkeeping.stats.vsPrevYear" : "bookkeeping.stats.vsPrevMonth"),
+              kindViews(picked, categories, display, slice, prior, monthBudgets)));
     }
     // 환율 없음(missing)이 요약 위 배지에 들어가도록 화면을 만들기 전에 받는다
     var thisMonth =
@@ -551,7 +585,8 @@ public class BookkeepingStatsViewController {
                 KIND_TREND_TOP,
                 BookkeepingView.msg("bookkeeping.stats.kindTrend.other")),
             thisMonth,
-            breakdown));
+            List.copyOf(columns),
+            selected));
     return "bookkeeping/stats";
   }
 
@@ -755,6 +790,31 @@ public class BookkeepingStatsViewController {
     return budgets.total() != null
         ? budgets.total()
         : budgets.byCategory().values().stream().reduce(BigDecimal::add).orElse(null);
+  }
+
+  /** 지출 · 수입 분류별 한 벌. prior 가 null 이면 비교 없음, budgets 가 null 이면 예산 열 없음(지출만 싣는다). */
+  private static List<KindView> kindViews(
+      List<MonthCategoryTotal> picked,
+      List<Category> categories,
+      String display,
+      Period slice,
+      Period prior,
+      StatsView.Budgets budgets) {
+    var out = new ArrayList<KindView>();
+    for (var k : List.of(CategoryKind.EXPENSE, CategoryKind.INCOME)) {
+      out.add(
+          new KindView(
+              k,
+              StatsView.slices(
+                  StatsView.sumCategories(picked, slice), categories, display, k, null),
+              prior == null
+                  ? Map.of()
+                  : StatsView.amounts(
+                      StatsView.slices(
+                          StatsView.sumCategories(picked, prior), categories, display, k, null)),
+              k == CategoryKind.EXPENSE ? budgets : null));
+    }
+    return List.copyOf(out);
   }
 
   /** 예산과 견줄 달 수: 올해면 이번 달까지, 지난 해 · 앞으로의 해는 12. */

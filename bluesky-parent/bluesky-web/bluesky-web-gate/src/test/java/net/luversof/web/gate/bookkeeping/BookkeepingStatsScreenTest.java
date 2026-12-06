@@ -241,6 +241,7 @@ class BookkeepingStatsScreenTest {
                 LAST_RANGE,
                 List.of(day("2026-10-26", "9000"), day("2026-10-27", "3000")),
                 "{\"labels\":[],\"series\":[]}"),
+            BookkeepingStatsScreenTest.columns(stats, false),
             null);
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2026년 · Bluesky 가계부</title>");
@@ -280,12 +281,29 @@ class BookkeepingStatsScreenTest {
         .contains("data-heat=\"2\"")
         .contains("무지출 29일")
         .contains("day=2026-10-26");
-    // 분류별 기간: 기본은 연간
+    // 막대 · 표 줄은 아래 분류별 칸을 고른다(다시 불러오지 않는다), 그 달의 내역은 줄 끝 링크
     assertThat(html)
-        .contains("id=\"bk-st-breakdown\"")
-        .contains("<option value=\"\" selected>연간</option>");
+        .contains("data-bk-select=\"[&#34;2026-09&#34;,&#34;2026-10&#34;,&#34;2026-11&#34;]\"")
+        .contains("data-bk-col-row=\"2026-09\"")
+        .contains("data-bk-col-pick aria-pressed=\"false\"")
+        .contains(">내역 ›</a>")
+        .contains("<div class=\"@container\" data-bk-col=\"\">")
+        .doesNotContain("bk-st-breakdown");
 
-    // 한 달을 고르면: 제목에 그 달, 비교는 전월, 분류 → 그 달의 내역, 폼은 해를 지켜 둔다
+    // 칸(11월) 한 벌을 더해 그 칸을 고른 채 열면: 그 칸만 보이고 제목에 그 달, 비교는 전월, 분류 → 그 달의 내역
+    var nov =
+        new Period(
+            Period.CUSTOM, YearMonth.of(2026, 11), YearMonth.of(2026, 11), Period.Unit.MONTH);
+    var novKinds =
+        List.of(
+            new KindView(
+                CategoryKind.EXPENSE,
+                StatsView.slices(
+                    StatsView.sumCategories(MONTHLY, nov), CATS, "KRW", CategoryKind.EXPENSE, null),
+                Map.of(),
+                null));
+    var columns = new java.util.ArrayList<>(screen.columns());
+    columns.add(new BookkeepingStatsViewController.Column("2026-11", "2026년 11월", "전월 ", novKinds));
     var november =
         new StatsScreen(
             screen.stats(),
@@ -298,15 +316,25 @@ class BookkeepingStatsScreenTest {
             screen.filter(),
             screen.expenseTrend(),
             null,
-            YearMonth.of(2026, 11));
+            List.copyOf(columns),
+            "2026-11");
     var one = render(november);
     assertThat(one)
+        .contains("<div class=\"@container\" data-bk-col=\"\" hidden>")
+        .contains("<div class=\"@container\" data-bk-col=\"2026-11\">")
+        .contains("id=\"bk-st-kind-EXPENSE-2026-11\"")
         .contains("지출 분류별 (2026년 11월)")
         .contains(">전월 </th>")
-        .doesNotContain(">전년 </th>")
         .contains("?month=2026-11&amp;categoryId=" + TAXI.id())
-        .contains("<option value=\"2026-11\" selected>11월</option>")
-        .contains("<input type=\"hidden\" name=\"year\" value=\"2026\"");
+        .contains("data-bk-col-pick aria-pressed=\"true\"")
+        .contains("<input type=\"hidden\" name=\"month\" value=\"2026-11\"");
+  }
+
+  /** 기간 전체 한 벌만(칸 고르기 없음). */
+  static List<BookkeepingStatsViewController.Column> columns(StatsPage stats, boolean yearly) {
+    return List.of(
+        new BookkeepingStatsViewController.Column(
+            "", yearly ? "전체" : "연간", yearly ? null : "전년 ", stats.kinds()));
   }
 
   static final StatsClient.MonthRange LAST_RANGE =
@@ -432,11 +460,12 @@ class BookkeepingStatsScreenTest {
             filter(new String[] {"mode", "year"}, null, List.of(), List.of()),
             null,
             null,
+            BookkeepingStatsScreenTest.columns(stats, true),
             null);
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2024년 ~ 2026년 · Bluesky 가계부</title>");
-    assertThat(html).contains(">연</th>").contains(">2025년</a>");
-    assertThat(html).contains("stats?year=2025"); // 해 줄 · 칸 · 막대 → 그 해의 월별 통계
+    assertThat(html).contains(">연</th>").contains(">2025년</button>");
+    assertThat(html).contains("stats?year=2025").contains(">월별 ›</a>"); // 해 줄 끝 "월별 ›" → 그 해의 월별 통계
     assertThat(html).doesNotContain("전년 ").doesNotContain(">예산</th>");
   }
 
