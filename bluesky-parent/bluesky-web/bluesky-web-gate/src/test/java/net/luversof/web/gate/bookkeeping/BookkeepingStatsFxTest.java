@@ -115,6 +115,7 @@ class BookkeepingStatsFxTest {
                 BookkeepingStatsScreenTest.filter(
                     new String[] {"year", "2026"}, null, List.of(), List.of()),
                 null,
+                null,
                 null));
     assertThat(html).contains("<option value=\"FX\" selected>기준통화(KRW) 환산</option>");
     assertThat(html).contains("환율이 없어 빠짐: USD 2026-10");

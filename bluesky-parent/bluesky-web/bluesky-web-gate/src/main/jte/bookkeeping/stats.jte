@@ -1,4 +1,5 @@
 @import java.time.YearMonth
+@import net.luversof.web.gate.util.CspNonceHolder
 @import net.luversof.web.gate.bookkeeping.constant.CategoryKind
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.Period
@@ -50,6 +51,9 @@
 						<input type="hidden" name="mode" value="year" />
 					@else
 						<input type="hidden" name="year" value="${page.month().getYear()}" />
+						@if(page.breakdown() != null)
+							<input type="hidden" name="month" value="${page.breakdown().toString()}" />
+						@endif
 					@endif
 					!{ var conditions = page.conditions(); }
 					@for(int i = 0; i + 1 < conditions.length; i += 2)
@@ -162,6 +166,30 @@
 			</div>
 		@endif
 
+		<%-- 분류별 기간(월별만, 2026-12-06 사용자): 연간 | 한 달. 한 달이면 비교는 전월 대비, 예산은 월 예산 그대로, 분류를 누르면 그 달 내역.
+		     고르면 바로 간다(스크립트가 없으면 이동 단추). 위의 요약 · 막대 · 추이는 연간 그대로다. --%>
+		@if(!yearly)
+			!{ var keep = page.breakdownKeep(); }
+			<form method="get" action="${base}" class="flex items-center gap-2 mb-3" id="bk-st-breakdown-form">
+				@for(int i = 0; i + 1 < keep.length; i += 2)
+					@if(keep[i + 1] != null && !keep[i + 1].isEmpty())
+						<input type="hidden" name="${keep[i]}" value="${keep[i + 1]}" />
+					@endif
+				@endfor
+				<label for="bk-st-breakdown" class="text-sm">${BookkeepingView.msg("bookkeeping.stats.breakdown.period")}</label>
+				<select id="bk-st-breakdown" name="month" class="select select-sm select-bordered">
+					<option value="" selected="${page.breakdown() == null}">${BookkeepingView.msg("bookkeeping.stats.breakdown.whole")}</option>
+					@for(int m = 1; m <= 12; m++)
+						!{ var ym = YearMonth.of(page.month().getYear(), m); }
+						<option value="${ym.toString()}" selected="${ym.equals(page.breakdown())}">${BookkeepingView.msg("bookkeeping.nav.monthOption", String.valueOf(m))}</option>
+					@endfor
+				</select>
+				<noscript><button type="submit" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.month.go")}</button></noscript>
+			</form>
+			<script nonce="${CspNonceHolder.getNonce()}">
+				document.getElementById("bk-st-breakdown").addEventListener("change", function () { this.form.submit(); });
+			</script>
+		@endif
 		<%-- 지출 · 수입 분류별: 본문 폭이 넉넉하면(96rem, 도넛 24rem + 표) 한 줄에 둘, 아니면 위아래(2026-12-05 사용자) --%>
 		<div class="@container">
 			<div class="grid gap-x-6 @min-[96rem]:grid-cols-2">

@@ -240,7 +240,8 @@ class BookkeepingStatsScreenTest {
             BookkeepingStatsViewController.ThisMonth.of(
                 LAST_RANGE,
                 List.of(day("2026-10-26", "9000"), day("2026-10-27", "3000")),
-                "{\"labels\":[],\"series\":[]}"));
+                "{\"labels\":[],\"series\":[]}"),
+            null);
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2026년 · Bluesky 가계부</title>");
     assertThat(html).contains("합계").contains("전년 ").doesNotContain("순수입");
@@ -279,6 +280,33 @@ class BookkeepingStatsScreenTest {
         .contains("data-heat=\"2\"")
         .contains("무지출 29일")
         .contains("day=2026-10-26");
+    // 분류별 기간: 기본은 연간
+    assertThat(html)
+        .contains("id=\"bk-st-breakdown\"")
+        .contains("<option value=\"\" selected>연간</option>");
+
+    // 한 달을 고르면: 제목에 그 달, 비교는 전월, 분류 → 그 달의 내역, 폼은 해를 지켜 둔다
+    var november =
+        new StatsScreen(
+            screen.stats(),
+            false,
+            screen.month(),
+            screen.years(),
+            screen.rows(),
+            screen.total(),
+            screen.prior(),
+            screen.filter(),
+            screen.expenseTrend(),
+            null,
+            YearMonth.of(2026, 11));
+    var one = render(november);
+    assertThat(one)
+        .contains("지출 분류별 (2026년 11월)")
+        .contains(">전월 </th>")
+        .doesNotContain(">전년 </th>")
+        .contains("?month=2026-11&amp;categoryId=" + TAXI.id())
+        .contains("<option value=\"2026-11\" selected>11월</option>")
+        .contains("<input type=\"hidden\" name=\"year\" value=\"2026\"");
   }
 
   static final StatsClient.MonthRange LAST_RANGE =
@@ -402,6 +430,7 @@ class BookkeepingStatsScreenTest {
             StatsView.flowTotal(rows, "합계"),
             null,
             filter(new String[] {"mode", "year"}, null, List.of(), List.of()),
+            null,
             null,
             null);
     var html = render(screen);

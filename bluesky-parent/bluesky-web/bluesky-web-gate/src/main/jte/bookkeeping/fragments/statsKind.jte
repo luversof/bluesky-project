@@ -7,14 +7,14 @@
 @param StatsScreen page
 @param KindView view
 
-<%-- 통계의 분류별 한 종류(지출 또는 수입 - stats.jte 가 위아래로 둔다): 도넛 | 대분류 표(금액 · 비중, 월별이면 전년 대비 · 예산).
+<%-- 통계의 분류별 한 종류(지출 또는 수입 - stats.jte 가 위아래로 둔다): 도넛 | 대분류 표(금액 · 비중, 월별이면 전년 대비 · 예산 - 한 달을 고르면 전월 대비 · 월 예산).
      배치(도넛 · 스크롤 · 범례)는 공통 컴포넌트 doughnutTable 이 맡는다.
      분류 이름 · 조각을 누르면 그 분류의 내역(page.categoryHref, 2026-12-06 사용자). 기간 합계는 누를 곳이 없다(내역은 한 달씩). --%>
 !{ var stats = page.stats(); }
 !{ boolean expense = view.kind() == CategoryKind.EXPENSE; }
 !{ var total = StatsView.sum(view.slices()); }
 !{ String cur = stats.displayCurrency(); }
-!{ String title = BookkeepingView.msg("bookkeeping.stats.breakdown", BookkeepingView.msg("bookkeeping.kind." + view.kind().name())); }
+!{ String title = BookkeepingView.msg("bookkeeping.stats.breakdown", BookkeepingView.msg("bookkeeping.kind." + view.kind().name())) + (page.breakdown() == null ? "" : " (" + BookkeepingView.monthLabel(page.breakdown()) + ")"); }
 !{ String id = "bk-st-kind-" + view.kind().name(); }
 @template._components.ui.doughnutTable(
 	id = id,
@@ -28,7 +28,7 @@
 			<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.field.amount")}</th>
 			<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.share")}</th>
 			@if(!page.year())
-				<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.vsPrevYear")}</th>
+				<th scope="col" class="text-right">${BookkeepingView.msg(page.breakdown() == null ? "bookkeeping.stats.vsPrevYear" : "bookkeeping.stats.vsPrevMonth")}</th>
 			@endif
 			@if(view.budgets() != null)
 				<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.budget.title")}</th>
