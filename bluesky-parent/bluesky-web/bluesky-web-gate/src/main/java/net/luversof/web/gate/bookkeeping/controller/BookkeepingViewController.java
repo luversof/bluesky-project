@@ -40,6 +40,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.EntryCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.Favorite;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.FavoriteCommand;
+import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.MemberClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due;
@@ -49,7 +50,9 @@ import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CalendarDay;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CurrencyTotal;
+import net.luversof.web.gate.bookkeeping.support.FxView;
 import net.luversof.web.gate.bookkeeping.support.Period;
+import net.luversof.web.gate.bookkeeping.support.StatsView;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 
 /**
@@ -71,7 +74,8 @@ public class BookkeepingViewController {
   /**
    * 내역 화면 한 장. search 면 검색어가 있어 전체 기간(월 이동 없음), 아니면 range 한 달. 분류 · 자산 필터(categoryIds · assetIds)는
    * 둘 다에 걸린다. totals 는 보이는 내역의 통화별 수입 · 지출(필터가 없으면 그 달 전체). recurringDue 는 필터 · 검색이 없을 때만 채운다(목록 안의
-   * "예정" 줄). span 은 여러 달에 걸쳐 볼 때(통계의 분류 → 내역) 첫 달 시작 ~ 끝 달 끝(month 는 끝 달), 한 달이면 null.
+   * "예정" 줄). span 은 여러 달에 걸쳐 볼 때(통계의 분류 → 내역) 첫 달 시작 ~ 끝 달 끝(month 는 끝 달), 한 달이면 null. currency 는
+   * 통계에서 고른 통화(그 통화 자산의 내역만) 또는 FX(기준통화 환산 - totals 가 기준통화 한 줄), 없으면 null.
    */
   public record MonthPage(
       Book book,
@@ -94,7 +98,8 @@ public class BookkeepingViewController {
       QuickForm quick,
       List<Favorite> favorites,
       List<Due> recurringDue,
-      MonthRange span) {
+      MonthRange span,
+      String currency) {
 
     /** 여러 달에 걸쳐 보나(월 이동 · 달력 · 빠른 입력 없음). */
     public boolean spanned() {
@@ -132,7 +137,7 @@ public class BookkeepingViewController {
         pairs.add("day");
         pairs.add(day.toString());
       }
-      pairs.addAll(List.of(until()));
+      pairs.addAll(java.util.Arrays.asList(extras()));
       pairs.addAll(List.of(more));
       return BookkeepingView.href(
           book.id(), search ? null : range.month(), pairs.toArray(String[]::new));
@@ -150,7 +155,30 @@ public class BookkeepingViewController {
               "assetId".equals(name)
                   ? assetIds.stream().filter(a -> !a.equals(id)).toList()
                   : assetIds);
-      return BookkeepingView.href(book.id(), month, Period.with(pairs, until()));
+      return BookkeepingView.href(book.id(), month, Period.with(pairs, extras()));
+    }
+
+    /** 통화 조건을 뺀 주소(통화 칩의 ✕). */
+    public String withoutCurrency() {
+      return BookkeepingView.href(
+          book.id(), search ? null : range.month(), Period.with(keep(), until()));
+    }
+
+    /** 기준통화 환산인가. */
+    public boolean converted() {
+      return StatsView.CONVERTED.equals(currency);
+    }
+
+    /** 통화 칩 글자: 통화 코드 또는 "기준통화(KRW) 환산". */
+    public String currencyLabel() {
+      return converted()
+          ? BookkeepingView.msg("bookkeeping.stats.converted", book.baseCurrency())
+          : currency;
+    }
+
+    /** 화면이 지켜 둘 끝 달(until) · 통화 쌍. */
+    private String[] extras() {
+      return Period.with(until(), "currency", currency);
     }
 
     /** 여러 달이면 끝 달(until) 쌍, 아니면 빈 배열. */
@@ -198,6 +226,10 @@ public class BookkeepingViewController {
           context.add("calendar");
         }
         context.addAll(List.of(until()));
+      }
+      if (currency != null) {
+        context.add("currency");
+        context.add(currency);
       }
       return new net.luversof.web.gate.bookkeeping.support.SearchFilter(
           book.id(),
@@ -316,6 +348,7 @@ public class BookkeepingViewController {
   private final StatsClient statsClient;
   private final FavoriteClient favoriteClient;
   private final RecurringClient recurringClient;
+  private final FxRateClient fxRateClient;
 
   public BookkeepingViewController(
       BookClient bookClient,
@@ -325,7 +358,8 @@ public class BookkeepingViewController {
       EntryClient entryClient,
       StatsClient statsClient,
       FavoriteClient favoriteClient,
-      RecurringClient recurringClient) {
+      RecurringClient recurringClient,
+      FxRateClient fxRateClient) {
     this.bookClient = bookClient;
     this.memberClient = memberClient;
     this.assetClient = assetClient;
@@ -334,6 +368,7 @@ public class BookkeepingViewController {
     this.statsClient = statsClient;
     this.favoriteClient = favoriteClient;
     this.recurringClient = recurringClient;
+    this.fxRateClient = fxRateClient;
   }
 
   // ---- 목록 · 만들기
@@ -432,6 +467,7 @@ public class BookkeepingViewController {
       @RequestParam(required = false) UUID qa,
       @RequestParam(required = false) String qd,
       @RequestParam(required = false) String until,
+      @RequestParam(required = false) String currency,
       HttpServletRequest request,
       HttpServletResponse response,
       Model model) {
@@ -470,7 +506,8 @@ public class BookkeepingViewController {
             qt,
             qa,
             qd,
-            until),
+            until,
+            currency),
         forced,
         response,
         model);
@@ -491,7 +528,8 @@ public class BookkeepingViewController {
       EntryType quickType,
       UUID quickAsset,
       String quickDate,
-      String until) {
+      String until,
+      String currency) {
 
     /** 그 달(검색 · 필터 유지) - 저장 실패 뒤 다시 그린다. */
     static MonthQuery back(String month, String q, List<UUID> categoryIds, List<UUID> assetIds) {
@@ -501,6 +539,7 @@ public class BookkeepingViewController {
           q,
           categoryIds,
           assetIds,
+          null,
           null,
           null,
           null,
@@ -562,7 +601,7 @@ public class BookkeepingViewController {
     var shown = span == null ? range : span;
     var from = search ? null : (selectedDay == null ? shown.from() : selectedDay).toString();
     var to = search ? null : (selectedDay == null ? shown.to() : selectedDay).toString();
-    var entries =
+    var found =
         entryClient.search(
             bookId,
             userId,
@@ -571,6 +610,15 @@ public class BookkeepingViewController {
             query,
             categoryIds.isEmpty() ? null : categoryIds,
             assetIds.isEmpty() ? null : withLinkedDebitCards(assetIds, assets));
+    // 통계에서 고른 통화: 그 통화 자산의 내역만(통계도 자산 통화로 나눈다). FX(환산)면 모두 두고 합계만 기준통화로
+    var currency = currency(mq.currency(), assets, book.baseCurrency());
+    var entries =
+        currency == null || StatsView.CONVERTED.equals(currency)
+            ? found
+            : found.stream()
+                .filter(
+                    e -> currency.equals(BookkeepingView.assetCurrency(assetsById, e.assetId())))
+                .toList();
 
     var form = forced;
     if (form == null) {
@@ -614,7 +662,17 @@ public class BookkeepingViewController {
             book,
             range,
             search,
-            filtered ? entryTotals(entries, assetsById) : BookkeepingView.totals(stats.daily()),
+            StatsView.CONVERTED.equals(currency)
+                ? convertedTotals(
+                    entries,
+                    assetsById,
+                    book,
+                    !categoryIds.isEmpty(),
+                    rates(
+                        bookId, userId, range.month(), span == null ? range.month() : span.month()))
+                : filtered || currency != null
+                    ? entryTotals(entries, assetsById)
+                    : BookkeepingView.totals(stats.daily()),
             BookkeepingView.calendar(range, stats.daily()),
             entries,
             selectedDay,
@@ -633,9 +691,74 @@ public class BookkeepingViewController {
                 (quickDate == null ? quickDate(range) : quickDate).toString(),
                 assetsById.containsKey(mq.quickAsset()) ? mq.quickAsset() : null),
             form.open() && form.entryId() == null ? favorites(bookId, userId) : List.of(),
-            filtered ? List.of() : recurringDue(bookId, userId, range),
-            span));
+            filtered || currency != null ? List.of() : recurringDue(bookId, userId, range),
+            span,
+            currency));
     return "bookkeeping/month";
+  }
+
+  /** 통화 조건: FX 는 외화 자산이 있을 때만, 통화 코드는 그 통화 자산이 있을 때만. 아니면 null(조건 없음). */
+  public static String currency(String requested, List<AssetBalance> assets, String base) {
+    if (requested == null || requested.isBlank()) {
+      return null;
+    }
+    var currencies = assets.stream().map(a -> a.asset().currency()).distinct().toList();
+    if (StatsView.CONVERTED.equals(requested)) {
+      return currencies.stream().anyMatch(c -> !c.equals(base)) ? requested : null;
+    }
+    return currencies.contains(requested) ? requested : null;
+  }
+
+  /**
+   * 기준통화로 환산한 수입 · 지출 한 줄. 통계와 같은 순서로 합친다 - 가계부 월 · 통화(분류 조건이 있으면 분류까지)별로 먼저 더한 뒤 그 달 환율로 한 번 바꿔야
+   * 반올림까지 통계 숫자와 같다. 환율이 없는 달 · 통화는 통계처럼 뺀다. 이체는 빠진다.
+   */
+  public static List<CurrencyTotal> convertedTotals(
+      List<Entry> entries,
+      Map<UUID, AssetBalance> assets,
+      Book book,
+      boolean byCategory,
+      Map<YearMonth, Map<String, BigDecimal>> rates) {
+    record Key(YearMonth month, UUID categoryId, String currency) {}
+    var sums = new java.util.LinkedHashMap<Key, BigDecimal[]>();
+    for (var e : entries) {
+      if (e.type() == EntryType.TRANSFER) {
+        continue;
+      }
+      var key =
+          new Key(
+              Period.monthOf(e.entryDate(), book.monthStartDay()),
+              byCategory ? e.categoryId() : null,
+              BookkeepingView.assetCurrency(assets, e.assetId()));
+      var s = sums.computeIfAbsent(key, k -> new BigDecimal[] {BigDecimal.ZERO, BigDecimal.ZERO});
+      var i = e.type() == EntryType.INCOME ? 0 : 1;
+      s[i] = s[i].add(e.amount());
+    }
+    var base = book.baseCurrency();
+    var income = BigDecimal.ZERO;
+    var expense = BigDecimal.ZERO;
+    for (var entry : sums.entrySet()) {
+      var monthRates = rates.getOrDefault(entry.getKey().month(), Map.of());
+      var in = FxView.toBase(entry.getValue()[0], entry.getKey().currency(), base, monthRates);
+      var out = FxView.toBase(entry.getValue()[1], entry.getKey().currency(), base, monthRates);
+      if (in != null) {
+        income = income.add(in);
+        expense = expense.add(out);
+      }
+    }
+    return List.of(new CurrencyTotal(base, income, expense));
+  }
+
+  /** 가계부 월 start ~ end 의 환율. 곁가지 - 못 불러오면 빈 것(외화는 합계에서 빠진다). */
+  private Map<YearMonth, Map<String, BigDecimal>> rates(
+      UUID bookId, UUID userId, YearMonth start, YearMonth end) {
+    try {
+      return FxView.ratesByMonth(
+          fxRateClient.range(bookId, userId, start.toString(), end.toString()));
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping fx rates unavailable: {} ~ {}", start, end, e);
+      return Map.of();
+    }
   }
 
   /** 받은 id 중 이 가계부에 있는 것만(순서 유지, 겹침 없이). */

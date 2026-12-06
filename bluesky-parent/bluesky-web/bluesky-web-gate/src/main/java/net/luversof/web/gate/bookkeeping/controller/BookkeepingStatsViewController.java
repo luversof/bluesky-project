@@ -276,7 +276,10 @@ public class BookkeepingStatsViewController {
         first = YearMonth.parse(key);
         last = first;
       }
-      var pairs = SearchFilter.pairs(filter.q(), List.of(categoryId), filter.assetIds());
+      var pairs =
+          Period.with(
+              SearchFilter.pairs(filter.q(), List.of(categoryId), filter.assetIds()),
+              currencyPair());
       return BookkeepingView.href(
           book().id(),
           first,
@@ -292,9 +295,16 @@ public class BookkeepingStatsViewController {
       return b.encode().toUriString();
     }
 
-    /** 그 달의 내역(같은 조건). */
+    /** 그 달의 내역(같은 조건 · 같은 통화 - 합계가 표와 같다). */
     public String entriesHref(YearMonth m) {
-      return BookkeepingView.href(book().id(), m, conditions());
+      return BookkeepingView.href(book().id(), m, Period.with(conditions(), currencyPair()));
+    }
+
+    /** 통화가 여럿이면 고른 통화(또는 FX 환산) - 내역이 그 통화로 합계를 낸다. */
+    private String[] currencyPair() {
+      return stats.currencies().size() > 1
+          ? new String[] {"currency", stats.currency()}
+          : new String[0];
     }
   }
 

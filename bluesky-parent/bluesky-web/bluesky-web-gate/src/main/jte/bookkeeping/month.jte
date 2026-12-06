@@ -73,6 +73,12 @@
 		@endif
 
 		@template.bookkeeping.fragments.entrySearch(f = page.filter())
+		@if(page.currency() != null)
+			<%-- 통계에서 고른 통화(그 통화 자산의 내역만, 또는 기준통화 환산 합계) - 통계 숫자와 합계를 맞춘다. ✕ 로 푼다. --%>
+			<ul class="mt-2 flex flex-wrap items-center gap-2" aria-label="${BookkeepingView.msg("bookkeeping.filter.active")}">
+				<li><a href="${page.withoutCurrency()}" class="badge badge-outline gap-1" aria-label="${BookkeepingView.msg("bookkeeping.filter.remove", page.currencyLabel())}">${page.currencyLabel()} ✕</a></li>
+			</ul>
+		@endif
 
 		@if(page.calendar())
 			@template.bookkeeping.fragments.calendar(page = page)

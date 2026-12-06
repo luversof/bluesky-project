@@ -27,6 +27,7 @@ import net.luversof.web.gate.bookkeeping.constant.AssetKind;
 import net.luversof.web.gate.bookkeeping.constant.BookRole;
 import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
 import net.luversof.web.gate.bookkeeping.constant.EntryType;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.EntryForm;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.QuickForm;
@@ -40,6 +41,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.MemberClient.InvitePreview
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.DailyTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
+import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CurrencyTotal;
 
 /** 가계부 화면 렌더(미리 컴파일된 jte) · 표시 도우미. 원격 호출 없이 가짜 데이터로 그린다. */
 class BookkeepingScreenTest {
@@ -295,6 +297,102 @@ class BookkeepingScreenTest {
   }
 
   @Test
+  void convertedTotalsSumPerMonthAndCurrencyBeforeConvertingLikeStats() {
+    var food = FOOD.id();
+    var entries =
+        List.of(
+            entry(
+                EntryType.EXPENSE,
+                LocalDate.of(2026, 11, 3),
+                "0.01",
+                null,
+                USD.id(),
+                null,
+                food,
+                "a"),
+            entry(
+                EntryType.EXPENSE,
+                LocalDate.of(2026, 11, 4),
+                "0.01",
+                null,
+                USD.id(),
+                null,
+                food,
+                "b"),
+            entry(
+                EntryType.EXPENSE,
+                LocalDate.of(2026, 11, 5),
+                "1000",
+                null,
+                CASH.id(),
+                null,
+                food,
+                "c"),
+            // 11-26 은 시작일 25 라 가계부 12월 - 그 달 환율이 없어 통계처럼 뺀다
+            entry(
+                EntryType.EXPENSE,
+                LocalDate.of(2026, 11, 26),
+                "5",
+                null,
+                USD.id(),
+                null,
+                food,
+                "d"),
+            entry(
+                EntryType.TRANSFER,
+                LocalDate.of(2026, 11, 6),
+                "9",
+                "9",
+                USD.id(),
+                CASH.id(),
+                null,
+                "e"));
+    var assets = BookkeepingView.assetsById(List.of(balance(CASH), balance(USD)));
+    var rates = Map.of(YearMonth.of(2026, 11), Map.of("USD", new BigDecimal("1350")));
+    var totals = BookkeepingViewController.convertedTotals(entries, assets, book(), true, rates);
+    // 0.01 + 0.01 = 0.02 를 한 번에 바꾸면 27(하나씩 바꾸면 14 + 14 = 28) + 1000
+    assertThat(totals)
+        .containsExactly(new CurrencyTotal("KRW", BigDecimal.ZERO, new BigDecimal("1027")));
+  }
+
+  @Test
+  void currencyConditionKeepsOnlyKnownCurrencies() {
+    var both = List.of(balance(CASH), balance(USD));
+    assertThat(BookkeepingViewController.currency("FX", both, "KRW")).isEqualTo("FX");
+    assertThat(BookkeepingViewController.currency("USD", both, "KRW")).isEqualTo("USD");
+    assertThat(BookkeepingViewController.currency("EUR", both, "KRW")).isNull();
+    assertThat(BookkeepingViewController.currency("FX", List.of(balance(CASH)), "KRW")).isNull();
+    assertThat(BookkeepingViewController.currency(null, both, "KRW")).isNull();
+  }
+
+  @Test
+  void currencyFromStatsShowsRemovableChipAndStaysInLinks() {
+    var e =
+        entry(
+            EntryType.EXPENSE,
+            LocalDate.of(2026, 11, 3),
+            "5",
+            null,
+            USD.id(),
+            null,
+            FOOD.id(),
+            "x");
+    var html =
+        render(
+            "bookkeeping/month.jte",
+            Map.of("page", new Month().entries(e).currency("USD").build()));
+    assertThat(html)
+        .contains("?month=2026-11\" class=\"badge badge-outline gap-1\"")
+        .contains(">USD ✕</a>");
+    assertThat(html).contains("currency=USD&amp;edit=" + e.id());
+    assertThat(html).contains("name=\"currency\" value=\"USD\"");
+    var fx =
+        render(
+            "bookkeeping/month.jte", Map.of("page", new Month().entries(e).currency("FX").build()));
+    assertThat(fx).contains(">기준통화(KRW) 환산 ✕</a>");
+  }
+
+  @Test
   void filtersShowCheckedBoxesAndRemovableChips() {
     var html =
         render(
@@ -436,6 +534,12 @@ class BookkeepingScreenTest {
     private List<net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due> due =
         List.of();
     private MonthRange span;
+    private String currency;
+
+    Month currency(String v) {
+      currency = v;
+      return this;
+    }
 
     Month span(MonthRange v) {
       span = v;
@@ -517,7 +621,8 @@ class BookkeepingScreenTest {
           new QuickForm(EntryType.EXPENSE, "2026-11-01", null),
           favorites,
           due,
-          span);
+          span,
+          currency);
     }
   }
 
