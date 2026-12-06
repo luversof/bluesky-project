@@ -254,6 +254,7 @@ class BookkeepingScreenTest {
         render("bookkeeping/month.jte", Map.of("page", new Month().q("커피").entries(old).build()));
     assertThat(html).contains("\"커피\" 검색 결과").contains("월별 내역으로");
     assertThat(html).contains("2019년 3월 4일"); // 여러 해에 걸치므로 연도까지
+    assertThat(html).contains(">보이는 내역 합계</h2>").doesNotContain(">이달 합계</h2>");
     assertThat(html).doesNotContain("name=\"next\" value=\"quick\"").doesNotContain("name=\"y\"");
     // 수정 링크는 검색어를 지키고 달을 붙이지 않는다
     assertThat(html).contains("?q=%EC%BB%A4%ED%94%BC&amp;edit=" + old.id());
@@ -287,6 +288,7 @@ class BookkeepingScreenTest {
         .contains("2026년 11월 ~ 2026년 12월 (2026.10.25 ~ 2026.12.31)")
         .contains("월별 내역으로");
     assertThat(html).contains("2026년 3월 4일");
+    assertThat(html).contains(">보이는 내역 합계</h2>"); // 숨은 제목도 여러 달
     assertThat(html)
         .doesNotContain("name=\"next\" value=\"quick\"")
         .doesNotContain("name=\"y\"")

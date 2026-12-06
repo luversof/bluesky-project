@@ -47,7 +47,7 @@
 		</div>
 
 		<section aria-labelledby="bk-summary-title" class="mb-4">
-			<h2 id="bk-summary-title" class="sr-only">${BookkeepingView.msg("bookkeeping.summary.title")}</h2>
+			<h2 id="bk-summary-title" class="sr-only">${BookkeepingView.msg(page.search() || page.spanned() ? "bookkeeping.summary.titleShown" : "bookkeeping.summary.title")}</h2>
 			@if(page.totals().isEmpty())
 				@template._components.ui.statStrip(cols = "grid-cols-1 sm:grid-cols-3", content = @`
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income"), value = BookkeepingView.amount(java.math.BigDecimal.ZERO, book.baseCurrency()))
