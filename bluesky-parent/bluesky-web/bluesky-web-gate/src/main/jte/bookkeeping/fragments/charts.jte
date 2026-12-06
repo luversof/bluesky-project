@@ -66,8 +66,6 @@
 				});
 				return;
 			}
-			// data-bk-select: 칸을 누르면 주소로 가지 않고 bk-select 이벤트(detail = 칸 번호)를 낸다 - 통계 분류별 칸 고르기. 작은 막대를 맞히지 않아도 되게 칸 어디를 눌러도 그 칸이다
-			var select = canvas.hasAttribute("data-bk-select");
 			// 폭포: 시작 · 끝 막대(0 부터)가 축을 0 에 붙이면 수입 · 지출 계단이 납작하다 - 계단 끝값 둘레에서 축을 시작한다(시작 · 끝 막대는 아래가 잘린다)
 			var floorMin;
 			if (data.floating) {
@@ -99,8 +97,8 @@
 						});
 					})
 				},
-				// data-bk-links: 칸마다 누를 주소. data-bk-select 면 이벤트. 한 계열이면 범례를 뺀다
-				options: { maintainAspectRatio: false, interaction: select ? { mode: "index", intersect: false } : undefined, onClick: select ? function (_, items) { if (items.length) { canvas.dispatchEvent(new CustomEvent("bk-select", { detail: items[0].index })); } } : links ? function (_, items) { if (items.length && links[items[0].index]) { location.href = links[items[0].index]; } } : undefined, onHover: links || select ? function (e, items) { e.native.target.style.cursor = items.length ? "pointer" : "default"; } : undefined, plugins: { legend: { display: data.series.length > 1, labels: { color: text } }, tooltip: { callbacks: { label: function (c) { var v = data.floating ? c.raw[1] - c.raw[0] : c.parsed.y; return (data.series.length > 1 ? c.dataset.label + ": " : "") + full.format(v) + (data.percent ? "%" : ""); } } } }, scales: { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stacked: !!data.stacked, min: floorMin, beginAtZero: floorMin === undefined && (data.zero || !data.series.every(function (s) { return s.type === "line"; })), ticks: { color: text, callback: function (v) { return data.percent ? v + "%" : compact.format(v); } } } } }
+				// data-bk-links: 칸마다 누를 주소(통계 → 그 달 내역 · 그 해 월별). 한 계열이면 범례를 뺀다
+				options: { maintainAspectRatio: false, onClick: links ? function (_, items) { if (items.length && links[items[0].index]) { location.href = links[items[0].index]; } } : undefined, onHover: links ? function (e, items) { e.native.target.style.cursor = items.length ? "pointer" : "default"; } : undefined, plugins: { legend: { display: data.series.length > 1, labels: { color: text } }, tooltip: { callbacks: { label: function (c) { var v = data.floating ? c.raw[1] - c.raw[0] : c.parsed.y; return (data.series.length > 1 ? c.dataset.label + ": " : "") + full.format(v) + (data.percent ? "%" : ""); } } } }, scales: { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stacked: !!data.stacked, min: floorMin, beginAtZero: floorMin === undefined && (data.zero || !data.series.every(function (s) { return s.type === "line"; })), ticks: { color: text, callback: function (v) { return data.percent ? v + "%" : compact.format(v); } } } } }
 			});
 		});
 	})();

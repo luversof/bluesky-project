@@ -645,6 +645,15 @@ html { scroll-padding-top: var(--sticky-top-stack); }
 	backdrop-filter: blur(6px);
 	border-bottom: 1px solid var(--color-base-200);
 }
+/* 구역 안에서 화면 위에 붙어 따라오는 줄(가계부 통계 분류별의 칸 고르기, 2026-12-06). 구역 막대는 쪽이 길 때만 생기므로
+   (common.ts renderSectionNav) 막대가 있으면 그 아래, 없으면 상단바 바로 아래에 붙는다 - 고정값으로 두면 막대가 없을 때 41px 틈으로 본문이 비쳤다.
+   z 는 막대와 같은 20: 표 상자의 붙는 머리 · 합계 줄(z-10)보다 위에 그려진다. */
+.sticky-below-nav {
+	position: sticky; top: var(--site-header-height, 4.4375rem); z-index: 20;
+	background-color: color-mix(in oklch, var(--color-base-100) 95%, transparent);
+	backdrop-filter: blur(6px);
+}
+#mainContent:has([data-page-section-nav]) .sticky-below-nav { top: var(--sticky-top-stack); }
 /* 목록이 길어지면 검색·기간 줄이 화면 밖으로 사라져, 좁히려면 맨 위까지 되돌아가야 한다
    (사용자 요청 2026-09-22: 월배당 ETF 21 행). 헤더 바로 아래에 붙여 둔다.
 
@@ -1450,7 +1459,8 @@ html.poe-alt .poe-kw-hint,
 /* 단, 스스로 떠 있는 요소(.absolute 등)는 빼야 한다 - 이 규칙은 레이어 밖이라 유틸리티 .absolute 를 이긴다.
    실측 2026-10-02: 상세 검색 선택 상자 패널(absolute + overflow-auto)이 relative 가 되어 흐름에 끼고 top-full 만큼
    더 밀려, 종목 패널이 태그 칸 위에 260px 아래로 떠서 열렸다(위 "드롭다운 등 없음" 은 그 뒤에 틀린 말이 됐다). */
-:is(.overflow-x-auto, .overflow-auto):not(.absolute, .fixed, .sticky) { position: relative; }
+/* .sticky-below-nav 도 스스로 붙는 줄이다(가계부 통계 칸 고르기, 2026-12-06 - 한 줄 가로 스크롤이라 overflow-x-auto 와 함께 쓴다). */
+:is(.overflow-x-auto, .overflow-auto):not(.absolute, .fixed, .sticky, .sticky-below-nav) { position: relative; }
 
 @keyframes loading-spin { to { transform: rotate(360deg); } }
 @keyframes skeleton-pulse { 50% { opacity: 0.45; } }

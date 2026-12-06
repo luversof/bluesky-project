@@ -281,14 +281,14 @@ class BookkeepingStatsScreenTest {
         .contains("data-heat=\"2\"")
         .contains("무지출 29일")
         .contains("day=2026-10-26");
-    // 막대 · 표 줄은 아래 분류별 칸을 고른다(다시 불러오지 않는다), 그 달의 내역은 줄 끝 링크
+    // 분류별 칸은 분류별 바로 위의 붙는 줄(링크 단추)에서 고른다. 막대 · 표는 고르지 않고 그 달의 내역으로(줄 끝 링크)
     assertThat(html)
-        .contains("data-bk-select=\"[&#34;2026-09&#34;,&#34;2026-10&#34;,&#34;2026-11&#34;]\"")
-        .contains("data-bk-col-row=\"2026-09\"")
-        .contains("data-bk-col-pick aria-pressed=\"false\"")
+        .contains("data-bk-col-picker")
+        .contains("class=\"btn btn-xs btn-primary\" aria-current=\"true\">연간</a>")
+        .doesNotContain("data-bk-select")
+        .doesNotContain("data-bk-col-row")
         .contains(">내역 ›</a>")
         .contains("<div class=\"@container\" data-bk-col=\"\">")
-        .contains("id=\"bk-st-columns\" class=\"scroll-mt-20\"")
         .doesNotContain("bk-st-breakdown");
 
     // 칸(11월) 한 벌을 더해 그 칸을 고른 채 열면: 그 칸만 보이고 제목에 그 달, 비교는 전월, 분류 → 그 달의 내역
@@ -327,7 +327,7 @@ class BookkeepingStatsScreenTest {
         .contains("지출 분류별 (2026년 11월)")
         .contains(">전월 </th>")
         .contains("?month=2026-11&amp;categoryId=" + TAXI.id())
-        .contains("data-bk-col-pick aria-pressed=\"true\"")
+        .contains("aria-current=\"true\" data-tip=\"2026년 11월\" aria-label=\"2026년 11월\">11월</a>")
         .contains("<input type=\"hidden\" name=\"month\" value=\"2026-11\"");
   }
 
@@ -465,7 +465,7 @@ class BookkeepingStatsScreenTest {
             null);
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2024년 ~ 2026년 · Bluesky 가계부</title>");
-    assertThat(html).contains(">연</th>").contains(">2025년</button>");
+    assertThat(html).contains(">연</th>").contains(">2025년</th>");
     assertThat(html).contains("stats?year=2025").contains(">월별 ›</a>"); // 해 줄 끝 "월별 ›" → 그 해의 월별 통계
     assertThat(html).doesNotContain("전년 ").doesNotContain(">예산</th>");
   }

@@ -52,10 +52,10 @@
 						<input type="hidden" name="mode" value="year" />
 					@else
 						<input type="hidden" name="year" value="${page.month().getYear()}" />
-						@if(page.selected() != null)
-							<input type="hidden" name="month" value="${page.selected()}" />
-						@endif
 					@endif
+					<%-- 분류별에서 고른 칸(아래 칸 고르기가 값을 바꾼다). 없으면 보내지 않는다. --%>
+					<input type="hidden" name="${yearly ? "year" : "month"}" value="${selected}" disabled="${selected.isEmpty()}" data-bk-col-keep />
+
 					!{ var conditions = page.conditions(); }
 					@for(int i = 0; i + 1 < conditions.length; i += 2)
 						<input type="hidden" name="${conditions[i]}" value="${conditions[i + 1]}" />
@@ -86,14 +86,14 @@
 			`)
 		</section>
 
-		<%-- 막대(수입 · 지출, 저축률, 지출 분류별 추이) · 표 줄을 누르면 아래 분류별이 그 칸으로 바뀌고 그리로 내려간다. 그 달의 내역(월별) · 그 해의 월별(연별)은 표 줄 끝 링크. --%>
+		<%-- 달 막대 · 표 줄 끝 링크는 그 달의 내역(월별) · 그 해의 월별(연별)로 간다. 분류별의 칸 고르기는 분류별 바로 위의 줄에서(2026-12-06 사용자 -
+		     위의 표를 누르면 사이의 누적 지출 · 달력은 그대로이고 멀리 아래가 바뀌어 배치가 어색했다). --%>
 		!{ var links = page.rows().stream().map(r -> yearly ? page.href(false, YearMonth.of(Integer.parseInt(r.label()), 1)) : page.entriesHref(YearMonth.parse(r.label()))).toList(); }
-		!{ String keysJson = StatsView.linksJson(page.rows().stream().map(r -> r.label()).toList()); }
 		@template._components.ui.chartBesideTable(
 			chartId = "bk-st-trend",
 			chartTitle = BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly") + " (" + cur + ")",
 			chartEmpty = total.income().signum() == 0 && total.expense().signum() == 0 ? @`@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")` : null,
-			chart = @`<canvas data-bk-chart="bar" data-bk-select="${keysJson}" data-bk-data="${StatsView.flowJson(page.rows(), null, BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.summary.net"), "", "")}" role="img" aria-label="${BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly")}"></canvas>`,
+			chart = @`<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${StatsView.flowJson(page.rows(), null, BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.summary.net"), "", "")}" role="img" aria-label="${BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly")}"></canvas>`,
 			tableId = "bk-st-table",
 			tableTitle = BookkeepingView.msg(yearly ? "bookkeeping.stats.yearlyTable" : "bookkeeping.stats.monthlyTable"),
 			table = @`
@@ -111,9 +111,9 @@
 					<tbody>
 						@for(int i = 0; i < page.rows().size(); i++)
 							!{ var r = page.rows().get(i); }
-							<tr data-bk-col-row="${r.label()}" class="cursor-pointer ${r.label().equals(selected) ? "bg-primary/10" : ""}">
+							<tr>
 								!{ String rowLabel = yearly ? BookkeepingView.msg("bookkeeping.nav.yearOption", r.label()) : BookkeepingView.monthLabel(YearMonth.parse(r.label())); }
-								<th scope="row" class="font-normal whitespace-nowrap"><button type="button" class="link link-hover" data-bk-col-pick aria-pressed="${r.label().equals(selected) ? "true" : "false"}">${rowLabel}</button></th>
+								<th scope="row" class="font-normal whitespace-nowrap">${rowLabel}</th>
 								<td class="text-right amount-value">${BookkeepingView.amount(r.income(), cur)}</td>
 								<td class="text-right amount-value">${BookkeepingView.amount(r.expense(), cur)}</td>
 								<td class="text-right amount-value ${r.net().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(r.net(), cur)}</td>
@@ -143,12 +143,12 @@
 				id = "bk-st-savings",
 				title = BookkeepingView.msg("bookkeeping.stats.savings.trend"),
 				empty = savings == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
-				chart = @`<canvas data-bk-chart="bar" data-bk-select="${keysJson}" data-bk-data="${savings}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.stats.savings.trend")}"></canvas>`)
+				chart = @`<canvas data-bk-chart="bar" data-bk-data="${savings}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.stats.savings.trend")}"></canvas>`)
 			@template._components.ui.chartCard(
 				id = "bk-st-expense-trend",
 				title = trendTitle + " (" + cur + ")",
 				empty = page.expenseTrend() == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
-				chart = @`<canvas data-bk-chart="bar" data-bk-select="${keysJson}" data-bk-data="${page.expenseTrend()}" role="img" aria-label="${trendTitle}"></canvas>`)
+				chart = @`<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${page.expenseTrend()}" role="img" aria-label="${trendTitle}"></canvas>`)
 		</div>
 
 		<%-- 이번 달(올해 · 조건 없을 때만, 2026-12-06 사용자): 누적 지출(이번 달 · 지난달 같은 날 · 월 예산) | 지출 달력 --%>
@@ -165,15 +165,18 @@
 			</div>
 		@endif
 
-		<%-- 지출 · 수입 분류별(2026-12-06 사용자): 기간 전체 한 벌 + 칸(달 · 해)마다 한 벌을 그려 두고 고른 것만 보인다 - 위의 막대 · 표 줄을 누르면
-		     다시 불러오지 않고 바뀌며 주소창(&month= · &year=)만 바꾼다. 같은 칸을 다시 누르거나 "연간 보기"를 누르면 기간 전체로.
+		<%-- 지출 · 수입 분류별(2026-12-06 사용자): 기간 전체 한 벌 + 칸(달 · 해)마다 한 벌을 그려 두고 고른 것만 보인다. 고르는 줄(연간 | 1월 … 12월,
+		     연별은 전체 | 해마다)은 분류별 바로 위에 두고 이 구역 안에서 화면 위(상단바 · 구역 막대 아래)에 붙어 따라온다. 한 줄이고 넘치면 줄 안에서 가로로 민다
+		     (375px 연별에서 접으면 3줄 96px 를 덮었다). 단추는 링크라 새 탭으로도 열리고,
+		     그냥 누르면 다시 불러오지 않고 바꾸며 주소창(&month= · &year=)만 바꾼다.
 		     본문 폭이 넉넉하면(96rem, 도넛 24rem + 표) 지출 · 수입을 한 줄에 둘, 아니면 위아래(2026-12-05 사용자). --%>
-		!{ String whole = page.columns().get(0).label(); }
-		<div id="bk-st-columns" class="scroll-mt-20" data-page-section="${BookkeepingView.msg("bookkeeping.stats.breakdown", BookkeepingView.msg("bookkeeping.kind.EXPENSE") + " · " + BookkeepingView.msg("bookkeeping.kind.INCOME"))}" data-bk-hrefs="${StatsView.linksJson(page.columns().stream().map(c -> page.selectHref(c.key())).toList())}" data-bk-keys="${StatsView.linksJson(page.columns().stream().map(c -> c.key()).toList())}">
-			<p class="mb-2 text-sm text-base-content/70">
-				<span data-bk-col-hint hidden="${!selected.isEmpty()}">${BookkeepingView.msg("bookkeeping.stats.column.pick")}</span>
-				<button type="button" class="btn btn-xs btn-outline" data-bk-col-clear hidden="${selected.isEmpty()}">${BookkeepingView.msg("bookkeeping.stats.column.clear", whole)}</button>
-			</p>
+		<div id="bk-st-columns" data-page-section="${BookkeepingView.msg("bookkeeping.stats.breakdown", BookkeepingView.msg("bookkeeping.kind.EXPENSE") + " · " + BookkeepingView.msg("bookkeeping.kind.INCOME"))}" data-bk-keys="${StatsView.linksJson(page.columns().stream().map(c -> c.key()).toList())}">
+			<div class="sticky-below-nav -mx-1 mb-3 flex gap-1 overflow-x-auto px-1 py-2 [&>a]:shrink-0" role="group" aria-label="${BookkeepingView.msg("bookkeeping.stats.column.pick")}" data-bk-col-picker>
+				@for(var column : page.columns())
+					!{ String pickLabel = column.key().isEmpty() ? column.label() : yearly ? column.key() : BookkeepingView.msg("bookkeeping.nav.monthOption", YearMonth.parse(column.key()).getMonthValue()); }
+					@template._components.ui.rangeButton(label = pickLabel, href = page.selectHref(column.key()), active = column.key().equals(selected), tip = column.key().isEmpty() ? null : column.label())
+				@endfor
+			</div>
 			@for(var column : page.columns())
 				<div class="@container" data-bk-col="${column.key()}" hidden="${!column.key().equals(selected)}">
 					<div class="grid gap-x-6 @min-[96rem]:grid-cols-2">
@@ -186,58 +189,37 @@
 		</div>
 
 		@template.bookkeeping.fragments.charts()
-		<%-- 칸 고르기: 표 줄 · 막대를 누르면 그 칸의 분류별만 보이고, 막대는 고른 칸 말고 흐리게, 표 줄은 강조. 차트를 만든 뒤에 돈다. --%>
+		<%-- 칸 고르기: 고르는 줄의 단추(링크)를 누르면 그 칸의 분류별만 보이고 단추를 강조한다. 화면은 움직이지 않는다. 차트를 만든 뒤에 돈다. --%>
 		<script nonce="${CspNonceHolder.getNonce()}">
 			(function () {
 				var box = document.getElementById("bk-st-columns");
 				if (!box) return;
 				var keys = JSON.parse(box.getAttribute("data-bk-keys"));
-				var hrefs = JSON.parse(box.getAttribute("data-bk-hrefs"));
-				var canvases = document.querySelectorAll("canvas[data-bk-select]");
-				var current = "";
-				function show(key, record) {
-					current = key;
-					// 숨긴 채 만든 도넛은 크기가 0 이다 - 보이게 한 뒤 다시 잰다
-					box.querySelectorAll("[data-bk-col]").forEach(function (c) {
-						c.hidden = c.getAttribute("data-bk-col") !== key;
-						if (!c.hidden) c.querySelectorAll("canvas").forEach(function (cv) { var ch = Chart.getChart(cv); if (ch) ch.resize(); });
-					});
-					document.querySelectorAll("[data-bk-col-row]").forEach(function (r) {
-						var on = r.getAttribute("data-bk-col-row") === key;
-						r.classList.toggle("bg-primary/10", on);
-						var b = r.querySelector("button[data-bk-col-pick]");
-						if (b) b.setAttribute("aria-pressed", on ? "true" : "false");
-					});
-					box.querySelector("[data-bk-col-clear]").hidden = key === "";
-					box.querySelector("[data-bk-col-hint]").hidden = key !== "";
-					canvases.forEach(function (canvas) {
-						var chart = Chart.getChart(canvas);
-						if (!chart) return;
-						var pick = JSON.parse(canvas.getAttribute("data-bk-select")).indexOf(key);
-						chart.data.datasets.forEach(function (d) {
-							if (d.type === "line") return;
-							if (!d.bkBase) d.bkBase = d.backgroundColor;
-							d.backgroundColor = pick < 0 ? d.bkBase : chart.data.labels.map(function (_, i) { return i === pick ? d.bkBase : d.bkBase + "40"; });
+				var bar = box.querySelector("[data-bk-col-picker]");
+				var picks = bar.querySelectorAll("a");
+				// 넘치는 줄이면 고른 단추가 보이게 줄만 민다(쪽은 움직이지 않는다)
+				var on = bar.querySelector("a[aria-current]");
+				if (on && on.offsetLeft + on.offsetWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
+				picks.forEach(function (a, i) {
+					a.addEventListener("click", function (e) {
+						if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+						e.preventDefault();
+						var key = keys[i];
+						// 숨긴 채 만든 도넛은 크기가 0 이다 - 보이게 한 뒤 다시 잰다
+						box.querySelectorAll("[data-bk-col]").forEach(function (c) {
+							c.hidden = c.getAttribute("data-bk-col") !== key;
+							if (!c.hidden) c.querySelectorAll("canvas").forEach(function (cv) { var ch = Chart.getChart(cv); if (ch) ch.resize(); });
 						});
-						chart.update("none");
-					});
-					if (record) history.replaceState(null, "", hrefs[keys.indexOf(key)]);
-				}
-				// 분류별은 위의 막대 · 표에서 멀리 아래라 눌러도 바뀐 게 안 보였다(2026-12-06 사용자) - 칸을 고르면 그리로 내려간다
-				function toggle(key) {
-					var next = current === key ? "" : key;
-					show(next, true);
-					if (next !== "") box.scrollIntoView({ behavior: "smooth", block: "start" });
-				}
-				document.querySelectorAll("[data-bk-col-row]").forEach(function (r) {
-					r.addEventListener("click", function (e) {
-						if (e.target.closest("a")) return;
-						toggle(r.getAttribute("data-bk-col-row"));
+						picks.forEach(function (b, j) {
+							var on = j === i;
+							b.classList.toggle("btn-primary", on);
+							b.classList.toggle("btn-ghost", !on);
+							if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+						});
+						document.querySelectorAll("[data-bk-col-keep]").forEach(function (k) { k.value = key; k.disabled = key === ""; });
+						history.replaceState(null, "", a.getAttribute("href"));
 					});
 				});
-				canvases.forEach(function (canvas) { canvas.addEventListener("bk-select", function (e) { toggle(JSON.parse(canvas.getAttribute("data-bk-select"))[e.detail]); }); });
-				box.querySelector("[data-bk-col-clear]").addEventListener("click", function () { show("", true); });
-				show("${selected}", false);
 			})();
 		</script>
 	`
