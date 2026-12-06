@@ -19,7 +19,7 @@
 		@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
 			@for(var date : dates)
 				<li class="flex flex-wrap items-center gap-x-3 bg-base-200/50 px-3 py-1 text-xs">
-					<span class="font-semibold text-base-content/70">${BookkeepingView.dayLabel(date, page.search())}</span>
+					<span class="font-semibold text-base-content/70">${BookkeepingView.dayLabel(date, page.search() || page.spanned())}</span>
 					<span class="ml-auto flex flex-wrap justify-end gap-x-3 amount-value">
 						@for(var t : page.dayTotals(date))
 							@if(t.income().signum() != 0)

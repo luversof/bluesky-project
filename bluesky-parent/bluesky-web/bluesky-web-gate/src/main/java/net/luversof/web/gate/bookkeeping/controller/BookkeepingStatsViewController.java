@@ -253,26 +253,34 @@ public class BookkeepingStatsViewController {
     }
 
     /**
-     * 분류 줄 · 조각 → 그 분류의 내역(검색어 · 자산 조건은 그대로, 분류는 그것 하나 - 대분류면 소분류까지). 내역은 한 달씩이라 달 칸이면 그 달, 해 칸이면
-     * 올해는 이번 달 · 지난 해는 12월, 기간 전체(key "")면 기간 안일 때 이번 달 · 아니면 기간 끝 달을 연다(달을 옮겨도 분류 조건은 남는다). 분류가
-     * 없으면 null.
+     * 분류 줄 · 조각 → 그 분류의 내역(검색어 · 자산 조건은 그대로, 분류는 그것 하나 - 대분류면 소분류까지). 칸이 덮는 기간 전체를 연다 - 달 칸은 그 달, 해
+     * 칸은 그 해(기간 안의 달), 기간 전체(key "")는 기간 첫 달 ~ 끝 달(until). 누르기 전 숫자와 내역의 합계가 같다(2026-12-06 사용자).
+     * 분류가 없으면 null.
      */
     public String categoryHref(java.util.UUID categoryId, String key) {
       if (categoryId == null) {
         return null; // 분류 없는 내역은 거를 수 없다
       }
-      var current = Period.currentMonth(book().monthStartDay());
-      YearMonth m;
+      YearMonth first;
+      YearMonth last;
       if (key.isEmpty()) {
-        m = period().contains(current) ? current : period().end();
+        first = period().start();
+        last = period().end();
       } else if (year) {
         int y = Integer.parseInt(key);
-        m = current.getYear() == y ? current : YearMonth.of(y, 12);
+        var start = YearMonth.of(y, 1);
+        var end = YearMonth.of(y, 12);
+        first = start.isBefore(period().start()) ? period().start() : start;
+        last = end.isAfter(period().end()) ? period().end() : end;
       } else {
-        m = YearMonth.parse(key);
+        first = YearMonth.parse(key);
+        last = first;
       }
+      var pairs = SearchFilter.pairs(filter.q(), List.of(categoryId), filter.assetIds());
       return BookkeepingView.href(
-          book().id(), m, SearchFilter.pairs(filter.q(), List.of(categoryId), filter.assetIds()));
+          book().id(),
+          first,
+          last.isAfter(first) ? Period.with(pairs, "until", last.toString()) : pairs);
     }
 
     /** 칸을 고른 주소(주소창만 바꾼다). 연별은 &year=. */

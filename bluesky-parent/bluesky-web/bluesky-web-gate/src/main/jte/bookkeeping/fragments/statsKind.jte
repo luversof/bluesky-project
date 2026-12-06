@@ -12,7 +12,7 @@
 <%-- 통계의 분류별 한 종류(지출 또는 수입 - stats.jte 가 위아래로 둔다): 도넛 | 대분류 표(금액 · 비중, column.compareLabel 이 있으면 비교 열, 예산).
      column 은 기간 전체 또는 칸(달 · 해) 한 벌 - stats.jte 가 칸마다 하나씩 그려 두고 고른 칸만 보인다. 그래서 구역 제목은 쪽 차례(data-page-section)에 넣지 않는다.
      배치(도넛 · 스크롤 · 범례)는 공통 컴포넌트 doughnutTable 이 맡는다.
-     분류 이름 · 조각을 누르면 그 분류의 내역(page.categoryHref, 2026-12-06 사용자). 기간 합계는 누를 곳이 없다(내역은 한 달씩). --%>
+     분류 이름 · 조각을 누르면 그 분류의 그 칸 기간 내역(page.categoryHref - 해 · 기간 전체면 여러 달, 합계가 이 표와 같다, 2026-12-06 사용자). --%>
 !{ var stats = page.stats(); }
 !{ boolean expense = view.kind() == CategoryKind.EXPENSE; }
 !{ var total = StatsView.sum(view.slices()); }

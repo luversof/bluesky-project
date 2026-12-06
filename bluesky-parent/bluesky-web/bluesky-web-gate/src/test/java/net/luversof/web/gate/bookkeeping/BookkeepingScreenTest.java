@@ -258,6 +258,41 @@ class BookkeepingScreenTest {
   }
 
   @Test
+  void spanFromStatsShowsSeveralMonthsWithoutMonthNavCalendarOrQuickEntry() {
+    var e =
+        entry(
+            EntryType.EXPENSE,
+            LocalDate.of(2026, 3, 4),
+            "5000",
+            null,
+            CASH.id(),
+            null,
+            COFFEE.id(),
+            "커피");
+    var span = new MonthRange(YearMonth.of(2026, 12), RANGE.from(), LocalDate.of(2026, 12, 31));
+    var html =
+        render(
+            "bookkeeping/month.jte",
+            Map.of(
+                "page",
+                new Month()
+                    .categoryIds(List.of(COFFEE.id()))
+                    .view("calendar")
+                    .entries(e)
+                    .span(span)
+                    .build()));
+    assertThat(html).contains("2026년 11월 ~ 2026년 12월").contains("월별 내역으로");
+    assertThat(html).contains("2026년 3월 4일");
+    assertThat(html)
+        .doesNotContain("name=\"next\" value=\"quick\"")
+        .doesNotContain("name=\"y\"")
+        .doesNotContain("bk-calendar");
+    // 칩 · 수정 링크 · 검색 폼이 끝 달(until)을 지킨다
+    assertThat(html).contains("until=2026-12&amp;edit=" + e.id());
+    assertThat(html).contains("name=\"until\" value=\"2026-12\"");
+  }
+
+  @Test
   void filtersShowCheckedBoxesAndRemovableChips() {
     var html =
         render(
@@ -398,6 +433,12 @@ class BookkeepingScreenTest {
         List.of();
     private List<net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due> due =
         List.of();
+    private MonthRange span;
+
+    Month span(MonthRange v) {
+      span = v;
+      return this;
+    }
 
     Month entries(List<Entry> v) {
       entries = v;
@@ -473,7 +514,8 @@ class BookkeepingScreenTest {
           form,
           new QuickForm(EntryType.EXPENSE, "2026-11-01", null),
           favorites,
-          due);
+          due,
+          span);
     }
   }
 

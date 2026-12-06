@@ -9,10 +9,11 @@
 
 <%-- 내역(가계부 첫 화면, docs/design/bookkeeping-ui-v3.md): 한 칸 세로 배치 - 월 이동 → 수입 · 지출 · 합계 → 빠른 입력 줄 → 검색 · 필터 →
      날짜별 목록(최근 날짜 위, 반복 회차는 그 날에 "예정" 줄). 목록 | 달력 보기 전환. 검색어가 있으면 전체 기간이라 월 이동 · 빠른 입력이 숨는다.
+     통계의 분류 → 내역은 여러 달(month ~ until)일 수 있다 - 그때도 월 이동 · 달력 · 빠른 입력 대신 월별 내역으로 가는 단추.
      오른쪽 칸(요약 · 환율 · 예산 · 반복)은 없앴다(2026-12-04 사용자 - 모바일처럼 작은 구역에 몰려 있었다): 환율은 설정, 예산은 통계. --%>
 !{ var book = page.book(); }
 !{ var month = page.range().month(); }
-!{ String monthLabel = BookkeepingView.monthLabel(month); }
+!{ String monthLabel = page.spanned() ? BookkeepingView.monthLabel(month) + " ~ " + BookkeepingView.monthLabel(page.span().month()) : BookkeepingView.monthLabel(month); }
 !{ String base = "/bookkeeping/" + book.id(); }
 !{ var current = Period.currentMonth(book.monthStartDay()); }
 !{ String[] keepNav = Period.with(page.keepFilters(), "view", page.calendar() ? "calendar" : null); }
@@ -26,7 +27,7 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(title = title, description = page.search() ? BookkeepingView.msg("bookkeeping.search.result", page.q()) : monthLabel + " (" + BookkeepingView.rangeLabel(page.range()) + ")")
+		@template._components.ui.pageHeader(title = title, description = page.search() ? BookkeepingView.msg("bookkeeping.search.result", page.q()) : monthLabel + " (" + BookkeepingView.rangeLabel(page.spanned() ? page.span() : page.range()) + ")")
 		@if(error != null)
 			<div role="alert" class="alert alert-error mb-4"><span>${error}</span></div>
 		@endif
@@ -34,6 +35,8 @@
 		<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
 			@if(page.search())
 				<a href="${page.without("q", null)}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.backToMonth")}</a>
+			@elseif(page.spanned())
+				<a href="${BookkeepingView.href(book.id(), page.span().month(), page.keep())}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.backToMonth")}</a>
 			@else
 				@template.bookkeeping.fragments.monthNav(action = base, years = page.years(), year = month.getYear(), month = month.getMonthValue(), prevHref = BookkeepingView.href(book.id(), month.minusMonths(1), keepNav), nextHref = BookkeepingView.href(book.id(), month.plusMonths(1), keepNav), todayHref = month.equals(current) ? null : BookkeepingView.href(book.id(), current, keepNav), todayLabel = BookkeepingView.msg("bookkeeping.nav.thisMonth"), keep = keepNav)
 				<nav class="tabs tabs-box" aria-label="${BookkeepingView.msg("bookkeeping.view.label")}">
@@ -65,7 +68,7 @@
 			@endif
 		</section>
 
-		@if(!page.search())
+		@if(!page.search() && !page.spanned())
 			@template.bookkeeping.fragments.quickEntry(page = page)
 		@endif
 

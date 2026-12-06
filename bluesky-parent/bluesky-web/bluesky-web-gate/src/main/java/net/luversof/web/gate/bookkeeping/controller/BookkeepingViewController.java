@@ -49,6 +49,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CalendarDay;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CurrencyTotal;
+import net.luversof.web.gate.bookkeeping.support.Period;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 
 /**
@@ -70,7 +71,7 @@ public class BookkeepingViewController {
   /**
    * 내역 화면 한 장. search 면 검색어가 있어 전체 기간(월 이동 없음), 아니면 range 한 달. 분류 · 자산 필터(categoryIds · assetIds)는
    * 둘 다에 걸린다. totals 는 보이는 내역의 통화별 수입 · 지출(필터가 없으면 그 달 전체). recurringDue 는 필터 · 검색이 없을 때만 채운다(목록 안의
-   * "예정" 줄).
+   * "예정" 줄). span 은 여러 달에 걸쳐 볼 때(통계의 분류 → 내역) 첫 달 시작 ~ 끝 달 끝(month 는 끝 달), 한 달이면 null.
    */
   public record MonthPage(
       Book book,
@@ -92,7 +93,13 @@ public class BookkeepingViewController {
       EntryForm form,
       QuickForm quick,
       List<Favorite> favorites,
-      List<Due> recurringDue) {
+      List<Due> recurringDue,
+      MonthRange span) {
+
+    /** 여러 달에 걸쳐 보나(월 이동 · 달력 · 빠른 입력 없음). */
+    public boolean spanned() {
+      return span != null;
+    }
 
     /** 분류 · 자산 필터가 걸렸나. */
     public boolean filtered() {
@@ -101,7 +108,7 @@ public class BookkeepingViewController {
 
     /** 달력 보기(검색 중에는 목록만). */
     public boolean calendar() {
-      return "calendar".equals(view) && !search;
+      return "calendar".equals(view) && !search && span == null;
     }
 
     /** 검색어 · 필터를 지켜 둘 파라미터(이름 · 값 순서, 같은 이름 여러 번). */
@@ -125,6 +132,7 @@ public class BookkeepingViewController {
         pairs.add("day");
         pairs.add(day.toString());
       }
+      pairs.addAll(List.of(until()));
       pairs.addAll(List.of(more));
       return BookkeepingView.href(
           book.id(), search ? null : range.month(), pairs.toArray(String[]::new));
@@ -133,9 +141,7 @@ public class BookkeepingViewController {
     /** 이 칩(분류 · 자산 · 검색어 중 하나)을 뺀 주소. */
     public String without(String name, UUID id) {
       var month = search ? null : range.month();
-      return BookkeepingView.href(
-          book.id(),
-          month,
+      var pairs =
           keep(
               "q".equals(name) ? null : q,
               "categoryId".equals(name)
@@ -143,7 +149,15 @@ public class BookkeepingViewController {
                   : categoryIds,
               "assetId".equals(name)
                   ? assetIds.stream().filter(a -> !a.equals(id)).toList()
-                  : assetIds));
+                  : assetIds);
+      return BookkeepingView.href(book.id(), month, Period.with(pairs, until()));
+    }
+
+    /** 여러 달이면 끝 달(until) 쌍, 아니면 빈 배열. */
+    private String[] until() {
+      return span == null || search
+          ? new String[0]
+          : new String[] {"until", span.month().toString()};
     }
 
     /** 이 날의 아직 안 넣은 반복 회차. */
@@ -183,6 +197,7 @@ public class BookkeepingViewController {
           context.add("view");
           context.add("calendar");
         }
+        context.addAll(List.of(until()));
       }
       return new net.luversof.web.gate.bookkeeping.support.SearchFilter(
           book.id(),
@@ -416,6 +431,7 @@ public class BookkeepingViewController {
       @RequestParam(required = false) EntryType qt,
       @RequestParam(required = false) UUID qa,
       @RequestParam(required = false) String qd,
+      @RequestParam(required = false) String until,
       HttpServletRequest request,
       HttpServletResponse response,
       Model model) {
@@ -441,7 +457,20 @@ public class BookkeepingViewController {
         bookId,
         userId,
         new MonthQuery(
-            picked, day, q, categoryIds, assetIds, view, newEntry, edit, type, date, qt, qa, qd),
+            picked,
+            day,
+            q,
+            categoryIds,
+            assetIds,
+            view,
+            newEntry,
+            edit,
+            type,
+            date,
+            qt,
+            qa,
+            qd,
+            until),
         forced,
         response,
         model);
@@ -461,12 +490,26 @@ public class BookkeepingViewController {
       String date,
       EntryType quickType,
       UUID quickAsset,
-      String quickDate) {
+      String quickDate,
+      String until) {
 
     /** 그 달(검색 · 필터 유지) - 저장 실패 뒤 다시 그린다. */
     static MonthQuery back(String month, String q, List<UUID> categoryIds, List<UUID> assetIds) {
       return new MonthQuery(
-          month, null, q, categoryIds, assetIds, null, null, null, null, null, null, null, null);
+          month,
+          null,
+          q,
+          categoryIds,
+          assetIds,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null);
     }
   }
 
@@ -495,7 +538,16 @@ public class BookkeepingViewController {
     var range = stats.range();
     var query = mq.q() == null || mq.q().isBlank() ? null : mq.q().strip();
     var search = query != null;
-    var selectedDay = search ? null : BookkeepingView.parseDate(mq.day());
+    // 통계의 분류 → 내역: month ~ until 여러 달(검색이면 전체 기간이라 뺀다)
+    var lastMonth = search ? null : BookkeepingView.parseMonth(mq.until());
+    var span =
+        lastMonth != null && lastMonth.isAfter(range.month())
+            ? new MonthRange(
+                lastMonth,
+                range.from(),
+                statsClient.month(bookId, userId, lastMonth.toString()).range().to())
+            : null;
+    var selectedDay = search || span != null ? null : BookkeepingView.parseDate(mq.day());
     if (selectedDay != null
         && (selectedDay.isBefore(range.from()) || selectedDay.isAfter(range.to()))) {
       selectedDay = null;
@@ -507,8 +559,9 @@ public class BookkeepingViewController {
     // 이 가계부에 없는 분류 · 자산은 필터에서 뺀다
     var categoryIds = known(mq.categoryIds(), categoriesById.keySet());
     var assetIds = known(mq.assetIds(), assetsById.keySet());
-    var from = search ? null : (selectedDay == null ? range.from() : selectedDay).toString();
-    var to = search ? null : (selectedDay == null ? range.to() : selectedDay).toString();
+    var shown = span == null ? range : span;
+    var from = search ? null : (selectedDay == null ? shown.from() : selectedDay).toString();
+    var to = search ? null : (selectedDay == null ? shown.to() : selectedDay).toString();
     var entries =
         entryClient.search(
             bookId,
@@ -553,7 +606,7 @@ public class BookkeepingViewController {
     if (form.open() && mq.type() != null && form.entryId() == null) {
       form = withType(form, mq.type());
     }
-    var filtered = search || !categoryIds.isEmpty() || !assetIds.isEmpty();
+    var filtered = search || span != null || !categoryIds.isEmpty() || !assetIds.isEmpty();
     var quickDate = BookkeepingView.parseDate(mq.quickDate());
     model.addAttribute(
         "page",
@@ -580,7 +633,8 @@ public class BookkeepingViewController {
                 (quickDate == null ? quickDate(range) : quickDate).toString(),
                 assetsById.containsKey(mq.quickAsset()) ? mq.quickAsset() : null),
             form.open() && form.entryId() == null ? favorites(bookId, userId) : List.of(),
-            filtered ? List.of() : recurringDue(bookId, userId, range)));
+            filtered ? List.of() : recurringDue(bookId, userId, range),
+            span));
     return "bookkeeping/month";
   }
 
