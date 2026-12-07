@@ -50,6 +50,10 @@
 		@if(page.groups().isEmpty())
 			@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.assets.empty"), boxed = true)
 		@else
+			<%-- 총액이 순자산 요약의 "자산"과 같은 통화 · 같은 금액이면 같은 숫자를 세 번 크게 보이게 되어 뺀다(2026-12-08).
+			     숨긴 자산 · 외화가 있어 값이 다를 때만 보인다. --%>
+			!{ boolean totalShown = worth == null || page.totals().size() != 1 || !page.totals().get(0).currency().equals(worth.base()) || page.totals().get(0).amount().compareTo(worth.result().assets()) != 0; }
+			@if(totalShown)
 			<section aria-labelledby="bk-assets-total-title" class="mb-4">
 				<div class="flex items-center justify-between gap-2 mb-1">
 					<div class="flex items-center gap-1">
@@ -63,6 +67,7 @@
 					@endfor
 				</div>
 			</section>
+			@endif
 
 			<%-- 종류별 묶음: lg 2단 · 2xl 3단(PC 화면 폭을 쓴다). 격자(grid)로 두면 줄 높이가 가장 긴 묶음을 따라
 			     짧은 묶음 아래에 빈 칸이 크게 남았다(2026-12-01 현금 2줄 · 투자 8줄 → 기타가 투자 끝 아래로 밀림). 단(columns)으로 위에서부터 채운다. --%>

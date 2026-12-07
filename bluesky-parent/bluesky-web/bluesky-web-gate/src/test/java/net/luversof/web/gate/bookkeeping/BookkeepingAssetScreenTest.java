@@ -68,6 +68,8 @@ class BookkeepingAssetScreenTest {
         BookkeepingScreenTest.render(
             "bookkeeping/assets.jte", Map.of("book", BookkeepingScreenTest.book(), "page", page));
     assertThat(html).contains("<title>우리집 자산 · Bluesky 가계부</title>");
+    // 순자산 요약이 없으면 총액을 보인다
+    assertThat(html).contains("bk-assets-total-title");
     // 툴팁 끝 맞춤은 본문 칸을 경계로 - 옆 메뉴 위로 넘어가지 않게
     assertThat(html).contains("data-tooltip-bounds");
     // 시간에 따른 변화(추이선 · 그래프)는 통계의 자산 현황이 맡는다
@@ -110,6 +112,8 @@ class BookkeepingAssetScreenTest {
     var html = BookkeepingScreenTest.render("bookkeeping/assets.jte", model);
     assertThat(html).contains("순자산 (KRW)").contains(">부채<").contains("-70,000");
     assertThat(html).contains("환율이 없어 빠짐: USD 2026-11");
+    // 총액(50,000 KRW)이 요약의 "자산"과 같으면 같은 숫자를 또 보이지 않는다
+    assertThat(html).doesNotContain("bk-assets-total-title");
     // 입력칸 옆 ⓘ 는 Tab 순서에서 빠지고, 설명은 입력칸의 aria-describedby 로 읽힌다
     assertThat(html)
         .containsPattern("id=\"(af[0-9a-f-]+-openingBalance)\" aria-describedby=\"\\1-tip\"")
