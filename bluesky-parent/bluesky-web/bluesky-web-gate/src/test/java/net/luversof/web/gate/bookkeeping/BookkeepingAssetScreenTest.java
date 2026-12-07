@@ -68,6 +68,8 @@ class BookkeepingAssetScreenTest {
         BookkeepingScreenTest.render(
             "bookkeeping/assets.jte", Map.of("book", BookkeepingScreenTest.book(), "page", page));
     assertThat(html).contains("<title>우리집 자산 · Bluesky 가계부</title>");
+    // 툴팁 끝 맞춤은 본문 칸을 경계로 - 옆 메뉴 위로 넘어가지 않게
+    assertThat(html).contains("data-tooltip-bounds");
     // 시간에 따른 변화(추이선 · 그래프)는 통계의 자산 현황이 맡는다
     assertThat(html).doesNotContain("<polyline").doesNotContain("data-bk-chart");
     // 총액은 카드를 빼고(50,000), 카드 묶음에는 잔액이 그대로 보인다

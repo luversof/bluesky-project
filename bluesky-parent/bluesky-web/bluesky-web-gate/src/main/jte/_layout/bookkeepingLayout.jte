@@ -39,6 +39,7 @@
 		@else
 			@template._components.sidebar.frame(
 				label = BookkeepingView.msg("bookkeeping.nav.label"),
+				tooltipBounds = true,
 				header = menuBookName == null ? null : @`@template.bookkeeping.fragments.bookSwitcher(bookId = menuBookId, bookName = menuBookName, books = others, cssClass = "sidebar-label px-4 pb-2")`,
 				menu = @`
 					@template._components.sidebar.link(href = base, label = BookkeepingView.msg("bookkeeping.nav.month"), active = "month".equals(active), messageCode = "bookkeeping.nav.month")
