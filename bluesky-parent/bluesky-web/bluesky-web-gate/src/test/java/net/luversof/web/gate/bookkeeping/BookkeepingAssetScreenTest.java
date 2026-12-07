@@ -108,6 +108,10 @@ class BookkeepingAssetScreenTest {
     var html = BookkeepingScreenTest.render("bookkeeping/assets.jte", model);
     assertThat(html).contains("순자산 (KRW)").contains(">부채<").contains("-70,000");
     assertThat(html).contains("환율이 없어 빠짐: USD 2026-11");
+    // 입력칸 옆 ⓘ 는 Tab 순서에서 빠지고, 설명은 입력칸의 aria-describedby 로 읽힌다
+    assertThat(html)
+        .containsPattern("id=\"(af[0-9a-f-]+-openingBalance)\" aria-describedby=\"\\1-tip\"")
+        .containsPattern("id=\"af[0-9a-f-]+-openingBalance-tip\" role=\"note\" tabindex=\"-1\"");
     assertThat(html).doesNotContain("data-bk-chart");
     assertThat(html).doesNotContain("/networth");
     // 자산 관리: 고칠 자산은 폼으로 열리고, 추가 폼은 자산 화면 주소로 보낸다

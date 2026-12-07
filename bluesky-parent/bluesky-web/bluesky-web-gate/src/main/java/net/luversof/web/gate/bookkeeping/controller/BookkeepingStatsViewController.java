@@ -202,7 +202,46 @@ public class BookkeepingStatsViewController {
       String expenseTrend,
       Spending spending,
       List<Column> columns,
-      String selected) {
+      String selected,
+      List<BookkeepingView.CurrencyTotal> currencyTotals) {
+
+    /** 통화별 합계 없이(통화가 하나뿐인 가계부 · 화면 테스트). */
+    public StatsScreen(
+        StatsPage stats,
+        boolean year,
+        YearMonth month,
+        List<Integer> years,
+        List<FlowRow> rows,
+        FlowRow total,
+        FlowRow prior,
+        SearchFilter filter,
+        String expenseTrend,
+        Spending spending,
+        List<Column> columns,
+        String selected) {
+      this(
+          stats,
+          year,
+          month,
+          years,
+          rows,
+          total,
+          prior,
+          filter,
+          expenseTrend,
+          spending,
+          columns,
+          selected,
+          List.of());
+    }
+
+    /** 같은 화면을 다른 통화로(통화별 합계 줄). */
+    public String currencyHref(String currency) {
+      return UriComponentsBuilder.fromUriString(href(year, month))
+          .replaceQueryParam("currency", currency)
+          .build(true)
+          .toUriString();
+    }
 
     public Book book() {
       return stats.book();
@@ -630,7 +669,8 @@ public class BookkeepingStatsViewController {
                 BookkeepingView.msg("bookkeeping.stats.kindTrend.other")),
             spending,
             List.copyOf(columns),
-            selected));
+            selected,
+            currencyTotals(data.currencies(), data.all(), cats, categories, period)));
     return "bookkeeping/stats";
   }
 
@@ -659,6 +699,29 @@ public class BookkeepingStatsViewController {
   }
 
   /** 분류 필터: 고른 분류와 그 소분류(대분류를 고르면 소분류까지). 비면 모두. */
+  /**
+   * 기간의 통화별 수입 · 지출(같은 조건). 통화가 하나면 비운다 - 통계 요약 아래에 통화를 나란히 보여 준다(고른 통화 하나만 보면 다른 통화가 있는지조차 몰랐다).
+   */
+  public static List<BookkeepingView.CurrencyTotal> currencyTotals(
+      List<String> currencies,
+      List<MonthCategoryTotal> all,
+      List<UUID> cats,
+      List<Category> categories,
+      Period period) {
+    if (currencies.size() < 2) {
+      return List.of();
+    }
+    return currencies.stream()
+        .map(c -> {
+          var rows =
+              byCategory(
+                  all.stream().filter(r -> c.equals(r.currency())).toList(), cats, categories);
+          var t = StatsView.flowTotal(StatsView.flowRows(StatsView.monthTotals(rows), period), "");
+          return new BookkeepingView.CurrencyTotal(c, t.income(), t.expense());
+        })
+        .toList();
+  }
+
   public static List<MonthCategoryTotal> byCategory(
       List<MonthCategoryTotal> rows, List<UUID> categoryIds, List<Category> categories) {
     if (categoryIds.isEmpty()) {

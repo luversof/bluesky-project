@@ -39,13 +39,15 @@ class BookkeepingStatsLoader {
    * @param currency 고른 값(통화 또는 StatsView.CONVERTED)
    * @param displayCurrency 행의 통화(환산이면 기준통화)
    * @param fxMissing 환산일 때 환율이 없어 뺀 "USD 2026-11" 들, 아니면 null
+   * @param all 통화를 고르기 전 행 전부(통계 요약 아래 통화별 합계)
    */
   record Picked<T>(
       List<String> currencies,
       String currency,
       String displayCurrency,
       List<T> rows,
-      List<String> fxMissing) {
+      List<String> fxMissing,
+      List<T> all) {
 
     boolean converted() {
       return StatsView.CONVERTED.equals(currency);
@@ -135,10 +137,10 @@ class BookkeepingStatsLoader {
     if (StatsView.CONVERTED.equals(requested) && currencies.size() > 1) {
       var missing = new TreeSet<String>();
       var rows = converter.convert(rates(bookId, userId, start, end), missing);
-      return new Picked<>(currencies, StatsView.CONVERTED, base, rows, List.copyOf(missing));
+      return new Picked<>(currencies, StatsView.CONVERTED, base, rows, List.copyOf(missing), all);
     }
     var picked = StatsView.pickCurrency(requested, currencies, base);
-    return new Picked<>(currencies, picked, picked, filter.apply(picked), null);
+    return new Picked<>(currencies, picked, picked, filter.apply(picked), null, all);
   }
 
   /** 가계부 월 하나의 날짜 범위(월 시작일을 따른다). */

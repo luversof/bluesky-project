@@ -119,6 +119,39 @@ class TooltipConsistencyTest {
     assertThat(offenders).isEmpty();
   }
 
+  /**
+   * 입력칸과 같은 label 안의 ⓘ 는 forId 를 준다. 안 주면 아이콘이 Tab 정지가 되어, 입력하다 Tab 을 누르면 다음 칸이 아니라 ⓘ 로
+   * 간다(2026-12-08, 가계부 자산 입력 - dynamiccrud2 help.jte 의 forId 와 같은 처리).
+   */
+  @Test
+  void 입력칸_옆_설명_아이콘은_Tab_순서에서_빠진다() throws IOException {
+    Pattern label = Pattern.compile("<label\\b.*?</label>", Pattern.DOTALL);
+    Pattern field = Pattern.compile("<(?:input|select|textarea)\\b");
+    Pattern tip = Pattern.compile("ui\\.infoTip\\(([^\\n]*)");
+    List<String> offenders = new ArrayList<>();
+    try (Stream<Path> walk = Files.walk(JTE)) {
+      for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
+        String text = Files.readString(p, StandardCharsets.UTF_8);
+        var m = label.matcher(text);
+        while (m.find()) {
+          if (!field.matcher(m.group()).find()) {
+            continue;
+          }
+          var t = tip.matcher(m.group());
+          while (t.find()) {
+            if (!t.group(1).contains("forId")) {
+              offenders.add(
+                  JTE.relativize(p).toString().replace('\\', '/')
+                      + ":"
+                      + (text.substring(0, m.start() + t.start()).split("\n", -1).length));
+            }
+          }
+        }
+      }
+    }
+    assertThat(offenders).as("label 안 infoTip 에 forId 가 없다").isEmpty();
+  }
+
   @Test
   void 떠_있는_풍선_구현은_다시_생기지_않는다() {
     assertThat(Path.of("src/main/frontend/src/stock/stockTagTooltip.ts")).doesNotExist();

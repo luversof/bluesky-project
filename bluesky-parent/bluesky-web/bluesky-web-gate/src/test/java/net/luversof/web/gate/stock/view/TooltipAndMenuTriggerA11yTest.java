@@ -45,7 +45,8 @@ class TooltipAndMenuTriggerA11yTest {
     String tooltip = read("_components/ui/tooltip.jte");
     assertThat(tooltip)
         .contains("role=\"${focusable ? \"note\" : null}\"")
-        .contains("tabindex=\"${focusable ? \"0\" : null}\"")
+        // forId(입력칸 옆 ⓘ)면 Tab 순서에서 빼고(-1) 설명은 입력칸의 aria-describedby 로 읽힌다
+        .contains("tabindex=\"${!focusable ? null : forId == null ? \"0\" : \"-1\"}\"")
         .contains("aria-label=\"${focusable ? text : null}\"")
         .contains("data-tooltip-inner-focus=\"${focusable ? null : \"true\"}\"");
     String css = GateCss.source();

@@ -17,7 +17,9 @@ import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewControll
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsPage;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsScreen;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthTotal;
+import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.Period;
 import net.luversof.web.gate.bookkeeping.support.StatsView;
 
@@ -117,10 +119,51 @@ class BookkeepingStatsFxTest {
                 null,
                 null,
                 BookkeepingStatsScreenTest.columns(page, false),
-                null));
+                null,
+                List.of(
+                    new BookkeepingView.CurrencyTotal(
+                        "KRW", BigDecimal.ZERO, new BigDecimal("100000")),
+                    new BookkeepingView.CurrencyTotal(
+                        "USD", BigDecimal.ZERO, new BigDecimal("5")))));
+    // 통화별 줄: 환산을 보는 중이라 두 통화 다 그 통화로 가는 링크
+    assertThat(html).contains("aria-label=\"통화별\"");
+    assertThat(html)
+        .containsPattern(
+            "href=\"[^\"]*currency=USD[^\"]*\"><span class=\"font-semibold\">USD</span>");
+    assertThat(html).contains("-5.00</span>");
     assertThat(html).contains("<option value=\"FX\" selected>기준통화(KRW) 환산</option>");
     assertThat(html).contains("환율이 없어 빠짐: USD 2026-10");
     assertThat(html).contains("currency=FX");
     assertThat(html).contains("60,000"); // 금액은 기준통화 자릿수로
+  }
+
+  @Test
+  void currencyTotalsSumEachCurrencyInPeriodUnderTheSameCategoryFilter() {
+    var food = BookkeepingStatsScreenTest.FOOD.id();
+    var other = java.util.UUID.randomUUID();
+    var period =
+        new Period(Period.CUSTOM, YearMonth.of(2026, 1), YearMonth.of(2026, 12), Period.Unit.MONTH);
+    var all =
+        List.of(
+            new MonthCategoryTotal(
+                YearMonth.of(2026, 3), food, CategoryKind.EXPENSE, "KRW", new BigDecimal("700")),
+            new MonthCategoryTotal(
+                YearMonth.of(2026, 3), other, CategoryKind.EXPENSE, "KRW", new BigDecimal("50")),
+            new MonthCategoryTotal(
+                YearMonth.of(2026, 4), food, CategoryKind.EXPENSE, "USD", new BigDecimal("3")),
+            // 기간 앞(전년 견주기용으로 받은 달)은 세지 않는다
+            new MonthCategoryTotal(
+                YearMonth.of(2025, 12), food, CategoryKind.EXPENSE, "USD", new BigDecimal("9")));
+    var totals =
+        net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.currencyTotals(
+            List.of("KRW", "USD"), all, List.of(food), BookkeepingStatsScreenTest.CATS, period);
+    assertThat(totals)
+        .extracting(t -> t.currency() + " " + t.expense().stripTrailingZeros().toPlainString())
+        .containsExactly("KRW 700", "USD 3");
+    assertThat(
+            net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController
+                .currencyTotals(
+                    List.of("KRW"), all, List.of(), BookkeepingStatsScreenTest.CATS, period))
+        .isEmpty();
   }
 }
