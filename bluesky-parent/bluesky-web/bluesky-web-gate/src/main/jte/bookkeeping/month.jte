@@ -52,7 +52,7 @@
 		<section aria-labelledby="bk-summary-title" class="mb-4">
 			<h2 id="bk-summary-title" class="sr-only">${BookkeepingView.msg(page.search() || page.spanned() ? "bookkeeping.summary.titleShown" : "bookkeeping.summary.title")}</h2>
 			@if(page.totals().isEmpty())
-				@template._components.ui.statStrip(cols = "grid-cols-3", inline = true, content = @`
+				@template._components.ui.statStrip(inline = true, content = @`
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income"), value = BookkeepingView.amount(java.math.BigDecimal.ZERO, book.baseCurrency()))
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense"), value = BookkeepingView.amount(java.math.BigDecimal.ZERO, book.baseCurrency()))
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.net"), value = BookkeepingView.amount(java.math.BigDecimal.ZERO, book.baseCurrency()))
@@ -61,7 +61,7 @@
 				<div class="grid gap-2">
 					@for(var t : page.totals())
 						!{ String suffix = page.totals().size() > 1 || !t.currency().equals(book.baseCurrency()) ? " (" + t.currency() + ")" : ""; }
-						@template._components.ui.statStrip(cols = "grid-cols-3", inline = true, content = @`
+						@template._components.ui.statStrip(inline = true, content = @`
 							@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income") + suffix, value = BookkeepingView.amount(t.income(), t.currency()))
 							@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense") + suffix, value = BookkeepingView.amount(t.expense(), t.currency()))
 							@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.net") + suffix, value = BookkeepingView.amount(t.net(), t.currency()), tone = t.net().signum() < 0 ? "text-error" : "")

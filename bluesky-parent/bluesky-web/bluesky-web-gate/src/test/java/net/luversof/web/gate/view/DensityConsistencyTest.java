@@ -80,6 +80,23 @@ class DensityConsistencyTest {
     assertThat(offenders).isEmpty();
   }
 
+  /** 가계부 요약 줄은 휴대폰에서도 한 줄 모양 - 카드 2열이면 첫 화면 절반을 차지했다(2026-12-08). */
+  @Test
+  void 가계부_요약_줄은_좁은_화면에서도_한_줄이다() throws IOException {
+    List<String> offenders = new ArrayList<>();
+    for (var s : sources()) {
+      for (int i = 0; i < s.lines().length; i++) {
+        String line = s.lines()[i];
+        if (s.path().startsWith("bookkeeping/")
+            && line.contains("ui.statStrip(")
+            && !line.contains("inline = true")) {
+          offenders.add(s.path() + ":" + (i + 1));
+        }
+      }
+    }
+    assertThat(offenders).as("statStrip(inline = true, ...)").isEmpty();
+  }
+
   @Test
   void 그래프는_chart_box_틀에_넣는다() throws IOException {
     List<String> offenders = new ArrayList<>();

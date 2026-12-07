@@ -36,7 +36,7 @@
 			!{ var w = worth.result(); }
 			<section aria-labelledby="bk-worth-title" class="mb-6">
 				<h2 id="bk-worth-title" class="sr-only">${BookkeepingView.msg("bookkeeping.assets.net")}</h2>
-				@template._components.ui.statStrip(content = @`
+				@template._components.ui.statStrip(inline = true, content = @`
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.net") + " (" + worth.base() + ")", tip = BookkeepingView.msg("bookkeeping.help.netWorth"), value = BookkeepingView.amount(w.net(), worth.base()), tone = w.net().signum() < 0 ? "text-error" : "")
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.positive"), value = BookkeepingView.amount(w.assets(), worth.base()))
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.liabilities"), value = BookkeepingView.amount(w.liabilities(), worth.base()))

@@ -55,7 +55,7 @@
 
 			<section aria-labelledby="bk-bal-summary" class="mb-6">
 				<h2 id="bk-bal-summary" class="sr-only">${label}</h2>
-				@template._components.ui.statStrip(content = @`
+				@template._components.ui.statStrip(inline = true, content = @`
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.stats.balance.assets") + " (" + cur + ")", value = BookkeepingView.amount(last.assets(), cur))
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.liabilities"), value = BookkeepingView.amount(last.liabilities(), cur))
 					@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.assets.net"), value = BookkeepingView.amount(last.net(), cur), tone = last.net().signum() < 0 ? "text-error" : "", subBefore = page.changeLabel() + " ", subAmount = (page.change(points.size() - 1).signum() > 0 ? "+" : "") + BookkeepingView.amount(page.change(points.size() - 1), cur))
