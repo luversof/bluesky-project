@@ -21,8 +21,11 @@ import net.luversof.api.bookkeeping.repository.EntryQuery;
 @Service
 public class CategoryService {
 
-  /** 추가 입력. parentId 가 있으면 소분류이고 kind 는 비워도 부모를 따른다. */
-  public record CategoryCommand(UUID parentId, CategoryKind kind, String name, Boolean hidden) {}
+  /**
+   * 추가 입력. parentId 가 있으면 소분류이고 kind 는 비워도 부모를 따른다. hidden · statsExcluded 가 null 이면 수정 때 그대로 둔다.
+   */
+  public record CategoryCommand(
+      UUID parentId, CategoryKind kind, String name, Boolean hidden, Boolean statsExcluded) {}
 
   private final CategoryRepository categoryRepository;
   private final BudgetRepository budgetRepository;
@@ -85,10 +88,11 @@ public class CategoryService {
             kind,
             BookService.name(command.name()),
             order,
-            Boolean.TRUE.equals(command.hidden())));
+            Boolean.TRUE.equals(command.hidden()),
+            Boolean.TRUE.equals(command.statsExcluded())));
   }
 
-  /** 이름 · 숨김만 바꾼다(종류 · 부모는 고정). */
+  /** 이름 · 숨김 · 통계 제외만 바꾼다(종류 · 부모는 고정). */
   @Transactional(transactionManager = "bookkeepingTransactionManager")
   public Category update(UUID bookId, UUID userId, UUID categoryId, CategoryCommand command) {
     bookAccess.requireMember(bookId, userId);
@@ -101,7 +105,8 @@ public class CategoryService {
             c.kind(),
             BookService.name(command.name()),
             c.displayOrder(),
-            command.hidden() == null ? c.hidden() : command.hidden()));
+            command.hidden() == null ? c.hidden() : command.hidden(),
+            command.statsExcluded() == null ? c.statsExcluded() : command.statsExcluded()));
   }
 
   /** 내역이 없고 소분류도 없으면 지우고 true. 아니면 자신과 소분류를 숨기고 false. */
@@ -168,6 +173,7 @@ public class CategoryService {
   }
 
   private static Category withOrder(Category c, int order, boolean hidden) {
-    return new Category(c.id(), c.bookId(), c.parentId(), c.kind(), c.name(), order, hidden);
+    return new Category(
+        c.id(), c.bookId(), c.parentId(), c.kind(), c.name(), order, hidden, c.statsExcluded());
   }
 }

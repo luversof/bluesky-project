@@ -32,9 +32,9 @@ class BookkeepingSettingsScreenTest {
   static final UUID ME = UUID.randomUUID();
   static final UUID OTHER = UUID.randomUUID();
   static final Category FOOD =
-      new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "식비", 0, false);
+      new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "식비", 0, false, false);
   static final Category COFFEE =
-      new Category(UUID.randomUUID(), BOOK, FOOD.id(), CategoryKind.EXPENSE, "커피", 0, true);
+      new Category(UUID.randomUUID(), BOOK, FOOD.id(), CategoryKind.EXPENSE, "커피", 0, true, false);
   static final Asset CARD =
       new Asset(
           UUID.randomUUID(),
@@ -118,6 +118,40 @@ class BookkeepingSettingsScreenTest {
         .contains("action=\"/bookkeeping/" + BOOK + "/settings/categories/" + COFFEE.id() + "\"")
         .contains("value=\"커피\"")
         .contains("href=\"/bookkeeping/" + BOOK + "/settings/categories\"");
+  }
+
+  @Test
+  void statsExcludedCategoryShowsBadgeAndEditFormHasItsCheckbox() {
+    var flagged = new Category(FOOD.id(), BOOK, null, CategoryKind.EXPENSE, "식비", 0, false, true);
+    var p = page("categories", BookRole.OWNER, COFFEE.id(), null, null);
+    var html =
+        render(
+            new SettingsPage(
+                p.tab(),
+                p.book(),
+                p.myRole(),
+                List.of(flagged, COFFEE),
+                p.assets(),
+                p.members(),
+                p.editCategory(),
+                p.inviteUrl(),
+                p.notice(),
+                p.budgets(),
+                p.favorites(),
+                p.recurrings(),
+                p.fx(),
+                p.books()));
+    // 표시한 대분류는 목록에 배지, 고치는 소분류의 칸은 꺼진 채(소분류 자신은 표시가 없다)
+    assertThat(html).contains("badge-ghost ml-1\">통계에서 빼기</span>");
+    String id = "cat-" + COFFEE.id() + "-statsExcluded";
+    assertThat(html)
+        .contains(
+            "id=\""
+                + id
+                + "\" aria-describedby=\""
+                + id
+                + "-tip\" type=\"checkbox\" name=\"statsExcluded\" value=\"1\" class=")
+        .contains("id=\"" + id + "-tip\" role=\"note\" tabindex=\"-1\"");
   }
 
   @Test

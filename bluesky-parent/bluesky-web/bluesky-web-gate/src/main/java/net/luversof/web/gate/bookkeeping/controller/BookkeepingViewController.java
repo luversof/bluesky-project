@@ -231,7 +231,8 @@ public class BookkeepingViewController {
 
     /** 이 날의 통화별 수입 · 지출(날짜 머리). */
     public List<CurrencyTotal> dayTotals(LocalDate date) {
-      return entryTotals(entriesOn(date), assetsById);
+      return entryTotals(
+          BookkeepingView.countedInStats(entriesOn(date), categoriesById), assetsById);
     }
 
     /** 검색 · 필터 칸(entrySearch). 검색 중이면 달 · 보기를 지키지 않는다(전체 기간). */
@@ -677,6 +678,7 @@ public class BookkeepingViewController {
     var filtered = search || span != null || !categoryIds.isEmpty() || !assetIds.isEmpty();
     var quickDate = BookkeepingView.parseDate(mq.quickDate());
     var fxMissing = new java.util.TreeSet<String>();
+    var counted = BookkeepingView.countedInStats(entries, categoriesById);
     model.addAttribute(
         "page",
         new MonthPage(
@@ -685,7 +687,7 @@ public class BookkeepingViewController {
             search,
             StatsView.CONVERTED.equals(currency)
                 ? convertedTotals(
-                    entries,
+                    counted,
                     assetsById,
                     book,
                     !categoryIds.isEmpty(),
@@ -693,7 +695,7 @@ public class BookkeepingViewController {
                         bookId, userId, range.month(), span == null ? range.month() : span.month()),
                     fxMissing)
                 : filtered || currency != null
-                    ? entryTotals(entries, assetsById)
+                    ? entryTotals(counted, assetsById)
                     : BookkeepingView.totals(stats.daily()),
             BookkeepingView.calendar(range, stats.daily()),
             entries,

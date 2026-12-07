@@ -235,7 +235,8 @@ public class BookkeepingSettingsViewController {
         bookId,
         "categories",
         userId -> {
-          categoryClient.create(bookId, userId, new CategoryCommand(parentId, kind, name, null));
+          categoryClient.create(
+              bookId, userId, new CategoryCommand(parentId, kind, name, null, null));
           return back(bookId, "categories", "saved");
         },
         response,
@@ -248,6 +249,7 @@ public class BookkeepingSettingsViewController {
       @PathVariable UUID categoryId,
       @RequestParam String name,
       @RequestParam(required = false) String hidden,
+      @RequestParam(required = false) String statsExcluded,
       HttpServletResponse response,
       Model model) {
     return act(
@@ -255,7 +257,10 @@ public class BookkeepingSettingsViewController {
         "categories",
         userId -> {
           categoryClient.update(
-              bookId, categoryId, userId, new CategoryCommand(null, null, name, hidden != null));
+              bookId,
+              categoryId,
+              userId,
+              new CategoryCommand(null, null, name, hidden != null, statsExcluded != null));
           return back(bookId, "categories", "saved");
         },
         response,

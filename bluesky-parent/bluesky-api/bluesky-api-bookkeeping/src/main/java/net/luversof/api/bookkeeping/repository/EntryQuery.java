@@ -182,6 +182,17 @@ public class EntryQuery {
     return rows.isEmpty() ? null : rows.get(0);
   }
 
+  /**
+   * 통계에서 빼는 분류(자신 또는 대분류가 statsExcluded)의 내역을 거르는 조건. 수입 · 지출 합계 쿼리에만 붙인다 - 잔액 쿼리에는 붙이지 않는다(그 돈은
+   * 순자산에 그대로 있고, 통계의 "그 밖의 변화" 로 보인다). e 는 Entry 별칭.
+   */
+  static final String COUNTED_IN_STATS =
+      """
+         AND NOT EXISTS (SELECT 1 FROM "Category" xc LEFT JOIN "Category" xp ON xp."id" = xc."parent_id"
+                          WHERE xc."id" = e."category_id"
+                            AND (xc."statsExcluded" OR COALESCE(xp."statsExcluded", FALSE)))
+      """;
+
   /** 하루 · 통화별 수입 · 지출 합. 통화는 내역 자산의 통화. 내역 없는 날은 빠진다. */
   public List<DailyTotal> dailyTotals(UUID bookId, LocalDate from, LocalDate to) {
     return jdbcClient
@@ -193,9 +204,12 @@ public class EntryQuery {
               FROM "Entry" e JOIN "Asset" a ON a."id" = e."asset_id"
              WHERE e."book_id" = :bookId AND e."type" <> 'TRANSFER'
                AND e."entryDate" BETWEEN :from AND :to
-             GROUP BY e."entryDate", a."currency"
-             ORDER BY e."entryDate", a."currency"
-            """)
+            """
+                + COUNTED_IN_STATS
+                + """
+                 GROUP BY e."entryDate", a."currency"
+                 ORDER BY e."entryDate", a."currency"
+                """)
         .param("bookId", bookId)
         .param("from", from)
         .param("to", to)
@@ -220,9 +234,12 @@ public class EntryQuery {
               JOIN "Category" c ON c."id" = e."category_id"
              WHERE e."book_id" = :bookId AND e."type" <> 'TRANSFER'
                AND e."entryDate" BETWEEN :from AND :to
-             GROUP BY e."category_id", c."kind", a."currency"
-             ORDER BY "amount" DESC
-            """)
+            """
+                + COUNTED_IN_STATS
+                + """
+                 GROUP BY e."category_id", c."kind", a."currency"
+                 ORDER BY "amount" DESC
+                """)
         .param("bookId", bookId)
         .param("from", from)
         .param("to", to)
@@ -269,6 +286,7 @@ public class EntryQuery {
              WHERE e."book_id" = :bookId AND e."type" <> 'TRANSFER'
                AND e."entryDate" BETWEEN :from AND :to\
             """
+                + COUNTED_IN_STATS
                 + where
                 + """
 

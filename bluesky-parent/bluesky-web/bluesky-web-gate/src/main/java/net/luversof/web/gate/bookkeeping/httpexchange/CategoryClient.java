@@ -29,10 +29,15 @@ public interface CategoryClient {
       CategoryKind kind,
       String name,
       int displayOrder,
-      boolean hidden) {}
+      boolean hidden,
+      boolean statsExcluded) {}
 
-  /** 추가: parentId 가 있으면 kind 는 비워도 된다. 수정: name · hidden 만 쓴다. */
-  record CategoryCommand(UUID parentId, CategoryKind kind, String name, Boolean hidden) {}
+  /**
+   * 추가: parentId 가 있으면 kind 는 비워도 된다. 수정: name · hidden · statsExcluded 만 쓴다(null 이면 그대로).
+   * statsExcluded: 수입 · 지출 합계에서 뺀다(대분류면 소분류까지).
+   */
+  record CategoryCommand(
+      UUID parentId, CategoryKind kind, String name, Boolean hidden, Boolean statsExcluded) {}
 
   @GetExchange
   List<Category> list(@PathVariable UUID bookId, @RequestParam UUID userId);

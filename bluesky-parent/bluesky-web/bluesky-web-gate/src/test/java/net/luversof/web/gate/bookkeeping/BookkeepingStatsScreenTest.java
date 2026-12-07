@@ -33,13 +33,14 @@ class BookkeepingStatsScreenTest {
 
   static final UUID BOOK = BookkeepingScreenTest.BOOK;
   static final Category FOOD =
-      new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "식비", 0, false);
+      new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "식비", 0, false, false);
   static final Category COFFEE =
-      new Category(UUID.randomUUID(), BOOK, FOOD.id(), CategoryKind.EXPENSE, "커피", 0, false);
+      new Category(UUID.randomUUID(), BOOK, FOOD.id(), CategoryKind.EXPENSE, "커피", 0, false, false);
   static final Category TAXI =
-      new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "교통 \"택시\"", 1, false);
+      new Category(
+          UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "교통 \"택시\"", 1, false, false);
   static final Category SALARY =
-      new Category(UUID.randomUUID(), BOOK, null, CategoryKind.INCOME, "급여", 0, false);
+      new Category(UUID.randomUUID(), BOOK, null, CategoryKind.INCOME, "급여", 0, false, false);
   static final List<Category> CATS = List.of(FOOD, COFFEE, TAXI, SALARY);
   static final List<CategoryTotal> TOTALS =
       List.of(
@@ -158,7 +159,8 @@ class BookkeepingStatsScreenTest {
         .doesNotContain("기타");
     // 셋 이상이면 나머지를 기타로
     var more = new java.util.ArrayList<>(MONTHLY);
-    var etc = new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "생활", 2, false);
+    var etc =
+        new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "생활", 2, false, false);
     more.add(
         new MonthCategoryTotal(
             YearMonth.of(2026, 10), etc.id(), CategoryKind.EXPENSE, "KRW", new BigDecimal("700")));

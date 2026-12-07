@@ -212,6 +212,26 @@ public final class BookkeepingView {
     return parent == null ? c.name() : parent.name() + " > " + c.name();
   }
 
+  /** 통계에서 빼는 분류 id: 표시한 분류와 표시한 대분류의 소분류. 이 분류의 내역은 수입 · 지출 합계에 넣지 않는다. */
+  public static java.util.Set<UUID> statsExcluded(Map<UUID, Category> categories) {
+    return categories.values().stream()
+        .filter(c ->
+            c.statsExcluded()
+                || (c.parentId() != null
+                    && categories.containsKey(c.parentId())
+                    && categories.get(c.parentId()).statsExcluded()))
+        .map(Category::id)
+        .collect(Collectors.toSet());
+  }
+
+  /** 수입 · 지출 합계에 넣는 내역만(통계에서 빼는 분류의 내역을 거른다). */
+  public static List<Entry> countedInStats(List<Entry> entries, Map<UUID, Category> categories) {
+    var excluded = statsExcluded(categories);
+    return excluded.isEmpty()
+        ? entries
+        : entries.stream().filter(e -> !excluded.contains(e.categoryId())).toList();
+  }
+
   /** 내역 한 줄 제목: 이체는 "보낸 자산 → 받은 자산", 나머지는 분류. */
   public static String entryTitle(
       Entry entry, Map<UUID, AssetBalance> assets, Map<UUID, Category> categories) {
@@ -219,6 +239,27 @@ public final class BookkeepingView {
       return assetName(assets, entry.assetId()) + " → " + assetName(assets, entry.toAssetId());
     }
     return categoryPath(categories, entry.categoryId());
+  }
+
+  /**
+   * 내역 한 줄의 보조글: "내용 · 자산 · 할부". 이체는 제목에 자산이 이미 있어 자산을 빼고, 제목과 같은 내용(편한가계부에서 가져온 이체는 내용이 "보낸 → 받은"
+   * 이다)도 뺀다. 남는 게 없으면 빈 문자열.
+   */
+  public static String entrySub(
+      Entry entry, Map<UUID, AssetBalance> assets, Map<UUID, Category> categories) {
+    var parts = new ArrayList<String>();
+    var content = entry.content() == null ? "" : entry.content().strip();
+    if (!content.isEmpty() && !content.equals(entryTitle(entry, assets, categories))) {
+      parts.add(content);
+    }
+    if (entry.type() != EntryType.TRANSFER) {
+      parts.add(assetName(assets, entry.assetId()));
+    }
+    if (entry.installmentMonths() != null) {
+      parts.add(msg("bookkeeping.field.installment.months", entry.installmentMonths()));
+    }
+    parts.removeIf(String::isEmpty);
+    return String.join(" · ", parts);
   }
 
   public static String assetName(Map<UUID, AssetBalance> assets, UUID assetId) {

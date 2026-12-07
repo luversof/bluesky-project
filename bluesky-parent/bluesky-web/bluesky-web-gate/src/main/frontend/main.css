@@ -1768,12 +1768,17 @@ thead [data-sort-key] {
 	/* 요약 줄(statStrip): 숫자 카드 격자를 테두리 하나 안의 한 줄("라벨 값 보조")로 편다. 칸 사이는 세로 줄.
 	   첫 칸(줄이 바뀐 뒤의 첫 칸 포함)의 세로 줄은 왼쪽으로 1px 밀어 overflow 로 잘라 낸다.
 	   가로만 자른다(clip 은 다른 축을 visible 로 둘 수 있다) - hidden 이면 칸 안 ⓘ 말풍선이 줄 높이에 잘려 안 보였다(2026-12-07). */
-	[data-density="compact"] .stat-strip {
-		display: flex; flex-wrap: wrap; gap: 0; overflow-x: clip; overflow-y: visible;
-		border: 1px solid var(--color-surface-line); border-radius: var(--radius-box);
-		background-color: var(--color-base-100); box-shadow: var(--shadow-card);
-	}
-	[data-density="compact"] .stat-strip .stat-card {
+	[data-density="compact"] .stat-strip { @apply stat-strip-flat; }
+}
+/* 좁은 화면에서도 처음부터 한 줄로 펴는 요약 줄(statStrip inline=true). 칸이 셋뿐인 가계부 내역 머리가
+   휴대폰에서 카드 세 장으로 쌓여 첫 화면 절반을 차지했고, 세 칸 격자는 금액이 카드 안에서 줄바꿈됐다(2026-12-08). */
+.stat-strip-inline { @apply stat-strip-flat; }
+/* 요약 줄의 한 줄 모양. 위 두 곳이 @apply 로 같은 규칙을 쓴다(utilities 층이 아니라 부른 자리에 펼쳐진다). */
+@utility stat-strip-flat {
+	display: flex; flex-wrap: wrap; gap: 0; overflow-x: clip; overflow-y: visible;
+	border: 1px solid var(--color-surface-line); border-radius: var(--radius-box);
+	background-color: var(--color-base-100); box-shadow: var(--shadow-card);
+	& .stat-card {
 		/* 숫자 카드는 inline-size 컨테이너라 내용 폭이 0 으로 잡혀 flex 칸이 글자 한 자 폭으로 무너진다 - 줄 안에서는 푼다. */
 		container-type: normal;
 		flex: 0 1 auto; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; row-gap: 0.125rem;
@@ -1781,14 +1786,14 @@ thead [data-sort-key] {
 		border: 0; border-inline-start: 1px solid var(--color-surface-line); border-radius: 0;
 		background: transparent; box-shadow: none;
 	}
-	[data-density="compact"] .stat-strip .stat-card-link:hover { box-shadow: none; background-color: var(--color-base-200); }
-	[data-density="compact"] .stat-strip .stat-chip,
-	[data-density="compact"] .stat-strip .stat-card-go { display: none; }
-	[data-density="compact"] .stat-strip .stat-card-value { font-size: 1rem; }
+	& .stat-card-link:hover { box-shadow: none; background-color: var(--color-base-200); }
+	& .stat-chip,
+	& .stat-card-go { display: none; }
+	& .stat-card-value { font-size: 1rem; }
 	/* 상세로 가는 칸만 값에 밑줄 - 카드 덮개 링크가 있다는 표시 */
-	[data-density="compact"] .stat-strip .stat-card-link .stat-card-value {
+	& .stat-card-link .stat-card-value {
 		text-decoration: underline; text-underline-offset: 3px;
 		text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
 	}
-	[data-density="compact"] .stat-strip .stat-card-sub { padding: 0; background: none; }
+	& .stat-card-sub { padding: 0; background: none; }
 }

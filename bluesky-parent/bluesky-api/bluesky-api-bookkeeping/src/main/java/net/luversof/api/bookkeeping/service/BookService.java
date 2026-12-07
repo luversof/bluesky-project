@@ -142,6 +142,7 @@ public class BookService {
               defaultCategory.getKind(),
               message(defaultCategory.messageCode(), defaultCategory.name()),
               order++,
+              false,
               false));
     }
     jdbcAggregateOperations.insertAll(categories);

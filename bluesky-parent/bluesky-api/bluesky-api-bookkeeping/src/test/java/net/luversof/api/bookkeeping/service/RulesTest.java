@@ -310,7 +310,7 @@ class RulesTest {
   }
 
   static Category category(CategoryKind kind) {
-    return new Category(UUID.randomUUID(), BOOK, null, kind, kind.name(), 0, false);
+    return new Category(UUID.randomUUID(), BOOK, null, kind, kind.name(), 0, false, false);
   }
 
   static EntryCommand expense(UUID categoryId) {

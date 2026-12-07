@@ -14,6 +14,11 @@
 				<input type="checkbox" name="hidden" value="1" checked="${c.hidden()}" class="checkbox checkbox-sm" />
 				${BookkeepingView.msg("bookkeeping.settings.hidden")}
 			</label>
+			!{ String sx = "cat-" + c.id() + "-statsExcluded"; }
+			<label class="flex items-center gap-1 text-xs">
+				<input id="${sx}" aria-describedby="${sx}-tip" type="checkbox" name="statsExcluded" value="1" checked="${c.statsExcluded()}" class="checkbox checkbox-sm" />
+				${BookkeepingView.msg("bookkeeping.settings.statsExcluded")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.statsExcluded"), forId = sx)
+			</label>
 			<button type="submit" class="btn btn-xs btn-primary">${BookkeepingView.msg("bookkeeping.settings.save")}</button>
 			<a href="/bookkeeping/${page.book().id().toString()}/settings/categories" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.cancel")}</a>
 		</form>
@@ -21,6 +26,7 @@
 		<div class="flex flex-wrap items-center gap-2">
 			<span class="min-w-0 flex-1 text-sm wrap-anywhere ${c.hidden() ? "text-base-content/50" : ""}">${child ? "· " : ""}${c.name()}
 				@if(c.hidden())<span class="badge badge-sm badge-ghost ml-1">${BookkeepingView.msg("bookkeeping.settings.hidden")}</span>@endif
+				@if(c.statsExcluded())<span class="badge badge-sm badge-ghost ml-1">${BookkeepingView.msg("bookkeeping.settings.statsExcluded")}</span>@endif
 			</span>
 			<form method="post" action="${base}/move" class="contents">
 				<input type="hidden" name="direction" value="up" />

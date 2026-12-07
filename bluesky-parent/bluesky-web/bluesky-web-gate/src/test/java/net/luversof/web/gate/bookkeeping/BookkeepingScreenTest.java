@@ -84,11 +84,11 @@ class BookkeepingScreenTest {
           2,
           true);
   static final Category FOOD =
-      new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "식비", 0, false);
+      new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "식비", 0, false, false);
   static final Category COFFEE =
-      new Category(UUID.randomUUID(), BOOK, FOOD.id(), CategoryKind.EXPENSE, "커피", 0, false);
+      new Category(UUID.randomUUID(), BOOK, FOOD.id(), CategoryKind.EXPENSE, "커피", 0, false, false);
   static final Category SALARY =
-      new Category(UUID.randomUUID(), BOOK, null, CategoryKind.INCOME, "급여", 0, false);
+      new Category(UUID.randomUUID(), BOOK, null, CategoryKind.INCOME, "급여", 0, false, false);
   static final MonthRange RANGE =
       new MonthRange(
           YearMonth.of(2026, 11), LocalDate.of(2026, 10, 25), LocalDate.of(2026, 11, 24));

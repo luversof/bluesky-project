@@ -255,7 +255,8 @@ class BookkeepingDbTest {
     var bank = asset(book, owner, AssetKind.BANK, "bank", "KRW", "0");
     var food = category(book, owner, "식비");
     var coffee =
-        categoryService.create(book.id(), owner, new CategoryCommand(food.id(), null, "커피", null));
+        categoryService.create(
+            book.id(), owner, new CategoryCommand(food.id(), null, "커피", null, null));
     var day = LocalDate.of(2026, 11, 3);
     entryService.create(book.id(), owner, expense(day, "9000", cash.id(), food.id(), "Lunch 100%"));
     entryService.create(
@@ -417,6 +418,59 @@ class BookkeepingDbTest {
     bookService.delete(book.id(), owner);
   }
 
+  /** 통계에서 빼는 분류(대분류면 소분류까지)는 수입 · 지출 합계에서 빠지고 잔액에는 남는다. */
+  @Test
+  void statsExcludedCategoryLeavesTotalsButStaysInBalances() {
+    var owner = UUID.randomUUID();
+    var book = newBook(owner, 1);
+    var cash = cash(book, owner);
+    var salary = category(book, owner, "급여");
+    var revalue =
+        categoryService.create(
+            book.id(), owner, new CategoryCommand(null, CategoryKind.INCOME, "평가", null, null));
+    var child =
+        categoryService.create(
+            book.id(), owner, new CategoryCommand(revalue.id(), null, "평가 소", null, null));
+    var day = LocalDate.of(2026, 11, 10);
+    entryService.create(book.id(), owner, income(day, "1000", cash.id(), salary.id()));
+    entryService.create(book.id(), owner, income(day, "500", cash.id(), revalue.id()));
+    entryService.create(book.id(), owner, income(day, "70", cash.id(), child.id()));
+    var flagged =
+        categoryService.update(
+            book.id(), owner, revalue.id(), new CategoryCommand(null, null, "평가", null, true));
+    assertThat(flagged.statsExcluded()).isTrue();
+    // 이름만 바꾸는 수정(statsExcluded null)은 표시를 그대로 둔다
+    assertThat(
+            categoryService
+                .update(
+                    book.id(),
+                    owner,
+                    revalue.id(),
+                    new CategoryCommand(null, null, "평가", null, null))
+                .statsExcluded())
+        .isTrue();
+
+    var nov = YearMonth.of(2026, 11);
+    var stats = statsService.month(book.id(), owner, nov);
+    assertThat(stats.daily())
+        .extracting(d -> d.income().stripTrailingZeros().toPlainString())
+        .containsExactly("1000");
+    assertThat(stats.categories()).extracting(c -> c.categoryId()).containsExactly(salary.id());
+    assertThat(statsService.categories(book.id(), owner, nov, nov))
+        .extracting(c -> c.categoryId())
+        .containsExactly(salary.id());
+    assertThat(statsService.trend(book.id(), owner, nov, nov))
+        .extracting(t -> t.income().stripTrailingZeros().toPlainString())
+        .containsExactly("1000");
+    assertThat(
+            statsService.balances(book.id(), owner, nov, nov).stream()
+                .filter(b -> b.assetId().equals(cash.id())))
+        .extracting(
+            b -> b.balance().subtract(cash.openingBalance()).stripTrailingZeros().toPlainString())
+        .containsExactly("1570");
+    bookService.delete(book.id(), owner);
+  }
+
   // ---- 자산 · 분류 삭제 · 순서 · 통화 잠금
 
   @Test
@@ -472,17 +526,20 @@ class BookkeepingDbTest {
     var food = category(book, owner, "식비");
     var salary = category(book, owner, "급여");
     var coffee =
-        categoryService.create(book.id(), owner, new CategoryCommand(food.id(), null, "커피", null));
+        categoryService.create(
+            book.id(), owner, new CategoryCommand(food.id(), null, "커피", null, null));
     assertThat(coffee.kind()).isEqualTo(CategoryKind.EXPENSE);
     assertError(
         () ->
             categoryService.create(
-                book.id(), owner, new CategoryCommand(coffee.id(), null, "x", null)),
+                book.id(), owner, new CategoryCommand(coffee.id(), null, "x", null, null)),
         BookkeepingErrorCode.CATEGORY_DEPTH_EXCEEDED);
     assertError(
         () ->
             categoryService.create(
-                book.id(), owner, new CategoryCommand(food.id(), CategoryKind.INCOME, "x", null)),
+                book.id(),
+                owner,
+                new CategoryCommand(food.id(), CategoryKind.INCOME, "x", null, null)),
         BookkeepingErrorCode.CATEGORY_KIND_MISMATCH);
 
     // 소분류가 있으면 대분류와 함께 숨김
@@ -1135,7 +1192,8 @@ class BookkeepingDbTest {
     var salary =
         categories.stream().filter(c -> c.kind() == CategoryKind.INCOME).findFirst().orElseThrow();
     var snack =
-        categoryService.create(book.id(), owner, new CategoryCommand(food.id(), null, "간식", null));
+        categoryService.create(
+            book.id(), owner, new CategoryCommand(food.id(), null, "간식", null, null));
 
     budgetService.set(book.id(), owner, new BudgetCommand(null, new BigDecimal("500000")));
     budgetService.set(book.id(), owner, new BudgetCommand(food.id(), new BigDecimal("200000")));
@@ -1166,7 +1224,7 @@ class BookkeepingDbTest {
     // 분류를 지우면 그 예산도
     var empty =
         categoryService.create(
-            book.id(), owner, new CategoryCommand(null, CategoryKind.EXPENSE, "빈", null));
+            book.id(), owner, new CategoryCommand(null, CategoryKind.EXPENSE, "빈", null, null));
     budgetService.set(book.id(), owner, new BudgetCommand(empty.id(), BigDecimal.TEN));
     assertThat(categoryService.delete(book.id(), owner, empty.id())).isTrue();
     assertThat(budgetService.list(book.id(), owner))

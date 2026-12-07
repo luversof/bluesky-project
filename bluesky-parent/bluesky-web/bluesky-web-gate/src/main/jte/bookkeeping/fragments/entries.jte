@@ -54,8 +54,8 @@
 							<span class="badge badge-sm shrink-0 ${e.type() == EntryType.INCOME ? "badge-info" : e.type() == EntryType.EXPENSE ? "badge-error" : "badge-ghost"}">${BookkeepingView.msg("bookkeeping.type." + e.type().name())}</span>
 							<span class="min-w-0 flex-1">
 								<span class="block truncate text-sm" title="${BookkeepingView.entryTitle(e, page.assetsById(), page.categoriesById())}">${BookkeepingView.entryTitle(e, page.assetsById(), page.categoriesById())}</span>
-								@if(e.content() != null || e.type() != EntryType.TRANSFER)
-									!{ String sub = (e.content() == null ? "" : e.content() + " · ") + BookkeepingView.assetName(page.assetsById(), e.assetId()) + (e.installmentMonths() == null ? "" : " · " + BookkeepingView.msg("bookkeeping.field.installment.months", e.installmentMonths())); }
+								!{ String sub = BookkeepingView.entrySub(e, page.assetsById(), page.categoriesById()); }
+								@if(!sub.isEmpty())
 									<span class="block truncate text-xs text-base-content/60" title="${sub}">${sub}</span>
 								@endif
 							</span>

@@ -63,6 +63,8 @@ CREATE TABLE IF NOT EXISTS "Category" (
 	"name" VARCHAR(100) NOT NULL,
 	"displayOrder" INTEGER NOT NULL DEFAULT 0,
 	"hidden" BOOLEAN NOT NULL DEFAULT FALSE,
+	-- 수입 · 지출 합계에서 뺀다(투자 평가액 반영 같은 내역). 대분류면 소분류까지. 잔액에는 그대로 들어간다.
+	"statsExcluded" BOOLEAN NOT NULL DEFAULT FALSE,
 	-- 편한가계부 백업에서 온 행의 원본 ID(docs/design/bookkeeping-mmbak-sync.md). 직접 넣은 행은 NULL.
 	"externalId" VARCHAR(64)
 );

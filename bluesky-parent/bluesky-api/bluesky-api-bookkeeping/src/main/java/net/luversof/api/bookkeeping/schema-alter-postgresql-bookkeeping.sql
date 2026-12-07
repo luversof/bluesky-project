@@ -193,3 +193,15 @@ ALTER TABLE "Asset" ADD CONSTRAINT "Asset_kind_check" CHECK ("kind" IN ('CASH', 
 -- 되돌리기(REAL_ESTATE 자산이 있으면 실패한다 - 먼저 ETC 로 바꿀 것)
 -- ALTER TABLE "Asset" DROP CONSTRAINT IF EXISTS "Asset_kind_check";
 -- ALTER TABLE "Asset" ADD CONSTRAINT "Asset_kind_check" CHECK ("kind" IN ('CASH', 'BANK', 'CREDIT_CARD', 'DEBIT_CARD', 'INVESTMENT', 'LOAN', 'ETC'));
+
+-- =====================================================================
+-- 2026-12-08 분류 "수입 · 지출 통계에서 빼기"(statsExcluded)
+-- =====================================================================
+-- 다시 실행해도 안전하다. NOT NULL DEFAULT 칼럼 추가라 표를 다시 쓰지 않는다.
+ALTER TABLE "Category" ADD COLUMN IF NOT EXISTS "statsExcluded" BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- 확인(1 줄이 나오면 끝)
+-- SELECT column_name FROM information_schema.columns WHERE table_name = 'Category' AND column_name = 'statsExcluded';
+
+-- 되돌리기
+-- ALTER TABLE "Category" DROP COLUMN IF EXISTS "statsExcluded";

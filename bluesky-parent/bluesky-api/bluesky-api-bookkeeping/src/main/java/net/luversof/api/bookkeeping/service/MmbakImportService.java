@@ -267,6 +267,7 @@ public class MmbakImportService {
                     s.kind(),
                     s.name(),
                     s.displayOrder(),
+                    false,
                     false));
         externalIdQuery.setExternalId(Table.CATEGORY, created.id(), s.externalId());
         tally.created++;
@@ -282,7 +283,8 @@ public class MmbakImportService {
               s.kind(),
               s.name(),
               s.displayOrder(),
-              false);
+              false,
+              current.statsExcluded());
       if (wanted.equals(current)) {
         if (byExternalId.containsKey(s.externalId())) {
           tally.unchanged++;
@@ -302,7 +304,14 @@ public class MmbakImportService {
         c ->
             categoryRepository.save(
                 new Category(
-                    c.id(), c.bookId(), c.parentId(), c.kind(), c.name(), c.displayOrder(), true)),
+                    c.id(),
+                    c.bookId(),
+                    c.parentId(),
+                    c.kind(),
+                    c.name(),
+                    c.displayOrder(),
+                    true,
+                    c.statsExcluded())),
         tally);
     return result;
   }
