@@ -704,7 +704,7 @@ public class BookkeepingViewController {
             categoryIds,
             assetIds,
             "calendar".equals(mq.view()) ? "calendar" : "list",
-            years(entryClient, bookId, userId, range.month()),
+            years(entryClient, bookId, userId, book.monthStartDay(), range.month()),
             assets,
             assetsById,
             categories,
@@ -830,14 +830,18 @@ public class BookkeepingViewController {
     return today.isBefore(range.from()) || today.isAfter(range.to()) ? range.from() : today;
   }
 
-  /** 연도 고르기: 가장 이른 내역의 해부터 올해까지(최근 먼저). 보고 있는 달의 해는 늘 넣는다. 곁가지 - 못 불러오면 올해부터. */
-  static List<Integer> years(EntryClient entryClient, UUID bookId, UUID userId, YearMonth shown) {
+  /**
+   * 연도 고르기: 가장 이른 내역의 해부터 올해까지(최근 먼저). 해는 가계부 월로 센다 - 기준일 25 면 12-31 내역은 다음 해 1월이라, 달력 해로 세면 내역 없는
+   * 해가 맨 앞에 빈 줄로 남았다(2026-12-08). 보고 있는 달의 해는 늘 넣는다. 곁가지 - 못 불러오면 올해부터.
+   */
+  static List<Integer> years(
+      EntryClient entryClient, UUID bookId, UUID userId, int monthStartDay, YearMonth shown) {
     var last = Math.max(YearMonth.now().getYear(), shown.getYear());
     var first = Math.min(YearMonth.now().getYear(), shown.getYear());
     try {
       var date = entryClient.firstDate(bookId, userId).date();
       if (date != null) {
-        first = Math.min(first, date.getYear());
+        first = Math.min(first, Period.monthOf(date, monthStartDay).getYear());
       }
     } catch (RuntimeException e) {
       log.warn("bookkeeping first entry date unavailable", e);

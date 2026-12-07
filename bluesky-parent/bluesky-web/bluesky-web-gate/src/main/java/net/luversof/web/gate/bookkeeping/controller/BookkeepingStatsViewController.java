@@ -535,7 +535,8 @@ public class BookkeepingStatsViewController {
     var parsed = BookkeepingView.parseMonth(month);
     var shownYear = year != null ? year : parsed != null ? parsed.getYear() : current.getYear();
     var shown = YearMonth.of(yearMode ? current.getYear() : shownYear, 1);
-    var years = BookkeepingViewController.years(entryClient, bookId, userId, shown);
+    var years =
+        BookkeepingViewController.years(entryClient, bookId, userId, book.monthStartDay(), shown);
     var period =
         yearMode
             ? new Period(
@@ -745,7 +746,8 @@ public class BookkeepingStatsViewController {
       SearchFilter filter,
       List<AssetBalance> assets) {
     var years =
-        BookkeepingViewController.years(entryClient, bookId, userId, YearMonth.of(shownYear, 1));
+        BookkeepingViewController.years(
+            entryClient, bookId, userId, book.monthStartDay(), YearMonth.of(shownYear, 1));
     Period period;
     if (yearUnit) {
       var first = years.stream().min(Integer::compare).orElse(current.getYear());
