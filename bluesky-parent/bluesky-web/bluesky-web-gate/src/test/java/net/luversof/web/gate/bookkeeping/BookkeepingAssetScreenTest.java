@@ -52,7 +52,7 @@ class BookkeepingAssetScreenTest {
         .containsExactly("KRW 1000000", "USD 100.25");
     assertThat(page.totals())
         .extracting(s -> s.currency() + " " + s.amount().toPlainString())
-        .containsExactly("KRW 930000", "USD 100.25"); // 숨긴 자산(7) 제외, 카드 음수 포함
+        .containsExactly("KRW 1050000", "USD 100.25"); // 숨긴 자산(7) · 카드(결제 전 사용분) 제외
     assertThat(page.hidden()).extracting(a -> a.asset().name()).containsExactly("옛 통장");
   }
 
@@ -70,7 +70,8 @@ class BookkeepingAssetScreenTest {
     assertThat(html).contains("<title>우리집 자산 · Bluesky 가계부</title>");
     // 시간에 따른 변화(추이선 · 그래프)는 통계의 자산 현황이 맡는다
     assertThat(html).doesNotContain("<polyline").doesNotContain("data-bk-chart");
-    assertThat(html).contains("-70,000").contains("-120,000").contains("14일 결제");
+    // 총액은 카드를 빼고(50,000), 카드 묶음에는 잔액이 그대로 보인다
+    assertThat(html).doesNotContain("-70,000").contains("-120,000").contains("14일 결제");
     assertThat(html).contains(">신용카드<").contains(">현금<");
     assertThat(html).contains("숨긴 자산 1개").contains("옛 통장");
     assertThat(html).contains("/bookkeeping/" + BOOK + "?assetId=");

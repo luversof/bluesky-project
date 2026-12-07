@@ -86,13 +86,16 @@ class BookkeepingAnalysisTest {
   }
 
   @Test
-  void netWorthLeavesDebitCardOut() {
+  void netWorthLeavesCardsOut() {
     var cash = asset("현금", net.luversof.web.gate.bookkeeping.constant.AssetKind.CASH, "KRW");
     var check = asset("체크", net.luversof.web.gate.bookkeeping.constant.AssetKind.DEBIT_CARD, "KRW");
+    // 신용카드 잔액은 결제일 전 사용분 - 월말 · 연말 칸에 다음 달 결제분이 부채로 끼지 않게 뺀다
+    var credit =
+        asset("신용", net.luversof.web.gate.bookkeeping.constant.AssetKind.CREDIT_CARD, "KRW");
     var r =
         net.luversof.web.gate.bookkeeping.support.NetWorthView.of(
-            List.of(bal(NOV, cash, "200"), bal(NOV, check, "-80")),
-            List.of(cash, check),
+            List.of(bal(NOV, cash, "200"), bal(NOV, check, "-80"), bal(NOV, credit, "-50")),
+            List.of(cash, check, credit),
             "KRW",
             Map.of(),
             new Period("custom", NOV, NOV, Period.Unit.MONTH));
@@ -104,7 +107,7 @@ class BookkeepingAnalysisTest {
   @Test
   void netWorthStacksKindsAndConvertsPerMonth() {
     var cash = asset("현금", net.luversof.web.gate.bookkeeping.constant.AssetKind.CASH, "KRW");
-    var card = asset("카드", net.luversof.web.gate.bookkeeping.constant.AssetKind.CREDIT_CARD, "KRW");
+    var card = asset("대출", net.luversof.web.gate.bookkeeping.constant.AssetKind.LOAN, "KRW");
     var usd = asset("달러", net.luversof.web.gate.bookkeeping.constant.AssetKind.BANK, "USD");
     var sep = YearMonth.of(2026, 9);
     var oct = YearMonth.of(2026, 10);
@@ -140,7 +143,7 @@ class BookkeepingAnalysisTest {
                 + row.start().toPlainString()
                 + "->"
                 + row.end().toPlainString())
-        .containsExactly("현금 100->200", "카드 0->-50", "달러 1->2");
+        .containsExactly("현금 100->200", "대출 0->-50", "달러 1->2");
   }
 
   static net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset asset(

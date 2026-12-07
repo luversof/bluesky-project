@@ -19,14 +19,15 @@ import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.AssetMonthBala
 /**
  * 자산 현황: 월말 자산 잔액을 기간 단위 칸으로 묶고 기준통화로 환산한다. 칸 값은 그 칸 마지막 달의 잔액(흐름이 아니라 시점 값).
  *
- * <p>플러스 잔액은 자산 종류별로 쌓고, 마이너스 잔액(카드 · 대출 등)은 부채 하나로 아래에 쌓는다. 자산별 표는 자산 통화 그대로.
+ * <p>플러스 잔액은 자산 종류별로 쌓고, 마이너스 잔액(대출 등)은 부채 하나로 아래에 쌓는다. 카드는 넣지 않는다(AssetKind.inNetWorth). 자산별 표는 자산
+ * 통화 그대로.
  */
 public final class NetWorthView {
 
   private NetWorthView() {}
 
   /**
-   * 한 칸: 종류별 플러스 합, 종류별 잔액 합(부호 그대로 - 카드 · 대출은 음수), 부채(마이너스 합), 순자산. 기준통화.
+   * 한 칸: 종류별 플러스 합, 종류별 잔액 합(부호 그대로 - 대출은 음수), 부채(마이너스 합), 순자산. 기준통화.
    *
    * @param month 칸의 마지막 달(잔액을 읽은 달)
    */
@@ -84,7 +85,7 @@ public final class NetWorthView {
       Map<YearMonth, Map<String, BigDecimal>> rates,
       Period period) {
     Map<UUID, Asset> byId = new LinkedHashMap<>();
-    // 체크카드는 순자산에 넣지 않는다(AssetKind.inNetWorth)
+    // 카드(체크 · 신용)는 순자산에 넣지 않는다(AssetKind.inNetWorth)
     assets.stream().filter(a -> a.kind().inNetWorth()).forEach(a -> byId.put(a.id(), a));
     var at = new HashMap<String, BigDecimal>(); // 달|자산 → 잔액
     balances.forEach(b -> at.put(b.month() + "|" + b.assetId(), b.balance()));

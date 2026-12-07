@@ -128,8 +128,7 @@ class BookkeepingStatsFilterTest {
   @Test
   void balanceTabShowsMonthEndTotalsChangesAndKinds() {
     var cash = BookkeepingAssetScreenTest.balance(AssetKind.CASH, "현금", "KRW", "0", false, null);
-    var card =
-        BookkeepingAssetScreenTest.balance(AssetKind.CREDIT_CARD, "카드", "KRW", "0", false, 14);
+    var card = BookkeepingAssetScreenTest.balance(AssetKind.LOAN, "대출", "KRW", "0", false, null);
     var c = cash.asset().id();
     var k = card.asset().id();
     var balances =
@@ -163,8 +162,8 @@ class BookkeepingStatsFilterTest {
             2026,
             List.of(2026),
             result,
-            List.of(AssetKind.CASH, AssetKind.CREDIT_CARD),
-            Map.of(AssetKind.CASH, List.of(c), AssetKind.CREDIT_CARD, List.of(k)),
+            List.of(AssetKind.CASH, AssetKind.LOAN),
+            Map.of(AssetKind.CASH, List.of(c), AssetKind.LOAN, List.of(k)),
             new NetWorthView.Flow(
                 new BigDecimal("100"), new BigDecimal("300"), new BigDecimal("180"), result.net()));
     assertThat(page.change(0)).isEqualByComparingTo("100"); // 첫 칸은 지난해 12월 끝과
