@@ -87,7 +87,7 @@
 			`)
 			<%-- 통화가 여럿이면 통화마다 수입 · 지출 · 합계를 나란히(같은 조건). 누르면 그 통화로 본다 - 고른 통화 하나만 보면 다른 통화가 있는지조차 몰랐다. --%>
 			@if(!page.currencyTotals().isEmpty())
-				<ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-base-content/70" aria-label="${BookkeepingView.msg("bookkeeping.stats.byCurrency")}">
+				<ul class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-base-content/70" aria-label="${BookkeepingView.msg("bookkeeping.stats.byCurrency")}">
 					@for(var o : page.currencyTotals())
 						!{ boolean shown = !stats.converted() && o.currency().equals(stats.currency()); }
 						!{ var line = @`<span class="font-semibold">${o.currency()}</span> ${BookkeepingView.msg("bookkeeping.summary.income")} <span class="amount-value">${BookkeepingView.amount(o.income(), o.currency())}</span> · ${BookkeepingView.msg("bookkeeping.summary.expense")} <span class="amount-value">${BookkeepingView.amount(o.expense(), o.currency())}</span> · ${BookkeepingView.msg("bookkeeping.summary.net")} <span class="amount-value ${o.net().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(o.net(), o.currency())}</span>`; }
