@@ -120,6 +120,9 @@ test("되감기 전에는 그리지 않는다", () => {
 	const chart = fakeChart();
 	const frames = runFrames();
 
+	// 첫 그림은 afterInit 보다 앞(생성 중 리사이즈)에 온다
+	entryAnimationPlugin.beforeInit(chart);
+	assert.equal(entryAnimationPlugin.beforeDraw(chart), false);
 	entryAnimationPlugin.afterInit(chart);
 	assert.equal(entryAnimationPlugin.beforeDraw(chart), false);
 
@@ -129,6 +132,7 @@ test("되감기 전에는 그리지 않는다", () => {
 
 test("애니메이션을 끈 차트는 그리기를 막지 않는다", () => {
 	const chart = fakeChart({ options: { animation: false } });
+	entryAnimationPlugin.beforeInit(chart);
 	entryAnimationPlugin.afterInit(chart);
 	assert.notEqual(entryAnimationPlugin.beforeDraw(chart), false);
 });

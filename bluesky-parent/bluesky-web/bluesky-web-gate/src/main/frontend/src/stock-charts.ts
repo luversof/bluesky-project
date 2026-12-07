@@ -2346,8 +2346,12 @@ const entryAnimationPlugin = {
 	},
 	// 되감기 전에는 그리지 않는다 - 그리면 생성 직후 리사이즈로 박힌 최종 모양이 한 프레임 보였다가 되감기에 사라지고
 	// 다시 자라, 그래프가 두 번 그려지듯 깜빡였다(실측 2026-12-08 가계부 통계: 18ms 완성 -> 24ms 되감기).
+	// 그 첫 그림은 afterInit 보다 앞(생성 중 리사이즈)에 그려지므로 막는 표시는 beforeInit 에서 세운다.
+	beforeInit(chart: any) {
+		if (chart && chart.options?.animation !== false) chart.$entryAnimationHold = true;
+	},
 	beforeDraw(chart: any) {
-		if (chart.$entryAnimationQueued && !chart.$entryAnimationRewound) return false;
+		if (chart.$entryAnimationHold && !chart.$entryAnimationRewound) return false;
 	},
 };
 StockCharts.entryAnimationPlugin = entryAnimationPlugin;
