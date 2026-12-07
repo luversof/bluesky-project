@@ -115,6 +115,24 @@ test("레이아웃이 끝난 뒤 한 번 되감아 다시 그린다", () => {
 	assert.equal(chart.didUpdate, true);
 });
 
+// 되감기 전에 그리면 최종 모양이 한 프레임 보였다가 사라져, 그래프가 두 번 그려지듯 깜빡였다(2026-12-08).
+test("되감기 전에는 그리지 않는다", () => {
+	const chart = fakeChart();
+	const frames = runFrames();
+
+	entryAnimationPlugin.afterInit(chart);
+	assert.equal(entryAnimationPlugin.beforeDraw(chart), false);
+
+	frames.flush();
+	assert.notEqual(entryAnimationPlugin.beforeDraw(chart), false);
+});
+
+test("애니메이션을 끈 차트는 그리기를 막지 않는다", () => {
+	const chart = fakeChart({ options: { animation: false } });
+	entryAnimationPlugin.afterInit(chart);
+	assert.notEqual(entryAnimationPlugin.beforeDraw(chart), false);
+});
+
 test("애니메이션을 끈 차트는 건드리지 않는다", () => {
 	const chart = fakeChart({ options: { animation: false } });
 	const frames = runFrames();
