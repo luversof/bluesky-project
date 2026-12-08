@@ -40,7 +40,7 @@
 							!{ String amount = expense.signum() > 0 ? BookkeepingView.amount(expense, currency) : null; }
 							<td class="p-0.5">
 								<a href="${BookkeepingView.href(bookId, yearMonth, "view", "calendar", "day", cell.date().toString())}" class="spend-heat block rounded-box px-1 py-1.5 text-center hover:ring-1 hover:ring-base-content/30" data-heat="${month.level(cell)}" title="${amount}">
-									<span class="${cell.today() ? "font-semibold text-primary" : ""}">${cell.date().getDayOfMonth()}</span>
+									<span class="${cell.today() ? "font-semibold text-primary" : ""}">${BookkeepingView.calendarDay(cell.date(), month.range())}</span>
 									<span class="block truncate amount-value text-[0.65rem] leading-tight min-h-[1em]">${amount == null ? "" : BookkeepingView.shortAmount(expense)}</span>
 								</a>
 							</td>

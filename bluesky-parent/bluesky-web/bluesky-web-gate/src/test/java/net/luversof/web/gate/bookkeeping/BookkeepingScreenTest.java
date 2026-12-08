@@ -126,6 +126,19 @@ class BookkeepingScreenTest {
     assertThat(nov.stream().flatMap(List::stream).filter(c -> c.date() != null)).hasSize(30);
   }
 
+  /** 두 달에 걸친 달력은 첫 칸과 1일 칸에 달을 붙인다. 1일 시작이면 숫자만. */
+  @Test
+  void calendarDayShowsMonthWhereTheMonthChanges() {
+    assertThat(BookkeepingView.calendarDay(LocalDate.of(2026, 10, 25), RANGE)).isEqualTo("10.25");
+    assertThat(BookkeepingView.calendarDay(LocalDate.of(2026, 10, 26), RANGE)).isEqualTo("26");
+    assertThat(BookkeepingView.calendarDay(LocalDate.of(2026, 11, 1), RANGE)).isEqualTo("11.1");
+    var calendarMonth =
+        new MonthRange(
+            YearMonth.of(2026, 11), LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30));
+    assertThat(BookkeepingView.calendarDay(LocalDate.of(2026, 11, 1), calendarMonth))
+        .isEqualTo("1");
+  }
+
   @Test
   void totalsPerCurrencyAndAmountDigits() {
     var totals =

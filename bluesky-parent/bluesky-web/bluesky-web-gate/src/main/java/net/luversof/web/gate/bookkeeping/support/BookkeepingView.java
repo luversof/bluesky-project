@@ -115,6 +115,18 @@ public final class BookkeepingView {
     return range.from().format(f) + " ~ " + range.to().format(f);
   }
 
+  /**
+   * 달력 칸의 날짜 글자. 월 시작일이 1일이 아니면 한 판이 두 달에 걸치므로 첫 칸과 1일 칸에는 달을 붙인다(11.25 · 12.1) - 그냥 "1" 이면 달이 바뀌는
+   * 자리가 드러나지 않았다(2026-12-08).
+   */
+  public static String calendarDay(LocalDate date, MonthRange range) {
+    boolean spans = range.from().getDayOfMonth() != 1;
+    if (spans && (date.getDayOfMonth() == 1 || date.equals(range.from()))) {
+      return date.format(DateTimeFormatter.ofPattern("M.d"));
+    }
+    return String.valueOf(date.getDayOfMonth());
+  }
+
   /** 여러 달 기간 표시 - 해를 넘을 수 있어 연도까지(예: 2025.12.25 ~ 2026.12.24). */
   public static String spanLabel(MonthRange range) {
     var f = DateTimeFormatter.ofPattern("yyyy.M.d");
