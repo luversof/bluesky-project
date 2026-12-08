@@ -614,6 +614,11 @@ class BookkeepingScreenTest {
         render(
             "bookkeeping/month.jte",
             Map.of("page", new Month().entries(coffee).form(EntryForm.of(coffee)).build()));
+    // 열리면 금액 칸에 포커스, Esc 는 닫기 단추 주소로
+    assertThat(html)
+        .contains("name=\"amount\" value=\"5000\" required autofocus")
+        .contains("id=\"bk-entry-close\"")
+        .contains("e.key === \"Escape\"");
     // 펼쳐야 실제 삭제 단추가 보인다(되돌릴 수 없어서)
     assertThat(html)
         .contains("<details class=\"mt-2\">")

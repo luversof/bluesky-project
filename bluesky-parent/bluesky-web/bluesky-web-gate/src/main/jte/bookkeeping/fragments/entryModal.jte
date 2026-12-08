@@ -4,6 +4,7 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.RecurringView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage
+@import net.luversof.web.gate.util.CspNonceHolder
 @param MonthPage page
 
 <%-- 내역 입력 · 수정 모달(드문 칸까지 다 있는 "자세히"). ?new=1 / ?edit= 로 서버가 열어 그린다(JS 없음). 종류 버튼은 같은 모달을 그 종류로 다시 연다 -
@@ -24,7 +25,7 @@
 	<a href="${closeHref}" class="absolute inset-0 bg-black/40" aria-label="${BookkeepingView.msg("bookkeeping.entry.close")}"></a>
 	<div class="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-box bg-base-100 p-6 shadow-xl">
 		<h2 id="bk-entry-title" class="text-lg font-semibold mb-3">${title}</h2>
-		<a href="${closeHref}" class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="${BookkeepingView.msg("bookkeeping.entry.close")}">✕</a>
+		<a id="bk-entry-close" href="${closeHref}" class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="${BookkeepingView.msg("bookkeeping.entry.close")}">✕</a>
 
 		@if(!editing && !page.favorites().isEmpty())
 			<div class="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="${BookkeepingView.msg("bookkeeping.favorite.title")}">
@@ -67,7 +68,7 @@
 			</div>
 			<label class="form-control">
 				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.amount")}</span>
-				<input type="text" name="amount" value="${f.amount()}" required inputmode="decimal" autocomplete="off" class="input input-bordered input-sm w-full" />
+				<input type="text" name="amount" value="${f.amount()}" required autofocus inputmode="decimal" autocomplete="off" class="input input-bordered input-sm w-full" />
 			</label>
 			<label class="form-control">
 				<span class="label-text mb-1">${BookkeepingView.msg(f.type() == EntryType.INCOME ? "bookkeeping.field.asset.income" : f.type() == EntryType.EXPENSE ? "bookkeeping.field.asset.expense" : "bookkeeping.field.asset.from")}</span>
@@ -186,3 +187,9 @@
 		@endif
 	</div>
 </div>
+<%-- Esc 로 닫기(닫기 단추와 같은 주소). 열리면 금액 칸에 포커스(autofocus) - 예전엔 포커스가 창 밖(body)에 남고 Esc 도 듣지 않았다(2026-12-08). --%>
+<script nonce="${CspNonceHolder.getNonce()}">
+	document.addEventListener("keydown", function (e) {
+		if (e.key === "Escape" && !e.isComposing) { location.href = document.getElementById("bk-entry-close").href; }
+	});
+</script>
