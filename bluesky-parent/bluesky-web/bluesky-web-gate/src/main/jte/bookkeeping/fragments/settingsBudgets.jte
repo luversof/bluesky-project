@@ -3,8 +3,10 @@
 @import net.luversof.web.gate.bookkeeping.support.BudgetView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage
 @param SettingsPage page
+@param java.util.Map<String, java.math.BigDecimal> hints = null
 
-<%-- 월 예산: 전체 + 보이는 지출 대분류. 한 폼으로 저장하고 바뀐 칸만 보낸다. 빈 칸 = 예산 없음. --%>
+<%-- 월 예산: 전체 + 보이는 지출 대분류. 한 폼으로 저장하고 바뀐 칸만 보낸다. 빈 칸 = 예산 없음.
+     hints: 칸 아래 참고값(지난 3달 평균 지출, BudgetView.recentAverages) - 얼마로 정할지 감을 준다. 없으면(못 불러옴 · 내역 없음) 줄을 두지 않는다. --%>
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings"; }
 !{ String currency = page.book().baseCurrency(); }
 <section aria-labelledby="bk-set-budgets" class="mb-6">
@@ -18,12 +20,14 @@
 				<label class="form-control w-full">
 					<span class="label-text text-sm mb-1 font-medium">${BookkeepingView.msg("bookkeeping.budget.total")}</span>
 					<input type="text" inputmode="decimal" name="budget.total" value="${BudgetView.input(page.budgets(), null)}" class="input input-sm input-bordered w-full" />
+					@template.bookkeeping.fragments.budgetHint(value = hints == null ? null : hints.get(BudgetView.TOTAL), currency = currency)
 				</label>
 				@for(var c : page.categories())
 					@if(c.kind() == CategoryKind.EXPENSE && c.parentId() == null && !c.hidden())
 						<label class="form-control w-full">
 							<span class="label-text text-sm mb-1">${c.name()}</span>
 							<input type="text" inputmode="decimal" name="budget.${c.id().toString()}" value="${BudgetView.input(page.budgets(), c.id())}" class="input input-sm input-bordered w-full" />
+							@template.bookkeeping.fragments.budgetHint(value = hints == null ? null : hints.get(c.id().toString()), currency = currency)
 						</label>
 					@endif
 				@endfor

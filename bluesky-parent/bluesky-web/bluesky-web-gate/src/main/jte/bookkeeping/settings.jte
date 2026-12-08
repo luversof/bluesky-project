@@ -3,6 +3,7 @@
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage
 @param SettingsPage page
 @param List<String> currencies
+@param java.util.Map<String, java.math.BigDecimal> budgetHints = null
 @param String error = null
 @param boolean isAuthenticated = false
 @param String username = ""
@@ -33,7 +34,7 @@
 		@elseif("plan".equals(tab))
 			<%-- xl 이상 2열. 칸 높이가 달라 위쪽 정렬. --%>
 			<div class="grid gap-x-6 xl:grid-cols-2 items-start">
-				@template.bookkeeping.fragments.settingsBudgets(page = page)
+				@template.bookkeeping.fragments.settingsBudgets(page = page, hints = budgetHints)
 				<div class="min-w-0">
 					@template.bookkeeping.fragments.settingsRecurrings(page = page)
 					@template.bookkeeping.fragments.settingsFavorites(page = page)

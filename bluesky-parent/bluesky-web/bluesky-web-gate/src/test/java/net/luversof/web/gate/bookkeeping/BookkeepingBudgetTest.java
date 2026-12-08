@@ -15,6 +15,7 @@ import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage;
 import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient.Budget;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
 import net.luversof.web.gate.bookkeeping.support.BudgetView;
 
 /** 예산: 대분류에 소분류 지출 합치기 · 기준통화만 · 넘침 · 월 화면 · 설정 입력 렌더. */
@@ -63,6 +64,58 @@ class BookkeepingBudgetTest {
   void inputShowsPlainAmountOrBlank() {
     assertThat(BudgetView.input(BUDGETS, null)).isEqualTo("100000");
     assertThat(BudgetView.input(BUDGETS, BookkeepingScreenTest.SALARY.id())).isEmpty();
+  }
+
+  /** 예산 칸 아래 참고값: 지난 3달 평균 - 소분류는 대분류에, 기준통화 지출만. */
+  @Test
+  void recentAveragesMergeChildrenAndKeepBaseCurrencyExpenses() {
+    var food = BookkeepingSettingsScreenTest.FOOD;
+    var coffee = BookkeepingSettingsScreenTest.COFFEE;
+    var totals =
+        List.of(
+            monthTotal("2026-08", food.id(), CategoryKind.EXPENSE, "KRW", "30000"),
+            monthTotal("2026-09", coffee.id(), CategoryKind.EXPENSE, "KRW", "15000"),
+            monthTotal("2026-09", coffee.id(), CategoryKind.EXPENSE, "USD", "9"),
+            monthTotal("2026-10", null, CategoryKind.EXPENSE, "KRW", "3000"),
+            monthTotal("2026-10", food.id(), CategoryKind.INCOME, "KRW", "999999"));
+    var averages =
+        BudgetView.recentAverages(
+            totals,
+            net.luversof.web.gate.bookkeeping.support.BookkeepingView.categoriesById(
+                List.of(food, coffee)),
+            "KRW",
+            3);
+    assertThat(averages.get(food.id().toString())).isEqualByComparingTo("15000");
+    assertThat(averages.get(BudgetView.TOTAL)).isEqualByComparingTo("16000");
+    assertThat(averages).doesNotContainKey(coffee.id().toString());
+  }
+
+  @Test
+  void settingsBudgetFormShowsRecentAverageUnderInputs() {
+    var page = BookkeepingSettingsScreenTest.page("plan", BookRole.MEMBER, null, null, null);
+    var html =
+        BookkeepingScreenTest.render(
+            "bookkeeping/settings.jte",
+            java.util.Map.of(
+                "page",
+                page,
+                "currencies",
+                net.luversof.web.gate.bookkeeping.support.BookkeepingView.CURRENCIES,
+                "budgetHints",
+                java.util.Map.of(
+                    BudgetView.TOTAL,
+                    new BigDecimal("16000"),
+                    BookkeepingSettingsScreenTest.FOOD.id().toString(),
+                    new BigDecimal("15000.6"))));
+    assertThat(html).contains("지난 3달 평균 16,000").contains("지난 3달 평균 15,001");
+    // 참고값을 못 불러오면 줄이 없다
+    assertThat(BookkeepingSettingsScreenTest.render(page)).doesNotContain("지난 3달 평균");
+  }
+
+  static MonthCategoryTotal monthTotal(
+      String month, UUID categoryId, CategoryKind kind, String currency, String amount) {
+    return new MonthCategoryTotal(
+        java.time.YearMonth.parse(month), categoryId, kind, currency, new BigDecimal(amount));
   }
 
   @Test

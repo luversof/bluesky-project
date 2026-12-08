@@ -46,7 +46,9 @@ import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient.FxRateCommand
 import net.luversof.web.gate.bookkeeping.httpexchange.MemberClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Recurring;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
+import net.luversof.web.gate.bookkeeping.support.BudgetView;
 import net.luversof.web.gate.bookkeeping.support.FxView;
 import net.luversof.web.gate.bookkeeping.support.Period;
 import net.luversof.web.gate.stock.support.StockViewSupport;
@@ -68,6 +70,9 @@ public class BookkeepingSettingsViewController {
 
   /** 예산 입력 칸 이름: budget.total(전체) · budget.<지출 대분류 id>. */
   static final String BUDGET_PREFIX = "budget.";
+
+  /** 예산 칸 옆 평균을 낼 지난 달 수(이번 달 제외). 메시지 bookkeeping.budget.recentAverage 와 맞춘다. */
+  static final int BUDGET_HINT_MONTHS = 3;
 
   static final String BUDGET_TOTAL = BUDGET_PREFIX + "total";
 
@@ -127,6 +132,7 @@ public class BookkeepingSettingsViewController {
   private final FavoriteClient favoriteClient;
   private final RecurringClient recurringClient;
   private final FxRateClient fxRateClient;
+  private final StatsClient statsClient;
   private final BoardUserInfoService userInfoService;
 
   public BookkeepingSettingsViewController(
@@ -138,6 +144,7 @@ public class BookkeepingSettingsViewController {
       FavoriteClient favoriteClient,
       RecurringClient recurringClient,
       FxRateClient fxRateClient,
+      StatsClient statsClient,
       BoardUserInfoService userInfoService) {
     this.bookClient = bookClient;
     this.memberClient = memberClient;
@@ -147,6 +154,7 @@ public class BookkeepingSettingsViewController {
     this.favoriteClient = favoriteClient;
     this.recurringClient = recurringClient;
     this.fxRateClient = fxRateClient;
+    this.statsClient = statsClient;
     this.userInfoService = userInfoService;
   }
 
@@ -561,13 +569,20 @@ public class BookkeepingSettingsViewController {
     var plan = "plan".equals(tab);
     var assets =
         plan || "fx".equals(tab) ? assetClient.list(bookId, userId) : List.<AssetBalance>of();
+    var categories =
+        "categories".equals(tab) || plan
+            ? categoryClient.list(bookId, userId)
+            : List.<Category>of();
+    if (plan) {
+      model.addAttribute("budgetHints", budgetHints(bookId, userId, book, categories));
+    }
     model.addAttribute(
         "page",
         new SettingsPage(
             tab,
             book,
             myRole,
-            "categories".equals(tab) || plan ? categoryClient.list(bookId, userId) : List.of(),
+            categories,
             assets,
             "book".equals(tab) ? rows : List.of(),
             editCategory,
@@ -601,6 +616,28 @@ public class BookkeepingSettingsViewController {
       rates = null;
     }
     return new FxForm(shown, foreign, rates);
+  }
+
+  /** 예산 칸 옆 참고값: 이번 달을 뺀 지난 3달의 평균 지출. 곁가지 - 못 불러오면 null(참고값 없이 뜬다). */
+  private Map<String, BigDecimal> budgetHints(
+      UUID bookId, UUID userId, Book book, List<Category> categories) {
+    var current = Period.currentMonth(book.monthStartDay());
+    try {
+      var totals =
+          statsClient.categories(
+              bookId,
+              userId,
+              current.minusMonths(BUDGET_HINT_MONTHS).toString(),
+              current.minusMonths(1).toString());
+      return BudgetView.recentAverages(
+          totals,
+          BookkeepingView.categoriesById(categories),
+          book.baseCurrency(),
+          BUDGET_HINT_MONTHS);
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping budget hints unavailable", e);
+      return null;
+    }
   }
 
   /** 예산은 곁가지 - 못 불러와도 설정 화면은 뜬다(null = 안내만). */
