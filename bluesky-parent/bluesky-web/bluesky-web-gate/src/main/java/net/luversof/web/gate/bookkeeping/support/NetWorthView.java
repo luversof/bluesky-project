@@ -71,6 +71,17 @@ public final class NetWorthView {
     public BigDecimal netChange() {
       return net.subtract(netStart);
     }
+
+    /** 종류별 표에 둘 종류: 어느 칸에든 0 아닌 잔액이 있는 것, 종류 순서. 내내 0 인 종류(다 갚은 대출 등)는 0 만 늘어선 줄이라 뺀다. */
+    public List<AssetKind> kindsWithBalance() {
+      return points.stream()
+          .flatMap(p -> p.kinds().entrySet().stream())
+          .filter(e -> e.getValue().signum() != 0)
+          .map(Map.Entry::getKey)
+          .distinct()
+          .sorted()
+          .toList();
+    }
   }
 
   /**

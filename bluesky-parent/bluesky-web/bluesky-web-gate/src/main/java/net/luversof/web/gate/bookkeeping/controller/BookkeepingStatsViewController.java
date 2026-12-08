@@ -784,14 +784,7 @@ public class BookkeepingStatsViewController {
         log.warn("bookkeeping balances unavailable", e);
       }
     }
-    var kinds =
-        result == null
-            ? List.<AssetKind>of()
-            : result.points().stream()
-                .flatMap(p -> p.kinds().keySet().stream())
-                .distinct()
-                .sorted()
-                .toList();
+    var kinds = result == null ? List.<AssetKind>of() : result.kindsWithBalance();
     return new BalanceScreen(
         book,
         filter,

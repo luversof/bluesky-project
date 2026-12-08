@@ -146,6 +146,21 @@ class BookkeepingStatsFilterTest {
     assertThat(result.points())
         .extracting(p -> p.assets().toPlainString() + " " + p.net().toPlainString())
         .containsExactly("200 200", "300 250", "250 170");
+    assertThat(result.kindsWithBalance()).containsExactly(AssetKind.CASH, AssetKind.LOAN);
+    // 기록은 있어도 내내 0 인 종류는 종류별 표에서 빠진다
+    var etc = BookkeepingAssetScreenTest.balance(AssetKind.ETC, "기타", "KRW", "0", false, null);
+    var withZero = new java.util.ArrayList<>(balances);
+    withZero.add(new AssetMonthBalance(YearMonth.of(2026, 1), etc.asset().id(), BigDecimal.ZERO));
+    withZero.add(new AssetMonthBalance(YearMonth.of(2026, 3), etc.asset().id(), BigDecimal.ZERO));
+    assertThat(
+            NetWorthView.of(
+                    withZero,
+                    List.of(cash.asset(), card.asset(), etc.asset()),
+                    "KRW",
+                    Map.of(),
+                    period)
+                .kindsWithBalance())
+        .containsExactly(AssetKind.CASH, AssetKind.LOAN);
     var food = BookkeepingStatsScreenTest.FOOD.id();
     List<AssetBalance> assets = List.of(cash, card);
     var page =
