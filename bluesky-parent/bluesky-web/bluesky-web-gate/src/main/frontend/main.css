@@ -1801,3 +1801,12 @@ thead [data-sort-key] {
 /* 내역 입력 창의 할부 칸: 고른 자산이 신용카드(data-credit)가 아니면 숨긴다. 창은 JS 없이 서버가 그려서 고른 선택지로 가린다.
    숨은 칸의 값은 서버가 버린다(신용카드가 아니면 일시불). 체크카드 · 통장 내역에도 "할부(신용카드)" 칸이 보였다(2026-12-08). */
 form:has(select[name="assetId"] option:checked:not([data-credit])) [data-bk-installment] { display: none; }
+
+/* 이체의 받는 금액 칸: 나가는 · 받는 자산이 같은 통화면 숨긴다(받는 금액 = 금액). 서버도 같은 통화면 받은 값을 버린다.
+   통화마다 한 줄(BookkeepingView.CURRENCIES) - CSS 로는 두 선택지의 값을 바로 견줄 수 없다. */
+form:has(select[name="assetId"] option:checked[data-currency="KRW"]):has(select[name="toAssetId"] option:checked[data-currency="KRW"]) [data-bk-toamount] { display: none; }
+form:has(select[name="assetId"] option:checked[data-currency="USD"]):has(select[name="toAssetId"] option:checked[data-currency="USD"]) [data-bk-toamount] { display: none; }
+form:has(select[name="assetId"] option:checked[data-currency="JPY"]):has(select[name="toAssetId"] option:checked[data-currency="JPY"]) [data-bk-toamount] { display: none; }
+form:has(select[name="assetId"] option:checked[data-currency="EUR"]):has(select[name="toAssetId"] option:checked[data-currency="EUR"]) [data-bk-toamount] { display: none; }
+form:has(select[name="assetId"] option:checked[data-currency="CNY"]):has(select[name="toAssetId"] option:checked[data-currency="CNY"]) [data-bk-toamount] { display: none; }
+form:has(select[name="assetId"] option:checked[data-currency="GBP"]):has(select[name="toAssetId"] option:checked[data-currency="GBP"]) [data-bk-toamount] { display: none; }

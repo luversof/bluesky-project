@@ -575,6 +575,30 @@ class BookkeepingScreenTest {
   }
 
   @Test
+  void transferOptionsCarryCurrencyForTheToAmountField() {
+    var form =
+        new EntryForm(
+            true,
+            null,
+            EntryType.TRANSFER,
+            "2026-11-03",
+            "",
+            "",
+            "",
+            CASH.id(),
+            USD.id(),
+            null,
+            "",
+            "");
+    var html = render("bookkeeping/month.jte", Map.of("page", new Month().form(form).build()));
+    // main.css 가 두 선택지의 data-currency 가 같으면 받는 금액 칸을 숨긴다
+    assertThat(html)
+        .contains("data-bk-toamount")
+        .contains("value=\"" + CASH.id() + "\" selected data-currency=\"KRW\">")
+        .contains("value=\"" + USD.id() + "\" selected data-currency=\"USD\">");
+  }
+
+  @Test
   void emptyFilteredMonthOffersAllPeriods() {
     var empty = new Month().assetIds(List.of(CASH.id())).build();
     // 내역이 있는 첫 해(2025) 1월 ~ 이 달(2026-11)을 같은 필터로 여러 달로 본다

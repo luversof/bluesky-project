@@ -91,8 +91,8 @@ class BookkeepingCardTest {
                 .build());
     // main.css 가 고른 선택지의 data-credit 으로 할부 칸을 보인다 - 신용카드 선택지에만 붙는다
     assertThat(html)
-        .contains("value=\"" + card.asset().id() + "\" selected data-credit=\"true\">")
-        .contains("value=\"" + BookkeepingScreenTest.CASH.id() + "\">");
+        .contains("value=\"" + card.asset().id() + "\" selected data-credit=\"true\"")
+        .contains("value=\"" + BookkeepingScreenTest.CASH.id() + "\" data-currency=");
   }
 
   @Test

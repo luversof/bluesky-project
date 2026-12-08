@@ -904,6 +904,30 @@ public class BookkeepingViewController {
     }
   }
 
+  /**
+   * 이체의 받는 금액. 같은 통화면 버린다(API 가 금액으로 채운다) - 고치기 창은 예전 받는 금액을 채워 두어, 금액만 바꾸면 API 가
+   * TRANSFER_AMOUNT_MISMATCH 로 거절했다(2026-12-08). 같은 통화면 창에서 칸도 숨긴다(main.css). 자산을 못 불러오면 받은 값을 그대로
+   * 둔다.
+   */
+  private BigDecimal transferToAmount(
+      UUID bookId, UUID userId, UUID assetId, UUID toAssetId, String toAmount) {
+    var value = number(toAmount);
+    if (value == null || toAssetId == null) {
+      return value;
+    }
+    try {
+      var byId = BookkeepingView.assetsById(assetClient.list(bookId, userId));
+      var from = byId.get(assetId);
+      var to = byId.get(toAssetId);
+      return from != null && to != null && from.asset().currency().equals(to.asset().currency())
+          ? null
+          : value;
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping assets unavailable for transfer amount check", e);
+      return value;
+    }
+  }
+
   @PostMapping("/{bookId}/entries")
   public String saveEntry(
       @PathVariable UUID bookId,
@@ -964,7 +988,9 @@ public class BookkeepingViewController {
               LocalDate.parse(entryDate),
               entryTime == null || entryTime.isBlank() ? null : LocalTime.parse(entryTime),
               number(amount),
-              type == EntryType.TRANSFER ? number(toAmount) : null,
+              type == EntryType.TRANSFER
+                  ? transferToAmount(bookId, userId, assetId, toAssetId, toAmount)
+                  : null,
               assetId,
               type == EntryType.TRANSFER ? toAssetId : null,
               categoryId,
@@ -1045,7 +1071,7 @@ public class BookkeepingViewController {
               favoriteName,
               type,
               number(amount),
-              transfer ? number(toAmount) : null,
+              transfer ? transferToAmount(bookId, userId, assetId, toAssetId, toAmount) : null,
               assetId,
               transfer ? toAssetId : null,
               categoryId,
@@ -1118,7 +1144,7 @@ public class BookkeepingViewController {
           new RecurringCommand(
               type,
               number(amount),
-              transfer ? number(toAmount) : null,
+              transfer ? transferToAmount(bookId, userId, assetId, toAssetId, toAmount) : null,
               assetId,
               transfer ? toAssetId : null,
               categoryId,
