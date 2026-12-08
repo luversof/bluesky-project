@@ -1987,6 +1987,9 @@ function chartSummaryText(chart: any, lang: string = document.documentElement.la
 	// 도넛은 넘치는 항목을 "외 N개" 로 밝히는데 선/막대는 4 개에서 조용히 잘랐다.
 	// 실측 2026-09-12(배당 내역 월별 배당금, 데이터셋 10 개): 요약 356 자가 앞 4 계열만 담고
 	// 나머지 6 개(기타 · 최근 12개월 합 포함)는 흔적도 없었다 - 보조기술은 그런 계열이 있는지조차 모른다.
+	// 값 단위(예: 저축률 "%") - 차트가 options.plugins.a11ySummary.unit 으로 넘긴다. 없으면 숫자만.
+	const unit = String(chart?.options?.plugins?.a11ySummary?.unit || "");
+	const num = (v: number) => fmt.format(v) + unit;
 	const shownDatasets = datasets.slice(0, CHART_SUMMARY_MAX_DATASETS);
 	const restDatasets = datasets.length - shownDatasets.length;
 	const body = shownDatasets.map((ds: any) => {
@@ -2000,9 +2003,14 @@ function chartSummaryText(chart: any, lang: string = document.documentElement.la
 			return ko
 				? name + pts.length + "개 지점(금액 가림)"
 				: name + pts.length + " points (amounts hidden)";
+		// 값이 모두 같은 계열(평균 단가 · 기간 저축률 같은 수평선)은 처음 · 끝 · 최고 · 최저가 같은 값을 네 번 읽었다(2026-12-08).
+		if (hi.v === lo.v)
+			return ko
+				? name + pts.length + "개 지점, 모두 " + num(hi.v)
+				: name + pts.length + " points, all " + num(hi.v);
 		return ko
-			? name + pts.length + "개 지점, 처음 " + first.l + " " + fmt.format(first.v) + ", 끝 " + last.l + " " + fmt.format(last.v) + ", 최고 " + fmt.format(hi.v) + " (" + hi.l + "), 최저 " + fmt.format(lo.v) + " (" + lo.l + ")"
-			: name + pts.length + " points, first " + first.l + " " + fmt.format(first.v) + ", last " + last.l + " " + fmt.format(last.v) + ", high " + fmt.format(hi.v) + " (" + hi.l + "), low " + fmt.format(lo.v) + " (" + lo.l + ")";
+			? name + pts.length + "개 지점, 처음 " + first.l + " " + num(first.v) + ", 끝 " + last.l + " " + num(last.v) + ", 최고 " + num(hi.v) + " (" + hi.l + "), 최저 " + num(lo.v) + " (" + lo.l + ")"
+			: name + pts.length + " points, first " + first.l + " " + num(first.v) + ", last " + last.l + " " + num(last.v) + ", high " + num(hi.v) + " (" + hi.l + "), low " + num(lo.v) + " (" + lo.l + ")";
 	}).filter(Boolean).join(". ");
 	const counts = chartSummaryCounts(chart, ko);
 	if (restDatasets <= 0) return body + counts;

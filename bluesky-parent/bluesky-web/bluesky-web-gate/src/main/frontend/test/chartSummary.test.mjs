@@ -65,7 +65,16 @@ test("캔들: 몸통 [시가, 종가] 는 종가로 읽고, 꼬리(summaryHidden
 		{ label: "종가", data: [[100, 105], [105, 125]] },
 		{ type: "line", label: "그 시점 평균 단가", data: [80, 80] },
 	] } };
-	assert.equal(mod.chartSummaryText(chart, "ko-KR"), "종가: 2개 지점, 처음 2026-09-01 105, 끝 2026-09-02 125, 최고 125 (2026-09-02), 최저 105 (2026-09-01). 그 시점 평균 단가: 2개 지점, 처음 2026-09-01 80, 끝 2026-09-02 80, 최고 80 (2026-09-01), 최저 80 (2026-09-01)");
+	assert.equal(mod.chartSummaryText(chart, "ko-KR"), "종가: 2개 지점, 처음 2026-09-01 105, 끝 2026-09-02 125, 최고 125 (2026-09-02), 최저 105 (2026-09-01). 그 시점 평균 단가: 2개 지점, 모두 80");
+	assert.match(mod.chartSummaryText(chart, "en-US"), /그 시점 평균 단가: 2 points, all 80$/);
+});
+
+test("단위를 넘기면 선/막대 값 뒤에 붙인다(저축률 %), 모두 같은 값도(2026-12-08)", () => {
+	const chart = { config: { type: "bar" }, options: { plugins: { a11ySummary: { unit: "%" } } }, data: { labels: ["1월", "2월"], datasets: [
+		{ label: "저축률", data: [90.5, 95] },
+		{ type: "line", label: "기간 저축률", data: [93, 93] },
+	] } };
+	assert.equal(mod.chartSummaryText(chart, "ko-KR"), "저축률: 2개 지점, 처음 1월 90.5%, 끝 2월 95%, 최고 95% (2월), 최저 90.5% (1월). 기간 저축률: 2개 지점, 모두 93%");
 });
 
 test("도넛: 항목별 값과 비중, 10개 초과는 '외 N개'", () => {
