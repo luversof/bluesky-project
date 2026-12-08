@@ -7,7 +7,7 @@
 @param String rememberKey = null
 
 @if(!tables.isEmpty())
-	@template._components.card(title = t("columns.tableInfo", targetNoun), help = t("columns.tableInfo.help"), collapsible = true, open = open,
+	@template._components.card(title = t("columns.tableInfo", targetNoun), help = t("columns.tableInfo.help"), collapsible = true, open = open, info = true,
 		rememberKey = rememberKey, body = @`
 		<div class="grid gap-6">
 			@for(var table : tables)

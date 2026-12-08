@@ -38,7 +38,7 @@
 						<li>Click the menu name to open menu settings (next step). The address next to the title opens the use screen.</li>
 	</ol>
 					<p class="hint">The <b>?</b> next to each add box explains what to enter. Address names use lowercase letters, digits and -. Changing one breaks the old address.</p>
-					<p class="hint">With many main menus, collapse them with the chevron before the name, or all at once with the button before the project name (remembered in this browser). Drag ⠿ to reorder.</p>
+					<p class="hint">With many main menus, collapse them with the chevron before the name, or all at once with the button before the project name (remembered in this browser). Drag ⠿ to reorder. Drag the right edge of the project list to resize it (remembered in this browser, double-click to reset).</p>
 				</section>
 				<section id="access">
 					<h2>Access</h2>
@@ -49,10 +49,11 @@
 					</ul>
 				</section>
 				<section>
-					<h2>Hiding and copying menus</h2>
+					<h2>Hiding, copying and moving menus</h2>
 					<ul>
 						<li><b>Hide</b> (eye icon): a hidden menu leaves the menu list and its address stops opening. Hiding a project or main menu hides the menus under it too.</li>
-						<li><b>Copy menu</b>: copies queries and search settings as a hidden menu. Show it after editing.</li>
+						<li><b>Copy menu</b> (the copy icon on a menu row in project admin): copies queries and search settings as a hidden menu. Show it after editing.</li>
+						<li><b>Move menu</b>: drag ⠿ on a menu row and drop it under another main menu of the same project to move it there. It is blocked, with the reason, when that main menu already has a menu with the same address name. The use screen address becomes <code>/project/new main menu/menu</code>.</li>
 					</ul>
 				</section>
 				<p class="guide-next"><a class="link link-hover" href="#query">Next: 2. Read query and search →</a></p>
@@ -62,11 +63,12 @@
 				<section id="read">
 	<h2>Read query</h2>
 					<p>Refine the read query that was generated from the chosen table, on the menu settings screen.</p>
+	<p class="hint">Read-only info cards on menu settings such as <b>About menu settings</b>, <b>Table info</b> and <b>JSON calls</b> have a gray background, a left line and a book icon to set them apart from settings cards. They start folded, and this browser remembers when you unfold one.</p>
 	<ul>
-						<li><b>Read (READ)</b>: the SELECT for the list, one per menu. Paging, sorting and search conditions are added without editing the query.</li>
-						<li><b>Test query</b>: the DB checks the query without running it, and the parameter and result column tables are rebuilt. Saving runs the same check and refuses a broken query.</li>
-						<li><b>Regenerate default query</b> (query editor): after table columns change, replaces the query with a draft for the current table.</li>
-						<li><b>Show in list</b> (menu settings): choose which result columns the list shows. Hidden columns leave the list and row details but stay in update forms. Dragging ⠿ changes the SELECT order of the read query.</li>
+		<li><b>Read (READ)</b>: the SELECT for the list, one per menu. Paging, sorting and search conditions are added without editing the query.</li>
+		<li><b>Test query</b>: the DB checks the query without running it, and the parameter and result column tables are rebuilt. Saving runs the same check and refuses a broken query.</li>
+		<li><b>Regenerate default query</b> (query editor): after table columns change, replaces the query with a draft for the current table.</li>
+		<li><b>Read list columns</b> (menu settings): choose which result columns the list shows. Hidden columns leave the list and row details but stay in update forms. Dragging ⠿ changes the SELECT order of the read query. To take a column out of the list, hide it here rather than deleting it from the read query - updates and deletes may need it (row keys and so on).</li>
 						<li>For a different column title in one menu, use an alias in the read query (see the label in <a class="link link-hover" href="#fields">4. Table fields</a>).</li>
 	</ul>
 				</section>
@@ -152,9 +154,11 @@
 			<div id="manage" role="tabpanel" aria-label="History, net copy, JSON" hidden>
 				<section id="history">
 	<h2>Change history</h2>
+	<p>There are three places: <b>All setting history</b> on the right of the project admin title (every project), <b>Settings history</b> on the right of a project name row (that project), and <b>History</b> on the right of the menu settings title (that menu, with <b>Menu setting changes</b> and <b>data changes</b> tabs).</p>
 	<ul>
-						<li><b>Menu setting changes</b>: menu, query, search and field settings changed on the admin screens (who, when, before → after).</li>
-						<li><b>Data changes</b>: inserts, updates and deletes on the use screen, filtered by action, user and period.</li>
+		<li><b>Menu setting changes</b>: menu, query, search and field settings changed on the admin screens (who, when, before → after).</li>
+		<li><b>Data changes</b>: inserts, updates and deletes on the use screen, filtered by action, user and period.</li>
+		<li><b>Pick several</b>: users, targets (setting changes) and actions (data changes) are picked several at a time as you type. Leave empty for all.</li>
 						<li><b>Net copy</b>: the sending network logs "Net copy sent" (target and menus); the receiving network logs the changed settings and data under <code>user (net copy from &lt;network&gt;)</code>.</li>
 	</ul>
 				</section>
@@ -213,6 +217,7 @@
 						<li><b>Left menu width</b>: starts at the longest menu name (very long names wrap). Drag the right edge to resize; this browser remembers it. Double-click the edge to fit names again (arrow keys ← → on the edge).</li>
 						<li><b>Favorites</b>: hover a menu, or a project in the project list at the top, and click its star. It then also shows in the <b>Favorites</b> group at the top of that list (its own place and order stay). Menus in the group show their main menu name in small text below. Click the star again to remove it. Only this browser remembers it.</li>
 						<li>Moving to another menu in the same main menu keeps the current search conditions.</li>
+						<li><b>Menu settings</b> (button above the list): shown with admin access to the project (<code>ROLE_ADMIN</code> or higher); it opens this menu's settings screen.</li>
 					</ul>
 				</section>
 			</div>
@@ -267,6 +272,9 @@
 						<li>If a column name is in neither the template nor the list (a typo or a renamed title), nothing is inserted and that name is shown.</li>
 						<li>Columns hidden from the list are still in the template and accepted when the insert query uses them.</li>
 						<li>Empty cells take the insert query's default value; a required one without a default blocks that row. Up to 1,000 rows at a time.</li>
+						@if(setup)
+						<li>For more than 1,000 rows, use <a class="link" href="#query-run">Run query</a> in admin: several INSERT statements, <b>Check changes</b> → <b>Apply</b>.</li>
+						@endif
 					</ul>
 				</section>
 			</div>

@@ -26,22 +26,15 @@
 !{var menuId = menu.getId().toString();}
 
 <%-- 순서: 기본 정보 → 쿼리 설정 → 테이블 정보(접힘) → 검색 설정(쿼리를 먼저 정하고 검색은 그 뒤에 다듬는다). 테이블 정보는 쿼리 작성 화면에도(펼침). 메뉴 삭제는 제목 줄 오른쪽 --%>
-<%-- 변경 이력 · 메뉴 복사 · 메뉴 삭제는 화면 제목(메뉴 관리) 줄 오른쪽 끝(사용자 결정 11-24 - 예전엔 제목 아래 따로 한 줄) --%>
+<%-- 변경 이력 · 메뉴 삭제는 화면 제목(메뉴 관리) 줄 오른쪽 끝(사용자 결정 11-24 - 예전엔 제목 아래 따로 한 줄).
+     메뉴 복사는 프로젝트 관리 화면 메뉴 줄의 복사 아이콘만(같은 일이 두 곳에 있어 여기서 뺐다, DMT2 9f0c857) --%>
 @template._layout.layout(title = t("admin.menu.title", menuPath == null ? menu.getName() : menuPath), breadcrumb = breadcrumb,
 	titleAfter = apiBase == null ? null : @`<a class="hint font-mono hover:underline" href="${apiBase}" title="${t("admin.openUse")}">${apiBase}</a>`, titleActions = @`
 	<a class="btn btn-sm" href="/admin/menu/${menuId}/history">@template._components.btnIcon(name = "history")${t("admin.history.title")}</a>
-	<%-- 복사: 같은 메인 메뉴에 쿼리 · 검색 설정까지 그대로, 숨김으로 만든다(MenuService.copyMenu) --%>
-	<span class="inline-flex items-center gap-1">
-		<button type="button" class="btn btn-sm" data-toggle="copy-menu" aria-controls="copy-menu" aria-expanded="false">@template._components.btnIcon(name = "copy")${t("admin.menu.copy")}</button>
-		@template._components.help(text = t("admin.menu.copy.hint"), label = t("admin.menu.copy.helpLabel"), alignEnd = true)
-	</span>
 	<form method="post" action="/admin/menu/${menuId}/delete">
 		<button class="btn btn-sm btn-error" data-confirm="${t("admin.menu.deleteConfirm")}">@template._components.btnIcon(name = "trash")${t("admin.menu.delete")}</button>
 	</form>
 `, content = @`
-	@template._components.codeNameForm(formId = "copy-menu", action = "/admin/menu/" + menuId + "/copy", noun = t("admin.menu.copy.noun"),
-		name = t("admin.menu.copy.name", menu.getName()), code = menu.getCode() + "-copy", submitText = t("admin.menu.copy.submit"),
-		cssClass = "justify-end mb-4")
 	@template._components.alert(message = error)
 	<%-- 인덱스를 못 쓰는 검색칸 · 통합 검색이 있으면 제목 아래 경고(사용자 요청 12-02). 칸마다 까닭은 아래 검색 설정의 배지 --%>
 	!{var slow = new java.util.ArrayList<String>();}
@@ -129,7 +122,7 @@
 		@template._components.modal(id = "queryDialog", panelId = "queryPanel", label = t("admin.menu.queries"), wide = true)
 	`)
 
-	<%-- 목록 표시 여부(DMT2 80c8003 · b78cadd): 체크 = 보임. 끈 칸은 사용 화면 목록 · 행 자세히에서 빠지고 수정에는 보인다(DMT2 62f2ffb).
+	<%-- 조회 목록 열 구성(DMT2 80c8003 · b78cadd): 체크 = 보임. 끈 칸은 사용 화면 목록 · 행 자세히에서 빠지고 수정에는 보인다(DMT2 62f2ffb).
 	     all = 후보 전체(끈 칸 = all - show 로 저장, MenuService.setListHidden). ⠿ 로 끈 순서는 저장 때 조회 쿼리 SELECT 순서가 된다
 	     (DMT2 26e7b32, js/reorder.js - data-reorder-url 이 비어 바로 저장하지 않고 [저장] 때 all 순서로 보낸다). SELECT * · Mongo · 별칭 없는 식이 있으면 끌기 없음 --%>
 	@if(!listColumns.isEmpty())
@@ -167,7 +160,7 @@
 
 	<%-- JSON 호출 설명: 위 쿼리 · 검색 설정에서 만든다(MenuPageService.apiDoc). 처음엔 접어 둔다 --%>
 	@if(apiBase != null && !apiCalls.isEmpty())
-		@template._components.card(title = t("admin.menu.api"), help = t("admin.menu.api.help"), collapsible = true, open = false, rememberKey = "menu-api", body = @`
+		@template._components.card(title = t("admin.menu.api"), help = t("admin.menu.api.help"), collapsible = true, open = false, info = true, rememberKey = "menu-api", body = @`
 			<div class="grid gap-5">
 				@for(var call : apiCalls)
 					<section class="grid gap-2">

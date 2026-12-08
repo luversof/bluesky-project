@@ -232,7 +232,7 @@ public class NetCopySettingsService {
           excelOf(item),
           item.enableDisplay());
       saveQueries(menu.getId(), item.queries());
-      // 사람이 정하는 나머지 설정(검색 · 목록 표시 여부 등 options 키)은 통째로
+      // 사람이 정하는 나머지 설정(검색 · 조회 목록 열 구성 등 options 키)은 통째로
       menu = menuService.getMenu(menu.getId());
       var optionsBefore = SettingLogService.snapshot(menu);
       var searchBefore = SettingLogService.snapshot(SearchSettings.of(menu.getSearchSettings()));

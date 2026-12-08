@@ -7,7 +7,6 @@
 @param boolean open = false
 @param String rememberKey = null
 
-<details class="guide ${cssClass}" open="${open}" data-remember-open="${rememberKey}">
-	<summary class="guide-title">${title}</summary>
-	<div class="guide-body">${content}</div>
-</details>
+<%-- 모양은 안내 카드(_components/card info)와 같다 - 테이블 정보 · API 안내와 한 가지로 보이게(DMT2 bb7fb39) --%>
+@template._components.card(title = title, collapsible = true, open = open, info = true, rememberKey = rememberKey, cssClass = cssClass,
+	body = @`<div class="guide-body">${content}</div>`)

@@ -586,7 +586,7 @@ public class AdminController {
                 id, code, name, authority, pageSize, enableExcel, enableDisplay));
   }
 
-  /** 목록 표시 여부: all = 화면의 칸 전체, show = 체크한(목록에 보일) 칸. 체크를 끈 칸 = 목록에서 숨김 */
+  /** 조회 목록 열 구성: all = 화면의 칸 전체, show = 체크한(목록에 보일) 칸. 체크를 끈 칸 = 목록에서 숨김 */
   @PostMapping("/menu/{id}/list-hidden")
   public String saveListHidden(
       @PathVariable UUID id,
@@ -676,27 +676,13 @@ public class AdminController {
   }
 
   /**
-   * 메뉴 복사. 메뉴 설정 화면(이름 · 주소 이름을 적어 복사): 성공하면 새 메뉴 설정 화면으로(숨김 상태라 고친 뒤 켠다), 주소 이름이 겹치는 등 실패하면 원래 메뉴로
-   * 사유와 함께. 프로젝트 관리 화면의 복사 아이콘(이름 · 주소 이름 없음): 겹치지 않는 이름을 붙여 만들고 프로젝트 관리 화면에 머문다(사용자 결정 11-24)
+   * 메뉴 복사(프로젝트 관리 화면 메뉴 줄의 복사 아이콘): 겹치지 않는 이름을 붙여 숨김으로 만들고 프로젝트 관리 화면에 머문다(사용자 결정 11-24). 메뉴 관리 화면의
+   * 이름 · 주소 이름을 적는 복사는 같은 일이라 뺐다(DMT2 9f0c857)
    */
   @PostMapping("/menu/{id}/copy")
-  public String copyMenu(
-      @PathVariable UUID id,
-      @RequestParam(required = false) String code,
-      @RequestParam(required = false) String name,
-      RedirectAttributes redirect) {
-    if (code == null && name == null) {
-      var projectId =
-          menuService.getMainMenu(menuService.getMenu(id).getMainMenuId()).getProjectId();
-      return run(redirect, redirectToProject(projectId), () -> menuService.copyMenu(id));
-    }
-    try {
-      var copy = menuService.copyMenu(id, code, name == null ? "" : name);
-      return "redirect:/admin/menu/" + copy.getId();
-    } catch (BlueskyException e) {
-      redirect.addFlashAttribute("error", messageOf(e));
-      return "redirect:/admin/menu/" + id;
-    }
+  public String copyMenu(@PathVariable UUID id, RedirectAttributes redirect) {
+    var projectId = menuService.getMainMenu(menuService.getMenu(id).getMainMenuId()).getProjectId();
+    return run(redirect, redirectToProject(projectId), () -> menuService.copyMenu(id));
   }
 
   @PostMapping("/menu/{id}/delete")
