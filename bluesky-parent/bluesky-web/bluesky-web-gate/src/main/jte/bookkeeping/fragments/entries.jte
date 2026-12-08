@@ -14,7 +14,8 @@
 		<p role="status" class="mb-2 text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.unavailable")}</p>
 	@endif
 	@if(dates.isEmpty())
-		@template._components.ui.emptyState(message = BookkeepingView.msg(page.search() || page.filtered() ? "bookkeeping.search.empty" : "bookkeeping.entries.empty"), boxed = true)
+		!{ String allTime = page.allTimeHref(); }
+		@template._components.ui.emptyState(message = BookkeepingView.msg(page.search() || page.filtered() ? "bookkeeping.search.empty" : "bookkeeping.entries.empty"), boxed = true, actionLabel = allTime == null ? "" : BookkeepingView.msg("bookkeeping.search.allTime"), actionHref = allTime == null ? "" : allTime)
 	@else
 		@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
 			@for(var date : dates)

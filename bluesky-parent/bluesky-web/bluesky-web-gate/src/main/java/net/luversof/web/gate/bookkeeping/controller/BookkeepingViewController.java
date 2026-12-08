@@ -178,6 +178,22 @@ public class BookkeepingViewController {
           book.id(), search ? null : range.month(), pairs.toArray(String[]::new));
     }
 
+    /**
+     * 필터에 맞는 내역이 이 달에 없을 때 "전체 기간에서 보기": 필터를 지켜 내역이 있는 첫 해 1월 ~ 이 달을 여러 달로 본다. 자산 화면에서 자주 안 쓰는 자산을
+     * 누르면 이번 달만 보여 빈 화면으로 끝났다(2026-12-08). 검색 · 여러 달 · 필터 없음 · 볼 앞 달이 없으면 null.
+     */
+    public String allTimeHref() {
+      var first =
+          YearMonth.of(years.stream().min(Integer::compare).orElse(range.month().getYear()), 1);
+      if (search || span != null || !filtered() || !first.isBefore(range.month())) {
+        return null;
+      }
+      return BookkeepingView.href(
+          book.id(),
+          first,
+          Period.with(keepFilters(), new String[] {"until", range.month().toString()}));
+    }
+
     /** 기준통화 환산인가. */
     public boolean converted() {
       return StatsView.CONVERTED.equals(currency);

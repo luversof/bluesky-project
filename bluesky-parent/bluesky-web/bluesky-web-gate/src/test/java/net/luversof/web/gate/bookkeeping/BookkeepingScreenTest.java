@@ -574,6 +574,21 @@ class BookkeepingScreenTest {
     return new Book(BOOK, "우리집", "KRW", 25, Instant.parse("2026-11-01T00:00:00Z"));
   }
 
+  @Test
+  void emptyFilteredMonthOffersAllPeriods() {
+    var empty = new Month().assetIds(List.of(CASH.id())).build();
+    // 내역이 있는 첫 해(2025) 1월 ~ 이 달(2026-11)을 같은 필터로 여러 달로 본다
+    assertThat(empty.allTimeHref())
+        .isEqualTo(
+            "/bookkeeping/" + BOOK + "?month=2025-01&assetId=" + CASH.id() + "&until=2026-11");
+    assertThat(render("bookkeeping/month.jte", Map.of("page", empty)))
+        .contains("전체 기간에서 보기")
+        .contains("until=2026-11");
+    // 필터가 없거나 검색 중이면 두지 않는다
+    assertThat(new Month().build().allTimeHref()).isNull();
+    assertThat(new Month().q("커피").assetIds(List.of(CASH.id())).build().allTimeHref()).isNull();
+  }
+
   static AssetBalance balance(Asset a) {
     return new AssetBalance(a, BigDecimal.ZERO);
   }
