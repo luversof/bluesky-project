@@ -42,10 +42,13 @@
 			let sidebar = null;
 			try { sidebar = localStorage.getItem('dc2-sidebar'); } catch (e) {}
 			if (sidebar === 'collapsed') document.documentElement.dataset.sidebar = 'collapsed';
-			// 끌어서 정한 왼쪽 메뉴 폭(js/ui.js [data-sidebar-resize]) - 없으면 메뉴 이름에 맞춘다(aside 바로 뒤 스크립트)
-			let width = null;
-			try { width = localStorage.getItem('dc2-sidebar-w'); } catch (e) {}
-			if (width && +width > 0) document.documentElement.style.setProperty('--dc2-sidebar-w', +width + 'px');
+			// 끌어서 정한 폭(js/ui.js [data-sidebar-resize] - 저장 키 = CSS 변수 이름): 사용 화면 왼쪽 메뉴(없으면 메뉴 이름에 맞춘다, aside 바로 뒤 스크립트) ·
+			// 프로젝트 관리 목록 칸(없으면 16rem)
+			for (const key of ['dc2-sidebar-w', 'dc2-admin-nav-w']) {
+				let width = null;
+				try { width = localStorage.getItem(key); } catch (e) {}
+				if (width && +width > 0) document.documentElement.style.setProperty('--' + key, +width + 'px');
+			}
 		})();
 		// 즐겨찾기(DMT2 12-03): [data-fav-list="저장 키"] 안 항목([data-fav-key])의 별을 누르면 맨 위 묶음([data-fav-group])에
 		// 그 항목을 한 번 더 보인다 - 원래 자리 · 관리자가 정한 순서는 그대로. 이 브라우저에만(localStorage), 별을 단 순서대로.
@@ -152,7 +155,7 @@
 				</button>
 				<div id="dc2-sidebar-body" class="dc2-sidebar-body">${sidebar}</div>
 				<%-- 폭 조절(DMT2 6390834): 오른쪽 경계를 끌면 폭이 바뀌고 이 브라우저에 기억, 두 번 누르면 이름에 맞춘 폭으로. 키보드는 ← → --%>
-				<div class="dc2-sidebar-resize" data-sidebar-resize role="separator" aria-orientation="vertical" tabindex="0"
+				<div class="dc2-sidebar-resize" data-sidebar-resize="dc2-sidebar-w" role="separator" aria-orientation="vertical" tabindex="0"
 					aria-controls="dc2-sidebar-body" aria-label="${net.luversof.web.dynamiccrud2.config.Msg.t("layout.sidebar.resize")}" title="${net.luversof.web.dynamiccrud2.config.Msg.t("layout.sidebar.resize")}"></div>
 			</aside>
 			<script>

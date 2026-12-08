@@ -540,18 +540,19 @@ document.addEventListener('keydown', (event) => {
   sync();
 })();
 
-// 왼쪽 메뉴 폭 조절(_layout/layout [data-sidebar-resize], 사용자 요청 12-01): 오른쪽 경계를 끌면 --dc2-sidebar-w 를 바꾸고 이 브라우저에 기억(dc2-sidebar-w).
-// 두 번 누르면 기억을 지우고 이름에 맞춘 폭으로(새로 고침 때 layout 의 맞춤 스크립트), 키보드는 ← → 로 16px 씩
-(() => {
-  const handle = document.querySelector('[data-sidebar-resize]');
-  if (!handle) return;
+// 왼쪽 칸 폭 조절([data-sidebar-resize="저장 키"], 사용자 요청 12-01): 오른쪽 경계를 끌면 CSS 변수 --저장 키 를 바꾸고 이 브라우저에 기억.
+// 사용 화면 왼쪽 메뉴(_layout/layout, dc2-sidebar-w) · 프로젝트 관리 목록 칸(admin/index, dc2-admin-nav-w, 12-08). 폭을 재는 칸은 손잡이의 부모.
+// 두 번 누르면 기억을 지우고 처음 폭으로(왼쪽 메뉴는 이름에 맞춘 폭 - 새로 고침 때 layout 의 맞춤 스크립트), 키보드는 ← → 로 16px 씩
+document.querySelectorAll('[data-sidebar-resize]').forEach((handle) => {
   const root = document.documentElement;
-  const aside = handle.closest('.dc2-sidebar');
+  const key = handle.dataset.sidebarResize;
+  const cssVar = '--' + key;
+  const aside = handle.parentElement;
   const MIN = 160;
   const MAX = 480;
   // 정한 값(폭 애니메이션 중에도 목표 폭), 없으면 그려진 폭
   const current = () =>
-    parseFloat(root.style.getPropertyValue('--dc2-sidebar-w')) || Math.round(aside.getBoundingClientRect().width);
+    parseFloat(root.style.getPropertyValue(cssVar)) || Math.round(aside.getBoundingClientRect().width);
   const sync = () => {
     handle.setAttribute('aria-valuemin', MIN);
     handle.setAttribute('aria-valuemax', MAX);
@@ -559,9 +560,9 @@ document.addEventListener('keydown', (event) => {
   };
   const set = (width, save) => {
     const w = Math.min(Math.max(Math.round(width), MIN), MAX);
-    root.style.setProperty('--dc2-sidebar-w', w + 'px');
+    root.style.setProperty(cssVar, w + 'px');
     if (save) {
-      try { localStorage.setItem('dc2-sidebar-w', String(w)); } catch (e) {}
+      try { localStorage.setItem(key, String(w)); } catch (e) {}
     }
     sync();
   };
@@ -581,13 +582,14 @@ document.addEventListener('keydown', (event) => {
     handle.addEventListener('pointercancel', up, { once: true });
   });
   handle.addEventListener('dblclick', () => {
-    try { localStorage.removeItem('dc2-sidebar-w'); } catch (e) {}
-    root.style.removeProperty('--dc2-sidebar-w');
-    const body = document.getElementById('dc2-sidebar-body');
+    try { localStorage.removeItem(key); } catch (e) {}
+    root.style.removeProperty(cssVar);
+    const body = aside.querySelector('#dc2-sidebar-body');
+    if (!body) return sync();
     body.style.width = 'max-content';
     const natural = Math.ceil(body.getBoundingClientRect().width);
     body.style.width = '';
-    root.style.setProperty('--dc2-sidebar-w', Math.min(Math.max(natural + 8, 224), 288) + 'px');
+    root.style.setProperty(cssVar, Math.min(Math.max(natural + 8, 224), 288) + 'px');
     sync();
   });
   handle.addEventListener('keydown', (event) => {
@@ -596,7 +598,7 @@ document.addEventListener('keydown', (event) => {
     set(current() + (event.key === 'ArrowRight' ? 16 : -16), true);
   });
   sync();
-})();
+});
 
 // 눈 아이콘(_components/displayToggle)을 htmx 로 바꾼 뒤, 같은 대상을 가리키는 다른 눈(프로젝트: 왼쪽 목록 · 제목)도 새 상태로 맞춘다.
 // 새로 들어온 눈은 beforeSwap 에서 data-fresh 로 표시해 afterSwap 에서 찾는다

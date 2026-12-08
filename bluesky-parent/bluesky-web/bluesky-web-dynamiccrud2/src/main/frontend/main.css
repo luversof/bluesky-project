@@ -159,7 +159,7 @@
 	.dc2-sidebar-resize:hover, .dc2-sidebar-resize:focus-visible, [data-sidebar-resizing] .dc2-sidebar-resize { border-right-color: var(--color-primary); outline: none; }
 	[data-sidebar-resizing] .dc2-sidebar { transition: none; }
 	[data-sidebar-resizing] body { cursor: col-resize; user-select: none; }
-	[data-sidebar="collapsed"] .dc2-sidebar-resize { display: none; }
+	[data-sidebar="collapsed"] .dc2-sidebar .dc2-sidebar-resize { display: none; }
 	[data-sidebar="collapsed"] .dc2-sidebar { width: 2rem; }
 	[data-sidebar="collapsed"] .dc2-sidebar-toggle svg { transform: rotate(180deg); }
 	[data-sidebar="collapsed"] .dc2-sidebar-body { opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0s linear 0.18s; }

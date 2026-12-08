@@ -14,8 +14,9 @@
 `, content = @`
 	@template._components.alert(message = error)
 
-	<div class="grid gap-6 md:grid-cols-[16rem_1fr] items-start">
-		<nav aria-label="${t("admin.projects")}" class="grid gap-2">
+	<%-- 프로젝트 목록 칸 폭: 오른쪽 경계를 끌어 바꾸고 이 브라우저에 기억(사용 화면 왼쪽 메뉴와 같은 손잡이, 따로 기억 - DMT2 b3f6552). 두 번 누르면 처음 폭(16rem) --%>
+	<div class="grid gap-6 md:grid-cols-[var(--dc2-admin-nav-w,16rem)_1fr] items-start">
+		<nav id="admin-projects-nav" aria-label="${t("admin.projects")}" class="relative grid gap-2">
 			<h2 class="font-semibold">${t("admin.projects")}</h2>
 			@if(tree.isEmpty())
 				@template._components.emptyState(message = t("admin.project.empty"))
@@ -42,6 +43,8 @@
 			@if(tree.size() > 1)
 				<p class="hint text-xs">${t("admin.reorderHint")}</p>
 			@endif
+			<div class="dc2-sidebar-resize" data-sidebar-resize="dc2-admin-nav-w" role="separator" aria-orientation="vertical" tabindex="0"
+				aria-controls="admin-projects-nav" aria-label="${t("admin.projects.resize")}" title="${t("admin.projects.resize")}"></div>
 		</nav>
 
 		@if(selected != null)
