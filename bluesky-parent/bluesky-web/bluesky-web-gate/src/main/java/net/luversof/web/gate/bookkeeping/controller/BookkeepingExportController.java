@@ -30,8 +30,11 @@ import net.luversof.web.gate.stock.support.StockViewSupport;
 @Controller
 public class BookkeepingExportController {
 
-  /** shortcut: 한 번에 최대 10년, 그보다 길면 400 - 필요해지면 스트리밍으로. */
-  static final int MAX_YEARS = 10;
+  /**
+   * shortcut: 한 번에 최대 30년, 그보다 길면 400 - 필요해지면 스트리밍으로. 10년이었을 때 그보다 오래 쓴 가계부는 전체를 받을 수 없었다(10년치 0.7초
+   * · 340KB, 2026-12-08).
+   */
+  static final int MAX_YEARS = 30;
 
   private final AssetClient assetClient;
   private final CategoryClient categoryClient;
