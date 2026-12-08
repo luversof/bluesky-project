@@ -19,6 +19,8 @@
 <%-- 자산 화면: 지금의 순자산 · 자산 · 부채(기준통화 환산), 종류별 자산과 잔액, 아래에 자산 관리(추가 · 수정). 시간에 따른 변화(그래프 · 추이선)는
      통계의 자산 현황이 맡는다(2026-12-05). 금액은 색 없이 부호로(음수 = 카드 · 대출 잔액). 자산을 누르면 내역에서 그 자산의 내역만 본다. --%>
 !{ String title = BookkeepingView.msg("bookkeeping.title.assets"); }
+<%-- 잔액 옆 통화는 기준통화가 아닐 때만 - 다른 화면의 금액 규칙과 같다(모두 기준통화면 줄마다 "KRW" 가 붙어 군더더기였다, 2026-12-08). --%>
+!{ String base = book.baseCurrency(); }
 @template._layout.bookkeepingLayout(
 	title = book.name() + " " + title,
 	bookId = book.id(),
@@ -79,7 +81,7 @@
 							<h2 id="bk-kind-${g.kind().name()}" class="text-base font-semibold">${groupTitle}</h2>
 							<p class="text-sm text-base-content/60">
 								@for(var s : g.kind() == AssetKind.DEBIT_CARD ? java.util.List.<AssetGroups.CurrencyAmount>of() : g.subtotals())
-									<span class="amount-value ml-3">${BookkeepingView.amount(s.amount(), s.currency())} ${s.currency()}</span>
+									<span class="amount-value ml-3">${BookkeepingView.amount(s.amount(), s.currency(), base)}</span>
 								@endfor
 							</p>
 						</div>
@@ -102,9 +104,9 @@
 										@if(a.asset().kind() == AssetKind.DEBIT_CARD)
 											<%-- 체크카드: 잔액(사용 누적 음수) 대신 이번 달 사용액(2026-12-03) --%>
 											!{ var used = AssetGroups.monthUsage(monthEnds.get(a.asset().id())); }
-											<span class="shrink-0 text-right text-sm amount-value">${BookkeepingView.msg("bookkeeping.assets.debitMonth", used == null ? "-" : BookkeepingView.amount(used, a.asset().currency()))} <span class="text-xs text-base-content/60">${a.asset().currency()}</span></span>
+											<span class="shrink-0 text-right text-sm amount-value">${BookkeepingView.msg("bookkeeping.assets.debitMonth", used == null ? "-" : BookkeepingView.amount(used, a.asset().currency()))}@if(!a.asset().currency().equals(base)) <span class="text-xs text-base-content/60">${a.asset().currency()}</span>@endif</span>
 										@else
-											<span class="shrink-0 text-right text-sm font-semibold amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency())} <span class="text-xs font-normal text-base-content/60">${a.asset().currency()}</span></span>
+											<span class="shrink-0 text-right text-sm font-semibold amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency())}@if(!a.asset().currency().equals(base)) <span class="text-xs font-normal text-base-content/60">${a.asset().currency()}</span>@endif</span>
 										@endif
 									</a>
 								</li>
@@ -127,7 +129,7 @@
 						<li>
 							<a href="${BookkeepingView.href(book.id(), null, "assetId", a.asset().id().toString())}" class="flex items-center gap-3 px-3 py-2 hover:bg-base-200 text-base-content/70">
 								<span class="min-w-0 flex-1 truncate text-sm" title="${a.asset().name()}">${a.asset().name()}</span>
-								<span class="shrink-0 text-sm amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency())} ${a.asset().currency()}</span>
+								<span class="shrink-0 text-sm amount-value">${BookkeepingView.amount(a.balance(), a.asset().currency(), base)}</span>
 							</a>
 						</li>
 					@endfor

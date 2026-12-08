@@ -120,6 +120,8 @@ class BookkeepingAssetScreenTest {
         .containsPattern("id=\"af[0-9a-f-]+-openingBalance-tip\" role=\"note\" tabindex=\"-1\"");
     assertThat(html).doesNotContain("data-bk-chart");
     assertThat(html).doesNotContain("/networth");
+    // 잔액 옆 통화는 기준통화가 아닐 때만(모두 KRW 면 단위를 줄마다 되풀이하지 않는다)
+    assertThat(html).doesNotContain("text-base-content/60\">KRW</span>");
     // 자산 관리: 고칠 자산은 폼으로 열리고, 추가 폼은 자산 화면 주소로 보낸다
     assertThat(html)
         .contains("id=\"bk-asset-manage\" class=\"mt-6\" open")
