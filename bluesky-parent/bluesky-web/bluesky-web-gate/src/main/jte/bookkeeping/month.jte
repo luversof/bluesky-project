@@ -46,6 +46,9 @@
 			@endif
 		</div>
 
+		@if(page.truncated())
+			<p role="status" class="mb-2 text-xs"><span class="badge badge-warning badge-sm h-auto">${BookkeepingView.msg("bookkeeping.search.truncated", net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.SEARCH_LIMIT)}</span></p>
+		@endif
 		@if(!page.fxMissing().isEmpty())
 			<p role="status" class="mb-2 text-xs"><span class="badge badge-warning badge-sm">${BookkeepingView.msg("bookkeeping.stats.fxMissing", String.join(", ", page.fxMissing()))}</span></p>
 		@endif

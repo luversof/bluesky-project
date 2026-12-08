@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -100,7 +101,8 @@ public class BookkeepingViewController {
       List<Due> recurringDue,
       MonthRange span,
       String currency,
-      List<String> fxMissing) {
+      List<String> fxMissing,
+      boolean truncated) {
 
     /** 여러 달에 걸쳐 보나(월 이동 · 달력 · 빠른 입력 없음). */
     public boolean spanned() {
@@ -638,15 +640,21 @@ public class BookkeepingViewController {
     var shown = span == null ? range : span;
     var from = search ? null : (selectedDay == null ? shown.from() : selectedDay).toString();
     var to = search ? null : (selectedDay == null ? shown.to() : selectedDay).toString();
-    var found =
-        entryClient.search(
-            bookId,
-            userId,
-            from,
-            to,
-            query,
-            categoryIds.isEmpty() ? null : categoryIds,
-            assetIds.isEmpty() ? null : withLinkedDebitCards(assetIds, assets));
+    var categoryFilter = categoryIds.isEmpty() ? null : categoryIds;
+    var assetFilter = assetIds.isEmpty() ? null : withLinkedDebitCards(assetIds, assets);
+    // 여러 달 보기는 해마다(최근부터) 나눠 부른다 - API 는 한 번에 SEARCH_LIMIT 건까지라 긴 기간은 오래된 내역과 합계가
+    // 말없이 빠졌다(2026-12-08). 그래도 한도에 닿으면(기간 없는 검색) 화면이 알린다.
+    var chunks =
+        span != null && from != null
+            ? yearChunks(LocalDate.parse(from), LocalDate.parse(to))
+            : List.<String[]>of(new String[] {from, to});
+    var found = new ArrayList<Entry>();
+    var truncated = false;
+    for (var c : chunks) {
+      var part = entryClient.search(bookId, userId, c[0], c[1], query, categoryFilter, assetFilter);
+      truncated |= part.size() >= EntryClient.SEARCH_LIMIT;
+      found.addAll(part);
+    }
     // 통계에서 고른 통화: 그 통화 자산의 내역만(통계도 자산 통화로 나눈다). FX(환산)면 모두 두고 합계만 기준통화로
     var currency = currency(mq.currency(), assets, book.baseCurrency());
     var entries =
@@ -734,8 +742,21 @@ public class BookkeepingViewController {
             filtered || currency != null ? List.of() : recurringDue(bookId, userId, range),
             span,
             currency,
-            List.copyOf(fxMissing)));
+            List.copyOf(fxMissing),
+            truncated));
     return "bookkeeping/month";
+  }
+
+  /** [from, to] 를 해마다 자른 [시작, 끝](yyyy-MM-dd), 최근 해부터 - 검색 결과가 최근 순이라 이어 붙여도 순서가 맞다. */
+  public static List<String[]> yearChunks(LocalDate from, LocalDate to) {
+    var chunks = new ArrayList<String[]>();
+    var end = to;
+    while (!end.isBefore(from)) {
+      var start = end.withDayOfYear(1).isBefore(from) ? from : end.withDayOfYear(1);
+      chunks.add(new String[] {start.toString(), end.toString()});
+      end = start.minusDays(1);
+    }
+    return chunks;
   }
 
   /** 통화 조건: FX 는 외화 자산이 있을 때만, 통화 코드는 그 통화 자산이 있을 때만. 아니면 null(조건 없음). */

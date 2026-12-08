@@ -60,6 +60,9 @@ public interface EntryClient {
    * @param from yyyy-MM-dd(LocalDate.toString()), null 이면 처음부터. 날짜 형식이 포맷 설정을 타지 않게 문자열로 넘긴다
    * @param to yyyy-MM-dd, null 이면 끝까지
    */
+  /** search 가 한 번에 돌려주는 최대 건수(API EntryService.SEARCH_LIMIT). 최근 순이라 넘치면 오래된 쪽이 빠진다. */
+  int SEARCH_LIMIT = 2000;
+
   @GetExchange
   List<Entry> search(
       @PathVariable UUID bookId,

@@ -623,6 +623,19 @@ class BookkeepingScreenTest {
   }
 
   @Test
+  void truncatedResultsSayOnlyTheLatestAreShown() {
+    assertThat(render("bookkeeping/month.jte", Map.of("page", new Month().truncated(true).build())))
+        .contains("최근 2,000건만 보입니다");
+    assertThat(render("bookkeeping/month.jte", Map.of("page", new Month().build())))
+        .doesNotContain("건만 보입니다");
+    // 여러 달 보기는 해마다, 최근 해부터 나눠 부른다(양 끝은 자른다)
+    var chunks =
+        BookkeepingViewController.yearChunks(LocalDate.of(2024, 12, 25), LocalDate.of(2026, 3, 24));
+    assertThat(chunks.stream().map(c -> c[0] + "~" + c[1]))
+        .containsExactly("2026-01-01~2026-03-24", "2025-01-01~2025-12-31", "2024-12-25~2024-12-31");
+  }
+
+  @Test
   void emptyFilteredMonthOffersAllPeriods() {
     var empty = new Month().assetIds(List.of(CASH.id())).build();
     // 내역이 있는 첫 해(2025) 1월 ~ 이 달(2026-11)을 같은 필터로 여러 달로 본다
@@ -661,6 +674,13 @@ class BookkeepingScreenTest {
     private MonthRange span;
     private String currency;
     private List<String> fxMissing = List.of();
+    private boolean truncated;
+
+    Month truncated(boolean v) {
+      truncated = v;
+      return this;
+    }
+
     private List<AssetBalance> assets = List.of(balance(CASH), balance(USD), balance(OLD));
 
     Month currency(String v) {
@@ -759,7 +779,8 @@ class BookkeepingScreenTest {
           due,
           span,
           currency,
-          fxMissing);
+          fxMissing,
+          truncated);
     }
   }
 
