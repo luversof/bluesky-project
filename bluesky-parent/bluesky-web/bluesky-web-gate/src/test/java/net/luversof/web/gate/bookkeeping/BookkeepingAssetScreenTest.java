@@ -122,6 +122,10 @@ class BookkeepingAssetScreenTest {
     assertThat(html).doesNotContain("/networth");
     // 잔액 옆 통화는 기준통화가 아닐 때만(모두 KRW 면 단위를 줄마다 되풀이하지 않는다)
     assertThat(html).doesNotContain("text-base-content/60\">KRW</span>");
+    // 종류마다 하나뿐이라 위로 · 아래로 단추가 모두 꺼진다(이동은 같은 종류 안에서)
+    assertThat(html)
+        .contains("disabled aria-label=\"현금 위로\"")
+        .contains("disabled aria-label=\"현금 아래로\"");
     // 자산 관리: 고칠 자산은 폼으로 열리고, 추가 폼은 자산 화면 주소로 보낸다
     assertThat(html)
         .contains("id=\"bk-asset-manage\" class=\"mt-6\" open")

@@ -16,6 +16,8 @@
 		@for(var kind : AssetKind.values())
 			@for(var ab : assets)
 				!{ var a = ab.asset(); }
+				<%-- 순서는 같은 종류 안에서 바뀐다(API). 맨 앞의 ↑ · 맨 뒤의 ↓ 는 눌러도 그대로라 끈다. --%>
+				!{ var sibs = assets.stream().map(x -> x.asset()).filter(x -> x.kind() == a.kind()).map(x -> x.id()).toList(); }
 				@if(a.kind() == kind)
 					<li class="px-3 py-2">
 						@if(a.id().equals(editAsset))
@@ -29,11 +31,11 @@
 								</span>
 								<form method="post" action="${base}/${a.id().toString()}/move" class="contents">
 									<input type="hidden" name="direction" value="up" />
-									<button type="submit" class="btn btn-xs btn-ghost" aria-label="${BookkeepingView.msg("bookkeeping.settings.up", a.name())}">↑</button>
+									<button type="submit" class="btn btn-xs btn-ghost" disabled="${sibs.get(0).equals(a.id())}" aria-label="${BookkeepingView.msg("bookkeeping.settings.up", a.name())}">↑</button>
 								</form>
 								<form method="post" action="${base}/${a.id().toString()}/move" class="contents">
 									<input type="hidden" name="direction" value="down" />
-									<button type="submit" class="btn btn-xs btn-ghost" aria-label="${BookkeepingView.msg("bookkeeping.settings.down", a.name())}">↓</button>
+									<button type="submit" class="btn btn-xs btn-ghost" disabled="${sibs.get(sibs.size() - 1).equals(a.id())}" aria-label="${BookkeepingView.msg("bookkeeping.settings.down", a.name())}">↓</button>
 								</form>
 								<a href="${base}?editAsset=${a.id().toString()}#bk-asset-manage" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.edit")}</a>
 								<form method="post" action="${base}/${a.id().toString()}/delete" class="contents">

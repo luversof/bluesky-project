@@ -211,6 +211,42 @@ class BookkeepingSettingsScreenTest {
         .contains("action=\"/bookkeeping\"");
   }
 
+  @Test
+  void moveButtonsAreOffAtTheEndsOfEachGroup() {
+    var p = page("categories", BookRole.OWNER, null, null, null);
+    var bus =
+        new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "교통", 1, false, false);
+    var rent =
+        new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "주거", 2, false, false);
+    var html =
+        render(
+            new SettingsPage(
+                p.tab(),
+                p.book(),
+                p.myRole(),
+                List.of(FOOD, COFFEE, bus, rent),
+                p.assets(),
+                p.members(),
+                null,
+                null,
+                null,
+                List.of(),
+                List.of(),
+                List.of(),
+                null,
+                List.of()));
+    // 대분류 식비 · 교통 · 주거: 맨 앞 ↑ 와 맨 뒤 ↓ 만 꺼진다. 혼자인 소분류(커피)는 둘 다 꺼진다.
+    assertThat(html)
+        .contains("disabled aria-label=\"식비 위로\"")
+        .contains("btn-ghost\" aria-label=\"식비 아래로\"")
+        .contains("btn-ghost\" aria-label=\"교통 위로\"")
+        .contains("btn-ghost\" aria-label=\"교통 아래로\"")
+        .contains("btn-ghost\" aria-label=\"주거 위로\"")
+        .contains("disabled aria-label=\"주거 아래로\"")
+        .contains("disabled aria-label=\"커피 위로\"")
+        .contains("disabled aria-label=\"커피 아래로\"");
+  }
+
   static String render(SettingsPage page) {
     return BookkeepingScreenTest.render(
         "bookkeeping/settings.jte", Map.of("page", page, "currencies", BookkeepingView.CURRENCIES));
