@@ -243,7 +243,10 @@
 					// (resize 만 하면 처음엔 0 에서 커지는 다른 모습, 그다음엔 아무 움직임이 없었다 - 2026-12-06 사용자)
 					box.querySelectorAll("[data-bk-col]").forEach(function (c) {
 						c.hidden = c.getAttribute("data-bk-col") !== key;
-						if (!c.hidden) c.querySelectorAll("canvas").forEach(function (cv) { var ch = Chart.getChart(cv); if (ch) { ch.resize(); ch.reset(); ch.update(); } });
+						if (c.hidden) return;
+						c.querySelectorAll("canvas").forEach(function (cv) { var ch = Chart.getChart(cv); if (ch) { ch.resize(); ch.reset(); ch.update(); } });
+						// 처음 여는 칸의 차트는 지금 만든다(charts.jte)
+						window.bkDrawPending(c);
 					});
 					picks.forEach(function (b, j) {
 						var on = j === i;

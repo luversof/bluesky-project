@@ -14,7 +14,18 @@
 		// 세로축은 짧게(1.2억 · 3,500만) - 전체 금액은 칸에 올리면 툴팁으로 본다
 		var compact = new Intl.NumberFormat(document.documentElement.lang || undefined, { notation: "compact", maximumFractionDigits: 1 });
 		var full = new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 2 });
+		// 숨긴 칸(통계의 기간 칸 · hidden) 안의 차트는 그 칸을 열 때 bkDrawPending 으로 만든다 - 통계 화면은 차트 42개 중
+		// 36개가 숨은 칸이라 진입 때 한꺼번에 만들고 있었다(2026-12-08).
 		document.querySelectorAll("canvas[data-bk-chart]").forEach(function (canvas) {
+			if (canvas.closest("[hidden]")) canvas.setAttribute("data-bk-pending", ""); else draw(canvas);
+		});
+		window.bkDrawPending = function (root) {
+			root.querySelectorAll("canvas[data-bk-pending]").forEach(function (canvas) {
+				canvas.removeAttribute("data-bk-pending");
+				draw(canvas);
+			});
+		};
+		function draw(canvas) {
 			var data = JSON.parse(canvas.getAttribute("data-bk-data"));
 			// 금액 숨김(html.hide-amounts)일 때 주식 차트처럼 흐리게 가린다
 			canvas.classList.add("amount-chart");
@@ -100,6 +111,6 @@
 				// data-bk-links: 칸마다 누를 주소(통계 → 그 달 내역 · 그 해 월별). 한 계열이면 범례를 뺀다
 				options: { maintainAspectRatio: false, onClick: links ? function (_, items) { if (items.length && links[items[0].index]) { location.href = links[items[0].index]; } } : undefined, onHover: links ? function (e, items) { e.native.target.style.cursor = items.length ? "pointer" : "default"; } : undefined, plugins: { legend: { display: data.series.length > 1, labels: { color: text } }, tooltip: { callbacks: { label: function (c) { var v = data.floating ? c.raw[1] - c.raw[0] : c.parsed.y; return (data.series.length > 1 ? c.dataset.label + ": " : "") + full.format(v) + (data.percent ? "%" : ""); } } } }, scales: { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stacked: !!data.stacked, min: floorMin, beginAtZero: floorMin === undefined && (data.zero || !data.series.every(function (s) { return s.type === "line"; })), ticks: { color: text, callback: function (v) { return data.percent ? v + "%" : compact.format(v); } } } } }
 			});
-		});
+		}
 	})();
 </script>
