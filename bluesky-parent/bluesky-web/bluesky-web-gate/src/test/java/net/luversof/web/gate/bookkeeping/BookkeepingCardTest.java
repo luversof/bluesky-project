@@ -66,6 +66,36 @@ class BookkeepingCardTest {
   }
 
   @Test
+  void onlyCreditCardOptionsCarryTheInstallmentMark() {
+    var card =
+        BookkeepingAssetScreenTest.balance(AssetKind.CREDIT_CARD, "시험 카드", "KRW", "0", false, 15);
+    var form =
+        new EntryForm(
+            true,
+            null,
+            EntryType.EXPENSE,
+            "2026-11-03",
+            "",
+            "",
+            "",
+            card.asset().id(),
+            null,
+            null,
+            "",
+            "");
+    var html =
+        BookkeepingRecurringTest.render(
+            new BookkeepingScreenTest.Month()
+                .form(form)
+                .assets(List.of(BookkeepingScreenTest.balance(BookkeepingScreenTest.CASH), card))
+                .build());
+    // main.css 가 고른 선택지의 data-credit 으로 할부 칸을 보인다 - 신용카드 선택지에만 붙는다
+    assertThat(html)
+        .contains("value=\"" + card.asset().id() + "\" selected data-credit=\"true\">")
+        .contains("value=\"" + BookkeepingScreenTest.CASH.id() + "\">");
+  }
+
+  @Test
   void assetsShowCardBillsOrNote() {
     var card =
         BookkeepingAssetScreenTest.balance(

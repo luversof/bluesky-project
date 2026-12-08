@@ -598,6 +598,7 @@ class BookkeepingScreenTest {
     private MonthRange span;
     private String currency;
     private List<String> fxMissing = List.of();
+    private List<AssetBalance> assets = List.of(balance(CASH), balance(USD), balance(OLD));
 
     Month currency(String v) {
       currency = v;
@@ -665,8 +666,12 @@ class BookkeepingScreenTest {
       return this;
     }
 
+    Month assets(List<AssetBalance> v) {
+      assets = v;
+      return this;
+    }
+
     MonthPage build() {
-      var assets = List.of(balance(CASH), balance(USD), balance(OLD));
       var categories = List.of(FOOD, COFFEE, SALARY);
       return new MonthPage(
           book(),
