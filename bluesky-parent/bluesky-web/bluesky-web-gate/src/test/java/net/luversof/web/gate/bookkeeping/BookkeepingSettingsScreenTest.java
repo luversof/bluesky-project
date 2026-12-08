@@ -174,7 +174,10 @@ class BookkeepingSettingsScreenTest {
         with(
             page("fx", BookRole.OWNER, null, null, null),
             new FxForm(YearMonth.of(2026, 11), List.of(), Map.of()));
-    assertThat(render(none)).contains("환율이 필요 없습니다").doesNotContain("name=\"rate.");
+    assertThat(render(none))
+        .contains("환율이 필요 없습니다")
+        .doesNotContain("name=\"rate.")
+        .doesNotContain("/settings/fx?month="); // 외화가 없으면 달 이동도 없다
   }
 
   @Test
