@@ -599,6 +599,30 @@ class BookkeepingScreenTest {
   }
 
   @Test
+  void deletingAnEntryTakesTwoSteps() {
+    var coffee =
+        entry(
+            EntryType.EXPENSE,
+            LocalDate.of(2026, 11, 3),
+            "5000",
+            null,
+            CASH.id(),
+            null,
+            COFFEE.id(),
+            "커피");
+    var html =
+        render(
+            "bookkeeping/month.jte",
+            Map.of("page", new Month().entries(coffee).form(EntryForm.of(coffee)).build()));
+    // 펼쳐야 실제 삭제 단추가 보인다(되돌릴 수 없어서)
+    assertThat(html)
+        .contains("<details class=\"mt-2\">")
+        .contains(">이 내역 삭제</summary>")
+        .contains("지우면 되돌릴 수 없습니다.")
+        .contains("/entries/" + coffee.id() + "/delete");
+  }
+
+  @Test
   void emptyFilteredMonthOffersAllPeriods() {
     var empty = new Month().assetIds(List.of(CASH.id())).build();
     // 내역이 있는 첫 해(2025) 1월 ~ 이 달(2026-11)을 같은 필터로 여러 달로 본다

@@ -171,13 +171,18 @@
 		</form>
 
 		@if(editing)
-			<form method="post" action="/bookkeeping/${book.id().toString()}/entries/${f.entryId().toString()}/delete" class="mt-2">
-				<input type="hidden" name="month" value="${month.toString()}" />
-				@for(int i = 0; i + 1 < page.keep().length; i += 2)
-					<input type="hidden" name="${"assetId".equals(page.keep()[i]) ? "filterAssetId" : page.keep()[i]}" value="${page.keep()[i + 1]}" />
-				@endfor
-				<button type="submit" class="btn btn-sm btn-ghost text-error">${BookkeepingView.msg("bookkeeping.entry.delete")}</button>
-			</form>
+			<%-- 삭제는 되돌릴 수 없어 두 단계로: 펼치면 안내와 실제 삭제 단추(JS 없음). 한 번 누르면 바로 지워졌다(2026-12-08). --%>
+			<details class="mt-2">
+				<summary class="btn btn-sm btn-ghost text-error">${BookkeepingView.msg("bookkeeping.entry.delete")}</summary>
+				<form method="post" action="/bookkeeping/${book.id().toString()}/entries/${f.entryId().toString()}/delete" class="mt-2 flex flex-wrap items-center gap-2">
+					<input type="hidden" name="month" value="${month.toString()}" />
+					@for(int i = 0; i + 1 < page.keep().length; i += 2)
+						<input type="hidden" name="${"assetId".equals(page.keep()[i]) ? "filterAssetId" : page.keep()[i]}" value="${page.keep()[i + 1]}" />
+					@endfor
+					<span class="text-sm text-base-content/70">${BookkeepingView.msg("bookkeeping.entry.delete.warn")}</span>
+					<button type="submit" class="btn btn-sm btn-error">${BookkeepingView.msg("bookkeeping.settings.delete")}</button>
+				</form>
+			</details>
 		@endif
 	</div>
 </div>
