@@ -873,6 +873,21 @@ public class BookkeepingViewController {
    *
    * <p>분류는 종류마다 다른 칸(incomeCategoryId · expenseCategoryId)으로 받는다 — 한 칸이면 종류를 바꿨을 때 다른 종류의 분류가 남는다.
    */
+  /**
+   * 할부는 신용카드 지출에만 둔다. 입력 창은 다른 자산을 고르면 할부 칸을 숨길 뿐이라(JS 없음), 신용카드로 할부를 고른 뒤 자산을 바꾸면 숨은 값이 그대로 넘어온다.
+   * 자산을 못 불러오면 받은 값을 그대로 둔다.
+   */
+  private boolean creditCard(UUID bookId, UUID userId, UUID assetId) {
+    try {
+      return assetClient.list(bookId, userId).stream()
+          .anyMatch(
+              a -> a.asset().id().equals(assetId) && a.asset().kind() == AssetKind.CREDIT_CARD);
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping assets unavailable for installment check", e);
+      return true;
+    }
+  }
+
   @PostMapping("/{bookId}/entries")
   public String saveEntry(
       @PathVariable UUID bookId,
@@ -905,7 +920,12 @@ public class BookkeepingViewController {
           case EXPENSE -> expenseCategoryId;
           case TRANSFER -> null;
         };
-    var installment = type == EntryType.EXPENSE ? installmentMonths : null;
+    var installment =
+        type == EntryType.EXPENSE
+                && installmentMonths != null
+                && creditCard(bookId, userId, assetId)
+            ? installmentMonths
+            : null;
     var form =
         new EntryForm(
             true,

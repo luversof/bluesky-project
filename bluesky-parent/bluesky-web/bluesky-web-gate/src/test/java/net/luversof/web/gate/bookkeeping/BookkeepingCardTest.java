@@ -49,6 +49,8 @@ class BookkeepingCardTest {
         BookkeepingRecurringTest.render(BookkeepingRecurringTest.with(EntryForm.of(tv), List.of()));
     assertThat(html).contains("name=\"installmentMonths\"");
     assertThat(html).contains("<option value=\"3\" selected>3개월 할부</option>");
+    // 할부 칸은 신용카드를 고를 때만 보인다(main.css) - 신용카드 자산이 없으면 어느 선택지에도 data-credit 이 없다
+    assertThat(html).contains("data-bk-installment").doesNotContain("data-credit");
     // 목록 줄에도 할부 표시
     var listed =
         BookkeepingScreenTest.render(

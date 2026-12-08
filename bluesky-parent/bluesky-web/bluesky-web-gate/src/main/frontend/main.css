@@ -1797,3 +1797,7 @@ thead [data-sort-key] {
 	}
 	& .stat-card-sub { padding: 0; background: none; }
 }
+
+/* 내역 입력 창의 할부 칸: 고른 자산이 신용카드(data-credit)가 아니면 숨긴다. 창은 JS 없이 서버가 그려서 고른 선택지로 가린다.
+   숨은 칸의 값은 서버가 버린다(신용카드가 아니면 일시불). 체크카드 · 통장 내역에도 "할부(신용카드)" 칸이 보였다(2026-12-08). */
+form:has(select[name="assetId"] option:checked:not([data-credit])) [data-bk-installment] { display: none; }

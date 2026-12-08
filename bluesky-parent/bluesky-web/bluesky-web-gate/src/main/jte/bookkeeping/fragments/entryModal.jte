@@ -1,3 +1,4 @@
+@import net.luversof.web.gate.bookkeeping.constant.AssetKind
 @import net.luversof.web.gate.bookkeeping.constant.CategoryKind
 @import net.luversof.web.gate.bookkeeping.constant.EntryType
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
@@ -11,6 +12,8 @@
 !{ var month = page.range().month(); }
 !{ var f = page.form(); }
 !{ boolean editing = f.entryId() != null; }
+<%-- 할부 칸은 고른 자산이 신용카드일 때만 보인다(main.css 의 [data-bk-installment] - JS 없이 고른 선택지의 data-credit 으로) --%>
+!{ var credit = page.assets().stream().filter(a -> a.asset().kind() == AssetKind.CREDIT_CARD).map(a -> a.asset().id()).toList(); }
 !{ String closeHref = page.here(); }
 !{ String title = BookkeepingView.msg(editing ? "bookkeeping.entry.edit" : "bookkeeping.entry.add"); }
 <%-- 이 게이트는 daisyUI 플러그인이 없어(main.css 가 컴포넌트를 직접 정의, modal 없음) 유틸리티로 그린다. 배경 링크가 닫기다. --%>
@@ -68,7 +71,7 @@
 				<span class="label-text mb-1">${BookkeepingView.msg(f.type() == EntryType.INCOME ? "bookkeeping.field.asset.income" : f.type() == EntryType.EXPENSE ? "bookkeeping.field.asset.expense" : "bookkeeping.field.asset.from")}</span>
 				<select name="assetId" required class="select select-bordered select-sm w-full">
 					@for(var o : BookkeepingView.assetOptions(page.assets(), f.assetId(), page.book().baseCurrency()))
-						<option value="${o.id().toString()}" selected="${o.id().equals(f.assetId())}">${o.label()}</option>
+						<option value="${o.id().toString()}" selected="${o.id().equals(f.assetId())}" data-credit="${credit.contains(o.id())}">${o.label()}</option>
 					@endfor
 				</select>
 			</label>
@@ -98,7 +101,7 @@
 					</select>
 				</label>
 				@if(f.type() == EntryType.EXPENSE)
-					<label class="form-control">
+					<label class="form-control" data-bk-installment>
 						<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.installment")}</span>
 						<select name="installmentMonths" class="select select-bordered select-sm w-full">
 							<option value="">${BookkeepingView.msg("bookkeeping.field.installment.none")}</option>
