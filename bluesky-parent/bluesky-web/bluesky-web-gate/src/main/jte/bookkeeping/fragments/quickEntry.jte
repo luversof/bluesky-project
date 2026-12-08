@@ -42,13 +42,13 @@
 			</select>
 			<select name="toAssetId" data-qe-type="TRANSFER" hidden="${q.type() != EntryType.TRANSFER}" disabled="${q.type() != EntryType.TRANSFER}" aria-label="${BookkeepingView.msg("bookkeeping.field.asset.to")}" class="select select-sm select-bordered w-full">
 				<option value="">${BookkeepingView.msg("bookkeeping.field.asset.to")}</option>
-				@for(var o : BookkeepingView.assetOptions(page.assets(), null))
+				@for(var o : BookkeepingView.assetOptions(page.assets(), null, page.book().baseCurrency()))
 					<option value="${o.id().toString()}">${o.label()}</option>
 				@endfor
 			</select>
 			<select name="assetId" required aria-label="${BookkeepingView.msg("bookkeeping.field.asset")}" class="select select-sm select-bordered w-full">
 				<option value="">${BookkeepingView.msg("bookkeeping.field.asset")}</option>
-				@for(var o : BookkeepingView.assetOptions(page.assets(), q.assetId()))
+				@for(var o : BookkeepingView.assetOptions(page.assets(), q.assetId(), page.book().baseCurrency()))
 					<option value="${o.id().toString()}" selected="${o.id().equals(q.assetId())}">${o.label()}</option>
 				@endfor
 			</select>

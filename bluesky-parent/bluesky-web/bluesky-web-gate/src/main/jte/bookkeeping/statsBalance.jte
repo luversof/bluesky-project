@@ -42,7 +42,7 @@
 			@endif
 		</div>
 
-		@template.bookkeeping.fragments.entrySearch(f = page.filter())
+		@template.bookkeeping.fragments.entrySearch(f = page.filter(), base = book.baseCurrency())
 
 		@if(result == null)
 			@template._components.ui.emptyState(message = BookkeepingView.msg(page.kindAssets().isEmpty() ? "bookkeeping.assets.empty" : "bookkeeping.stats.balance.unavailable"), boxed = true)

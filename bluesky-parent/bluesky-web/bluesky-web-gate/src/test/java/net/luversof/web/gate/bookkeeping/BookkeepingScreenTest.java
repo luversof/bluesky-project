@@ -156,10 +156,10 @@ class BookkeepingScreenTest {
   @Test
   void optionsHideHiddenButKeepSelected() {
     var assets = List.of(balance(CASH), balance(USD), balance(OLD));
-    assertThat(BookkeepingView.assetOptions(assets, null))
+    assertThat(BookkeepingView.assetOptions(assets, null, "KRW"))
         .extracting(o -> o.label())
-        .containsExactly("현금 (KRW)", "달러 통장 (USD)");
-    assertThat(BookkeepingView.assetOptions(assets, OLD.id())).hasSize(3);
+        .containsExactly("현금", "달러 통장 (USD)");
+    assertThat(BookkeepingView.assetOptions(assets, OLD.id(), "KRW")).hasSize(3);
     var categories = List.of(FOOD, SALARY, COFFEE);
     assertThat(BookkeepingView.categoryOptions(categories, CategoryKind.EXPENSE, null))
         .extracting(o -> o.label() + (o.child() ? "(child)" : ""))

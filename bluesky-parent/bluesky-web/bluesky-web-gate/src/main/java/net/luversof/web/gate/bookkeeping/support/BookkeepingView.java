@@ -294,12 +294,19 @@ public final class BookkeepingView {
     return result;
   }
 
-  /** 자산 선택지(이름 · 통화). 숨긴 자산은 빼되 keep 은 남긴다. */
-  public static List<Option> assetOptions(List<AssetBalance> all, UUID keep) {
+  /**
+   * 자산 선택지. 숨긴 자산은 빼되 keep 은 남긴다. 통화는 기준통화(base)가 아닐 때만 이름 뒤에 붙인다 - 금액과 같은 규칙(모두 기준통화면 줄마다 "(KRW)"
+   * 가 붙어 군더더기였다, 2026-12-08). base 가 null 이면 늘 붙인다.
+   */
+  public static List<Option> assetOptions(List<AssetBalance> all, UUID keep, String base) {
     return all.stream()
         .map(AssetBalance::asset)
         .filter(a -> visible(a.hidden(), a.id(), keep))
-        .map(a -> new Option(a.id(), a.name() + " (" + a.currency() + ")", false))
+        .map(a ->
+            new Option(
+                a.id(),
+                a.currency().equals(base) ? a.name() : a.name() + " (" + a.currency() + ")",
+                false))
         .toList();
   }
 

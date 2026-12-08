@@ -6,6 +6,7 @@
 <%-- 이 화면만의 조건 칩(내역의 통화 - 통계에서 넘어온 것). 있으면 칩 줄 끝에 붙고, "조건 지우기" 는 clearHref 로 그것까지 푼다. --%>
 @param gg.jte.Content extraChip = null
 @param String clearHref = null
+@param String base = null
 
 <%-- 검색 · 필터(GLOSSARY.md). 내역과 통계가 함께 쓴다. 검색칸: 내용 · 메모, 두 글자부터 자동완성(많이 쓴 순). 필터: 분류 · 자산 여러 개 -
      같은 종류끼리 "또는", 다른 종류끼리 "그리고". 걸린 조건은 칩으로 보이고 ✕ 로 하나씩 푼다. 자산 현황은 자산 필터만(searchable · categorizable 끔). --%>
@@ -63,7 +64,7 @@
 					@endif
 					<fieldset>
 						<legend class="label-text text-xs font-semibold mb-1">${BookkeepingView.msg("bookkeeping.field.asset")}</legend>
-						@for(var o : BookkeepingView.assetOptions(f.assets(), null))
+						@for(var o : BookkeepingView.assetOptions(f.assets(), null, base))
 							<label class="flex items-center gap-2 py-0.5 text-sm">
 								<input type="checkbox" name="assetId" value="${o.id().toString()}" checked="${f.assetIds().contains(o.id())}" class="checkbox checkbox-sm" />
 								<span class="truncate">${o.label()}</span>

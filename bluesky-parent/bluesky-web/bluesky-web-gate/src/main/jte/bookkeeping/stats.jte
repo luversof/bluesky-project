@@ -71,7 +71,7 @@
 			@endif
 		</div>
 
-		@template.bookkeeping.fragments.entrySearch(f = page.filter())
+		@template.bookkeeping.fragments.entrySearch(f = page.filter(), base = book.baseCurrency())
 
 		@if(stats.fxMissing() != null && !stats.fxMissing().isEmpty())
 			<p role="status" class="mb-2 text-xs"><span class="badge badge-warning badge-sm">${BookkeepingView.msg("bookkeeping.stats.fxMissing", String.join(", ", stats.fxMissing()))}</span></p>
