@@ -146,6 +146,37 @@ console.log(
 		: "복합 대입 되돌리기: 대상 없음",
 );
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 안전 탐색 되돌리기 (`a?.b` → `a.b`, `a?.:m()` → `a:m()`)
+//
+// 같은 이유 — PoB 의 LuaJIT 포크는 `?.` 를 읽지만 표준 LuaJIT 은 파싱 단계에서 죽는다(2026-12-05 상류
+// CompareBuySimilar.lua:80 `(… or tradeName)?.:lower()` 가 들어온 뒤 엔진 점검 실패).
+// shortcut: nil 이면 nil 을 내던 식이 이제 nil 역참조 오류를 낸다. 그 경로만 실패하고 엔진 로드는 산다.
+//   상류가 nil 이 실제로 오는 자리에 쓰기 시작하면 `(a and a.b)` 로 푸는 변환으로 올린다.
+const SAFE_NAV_RE = /([\])A-Za-z0-9_])\?\.(:)?(?=[A-Za-z_[])/g;
+let safeNavLines = 0;
+for (const file of luaFiles(SRC)) {
+	const before = fs.readFileSync(file, "utf8");
+	if (!before.includes("?.")) continue;
+	let changed = 0;
+	const after = before
+		.split("\n")
+		.map((raw) => {
+			const [code, comment] = splitTrailingComment(raw);
+			const fixed = code.replace(SAFE_NAV_RE, (_, prev, colon) => prev + (colon || "."));
+			if (fixed === code) return raw;
+			changed++;
+			return fixed + comment;
+		})
+		.join("\n");
+	if (changed) {
+		fs.writeFileSync(file, after);
+		safeNavLines += changed;
+		console.log(`  안전 탐색 ${changed}줄 변환: ${path.relative(SRC, file)}`);
+	}
+}
+if (safeNavLines) console.log(`안전 탐색 되돌리기: ${safeNavLines}줄 (표준 LuaJIT 이 못 읽는 문법)`);
+
 // 자기 검증 — 변환이 **정말** 끝났는지 여기서 확인한다.
 //   첫 구현은 CRLF 를 못 넘겨 0건을 하고도 "대상 없음"이라고 성공처럼 보고했고, 그 상태로 파이프라인이
 //   끝나 엔진이 깨진 채 남았다. 놓친 게 있으면 **패치 단계에서** 파일:줄로 드러나게 한다.
