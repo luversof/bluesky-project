@@ -99,7 +99,12 @@ function readGlobalRangeRaw(): string | null {
 	try {
 		const raw = readGlobalRangeRaw();
 		if (raw) {
-			const obj: GlobalDateRange = JSON.parse(raw);
+			const shared = (globalThis as any).__dateRangePickerInternals;
+			let obj: GlobalDateRange = JSON.parse(raw);
+			// 이번달·올해는 고른 날이 아니라 오늘까지로 보낸다(규칙은 date-range-picker.ts 한 벌).
+			if (shared && typeof shared.rollPresetRange === "function") {
+				obj = shared.rollPresetRange(obj, shared.fmtDate(new Date()));
+			}
 			const gStart = input("globalStartInstantInput");
 			const gEnd = input("globalEndInstantInput");
 			const gTz = input("globalTimeZoneInput");

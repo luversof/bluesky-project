@@ -176,6 +176,18 @@ function firstVisitRange(current: PickerRange | null): InitialRange | null {
 	return { range: current as PickerRange, submit: false, persist: true };
 }
 
+/**
+ * 저장된 '이번달(mtd)'·'올해(ytd)' 를 오늘 기준 날짜로 다시 맞춘다. 저장값의 날짜는 고른 날의 것이라,
+ * 다음 날 열면 어제까지로 보였다(프리셋을 다시 눌러야 했다). 두 모드는 늘 '오늘까지' 다 - 이동하면 모드가 "1"·"12" 로 바뀐다.
+ * '전체(all)' 는 날짜가 비어 있어 그대로 맞다.
+ */
+function rollPresetRange<T extends PickerRange>(stored: T, todayStr: string): T {
+	if (!stored || !/^\d{4}-\d{2}-\d{2}$/.test(todayStr)) return stored;
+	if (stored.mode === "mtd") return { ...stored, start: todayStr.slice(0, 8) + "01", end: todayStr };
+	if (stored.mode === "ytd") return { ...stored, start: todayStr.slice(0, 5) + "01-01", end: todayStr };
+	return stored;
+}
+
 function localDateToInstantIso(ds: string, addDays?: number): string {
 	if (!ds) return "";
 	const matched = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(ds);
@@ -1148,7 +1160,7 @@ const activeClass = () => cfg.activeClass || "btn-primary";
 					sessionStorage.getItem(cfg.globalKey);
 				{
 					try {
-						const stored = raw ? JSON.parse(raw) : null;
+						const stored = raw ? rollPresetRange(JSON.parse(raw), fmtDate(new Date())) : null;
 						// 조각이 이미 보여 주는 기간과 저장값을 견줘 쓸 기간을 정한다(콜백 모드는 예전처럼 저장값).
 						// 저장값이 아직 없으면 조각이 들고 있는 기간을 저장만 한다(firstVisitRange).
 						const current = isCallback()
@@ -1402,6 +1414,7 @@ const activeClass = () => cfg.activeClass || "btn-primary";
 	restoredRangeAlreadyShown,
 	resolveInitialRange,
 	firstVisitRange,
+	rollPresetRange,
 	shiftFreeRange,
 	freeRangeShiftAllowed,
 	shiftNumericMonthRange,

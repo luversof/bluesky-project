@@ -85,7 +85,7 @@ test("초기화가 저장값 없을 때 firstVisitRange 를 부른다", () => {
 	);
 	assert.match(
 		source,
-		/const stored = raw \? JSON\.parse\(raw\) : null;/,
+		/const stored = raw \? rollPresetRange\(JSON\.parse\(raw\), fmtDate\(new Date\(\)\)\) : null;/,
 		"raw 가 없다고 초기화를 통째로 건너뛰면 안 된다",
 	);
 });
