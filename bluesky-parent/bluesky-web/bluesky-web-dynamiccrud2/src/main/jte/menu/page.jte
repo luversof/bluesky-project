@@ -229,7 +229,7 @@
 								@if(!usePage.updateActions().isEmpty())
 									<input type="hidden" name="row" value="${row.json()}" />
 									@for(var action : usePage.updateActions())
-										<button class="btn btn-sm" hx-post="${menuPath}/action/${action.getId().toString()}/form" hx-include="closest td" hx-target="#actionPanel" data-row-action>${action.getName()}</button>
+										<button class="btn btn-sm" hx-post="${menuPath}/action/${action.getId().toString()}/form" hx-include="closest td" hx-target="#actionPanel" data-row-action>@template._components.btnIcon(name = "edit")${action.getName()}</button>
 									@endfor
 								@endif
 							</span>
