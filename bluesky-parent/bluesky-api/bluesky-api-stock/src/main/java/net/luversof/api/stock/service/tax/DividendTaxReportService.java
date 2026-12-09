@@ -83,6 +83,7 @@ public class DividendTaxReportService {
         deferred,
         designations,
         input.otherIncomeTaxBase(),
-        input.otherFinancialIncome());
+        input.otherFinancialIncome(),
+        input.otherNonWageIncome());
   }
 }

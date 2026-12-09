@@ -21,6 +21,8 @@ import java.util.UUID;
  * @param withoutSeparation 고배당 분리과세를 신청하지 않을 때
  * @param withSeparation 신청할 때(고배당 배당이 없거나 특례가 없는 해면 null)
  * @param recommendation 유리한 쪽(판단할 수 없으면 null)
+ * @param otherNonWageIncome 이자 · 배당 말고 보수 외 소득(사업 · 임대 등, 사용자가 넣는 값, null = 모름)
+ * @param healthInsurance 직장가입자 소득월액보험료(요율이 없는 해면 null)
  */
 public record DividendTaxReport(
     int year,
@@ -37,7 +39,9 @@ public record DividendTaxReport(
     Scenario withoutSeparation,
     Scenario withSeparation,
     Recommendation recommendation,
-    List<Row> rows) {
+    List<Row> rows,
+    BigDecimal otherNonWageIncome,
+    HealthInsurance healthInsurance) {
 
   public enum Category {
     GENERAL,
@@ -103,6 +107,46 @@ public record DividendTaxReport(
       BigDecimal financialWithheld,
       BigDecimal financialExtra,
       BigDecimal localTax) {}
+
+  /**
+   * 직장가입자 소득월액보험료. 고배당기업 분리과세분에 부과하는지는 정해지지 않아(보건복지부는 실무상 부과하지 않겠다고 했으나 시행규칙에 예외가 없다) 두 경우를 함께 낸다.
+   *
+   * @param chargeFromYear 부과가 시작되는 해(그해 11 월부터 1 년)
+   * @param rate 건강보험료율
+   * @param longTermCareRatio 장기요양보험료 = 건강보험료 x 이 비율
+   * @param rateEstimated 그해 요율이 아직 없어 가장 최근 요율로 어림했다
+   * @param withHigh 고배당기업 배당까지 넣었을 때
+   * @param withoutHigh 고배당기업 분리과세분을 뺐을 때(분리과세할 고배당 배당이 없으면 null)
+   */
+  public record HealthInsurance(
+      int chargeFromYear,
+      BigDecimal rate,
+      BigDecimal longTermCareRatio,
+      boolean rateEstimated,
+      Premium withHigh,
+      Premium withoutHigh) {}
+
+  /**
+   * 한 경우의 소득월액보험료.
+   *
+   * @param financialIncome 이자 · 배당 합(과세 금액)
+   * @param financialCounted 1천만 원을 넘어 보수 외 소득에 넣었다
+   * @param otherNonWageIncome 그 밖의 보수 외 소득
+   * @param nonWageIncome 보수 외 소득 합
+   * @param excess 2천만 원 초과분
+   * @param monthlyPremium 월 건강보험료
+   * @param monthlyLongTermCare 월 장기요양보험료
+   * @param annualTotal 1 년 합(월 두 보험료 x 12)
+   */
+  public record Premium(
+      BigDecimal financialIncome,
+      boolean financialCounted,
+      BigDecimal otherNonWageIncome,
+      BigDecimal nonWageIncome,
+      BigDecimal excess,
+      BigDecimal monthlyPremium,
+      BigDecimal monthlyLongTermCare,
+      BigDecimal annualTotal) {}
 
   /** 기본세율 산출세액: 과세표준 x 세율 - 누진공제(원 미만 버림). */
   public record BasicTax(BigDecimal base, int rate, BigDecimal deduction, BigDecimal tax) {}

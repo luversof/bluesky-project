@@ -60,22 +60,24 @@ class TaxYearInputServiceTest {
 
   @Test
   void 같은_해에_다시_저장하면_한_줄을_고친다() {
-    service.upsert(new TaxYearInputUpsertRequest(USER, 2026, new BigDecimal("1000"), null));
+    service.upsert(new TaxYearInputUpsertRequest(USER, 2026, new BigDecimal("1000"), null, null));
     UUID firstId = store.get(USER + "@2026").getId();
 
     service.upsert(
-        new TaxYearInputUpsertRequest(USER, 2026, new BigDecimal("2000"), new BigDecimal("300")));
+        new TaxYearInputUpsertRequest(
+            USER, 2026, new BigDecimal("2000"), new BigDecimal("300"), new BigDecimal("40")));
 
     assertThat(store).hasSize(1);
     assertThat(store.get(USER + "@2026").getId()).isEqualTo(firstId);
     TaxYearInputResponse response = service.find(USER, 2026);
     assertThat(response.otherIncomeTaxBase()).isEqualByComparingTo("2000");
     assertThat(response.otherFinancialIncome()).isEqualByComparingTo("300");
+    assertThat(response.otherNonWageIncome()).isEqualByComparingTo("40");
   }
 
   @Test
   void 비운_값은_0_이_아니라_null_로_남는다() {
-    service.upsert(new TaxYearInputUpsertRequest(USER, 2026, BigDecimal.ZERO, null));
+    service.upsert(new TaxYearInputUpsertRequest(USER, 2026, BigDecimal.ZERO, null, null));
 
     TaxYearInputResponse response = service.find(USER, 2026);
     assertThat(response.otherIncomeTaxBase()).isEqualByComparingTo("0");
@@ -84,8 +86,8 @@ class TaxYearInputServiceTest {
 
   @Test
   void 해마다_따로_저장한다() {
-    service.upsert(new TaxYearInputUpsertRequest(USER, 2025, new BigDecimal("1"), null));
-    service.upsert(new TaxYearInputUpsertRequest(USER, 2026, new BigDecimal("2"), null));
+    service.upsert(new TaxYearInputUpsertRequest(USER, 2025, new BigDecimal("1"), null, null));
+    service.upsert(new TaxYearInputUpsertRequest(USER, 2026, new BigDecimal("2"), null, null));
 
     assertThat(service.find(USER, 2025).otherIncomeTaxBase()).isEqualByComparingTo("1");
     assertThat(service.find(USER, 2026).otherIncomeTaxBase()).isEqualByComparingTo("2");
@@ -96,9 +98,15 @@ class TaxYearInputServiceTest {
     assertThatThrownBy(() -> service.find(null, 2026)).isInstanceOf(RuntimeException.class);
     assertThatThrownBy(() -> service.find(USER, null)).isInstanceOf(ResponseStatusException.class);
     assertThatThrownBy(() ->
-            service.upsert(new TaxYearInputUpsertRequest(USER, 2026, new BigDecimal("-1"), null)))
+            service.upsert(
+                new TaxYearInputUpsertRequest(USER, 2026, new BigDecimal("-1"), null, null)))
         .isInstanceOf(ResponseStatusException.class);
-    assertThatThrownBy(() -> service.upsert(new TaxYearInputUpsertRequest(null, 2026, null, null)))
+    assertThatThrownBy(() ->
+            service.upsert(
+                new TaxYearInputUpsertRequest(USER, 2026, null, null, new BigDecimal("-1"))))
+        .isInstanceOf(ResponseStatusException.class);
+    assertThatThrownBy(
+            () -> service.upsert(new TaxYearInputUpsertRequest(null, 2026, null, null, null)))
         .isInstanceOf(RuntimeException.class);
   }
 }

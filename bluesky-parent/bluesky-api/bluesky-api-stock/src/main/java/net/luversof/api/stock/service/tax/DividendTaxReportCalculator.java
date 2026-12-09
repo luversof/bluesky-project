@@ -68,6 +68,27 @@ public final class DividendTaxReportCalculator {
       Collection<HighDividendDesignation> designations,
       BigDecimal otherIncomeTaxBase,
       BigDecimal otherFinancialIncome) {
+    return compute(
+        year,
+        inProgress,
+        dividends,
+        deferredAccountIds,
+        designations,
+        otherIncomeTaxBase,
+        otherFinancialIncome,
+        null);
+  }
+
+  /** 보수 외 소득(건강보험료 셈)까지 받아 계산한다. */
+  public static DividendTaxReport compute(
+      int year,
+      boolean inProgress,
+      List<TaxDividend> dividends,
+      Set<UUID> deferredAccountIds,
+      Collection<HighDividendDesignation> designations,
+      BigDecimal otherIncomeTaxBase,
+      BigDecimal otherFinancialIncome,
+      BigDecimal otherNonWageIncome) {
     TaxRuleTable rule = TaxRuleTable.forYear(year);
     BigDecimal general = BigDecimal.ZERO;
     BigDecimal generalGrossUpEligible = BigDecimal.ZERO;
@@ -151,7 +172,13 @@ public final class DividendTaxReportCalculator {
         without,
         with,
         recommend(without, with, high),
-        new ArrayList<>(rows.values()));
+        new ArrayList<>(rows.values()),
+        otherNonWageIncome,
+        HealthInsuranceRule.compute(
+            year,
+            general.add(high).add(otherFinancial),
+            with == null ? null : general.add(otherFinancial),
+            otherNonWageIncome));
   }
 
   static boolean grossUpEligible(String stockItemName) {

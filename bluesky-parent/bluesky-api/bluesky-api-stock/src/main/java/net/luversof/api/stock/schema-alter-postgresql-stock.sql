@@ -217,3 +217,8 @@ CREATE TABLE IF NOT EXISTS "TaxYearInput" (
 CREATE UNIQUE INDEX IF NOT EXISTS uk_taxYearInput_userId_year ON "TaxYearInput" ("user_id", "year");
 -- 되돌리기
 -- DROP TABLE IF EXISTS "TaxYearInput";
+
+-- 2026-12-09 귀속연도 세금 입력값에 보수 외 소득(사업 · 임대 등, 직장가입자 소득월액보험료 셈). NULL = 모름.
+ALTER TABLE "TaxYearInput" ADD COLUMN IF NOT EXISTS "otherNonWageIncome" NUMERIC;
+-- 되돌리기
+-- ALTER TABLE "TaxYearInput" DROP COLUMN IF EXISTS "otherNonWageIncome";

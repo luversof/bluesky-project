@@ -13,9 +13,10 @@ import org.springframework.data.relational.core.mapping.Table;
  * <ul>
  *   <li>{@code otherIncomeTaxBase}: 배당 말고 다른 종합소득의 과세표준. 종합과세 때 추가 납부액이 이 값에 따라 달라진다.
  *   <li>{@code otherFinancialIncome}: 앱 밖 금융소득(예금 이자 등). 금융소득 2천만 원 판정에 들어간다.
+ *   <li>{@code otherNonWageIncome}: 이자 · 배당 말고 보수 외 소득(사업 · 임대 등). 직장가입자 소득월액보험료 셈에 들어간다.
  * </ul>
  *
- * <p>둘 다 비울 수 있다 - null 은 "모름" 이고 0 과 다르다.
+ * <p>모두 비울 수 있다 - null 은 "모름" 이고 0 과 다르다.
  */
 @Table("TaxYearInput")
 public class TaxYearInput {
@@ -35,6 +36,9 @@ public class TaxYearInput {
 
   @Column("otherFinancialIncome")
   private BigDecimal otherFinancialIncome;
+
+  @Column("otherNonWageIncome")
+  private BigDecimal otherNonWageIncome;
 
   public UUID getId() {
     return id;
@@ -74,5 +78,13 @@ public class TaxYearInput {
 
   public void setOtherFinancialIncome(BigDecimal otherFinancialIncome) {
     this.otherFinancialIncome = otherFinancialIncome;
+  }
+
+  public BigDecimal getOtherNonWageIncome() {
+    return otherNonWageIncome;
+  }
+
+  public void setOtherNonWageIncome(BigDecimal otherNonWageIncome) {
+    this.otherNonWageIncome = otherNonWageIncome;
   }
 }

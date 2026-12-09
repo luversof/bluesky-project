@@ -55,7 +55,9 @@ class DividendTaxReportViewTest {
         without,
         with,
         recommendation,
-        List.of());
+        List.of(),
+        null,
+        null);
   }
 
   private static FinancialIncomeThresholdView view() {
@@ -144,7 +146,9 @@ class DividendTaxReportViewTest {
             scenario("0"),
             null,
             null,
-            rows);
+            rows,
+            null,
+            null);
 
     assertThat(report.taxableStocks())
         .extracting(

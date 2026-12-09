@@ -26,7 +26,9 @@ public record DividendTaxReport(
     Scenario withoutSeparation,
     Scenario withSeparation,
     String recommendation,
-    List<Row> rows) {
+    List<Row> rows,
+    BigDecimal otherNonWageIncome,
+    HealthInsurance healthInsurance) {
 
   public static final String NONE_NEEDED = "NONE_NEEDED";
   public static final String WITH = "WITH";
@@ -120,6 +122,31 @@ public record DividendTaxReport(
       BigDecimal financialWithheld,
       BigDecimal financialExtra,
       BigDecimal localTax) {}
+
+  /**
+   * 직장가입자 소득월액보험료(api-stock DividendTaxReport.HealthInsurance). 분리과세분 제외 경우가 없으면 withoutHigh 는
+   * null.
+   */
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record HealthInsurance(
+      int chargeFromYear,
+      BigDecimal rate,
+      BigDecimal longTermCareRatio,
+      boolean rateEstimated,
+      Premium withHigh,
+      Premium withoutHigh) {}
+
+  /** 한 경우의 소득월액보험료. */
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record Premium(
+      BigDecimal financialIncome,
+      boolean financialCounted,
+      BigDecimal otherNonWageIncome,
+      BigDecimal nonWageIncome,
+      BigDecimal excess,
+      BigDecimal monthlyPremium,
+      BigDecimal monthlyLongTermCare,
+      BigDecimal annualTotal) {}
 
   /** 기본세율 산출세액: 과세표준 x 세율 - 누진공제. */
   @JsonIgnoreProperties(ignoreUnknown = true)

@@ -247,7 +247,8 @@ CREATE TABLE IF NOT EXISTS "TaxYearInput" (
 	"user_id" UUID NOT NULL,
 	"year" INTEGER NOT NULL,
 	"otherIncomeTaxBase" NUMERIC,
-	"otherFinancialIncome" NUMERIC
+	"otherFinancialIncome" NUMERIC,
+	"otherNonWageIncome" NUMERIC
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS uk_taxYearInput_userId_year ON "TaxYearInput" ("user_id", "year");

@@ -18,6 +18,8 @@ public class TaxYearInputUpsertRequest {
 
   private BigDecimal otherFinancialIncome;
 
+  private BigDecimal otherNonWageIncome;
+
   public UUID getUserId() {
     return userId;
   }
@@ -48,5 +50,13 @@ public class TaxYearInputUpsertRequest {
 
   public void setOtherFinancialIncome(BigDecimal otherFinancialIncome) {
     this.otherFinancialIncome = otherFinancialIncome;
+  }
+
+  public BigDecimal getOtherNonWageIncome() {
+    return otherNonWageIncome;
+  }
+
+  public void setOtherNonWageIncome(BigDecimal otherNonWageIncome) {
+    this.otherNonWageIncome = otherNonWageIncome;
   }
 }

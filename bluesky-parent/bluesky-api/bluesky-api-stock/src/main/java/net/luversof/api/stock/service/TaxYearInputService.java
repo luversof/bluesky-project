@@ -28,7 +28,7 @@ public class TaxYearInputService {
     return taxYearInputRepository
         .findByUserIdAndYear(userId, y)
         .map(TaxYearInputService::toResponse)
-        .orElse(new TaxYearInputResponse(y, null, null));
+        .orElse(new TaxYearInputResponse(y, null, null, null));
   }
 
   public TaxYearInputResponse upsert(TaxYearInputUpsertRequest request) {
@@ -38,6 +38,7 @@ public class TaxYearInputService {
     int y = requireYear(request.year());
     requireNonNegative(request.otherIncomeTaxBase(), "otherIncomeTaxBase");
     requireNonNegative(request.otherFinancialIncome(), "otherFinancialIncome");
+    requireNonNegative(request.otherNonWageIncome(), "otherNonWageIncome");
     TaxYearInput row =
         taxYearInputRepository
             .findByUserIdAndYear(request.userId(), y)
@@ -46,6 +47,7 @@ public class TaxYearInputService {
     row.setYear(y);
     row.setOtherIncomeTaxBase(request.otherIncomeTaxBase());
     row.setOtherFinancialIncome(request.otherFinancialIncome());
+    row.setOtherNonWageIncome(request.otherNonWageIncome());
     return toResponse(taxYearInputRepository.save(row));
   }
 
@@ -64,6 +66,9 @@ public class TaxYearInputService {
 
   private static TaxYearInputResponse toResponse(TaxYearInput row) {
     return new TaxYearInputResponse(
-        row.getYear(), row.getOtherIncomeTaxBase(), row.getOtherFinancialIncome());
+        row.getYear(),
+        row.getOtherIncomeTaxBase(),
+        row.getOtherFinancialIncome(),
+        row.getOtherNonWageIncome());
   }
 }

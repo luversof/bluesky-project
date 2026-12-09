@@ -70,6 +70,6 @@ public class StockDividendTaxViewController {
     int year =
         DividendTaxReportSupport.resolveYear(
             form.getYear(), LocalDate.now(DividendTaxReportSupport.TAX_ZONE));
-    return "redirect:/stock/dividend/tax?taxYear=" + year;
+    return "redirect:/stock/dividend/tax?taxYear=" + year + "#tax-input";
   }
 }

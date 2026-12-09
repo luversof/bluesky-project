@@ -36,12 +36,6 @@
 			</div>
 		</nav>
 
-		@if("saved".equals(inputResult))
-			<div class="alert alert-success mt-3" role="alert"><span>${MessageUtil.getMessage("stock.dividend.tax.input.saved")}</span></div>
-		@elseif("save-failed".equals(inputResult))
-			<div class="alert alert-error mt-3" role="alert"><span>${MessageUtil.getMessage("stock.dividend.tax.input.failed")}</span></div>
-		@endif
-
 		@if(report == null)
 			<div class="alert alert-warning mt-3" role="alert"><span>${MessageUtil.getMessage("stock.dividend.tax.load.failed")}</span></div>
 		@else
@@ -224,7 +218,19 @@
 				</div>
 			</details>
 
-			<form method="post" action="/stock/dividend/tax-input" class="mt-4 grid gap-3 sm:grid-cols-3 sm:items-end" data-tax-input-form>
+			<%-- 저장 결과는 입력 칸 가까이에 두고, 저장한 뒤 이 자리(#tax-input)로 돌아온다(2026-12-09: 맨 위로 가면 바뀐 표와 안내가 화면 밖이었다). --%>
+			<div id="tax-input" class="scroll-mt-24">
+				@if("saved".equals(inputResult))
+					<div class="alert alert-success mt-3" role="alert"><span>${MessageUtil.getMessage("stock.dividend.tax.input.saved")}</span></div>
+				@elseif("save-failed".equals(inputResult))
+					<div class="alert alert-error mt-3" role="alert"><span>${MessageUtil.getMessage("stock.dividend.tax.input.failed")}</span></div>
+				@endif
+			</div>
+
+			<%-- 건강보험료(2026-12-09) - 아래 입력값을 함께 쓴다. --%>
+			@template.stock.fragments.dividendHealthInsurance(report = report)
+
+			<form method="post" action="/stock/dividend/tax-input" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:items-end" data-tax-input-form>
 				<input type="hidden" name="year" value="${view.year()}" />
 				<label class="form-control min-w-0">
 					<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.dividend.tax.input.other.income")}</span> @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.other.income"), forId = "tax-other-income")</div>
@@ -233,6 +239,10 @@
 				<label class="form-control min-w-0">
 					<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.dividend.tax.input.other.financial")}</span> @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.other.financial"), forId = "tax-other-financial")</div>
 					<input id="tax-other-financial" aria-describedby="tax-other-financial-tip" name="otherFinancialIncome" type="number" min="0" step="1" inputmode="numeric" value="${report.otherFinancialIncome() != null ? report.otherFinancialIncome().toPlainString() : ""}" class="input input-bordered w-full min-w-0 input-sm" />
+				</label>
+				<label class="form-control min-w-0">
+					<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.dividend.tax.input.other.nonwage")}</span> @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.other.nonwage"), forId = "tax-other-nonwage")</div>
+					<input id="tax-other-nonwage" aria-describedby="tax-other-nonwage-tip" name="otherNonWageIncome" type="number" min="0" step="1" inputmode="numeric" value="${report.otherNonWageIncome() != null ? report.otherNonWageIncome().toPlainString() : ""}" class="input input-bordered w-full min-w-0 input-sm" />
 				</label>
 				<button type="submit" class="btn btn-primary btn-sm">${MessageUtil.getMessage("stock.dividend.tax.input.submit")}</button>
 			</form>
