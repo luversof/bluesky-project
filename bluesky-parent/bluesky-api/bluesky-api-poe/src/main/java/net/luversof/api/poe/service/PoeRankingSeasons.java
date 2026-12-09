@@ -99,10 +99,22 @@ public final class PoeRankingSeasons {
 
   /** 그 시즌 보관본(JSON 원문). 없거나 키가 이상하면 빈 값. */
   public Optional<String> read(String season) {
+    return readFile(season, ".json");
+  }
+
+  /**
+   * 그 시즌 젬 스펙(JSON 원문, 12-10) — tools/poe-extract/gem-specs.mjs 가 데이터 갱신마다 {@code <시즌>.specs.json}
+   * 으로 남긴다. 없으면 빈 값.
+   */
+  public Optional<String> readSpecs(String season) {
+    return readFile(season, ".specs.json");
+  }
+
+  private Optional<String> readFile(String season, String suffix) {
     if (season == null || !season.matches("\\d+\\.\\d+")) {
       return Optional.empty();
     }
-    Path file = dir.resolve(season + ".json");
+    Path file = dir.resolve(season + suffix);
     try {
       return Files.exists(file)
           ? Optional.of(Files.readString(file, StandardCharsets.UTF_8))

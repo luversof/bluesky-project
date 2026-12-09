@@ -119,6 +119,14 @@ try {
 	console.warn("망령 목록 추출 실패 — 계속:", e.message);
 }
 
+// 젬 스펙 스냅숏(12-10) — 랭킹 시즌 비교의 "스펙 변경" 칸. PoB 스킬 데이터가 원천이라 **PoB 소스 갱신 뒤에** 뽑는다
+console.log("\n===== gem-specs.mjs (젬 스펙 스냅숏, 비치명) =====");
+try {
+	execSync(`"${process.execPath}" "${path.join(here, "gem-specs.mjs")}"`, { stdio: "inherit", cwd: here });
+} catch (e) {
+	console.warn("젬 스펙 추출 실패 — 계속(랭킹의 스펙 변경 칸만 비게 된다):", e.message);
+}
+
 // 엔진이 모델링하지 않는 전직 노드 — **PoB 소스 갱신·패치 뒤에** 뽑는다(ModCache 가 그때 최신이다).
 //   사용자가 그런 전직(예: 사이온 루미너리, 노드 11/17 이 용병 문구)을 골랐을 때 화면에 경고를 띄우는 근거 데이터다.
 console.log("\n===== parse-engine-unmodeled.mjs (엔진 미모델링 전직 노드) =====");

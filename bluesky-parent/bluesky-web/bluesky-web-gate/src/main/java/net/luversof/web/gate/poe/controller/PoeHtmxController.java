@@ -656,6 +656,16 @@ public class PoeHtmxController {
     model.addAttribute("season", viewed == null ? "" : viewed);
     model.addAttribute("against", prev == null ? "" : vs);
     model.addAttribute("againstPatch", prev == null ? "" : prev.patch());
+    // 스펙 변경 칸(12-10) — 실패해도 랭킹은 그대로(칸만 빈다)
+    java.util.Map<String, java.util.List<PoeJobStatus.SpecChange>> specChanges = java.util.Map.of();
+    if (prev != null && viewed != null && !viewed.isBlank()) {
+      try {
+        specChanges = poeSimClient.rankingSpecChanges(vs, viewed);
+      } catch (RuntimeException e) {
+        log.warn("PoE 젬 스펙 변경 조회 실패: {}", e.toString());
+      }
+    }
+    model.addAttribute("specChanges", specChanges);
     model.addAttribute(
         "changes",
         prev == null

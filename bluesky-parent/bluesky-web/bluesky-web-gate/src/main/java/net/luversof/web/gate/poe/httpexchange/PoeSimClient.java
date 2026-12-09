@@ -28,4 +28,10 @@ public interface PoeSimClient {
   /** 보관된 랭킹 시즌(새 것 먼저). */
   @GetExchange("/ranking/seasons")
   java.util.List<String> rankingSeasons();
+
+  /** from 시즌 대비 to 시즌에 스펙이 바뀐 젬(slug → 바뀐 점, 12-10). 스펙 보관본이 없으면 빈 맵. */
+  @GetExchange("/ranking/spec-changes")
+  java.util.Map<String, java.util.List<PoeJobStatus.SpecChange>> rankingSpecChanges(
+      @org.springframework.web.bind.annotation.RequestParam String from,
+      @org.springframework.web.bind.annotation.RequestParam String to);
 }

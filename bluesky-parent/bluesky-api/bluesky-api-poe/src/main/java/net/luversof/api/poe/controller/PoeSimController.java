@@ -90,4 +90,17 @@ public class PoeSimController {
   public List<String> rankingSeasons() {
     return poeSimService.rankingSeasons();
   }
+
+  /**
+   * 시즌 간 젬 스펙 변경 조회
+   *
+   * <p>from 시즌 대비 to 시즌에 스펙(20레벨 · 품질 20)이 바뀐 젬만, slug → 바뀐 점. 스펙 보관본이 없는 시즌이면 빈 맵.
+   */
+  @GetMapping("/ranking/spec-changes")
+  public java.util.Map<String, List<net.luversof.api.poe.service.PoeGemSpecDiff.Change>>
+      rankingSpecChanges(
+          @org.springframework.web.bind.annotation.RequestParam String from,
+          @org.springframework.web.bind.annotation.RequestParam String to) {
+    return poeSimService.specChanges(from, to);
+  }
 }

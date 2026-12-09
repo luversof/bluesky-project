@@ -48,6 +48,23 @@ public final class PoeJobStatus {
   /** {@code GET /api/poe/sim/ranking} */
   public record SimRanking(String patch, List<PoeGemRank> ranking) {}
 
+  /**
+   * {@code GET /api/poe/sim/ranking/spec-changes} 한 건(12-10) — kind: field(key = 수치 이름) ·
+   * damage(after = 증감 %) · line · quality(before 가 null 이면 새 문장, after 가 null 이면 빠진 문장).
+   */
+  public record SpecChange(
+      String kind, String key, String before, String after, String beforeKo, String afterKo) {
+
+    /** 화면 언어의 전 · 후 */
+    public String beforeText(boolean ko) {
+      return ko && beforeKo != null ? beforeKo : before;
+    }
+
+    public String afterText(boolean ko) {
+      return ko && afterKo != null ? afterKo : after;
+    }
+  }
+
   /** {@code GET /api/poe/extract/status} */
   public record Extract(
       boolean available,

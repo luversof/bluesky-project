@@ -198,9 +198,6 @@
 				<div id="poeSimRanking"></div>
 			</div>
 
-			<!-- 젬 상세 레이어 컨테이너 (htmx 로 채워짐) -->
-			<div id="poeGemDetail"></div>
-
 			<!-- 추가 스킬/유니크 멀티셀렉트를 공간절약형 드롭다운+검색으로 향상 -->
 			<script src="/js/poe/multiSelect.js"></script>
 			<%-- 탭 전환 — 패널 표시 토글만 한다(페이지 이동 없음). 선택은 ?tab= 과 sessionStorage 에 남겨

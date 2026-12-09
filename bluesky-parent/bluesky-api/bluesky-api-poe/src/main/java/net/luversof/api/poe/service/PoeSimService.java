@@ -115,6 +115,25 @@ public class PoeSimService {
         });
   }
 
+  /** 두 시즌 사이에 스펙이 바뀐 젬(slug → 바뀐 점, 12-10). 어느 시즌이든 스펙 보관본이 없으면 빈 맵. */
+  public java.util.Map<String, List<PoeGemSpecDiff.Change>> specChanges(String from, String to) {
+    return PoeGemSpecDiff.compare(specFile(from), specFile(to));
+  }
+
+  private PoeGemSpecDiff.SpecFile specFile(String season) {
+    return seasons
+        .readSpecs(season)
+        .map(json -> {
+          try {
+            return JsonMapper.builder().build().readValue(json, PoeGemSpecDiff.SpecFile.class);
+          } catch (RuntimeException e) {
+            logger.warn("PoE 젬 스펙 시즌 해석 실패: {}", season, e);
+            return null;
+          }
+        })
+        .orElse(null);
+  }
+
   /** 시즌 랭킹 한 벌(밖으로 내보내는 모양). */
   public record PoeGemRankingSnapshot(String patch, List<PoeGemRank> ranking) {}
 
