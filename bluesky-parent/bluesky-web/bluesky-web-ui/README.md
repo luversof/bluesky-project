@@ -43,3 +43,20 @@ bluesky 웹 화면(jte + Tailwind v4)이 함께 쓰는 CSS. daisyUI 를 쓰지 �
 - dynamiccrud2: `src/main/frontend` 에서 `npm run build`.
 
 gate 의 CSS 원본 검사 테스트는 `GateCss.source()`(토큰 + 컴포넌트 + main.css 를 가져오는 순서대로 이은 글자)를 읽는다. 대비 기준(입력칸 경계 3:1, 글자 4.5:1)도 여기서 잰다.
+
+## 화면 부품(jte) · 공통 동작(js)
+
+`jte/_components/*.jte`(카드 · 도움말 · 안내 · combobox · 추가형 목록 · 테마 단추 · 모두 펼치기 · 접기 등)와 `js/ui.js`(그 부품들이 다는 `data-*` 표식에 반응하는 동작)의 원본도 여기다. 쓰는 앱은 복사본을 갖는다 - jte 는 앱 안에서 컴파일되고 Maven 모듈 의존을 만들지 않기 위해서다.
+
+- 원본 jte 는 dynamiccrud2 모양이다: 문구는 `Msg.t("키")`, 키와 값은 `jte/ui-messages.properties` · `ui-messages_en.properties`.
+- dynamiccrud2 는 그대로 복사한다. 앱의 `messages*.properties` 에 같은 키 · 값이 있어야 한다.
+- bluesky-cloud 의 config-admin 은 `Msg.t` 를 한국어 글자로 바꿔 복사한다(다국어 없음).
+- `js/ui.js` 는 그대로 복사한다. 앱 전용 동작은 앱의 다른 파일(dynamiccrud2 는 `js/dc2.js`)에 둔다. 테마 저장 키는 `<html data-theme-key>`.
+
+복사본은 앱에서 고치지 않는다. 원본을 고친 뒤 각 앱에서 다시 만든다:
+
+```
+mvn test -Dtest=SharedUiCopyTest -Dui.sync=true
+```
+
+앱의 `SharedUiCopyTest` 는 복사본이 원본과 다르면 실패한다. config-admin 의 것은 bluesky-project 가 옆 폴더(`../bluesky-project`)에 없으면(Jenkins) 건너뛴다.

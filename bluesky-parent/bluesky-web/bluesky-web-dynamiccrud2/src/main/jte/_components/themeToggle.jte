@@ -1,3 +1,4 @@
+<%-- bluesky-web-ui/jte/_components/themeToggle.jte 복사본. 여기서 고치지 말고 원본을 고친 뒤 mvn test -Dtest=SharedUiCopyTest -Dui.sync=true --%>
 <%-- 라이트 · 다크 전환 단추(js/ui.js). 처음 값은 layout 머리의 짧은 스크립트가 그리기 전에 정한다 --%>
 @import static net.luversof.web.dynamiccrud2.config.Msg.t
 

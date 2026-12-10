@@ -27,7 +27,7 @@
 !{var section = !showUser ? null : path.startsWith("/admin") ? "admin" : path.equals("/guide") ? "guide" : null;}
 
 <!DOCTYPE html>
-<html lang="${net.luversof.web.dynamiccrud2.config.Msg.locale().getLanguage()}">
+<html lang="${net.luversof.web.dynamiccrud2.config.Msg.locale().getLanguage()}" data-theme-key="dc2-theme">
 <head>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -103,6 +103,7 @@
 	<script src="/webjars/htmx.org/dist/htmx.min.js"></script>
 	<script src="/js/htmx-errors.js" defer></script>
 	<script src="/js/ui.js" defer></script>
+	<script src="/js/dc2.js" defer></script>
 	<script src="/js/toggle.js" defer></script>
 	<script src="/js/reorder.js" defer></script>
 	<script src="/js/netcopy.js" defer></script>
