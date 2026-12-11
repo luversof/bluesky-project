@@ -78,7 +78,7 @@
 								!{ java.util.List<net.luversof.web.gate.poe.dto.PoeJobStatus.SpecChange> spec = specChanges.get(rankEntry.slug()); }
 								<td class="text-xs min-w-48 max-w-80" data-spec-change>
 									@if(spec == null || spec.isEmpty())
-										<span class="text-base-content/40">-</span>
+										<span class="text-base-content/60">-</span>
 									@elseif(spec.size() <= 2)
 										@template.poe.specChangeList(changes = spec, ko = ko)
 									@else

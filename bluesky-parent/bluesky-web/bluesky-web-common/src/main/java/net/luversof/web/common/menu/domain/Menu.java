@@ -77,10 +77,12 @@ public class Menu {
   }
 
   public boolean isCurrentMenu() {
-    var requestUri =
-        ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes())
-            .getRequest()
-            .getRequestURI();
+    // 요청 밖에서 그리면(메일 · 화면 테스트 등) 현재 메뉴가 없다
+    if (!(RequestContextHolder.getRequestAttributes()
+        instanceof ServletRequestAttributes attributes)) {
+      return false;
+    }
+    var requestUri = attributes.getRequest().getRequestURI();
     if (activeUrlPattern != null) {
       return Pattern.compile(activeUrlPattern).matcher(requestUri).matches();
     }

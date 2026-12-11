@@ -46,7 +46,7 @@ class EnglishNarrowReflowTest {
   @Test
   void 숨은_말풍선은_자리를_차지하지_않는다() throws IOException {
     String css =
-        Files.readString(Path.of("src/main/frontend/main.css"), StandardCharsets.UTF_8)
+        Files.readString(Path.of("../bluesky-web-ui/components/misc.css"), StandardCharsets.UTF_8)
             .replaceAll("\\s+", " ");
     assertThat(css)
         .contains("transition: opacity .12s, visibility 0s linear .2s, scale 0s linear .2s;")
@@ -76,7 +76,7 @@ class EnglishNarrowReflowTest {
         .contains("<h1 class=\"${size} font-semibold wrap-anywhere\">${title}</h1>")
         .as("제목 줄이 안 접히면 제목이 0 폭으로 눌리고 오른쪽 동작이 화면을 민다")
         .contains(
-            "<div class=\"flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-3\">");
+            "<div class=\"page-header flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-3\">");
     assertThat(read("stock/htmx/fragments/detailNavSwitcher.jte"))
         .as("\"Other accounts\" 단추(글꼴 200% 300px 넘음) - 좁은 폭에서 줄을 바꾼다")
         .contains("<span class=\"whitespace-nowrap max-sm:whitespace-normal max-sm:break-keep\">");
