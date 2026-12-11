@@ -16,6 +16,8 @@
 		<bluesky-project.version>0.0.1-SNAPSHOT</bluesky-project.version>
 		<poi-ooxml.version>6.0.0</poi-ooxml.version>
 		<jsqlparser.version>5.4</jsqlparser.version>
+		<theme-change.version>2.5.0</theme-change.version>
+		<htmx.version>2.0.4</htmx.version>
 		<jte.version>3.2.5</jte.version>
 	</properties>
 
@@ -69,6 +71,11 @@
 			</dependency>
 			<dependency>
 				<groupId>net.luversof</groupId>
+				<artifactId>bluesky-api-common</artifactId>
+				<version>${bluesky-project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>net.luversof</groupId>
 				<artifactId>bluesky-web-common</artifactId>
 				<version>${bluesky-project.version}</version>
 			</dependency>
@@ -90,6 +97,19 @@
 				<artifactId>jsqlparser</artifactId>
 				<version>${jsqlparser.version}</version>
 			</dependency>
+
+			<!-- (s) webjars -->
+			<dependency>
+				<groupId>org.webjars.npm</groupId>
+				<artifactId>theme-change</artifactId>
+				<version>${theme-change.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.webjars.npm</groupId>
+				<artifactId>htmx.org</artifactId>
+				<version>${htmx.version}</version>
+			</dependency>
+			<!-- (e) webjars -->
 
 			<!-- (s) jte -->
 			<dependency>

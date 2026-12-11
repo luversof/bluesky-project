@@ -111,12 +111,10 @@
 		<dependency>
 			<groupId>org.webjars.npm</groupId>
 			<artifactId>theme-change</artifactId>
-			<version>2.5.0</version>
 		</dependency>
 		<dependency>
 			<groupId>org.webjars.npm</groupId>
 			<artifactId>htmx.org</artifactId>
-			<version>2.0.4</version>
 		</dependency>
 		<!-- (e) webjars -->
 
