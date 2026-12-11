@@ -16,6 +16,7 @@
 		<bluesky-project.version>0.0.1-SNAPSHOT</bluesky-project.version>
 		<poi-ooxml.version>6.0.0</poi-ooxml.version>
 		<jsqlparser.version>5.4</jsqlparser.version>
+		<jte.version>3.2.5</jte.version>
 	</properties>
 
 	<modules>
@@ -90,8 +91,70 @@
 				<version>${jsqlparser.version}</version>
 			</dependency>
 
+			<!-- (s) jte -->
+			<dependency>
+				<groupId>gg.jte</groupId>
+				<artifactId>jte-spring-boot-starter-4</artifactId>
+				<version>${jte.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>gg.jte</groupId>
+				<artifactId>jte-models</artifactId>
+				<version>${jte.version}</version>
+			</dependency>
+			<!-- (e) jte -->
 		</dependencies>
 	</dependencyManagement>
+	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>gg.jte</groupId>
+					<artifactId>jte-maven-plugin</artifactId>
+					<version>${jte.version}</version>
+					<executions>
+						<execution>
+							<id>jte-generate</id>
+							<phase>generate-sources</phase>
+							<goals>
+								<goal>generate</goal>
+							</goals>
+							<configuration>
+								<sourceDirectory>${project.basedir}/src/main/jte</sourceDirectory>
+								<contentType>Html</contentType>
+								<binaryStaticContent>true</binaryStaticContent>
+								<targetResourceDirectory>${project.build.directory}/generated-sources/jte</targetResourceDirectory>
+							</configuration>
+						</execution>
+					</executions>
+				</plugin>
+				<!-- jte 가 만든 정적 내용(.bin)을 리소스로 넣는다 -->
+				<plugin>
+					<groupId>org.codehaus.mojo</groupId>
+					<artifactId>build-helper-maven-plugin</artifactId>
+					<executions>
+						<execution>
+							<id>add-resource</id>
+							<phase>generate-resources</phase>
+							<goals>
+								<goal>add-resource</goal>
+							</goals>
+							<configuration>
+								<resources>
+									<resource>
+										<directory>${project.build.directory}/generated-sources/jte</directory>
+										<includes>
+											<include>**/*.bin</include>
+										</includes>
+									</resource>
+								</resources>
+							</configuration>
+						</execution>
+					</executions>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+	</build>
 
 	<profiles>
 		<profile>
