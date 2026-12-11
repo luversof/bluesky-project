@@ -6,7 +6,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestClientBuilderConfigurer;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
@@ -31,27 +30,39 @@ public class ClientCommonAutoConfiguration {
     return builder.build();
   }
 
+  /**
+   * 이름 없이 {@link RestClient.Builder} 를 받는 쪽(Eureka 클라이언트 등)이 쓴다. 우리 API 오류 처리기를 붙이지 않는다: Eureka 는
+   * heartbeat 의 404 를 보고 다시 등록하는데, 처리기가 먼저 예외로 바꾸면 Eureka 서버가 재시작한 뒤 다시 등록하지 못한다.
+   */
   @Bean
   @Scope("prototype")
   @Primary
-  RestClient.Builder restClientBuilder(RestClientBuilderConfigurer restClientBuilderConfigurer) {
+  RestClient.Builder defaultRestClientBuilder(
+      RestClientBuilderConfigurer restClientBuilderConfigurer) {
     return restClientBuilderConfigurer.configure(RestClient.builder());
+  }
+
+  @Bean
+  @Scope("prototype")
+  RestClient.Builder restClientBuilder(
+      RestClientBuilderConfigurer restClientBuilderConfigurer, JsonMapper jsonMapper) {
+    return apiBuilder(restClientBuilderConfigurer, jsonMapper);
   }
 
   @Bean
   @Scope("prototype")
   @LoadBalanced
   RestClient.Builder blueskyRestClientBuilder(
-      RestClientBuilderConfigurer restClientBuilderConfigurer) {
-    return restClientBuilderConfigurer.configure(RestClient.builder());
+      RestClientBuilderConfigurer restClientBuilderConfigurer, JsonMapper jsonMapper) {
+    return apiBuilder(restClientBuilderConfigurer, jsonMapper);
   }
 
-  @Bean
-  RestClientCustomizer clientCommonRestClientCustomizer(JsonMapper jsonMapper) {
-    return builder -> {
-      builder.defaultStatusHandler(
-          HttpStatusCode::isError, new BlueskyClientResponseErrorHandler(jsonMapper));
-    };
+  private static RestClient.Builder apiBuilder(
+      RestClientBuilderConfigurer restClientBuilderConfigurer, JsonMapper jsonMapper) {
+    return restClientBuilderConfigurer
+        .configure(RestClient.builder())
+        .defaultStatusHandler(
+            HttpStatusCode::isError, new BlueskyClientResponseErrorHandler(jsonMapper));
   }
 
   @Bean
