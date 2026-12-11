@@ -29,6 +29,9 @@ management:
   
 
 
+# Config Admin 의 Pod 화면이 부르는 POST /actuator/blueskyRefresh 를 연다(bluesky-boot 는 켠 앱에만 연다)
+bluesky-boot.cloud.refresh.enabled: true
+
 logging:
   pattern.correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]" 
   include-application-name: false
