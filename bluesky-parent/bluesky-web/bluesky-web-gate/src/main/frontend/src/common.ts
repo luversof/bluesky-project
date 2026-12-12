@@ -838,7 +838,8 @@ document.addEventListener("htmx:configRequest", (event: any) => {
 		if (event.target?.id !== "poePreview") return;
 		// 방금 스왑된 레이어를 URL 키로 캐시 → 다음 호출 때 재사용(재요청 없음)
 		const url = event.detail?.requestConfig?.elt?.getAttribute?.("hx-get");
-		if (url && host && host.innerHTML) layerCache.set(url, host.innerHTML);
+		// 서비스 호출 실패 안내(api-error)는 캐시하지 않는다 — 예전엔 배포 직후 한 번 실패하면 새로 고칠 때까지 같은 오류만 다시 떴다(12-13).
+		if (url && host && host.innerHTML && !host.querySelector('[data-alert="api-error"]')) layerCache.set(url, host.innerHTML);
 		if (active) position(active);
 	});
 	window.addEventListener("scroll", hide, true);
