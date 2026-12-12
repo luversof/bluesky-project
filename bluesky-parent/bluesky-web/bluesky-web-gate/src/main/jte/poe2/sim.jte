@@ -174,7 +174,6 @@
 			<div data-poe2-sim-panel="ranking" class="surface hidden space-y-3 p-4">
 				@template.poe2.htmx.rankingWrap()
 				<div id="poe2SimRanking"></div>
-				<div id="poe2GemDetail"></div>
 			</div>
 
 			<%-- 메인 스킬 검색형 선택 — PoE1 과 같은 위젯(단일 선택 모드) --%>

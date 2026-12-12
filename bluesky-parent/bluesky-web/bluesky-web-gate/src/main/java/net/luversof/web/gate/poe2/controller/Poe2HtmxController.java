@@ -462,7 +462,7 @@ public class Poe2HtmxController {
     } catch (RuntimeException e) {
       logger.warn("PoE2 젬 랭킹 조회 실패: {}", e.toString());
     }
-    java.util.List<Poe2.SimGemRank> rows =
+    java.util.List<net.luversof.web.gate.poe.dto.PoeGemRank> rows =
         data == null || data.ranking() == null ? java.util.List.of() : data.ranking();
     String viewed = season.isBlank() && !seasons.isEmpty() ? seasons.get(0) : season;
     String vs =
@@ -477,7 +477,7 @@ public class Poe2HtmxController {
         logger.warn("PoE2 젬 랭킹 비교 시즌 조회 실패 {}: {}", vs, e.toString());
       }
     }
-    java.util.List<Poe2.SimGemRank> prevRows =
+    java.util.List<net.luversof.web.gate.poe.dto.PoeGemRank> prevRows =
         prev == null || prev.ranking() == null ? java.util.List.of() : prev.ranking();
     model.addAttribute("ranking", rows);
     model.addAttribute("rankingPatch", data == null || data.patch() == null ? "" : data.patch());
@@ -488,10 +488,10 @@ public class Poe2HtmxController {
     model.addAttribute(
         "changes",
         net.luversof.web.gate.poe.RankCompare.compare(
-            rows.stream().map(Poe2.SimGemRank::slug).toList(),
-            rows.stream().map(Poe2.SimGemRank::dps).toList(),
-            prevRows.stream().map(Poe2.SimGemRank::slug).toList(),
-            prevRows.stream().map(Poe2.SimGemRank::dps).toList()));
+            rows.stream().map(net.luversof.web.gate.poe.dto.PoeGemRank::slug).toList(),
+            rows.stream().map(net.luversof.web.gate.poe.dto.PoeGemRank::dps).toList(),
+            prevRows.stream().map(net.luversof.web.gate.poe.dto.PoeGemRank::slug).toList(),
+            prevRows.stream().map(net.luversof.web.gate.poe.dto.PoeGemRank::dps).toList()));
     return "poe2/htmx/ranking";
   }
 

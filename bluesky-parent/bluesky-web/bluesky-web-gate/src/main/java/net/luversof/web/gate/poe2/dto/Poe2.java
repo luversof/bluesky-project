@@ -986,19 +986,12 @@ public final class Poe2 {
       // 전직 한국어 이름(10-03 C57) — 옛 API 응답엔 없어 null 이면 영문
       String ascendancyKo) {}
 
-  /** 젬 DPS 랭킹 한 건 — API Poe2SimRankingService.GemRank(PoE1 PoeGemRank 와 같은 필드). */
-  public record SimGemRank(
-      String slug,
-      String name,
-      String nameKo,
-      String color,
-      List<String> tagsKo,
-      String weapon,
-      double dps,
-      double averageDamage,
-      double speed) {}
-
-  public record SimRankingData(String patch, List<SimGemRank> ranking) {}
+  /**
+   * 젬 DPS 랭킹 — 한 건은 API Poe2SimRankingService.GemRank 로, 필드가 PoE1 과 같아 PoeGemRank 를 같이 쓴다(공용 표
+   * poe/simRankingTable).
+   */
+  public record SimRankingData(
+      String patch, List<net.luversof.web.gate.poe.dto.PoeGemRank> ranking) {}
 
   public record SimRankingStatus(
       boolean available,

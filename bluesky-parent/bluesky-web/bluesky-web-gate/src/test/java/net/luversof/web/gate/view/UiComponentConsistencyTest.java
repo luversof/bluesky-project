@@ -207,6 +207,30 @@ class UiComponentConsistencyTest {
   }
 
   /**
+   * 젬 DPS 랭킹의 배치 상태 · 순위 표는 PoE1 · PoE2 가 공용 simStatusPanel · simRankingTable 하나씩을 쓴다. PoE2 가 PoE1
+   * 을 통째로 베껴 두 벌이 되었고, 순위 행 동작(호버 레이어 · 상세 링크)과 영문명 표시가 갈렸다(2026-12-13).
+   */
+  @Test
+  void 젬_랭킹_상태와_순위_표는_공용_조각_하나() throws IOException {
+    List<String> status = new ArrayList<>();
+    List<String> table = new ArrayList<>();
+    try (Stream<Path> walk = Files.walk(JTE)) {
+      for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
+        String src = Files.readString(p, StandardCharsets.UTF_8);
+        String rel = JTE.relativize(p).toString().replace('\\', '/');
+        if (src.contains("poe.sim.run")) {
+          status.add(rel);
+        }
+        if (src.contains("poe.sim.col.rank")) {
+          table.add(rel);
+        }
+      }
+    }
+    assertThat(status).containsExactly("poe/simStatusPanel.jte");
+    assertThat(table).containsExactly("poe/simRankingTable.jte");
+  }
+
+  /**
    * 설명 아이콘(원 안 물음표)은 공용 helpIcon 하나로 그린다. 값 설명(ui/infoTip)만 ⓘ 를 따로 그려 도움말 단추와 모양이 갈렸다(2026-12-13).
    */
   @Test
