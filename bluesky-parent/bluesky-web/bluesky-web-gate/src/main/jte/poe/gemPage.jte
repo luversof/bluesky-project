@@ -25,18 +25,19 @@
 	profile = profile,
 	contentPoe = @`
 		<div class="space-y-4">
-			<div class="flex flex-wrap items-baseline gap-3">
+			@template._components.pageHeader(title = displayName, size = "text-2xl", cssClass = "", before = @`
 				<a href="/poe" class="link link-hover text-sm text-base-content/60">← ${MessageUtil.getMessage("poe.gems.title")}</a>
-				<h1 class="text-2xl font-semibold">${displayName}</h1>
+			`, after = @`
 				@if(ko)<span class="text-base-content/60 text-sm">${gem.name()}</span>@endif
 				<span class="badge badge-ghost">${patchLabel}</span>
+			`, actions = @`
 				@if(gem.isVaal())
 					<%-- 바알 스킬은 브라우저 표시 전용 — 소울/지속 업타임 미모델링으로 최적화기에서 제외한다 --%>
-					<span class="ml-auto text-2xs px-2 py-1 rounded bg-[#d20000]/12 text-[#d20000] border border-[#d20000]/40" title="${ko ? "바알 스킬은 소울/지속 업타임을 모델링하지 않아 최적화기에서 제외됩니다" : "Vaal skills are excluded from the optimizer (souls/uptime not modeled)"}">${ko ? "바알 스킬 · 타락 (브라우저 전용)" : "Vaal skill · corrupted (browse only)"}</span>
+					<span class="text-2xs px-2 py-1 rounded bg-[#d20000]/12 text-[#d20000] border border-[#d20000]/40" title="${ko ? "바알 스킬은 소울/지속 업타임을 모델링하지 않아 최적화기에서 제외됩니다" : "Vaal skills are excluded from the optimizer (souls/uptime not modeled)"}">${ko ? "바알 스킬 · 타락 (브라우저 전용)" : "Vaal skill · corrupted (browse only)"}</span>
 				@elseif(!gem.isSupport())
-					<a class="btn btn-sm btn-primary btn-outline ml-auto" href="/poe/sim?skills=${gem.slug()}">${MessageUtil.getMessage("poe.gems.optimize")}</a>
+					<a class="btn btn-sm btn-primary btn-outline" href="/poe/sim?skills=${gem.slug()}">${MessageUtil.getMessage("poe.gems.optimize")}</a>
 				@endif
-			</div>
+			`)
 			<%-- 종류 · 색 배지 — PoE2 젬 상세와 같은 줄(10-12 C283) --%>
 			<div class="flex flex-wrap gap-2 text-xs" data-gem-badges>
 				<span class="badge badge-ghost">${MessageUtil.getMessage(gem.isSupport() ? "poe.gems.type.support" : "poe.gems.type.active")}</span>

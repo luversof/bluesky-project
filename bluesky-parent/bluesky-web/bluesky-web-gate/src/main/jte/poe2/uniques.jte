@@ -28,7 +28,7 @@
 	contentPoe = @`
 		<div class="space-y-4">
 			@template.poe2.header(title = pageTitle, meta = meta)
-			@template.poe2.itemTabs(active = "uniques")
+			@template.poe.itemTabs(activeTab = "uniques", base = "/poe2")
 			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">
 				<form id="poe2UniqueFilter" class="flex flex-wrap gap-2 items-center"
 				      hx-get="/poe2/htmx/uniques" hx-target="#poe2UniqueList" hx-swap="innerHTML"

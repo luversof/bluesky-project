@@ -34,12 +34,11 @@
 	profile = profile,
 	contentPoe = @`
 		<div class="space-y-4">
-			<div class="flex flex-wrap items-baseline gap-3">
-				<h1 class="text-2xl font-semibold">${pageTitle}</h1>
+			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
 				<span class="badge badge-ghost">${patchLabel}</span>
 				<span class="text-sm text-base-content/60">${ko ? "패시브 스킬을 교체하는 카루이 문신 — " : "Karui tattoos replace passive nodes — "}<a class="link link-hover text-primary" href="/poe/tree">${ko ? "트리 에디터에서 우클릭으로 적용 →" : "apply in tree editor →"}</a></span>
 				<span class="text-xs font-mono text-base-content/60">${tattoos.size()}</span>
-			</div>
+			`)
 
 			<%-- 타입 칩 + 검색 — 클라이언트 필터(데이터 169건이라 서버 왕복 불필요) --%>
 			<div class="flex flex-wrap items-center gap-1.5 rounded-box bg-base-100 p-3 shadow-sm">

@@ -27,17 +27,18 @@
 	profile = profile,
 	contentPoe = @`
 		<div class="space-y-4">
-			<div class="flex flex-wrap items-baseline gap-3">
+			@template._components.pageHeader(title = displayName, size = "text-2xl", cssClass = "", before = @`
 				<a href="/poe/uniques" class="link link-hover text-sm text-base-content/60">← ${MessageUtil.getMessage("poe.uniques.title")}</a>
-				<h1 class="text-2xl font-semibold">${displayName}</h1>
+			`, after = @`
 				@if(ko)<span class="text-base-content/60 text-sm">${item.name()}</span>@endif
 				<span class="badge badge-ghost">${patchLabel}</span>
 				<%-- 거래소에서 찾기(10-08 C173 — 빌드 화면 거래소 링크와 같은 쿼리: 이름 · 즉시 구입 · 가격순) + 최적화 단추. 주얼처럼 최적화 단추가 없는 고유도 거래소는 보인다 --%>
-				<div class="ml-auto flex flex-wrap items-center gap-2">
 					<a class="btn btn-sm btn-outline" target="_blank" rel="noopener" data-unique-trade href="${net.luversof.web.gate.poe.PoeText.tradeUrl(net.luversof.web.gate.poe.PoeText.uniqueTradeQuery(item.nameKo(), item.name()))}" title="${MessageUtil.getMessage("poe.uniques.trade.title")}">${MessageUtil.getMessage("poe.common.trade.find")}</a>
 					@template.poe.htmx.optimizeUniqueLink(item = item, variant = variant)
 				</div>
-			</div>
+			`, actions = @`
+				<div class="flex flex-wrap items-center gap-2">
+			`)
 
 			<div class="flex flex-wrap gap-6 items-start">
 				<%-- 아이템 그림 — PoE2 고유 상세와 같은 자리(10-01: PoE2 에만 있었다). 고유 그림이 없으면 베이스 그림(목록과 같은 폴백) --%>

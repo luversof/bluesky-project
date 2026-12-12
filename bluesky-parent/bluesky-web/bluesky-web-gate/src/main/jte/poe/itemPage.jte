@@ -30,16 +30,17 @@
 	profile = profile,
 	contentPoe = @`
 		<div class="space-y-4">
-			<div class="flex flex-wrap items-baseline gap-3">
+			@template._components.pageHeader(title = displayName, size = "text-2xl", cssClass = "", before = @`
 				<a href="/poe/items" class="link link-hover text-sm text-base-content/60">← ${MessageUtil.getMessage("poe.items.title")}</a>
-				<h1 class="text-2xl font-semibold">${displayName}</h1>
+			`, after = @`
 				@if(ko)<span class="text-base-content/60 text-sm">${item.name()}</span>@endif
 				<span class="badge badge-ghost">${patchLabel}</span>
 				<%-- 거래소에서 찾기(10-08 C174, 고유 상세 C173 의 짝) — 이 베이스의 고유 아닌 아이템 · 즉시 구입 · 가격순. 거래소 사전에 없는 베이스(tradable=false, 더는 안 떨어지는 옛 베이스 등)는 숨긴다 --%>
+			`, actions = @`
 				@if(!Boolean.FALSE.equals(item.tradable()))
-				<a class="btn btn-sm btn-outline ml-auto" target="_blank" rel="noopener" data-base-trade href="${PoeText.tradeUrl(PoeText.baseTradeQuery(item.nameKo(), item.name()))}" title="${MessageUtil.getMessage("poe.items.trade.title")}">${MessageUtil.getMessage("poe.common.trade.find")}</a>
+				<a class="btn btn-sm btn-outline" target="_blank" rel="noopener" data-base-trade href="${PoeText.tradeUrl(PoeText.baseTradeQuery(item.nameKo(), item.name()))}" title="${MessageUtil.getMessage("poe.items.trade.title")}">${MessageUtil.getMessage("poe.common.trade.find")}</a>
 				@endif
-			</div>
+			`)
 
 			<%-- 아이템 그림 + 상세 레이어(게임 툴팁) — 그림은 PoE2 베이스 상세와 같은 자리(10-01: PoE2 에만 있었다). 모드 등급표는 아래 "전체 제작 모드". --%>
 			<div class="flex flex-wrap items-start gap-6">

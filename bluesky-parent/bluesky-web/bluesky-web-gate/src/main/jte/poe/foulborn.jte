@@ -28,14 +28,13 @@
 	profile = profile,
 	contentPoe = @`
 		<div class="space-y-4">
-			<div class="flex flex-wrap items-baseline gap-3">
-				<h1 class="text-2xl font-semibold">${pageTitle}</h1>
+			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
 				<span class="badge badge-ghost">${patchLabel}</span>
 				<span class="text-sm text-base-content/60">${ko
 					? "삿된 고유 아이템에서 원래 속성 하나 대신 붙는 속성"
 					: "Modifiers a Foulborn unique has in place of one of its original modifiers"}</span>
 				<span class="text-xs font-mono text-base-content/60">${groups.size()} / ${modCount}</span>
-			</div>
+			`)
 
 			<%-- ⚠ 이름이 아니라 토큰을 보여준다. 원본 데이터에 "이 토큰이 어느 유니크인지" 매핑이 없어서
 			     (Jewel85 같은 GGG 내부 식별자만 존재) 추측으로 이름을 붙이지 않는다. 사용자가 오해하지 않게

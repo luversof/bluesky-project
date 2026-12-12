@@ -21,11 +21,10 @@
 	profile = profile,
 	contentPoe = @`
 		<div id="poeRegex" class="space-y-4" data-authenticated="${isAuthenticated}" data-locale="${ko ? "ko" : "en"}">
-			<div class="flex flex-wrap items-baseline gap-3">
-				<h1 class="text-2xl font-semibold">${pageTitle}</h1>
+			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
 				<span class="badge badge-ghost">${patchLabel}</span>
 				<span class="text-sm text-base-content/60">${MessageUtil.getMessage("poe.regex.desc")}</span>
-			</div>
+			`)
 
 			<%-- 결과 · 저장 · 조건을 한 덩어리로 상단에 붙인다 — 접두/접미 목록을 스크롤해도 바로 위까지 따라온다
 			     (navbar 가 sticky top-0 h-16 이라 그 아래에). 저장 목록이 길어져도 화면을 다 덮지 않게 70vh 안에서 스크롤 --%>

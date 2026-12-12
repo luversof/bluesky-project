@@ -41,10 +41,9 @@
 	profile = profile,
 	contentPoe = @`
 		<div class="space-y-4">
-			<div class="flex flex-wrap items-baseline gap-3">
-				<h1 class="text-2xl font-semibold">${pageTitle}</h1>
+			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
 				<span class="badge badge-ghost">${patchLabel}</span>
-			</div>
+			`)
 
 
 			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">

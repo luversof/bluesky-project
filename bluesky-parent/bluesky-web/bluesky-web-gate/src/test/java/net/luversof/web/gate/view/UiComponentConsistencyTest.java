@@ -97,6 +97,35 @@ class UiComponentConsistencyTest {
     assertThat(out).as("@template._components.card 로").isEmpty();
   }
 
+  /**
+   * 화면 제목(h1)은 공용 pageHeader 로만 그린다. PoE 화면 20곳이 "flex items-baseline gap-3 + h1" 줄을 저마다 짜 PoE2 머리와
+   * 간격 · 줄바꿈이 갈렸다(2026-12-12). 예외: 시뮬레이터 소개 상자(제목 줄이 아니라 큰 소개 카드)와 오류 화면의 알림 안 제목.
+   */
+  @Test
+  void 화면_제목은_공용_pageHeader_로_그린다() throws IOException {
+    List<String> out = new ArrayList<>();
+    try (Stream<Path> walk = Files.walk(JTE)) {
+      for (Path p :
+          walk.filter(x -> x.toString().endsWith(".jte"))
+              .filter(x -> !x.startsWith(JTE.resolve("_components")))
+              .filter(x -> !x.startsWith(JTE.resolve("dev")) && !x.equals(JTE.resolve("dev.jte")))
+              .filter(x -> !x.equals(JTE.resolve("stock/simulator.jte")))
+              .filter(x -> !x.equals(JTE.resolve("stock/pageError.jte")))
+              .toList()) {
+        String[] lines =
+            Files.readString(p, StandardCharsets.UTF_8)
+                .replaceAll("(?s)<%--.*?--%>", "")
+                .split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+          if (lines[i].contains("<h1") && !lines[i].contains("sr-only")) {
+            out.add(JTE.relativize(p).toString().replace('\\', '/') + ":" + (i + 1));
+          }
+        }
+      }
+    }
+    assertThat(out).as("@template._components.pageHeader 로").isEmpty();
+  }
+
   @Test
   void 가계부는_카드처럼_보이는_상자를_직접_짜지_않는다() throws IOException {
     assertThat(offenders(RAW_BOX, JTE.resolve("bookkeeping")))

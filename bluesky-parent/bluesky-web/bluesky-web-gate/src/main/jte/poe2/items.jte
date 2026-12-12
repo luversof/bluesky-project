@@ -29,7 +29,7 @@
 	contentPoe = @`
 		<div class="space-y-4">
 			@template.poe2.header(title = pageTitle, meta = meta)
-			@template.poe2.itemTabs(active = "items")
+			@template.poe.itemTabs(activeTab = "items", base = "/poe2")
 			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">
 				<form id="poe2ItemFilter" class="flex flex-wrap gap-2 items-center"
 				      hx-get="/poe2/htmx/items" hx-target="#poe2ItemList" hx-swap="innerHTML"

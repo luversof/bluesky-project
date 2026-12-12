@@ -40,8 +40,7 @@
 	menu = "poe2",
 	contentPoe = @`
 		<div class="space-y-4">
-			<div class="flex flex-wrap items-center gap-2">
-				<h1 class="text-2xl font-semibold mr-1">${pageTitle}</h1>
+			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
 				<span class="badge badge-ghost">${MessageUtil.getMessage("poe.admin.version.current")}: ${patch == null ? "-" : patch}</span>
 				@if(latestPatch == null)
 					<span class="badge badge-ghost badge-outline text-base-content/60">${MessageUtil.getMessage("poe.admin.version.unknown")}</span>
@@ -50,8 +49,9 @@
 				@else
 					<span class="badge badge-warning">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.admin.version.outdated"), latestPatch)}</span>
 				@endif
-				<span class="text-xs text-base-content/60 font-mono ml-auto min-w-0 [overflow-wrap:anywhere]">${dataDir}</span>
-			</div>
+			`, actions = @`
+				<span class="text-xs text-base-content/60 font-mono min-w-0 [overflow-wrap:anywhere]">${dataDir}</span>
+			`)
 
 			<%-- 최초 실행 안내: 데이터가 하나도 없을 때(PoE1 과 같은 문구) --%>
 			@if(gems == 0 && uniques == 0 && baseItems == 0 && !hasTree)

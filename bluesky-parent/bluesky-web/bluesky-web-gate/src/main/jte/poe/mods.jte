@@ -32,11 +32,10 @@
 	profile = profile,
 	contentPoe = @`
 		<div class="space-y-4">
-			<div class="flex flex-wrap items-baseline gap-3">
-				<h1 class="text-2xl font-semibold">${pageTitle}</h1>
+			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
 				<span class="badge badge-ghost">${patchLabel}</span>
 				<span class="text-sm text-base-content/60">${MessageUtil.getMessage("poe.mods.desc")}</span>
-			</div>
+			`)
 
 			<%-- 아이템 종류 칩 — 분류별 줄 + 줄 이름. PoE2 모드 화면(poe2/mods.jte)과 같은 묶음 · 순서 · 칩 모양(10-12 C272).
 			     클릭 시 htmx 로 본문 교체 + URL ?itemClass= 동기화 --%>

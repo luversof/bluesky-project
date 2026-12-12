@@ -48,10 +48,9 @@
 	profile = profile,
 	contentPoe = @`
 		<div class="space-y-4">
-			<div class="flex flex-wrap items-baseline gap-3">
-				<h1 class="text-2xl font-semibold">${pageTitle}</h1>
+			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
 				<span class="badge badge-ghost">${patchLabel}</span>
-			</div>
+			`)
 
 			<%-- 최적 조합 탐색 / 젬 DPS 랭킹 탭 — 두 기능이 한 화면에 세로로 쌓여 있어 아래쪽이 잘 안 보였다.
 			     ⚠ 패널은 **둘 다 DOM 에 남긴다**(서버 라우팅 탭이 아니다). 트리 에디터에서 넘어온 treeNodes/masteries/jewels

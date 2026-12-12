@@ -37,7 +37,7 @@
 			<div class="max-w-4xl mx-auto">
 				<!-- 게시글 헤더 -->
 				<div class="bg-base-100 rounded-box shadow-sm p-6 mb-4">
-					<h1 class="text-3xl font-semibold mb-4">${boardArticle.title()}</h1>
+					@template._components.pageHeader(title = boardArticle.title(), size = "text-3xl")
 					
 					<div class="flex items-center justify-between text-sm text-gray-600 pb-4 border-b">
 						<div class="flex items-center gap-4">

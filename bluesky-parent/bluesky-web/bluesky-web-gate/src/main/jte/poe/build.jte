@@ -27,10 +27,9 @@
 	profile = profile,
 	contentPoe = @`
 		<div class="space-y-4">
-			<div class="flex flex-wrap items-baseline gap-3">
-				<h1 class="text-2xl font-semibold">${pageTitle}</h1>
+			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
 				<span class="badge badge-ghost">${patchLabel}</span>
-			</div>
+			`)
 
 			<%-- 코드 해석 · 재계산 · 가이드는 조회라 "처리되었습니다" 성공 토스트를 내지 않는다(PoE2 와 같음, 10-02 C34: 해석 실패 화면에 성공 토스트가 같이 떴다).
 			     결과 칸은 낭독기 알림(aria-live) — 실패 문구가 들린다 --%>

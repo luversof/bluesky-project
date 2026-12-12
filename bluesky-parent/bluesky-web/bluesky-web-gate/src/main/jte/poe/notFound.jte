@@ -18,7 +18,7 @@
 	profile = profile,
 	contentPoe = @`
 		<div class="space-y-4">
-			<h1 class="text-2xl font-semibold">${MessageUtil.getMessage(notFoundMessageKey)}</h1>
+			@template._components.pageHeader(title = MessageUtil.getMessage(notFoundMessageKey), size = "text-2xl", cssClass = "")
 			@template._components.emptyState(message = MessageUtil.getMessage(notFoundMessageKey), hint = notFoundSlug + " — " + MessageUtil.getMessage("poe.notfound.hint"), boxed = true, action = @`<a href="${notFoundListUrl}" class="btn btn-sm btn-outline">${"← " + MessageUtil.getMessage(notFoundListLabelKey)}</a>`)
 		</div>
 	`)
