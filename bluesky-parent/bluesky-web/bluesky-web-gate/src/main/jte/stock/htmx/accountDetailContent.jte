@@ -6,7 +6,6 @@
 @import java.util.List
 @import java.util.Map
 @import java.util.UUID
-@import net.luversof.web.gate.stock.constant.TradeType
 @import net.luversof.web.gate.stock.domain.Account
 @import net.luversof.web.gate.stock.domain.TradeProfit
 @import net.luversof.web.gate.stock.dto.response.TradeResponse
@@ -105,7 +104,6 @@
 	// 세금 0 은 잰 값이지만 표마다 다르게 적혀 있었다 - 배당 이력 · 수익률 표는 이미 "-" 와 사유를 달고,
 	// 상세 두 화면만 "0" 이었다. 실측 2026-09-13: 배당 202 건 중 147 건(72.8%)이 세금 0 이라
 	// 같은 값이 화면마다 달리 보였다. 사유는 title 과 aria-label 에 함께 단다(마우스 전용이 되지 않게).
-	String zeroAmountTitle = MessageUtil.getMessage("stock.dividend.zero.amount.title");
 }
 
 <div id="accountDetailFragment" class="space-y-6" data-page-title="${account != null ? account.name() : MessageUtil.getMessage("stock.account.detail.notfound.title")}">
@@ -348,84 +346,10 @@
 		@endif
 	</div>
 
-	<%-- 매매 내역 --%>
-	<div>
-		<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.page.trade.title")}</h2>
-		@if(trades == null || trades.isEmpty())
-			<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
-			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
-			@template._components.emptyState(message = MessageUtil.getMessage("stock.account.detail.empty.trades"), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
-		@else
-			@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
-				<div class="overflow-x-auto table-head-sticky-xl">
-				<table class="table data-table w-full table-pin-rows pin-top-nav" data-sortable aria-label="${MessageUtil.getMessage("stock.page.trade.title")}">
-					<thead>
-						<tr>
-							<th scope="col">${MessageUtil.getMessage("common.label.date")}</th>
-							<th scope="col">${MessageUtil.getMessage("stock.account.detail.col.stock")}</th>
-							<th scope="col">${MessageUtil.getMessage("stock.item.detail.col.type")}</th>
-							<th scope="col" class="text-right">${MessageUtil.getMessage("common.label.quantity")}</th>
-							<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.item.detail.col.price")}</th>
-							<th scope="col" class="text-right">${MessageUtil.getMessage("stock.item.detail.col.amount")}</th>
-						</tr>
-					</thead>
-					<tbody>
-						@for(TradeResponse trade : trades)
-							!{boolean isBuy = trade.type() == TradeType.BUY;}
-							!{String tName = trade.stockItemName() != null ? trade.stockItemName() : stockNameById.getOrDefault(trade.stockItemId(), "-");}
-							<tr>
-								<td class="tabular-nums whitespace-nowrap date-whole">${trade.tradeDate() != null ? StockZoneUtil.recordedDate(trade.tradeDate(), zone).toString() : "-"}</td>
-								<td class="font-semibold"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${tName}</a></td>
-								<td><span class="badge badge-sm badge-outline ${isBuy ? "badge-error badge-outline" : "badge-info badge-outline"}">${isBuy ? MessageUtil.getMessage("stock.trade.label.buy") : MessageUtil.getMessage("stock.trade.label.sell")}</span></td>
-								<td class="text-right amount-value">${String.format("%,d", trade.quantity())}</td>
-								<td class="text-right amount-value hidden sm:table-cell">${String.format("%,d", StockFormatUtil.displayWon(trade.price()))}</td>
-								<td class="text-right amount-value">${String.format("%,d", StockFormatUtil.displayWon(trade.amount()))}</td>
-							</tr>
-						@endfor
-					</tbody>
-				</table>
-				</div>
-			`)
-		@endif
-	</div>
+	<%-- 매매 내역(종목 열 포함) --%>
+	@template.stock.htmx.fragments.detailTradeTable(trades = trades, zone = zone, rangeMode = rangeMode, emptyKey = "stock.account.detail.empty.trades", stockNameById = stockNameById)
 
-	<%-- 배당 내역 --%>
-	<div>
-		<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.page.dividend.title")}</h2>
-		@if(dividends == null || dividends.isEmpty())
-			<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
-			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
-			@template._components.emptyState(message = MessageUtil.getMessage("stock.account.detail.empty.dividends"), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
-		@else
-			@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
-				<div class="overflow-x-auto table-head-sticky-xl">
-				<table class="table data-table w-full table-pin-rows pin-top-nav" data-sortable aria-label="${MessageUtil.getMessage("stock.page.dividend.title")}">
-					<thead>
-						<tr>
-							<th scope="col">${MessageUtil.getMessage("common.label.date")}</th>
-							<th scope="col">${MessageUtil.getMessage("stock.account.detail.col.stock")}</th>
-							<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.item.detail.div.gross")}</th>
-							<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.item.detail.div.tax")}</th>
-							<th scope="col" class="text-right">${MessageUtil.getMessage("stock.item.detail.div.net")}</th>
-						</tr>
-					</thead>
-					<tbody>
-						@for(DividendResponse dividend : dividends)
-							!{String dName = dividend.stockItemName() != null ? dividend.stockItemName() : stockNameById.getOrDefault(dividend.stockItemId(), "-");}
-							!{ boolean dividendTaxZero = dividend.tax() == null || dividend.tax().signum() == 0; }
-							<tr>
-								<td class="tabular-nums whitespace-nowrap date-whole">${dividend.payDate() != null ? StockZoneUtil.recordedDate(dividend.payDate(), zone).toString() : "-"}</td>
-								<td class="font-semibold"><a href="${StockDetailLinkUtil.item(dividend.stockItemId() != null ? dividend.stockItemId().toString() : "")}" class="link link-hover">${dName}</a></td>
-								<td class="text-right amount-value hidden sm:table-cell opacity-70">${String.format("%,d", StockFormatUtil.displayWon(dividend.grossAmount()))}</td>
-								<td class="text-right amount-value hidden sm:table-cell opacity-60 tooltip" data-tip="${dividendTaxZero ? zeroAmountTitle : null}" aria-label="${dividendTaxZero ? zeroAmountTitle : null}">${dividendTaxZero ? "-" : String.format("%,d", StockFormatUtil.displayWon(dividend.tax()))}</td>
-								<td class="text-right font-semibold amount-value text-dividend">${String.format("%,d", StockFormatUtil.displayWon(dividend.netAmount()))}</td>
-							</tr>
-						@endfor
-					</tbody>
-				</table>
-				</div>
-			`)
-		@endif
-	</div>
+	<%-- 배당 내역(종목 열 포함) --%>
+	@template.stock.htmx.fragments.detailDividendTable(dividends = dividends, zone = zone, rangeMode = rangeMode, emptyKey = "stock.account.detail.empty.dividends", stockNameById = stockNameById)
 @endif
 </div>

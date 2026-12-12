@@ -256,7 +256,7 @@ class TableHeadStickyTest {
    */
   @Test
   void 창보다_긴_상세_표에도_고정_상자가_붙어_있다() throws IOException {
-    String account = read(ACCOUNT_DETAIL);
+    String account = withDetailTables(read(ACCOUNT_DETAIL));
 
     assertThat(boxOf(account, "stock.page.trade.title"))
         .as("계좌 상세 매매 118 행 4018px - 굴리면 열 이름이 사라진다")
@@ -282,7 +282,7 @@ class TableHeadStickyTest {
    */
   @Test
   void 종목_상세의_긴_표도_계좌_상세와_같이_붙는다() throws IOException {
-    String item = read(ITEM_DETAIL);
+    String item = withDetailTables(read(ITEM_DETAIL));
 
     assertThat(boxOf(item, "stock.page.trade.title"))
         .as("종목 상세 매매 33 행 1147px")
@@ -300,6 +300,13 @@ class TableHeadStickyTest {
    *
    * <p>줄바꿈 · 들여쓰기에 묶인 긴 단언은 서식이 조금만 바뀌어도 깨진다(2026-09-23 실수).
    */
+  private String withDetailTables(String detail) throws IOException {
+    // 매매 · 배당 표는 두 상세가 같이 쓰는 조각에 있다(2026-12-13).
+    return detail
+        + read(Path.of("src/main/jte/stock/htmx/fragments/detailTradeTable.jte"))
+        + read(Path.of("src/main/jte/stock/htmx/fragments/detailDividendTable.jte"));
+  }
+
   private String boxOf(String template, String messageKey) {
     // 같은 키가 섹션 제목(h2)에도 쓰인다 - 표 이름(aria-label)으로 쓰인 자리를 골라야 한다.
     int at = template.indexOf(messageKey);

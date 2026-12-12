@@ -32,6 +32,27 @@ class DetailEmptyWidenCtaTest {
     return Files.readString(Path.of(path), StandardCharsets.UTF_8).replaceAll("[ \t\r\n]+", " ");
   }
 
+  /** 매매 · 배당 표는 두 상세가 같이 쓰는 조각에 있다(2026-12-13). 조각이 빈 안내에 CTA 를 붙이고 상세는 문구 키를 넘긴다. */
+  private String withTables(String src) throws IOException {
+    return src
+        + read("src/main/jte/stock/htmx/fragments/detailTradeTable.jte")
+        + read("src/main/jte/stock/htmx/fragments/detailDividendTable.jte");
+  }
+
+  private void assertCtaAt(String src, String key) {
+    int at = src.indexOf(key + "\"");
+    assertThat(at).as(key).isPositive();
+    String near = src.substring(at, Math.min(src.length(), at + 220));
+    if (near.startsWith(key + "\")")
+        || src.substring(Math.max(0, at - 12), at).contains("emptyKey")) {
+      assertThat(src)
+          .as(key + " 를 받는 조각")
+          .contains("getMessage(emptyKey), boxed = true, padding = \"py-6\", " + CTA);
+    } else {
+      assertThat(near).as(key).contains(CTA);
+    }
+  }
+
   private int count(String src, String token) {
     int seen = 0;
     int at = src.indexOf(token);
@@ -71,7 +92,7 @@ class DetailEmptyWidenCtaTest {
   /** 종목 상세 네 자리(시세 · 보유 평가액 추이 · 매매 · 배당)에 모두 붙어 있다. */
   @Test
   void 종목_상세_네_자리에_붙는다() throws IOException {
-    String src = read(ITEM);
+    String src = withTables(read(ITEM));
 
     assertThat(src).contains("@param String rangeMode = \"\"");
     assertThat(count(src, CTA)).as("종목 상세 CTA 수").isEqualTo(4);
@@ -82,17 +103,14 @@ class DetailEmptyWidenCtaTest {
           "stock.item.detail.empty.trades",
           "stock.item.detail.empty.dividends"
         }) {
-      int at = src.indexOf(key + "\"");
-
-      assertThat(at).as(key).isPositive();
-      assertThat(src.substring(at, Math.min(src.length(), at + 220))).as(key).contains(CTA);
+      assertCtaAt(src, key);
     }
   }
 
   /** 계좌 상세 세 자리(보유 평가액 추이 · 매매 · 배당)에 모두 붙어 있다. */
   @Test
   void 계좌_상세_세_자리에_붙는다() throws IOException {
-    String src = read(ACCOUNT);
+    String src = withTables(read(ACCOUNT));
 
     assertThat(src).contains("@param String rangeMode = \"\"");
     assertThat(count(src, CTA)).as("계좌 상세 CTA 수").isEqualTo(3);
@@ -102,10 +120,7 @@ class DetailEmptyWidenCtaTest {
           "stock.account.detail.empty.trades",
           "stock.account.detail.empty.dividends"
         }) {
-      int at = src.indexOf(key + "\"");
-
-      assertThat(at).as(key).isPositive();
-      assertThat(src.substring(at, Math.min(src.length(), at + 220))).as(key).contains(CTA);
+      assertCtaAt(src, key);
     }
   }
 

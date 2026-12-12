@@ -128,7 +128,8 @@ class RealizedProfitDisplayBasisTest {
   void 거래_행은_기록값을_찍는다() throws IOException {
     String template =
         Files.readString(
-            Path.of("src/main/jte/stock/htmx/stockItemDetailContent.jte"), StandardCharsets.UTF_8);
+            Path.of("src/main/jte/stock/htmx/fragments/detailTradeTable.jte"),
+            StandardCharsets.UTF_8);
     assertThat(template)
         .as("거래 행이 기록값을 찍지 않으면 헤드라인 기준을 다시 정해야 한다")
         .contains("trade.realizedProfit()");

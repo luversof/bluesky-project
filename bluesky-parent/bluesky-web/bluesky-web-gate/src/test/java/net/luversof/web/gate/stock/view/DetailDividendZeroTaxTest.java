@@ -31,14 +31,21 @@ class DetailDividendZeroTaxTest {
     return Files.readString(Path.of(path), StandardCharsets.UTF_8).replaceAll("[ \t\r\n]+", " ");
   }
 
+  /** 두 상세의 배당 표는 같이 쓰는 조각에 있다(2026-12-13) - 상세가 그 조각을 부르는지까지 본다. */
+  private String detail(String path) throws IOException {
+    String src = read(path);
+    assertThat(src).as(path).contains("@template.stock.htmx.fragments.detailDividendTable(");
+    return src + read("src/main/jte/stock/htmx/fragments/detailDividendTable.jte");
+  }
+
   /** 0 인지 먼저 판단한다 - null 도 0 으로 본다(API 가 null 을 줄 수 있다). */
   @Test
   void 두_화면이_세금_0_을_판단한다() throws IOException {
     String expected =
         "!{ boolean dividendTaxZero = dividend.tax() == null || dividend.tax().signum() == 0; }";
 
-    assertThat(read(ITEM)).contains(expected);
-    assertThat(read(ACCOUNT)).contains(expected);
+    assertThat(detail(ITEM)).contains(expected);
+    assertThat(detail(ACCOUNT)).contains(expected);
   }
 
   /** 0 이면 "-", 아니면 금액. */
@@ -48,8 +55,8 @@ class DetailDividendZeroTaxTest {
         "${dividendTaxZero ? \"-\" : String.format(\"%,d\","
             + " StockFormatUtil.displayWon(dividend.tax()))}";
 
-    assertThat(read(ITEM)).contains(expected);
-    assertThat(read(ACCOUNT)).contains(expected);
+    assertThat(detail(ITEM)).contains(expected);
+    assertThat(detail(ACCOUNT)).contains(expected);
   }
 
   /** 사유가 마우스 전용이 되면 안 된다 - title 과 aria-label 둘 다. */
@@ -58,8 +65,8 @@ class DetailDividendZeroTaxTest {
     String title = "data-tip=\"${dividendTaxZero ? zeroAmountTitle : null}\"";
     String aria = "aria-label=\"${dividendTaxZero ? zeroAmountTitle : null}\"";
 
-    assertThat(read(ITEM)).contains(title).contains(aria);
-    assertThat(read(ACCOUNT)).contains(title).contains(aria);
+    assertThat(detail(ITEM)).contains(title).contains(aria);
+    assertThat(detail(ACCOUNT)).contains(title).contains(aria);
   }
 
   /** 사유 문구는 형제 표와 같은 키를 쓴다 - 따로 만들면 다시 갈린다. */
@@ -67,15 +74,15 @@ class DetailDividendZeroTaxTest {
   void 형제_표와_같은_키를_쓴다() throws IOException {
     String decl = "String zeroAmountTitle = MessageUtil.getMessage(\"" + KEY + "\");";
 
-    assertThat(read(ITEM)).contains(decl);
-    assertThat(read(ACCOUNT)).contains(decl);
+    assertThat(detail(ITEM)).contains(decl);
+    assertThat(detail(ACCOUNT)).contains(decl);
     assertThat(read(SIBLING)).as("형제 표도 같은 키를 쓴다").contains(KEY);
   }
 
   /** 0 이 아닌 세금은 그대로 금액으로 적는다. */
   @Test
   void 세금이_있으면_금액_그대로() throws IOException {
-    assertThat(read(ITEM)).contains("StockFormatUtil.displayWon(dividend.tax())");
-    assertThat(read(ACCOUNT)).contains("StockFormatUtil.displayWon(dividend.tax())");
+    assertThat(detail(ITEM)).contains("StockFormatUtil.displayWon(dividend.tax())");
+    assertThat(detail(ACCOUNT)).contains("StockFormatUtil.displayWon(dividend.tax())");
   }
 }

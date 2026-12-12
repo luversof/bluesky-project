@@ -24,7 +24,7 @@ class NotApplicableDashTest {
 
   @Test
   void 매수_줄의_실현손익에는_까닭이_붙는다() throws IOException {
-    String template = read("src/main/jte/stock/htmx/stockItemDetailContent.jte");
+    String template = read("src/main/jte/stock/htmx/fragments/detailTradeTable.jte");
 
     assertThat(template).contains("stock.trade.realized.none.buy");
     assertThat(template)

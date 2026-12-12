@@ -112,7 +112,11 @@ class DateStaysWholeTest {
   void 상세_화면의_날짜_칸과_카드_날짜도_한_덩어리다() throws IOException {
     for (String detail :
         List.of("htmx/stockItemDetailContent.jte", "htmx/accountDetailContent.jte")) {
-      String source = read(detail);
+      // 매매 · 배당 표는 두 상세가 같이 쓰는 조각에 있다(2026-12-13).
+      String source =
+          read(detail)
+              + read("htmx/fragments/detailTradeTable.jte")
+              + read("htmx/fragments/detailDividendTable.jte");
       assertThat(source)
           .as(detail + " 매매 날짜 칸")
           .contains(
