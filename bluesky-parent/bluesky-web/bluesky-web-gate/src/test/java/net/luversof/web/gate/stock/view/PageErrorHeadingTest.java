@@ -48,9 +48,7 @@ class PageErrorHeadingTest {
       assertThat(branch)
           .as(c[0] + " 의 null 분기에는 h1 을 그리는 pageHeader 가 있어야 한다")
           .contains(
-              "@template._components.ui.pageHeader(title = MessageUtil.getMessage(\""
-                  + c[2]
-                  + "\"))")
+              "@template._components.pageHeader(title = MessageUtil.getMessage(\"" + c[2] + "\"))")
           .contains("@template._components.ui.breadcrumbBack(");
     }
   }

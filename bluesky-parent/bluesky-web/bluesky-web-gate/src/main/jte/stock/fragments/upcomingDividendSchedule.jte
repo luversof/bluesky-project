@@ -31,11 +31,7 @@
 	@if(!hasRows)
 		<%-- 빈 상태엔 다음 행동을 준다(공용 emptyState 의 규칙) - 문구가 '월배당 기준 데이터에서 등록하라' 고 말하므로 그리로 가는 링크를 그 자리에 둔다. --%>
 		<div class="mt-2">
-			@template._components.ui.emptyState(
-				message = MessageUtil.getMessage("stock.dividend.calendar.empty"),
-				boxed = true,
-				actionLabel = MessageUtil.getMessage("stock.page.dividend.tab.monthly.reference"),
-				actionHref = "/stock/admin?tab=monthly-reference")
+			@template._components.emptyState(message = MessageUtil.getMessage("stock.dividend.calendar.empty"), boxed = true, action = @`<a href="/stock/admin?tab=monthly-reference" class="btn btn-sm btn-outline">${MessageUtil.getMessage("stock.page.dividend.tab.monthly.reference")}</a>`)
 		</div>
 	@else
 		<p class="mt-1 text-xs text-base-content/60" data-upcoming-desc>${MessageUtil.getMessage("stock.dividend.upcoming.desc")}</p>

@@ -14,7 +14,7 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(title = title)
+		@template._components.pageHeader(title = title)
 		@if(error != null)
 			@template._components.alert(message = error)
 		@endif

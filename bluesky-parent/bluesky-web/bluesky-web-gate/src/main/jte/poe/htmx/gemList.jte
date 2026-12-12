@@ -28,11 +28,11 @@
 
 @if(totalCount == 0)
 	<%-- 게임 데이터 미준비: 추출 파이프라인 안내 --%>
-	@template._components.ui.emptyState(message = MessageUtil.getMessage("poe.gems.no.data"), actionLabel = MessageUtil.getMessage("layout.menu.poe.admin"), actionHref = "/poe/admin")
+	@template._components.emptyState(message = MessageUtil.getMessage("poe.gems.no.data"), action = @`<a href="/poe/admin" class="btn btn-sm btn-outline">${MessageUtil.getMessage("layout.menu.poe.admin")}</a>`)
 @else
 <div class="text-xs text-base-content/60 mb-2">${countLabel}</div>
 @if(gems.isEmpty())
-	@template._components.ui.emptyState(message = emptyLabel)
+	@template._components.emptyState(message = emptyLabel)
 @else
 	<%-- 힘/민첩/지능/속성 없음 세로 4열(PoE2 젬 목록과 같다, 10-12 C282 — 3열이면 넷째 묶음이 아래로 밀렸다). 각 컬럼은 요구 레벨순 정렬. --%>
 	<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">

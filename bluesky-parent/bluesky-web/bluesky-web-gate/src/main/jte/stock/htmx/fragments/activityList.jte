@@ -260,7 +260,7 @@
 	@if(showCalendarView)
 	<div id="activityCalendarView" role="tabpanel" class="hidden">
 		@if(activityMonths.isEmpty())
-			@template._components.ui.emptyState(message = noActivityDataLabel, widenRangeAction = !isAllMode)
+			@template._components.emptyState(message = noActivityDataLabel, action = !isAllMode ? @`@template._components.ui.widenRangeButton()` : null)
 		@else
 			<div class="space-y-3">
 				<%-- 기간이 길면 캘린더가 세로로 매우 길어지므로 최신 월만 펼치고 나머지는 접는다 --%>
@@ -424,7 +424,7 @@
 	@if(showTimelineView)
 	<div id="activityTimelineView" role="tabpanel" class="hidden">
 		@if(activityByDate.isEmpty())
-			@template._components.ui.emptyState(message = noActivityDataLabel, widenRangeAction = !isAllMode)
+			@template._components.emptyState(message = noActivityDataLabel, action = !isAllMode ? @`@template._components.ui.widenRangeButton()` : null)
 		@else
 			<div class="rounded-box bg-base-100 p-4 shadow-sm">
 				<%-- 타임라인은 날짜 묶음이 쭉 이어질 뿐이라 5.5화면을 굴려도 지금이 몇 월인지 알 수 없었다
@@ -525,7 +525,7 @@
 	<div id="activityListView" role="tabpanel" class="hidden">
 		<div class="card-body">
 			@if(activities == null || activities.isEmpty())
-				@template._components.ui.emptyState(message = noActivityDataLabel, widenRangeAction = !isAllMode)
+				@template._components.emptyState(message = noActivityDataLabel, action = !isAllMode ? @`@template._components.ui.widenRangeButton()` : null)
 			@else
 				<div class="overflow-x-auto table-head-sticky-xl">
 					<table class="table data-table w-full table-pin-rows pin-top-nav" data-activity-list-table aria-label="${listTabLabel}">

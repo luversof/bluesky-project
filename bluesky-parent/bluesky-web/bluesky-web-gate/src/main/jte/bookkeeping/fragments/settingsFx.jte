@@ -18,7 +18,7 @@
 	</div>
 	@endif
 	@if(fx.foreign().isEmpty())
-		@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.fx.none", book.baseCurrency()), boxed = true)
+		@template._components.emptyState(message = BookkeepingView.msg("bookkeeping.fx.none", book.baseCurrency()), boxed = true)
 	@elseif(fx.rates() == null)
 		<p role="status" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.fx.unavailable")}</p>
 	@else

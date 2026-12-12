@@ -21,7 +21,7 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(title = title)
+		@template._components.pageHeader(title = title)
 		@template.bookkeeping.fragments.settingsTabs(bookId = page.book().id(), active = tab)
 		@if(error != null)
 			@template._components.alert(message = error)

@@ -11,7 +11,7 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(title = title)
+		@template._components.pageHeader(title = title)
 		@template._components.alert(message = error, cssClass = "")
 		<a href="/bookkeeping?all=1" class="btn btn-sm btn-ghost mt-4">${BookkeepingView.msg("bookkeeping.nav.books")}</a>
 	`

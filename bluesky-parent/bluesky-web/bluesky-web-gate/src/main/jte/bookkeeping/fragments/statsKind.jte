@@ -25,7 +25,7 @@
 	data = StatsView.doughnutJson(view.slices()),
 	links = StatsView.linksJson(view.slices().stream().map(s -> page.categoryHref(s.categoryId(), column.key())).toList()),
 	pageSection = false,
-	empty = view.slices().isEmpty() ? @`@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")` : null,
+	empty = view.slices().isEmpty() ? @`@template._components.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")` : null,
 	head = @`
 		<tr>
 			<th scope="col">${BookkeepingView.msg("bookkeeping.field.category")}</th>

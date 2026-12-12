@@ -40,11 +40,11 @@
 }
 
 @if(total == null || total == 0)
-	@template._components.ui.emptyState(message = MessageUtil.getMessage("poe2.nodata"), actionLabel = MessageUtil.getMessage("layout.menu.poe2.admin"), actionHref = "/poe2/admin")
+	@template._components.emptyState(message = MessageUtil.getMessage("poe2.nodata"), action = @`<a href="/poe2/admin" class="btn btn-sm btn-outline">${MessageUtil.getMessage("layout.menu.poe2.admin")}</a>`)
 @else
 	<div class="text-xs text-base-content/60 mb-2">${capped ? java.text.MessageFormat.format(MessageUtil.getMessage("poe.items.list.capped"), items.size(), shown) : java.text.MessageFormat.format(MessageUtil.getMessage("poe.list.count"), items.size(), total)}</div>
 	@if(items.isEmpty())
-		@template._components.ui.emptyState(message = MessageUtil.getMessage("poe.list.empty"))
+		@template._components.emptyState(message = MessageUtil.getMessage("poe.list.empty"))
 	@else
 		<div class="space-y-4">
 			@for(java.util.Map.Entry<String, List<Poe2.BaseItem>> group : byClass.entrySet())

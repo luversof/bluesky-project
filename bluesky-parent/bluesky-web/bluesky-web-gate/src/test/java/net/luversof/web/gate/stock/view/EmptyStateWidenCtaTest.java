@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  */
 class EmptyStateWidenCtaTest {
 
-  private static final String COMPONENT = "src/main/jte/_components/ui/emptyState.jte";
+  private static final String COMPONENT = "src/main/jte/_components/ui/widenRangeButton.jte";
   private static final String ACTIVITY = "src/main/jte/stock/htmx/fragments/activityList.jte";
   private static final String TRADE_FRAGMENT =
       "src/main/jte/stock/htmx/fragments/trade/tradeDetailList.jte";
@@ -33,7 +33,8 @@ class EmptyStateWidenCtaTest {
       "src/main/jte/stock/htmx/fragments/tabsDividendHistory.jte";
   private static final String ASSET_GROWTH = "src/main/jte/stock/htmx/asset-growth.jte";
   private static final String TRADE_HISTORY = "src/main/jte/stock/htmx/tradeHistory.jte";
-  private static final String MARK = "widenRangeAction = !safeFrom.isEmpty() || !safeTo.isEmpty()";
+  private static final String MARK =
+      "action = !safeFrom.isEmpty() || !safeTo.isEmpty() ? @`@template._components.ui.widenRangeButton()`";
 
   private String read(String path) throws IOException {
     return Files.readString(Path.of(path), StandardCharsets.UTF_8).replaceAll("[ \t\r\n]+", " ");
@@ -44,7 +45,6 @@ class EmptyStateWidenCtaTest {
   void 컴포넌트가_넓히기_단추를_그린다() throws IOException {
     String src = read(COMPONENT);
 
-    assertThat(src).contains("@param boolean widenRangeAction = false");
     assertThat(src).contains("data-empty-widen-range");
     assertThat(read("src/main/frontend/src/common.ts"))
         .as("클릭 핸들러")
@@ -55,10 +55,14 @@ class EmptyStateWidenCtaTest {
   /** 기간을 따르는 목록 네 곳이 모두 CTA 를 넘긴다. */
   @Test
   void 네_화면이_모두_CTA_를_넘긴다() throws IOException {
-    assertThat(read(ACTIVITY)).as("활동").contains("widenRangeAction = !isAllMode");
+    assertThat(read(ACTIVITY))
+        .as("활동")
+        .contains("action = !isAllMode ? @`@template._components.ui.widenRangeButton()`");
     assertThat(read(TRADE_PARENT)).as("매매").contains("widenRangeAction = !isAllMode");
     assertThat(read(DIVIDEND_PARENT)).as("배당").contains("widenRangeAction = !isAllMode");
-    assertThat(read(ASSET_GROWTH)).as("자산 성장 차트").contains("widenRangeAction = !isAllMode");
+    assertThat(read(ASSET_GROWTH))
+        .as("자산 성장 차트")
+        .contains("action = !isAllMode ? @`@template._components.ui.widenRangeButton()`");
   }
 
   /**
@@ -72,9 +76,9 @@ class EmptyStateWidenCtaTest {
     int at = src.indexOf(marker);
     int seen = 0;
     while (at >= 0) {
-      assertThat(src.substring(at, Math.min(src.length(), at + marker.length() + 40)))
+      assertThat(src.substring(at, Math.min(src.length(), at + marker.length() + 90)))
           .as("CTA 없는 빈 상태")
-          .contains("widenRangeAction = !isAllMode");
+          .contains("action = !isAllMode ? @`@template._components.ui.widenRangeButton()`");
       seen++;
       at = src.indexOf(marker, at + 1);
     }
@@ -88,7 +92,9 @@ class EmptyStateWidenCtaTest {
       String src = read(path);
 
       assertThat(src).as(path).contains("@param boolean widenRangeAction = false");
-      assertThat(src).as(path).contains("widenRangeAction = widenRangeAction");
+      assertThat(src)
+          .as(path)
+          .contains("action = widenRangeAction ? @`@template._components.ui.widenRangeButton()`");
     }
   }
 
@@ -111,7 +117,7 @@ class EmptyStateWidenCtaTest {
     assertThat(seen).as("표의 빈 상태와 기간 빈 블록 둘 다").isEqualTo(2);
     assertThat(src)
         .as("기간 빈 블록도 공용 컴포넌트를 쓴다")
-        .contains("@template._components.ui.emptyState(message = noTradeInPeriodLabel");
+        .contains("@template._components.emptyState(message = noTradeInPeriodLabel");
     assertThat(src).as("옛 평문 블록이 남아 있지 않다").doesNotContain("<p>${noTradeInPeriodLabel}</p>");
   }
 

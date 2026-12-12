@@ -30,7 +30,7 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(title = title)
+		@template._components.pageHeader(title = title)
 		@if(error != null)
 			@template._components.alert(message = error)
 		@endif
@@ -50,7 +50,7 @@
 		@endif
 
 		@if(page.groups().isEmpty())
-			@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.assets.empty"), boxed = true)
+			@template._components.emptyState(message = BookkeepingView.msg("bookkeeping.assets.empty"), boxed = true)
 		@else
 			<%-- 총액이 순자산 요약의 "자산"과 같은 통화 · 같은 금액이면 같은 숫자를 세 번 크게 보이게 되어 뺀다(2026-12-08).
 			     숨긴 자산 · 외화가 있어 값이 다를 때만 보인다. --%>

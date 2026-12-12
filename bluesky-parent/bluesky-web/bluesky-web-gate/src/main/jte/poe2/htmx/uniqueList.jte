@@ -26,11 +26,11 @@
 }
 
 @if(total == null || total == 0)
-	@template._components.ui.emptyState(message = MessageUtil.getMessage("poe2.nodata"), actionLabel = MessageUtil.getMessage("layout.menu.poe2.admin"), actionHref = "/poe2/admin")
+	@template._components.emptyState(message = MessageUtil.getMessage("poe2.nodata"), action = @`<a href="/poe2/admin" class="btn btn-sm btn-outline">${MessageUtil.getMessage("layout.menu.poe2.admin")}</a>`)
 @else
 	<div class="text-xs text-base-content/60 mb-2">${capped ? java.text.MessageFormat.format(MessageUtil.getMessage("poe.items.list.capped"), sorted.size(), shown) : java.text.MessageFormat.format(MessageUtil.getMessage("poe.list.count"), items.size(), total)}</div>
 	@if(items.isEmpty())
-		@template._components.ui.emptyState(message = MessageUtil.getMessage("poe.list.empty"))
+		@template._components.emptyState(message = MessageUtil.getMessage("poe.list.empty"))
 	@else
 		<%-- 카드 = PoE1 고유 목록(poe/htmx/uniqueList.jte)과 같은 구성(10-01: PoE2 는 이름 · 베이스만): 베이스 + 요구 레벨 + 리그 배지 + 변형 배지,
 		     인게임 툴팁 구조대로 고정(암시) 옵션 → 구분선 → 접두/접미 옵션(모드 파랑, 수치 강조). 변형이 있으면 기본 변형의 옵션. --%>

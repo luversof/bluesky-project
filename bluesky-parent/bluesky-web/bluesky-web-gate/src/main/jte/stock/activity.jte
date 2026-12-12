@@ -13,7 +13,7 @@
 	profile = profile,
 	contentStock = @`
 		<div class="space-y-6" data-sync-url="/stock/htmx/activity-list">
-			@template._components.ui.pageHeader(title = MessageUtil.getMessage("stock.page.activity.title"))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.activity.title"))
 
 			<div data-params-from-query="true" hx-get="/stock/htmx/activity-list" hx-trigger="load" hx-swap="outerHTML" hx-include="#globalDateRangeInputs input">
 				<div class="flex justify-center p-10">

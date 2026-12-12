@@ -29,7 +29,7 @@
 	profile = profile,
 	contentStock = @`
 		<div class="space-y-6" data-sync-url="/stock/htmx/dividend/list">
-			@template._components.ui.pageHeader(title = MessageUtil.getMessage("stock.page.dividend.title"))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.dividend.title"))
 			@template.stock.fragments.dividendTabs(current = "history")
 
 			<%-- 월배당 도구: 별도 페이지로 이동(링크). --%>

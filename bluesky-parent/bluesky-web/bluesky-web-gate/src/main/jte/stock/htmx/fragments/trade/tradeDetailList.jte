@@ -112,9 +112,7 @@
 					</tr>
 					@endfor
 					@if(tradeList == null || tradeList.isEmpty())
-					<tr>
-						<td colspan="10">@template._components.ui.emptyState(message = noTradeDataLabel, widenRangeAction = widenRangeAction)</td>
-					</tr>
+					@template._components.emptyState(message = noTradeDataLabel, action = widenRangeAction ? @`@template._components.ui.widenRangeButton()` : null, colspan = 10, padding = "py-10")
 					@endif
 					</tbody>
 					<tfoot>

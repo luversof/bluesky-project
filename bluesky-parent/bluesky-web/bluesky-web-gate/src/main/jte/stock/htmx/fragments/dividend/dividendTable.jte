@@ -121,9 +121,7 @@
 					</tr>
 					@endfor
 					@if(dividendList == null || dividendList.isEmpty())
-					<tr>
-						<td colspan="11">@template._components.ui.emptyState(message = noDividendHistoryLabel, widenRangeAction = widenRangeAction)</td>
-					</tr>
+					@template._components.emptyState(message = noDividendHistoryLabel, action = widenRangeAction ? @`@template._components.ui.widenRangeButton()` : null, colspan = 11, padding = "py-10")
 					@endif
 					</tbody>
 					<tfoot>

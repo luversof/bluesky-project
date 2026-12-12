@@ -30,7 +30,7 @@
 	profile = profile,
 	contentStock = @`
 		<div class="space-y-8" data-ui-catalog>
-			@template._components.ui.pageHeader(title = "UI 견본", description = "같은 내용을 후보마다 그렸습니다. 항목마다 코드 하나씩 골라 주세요. 고른 것이 공용 컴포넌트의 기준이 됩니다. 괄호 안 숫자는 지금 주식 화면에서 그 모양을 쓰는 수입니다.")
+			@template._components.pageHeader(title = "UI 견본", description = "같은 내용을 후보마다 그렸습니다. 항목마다 코드 하나씩 골라 주세요. 고른 것이 공용 컴포넌트의 기준이 됩니다. 괄호 안 숫자는 지금 주식 화면에서 그 모양을 쓰는 수입니다.")
 			<div role="note" class="text-sm text-base-content/70">표 기준은 확정되었습니다(2026-11-10): D2 · Z2 · B3 · H2 · N1 · W2. 아래 표 항목은 참고용으로 남겨 둡니다. 새로 고를 항목은 맨 아래 BT · BG · AL · CT · LK · IN · TB 입니다.</div>
 
 			<%-- ===== D: 밀도 ===== --%>

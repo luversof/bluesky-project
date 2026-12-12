@@ -16,7 +16,7 @@
 	content = @`
 		<div class="container mx-auto px-4 py-8" data-board-mode="list" data-board-alias="${board.alias()}" data-is-authenticated="${isAuthenticated}">
 			<!-- 헤더 -->
-			@template._components.ui.pageHeader(
+			@template._components.pageHeader(
 				title = board.jsonConfig() != null && board.jsonConfig().get("name") != null ? board.jsonConfig().get("name").toString() : "",
 				description = board.jsonConfig() != null && board.jsonConfig().get("description") != null ? board.jsonConfig().get("description").toString() : "",
 				size = "text-3xl")

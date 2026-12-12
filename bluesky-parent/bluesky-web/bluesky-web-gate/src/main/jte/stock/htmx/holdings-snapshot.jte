@@ -45,7 +45,7 @@
 		</div>
 
 		@if(holdings == null || holdings.isEmpty())
-			@template._components.ui.emptyState(message = noDataLabel, hint = savedDateOnlyLabel, padding = "py-6")
+			@template._components.emptyState(message = noDataLabel, hint = savedDateOnlyLabel, padding = "py-6")
 		@else
 			!{
 				// 원금은 평가액에서 평가손익을 빼서 얻는다. avgCost 는 표기용으로 소수 2 자리 반올림돼 오므로

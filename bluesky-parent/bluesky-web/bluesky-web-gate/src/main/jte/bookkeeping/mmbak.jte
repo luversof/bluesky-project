@@ -19,7 +19,7 @@
 	content = @`
 		<%-- 폼 화면: 화면 폭 전부면 입력칸과 문장이 너무 길어진다 --%>
 		<div class="max-w-4xl">
-			@template._components.ui.pageHeader(title = BookkeepingView.msg("bookkeeping.title.settings"))
+			@template._components.pageHeader(title = BookkeepingView.msg("bookkeeping.title.settings"))
 			@template.bookkeeping.fragments.settingsTabs(bookId = book.id(), active = "data", sub = "mmbak")
 
 			@template._components.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-mmbak-upload">

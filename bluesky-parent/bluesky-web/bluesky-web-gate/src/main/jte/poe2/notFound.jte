@@ -23,11 +23,6 @@
 	contentPoe = @`
 		<div class="space-y-4">
 			@template.poe2.header(title = MessageUtil.getMessage(notFoundKey), meta = meta)
-			@template._components.ui.emptyState(
-				boxed = true,
-				message = MessageUtil.getMessage(notFoundKey),
-				hint = slug + " — " + MessageUtil.getMessage("poe.notfound.hint"),
-				actionLabel = "← " + MessageUtil.getMessage(listUrl.startsWith("/poe2/uniques") ? "poe2.uniques.title" : listUrl.startsWith("/poe2/items") ? "poe2.items.title" : "poe2.gems.title"),
-				actionHref = listUrl)
+			@template._components.emptyState(message = MessageUtil.getMessage(notFoundKey), hint = slug + " — " + MessageUtil.getMessage("poe.notfound.hint"), boxed = true, action = @`<a href="${listUrl}" class="btn btn-sm btn-outline">${"← " + MessageUtil.getMessage(listUrl.startsWith("/poe2/uniques") ? "poe2.uniques.title" : listUrl.startsWith("/poe2/items") ? "poe2.items.title" : "poe2.gems.title")}</a>`)
 		</div>
 	`)

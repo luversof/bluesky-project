@@ -26,5 +26,5 @@
 	@endif
 </div>
 @if(meta == null || meta.patch() == null || meta.patch().isBlank())
-	@template._components.ui.emptyState(message = MessageUtil.getMessage("poe2.nodata"), actionLabel = MessageUtil.getMessage("layout.menu.poe2.admin"), actionHref = "/poe2/admin")
+	@template._components.emptyState(message = MessageUtil.getMessage("poe2.nodata"), action = @`<a href="/poe2/admin" class="btn btn-sm btn-outline">${MessageUtil.getMessage("layout.menu.poe2.admin")}</a>`)
 @endif

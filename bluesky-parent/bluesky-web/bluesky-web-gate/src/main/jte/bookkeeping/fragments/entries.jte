@@ -15,7 +15,7 @@
 	@endif
 	@if(dates.isEmpty())
 		!{ String allTime = page.allTimeHref(); }
-		@template._components.ui.emptyState(message = BookkeepingView.msg(page.search() || page.filtered() ? "bookkeeping.search.empty" : "bookkeeping.entries.empty"), boxed = true, actionLabel = allTime == null ? "" : BookkeepingView.msg("bookkeeping.search.allTime"), actionHref = allTime == null ? "" : allTime)
+		@template._components.emptyState(message = BookkeepingView.msg(page.search() || page.filtered() ? "bookkeeping.search.empty" : "bookkeeping.entries.empty"), boxed = true, action = allTime == null ? null : @`<a href="${allTime}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.allTime")}</a>`)
 	@else
 		@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`<ul class="divide-y divide-base-200">
 			@for(var date : dates)

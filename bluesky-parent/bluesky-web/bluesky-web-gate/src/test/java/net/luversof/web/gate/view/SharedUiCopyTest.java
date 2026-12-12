@@ -29,7 +29,8 @@ class SharedUiCopyTest {
 
   /** gate 가 가져오는 공용 부품. card 는 help 를 부른다. */
   private static final List<String> COMPONENTS =
-      List.of("alert.jte", "btnIcon.jte", "card.jte", "help.jte");
+      List.of(
+          "alert.jte", "btnIcon.jte", "card.jte", "emptyState.jte", "help.jte", "pageHeader.jte");
 
   /** 원본의 문구 함수(dynamiccrud2 Msg.t)는 gate 메시지를 읽는 같은 이름 함수로 바꿔 복사한다. */
   private static final String MSG_ORIGINAL = "net.luversof.web.dynamiccrud2.config.Msg";

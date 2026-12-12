@@ -22,7 +22,7 @@
 	profile = profile,
 	contentStock = @`
 		<div class="space-y-8" data-component-gallery>
-			@template._components.ui.pageHeader(title = "공통 컴포넌트", description = "bluesky-web-ui/components/ 의 클래스를 파일마다 한 벌씩 그렸습니다. 공통 CSS 를 고친 뒤 라이트 · 다크로 확인합니다.")
+			@template._components.pageHeader(title = "공통 컴포넌트", description = "bluesky-web-ui/components/ 의 클래스를 파일마다 한 벌씩 그렸습니다. 공통 CSS 를 고친 뒤 라이트 · 다크로 확인합니다.")
 			<nav aria-label="컴포넌트 목록" class="flex flex-wrap gap-2 text-sm">
 				@for(var s : List.of(List.of("cmp-button", "button"), List.of("cmp-card", "card"), List.of("cmp-badge", "badge"), List.of("cmp-table", "table"), List.of("cmp-input", "label · input"), List.of("cmp-checkbox", "checkbox"), List.of("cmp-alert", "alert"), List.of("cmp-misc", "misc"), List.of("cmp-chart", "그래프 | 표")))
 					<a class="link link-hover" href="#${s.get(0)}">${s.get(1)}</a>
@@ -191,7 +191,7 @@
 					@template._components.ui.chartCard(
 						id = "cmp-chart-empty",
 						title = "chartCard - empty",
-						empty = @`@template._components.ui.emptyState(message = "이 기간에는 내역이 없습니다.", boxed = true, padding = "py-6")`)
+						empty = @`@template._components.emptyState(message = "이 기간에는 내역이 없습니다.", boxed = true, padding = "py-6")`)
 				</div>
 				@template._components.ui.chartBesideTable(
 					chartId = "cmp-chart-flow",
@@ -227,7 +227,7 @@
 					head = @`<tr><th scope="col">분류</th><th scope="col" class="text-right">금액</th></tr>`,
 					rows = @`<tr><td>급여</td><td class="text-right amount-value">80</td></tr><tr><td>부수입</td><td class="text-right amount-value">15</td></tr><tr><td>이자</td><td class="text-right amount-value">5</td></tr>`,
 					foot = @`<tr><th scope="row">합계</th><td class="text-right font-semibold amount-value">100</td></tr>`)
-				@template._components.ui.doughnutTable(id = "cmp-chart-empty", title = "doughnutTable - 데이터 없음(empty)", data = "", empty = @`@template._components.ui.emptyState(message = "이 기간의 내역이 없습니다.", boxed = true, padding = "py-6")`)
+				@template._components.ui.doughnutTable(id = "cmp-chart-empty", title = "doughnutTable - 데이터 없음(empty)", data = "", empty = @`@template._components.emptyState(message = "이 기간의 내역이 없습니다.", boxed = true, padding = "py-6")`)
 			</section>
 		</div>
 		@template.bookkeeping.fragments.charts()

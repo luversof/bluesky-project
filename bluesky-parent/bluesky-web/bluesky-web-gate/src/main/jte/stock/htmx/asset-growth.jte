@@ -278,7 +278,7 @@
 		<div class="w-full flex flex-col gap-4">
 			@if(ts == null || ts.isEmpty())
 				<div class="w-full flex justify-center items-center" style="height: 600px;">
-					@template._components.ui.emptyState(message = noDataLabel, widenRangeAction = !isAllMode)
+					@template._components.emptyState(message = noDataLabel, action = !isAllMode ? @`@template._components.ui.widenRangeButton()` : null)
 				</div>
 			@else
 				<%-- 이 화면도 평가액을 보여 주므로 그 값이 어느 날 종가 기준인지 적는다

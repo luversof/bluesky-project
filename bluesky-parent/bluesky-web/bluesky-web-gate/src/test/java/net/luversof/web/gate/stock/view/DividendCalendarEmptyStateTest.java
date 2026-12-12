@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 배당 캘린더의 빈 상태(보유한 월배당 종목이 없을 때).
  *
- * <p>이 상자만 <b>손으로 만들어져</b> 공용 {@code _components/ui/emptyState.jte} 의 규칙 밖에 있었다 &mdash; 문구는 "월배당 기준
+ * <p>이 상자만 <b>손으로 만들어져</b> 공용 {@code _components/emptyState.jte} 의 규칙 밖에 있었다 &mdash; 문구는 "월배당 기준
  * 데이터에서 종목을 등록하고 보유 정보를 가져오세요" 라고 목적지를 말하면서 정작 <b>그리로 가는 링크가 없었다</b>. 빈 상태에 다음 걸음을 그 자리에 두는 것은 이
  * 저장소가 이미 정한 규칙이다({@link EmptyStateWidenCtaTest} 가 기간 넓히기 CTA 를 네 화면에 붙인 것과 같은 이유).
  *
@@ -24,7 +24,7 @@ class DividendCalendarEmptyStateTest {
 
   private static final String PAGE = "src/main/jte/stock/fragments/upcomingDividendSchedule.jte";
 
-  private static final String COMPONENT = "src/main/jte/_components/ui/emptyState.jte";
+  private static final String COMPONENT = "src/main/jte/_components/emptyState.jte";
 
   private String read(String path) throws IOException {
     return Files.readString(Path.of(path), StandardCharsets.UTF_8).replaceAll("[ \t\r\n]+", " ");
@@ -35,8 +35,7 @@ class DividendCalendarEmptyStateTest {
   void 공용_빈상태가_링크_CTA_를_지원한다() throws IOException {
     String component = read(COMPONENT);
 
-    assertThat(component).contains("@param String actionLabel");
-    assertThat(component).contains("@param String actionHref");
+    assertThat(component).contains("@param gg.jte.Content action");
     assertThat(component).contains("@param boolean boxed");
   }
 
@@ -47,7 +46,7 @@ class DividendCalendarEmptyStateTest {
     assertThat(page)
         .as("손으로 만든 상자는 CTA 규칙 밖에 있다")
         .doesNotContain("bg-base-200 rounded-box p-10 text-center text-base-content/60");
-    assertThat(page).contains("@template._components.ui.emptyState(");
+    assertThat(page).contains("@template._components.emptyState(");
   }
 
   @Test
@@ -56,7 +55,6 @@ class DividendCalendarEmptyStateTest {
 
     assertThat(page)
         .as("문구는 '기준 데이터에서 등록하라' 인데 링크가 없으면 다음 걸음이 없다")
-        .contains("actionHref = \"/stock/admin?tab=monthly-reference\"");
-    assertThat(page).contains("actionLabel = MessageUtil.getMessage(");
+        .contains("action = @`<a href=\"/stock/admin?tab=monthly-reference\"");
   }
 }

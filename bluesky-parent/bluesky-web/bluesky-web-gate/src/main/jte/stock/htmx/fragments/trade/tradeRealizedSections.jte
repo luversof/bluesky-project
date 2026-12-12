@@ -176,7 +176,7 @@
 		     (실측: 전체 거래 중 매도는 7 건뿐이다). --%>
 	<div class="mb-4" data-trade-realized-section>
 		<h2 data-page-section>${byAccountSectionLabel}</h2>
-		@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.realized.empty.by.account"), boxed = true, padding = "py-6", widenRangeAction = widenRangeAction)
+		@template._components.emptyState(message = MessageUtil.getMessage("stock.realized.empty.by.account"), boxed = true, padding = "py-6", action = widenRangeAction ? @`@template._components.ui.widenRangeButton()` : null)
 	</div>
 	@endif
 
@@ -285,7 +285,7 @@
 	@else
 	<div class="mb-4" data-trade-realized-section>
 		<h2 data-page-section>${byStockSectionLabel}</h2>
-		@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.realized.empty.by.stock"), boxed = true, padding = "py-6", widenRangeAction = widenRangeAction)
+		@template._components.emptyState(message = MessageUtil.getMessage("stock.realized.empty.by.stock"), boxed = true, padding = "py-6", action = widenRangeAction ? @`@template._components.ui.widenRangeButton()` : null)
 	</div>
 	@endif
 

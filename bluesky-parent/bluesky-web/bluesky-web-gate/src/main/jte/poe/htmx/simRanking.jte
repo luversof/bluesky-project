@@ -27,7 +27,7 @@
 	@template.poe.rankSeasonBar(seasons = seasons, season = season, against = against, url = "/poe/htmx/sim/ranking", againstPatch = againstPatch)
 @endif
 @if(ranking.isEmpty())
-	@template._components.ui.emptyState(message = emptyLabel)
+	@template._components.emptyState(message = emptyLabel)
 @else
 	!{ boolean comparing = !against.isBlank(); boolean ko = net.luversof.web.gate.poe.PoeText.isKorean(); }
 	<div class="space-y-2">

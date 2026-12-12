@@ -13,7 +13,7 @@
 	profile = profile,
 	contentStock = @`
 		<div class="space-y-6" data-sync-url="/stock/htmx/trade/list">
-			@template._components.ui.pageHeader(title = MessageUtil.getMessage("stock.page.trade.title"))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.trade.title"))
 
 			<div style="min-height:200px;" data-params-from-query="true" hx-get="/stock/htmx/trade/list" hx-trigger="load" hx-target="this" hx-swap="outerHTML" hx-include="#globalDateRangeInputs input">
 				@template._components.ui.spinner()

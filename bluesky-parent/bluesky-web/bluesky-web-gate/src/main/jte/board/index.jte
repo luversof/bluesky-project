@@ -13,7 +13,7 @@
 	content = @`
 		<div class="container mx-auto px-4 py-8">
 			<div class="prose max-w-none">
-				<h1 class="text-3xl font-semibold mb-6">게시판</h1>
+				@template._components.pageHeader(title = "게시판", size = "text-3xl", cssClass = "mb-6")
 				
 				<div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
 					<!-- 공지사항 카드 -->

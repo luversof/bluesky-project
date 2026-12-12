@@ -49,7 +49,7 @@
 	profile = profile,
 	contentStock = @`
 		<div class="space-y-6">
-			@template._components.ui.pageHeader(title = MessageUtil.getMessage("stock.analysis.title"), description = MessageUtil.getMessage("stock.analysis.note"))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.analysis.title"), description = MessageUtil.getMessage("stock.analysis.note"))
 
 			@if(loadError || summary == null)
 				@template._components.alert(message = MessageUtil.getMessage("stock.analysis.loadError"), tone = "warning", cssClass = "")

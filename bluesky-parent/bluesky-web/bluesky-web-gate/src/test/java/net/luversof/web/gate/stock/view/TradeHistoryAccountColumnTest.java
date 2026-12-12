@@ -73,6 +73,6 @@ class TradeHistoryAccountColumnTest {
     assertThat(columns).isEqualTo(10);
     assertThat(template)
         .as("colspan 이 열 수보다 작으면 빈 상태 문구가 표 폭을 못 채운다")
-        .contains("colspan=\"" + columns + "\"");
+        .contains("colspan = " + columns);
   }
 }

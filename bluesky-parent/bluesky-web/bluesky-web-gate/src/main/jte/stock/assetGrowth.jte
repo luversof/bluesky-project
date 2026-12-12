@@ -13,7 +13,7 @@
 	profile = profile,
 	contentStock = @`
 		<div class="space-y-6" data-sync-url="/stock/htmx/asset-growth/view">
-			@template._components.ui.pageHeader(title = MessageUtil.getMessage("stock.page.asset.growth.title"))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.asset.growth.title"))
 			<div class="mb-8">
 				<div data-params-from-query="true" hx-get="/stock/htmx/asset-growth/view" hx-trigger="load" hx-swap="outerHTML" hx-include="#globalDateRangeInputs input">
 					<div class="flex justify-center p-10">

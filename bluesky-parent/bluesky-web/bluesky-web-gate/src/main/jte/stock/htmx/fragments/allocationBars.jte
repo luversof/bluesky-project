@@ -69,6 +69,6 @@
 		@endif
 	</div>
 	@else
-	@template._components.ui.emptyState(padding = "py-6")
+	@template._components.emptyState(message = MessageUtil.getMessage("common.message.no.data"), padding = "py-6")
 	@endif
 `)

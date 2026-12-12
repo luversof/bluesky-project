@@ -189,11 +189,7 @@
 		<main class="grow w-full px-4 md:px-6 py-6">
 			@if(breadcrumb != null)@template._components.breadcrumb(items = breadcrumb)@endif
 			<%-- titleActions: 화면 제목 줄 오른쪽 끝 단추(화면 전체에 대한 동작 - 전체 설정 변경 이력, 메뉴의 변경 이력 · 복사 · 삭제) --%>
-			<div class="flex flex-wrap items-center gap-2 mb-4">
-				<h1 class="text-xl font-semibold">${title}</h1>
-				@if(titleAfter != null)${titleAfter}@endif
-				@if(titleActions != null)<div class="ml-auto flex flex-wrap items-center gap-2">${titleActions}</div>@endif
-			</div>
+			@template._components.pageHeader(title = title, after = titleAfter, actions = titleActions)
 			${content}
 		</main>
 	@endif

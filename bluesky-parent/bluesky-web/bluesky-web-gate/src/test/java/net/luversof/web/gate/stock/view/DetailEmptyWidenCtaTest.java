@@ -25,7 +25,8 @@ class DetailEmptyWidenCtaTest {
   private static final String ACCOUNT_CONTENT = "src/main/jte/stock/htmx/accountDetailContent.jte";
   private static final String CONTROLLER =
       "src/main/java/net/luversof/web/gate/stock/controller/StockDetailViewController.java";
-  private static final String CTA = "widenRangeAction = !\"all\".equals(rangeMode)";
+  private static final String CTA =
+      "action = !\"all\".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()`";
 
   private String read(String path) throws IOException {
     return Files.readString(Path.of(path), StandardCharsets.UTF_8).replaceAll("[ \t\r\n]+", " ");
@@ -84,7 +85,7 @@ class DetailEmptyWidenCtaTest {
       int at = src.indexOf(key + "\"");
 
       assertThat(at).as(key).isPositive();
-      assertThat(src.substring(at, Math.min(src.length(), at + 130))).as(key).contains(CTA);
+      assertThat(src.substring(at, Math.min(src.length(), at + 220))).as(key).contains(CTA);
     }
   }
 
@@ -104,7 +105,7 @@ class DetailEmptyWidenCtaTest {
       int at = src.indexOf(key + "\"");
 
       assertThat(at).as(key).isPositive();
-      assertThat(src.substring(at, Math.min(src.length(), at + 130))).as(key).contains(CTA);
+      assertThat(src.substring(at, Math.min(src.length(), at + 220))).as(key).contains(CTA);
     }
   }
 
@@ -126,7 +127,7 @@ class DetailEmptyWidenCtaTest {
         }
         assertThat(src.substring(at, Math.min(src.length(), at + 130)))
             .as(path + " 의 " + key)
-            .doesNotContain("widenRangeAction");
+            .doesNotContain("widenRangeButton");
       }
     }
   }

@@ -39,7 +39,7 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(title = title, description = label)
+		@template._components.pageHeader(title = title, description = label)
 
 		<div class="flex flex-wrap items-center gap-3 mb-4">
 			@template.bookkeeping.fragments.statsTabs(active = yearly ? "year" : "month", monthHref = page.href(false, page.month()), yearHref = page.href(true, page.month()), balanceHref = page.balanceHref())
@@ -102,7 +102,7 @@
 		@template._components.ui.chartBesideTable(
 			chartId = "bk-st-trend",
 			chartTitle = BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly") + " (" + cur + ")",
-			chartEmpty = total.income().signum() == 0 && total.expense().signum() == 0 ? @`@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")` : null,
+			chartEmpty = total.income().signum() == 0 && total.expense().signum() == 0 ? @`@template._components.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")` : null,
 			chart = @`<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${StatsView.flowJson(page.rows(), null, BookkeepingView.msg("bookkeeping.summary.income"), BookkeepingView.msg("bookkeeping.summary.expense"), BookkeepingView.msg("bookkeeping.summary.net"), "", "")}" role="img" aria-label="${BookkeepingView.msg(yearly ? "bookkeeping.stats.yearly" : "bookkeeping.stats.monthly")}"></canvas>`,
 			tableId = "bk-st-table",
 			tableTitle = BookkeepingView.msg(yearly ? "bookkeeping.stats.yearlyTable" : "bookkeeping.stats.monthlyTable"),
@@ -153,12 +153,12 @@
 				id = "bk-st-savings",
 				title = BookkeepingView.msg("bookkeeping.stats.savings.trend"),
 				tip = BookkeepingView.msg("bookkeeping.help.savingsTrend"),
-				empty = savings == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
+				empty = savings == null ? @`@template._components.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
 				chart = @`<canvas data-bk-chart="bar" data-bk-data="${savings}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.stats.savings.trend")}"></canvas>`)
 			@template._components.ui.chartCard(
 				id = "bk-st-expense-trend",
 				title = trendTitle + " (" + cur + ")",
-				empty = page.expenseTrend() == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
+				empty = page.expenseTrend() == null ? @`@template._components.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
 				chart = @`<canvas data-bk-chart="bar" data-bk-links="${StatsView.linksJson(links)}" data-bk-data="${page.expenseTrend()}" role="img" aria-label="${trendTitle}"></canvas>`)
 		</div>
 
@@ -192,7 +192,7 @@
 										section = false,
 										title = burnTitle + " (" + BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(page.month().getYear())) + " · " + cur + ")",
 										tip = BookkeepingView.msg("bookkeeping.help.burnUp"),
-										empty = spending.yearBurnUp() == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
+										empty = spending.yearBurnUp() == null ? @`@template._components.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
 										chart = @`<canvas data-bk-chart="bar" data-bk-data="${spending.yearBurnUp()}" role="img" aria-label="${burnTitle}"></canvas>`)
 									@template.bookkeeping.fragments.spendYear(page = page, currency = cur)
 								</div>
@@ -203,7 +203,7 @@
 										section = false,
 										title = burnTitle + " (" + BookkeepingView.rangeLabel(month.range()) + " · " + cur + ")",
 										tip = BookkeepingView.msg("bookkeeping.help.burnUp"),
-										empty = month.burnUp() == null ? @`@template._components.ui.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
+										empty = month.burnUp() == null ? @`@template._components.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
 										chart = @`<canvas data-bk-chart="bar" data-bk-data="${month.burnUp()}" role="img" aria-label="${burnTitle}"></canvas>`)
 									@template.bookkeeping.fragments.spendCalendar(bookId = book.id(), month = month, currency = cur, id = "bk-st-calendar-" + column.key())
 								</div>

@@ -29,7 +29,7 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(title = title, description = label)
+		@template._components.pageHeader(title = title, description = label)
 
 		<div class="flex flex-wrap items-center gap-3 mb-4">
 			@template.bookkeeping.fragments.statsTabs(active = "balance", monthHref = page.flowHref(false), yearHref = page.flowHref(true), balanceHref = page.href(yearUnit, page.year()))
@@ -45,7 +45,7 @@
 		@template.bookkeeping.fragments.entrySearch(f = page.filter(), base = book.baseCurrency())
 
 		@if(result == null)
-			@template._components.ui.emptyState(message = BookkeepingView.msg(page.kindAssets().isEmpty() ? "bookkeeping.assets.empty" : "bookkeeping.stats.balance.unavailable"), boxed = true)
+			@template._components.emptyState(message = BookkeepingView.msg(page.kindAssets().isEmpty() ? "bookkeeping.assets.empty" : "bookkeeping.stats.balance.unavailable"), boxed = true)
 		@else
 			!{ var points = result.points(); }
 			!{ var last = points.get(points.size() - 1); }

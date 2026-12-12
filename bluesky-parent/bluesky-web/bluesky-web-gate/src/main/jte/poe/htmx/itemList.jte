@@ -23,11 +23,11 @@
 }
 
 @if(totalCount == 0)
-	@template._components.ui.emptyState(message = MessageUtil.getMessage("poe.gems.no.data"), actionLabel = MessageUtil.getMessage("layout.menu.poe.admin"), actionHref = "/poe/admin")
+	@template._components.emptyState(message = MessageUtil.getMessage("poe.gems.no.data"), action = @`<a href="/poe/admin" class="btn btn-sm btn-outline">${MessageUtil.getMessage("layout.menu.poe.admin")}</a>`)
 @else
 <div class="text-xs text-base-content/60 mb-2">${capped ? cappedLabel : countLabel}</div>
 @if(items.isEmpty())
-	@template._components.ui.emptyState(message = emptyLabel)
+	@template._components.emptyState(message = emptyLabel)
 @else
 	<%-- poedb 식 목록 — 인게임 아이템 슬롯(어두운 배경 프레임)에 큰 아이콘 + 이름/스탯. 아이콘을 확대(72px)해 스캔성 강화 --%>
 	<div class="grid grid-cols-1 md:grid-cols-2 gap-3">

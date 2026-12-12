@@ -115,8 +115,8 @@
 		homeLabel = MessageUtil.getMessage("layout.menu.main.stock"),
 		categoryLabel = MessageUtil.getMessage("stock.item.detail.breadcrumb"),
 		backLabel = MessageUtil.getMessage("common.button.back"))
-	@template._components.ui.pageHeader(title = MessageUtil.getMessage("stock.item.detail.breadcrumb"))
-	@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.item.detail.notfound"), boxed = true)
+	@template._components.pageHeader(title = MessageUtil.getMessage("stock.item.detail.breadcrumb"))
+	@template._components.emptyState(message = MessageUtil.getMessage("stock.item.detail.notfound"), boxed = true)
 @else
 	@template._components.ui.breadcrumbBack(
 		homeLabel = MessageUtil.getMessage("layout.menu.main.stock"),
@@ -124,7 +124,7 @@
 		backLabel = MessageUtil.getMessage("common.button.back"))
 
 	<%-- 제목 옆 전환기 - 다른 종목을 보려고 뒤로 갔다가 목록에서 다시 찾을 필요가 없게 한다. --%>
-	@template._components.ui.pageHeader(
+	@template._components.pageHeader(
 		title = stockItem.name() != null ? stockItem.name() : stockItem.symbol(),
 		description = (stockItem.symbol() != null ? stockItem.symbol() : "") + (stockItem.market() != null && !stockItem.market().isEmpty() ? " · " + stockItem.market() : ""),
 		actions = @`@template.stock.htmx.fragments.detailNavSwitcher(entries = stockNavEntries, switchLabel = MessageUtil.getMessage("stock.detail.switch.stock"))`)
@@ -364,7 +364,7 @@
 			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.price.chart.title")}</h2>
 			<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
 			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
-			@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.price.history"), boxed = true, padding = "py-6", widenRangeAction = !"all".equals(rangeMode))
+			@template._components.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.price.history"), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
 		</div>
 	@endif
 
@@ -405,7 +405,7 @@
 		     형제 구역(매매·배당·보유·주가 추이)은 모두 "없습니다" 라고 말한다. --%>
 		<div>
 			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
-			@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.valuation.series"), boxed = true, padding = "py-6", widenRangeAction = !"all".equals(rangeMode))
+			@template._components.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.valuation.series"), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
 		</div>
 	@endif
 	@endif
@@ -470,7 +470,7 @@
 		@if(trades == null || trades.isEmpty())
 			<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
 			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
-			@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.trades"), boxed = true, padding = "py-6", widenRangeAction = !"all".equals(rangeMode))
+			@template._components.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.trades"), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
 		@else
 			@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
 				<div class="overflow-x-auto table-head-sticky-xl">
@@ -513,7 +513,7 @@
 		@if(dividends == null || dividends.isEmpty())
 			<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
 			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
-			@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.dividends"), boxed = true, padding = "py-6", widenRangeAction = !"all".equals(rangeMode))
+			@template._components.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.dividends"), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
 		@else
 			@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
 				<div class="overflow-x-auto table-head-sticky-xl">

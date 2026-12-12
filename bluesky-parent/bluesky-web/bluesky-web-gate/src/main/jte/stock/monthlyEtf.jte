@@ -120,7 +120,7 @@
 	profile = profile,
 	contentStock = @`
 		<div class="space-y-6">
-			@template._components.ui.pageHeader(title = MessageUtil.getMessage("stock.page.monthly.etf.title"), description = MessageUtil.getMessage("stock.page.monthly.etf.desc"))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.monthly.etf.title"), description = MessageUtil.getMessage("stock.page.monthly.etf.desc"))
 
 			<%-- 다음 분배금 기준일 · 매수 마감일(2026-10-20) - 필터와 무관해 결과 구역 밖. --%>
 			@template.stock.fragments.recordDateBuyBy(rows = monthlyEtfBuyBy)

@@ -527,9 +527,7 @@
 				</thead>
 				<tbody>
 					@if(stockAggregated == null || stockAggregated.isEmpty())
-						<tr>
-							<td colspan="12">@template._components.ui.emptyState(message = noHoldingsLabel)</td>
-						</tr>
+						@template._components.emptyState(message = noHoldingsLabel, colspan = 12, padding = "py-10")
 					@else
 						<%-- 비중은 행마다 따로 반올림하면 표시값의 합이 어긋난다(실측 2026-09-11: 이 표 9행이 99.9%).
 						     한 번에 최대잔여법으로 배분해 합이 100.0% 가 되게 한다. --%>

@@ -17,13 +17,13 @@
 	username = username,
 	profile = profile,
 	content = @`
-		@template._components.ui.pageHeader(title = title, description = BookkeepingView.msg("bookkeeping.index.description"))
+		@template._components.pageHeader(title = title, description = BookkeepingView.msg("bookkeeping.index.description"))
 		@if(error != null)
 			@template._components.alert(message = error)
 		@endif
 
 		@if(books.isEmpty())
-			@template._components.ui.emptyState(message = BookkeepingView.msg("bookkeeping.index.empty"), hint = BookkeepingView.msg("bookkeeping.index.empty.hint"), boxed = true)
+			@template._components.emptyState(message = BookkeepingView.msg("bookkeeping.index.empty"), hint = BookkeepingView.msg("bookkeeping.index.empty.hint"), boxed = true)
 		@endif
 		<div class="mt-6">@template.bookkeeping.fragments.bookList(books = books, currencies = currencies)</div>
 	`

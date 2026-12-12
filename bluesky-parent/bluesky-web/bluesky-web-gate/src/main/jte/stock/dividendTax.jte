@@ -15,7 +15,7 @@
 	profile = profile,
 	contentStock = @`
 		<div class="space-y-6">
-			@template._components.ui.pageHeader(title = MessageUtil.getMessage("stock.page.dividend.title"))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.dividend.title"))
 			@template.stock.fragments.dividendTabs(current = "tax")
 			@template.stock.fragments.dividendTaxReport(view = taxReport, inputResult = taxInputResult)
 		</div>

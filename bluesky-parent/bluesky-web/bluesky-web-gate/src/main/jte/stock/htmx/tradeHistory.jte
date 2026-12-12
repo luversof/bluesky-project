@@ -102,7 +102,7 @@ ${historyTitle}
 @if(totalItems == 0)
 <%-- 기간에 거래가 하나도 없으면 여기서 끝난다 - 아래 표의 빈 상태에는 닿지 않는다.
      그래서 다음 행동(기간 넓히기)도 이 자리에 둔다. 공용 컴포넌트를 쓰면 아이콘 · 여백도 형제 화면과 같아진다. --%>
-@template._components.ui.emptyState(message = noTradeInPeriodLabel, padding = "py-6", widenRangeAction = !safeFrom.isEmpty() || !safeTo.isEmpty())
+@template._components.emptyState(message = noTradeInPeriodLabel, padding = "py-6", action = !safeFrom.isEmpty() || !safeTo.isEmpty() ? @`@template._components.ui.widenRangeButton()` : null)
 @else
 <%-- 세 칸은 화면 폭이 아니라 자리 폭(@3xl = 48rem, 글꼴을 키우면 같이 커진다)으로 정한다(2026-09-30 실측: 1280px · 글꼴 200% 에서
      sm:grid-cols-3 가 세 칸으로 눌러 "1,815,470|,942" 처럼 금액이 갈렸다). 카드 금액은 15 글자까지 들어간다. --%>
@@ -180,9 +180,7 @@ ${isBuy ? buyLabel : sellLabel}
 </tr>
 @endfor
 @if(trades == null || trades.isEmpty())
-<tr>
-<td colspan="10">@template._components.ui.emptyState(message = noTradeDataLabel, widenRangeAction = !safeFrom.isEmpty() || !safeTo.isEmpty())</td>
-</tr>
+@template._components.emptyState(message = noTradeDataLabel, action = !safeFrom.isEmpty() || !safeTo.isEmpty() ? @`@template._components.ui.widenRangeButton()` : null, colspan = 10, padding = "py-10")
 @endif
 </tbody>
 </table>

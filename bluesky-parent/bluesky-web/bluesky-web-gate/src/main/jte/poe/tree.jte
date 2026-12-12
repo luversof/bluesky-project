@@ -51,7 +51,7 @@
 
 
 			@if(!hasTreeData)
-				@template._components.ui.emptyState(message = MessageUtil.getMessage("poe.gems.no.data"), hint = "tools/poe-extract: node parse-tree.mjs")
+				@template._components.emptyState(message = MessageUtil.getMessage("poe.gems.no.data"), hint = "tools/poe-extract: node parse-tree.mjs")
 			@else
 				<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-base-content/60">
 					<span>${hintLabel}</span>

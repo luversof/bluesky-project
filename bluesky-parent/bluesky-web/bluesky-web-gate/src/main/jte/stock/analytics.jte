@@ -13,7 +13,7 @@
 	profile = profile,
 	contentStock = @`
 		<div class="space-y-6">
-			@template._components.ui.pageHeader(
+			@template._components.pageHeader(
 				title = MessageUtil.getMessage("stock.page.analytics.title"),
 				description = MessageUtil.getMessage("stock.page.analytics.desc"))
 
