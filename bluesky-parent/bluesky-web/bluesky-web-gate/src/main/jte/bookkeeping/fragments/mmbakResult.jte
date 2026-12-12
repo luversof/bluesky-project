@@ -6,12 +6,12 @@
 <%-- 동기화 결과 조각(htmx). 미리보기면 바뀔 개수, 반영이면 바뀐 개수. --%>
 !{ var r = result.result(); }
 @if(result.error() != null)
-	<div role="alert" class="alert alert-error"><span>${result.error()}</span></div>
+	@template._components.alert(message = result.error(), cssClass = "")
 @elseif(r != null)
 	@if(r.dryRun())
-		<div role="status" class="alert alert-info mb-3"><span>${BookkeepingView.msg("bookkeeping.mmbak.previewDone")}</span></div>
+		@template._components.alert(message = BookkeepingView.msg("bookkeeping.mmbak.previewDone"), tone = "info", cssClass = "mb-3")
 	@else
-		<div role="status" class="alert alert-success mb-3"><span>${BookkeepingView.msg("bookkeeping.mmbak.applied")}</span> <a href="/bookkeeping/${result.bookId().toString()}" class="link">${BookkeepingView.msg("bookkeeping.import.toMonth")}</a></div>
+		@template._components.alert(tone = "success", cssClass = "mb-3", content = @`<span>${BookkeepingView.msg("bookkeeping.mmbak.applied")}</span> <a href="/bookkeeping/${result.bookId().toString()}" class="link">${BookkeepingView.msg("bookkeeping.import.toMonth")}</a>`)
 	@endif
 	@if(r.monthStartDay() != null)
 		<p class="mb-3 text-sm">${BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", String.valueOf(r.monthStartDay().from()), String.valueOf(r.monthStartDay().to()))}</p>

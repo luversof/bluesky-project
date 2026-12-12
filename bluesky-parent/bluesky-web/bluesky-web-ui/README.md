@@ -51,6 +51,8 @@ gate 의 CSS 원본 검사 테스트는 `GateCss.source()`(토큰 + 컴포넌트
 - 원본 jte 는 dynamiccrud2 모양이다: 문구는 `Msg.t("키")`, 키와 값은 `jte/ui-messages.properties` · `ui-messages_en.properties`.
 - dynamiccrud2 는 그대로 복사한다. 앱의 `messages*.properties` 에 같은 키 · 값이 있어야 한다.
 - bluesky-cloud 의 config-admin 은 `Msg.t` 를 한국어 글자로 바꿔 복사한다(다국어 없음).
+- gate 는 jte 부품 중 문구를 쓰지 않는 것만 목록(`SharedUiCopyTest.COMPONENTS`, 지금은 `alert` · `btnIcon`)으로 골라 그대로 복사한다. gate 자신의 부품(`_components/ui/`)과 겹치는 것은 하나로 합칠 때 목록에 더한다. `ui.js` 는 쓰지 않는다(gate 는 TS 묶음).
+- 안내 상자는 세 앱 모두 `_components/alert` 로만 그린다(`message` 한 줄, `content` 여러 줄 · 링크, `action` 오른쪽 단추, `hidden` + `[data-alert-text]` 는 스크립트가 채우는 상자, `hook` 은 `data-alert` 표식). 화면 · 스크립트가 `class="alert …"` 를 손으로 만들면 각 앱의 `SharedUiCopyTest` 가 실패한다.
 - `js/ui.js` 는 그대로 복사한다. 앱 전용 동작은 앱의 다른 파일(dynamiccrud2 는 `js/dc2.js`)에 둔다. 테마 저장 키는 `<html data-theme-key>`.
 
 복사본은 앱에서 고치지 않는다. 원본을 고친 뒤 각 앱에서 다시 만든다:

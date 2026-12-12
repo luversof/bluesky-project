@@ -22,13 +22,13 @@
 		<div class="text-sm text-warning">${korean ? "엔진 계산에 실패했습니다: " : "Engine calculation failed: "}<span class="font-mono text-xs">${recalc.error().length() > 160 ? recalc.error().substring(0, 160) + "…" : recalc.error()}</span></div>
 	@else
 		@if(recalc.engineMissingNodes() != null && !recalc.engineMissingNodes().isEmpty())
-			<div role="alert" class="alert alert-warning py-2 text-sm">${korean ? "계산 엔진(PoB)이 아직 모르는 패시브 " + recalc.engineMissingNodes().size() + "개 — 아래 수치에 효과가 빠져 있습니다: " : recalc.engineMissingNodes().size() + " passive(s) are not known to the calculation engine (PoB) yet — their effect is missing from the numbers below: "}${String.join(", ", recalc.engineMissingNodes().stream().map(n -> korean && n.nameKo() != null && !n.nameKo().isBlank() ? n.nameKo() : n.name()).toList())}</div>
+			@template._components.alert(tone = "warning", cssClass = "py-2 text-sm", content = @`${korean ? "계산 엔진(PoB)이 아직 모르는 패시브 " + recalc.engineMissingNodes().size() + "개 — 아래 수치에 효과가 빠져 있습니다: " : recalc.engineMissingNodes().size() + " passive(s) are not known to the calculation engine (PoB) yet — their effect is missing from the numbers below: "}${String.join(", ", recalc.engineMissingNodes().stream().map(n -> korean && n.nameKo() != null && !n.nameKo().isBlank() ? n.nameKo() : n.name()).toList())}`)
 		@endif
 		@if(recalc.unappliedSupports() != null && recalc.unappliedSupports() > 0)
-			<div role="alert" class="alert alert-warning py-2 text-sm">${korean ? "주 스킬 묶음에서 적용되지 않는 보조 젬 " + recalc.unappliedSupports() + "개 — 인게임에선 효과가 없습니다(PoB 는 계산만 건너뜁니다)." : recalc.unappliedSupports() + " support gem(s) in the main skill group do not apply in game."}</div>
+			@template._components.alert(message = korean ? "주 스킬 묶음에서 적용되지 않는 보조 젬 " + recalc.unappliedSupports() + "개 — 인게임에선 효과가 없습니다(PoB 는 계산만 건너뜁니다)." : recalc.unappliedSupports() + " support gem(s) in the main skill group do not apply in game.", tone = "warning", cssClass = "py-2 text-sm")
 		@endif
 		@if(Boolean.TRUE.equals(recalc.mainSkillCostWarning()))
-			<div role="alert" class="alert alert-warning py-2 text-sm">${korean ? "주 스킬 비용을 치를 자원이 모자랍니다 — 인게임에선 쓸 수 없습니다." : "Not enough resource to pay the main skill's cost — it cannot be used in game."}</div>
+			@template._components.alert(message = korean ? "주 스킬 비용을 치를 자원이 모자랍니다 — 인게임에선 쓸 수 없습니다." : "Not enough resource to pay the main skill's cost — it cannot be used in game.", tone = "warning", cssClass = "py-2 text-sm")
 		@elseif(recalc.costWarnings() != null && recalc.costWarnings() > 0)
 			<div class="text-sm text-warning">${korean ? "비용을 치르지 못하는 스킬 " + recalc.costWarnings() + "개" : recalc.costWarnings() + " skill(s) cannot pay their cost"}</div>
 		@endif

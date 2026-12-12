@@ -15,7 +15,7 @@
 <div id="craft2-calc-result" class="space-y-2" data-craft2-calc-result>
 	@if(calc != null)
 		@if(calc.error() != null)
-			<div role="alert" class="alert alert-warning py-2 text-sm">${ko ? calc.error() : net.luversof.web.gate.poe2.Poe2CraftText.en(calc.error())}</div>
+			@template._components.alert(message = ko ? calc.error() : net.luversof.web.gate.poe2.Poe2CraftText.en(calc.error()), tone = "warning", cssClass = "py-2 text-sm")
 		@else
 			@if(!targetLabels.isEmpty())
 				<p class="text-xs text-base-content/70">${ko ? "목표: " : "Targets: "}${String.join(" · ", targetLabels)}</p>

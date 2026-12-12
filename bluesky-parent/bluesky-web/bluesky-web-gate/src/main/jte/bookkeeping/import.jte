@@ -26,10 +26,10 @@
 			@template._components.ui.pageHeader(title = BookkeepingView.msg("bookkeeping.title.settings"))
 			@template.bookkeeping.fragments.settingsTabs(bookId = book.id(), active = "data", sub = "csv")
 			@if(error != null)
-				<div role="alert" class="alert alert-error mb-4"><span>${error}</span></div>
+				@template._components.alert(message = error)
 			@endif
 			@if(page.done() != null)
-				<div role="status" class="alert alert-success mb-4"><span>${BookkeepingView.msg("bookkeeping.import.done", page.done())}</span> <a href="/bookkeeping/${book.id().toString()}" class="link">${BookkeepingView.msg("bookkeeping.import.toMonth")}</a></div>
+				@template._components.alert(tone = "success", content = @`<span>${BookkeepingView.msg("bookkeeping.import.done", page.done())}</span> <a href="/bookkeeping/${book.id().toString()}" class="link">${BookkeepingView.msg("bookkeeping.import.toMonth")}</a>`)
 			@endif
 
 			@template._components.ui.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-import-upload">
@@ -65,11 +65,11 @@
 				<section aria-labelledby="bk-import-preview">
 					<h2 id="bk-import-preview" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.import.previewTitle")}</h2>
 					@if(result.fileError() != null)
-						<div role="alert" class="alert alert-error mb-4"><span>${result.fileError()}</span></div>
+						@template._components.alert(message = result.fileError())
 					@else
 						<p class="text-sm mb-3">${BookkeepingView.msg("bookkeeping.import.counts", result.rows().size(), result.errors().size())}</p>
 						@if(!result.errors().isEmpty())
-							<div role="alert" class="alert alert-warning mb-3"><span>${BookkeepingView.msg("bookkeeping.import.fixErrors")}</span></div>
+							@template._components.alert(message = BookkeepingView.msg("bookkeeping.import.fixErrors"), tone = "warning", cssClass = "mb-3")
 							@template._components.ui.tableCard(cssClass = "mb-4", body = @`<ul class="divide-y divide-base-200 text-sm">
 								@for(var e : result.errors().subList(0, Math.min(result.errors().size(), 50)))
 									<li class="px-3 py-2"><span class="font-semibold">${BookkeepingView.msg("bookkeeping.import.line", e.line())}</span> ${e.message()}</li>

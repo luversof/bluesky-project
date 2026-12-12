@@ -32,7 +32,7 @@
 	content = @`
 		@template._components.ui.pageHeader(title = title)
 		@if(error != null)
-			<div role="alert" class="alert alert-error mb-4"><span>${error}</span></div>
+			@template._components.alert(message = error)
 		@endif
 		@if(worth != null)
 			!{ var w = worth.result(); }

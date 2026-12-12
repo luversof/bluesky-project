@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -51,6 +53,30 @@ class SharedUiCopyTest {
       for (var key : shared.stringPropertyNames()) {
         assertThat(app.getProperty(key)).as(key + suffix).isEqualTo(shared.getProperty(key));
       }
+    }
+  }
+
+  /**
+   * 안내 상자는 _components/alert 하나로 그린다. 화면 · 스크립트가 class="alert …" 를 손으로 만들면 모양 · 아이콘 · role 이 갈라진다.
+   */
+  @Test
+  void screensUseTheSharedAlert() throws IOException {
+    var raw = Pattern.compile("class(Name)?\\s*=\\s*\"alert\\b");
+    try (Stream<Path> files = Files.walk(APP)) {
+      var offenders =
+          files
+              .filter(path -> path.toString().matches(".*\\.(jte|js)$"))
+              .filter(path -> !path.startsWith(APP.resolve("jte/_components/alert.jte")))
+              .filter(path -> !path.endsWith("ui.js"))
+              .filter(path -> {
+                try {
+                  return raw.matcher(read(path)).find();
+                } catch (IOException e) {
+                  throw new UncheckedIOException(e);
+                }
+              })
+              .toList();
+      assertThat(offenders).as("@template._components.alert 를 쓴다").isEmpty();
     }
   }
 

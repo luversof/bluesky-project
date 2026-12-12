@@ -172,9 +172,9 @@
 			</details>
 			</div>
 			@if(imported)
-				<div role="status" class="alert ${importNote != null && !importNote.isBlank() ? "alert-warning" : "alert-success"} py-2 text-sm" data-craft-import-note>
+				@template._components.alert(tone = importNote != null && !importNote.isBlank() ? "warning" : "success", cssClass = "py-2 text-sm", hook = "craft-import-note", content = @`
 					<span class="min-w-0 wrap-anywhere">${ko ? "게임 아이템을 가져왔습니다." : "Imported the in-game item."}@if(importNote != null && !importNote.isBlank()) ${ko ? "확인할 것: " : "Check: "}${importNote}@endif</span>
-				</div>
+				`)
 			@endif
 
 			@if(view != null)
@@ -420,6 +420,8 @@
 							</div>
 						</details>
 					</form>
+					<%-- 조건이 바뀌면 common.ts 가 이것을 복제해 결과 위에 붙인다(옛 결과를 지금 조건의 답으로 읽지 않게) --%>
+					<template data-craft-stale-note>@template._components.alert(tone = "info", cssClass = "py-2 text-sm", hook = "craft-calc-stale", message = ko ? "목표나 조건이 바뀌었습니다 — 아래 결과는 이전 조건의 것입니다. 다시 찾기를 누르세요." : "Targets or options changed — the results below are for the previous settings. Run it again.")</template>
 					<div class="min-w-0 space-y-3 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1" data-craft-calc-results>
 						<div id="craft-opt-result" class="rounded-box border border-dashed border-base-300 p-4 text-sm text-base-content/70" data-craft-optimize-empty>${ko ? "목표를 고르고 '최소 비용 찾기'를 누르면 여기에 가장 싼 제작 흐름(상태마다 쓸 수단)이, 아래에 방법별 비교 표가 나옵니다." : "Pick targets and press 'Find the cheapest way' — the cheapest crafting flow appears here and the per-method table below."}</div>
 						@template.poe.htmx.craftCalc(calc = null, targetLabels = java.util.List.of(), ghost = 0)

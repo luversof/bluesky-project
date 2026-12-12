@@ -326,9 +326,9 @@
 					};
 				}
 			}
-			<div role="status" class="alert py-2 text-sm" data-craft-tainted="${tn}">
+			@template._components.alert(tone = "neutral", cssClass = "py-2 text-sm", hook = "craft-tainted", content = @`
 				<span><span class="font-medium">${ko ? "더럽혀진 화폐 결과: " : "Tainted currency outcome: "}</span>${taintMsg}<br><span class="text-xs text-base-content/70">${ko ? "둘 중 어느 쪽인지는 확률이 공개되지 않아 반반으로 굴립니다" : "Which of the two happens has unpublished odds and is rolled 50/50"}</span></span>
-			</div>
+			`)
 		@endif
 		@if(error == null && view.note() != null && view.note().startsWith("catalyst:"))
 			!{
@@ -343,9 +343,9 @@
 				String cLabel = cType == null ? "" : ko ? cType.qualityLabelKo() : cType.qualityLabel();
 				String cName = cUsed == null ? "" : ko ? cUsed.nameKo() : cUsed.name();
 			}
-			<div role="status" class="alert py-2 text-sm" data-craft-catalyst-note="${view.note()}">
+			@template._components.alert(tone = "neutral", cssClass = "py-2 text-sm", hook = "craft-catalyst-note", content = @`
 				<span><span class="font-medium">${cName}${cn.length > 3 && !cTainted ? " × " + cn[3] : ""}: </span>${ko ? "퀄리티 (" + cLabel + ") " + (cn.length > 2 ? cn[2] : "") + "%" : "Quality (" + cLabel + ") " + (cn.length > 2 ? cn[2] : "") + "%"}@if(cTainted)<br><span class="text-xs text-base-content/70">${ko ? "종류 · 양(1~20%)은 확률이 공개되지 않아 균등으로 굴립니다" : "Type and amount (1–20%) have unpublished odds and are rolled evenly"}</span>@endif</span>
-			</div>
+			`)
 		@endif
 		@if(error == null && view.note() != null && view.note().startsWith("tangled:"))
 			<%-- 얽혀든 화석(C400) — 무작위로 고른 태그 둘(가정: 단순 화석이 쓰는 태그, 더 = ×10 · 막음 = ×0) --%>
@@ -355,18 +355,18 @@
 				String tMore = tgn.length > 1 ? (ko ? tagKo.getOrDefault(tgn[1], tgn[1]) : tgn[1]) : "";
 				String tNo = tgn.length > 2 ? (ko ? tagKo.getOrDefault(tgn[2], tgn[2]) : tgn[2]) : "";
 			}
-			<div role="status" class="alert py-2 text-sm" data-craft-tangled-note="${view.note()}">
+			@template._components.alert(tone = "neutral", cssClass = "py-2 text-sm", hook = "craft-tangled-note", content = @`
 				<span><span class="font-medium">${ko ? "얽혀든 화석: " : "Tangled Fossil: "}</span>${ko ? tMore + " 속성 훨씬 더 · " + tNo + " 속성 없음" : "more " + tMore + " modifiers, no " + tNo + " modifiers"}<br><span class="text-xs text-base-content/70">${ko ? "어느 종류인지는 공개되지 않아 다른 화석이 쓰는 태그 중 둘을 균등으로 고릅니다(더 = ×10 · 없음 = ×0, 부패 에센스 옵션 10%)" : "Which types is unpublished — two tags used by other fossils are picked evenly (more = ×10, none = ×0; corrupted essence modifier 10%)"}</span></span>
-			</div>
+			`)
 		@endif
 		@if(error == null && view.note() != null && view.note().startsWith("conflict:"))
 			!{
 				String[] cfn = view.note().split(":");
 				java.util.function.Function<String, String> side = g -> "exarch".equals(g) ? (ko ? "작열의 총주교" : "Searing Exarch") : (ko ? "세계 포식자" : "Eater of Worlds");
 			}
-			<div role="status" class="alert py-2 text-sm" data-craft-conflict-note="${view.note()}">
+			@template._components.alert(tone = "neutral", cssClass = "py-2 text-sm", hook = "craft-conflict-note", content = @`
 				<span><span class="font-medium">${ko ? "갈등의 오브: " : "Orb of Conflict: "}</span>${side.apply(cfn[1])}${ko ? " 올림 · " : " raised, "}${side.apply(cfn[2])}${cfn.length > 3 ? (ko ? " 내려서 지워짐" : " lowered and removed") : (ko ? " 내림" : " lowered")}</span>
-			</div>
+			`)
 		@endif
 		@if(error == null && view.note() != null && view.note().startsWith("vaal:"))
 			!{
@@ -381,9 +381,9 @@
 					default -> ko ? "변화 없음 — 타락만" : "No change — just corrupted";
 				};
 			}
-			<div role="status" class="alert py-2 text-sm" data-craft-vaal="${vn}">
+			@template._components.alert(tone = "neutral", cssClass = "py-2 text-sm", hook = "craft-vaal", content = @`
 				<span><span class="font-medium">${ko ? "바알 오브 결과: " : "Vaal Orb outcome: "}</span>${vaalMsg}<br><span class="text-xs text-base-content/70">${ko ? "결과 넷(변화 없음 · 소켓 · 레어 재구성 · 고정 속성)의 확률은 공개되지 않아 균등으로 굴립니다" : "The four outcomes (none, sockets, reforge, implicit) have unpublished odds and are rolled evenly"}</span></span>
-			</div>
+			`)
 		@endif
 
 		@if(!unveil.isEmpty() && "UNVEIL_OPEN".equals(lastAction))
@@ -1033,7 +1033,7 @@
 	@endif
 	<%-- 오류는 아이템 카드와 함께 붙어 있게(PoE2 C453c 와 같게) --%>
 	@if(error != null)
-		<div role="alert" class="alert alert-warning py-2 text-sm scroll-mt-24 craft-error-reveal" data-craft-error>${ko ? error : net.luversof.web.gate.poe.PoeCraftText.en(error)}</div>
+		@template._components.alert(message = ko ? error : net.luversof.web.gate.poe.PoeCraftText.en(error), tone = "warning", cssClass = "py-2 text-sm scroll-mt-24 craft-error-reveal", hook = "craft-error")
 	@endif
 	</div>
 	<section class="min-w-0 space-y-2 max-lg:order-last lg:row-span-2 xl:row-span-1 lg:max-h-[max(26rem,calc(100vh-24rem))] lg:overflow-y-auto lg:pr-1" id="craft-pool" data-craft-pool>

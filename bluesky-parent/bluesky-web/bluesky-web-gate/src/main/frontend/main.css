@@ -1324,7 +1324,7 @@ html.poe-alt .poe-kw-hint,
 
 .poe-val { color: var(--color-base-content, inherit); font-weight: 600; white-space: nowrap; /* 범위 '(115–129)' 가 중간에서 꺾이지 않게(10-22 Q7) */ }
 /* 계산기 조건이 바뀐 뒤의 옛 결과(10-23 Q32) — 안내만 또렷하게 */
-[data-craft-calc-stale="1"] > :not([data-craft-calc-stale-note]) { opacity: 0.45; }
+[data-craft-calc-stale="1"] > :not([data-alert=craft-calc-stale]) { opacity: 0.45; }
 /* 못 쓰는 다른 길 칩(10-23 Q21) — disabled 대신 aria-disabled(Tab 으로 닿고 누르면 까닭), 모양은 꺼진 단추처럼 */
 [data-craft-way][aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 /* 파생 섹션 강조색(에센스/작업대 요약줄·문신 이름) — 라이트 모드에선 -400 계열이 흰 바탕에서 옅다(#79/#81 계열).

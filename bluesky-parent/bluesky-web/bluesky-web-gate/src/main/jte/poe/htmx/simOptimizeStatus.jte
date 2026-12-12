@@ -52,13 +52,13 @@
 	</div>
 @else
 	@if("FAILED".equals(status))
-		<div class="alert alert-error text-sm">${MessageUtil.getMessage("poe.admin.extract.status.failed")}</div>
+		@template._components.alert(message = MessageUtil.getMessage("poe.admin.extract.status.failed"), cssClass = "text-sm")
 		@if(!logLines.isEmpty())
 			<%-- 진행 로그는 한국어로만 쓴다(최적화기 로그 문구) — lang 으로 언어를 밝힌다(WCAG 3.1.2, 10-03) --%><pre lang="ko" class="max-h-40 overflow-y-auto rounded-box bg-neutral text-neutral-content/80 p-3 text-xs leading-5 whitespace-pre-wrap mt-2">@for(String logLine : logLines)${logLine}
 @endfor</pre>
 		@endif
 	@elseif("CANCELLED".equals(status))
-		<div class="alert alert-warning text-sm">${MessageUtil.getMessage("poe.sim.opt.cancelled")}</div>
+		@template._components.alert(message = MessageUtil.getMessage("poe.sim.opt.cancelled"), tone = "warning", cssClass = "text-sm")
 	@endif
 	@template.poe.htmx.simOptimizeResult(result = result, tattooIcons = tattooIcons, ninjaBenchmark = ninjaBenchmark, rareBases = rareBases, realStart = realStart, uniqueOverrides = uniqueOverrides, uniqueOverrideBases = uniqueOverrideBases, jewelOverrides = jewelOverrides, jewelOverrideBases = jewelOverrideBases, historyId = null)
 	<%-- 완료 결과가 있으면 최근 결과 목록을 OOB 로 새로 불러온다 — 방금 완료된 실행이 목록에 바로 반영된다. --%>

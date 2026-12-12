@@ -3781,13 +3781,9 @@ document.addEventListener("change", (e) => {
 	const box = craftCalcBox(form);
 	if (!box || box.dataset.craftCalcStale === "1" || !box.querySelector(CRAFT_CALC_RESULT_SEL)) return;
 	box.dataset.craftCalcStale = "1";
-	const ko = (document.documentElement.lang || "").startsWith("ko");
-	const note = document.createElement("div");
-	note.setAttribute("role", "status");
-	note.className = "alert alert-info py-2 text-sm";
-	note.dataset.craftCalcStaleNote = "";
-	note.textContent = ko ? "목표나 조건이 바뀌었습니다 — 아래 결과는 이전 조건의 것입니다. 다시 찾기를 누르세요." : "Targets or options changed — the results below are for the previous settings. Run it again.";
-	box.prepend(note);
+	// 안내 상자는 craft.jte 가 공용 부품(_components/alert)으로 그려 둔 template 을 복제한다
+	const note = document.querySelector<HTMLTemplateElement>("template[data-craft-stale-note]");
+	if (note) box.prepend(note.content.cloneNode(true));
 });
 document.addEventListener("htmx:beforeRequest", (e) => {
 	const elt = (e as CustomEvent).detail?.elt as Element | undefined;
@@ -3796,7 +3792,7 @@ document.addEventListener("htmx:beforeRequest", (e) => {
 	const box = craftCalcBox(form);
 	if (!box) return;
 	delete box.dataset.craftCalcStale;
-	box.querySelectorAll("[data-craft-calc-stale-note]").forEach((n) => n.remove());
+	box.querySelectorAll("[data-alert=craft-calc-stale]").forEach((n) => n.remove());
 });
 // 최적 조합을 다시 보내면 앞 작업의 조회를 끊는다(10-23 Q108 — 앞 작업(예: 탐광 목표)이 아직 1.5초마다 조회 중일 때 새 조건으로 다시 찾으면,
 // 옛 조회가 먼저 끝나 결과 자리를 차지하고 새 요청의 응답은 떨어져 나간 옛 요소에 붙어 사라졌다 — 지금 조건이 아닌 결과가 보였다).

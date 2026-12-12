@@ -18,22 +18,24 @@
 @endif
 @if(archetype != null && archetype.start() != null)
 	!{ Poe2.NinjaStart st = archetype.start(); }
-	<div class="alert mb-3 flex flex-col items-start gap-2 text-sm" data-real-start-note>
-		<span>${ko
-			? "poe.ninja 실빌드에서 출발" + (st.level() != null ? " (Lv" + st.level() + ")" : "") + " — " + archetype.ascendancy() + " · " + archetype.mainSkill() + ", 실빌드 " + st.measured() + "명을 PoB-PoE2 엔진으로 다시 계산해 DPS·EHP 중앙값에 가장 가까운 빌드입니다(플레이어 설정 그대로). 아래 가이드를 보거나 자동으로 다듬어 보세요."
-			: "Starting from a poe.ninja real build" + (st.level() != null ? " (Lv" + st.level() + ")" : "") + " — " + archetype.ascendancy() + " · " + archetype.mainSkill() + ", closest to the DPS/EHP median of " + st.measured() + " real builds recalculated with the PoB-PoE2 engine (player settings kept). Check the guide below or refine it automatically."}</span>
-		<div class="flex flex-wrap items-center gap-2">
-			<button type="button" class="btn btn-primary btn-sm" data-refine-start data-no-success-toast
-			        hx-post="/poe2/htmx/build/refine/start" hx-include="#poe2BuildImport [name=code]" hx-target="#poe2RefineArea" hx-swap="innerHTML">
-				${MessageUtil.getMessage("poe.refine.start")}
-			</button>
-			<span class="text-xs text-base-content/60">${ko ? "가이드의 고유 아이템·보조 젬 교체 중 DPS·EHP 를 함께 올리는 것을 하나씩 실제로 적용하고 엔진으로 다시 잽니다(최대 3단계, 로그인 필요)." : "Applies the guide's unique/support swaps that raise DPS and EHP together, one at a time, re-measured by the engine (up to 3 steps, sign-in required)."}</span>
+	@template._components.alert(tone = "neutral", cssClass = "mb-3 text-sm", hook = "real-start-note", content = @`
+		<div class="flex flex-col items-start gap-2">
+			<span>${ko
+				? "poe.ninja 실빌드에서 출발" + (st.level() != null ? " (Lv" + st.level() + ")" : "") + " — " + archetype.ascendancy() + " · " + archetype.mainSkill() + ", 실빌드 " + st.measured() + "명을 PoB-PoE2 엔진으로 다시 계산해 DPS·EHP 중앙값에 가장 가까운 빌드입니다(플레이어 설정 그대로). 아래 가이드를 보거나 자동으로 다듬어 보세요."
+				: "Starting from a poe.ninja real build" + (st.level() != null ? " (Lv" + st.level() + ")" : "") + " — " + archetype.ascendancy() + " · " + archetype.mainSkill() + ", closest to the DPS/EHP median of " + st.measured() + " real builds recalculated with the PoB-PoE2 engine (player settings kept). Check the guide below or refine it automatically."}</span>
+			<div class="flex flex-wrap items-center gap-2">
+				<button type="button" class="btn btn-primary btn-sm" data-refine-start data-no-success-toast
+				        hx-post="/poe2/htmx/build/refine/start" hx-include="#poe2BuildImport [name=code]" hx-target="#poe2RefineArea" hx-swap="innerHTML">
+					${MessageUtil.getMessage("poe.refine.start")}
+				</button>
+				<span class="text-xs text-base-content/60">${ko ? "가이드의 고유 아이템·보조 젬 교체 중 DPS·EHP 를 함께 올리는 것을 하나씩 실제로 적용하고 엔진으로 다시 잽니다(최대 3단계, 로그인 필요)." : "Applies the guide's unique/support swaps that raise DPS and EHP together, one at a time, re-measured by the engine (up to 3 steps, sign-in required)."}</span>
+			</div>
+			<div id="poe2RefineArea" class="w-full"></div>
 		</div>
-		<div id="poe2RefineArea" class="w-full"></div>
-	</div>
+	`)
 @elseif(fromSim)
-	<div class="alert alert-success mb-3 text-sm" data-sim-note>${MessageUtil.getMessage("poe.refine.loaded.sim")}</div>
+	@template._components.alert(message = MessageUtil.getMessage("poe.refine.loaded.sim"), tone = "success", cssClass = "mb-3 text-sm", hook = "sim-note")
 @elseif(refined)
-	<div class="alert alert-success mb-3 text-sm" data-refined-note>${MessageUtil.getMessage("poe.refine.loaded")}</div>
+	@template._components.alert(message = MessageUtil.getMessage("poe.refine.loaded"), tone = "success", cssClass = "mb-3 text-sm", hook = "refined-note")
 @endif
 @template.poe2.htmx.buildSummary(build = build, error = null, detail = null)

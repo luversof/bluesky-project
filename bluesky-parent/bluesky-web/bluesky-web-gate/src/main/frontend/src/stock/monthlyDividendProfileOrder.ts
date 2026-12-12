@@ -289,12 +289,15 @@ function mergeVisibleOrderIntoAll(
 				return;
 			}
 
-			status.hidden = false;
-			status.className =
-				type === "success"
-					? "alert alert-success"
-					: "alert alert-error";
-			status.textContent = message;
+			// 상태 칸에는 서버가 그려 둔 공용 안내 상자(_components/alert) 둘이 숨어 있다 - 맞는 쪽만 보이고 글을 채운다
+			status.classList.remove("hidden");
+			status.querySelectorAll<HTMLElement>("[data-alert]").forEach((box) => {
+				box.hidden = box.dataset.alert !== `profile-order-${type}`;
+				const text = box.querySelector("[data-alert-text]");
+				if (!box.hidden && text) {
+					text.textContent = message;
+				}
+			});
 		}
 	}
 

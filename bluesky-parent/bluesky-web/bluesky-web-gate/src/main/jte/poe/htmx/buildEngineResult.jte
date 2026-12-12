@@ -7,7 +7,7 @@
 @param boolean withMerc = false
 
 @if(engineError)
-	<div class="alert alert-error text-sm">${MessageUtil.getMessage("poe.build.engine.error")}</div>
+	@template._components.alert(message = MessageUtil.getMessage("poe.build.engine.error"), cssClass = "text-sm")
 @elseif(engineResult != null)
 	<div class="space-y-2 rounded-box border border-primary/25 bg-primary/5 p-3">
 		<div class="flex items-center gap-2">

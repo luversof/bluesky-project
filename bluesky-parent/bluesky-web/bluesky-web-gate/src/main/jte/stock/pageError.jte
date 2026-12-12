@@ -22,19 +22,11 @@
 	profile = profile,
 	contentStock = @`
 		<div class="w-full">
-			<div class="alert alert-error" role="alert">
-				<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-					<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-				</svg>
-				<div class="min-w-0">
-					<%-- 오류 화면도 페이지다: h1 이 없으면 axe page-has-heading-one 에 걸린다(실측 2026-09-09, 백엔드 중지 시 4화면). --%>
-					<h1 class="font-semibold text-base">${MessageUtil.getMessage(titleKey)}</h1>
-					<div class="text-sm opacity-80 whitespace-normal">${descArg == null || descArg.isBlank() ? MessageUtil.getMessage(descKey) : MessageFormat.format(MessageUtil.getMessage(descKey), descArg)}</div>
-				</div>
-				@if(retryUrl != null && !retryUrl.isEmpty())
-					<a href="${retryUrl}" class="btn btn-sm btn-outline shrink-0">${MessageUtil.getMessage("common.button.retry")}</a>
-				@endif
-			</div>
+			<%-- 오류 화면도 페이지다: h1 이 없으면 axe page-has-heading-one 에 걸린다(실측 2026-09-09, 백엔드 중지 시 4화면). --%>
+			@template._components.alert(cssClass = "", content = @`
+				<h1 class="font-semibold text-base">${MessageUtil.getMessage(titleKey)}</h1>
+				<div class="text-sm opacity-80 whitespace-normal">${descArg == null || descArg.isBlank() ? MessageUtil.getMessage(descKey) : MessageFormat.format(MessageUtil.getMessage(descKey), descArg)}</div>
+			`, action = retryUrl == null || retryUrl.isEmpty() ? null : @`<a href="${retryUrl}" class="btn btn-sm btn-outline">${MessageUtil.getMessage("common.button.retry")}</a>`)
 		</div>
 	`
 )

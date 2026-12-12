@@ -52,7 +52,7 @@
 			@template._components.ui.pageHeader(title = MessageUtil.getMessage("stock.analysis.title"), description = MessageUtil.getMessage("stock.analysis.note"))
 
 			@if(loadError || summary == null)
-				<div role="alert" class="alert alert-warning">${MessageUtil.getMessage("stock.analysis.loadError")}</div>
+				@template._components.alert(message = MessageUtil.getMessage("stock.analysis.loadError"), tone = "warning", cssClass = "")
 			@else
 				<%-- 종목 · 기간 고르기(사용자 요청 2026-11-20): 화면 전체가 고른 한 종목 기준이다. 기본은 한 종목 · 3 개월. --%>
 				<form method="get" action="/stock/analysis" class="flex flex-wrap items-center gap-2">

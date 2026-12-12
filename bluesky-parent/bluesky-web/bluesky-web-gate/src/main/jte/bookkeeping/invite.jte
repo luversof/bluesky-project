@@ -16,15 +16,15 @@
 	content = @`
 		@template._components.ui.pageHeader(title = title)
 		@if(error != null)
-			<div role="alert" class="alert alert-error mb-4"><span>${error}</span></div>
+			@template._components.alert(message = error)
 		@endif
 		@if(preview != null)
 			@template._components.ui.card(body = @`
 				<p class="text-lg font-semibold wrap-anywhere">${preview.bookName()}</p>
 				@if(preview.used())
-					<div role="alert" class="alert alert-warning mt-3"><span>${BookkeepingView.msg("bookkeeping.invite.used")}</span></div>
+					@template._components.alert(message = BookkeepingView.msg("bookkeeping.invite.used"), tone = "warning", cssClass = "mt-3")
 				@elseif(preview.expired())
-					<div role="alert" class="alert alert-warning mt-3"><span>${BookkeepingView.msg("bookkeeping.invite.expired")}</span></div>
+					@template._components.alert(message = BookkeepingView.msg("bookkeeping.invite.expired"), tone = "warning", cssClass = "mt-3")
 				@else
 					<p class="text-sm text-base-content/60 mt-1">${BookkeepingView.msg("bookkeeping.invite.description")}</p>
 					<form method="post" action="/bookkeeping/invite/${token}/accept" class="mt-4">

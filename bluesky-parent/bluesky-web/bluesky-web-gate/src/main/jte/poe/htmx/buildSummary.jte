@@ -7,9 +7,9 @@
 @param boolean engineAvailable = false
 
 @if(importError && importErrorPoe2)
-	<div class="alert alert-error text-sm" role="alert"><a class="link" href="/poe2/build">${MessageUtil.getMessage("poe.build.error.poe2")}</a></div>
+	@template._components.alert(cssClass = "text-sm", content = @`<a class="link" href="/poe2/build">${MessageUtil.getMessage("poe.build.error.poe2")}</a>`)
 @elseif(importError)
-	<div class="alert alert-error text-sm" role="alert">${MessageUtil.getMessage("poe.build.error")}</div>
+	@template._components.alert(message = MessageUtil.getMessage("poe.build.error"), cssClass = "text-sm")
 @elseif(build != null)
 	!{
 		String classLine = net.luversof.web.gate.poe.PoeText.name(build.classNameKo(), build.className())

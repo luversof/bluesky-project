@@ -142,9 +142,9 @@ class LoadErrorRetryTest {
     with.put("retryUrl", "/stock/htmx/summary?timeZone=Asia%2FSeoul");
     String html = render(with);
     assertThat(html)
-        .contains("data-load-error")
+        .contains("data-alert=\"load-error\"")
         .contains("hx-get=\"/stock/htmx/summary?timeZone=Asia%2FSeoul\"")
-        .contains("hx-target=\"closest [data-load-error]\"")
+        .contains("hx-target=\"closest [data-alert=load-error]\"")
         .contains("hx-swap=\"outerHTML\"")
         .contains("다시 시도");
 

@@ -7,9 +7,7 @@
 @param boolean loginRequired = false
 
 @if(loginRequired)
-	<div class="alert alert-warning py-1.5 px-3 text-xs mb-1.5">
-		${MessageUtil.getMessage("poe.sim.history.expired")}
-	</div>
+	@template._components.alert(message = MessageUtil.getMessage("poe.sim.history.expired"), tone = "warning", cssClass = "py-1.5 px-3 text-xs mb-1.5")
 @endif
 
 <%-- 최근 결과 목록 — 항목 클릭 시 그 결과를 결과 fragment 로 되살려 **폴링과 분리된 지난-결과 뷰어**(#poeHistoryResultView)에 표시.

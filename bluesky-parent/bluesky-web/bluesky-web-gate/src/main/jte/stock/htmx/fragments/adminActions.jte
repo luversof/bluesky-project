@@ -168,13 +168,12 @@
 
 		<%-- 전체 갱신 진행 상황(사용자 결정 2026-09-22). 53 종목에 18~22 초라 게이트 읽기 제한(10 초)을 넘겨,
 		     누를 때마다 500 이 났고 데이터는 정작 갱신돼 있었다. 이제 시작만 하고 여기서 진행을 물어본다. --%>
-		<div id="price-history-progress" class="alert my-3 hidden" role="status" aria-live="polite"
-			 data-progress-template="${priceProgressTemplate}"
-			 data-progress-done-template="${priceProgressDoneTemplate}"
-			 data-progress-failed-template="${priceProgressFailedTemplate}">
-			@template._components.ui.spinner(size = "sm", progress = true)
-			<span data-progress-text></span>
-		</div>
+		<%-- 전체 시세 갱신 진행 · 완료 · 실패. 아래 스크립트가 셋 중 하나만 보이게 하고 그 문구 틀에 숫자를 채운다 --%>
+		@template._components.alert(tone = "info", cssClass = "my-3", hook = "price-progress-running", hidden = true, content = @`
+			<span class="inline-flex items-center gap-2">@template._components.ui.spinner(size = "sm")<span data-progress-text data-progress-template="${priceProgressTemplate}"></span></span>
+		`)
+		@template._components.alert(tone = "success", cssClass = "my-3", hook = "price-progress-done", hidden = true, content = @`<span data-progress-text data-progress-template="${priceProgressDoneTemplate}"></span>`)
+		@template._components.alert(cssClass = "my-3", hook = "price-progress-failed", hidden = true, content = @`<span data-progress-text data-progress-template="${priceProgressFailedTemplate}"></span>`)
 		@if(dataStatus != null)
 			<%-- 최신 시세 일자 한 줄만 적으면 전 종목이 그 날까지 최신인 것으로 읽힌다. 바로 위에 "종목 86건" 이
 				 나란히 있어 더 그렇다. 실측 2026-09-12: 86 종목 중 이 날짜 행이 있는 것은 9 종목뿐이고 70 종목은
@@ -201,11 +200,9 @@
 				 '평가 기준'으로 적으므로, 여기서 사실을 밝히지 않으면 있지도 않은 최신성을 믿게 된다.
 				 (실측 2026-08-22: 2026-08-20 행 9건이 전부 거래량 0, 종가는 08-19 와 동일) --%>
 			@if(dataStatus.priceHistoryLastDateLooksUntraded())
-				<div class="alert alert-warning mb-2" role="alert">
-					${StockViewSupport.msg("stock.admin.price.untraded", String.valueOf(dataStatus.priceHistoryLastDate()),
+				@template._components.alert(message = StockViewSupport.msg("stock.admin.price.untraded", String.valueOf(dataStatus.priceHistoryLastDate()),
 						String.valueOf(dataStatus.priceHistoryItemCount()),
-						String.valueOf(dataStatus.priceHistoryPreviousDate()))}
-				</div>
+						String.valueOf(dataStatus.priceHistoryPreviousDate())), tone = "warning", cssClass = "mb-2")
 			@endif
 			<%-- 거래량 0 행은 '거래가 없던 시점에 수집된' 행이다. 비율만 보면 그 행들을 평가에서 빼도
 				 되는지 판단할 수 있고, 종가가 바뀐 행이 있으면 빼는 순간 과거 값이 달라진다.
@@ -337,19 +334,19 @@
 				 (실측 2026-08-23: 발견 48건 = 30행, 그중 10행이 사유 2~4개. 한 ETF
 				  배당 8행이 전부 여기 속하고 원인은 과세표준을 옛 수량 77주로 잡은 것 하나다). --%>
 			@if(ledgerIntegrity != null && ledgerIntegrity.hasMultiReasonRows())
-				<div class="alert alert-info mt-2 block" data-ledger-multi-rows="${ledgerIntegrity.multiReasonRows().size()}" role="status">
-					<div class="font-medium">${StockViewSupport.msg("stock.admin.ledger.multi.reason.rows", ledgerIntegrity.multiReasonRows().size())}</div>
+				@template._components.alert(tone = "info", cssClass = "mt-2", content = @`
+					<div class="font-medium" data-ledger-multi-rows="${ledgerIntegrity.multiReasonRows().size()}">${StockViewSupport.msg("stock.admin.ledger.multi.reason.rows", ledgerIntegrity.multiReasonRows().size())}</div>
 					@for(LedgerIntegrityResponse.RowFindingSummary row : ledgerIntegrity.multiReasonRows())
 						<div class="opacity-80" data-ledger-row-codes="${row.codes().size()}">
 							${row.date()} ${row.stockItemName()}@if(row.accountName() != null) [${row.accountName()}]@endif
 							&middot; ${String.join(", ", row.codes().stream().map(code -> StockLedgerRuleLabelUtil.label(code)).toList())}
 						</div>
 					@endfor
-				</div>
+				`)
 			@endif
 			@if(ledgerIntegrity != null && !ledgerIntegrity.isClean())
 				@for(LedgerIntegrityResponse.Finding finding : ledgerIntegrity.findings())
-					<div class="alert alert-warning mt-2 block wrap-anywhere" role="alert">
+					@template._components.alert(tone = "warning", cssClass = "mt-2 wrap-anywhere", content = @`
 						<div class="font-medium" data-ledger-count="${finding.count()}">${StockLedgerRuleLabelUtil.label(finding.code())} (${finding.count()})</div>
 						<%-- 예시를 3건만 보여 주던 시절에는 발견의 절반 이상을 화면에서 볼 수 없었다
 							 (실측 2026-08-23: 45건 중 25건). 조치하려면 어느 행인지 알아야 하므로
@@ -377,7 +374,7 @@
 								</div>
 							@endif
 						@endif
-					</div>
+					`)
 				@endfor
 			@endif
 		</div>
@@ -417,7 +414,7 @@
 		}
 
 		<%-- 전체 시세 갱신은 뒤에서 돈다 - 시작 응답을 받은 뒤 진행 상황을 물어보고, 끝나면 새로고침한다. --%>
-		var progressBox = document.getElementById("price-history-progress");
+		var progressBox = document.querySelector('[data-alert="price-progress-running"]');
 		var progressTimer = null;
 		<%-- 이 화면에서 시작한 작업인가. 지난 실행의 DONE 을 지금 끝난 것으로 알리면 안 된다 --%>
 		<%-- (실측 2026-09-22: 화면을 열 때마다 2 분 전 결과를 띄우고 새로고침해 되풀이됐다). --%>
@@ -425,15 +422,14 @@
 
 		function showProgress(kind, values) {
 			if (!progressBox) return;
-			var attr = kind === "done" ? "data-progress-done-template"
-				: (kind === "failed" ? "data-progress-failed-template" : "data-progress-template");
-			progressBox.classList.remove("hidden", "alert-success", "alert-error", "alert-info");
-			progressBox.classList.add(kind === "done" ? "alert-success"
-				: (kind === "failed" ? "alert-error" : "alert-info"));
-			var spinner = progressBox.querySelector("[data-progress-spinner]");
-			if (spinner) spinner.classList.toggle("hidden", kind !== "running");
-			var slot = progressBox.querySelector("[data-progress-text]");
-			if (slot) slot.textContent = format(progressBox.getAttribute(attr), values);
+			var shown = "price-progress-" + (kind === "done" || kind === "failed" ? kind : "running");
+			document.querySelectorAll('[data-alert^="price-progress-"]').forEach(function(box) {
+				box.hidden = box.dataset.alert !== shown;
+				if (!box.hidden) {
+					var slot = box.querySelector("[data-progress-text]");
+					slot.textContent = format(slot.dataset.progressTemplate, values);
+				}
+			});
 		}
 
 		function stopWatching() {

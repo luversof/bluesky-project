@@ -11,13 +11,13 @@
 }
 
 @if(error != null)
-	<div class="alert alert-warning text-sm" role="alert">
+	@template._components.alert(tone = "warning", cssClass = "text-sm", content = @`
 		@if("poe1".equals(error))
 			<a class="link" href="/poe/build">${MessageUtil.getMessage("poe2.build.poe1")}</a>
 		@else
 			<span>${"empty".equals(error) ? MessageUtil.getMessage("poe2.build.empty") : MessageUtil.getMessage("poe2.build.invalid")}</span>
 		@endif
-	</div>
+	`)
 @elseif(build != null)
 	!{
 		String className = PoeText.name(build.classNameKo(), build.className());

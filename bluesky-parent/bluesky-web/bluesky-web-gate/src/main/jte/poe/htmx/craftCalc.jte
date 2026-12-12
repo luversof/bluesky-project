@@ -19,7 +19,7 @@
 	@endif
 	@if(calc == null)
 	@elseif(calc.error() != null)
-		<div role="alert" class="alert alert-warning py-2 text-sm" data-craft-calc-error>${calc.errorFor(ko)}</div>
+		@template._components.alert(message = calc.errorFor(ko), tone = "warning", cssClass = "py-2 text-sm", hook = "craft-calc-error")
 	@else
 		<div class="text-xs text-base-content/60">
 			${ko ? "목표: " : "Targets: "}${String.join(" · ", targetLabels)}

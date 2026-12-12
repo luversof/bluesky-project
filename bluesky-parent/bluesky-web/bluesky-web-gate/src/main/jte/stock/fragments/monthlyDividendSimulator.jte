@@ -212,14 +212,10 @@
 
 <div class="space-y-6">
 	@if(!successMessage.isEmpty())
-		<div class="alert alert-success" role="status">
-			<span>${successMessage}</span>
-		</div>
+		@template._components.alert(message = successMessage, tone = "success", cssClass = "")
 	@endif
 	@if(monthlyDividendErrorMessage != null && !monthlyDividendErrorMessage.isEmpty())
-		<div class="alert alert-error" role="alert">
-			<span>${monthlyDividendErrorMessage}</span>
-		</div>
+		@template._components.alert(message = monthlyDividendErrorMessage, cssClass = "")
 	@endif
 
 	<datalist id="monthlyDividendStockOptions">
@@ -239,12 +235,8 @@
 						<div class="flex flex-wrap items-center gap-2"><form method="post" action="/stock/simulator/monthly-dividend/import-sheet" class="inline" data-submit-overlay="true" data-submit-overlay-title="${MessageUtil.getMessage("stock.simulator.monthly.import.sheet")}" data-submit-overlay-desc="${MessageUtil.getMessage("stock.simulator.monthly.import.sheet.overlay.desc")}"><div id="monthlyDividendFilterCarryImport" class="hidden"><input type="hidden" name="sort" value="${monthlyDividendSort}" /><input type="hidden" name="direction" value="${monthlyDividendDirection}" /><input type="hidden" name="keyword" value="${monthlyDividendKeyword}" /><input type="hidden" name="minAnnualYield" value="${monthlyDividendMinAnnualYield != null ? monthlyDividendMinAnnualYield.toPlainString() : ""}" />@if(monthlyDividendPositiveOnly)<input type="hidden" name="positiveOnly" value="true" />@endif<input type="hidden" name="payoutWindow" value="${monthlyDividendPayoutWindowFilter}" /><input type="hidden" name="account" value="${monthlyDividendAccountFilter}" /></div><button type="submit" class="btn btn-sm h-auto max-w-full whitespace-normal btn-outline">${MessageUtil.getMessage("stock.simulator.monthly.import.sheet")}</button></form><a href="${monthlyDividendReferenceManageUrl}" class="btn btn-outline btn-sm h-auto max-w-full whitespace-normal">${MessageUtil.getMessage("stock.simulator.monthly.reference.manage")}</a></div>
 					</div>
 					@if(symbolValue != null && !symbolValue.isEmpty() && !referenceValuesAvailable)
-						<div class="alert alert-warning" role="alert">
-							<div class="flex w-full flex-col gap-3 md:flex-row md:items-center md:justify-between">
-								<span>${MessageUtil.getMessage("stock.simulator.monthly.reference.empty")}</span>
-								<a href="${monthlyDividendReferenceManageUrl}" class="btn btn-warning btn-sm">${MessageUtil.getMessage("stock.simulator.monthly.reference.manage")}</a>
-							</div>
-						</div>
+						@template._components.alert(message = MessageUtil.getMessage("stock.simulator.monthly.reference.empty"), tone = "warning", cssClass = "",
+						action = @`<a href="${monthlyDividendReferenceManageUrl}" class="btn btn-warning btn-sm">${MessageUtil.getMessage("stock.simulator.monthly.reference.manage")}</a>`)
 					@endif
 					<form method="post" action="/stock/simulator/monthly-dividend" class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
 						<%-- 저장 뒤에도 표 좁히기 · 정렬이 그대로(2026-10-13 자율). 표 구역을 바꿔 끼울 때 이 묶음도 함께 새 값으로 바꾼다(hx-select-oob) -
@@ -528,7 +520,7 @@
 					@else
 						<div class="space-y-4" data-monthly-simulator-selection-section>
 							<p class="text-xs text-base-content/60">${monthlySelectionHelperLabel}</p>
-							<div id="monthlyDividendSimulatorOrderStatus" class="hidden"></div>
+							<div id="monthlyDividendSimulatorOrderStatus" class="hidden">@template._components.alert(tone = "success", cssClass = "", hook = "profile-order-success", hidden = true)@template._components.alert(cssClass = "", hook = "profile-order-error", hidden = true)</div>
 							<p class="text-xs ${monthlyDividendReorderEnabled ? "text-primary" : "text-base-content/60"}">${monthlyDividendReorderEnabled ? monthlyDividendReorderEnabledLabel : monthlyDividendReorderDisabledLabel}</p>
 							<div class="selection-reveal"><div>
 							<div class="rounded-box border border-primary/15 bg-primary/5 px-4 py-3"

@@ -27,7 +27,7 @@
 		</ol>
 	@endif
 	@if(err != null)
-		<div role="alert" class="alert alert-warning py-2 text-sm" data-craft-optimize-error>${err}</div>
+		@template._components.alert(message = err, tone = "warning", cssClass = "py-2 text-sm", hook = "craft-optimize-error")
 	@else
 		<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
 			<div><span class="text-xs text-base-content/70">${ko ? "성공 한 번당 기대 비용" : "Expected cost per success"}</span>

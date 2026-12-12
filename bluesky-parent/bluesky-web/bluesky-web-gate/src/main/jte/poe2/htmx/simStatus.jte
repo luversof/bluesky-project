@@ -63,9 +63,9 @@
 		<progress class="progress progress-primary w-full" value="${done}" max="${total}"></progress>
 	@endif
 @elseif(Boolean.TRUE.equals(status.cancelled()))
-	<div class="alert alert-warning text-sm" role="status">${MessageUtil.getMessage("poe.sim.opt.cancelled")}</div>
+	@template._components.alert(message = MessageUtil.getMessage("poe.sim.opt.cancelled"), tone = "warning", cssClass = "text-sm")
 @elseif(status.error() != null)
-	<div class="alert alert-warning text-sm">${status.error()}</div>
+	@template._components.alert(message = status.error(), tone = "warning", cssClass = "text-sm")
 @elseif(status.result() != null)
 	@template.poe2.htmx.simResult(result = status.result(), historyId = null)
 	<%-- 끝난 결과는 이력에 저장된다 — 이력 목록을 다시 불러온다(PoE1 simOptimizeStatus 의 OOB 와 같다) --%>

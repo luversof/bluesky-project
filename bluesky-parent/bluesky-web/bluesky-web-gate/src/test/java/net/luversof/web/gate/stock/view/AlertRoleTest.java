@@ -6,10 +6,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -24,33 +20,25 @@ import org.junit.jupiter.api.Test;
 class AlertRoleTest {
 
   private static final Path JTE = Path.of("src/main/jte/stock");
-  private static final Pattern ALERT =
-      Pattern.compile("<div\\b[^>]*class=\"[^\"]*\\balert\\b[^\"]*\"[^>]*>", Pattern.DOTALL);
+  private static final Path ALERT = Path.of("src/main/jte/_components/alert.jte");
 
+  /** 2026-12-12 부터 알림 상자는 공용 부품(_components/alert)만 그린다 - 역할은 부품이 tone 으로 정한다. */
   @Test
   void 모든_알림_상자는_alert_또는_status_역할을_가진다() throws IOException {
-    List<String> offenders = new ArrayList<>();
+    assertThat(Files.readString(ALERT, StandardCharsets.UTF_8))
+        .as("오류 · 경고는 alert, 나머지는 status")
+        .contains(
+            "role=\"${\"error\".equals(tone) || \"warning\".equals(tone) ? \"alert\" : \"status\"}\"");
     int alerts = 0;
     try (Stream<Path> walk = Files.walk(JTE)) {
       for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
-        Matcher m = ALERT.matcher(Files.readString(p, StandardCharsets.UTF_8));
-        while (m.find()) {
-          alerts++;
-          String tag = m.group().replaceAll("\\s+", " ");
-          boolean ok = tag.contains("role=\"alert\"") || tag.contains("role=\"status\"");
-          boolean errorish = tag.contains("alert-error") || tag.contains("alert-warning");
-          if (!ok)
-            offenders.add(
-                JTE.relativize(p) + ": role 없음: " + tag.substring(0, Math.min(tag.length(), 90)));
-          else if (errorish && !tag.contains("role=\"alert\""))
-            offenders.add(
-                JTE.relativize(p)
-                    + ": 오류/경고인데 alert 가 아님: "
-                    + tag.substring(0, Math.min(tag.length(), 90)));
-        }
+        alerts +=
+            Files.readString(p, StandardCharsets.UTF_8)
+                    .split("@template\\._components\\.alert\\(", -1)
+                    .length
+                - 1;
       }
     }
     assertThat(alerts).as("알림 상자를 하나도 못 찾았다").isGreaterThanOrEqualTo(12);
-    assertThat(offenders).as("보조기술에 전달되지 않는 알림 상자").isEmpty();
   }
 }

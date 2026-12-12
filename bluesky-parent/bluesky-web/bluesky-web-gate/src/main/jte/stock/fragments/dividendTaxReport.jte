@@ -37,19 +37,17 @@
 		</nav>
 
 		@if(report == null)
-			<div class="alert alert-warning mt-3" role="alert"><span>${MessageUtil.getMessage("stock.dividend.tax.load.failed")}</span></div>
+			@template._components.alert(message = MessageUtil.getMessage("stock.dividend.tax.load.failed"), tone = "warning", cssClass = "mt-3")
 		@else
 			@if(report.inProgress())
 				<p class="mt-2 text-xs text-base-content/60" data-tax-in-progress>${MessageUtil.getMessage("stock.dividend.tax.in.progress")}</p>
 			@endif
 
 			@if(recommendationKey != null)
-				<div class="alert ${"NONE_NEEDED".equals(report.recommendation()) ? "alert-success" : "alert-info"} mt-3" role="status" data-tax-recommendation="${report.recommendation()}">
-					<span>${MessageUtil.getMessage(recommendationKey)}</span>
-				</div>
+				@template._components.alert(message = MessageUtil.getMessage(recommendationKey), tone = "NONE_NEEDED".equals(report.recommendation()) ? "success" : "info", cssClass = "mt-3", hook = "tax-recommendation")
 			@endif
 			@if(isaWarning)
-				<div class="alert alert-warning mt-2" role="alert" data-tax-isa-warning><span>${MessageUtil.getMessage("stock.dividend.tax.isa.warning")}</span></div>
+				@template._components.alert(message = MessageUtil.getMessage("stock.dividend.tax.isa.warning"), tone = "warning", cssClass = "mt-2", hook = "tax-isa-warning")
 			@endif
 			@if(report.unknownTaxableCount() > 0)
 				<p class="mt-2 text-xs" data-tax-unknown><span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content">${StockViewSupport.msg("stock.dividend.tax.unknown", String.valueOf(report.unknownTaxableCount()))}</span></p>
@@ -221,9 +219,9 @@
 			<%-- 저장 결과는 입력 칸 가까이에 두고, 저장한 뒤 이 자리(#tax-input)로 돌아온다(2026-12-09: 맨 위로 가면 바뀐 표와 안내가 화면 밖이었다). --%>
 			<div id="tax-input" class="scroll-mt-24">
 				@if("saved".equals(inputResult))
-					<div class="alert alert-success mt-3" role="alert"><span>${MessageUtil.getMessage("stock.dividend.tax.input.saved")}</span></div>
+					@template._components.alert(message = MessageUtil.getMessage("stock.dividend.tax.input.saved"), tone = "success", cssClass = "mt-3")
 				@elseif("save-failed".equals(inputResult))
-					<div class="alert alert-error mt-3" role="alert"><span>${MessageUtil.getMessage("stock.dividend.tax.input.failed")}</span></div>
+					@template._components.alert(message = MessageUtil.getMessage("stock.dividend.tax.input.failed"), cssClass = "mt-3")
 				@endif
 			</div>
 

@@ -29,7 +29,7 @@
 	content = @`
 		@template._components.ui.pageHeader(title = title, description = page.search() ? BookkeepingView.msg("bookkeeping.search.result", page.q()) : monthLabel + " (" + (page.spanned() ? BookkeepingView.spanLabel(page.span()) : BookkeepingView.rangeLabel(page.range())) + ")")
 		@if(error != null)
-			<div role="alert" class="alert alert-error mb-4"><span>${error}</span></div>
+			@template._components.alert(message = error)
 		@endif
 
 		<div class="flex flex-wrap items-center justify-between gap-3 mb-3">

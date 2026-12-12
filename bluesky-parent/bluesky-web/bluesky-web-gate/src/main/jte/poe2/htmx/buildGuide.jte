@@ -75,7 +75,7 @@
 				${korean ? " — 모든 증감(%)은 이 값 대비" : " — all % changes are relative to this"}
 			</div>
 			@if(guide.base().dps() != null && guide.base().dps() < 1000)
-				<div role="alert" class="alert alert-warning py-1.5 text-xs" data-guide-lowdps>${korean ? "주 스킬 DPS 가 매우 낮습니다 — PoB 에서 이 빌드의 주 스킬(피해를 주는 스킬)로 바꿔 내보내면 DPS 추천이 그 스킬 기준이 됩니다." : "The main skill's DPS is very low — set the damaging skill as the main skill in PoB and re-export for meaningful DPS suggestions."}</div>
+				@template._components.alert(message = korean ? "주 스킬 DPS 가 매우 낮습니다 — PoB 에서 이 빌드의 주 스킬(피해를 주는 스킬)로 바꿔 내보내면 DPS 추천이 그 스킬 기준이 됩니다." : "The main skill's DPS is very low — set the damaging skill as the main skill in PoB and re-export for meaningful DPS suggestions.", tone = "warning", cssClass = "py-1.5 text-xs", hook = "guide-lowdps")
 			@endif
 		@endif
 

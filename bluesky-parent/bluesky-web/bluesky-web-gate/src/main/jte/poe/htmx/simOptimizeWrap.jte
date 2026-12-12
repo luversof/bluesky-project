@@ -5,7 +5,7 @@
 @if(startError != null)
 	<%-- 시작 자체가 거부된 경우(예: 용병 코드를 못 읽음) — 폴링하지 않고 사유를 보인다 --%>
 	<div id="poeOptimizeStatusWrap">
-		<div class="alert alert-error text-sm">${startError}</div>
+		@template._components.alert(message = startError, cssClass = "text-sm")
 	</div>
 @else
 <div id="poeOptimizeStatusWrap" hx-get="/poe/htmx/sim/optimize/status" hx-trigger="load, every 3s" hx-swap="innerHTML">

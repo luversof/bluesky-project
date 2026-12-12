@@ -202,10 +202,10 @@ class MonthlyDividendSourceImportSkipTest {
   @Test
   void 화면이_건너뛴_행_경고를_보인다() {
     String shown = renderReference("SKIPPED-ROWS-NOTICE");
-    int at = shown.indexOf("data-import-skipped-warning");
+    int at = shown.indexOf("data-alert=\"import-skipped-warning\"");
     assertThat(at).as("경고 상자가 없다").isGreaterThan(0);
     assertThat(shown.substring(at, shown.indexOf("</div>", at))).contains("SKIPPED-ROWS-NOTICE");
 
-    assertThat(renderReference("")).doesNotContain("data-import-skipped-warning");
+    assertThat(renderReference("")).doesNotContain("data-alert=\"import-skipped-warning\"");
   }
 }

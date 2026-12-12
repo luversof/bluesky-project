@@ -164,26 +164,18 @@
 	     (hx-select-oob). 늘 그려 두고, 알림이 없으면 숨긴다(빈 칸이 위에 틈을 만들지 않게). --%>
 	<div id="monthlyReferenceResultArea" class="space-y-4 [&:not(:has(*))]:hidden">
 	@if(!successMessage.isEmpty())
-		<div class="alert alert-success" role="status">
-			<span>${successMessage}</span>
-		</div>
+		@template._components.alert(message = successMessage, tone = "success", cssClass = "")
 	@endif
 	@if(monthlyDividendReferenceErrorMessage != null && !monthlyDividendReferenceErrorMessage.isEmpty())
-		<div class="alert alert-error" role="alert">
-			<span>${monthlyDividendReferenceErrorMessage}</span>
-		</div>
+		@template._components.alert(message = monthlyDividendReferenceErrorMessage, cssClass = "")
 	@endif
 	@if(monthlyDividendReferenceResultMessage != null && !monthlyDividendReferenceResultMessage.isEmpty())
-		<div class="alert ${monthlyDividendReferenceResultIsError ? "alert-error" : "alert-success"}" role="alert">
-			<span>${monthlyDividendReferenceResultMessage}</span>
-		</div>
+		@template._components.alert(message = monthlyDividendReferenceResultMessage, tone = monthlyDividendReferenceResultIsError ? "error" : "success", cssClass = "")
 	@endif
 	<%-- 출처 사이트의 오타 한 줄 때문에 가져오기가 통째로 실패하던 것을, 그 줄만 건너뛰게 바꿨다(실측 2026-09-17: 한 ETF
 	     실지급일 2025-05-19, 사용자 결정). 건너뛴 줄을 말하지 않으면 이력에 빈 달이 생겨도 모른다 - 그래서 사유를 그대로 적는다. --%>
 	@if(monthlyDividendReferenceWarningMessage != null && !monthlyDividendReferenceWarningMessage.isEmpty())
-		<div class="alert alert-warning" role="alert" data-import-skipped-warning>
-			<span>${monthlyDividendReferenceWarningMessage}</span>
-		</div>
+		@template._components.alert(message = monthlyDividendReferenceWarningMessage, tone = "warning", cssClass = "", hook = "import-skipped-warning")
 	@endif
 	</div>
 
@@ -418,7 +410,7 @@
 							<a href="${profileWindowBaseUrl + (windowOption.isEmpty() ? "" : "&profileWindow=" + windowOption)}" class="btn btn-sm h-auto min-h-8 whitespace-normal py-2 leading-snug break-keep ${windowSelected ? "btn-primary" : "btn-ghost border border-base-300"}" aria-current="${windowSelected ? "true" : null}" data-profile-window-link="${windowOption.isEmpty() ? "all" : windowOption}">${windowOption.isEmpty() ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.window.all") : StockPayoutWindowLabelUtil.label(windowOption)} <span class="tabular-nums">${String.valueOf(monthlyDividendProfileWindowCounts.getOrDefault(windowOption, 0L))}</span></a>
 						@endfor
 					</div>
-					<div id="monthlyDividendProfileOrderStatus" class="hidden"></div>
+					<div id="monthlyDividendProfileOrderStatus" class="hidden">@template._components.alert(tone = "success", cssClass = "", hook = "profile-order-success", hidden = true)@template._components.alert(cssClass = "", hook = "profile-order-error", hidden = true)</div>
 					@if(monthlyDividendProfiles == null || monthlyDividendProfiles.isEmpty())
 						<div class="rounded-box border border-dashed border-base-300 bg-base-50 px-6 py-10 text-center text-sm text-base-content/60" data-profile-list-empty>${profileWindowFiltered ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.window.empty") : MessageUtil.getMessage("stock.page.dividend.monthly.reference.empty")}</div>
 					@else

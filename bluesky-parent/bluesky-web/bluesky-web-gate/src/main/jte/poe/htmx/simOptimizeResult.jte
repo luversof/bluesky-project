@@ -1142,5 +1142,5 @@
 	</div>
 @else
 	<%-- PoE2 시뮬 결과(poe2/htmx/simResult.jte)와 같은 안내 --%>
-	<div class="alert alert-warning text-sm">${MessageUtil.getMessage("poe.sim.result.notfound")}</div>
+	@template._components.alert(message = MessageUtil.getMessage("poe.sim.result.notfound"), tone = "warning", cssClass = "text-sm")
 @endif

@@ -369,7 +369,7 @@
 				@endif
 				@if(st == null && !stashJson.isEmpty())
 					<%-- 재료는 숨은 칸에 있는데 API 로 줄을 못 읽었다(C407 검토) --%>
-					<div role="alert" class="alert alert-warning py-2 text-xs" data-craft-recomb-stash-error>${ko ? "보관한 재료를 읽지 못했습니다 — 잠시 뒤 다시 시도하거나 재료를 버리고 다시 보관하세요" : "Could not read the stored item — retry later, or discard and store it again"}</div>
+					@template._components.alert(message = ko ? "보관한 재료를 읽지 못했습니다 — 잠시 뒤 다시 시도하거나 재료를 버리고 다시 보관하세요" : "Could not read the stored item — retry later, or discard and store it again", tone = "warning", cssClass = "py-2 text-xs", hook = "craft-recomb-stash-error")
 				@endif
 				@if(st != null)
 					<%-- 왼쪽 패널이 좁아(넓은 화면에서도 ~380px) 두 아이템은 위아래로 --%>
@@ -491,14 +491,15 @@
 				String gnote = view.note();
 				String gAmt = gnote.substring(gnote.lastIndexOf(':') + 1);
 				String gKey = gnote.substring("catalysing:".length(), gnote.lastIndexOf(':'));
-				Poe2Craft.Currency gInfo = null;
-				for (Poe2Craft.Currency c : currencies) if ("CATALYST".equals(c.action()) && gKey.equals(c.tier())) gInfo = c;
-				double gMult = 0;
-				try { int q = Integer.parseInt(gAmt); gMult = q <= 20 ? 1 + 0.2 * q : 5 + 0.125 * (q - 20); } catch (NumberFormatException e) { gMult = 0; }
+				// 안내 상자 내용(content)은 람다라 아래 값은 한 번만 정한다
+				Poe2Craft.Currency gInfo = currencies.stream().filter(c -> "CATALYST".equals(c.action()) && gKey.equals(c.tier())).reduce((a, b) -> b).orElse(null);
+				boolean gNum = gAmt.matches("-?\\d{1,9}");
+				int gQ = gNum ? Integer.parseInt(gAmt) : 0;
+				double gMult = !gNum ? 0 : gQ <= 20 ? 1 + 0.2 * gQ : 5 + 0.125 * (gQ - 20);
 			}
-			<div role="status" class="alert py-2 text-sm" data-craft-catalysing="${gnote}">
+			@template._components.alert(tone = "neutral", cssClass = "py-2 text-sm", hook = "craft-catalysing", content = @`
 				<span><span class="font-medium">${ko ? "촉진하는 찬미: " : "Catalysing Exaltation: "}</span>${ko ? "퀄리티 (" + (gInfo == null ? gKey : gInfo.qualityLabelKo()) + ") " + gAmt + "%를 모두 소모 — 그 종류 옵션 가중치 ×" : "consumed all " + gAmt + "% quality (" + (gInfo == null ? gKey : gInfo.qualityLabel()) + ") — that type weighted ×"}${String.format(java.util.Locale.ROOT, "%.1f", gMult)}<br><span class="text-xs text-base-content/70">${ko ? "배수는 poe2wiki(20% = ×5, 40% = ×7.5), 그 아래는 직선 가정" : "Multiplier from poe2wiki (20% = ×5, 40% = ×7.5), linear below assumed"}</span></span>
-			</div>
+			`)
 		@endif
 		@if(error == null && view.note() != null && view.note().startsWith("catalyst:"))
 			!{
@@ -507,12 +508,11 @@
 				String cAmt = cp.length >= 3 ? cp[cp.length - 2] : "";
 				String cUsedN = cp.length >= 4 ? cp[cp.length - 1] : "";
 				String cKey = cp.length >= 4 ? String.join(":", java.util.Arrays.copyOfRange(cp, 1, cp.length - 2)) : "";
-				Poe2Craft.Currency cInfo = null;
-				for (Poe2Craft.Currency c : currencies) if ("CATALYST".equals(c.action()) && cKey.equals(c.tier())) cInfo = c;
+				Poe2Craft.Currency cInfo = currencies.stream().filter(c -> "CATALYST".equals(c.action()) && cKey.equals(c.tier())).reduce((a, b) -> b).orElse(null);
 			}
-			<div role="status" class="alert py-2 text-sm" data-craft-catalyst-note="${cnote}">
+			@template._components.alert(tone = "neutral", cssClass = "py-2 text-sm", hook = "craft-catalyst-note", content = @`
 				<span><span class="font-medium">${cInfo == null ? "" : ko ? cInfo.nameKo() : cInfo.name()} × ${cUsedN}: </span>${ko ? "퀄리티 (" + (cInfo == null ? "" : cInfo.qualityLabelKo()) + ") " + cAmt + "%" : "Quality (" + (cInfo == null ? "" : cInfo.qualityLabel()) + ") " + cAmt + "%"}</span>
-			</div>
+			`)
 		@endif
 		@if(error == null && view.note() != null && view.note().startsWith("vaal:"))
 			<%-- 바알 오브 결과(C376) — 확률 비공개라 균등으로 굴린다 --%>
@@ -529,9 +529,9 @@
 						default -> ko ? "변화 없음 — 타락만" : "No change — just corrupted";
 					};
 			}
-			<div role="status" class="alert py-2 text-sm" data-craft-vaal="${vn2}">
+			@template._components.alert(tone = "neutral", cssClass = "py-2 text-sm", hook = "craft-vaal", content = @`
 				<span><span class="font-medium">${ko ? "바알 오브 결과: " : "Vaal Orb outcome: "}</span>${vaalMsg2}<br><span class="text-xs text-base-content/70">${ko ? "결과(변화 없음 · 옵션 1~3개 무작위 · 타락 인챈트 · 부위 특수 — 주얼은 옵션 추가 | 제거)의 확률은 공개되지 않아 균등으로 굴립니다" : "Outcome odds (none, 1–3 randomized, enchantment, slot special) are unpublished and rolled evenly"}</span></span>
-			</div>
+			`)
 		@endif
 		@if(error == null && view.note() != null && view.note().startsWith("recombine:"))
 			<%-- 재조합기 결과(C407) — 인게임 문구 "재조합 성공 / 실패"(ClientStrings RecombinatorUILastResultLabel*) --%>
@@ -543,15 +543,15 @@
 				boolean rLeft = rOk && rn.length > 2 && "L".equals(rn[2]);
 				boolean rLucky = view.omensUsed() != null && view.omensUsed().contains("Recombination");
 			}
-			<div role="status" class="alert ${rOk ? "" : "alert-error"} py-2 text-sm" data-craft-recomb-note="${view.note()}">
+			@template._components.alert(tone = rOk ? "neutral" : "error", cssClass = "py-2 text-sm", hook = "craft-recomb-note", content = @`
 				<span><span class="font-medium">${rOk ? (ko ? "재조합 성공" : "Recombination Succeeded") : (ko ? "재조합 실패" : "Recombination Failed")}</span> · ${ko ? "성공 확률 " : "Chance for Success "}${rP}%${rLucky ? (ko ? " (재조합의 징조 — 행운)" : " (Omen of Recombination — lucky)") : ""}<br><span class="text-xs text-base-content/70">${rOk ? (ko ? "바탕: " + (rLeft ? "지금 아이템" : "보관한 재료") : "Base: " + (rLeft ? "current item" : "stored item")) + (rDrop != null ? (ko ? " · 바탕 쪽 분열 속성 때문에 한도를 넘은 속성 " + rDrop + "개가 빠짐" : " · " + rDrop + " modifier(s) dropped over the limit (fractured on the base)") : "") : (ko ? "두 아이템 모두 소모 — 되돌리기로 재료까지 되살릴 수 있습니다" : "Both items consumed — Undo restores both")}</span></span>
-			</div>
+			`)
 		@endif
 		@if(error == null && "abyssmark".equals(view.note()))
 			<%-- 심연의 군주의 징표(C416) — 인게임 KeywordPopups: 훼손하면 징표가 지워지고 한 등급 높은 미공개 훼손 속성으로 --%>
-			<div role="status" class="alert py-2 text-sm" data-craft-abyssmark-note>
+			@template._components.alert(tone = "neutral", cssClass = "py-2 text-sm", hook = "craft-abyssmark-note", content = @`
 				<span><span class="font-medium">${ko ? "심연의 군주의 징표: " : "Mark of the Abyssal Lord: "}</span>${ko ? "징표 자리에 미공개 훼손 속성(다른 속성은 지우지 않음)" : "replaced by an Unrevealed Desecrated modifier in its slot (no other modifier removed)"}<br><span class="text-xs text-base-content/70">${ko ? "인게임 설명의 '한 등급 높은'은 게임 데이터에 훼손된 속성 등급이 하나(레벨 65)뿐이라 효과가 없습니다. 징표는 이 부위에 훼손된 속성이 있는 쪽에 붙고(한쪽뿐이면 그쪽), 양쪽 다 있으면 심연의 에센스가 지운 속성의 쪽에 붙는다고 가정합니다" : "The 'higher tier' has no effect here — the game data has a single Desecrated tier (level 65). The mark is assumed to take a side that has Desecrated modifiers for this item class (or the removed modifier's side when both do)"}</span></span>
-			</div>
+			`)
 		@endif
 		@if(!foresee.isEmpty())
 			<%-- 히네코라의 머리카락(C361) — 다음 화폐 결과를 미리 본다(적용 · 징조 소모 안 함). "이대로 적용"은 같은 결과 --%>
@@ -703,7 +703,7 @@
 	@endif
 	<%-- 오류는 아이템 카드와 함께 붙어 있게(C453c — 폼 맨 위면 붙은 카드에 가렸다) --%>
 	@if(error != null)
-		<div role="alert" class="alert alert-warning py-2 text-sm scroll-mt-24 ${"RECOMBINE".equals(lastAction) ? "" : "craft-error-reveal"}" data-craft-error>${ko ? error : net.luversof.web.gate.poe2.Poe2CraftText.en(error)}</div>
+		@template._components.alert(message = ko ? error : net.luversof.web.gate.poe2.Poe2CraftText.en(error), tone = "warning", cssClass = "py-2 text-sm scroll-mt-24 " + ("RECOMBINE".equals(lastAction) ? "" : "craft-error-reveal"), hook = "craft-error")
 	@endif
 	</div>
 	<section class="min-w-0 space-y-2 max-lg:order-last lg:row-span-2 xl:row-span-1 lg:max-h-[max(26rem,calc(100vh-24rem))] lg:overflow-y-auto lg:pr-1" id="craft2-pool" data-craft-pool>

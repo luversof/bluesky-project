@@ -22,9 +22,7 @@
 	};
 }
 @if(loginRequired)
-	<div class="alert alert-warning py-1.5 px-3 text-xs mb-1.5">
-		${MessageUtil.getMessage("poe.sim.history.expired")}
-	</div>
+	@template._components.alert(message = MessageUtil.getMessage("poe.sim.history.expired"), tone = "warning", cssClass = "py-1.5 px-3 text-xs mb-1.5")
 @endif
 @if(!history.isEmpty())
 	<div class="space-y-1.5" data-sim-history>

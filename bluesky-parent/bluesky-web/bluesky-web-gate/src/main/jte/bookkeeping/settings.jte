@@ -24,10 +24,10 @@
 		@template._components.ui.pageHeader(title = title)
 		@template.bookkeeping.fragments.settingsTabs(bookId = page.book().id(), active = tab)
 		@if(error != null)
-			<div role="alert" class="alert alert-error mb-4"><span>${error}</span></div>
+			@template._components.alert(message = error)
 		@endif
 		@if(page.notice() != null)
-			<div role="status" class="alert alert-success mb-4"><span>${page.notice()}</span></div>
+			@template._components.alert(message = page.notice(), tone = "success")
 		@endif
 		@if("categories".equals(tab))
 			@template.bookkeeping.fragments.settingsCategories(page = page)

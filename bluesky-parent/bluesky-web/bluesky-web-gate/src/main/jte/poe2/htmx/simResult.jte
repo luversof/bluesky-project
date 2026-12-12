@@ -27,7 +27,7 @@
 }
 
 @if(result == null)
-	<div class="alert alert-warning text-sm">${MessageUtil.getMessage("poe.sim.result.notfound")}</div>
+	@template._components.alert(message = MessageUtil.getMessage("poe.sim.result.notfound"), tone = "warning", cssClass = "text-sm")
 @else
 !{
 	Poe2.SimResult r = result;

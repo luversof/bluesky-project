@@ -12,7 +12,7 @@
 	profile = profile,
 	content = @`
 		@template._components.ui.pageHeader(title = title)
-		<div role="alert" class="alert alert-error"><span>${error}</span></div>
+		@template._components.alert(message = error, cssClass = "")
 		<a href="/bookkeeping?all=1" class="btn btn-sm btn-ghost mt-4">${BookkeepingView.msg("bookkeeping.nav.books")}</a>
 	`
 )

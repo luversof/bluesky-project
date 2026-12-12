@@ -5,7 +5,7 @@
 
 <%-- PoE2 조각 요청 실패 — 자리에 안내만(화면 전체가 깨지지 않게). 원인은 게이트 로그에. --%>
 @if(notFound)
-	<div class="alert alert-warning text-sm" role="alert" data-error-kind="notfound"><span>${MessageUtil.getMessage("poe.api.notfound")}</span></div>
+	@template._components.alert(message = MessageUtil.getMessage("poe.api.notfound"), tone = "warning", cssClass = "text-sm", hook = "api-notfound")
 @else
-	<div class="alert alert-error text-sm" role="alert" data-error-kind="error"><span>${MessageUtil.getMessage("poe.api.error")}</span></div>
+	@template._components.alert(message = MessageUtil.getMessage("poe.api.error"), cssClass = "text-sm", hook = "api-error")
 @endif

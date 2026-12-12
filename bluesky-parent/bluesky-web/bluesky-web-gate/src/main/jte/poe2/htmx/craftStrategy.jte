@@ -21,7 +21,7 @@
 <div id="craft2-strategy-result" class="space-y-2" data-craft2-strategy-result>
 	@if(result != null)
 		@if(result.error() != null)
-			<div role="alert" class="alert alert-warning py-2 text-sm">${ko ? result.error() : net.luversof.web.gate.poe2.Poe2CraftText.en(result.error())}</div>
+			@template._components.alert(message = ko ? result.error() : net.luversof.web.gate.poe2.Poe2CraftText.en(result.error()), tone = "warning", cssClass = "py-2 text-sm")
 		@else
 			@if(!targetLabels.isEmpty())
 				<p class="text-xs text-base-content/70">${ko ? "목표: " : "Targets: "}${String.join(" · ", targetLabels)}</p>

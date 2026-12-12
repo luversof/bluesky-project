@@ -32,7 +32,6 @@ const SCRIPT_CREATED = new Map([
 	["data-row-select-checkbox", "common.ts 가 선택 가능한 행(data-row-select)의 첫 칸에 만들어 넣는 체크박스"],
 	["data-row-select-all", "common.ts 가 그 행들이 있는 표의 머리 줄 첫 칸에 만들어 넣는 전체 선택 체크박스"],
 	["data-page-section-nav", "common.ts 가 만드는 화면 안 구역 막대(구역 표식은 data-page-section)"],
-	["data-craft-calc-stale-note", "common.ts 가 계산기 조건이 바뀌면 결과 위에 붙이는 안내(10-23 Q32)"],
 	["data-craft-calc-stale", "common.ts 가 결과 상자에 붙이는 흐림 표식(10-23 Q32)"],
 	["data-craft-inv-move-to", "common.ts renderCraftInventory 가 보관함 행마다 만드는 탭 옮기기 고르개(10-23 Q22)"],
 	["data-craft-armed", "common.ts 가 고른 화폐 단추에 붙인다(C477 — 고르고 아이템을 눌러 적용)"],

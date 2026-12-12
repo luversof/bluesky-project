@@ -25,14 +25,10 @@
 
 <div class="space-y-6" data-high-dividend-admin>
 	@if(resultKey != null)
-		<div class="alert ${resultIsError ? "alert-error" : "alert-success"}" role="alert">
-			<span>${MessageUtil.getMessage(resultKey)}</span>
-		</div>
+		@template._components.alert(message = MessageUtil.getMessage(resultKey), tone = resultIsError ? "error" : "success", cssClass = "")
 	@endif
 	@if(loadFailed)
-		<div class="alert alert-warning" role="alert">
-			<span>${MessageUtil.getMessage("stock.admin.high.dividend.load.failed")}</span>
-		</div>
+		@template._components.alert(message = MessageUtil.getMessage("stock.admin.high.dividend.load.failed"), tone = "warning", cssClass = "")
 	@endif
 
 	@template._components.ui.card(bodyClass = "gap-4", labelledBy = "high-dividend-form-title", body = @`

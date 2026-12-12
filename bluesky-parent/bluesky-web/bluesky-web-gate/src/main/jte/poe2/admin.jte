@@ -55,7 +55,7 @@
 
 			<%-- 최초 실행 안내: 데이터가 하나도 없을 때(PoE1 과 같은 문구) --%>
 			@if(gems == 0 && uniques == 0 && baseItems == 0 && !hasTree)
-				<div class="alert alert-info text-sm">${MessageUtil.getMessage("poe.admin.initial.hint")}</div>
+				@template._components.alert(message = MessageUtil.getMessage("poe.admin.initial.hint"), tone = "info", cssClass = "text-sm")
 			@endif
 
 			<!-- 현재 데이터 상태 -->
