@@ -60,15 +60,8 @@
 	.add-row:hover, .add-row[aria-expanded="true"] { background-color: var(--color-base-200); color: var(--color-base-content); }
 	.add-row-icon { display: inline-flex; justify-content: center; width: 1.75rem; }
 
-	/* 이름 옆 작은 단추(✎ 이름 바꾸기 · 눈 노출 · 휴지통 삭제). 24px = 클릭 목표 최소(WCAG 2.5.8) - 더 키우면 16px 그림 사이가 벌어져 보인다 */
-	.icon-btn {
-		display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem;
-		border-radius: var(--radius-field); font-size: 1rem; line-height: 1; cursor: pointer;
-		color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
-	}
 	/* 이름 옆 아이콘 묶음: 칸끼리 붙여(간격 0) 그림 사이를 칸 여백(8px)만큼만 둔다. 이름 · 주소와의 간격은 바깥 gap */
 	.icon-group { display: inline-flex; align-items: center; }
-	.icon-btn:hover, .icon-btn[aria-expanded="true"] { background-color: var(--color-base-200); color: var(--color-base-content); }
 	/* 프로젝트 관리 줄 아이콘(.reveal-row 안 .reveal-icons): 줄에 올리거나 초점이 들어올 때만 왼쪽에서 오른쪽으로 스르륵 나타나고, 벗어나면
 	   거꾸로 사라진다(아이콘마다 조금씩 늦게). 숨김 상태 빗금 눈(.is-hidden-state)은 상태 표시라 늘 보인다. 마우스가 없는 기기(터치)는
 	   올리기가 없으니 늘 보인다(@media hover). 자리는 늘 차지해 글자가 밀리지 않는다. 사용자가 원한 효과라 reduced-motion 에서도 그대로(사용자 결정 11-24) */
@@ -84,29 +77,12 @@
 			opacity: 1; transform: none;
 		}
 	}
-	/* 아이콘 단추 설명 툴팁(data-tip): 브라우저 title 대신 ⓘ 도움말(.help-tip)과 같은 모양으로 바로 뜬다. 올리거나 키보드 초점일 때, 아래 가운데.
-	   글자는 aria-label · aria-describedby 가 따로 읽으므로 그림 전용(사용자 요청 11-24) */
-	.icon-btn[data-tip], .drag-handle[data-tip] { position: relative; }
-	.icon-btn[data-tip]:hover::after, .icon-btn[data-tip]:focus-visible::after,
-	.drag-handle[data-tip]:hover::after, .drag-handle[data-tip]:focus-visible::after {
-		content: attr(data-tip); position: absolute; z-index: 30; top: calc(100% + 0.25rem); left: 50%; transform: translateX(-50%);
-		width: max-content; max-width: min(18rem, 80vw); padding: 0.375rem 0.5rem; border-radius: var(--radius-field);
-		font-size: 0.75rem; font-weight: 400; line-height: 1.4; white-space: normal; text-align: left; pointer-events: none;
-		background-color: var(--color-base-content); color: var(--color-base-100); box-shadow: var(--shadow-card); opacity: 1;
-	}
-	/* 지금은 쓸 수 없는 아이콘(하위 항목이 있는 프로젝트 · 메인 메뉴의 휴지통): 흐리게, 올려도 진해지지 않고 까닭은 툴팁으로 */
-	.icon-btn[aria-disabled="true"], .icon-btn[aria-disabled="true"]:hover {
-		cursor: not-allowed; background-color: transparent;
-		color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
-	}
 	/* 순서 손잡이는 줄 맨 왼쪽이라 가운데 정렬하면 툴팁 왼쪽이 잘린다 - 왼쪽 맞춤 */
-	.drag-handle[data-tip]:hover::after, .drag-handle[data-tip]:focus-visible::after { left: 0; transform: none; }
+	.drag-handle.icon-btn[data-tip]:hover::after, .drag-handle.icon-btn[data-tip]:focus-visible::after { left: 0; transform: none; }
 	/* 목록 오른쪽 고정 칸(.sticky-end, 행 자세히 단추)은 가로 스크롤 상자 안 오른쪽 끝이라 아래 가운데 툴팁이 상자 밖으로 잘린다 - 단추 왼쪽에 띄운다(DMT2 fa9702f) */
 	.sticky-end .icon-btn[data-tip]:hover::after, .sticky-end .icon-btn[data-tip]:focus-visible::after {
 		top: 50%; left: auto; right: calc(100% + 0.375rem); transform: translateY(-50%); white-space: nowrap;
 	}
-	/* 흐림은 그림에만(단추에 걸면 툴팁까지 흐려진다) */
-	.icon-btn[aria-disabled="true"] > svg { opacity: .4; }
 	/* 목록 쪽 번호. 너비를 고정해 쪽이 바뀌어도 단추 자리가 흔들리지 않는다 */
 	.page-btn {
 		display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0 0.5rem;
@@ -315,20 +291,6 @@
 	.card-info-title { font-weight: 400; color: color-mix(in oklab, var(--color-base-content) 65%, transparent); }
 	.card-info-icon { flex: none; color: color-mix(in oklab, var(--color-base-content) 65%, transparent); }
 	.guide-body ol { list-style: decimal; padding-left: 1.25rem; display: grid; gap: 0.25rem; }
-	/* 도움말(_components/help): ⓘ 에 마우스를 올리거나 초점을 주면 설명이 뜬다 */
-	.help { position: relative; display: inline-flex; vertical-align: middle; }
-	.help-btn {
-		display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: 9999px; cursor: help;
-		color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
-	}
-	.help-btn:hover, .help-btn:focus-visible { color: var(--color-base-content); }
-	.help-tip {
-		display: none; position: absolute; z-index: 30; top: calc(100% + 0.25rem); left: -0.5rem; width: max-content; max-width: min(20rem, 80vw);
-		padding: 0.5rem 0.625rem; border-radius: var(--radius-field); font-size: 0.75rem; font-weight: 400; line-height: 1.5; white-space: normal; text-align: left;
-		background-color: var(--color-base-content); color: var(--color-base-100); box-shadow: var(--shadow-card);
-	}
-	.help:hover .help-tip, .help:focus-within .help-tip { display: block; }
-	.help-end .help-tip, .help-flip .help-tip { left: auto; right: -0.5rem; }
 	/* 내용만큼 커지는 입력칸(쿼리 원문): 처음엔 세 줄, 길어지면 화면 높이 70% 까지 늘고 그 뒤로는 스크롤 */
 	.textarea-autogrow { field-sizing: content; min-height: 4.5rem; max-height: 70vh; resize: vertical; }
 	/* 필드 관리 정렬 칸: 정렬을 켰을 때만 인덱스 사용 여부를 보인다 */

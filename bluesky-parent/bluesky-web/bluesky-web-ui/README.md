@@ -15,6 +15,7 @@ bluesky 웹 화면(jte + Tailwind v4)이 함께 쓰는 CSS. daisyUI 를 쓰지 �
 | `components/checkbox.css` | `.checkbox` · `.toggle` (브라우저 기본 대신 직접 그린 상자) |
 | `components/alert.css` | `.alert` (info · success · warning · error) · `.alert-icon`. 색 글자 · 같은 색 테두리 · 8% 바탕, 글자 대비 4.5:1 이상 |
 | `components/misc.css` | loading · stats · join · tabs · menu · navbar · dock · dropdown · tooltip · collapse · divider · link · toast · footer · skeleton · 색 변형. `.join` 은 hidden input 을 빼고 처음 · 끝 칸을 고른다. `.link` 는 강조색 · 중간 굵기(dynamiccrud2 모양), 탭은 `.tabs.tabs-box > .tab`(지금 탭: `tab-active` · `aria-selected` · `aria-current="page"`) |
+| `components/icon-help.css` | `.icon-btn`(24px 아이콘 단추, `data-tip` 설명 말풍선, `aria-disabled`) · `.help` · `.help-btn` · `.help-tip`(물음표 도움말). 공용 부품 themeToggle · allToggle · help 의 모양 - 앱 main.css 는 자리 맞춤만 덧붙인다(`SharedUiCopyTest` 가 막는다) |
 
 ## 쓰는 법
 
