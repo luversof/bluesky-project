@@ -27,7 +27,7 @@
 }
 
 <div>
-	@template._components.ui.card(bodyClass = "gap-3", body = @`
+	@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 			<%-- 버전 비교 — 갱신 버튼 바로 옆. 최신이어도 "검사 결과"를 보여야 사용자가 확인 여부를 안다. --%>
 			<div class="flex flex-wrap items-center gap-2 text-xs">
 				<span class="text-base-content/60">${MessageUtil.getMessage("poe.admin.version.current")}</span>

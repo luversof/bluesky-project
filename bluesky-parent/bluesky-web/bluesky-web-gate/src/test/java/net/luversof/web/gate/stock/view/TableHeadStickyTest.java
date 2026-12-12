@@ -269,7 +269,8 @@ class TableHeadStickyTest {
         .doesNotContain("table-head-sticky-xl");
     assertThat(read(TRADE_REALIZED))
         .as("종목별 실현손익 37 행 1390px - 여기는 카드 컬포넌트가 상자 노릇을 한다")
-        .contains("tableCard(cssClass = \"overflow-x-auto table-head-sticky-xl\"");
+        .contains(
+            "card(cssClass = \"overflow-x-auto table-head-sticky-xl\", bodyClass = \"p-0 gap-0\"");
   }
 
   /**
@@ -317,7 +318,7 @@ class TableHeadStickyTest {
   void 짧은_표에는_안_붙였다() throws IOException {
     assertThat(read(TRADE_REALIZED))
         .as("계좌별 실현손익은 6 행 319px 로 한 화면에 들어온다")
-        .contains("tableCard(cssClass = \"overflow-x-auto\", body");
+        .contains("card(cssClass = \"overflow-x-auto\", bodyClass = \"p-0 gap-0\", body");
   }
 
   /**

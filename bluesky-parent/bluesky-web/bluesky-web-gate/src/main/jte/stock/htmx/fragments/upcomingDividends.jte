@@ -42,7 +42,7 @@
 	boolean hasWindow = nextWindowLabel != null && !nextWindowLabel.isEmpty();
 }
 <%-- outerHTML 스왑 대상이므로 데이터 유무와 무관하게 항상 최상위 요소(카드)를 출력한다 --%>
-@template._components.ui.card(cssClass = "h-full", body = @`
+@template._components.card(cssClass = "h-full", bodyClass = "p-4", body = @`
 	<div class="flex flex-wrap justify-between items-center gap-2 mb-2">
 		<div class="flex flex-wrap items-center gap-2 min-w-0">
 			<h2 class="card-title m-0 shrink-0 max-sm:shrink max-sm:min-w-0 max-sm:break-keep">${titleLabel}</h2>

@@ -136,7 +136,7 @@
 	String resetLabel = MessageUtil.getMessage("common.button.reset");
 }
 
-@template._components.ui.tableCard(id = "assetGrowthFragment", body = @`
+@template._components.card(id = "assetGrowthFragment", bodyClass = "p-0 gap-0", cssClass = "", body = @`
 	<div class="card-body">
 		<%-- 화면 제목(h1)이 바로 위에 같은 글자로 있어 카드 제목이 그대로 겹쳤다(실측 2026-09-10: 이 화면만
 		     제목 중복 1건). 화면 낭독기의 제목 목록에서도 같은 이름이 두 번 읽혀 지웠다. --%>

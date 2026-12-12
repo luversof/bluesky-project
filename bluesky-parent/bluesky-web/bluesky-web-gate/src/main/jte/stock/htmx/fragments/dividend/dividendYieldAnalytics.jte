@@ -196,7 +196,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 	</div>
 
 	<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1" data-ttm-title>${ttmTitleLabel}@if(ttmStartDate != null && ttmEndDate != null) <span class="text-base-content/60">(<span class="whitespace-nowrap date-whole">${ttmStartDate.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${ttmEndDate.toString()}</span>)</span>@endif</div>
 				@if(ttmYieldPct != null)
 					<div class="text-2xl font-semibold text-dividend" data-ttm-yield>${StockViewSupport.msg("stock.dividend.yield.ttm.value", percentFormat.apply(ttmYieldPct))}</div>
@@ -239,7 +239,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 				@endif
 		`)
 
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${bestYieldStockLabel}</div>
 				@if(bestYieldStock != null)
 					<div class="block tooltip" data-tip="${bestYieldStock.label()}"><div class="text-sm font-semibold truncate">${bestYieldStock.label()}</div></div>
@@ -251,7 +251,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 				@endif
 		`)
 
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${bestYieldAccountLabel}</div>
 				@if(bestYieldAccount != null)
 					<div class="block tooltip" data-tip="${bestYieldAccount.label()}"><div class="text-sm font-semibold truncate">${bestYieldAccount.label()}</div></div>
@@ -265,7 +265,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 	</div>
 
 	<div class="grid grid-cols-1 gap-4 mb-4">
-		@template._components.ui.card(cssClass = "min-w-0", body = @`
+		@template._components.card(cssClass = "min-w-0", bodyClass = "p-4", body = @`
 				<div data-yield-extra-scope>
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 					<h2 data-page-section>${yearlyYieldSectionLabel}</h2>

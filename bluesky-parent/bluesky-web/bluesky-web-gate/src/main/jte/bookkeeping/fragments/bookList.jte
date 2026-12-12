@@ -12,7 +12,7 @@
 		@for(var s : books)
 			<li>
 				<%-- 카드 전체가 링크: 제목 링크의 ::after 가 카드를 덮는다(공용 card 는 div 라 a 로 감쌀 수 없다) --%>
-				@template._components.ui.card(cssClass = "relative hover:bg-base-200 transition-colors", bodyClass = "p-4", body = @`
+				@template._components.card(cssClass = "relative hover:bg-base-200 transition-colors", bodyClass = "p-4", body = @`
 					<h2 class="card-title text-base wrap-anywhere"><a href="/bookkeeping/${s.book().id().toString()}" class="after:absolute after:inset-0" aria-current="${s.book().id().equals(current) ? "page" : null}">${s.book().name()}</a>@if(s.book().id().equals(current))<span class="badge badge-sm badge-primary">${BookkeepingView.msg("bookkeeping.books.current")}</span>@endif</h2>
 					<p class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.role." + s.role().name())} · ${s.book().baseCurrency()}</p>
 				`)
@@ -21,7 +21,7 @@
 	</ul>
 @endif
 
-@template._components.ui.card(title = BookkeepingView.msg("bookkeeping.create.title"), body = @`
+@template._components.card(title = BookkeepingView.msg("bookkeeping.create.title"), bodyClass = "p-4", cssClass = "", body = @`
 	<form method="post" action="/bookkeeping" class="grid gap-3 sm:grid-cols-3 items-end">
 		<label class="form-control w-full">
 			<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.bookName")}</span>

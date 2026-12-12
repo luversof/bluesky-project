@@ -33,7 +33,7 @@
 	DividendPeriodBreakdown.Row monthlyTotal = DividendPeriodBreakdown.total(monthlyRows, totalLabel);
 }
 
-@template._components.ui.card(cssClass = "mb-4", bodyClass = "p-4", body = @`
+@template._components.card(cssClass = "mb-4", bodyClass = "p-4", body = @`
 		<h2 data-page-section>${title}</h2>
 		<p class="text-xs text-base-content/60 mb-3">${description}</p>
 

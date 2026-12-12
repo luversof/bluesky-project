@@ -38,7 +38,7 @@
 	String monthSummaryLabel = StockViewSupport.msg("stock.recent.activity.month.summary", thisMonthLabel);
 }
 
-@template._components.ui.card(cssClass = "h-full", body = @`
+@template._components.card(cssClass = "h-full", bodyClass = "p-4", body = @`
 	<div class="flex justify-between items-center mb-3">
 		<h2 class="card-title">${recentActivityTitle}</h2>
 		<a href="/stock/activity" class="link link-hover text-xs">${viewAllLabel} <span aria-hidden="true">→</span></a>

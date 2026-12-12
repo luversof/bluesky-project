@@ -59,30 +59,30 @@
 
 			<!-- 현재 데이터 상태 -->
 			<div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-				@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+				@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 						<div class="text-xs font-semibold text-base-content/60">${gemsLabel}</div>
 						<div class="text-xl font-semibold font-mono">${java.text.MessageFormat.format(countUnit, gemCount)}</div>
 				`)
-				@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+				@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 						<div class="text-xs font-semibold text-base-content/60">${uniquesLabel}</div>
 						<div class="text-xl font-semibold font-mono">${java.text.MessageFormat.format(countUnit, uniqueCount)}</div>
 				`)
-				@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+				@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 						<div class="text-xs font-semibold text-base-content/60">${MessageUtil.getMessage("poe.tab.items")}</div>
 						<div class="text-xl font-semibold font-mono">${java.text.MessageFormat.format(countUnit, baseItemCount)}</div>
 				`)
-				@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+				@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 						<div class="text-xs font-semibold text-base-content/60">${treeLabel}</div>
 						<div class="text-xl font-semibold">${hasTreeData ? treeReadyLabel : treeMissingLabel}</div>
 				`)
-				@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+				@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 						<div class="text-xs font-semibold text-base-content/60">${MessageUtil.getMessage("layout.menu.poe.atlas")}</div>
 						<div class="text-xl font-semibold">${hasAtlasData ? treeReadyLabel : treeMissingLabel}</div>
 				`)
 			</div>
 
 			<!-- 실행 환경: 없으면 설치 안내 (아이콘 = ImageMagick, 빌드/시뮬레이터 = LuaJIT+PoB 소스) -->
-			@template._components.ui.card(bodyClass = "gap-2", body = @`
+			@template._components.card(bodyClass = "gap-2", cssClass = "", body = @`
 					<%-- 데이터 산출물 인벤토리 — 갱신 후 무엇이 실제로 생성됐는지, 어떤 파일만 옛 버전으로 남았는지.
 					     한 추출 스텝이 조용히 실패해도 이전엔 화면에 드러나지 않았다. --%>
 					<h2 class="text-sm font-semibold text-base-content/70">${MessageUtil.getMessage("poe.admin.data.inventory")}</h2>

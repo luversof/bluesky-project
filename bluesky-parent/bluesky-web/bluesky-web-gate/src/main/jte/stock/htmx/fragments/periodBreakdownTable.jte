@@ -37,7 +37,7 @@
 	 구간이 하나뿐이면 표가 위의 합계를 되풀이할 뿐이라 아무것도 더해 주지 않는다.
 	 ('이번달' 을 고르면 달 단위 쪼갬이 한 줄이 된다 - 그때는 그리지 않는다) --%>
 @if(periodBreakdown != null && periodBreakdown.size() > 1)
-	@template._components.ui.card(cssClass = "mb-4", bodyClass = "gap-3", body = @`
+	@template._components.card(cssClass = "mb-4", bodyClass = "gap-3", body = @`
 			<div class="space-y-1">
 				<h2 class="card-title">${title}</h2>
 				<p class="text-xs text-base-content/60">${description}</p>
@@ -142,7 +142,7 @@
 @elseif(periodBreakdownNote != null && !periodBreakdownNote.isEmpty())
 	<%-- 표를 낼 수 없는 구간이면 자리를 비우지 않고 까닭을 적는다. 말없이 사라지면
 		 기능이 있는지조차 알 수 없다(실측: 기본 화면 '전체' 에서 표가 통째로 없었다). --%>
-	@template._components.ui.card(cssClass = "mb-4", bodyClass = "gap-2", body = @`
+	@template._components.card(cssClass = "mb-4", bodyClass = "gap-2", body = @`
 			<h2 class="card-title">${title}</h2>
 			<p class="text-xs text-base-content/60" data-period-breakdown-note>${periodBreakdownNote}</p>
 	`)

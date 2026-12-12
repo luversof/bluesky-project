@@ -85,7 +85,7 @@
 								@endfor
 							</p>
 						</div>
-						@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
+						@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`<ul class="divide-y divide-base-200">
 							@for(var a : g.assets())
 								<li>
 									<a href="${BookkeepingView.href(book.id(), null, "assetId", a.asset().id().toString())}" class="flex items-center gap-3 px-3 py-2 hover:bg-base-200">
@@ -124,7 +124,7 @@
 		@if(!page.hidden().isEmpty())
 			<details class="mt-6">
 				<summary class="tap-target-24 cursor-pointer text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.assets.hidden", page.hidden().size())}</summary>
-				@template._components.ui.tableCard(cssClass = "mt-2", body = @`<ul class="divide-y divide-base-200">
+				@template._components.card(cssClass = "mt-2", bodyClass = "p-0 gap-0", body = @`<ul class="divide-y divide-base-200">
 					@for(var a : page.hidden())
 						<li>
 							<a href="${BookkeepingView.href(book.id(), null, "assetId", a.asset().id().toString())}" class="flex items-center gap-3 px-3 py-2 hover:bg-base-200 text-base-content/70">

@@ -28,7 +28,7 @@
 					<canvas data-bk-chart="doughnut" data-bk-legend="${id}-table" data-bk-links="${links}" data-bk-data="${data}" role="img" aria-label="${title}"></canvas>
 				</div>
 			</div>
-			@template._components.ui.tableCard(body = @`<div id="${id}-table" class="overflow-auto @min-[50rem]:h-80 @min-[64rem]:h-96 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-base-100 [&_tfoot]:sticky [&_tfoot]:bottom-0 [&_tfoot]:z-10 [&_tfoot]:bg-base-100">
+			@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`<div id="${id}-table" class="overflow-auto @min-[50rem]:h-80 @min-[64rem]:h-96 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-base-100 [&_tfoot]:sticky [&_tfoot]:bottom-0 [&_tfoot]:z-10 [&_tfoot]:bg-base-100">
 				<table class="table data-table @min-[50rem]:h-full" aria-labelledby="${id}">
 					<thead>${head}</thead>
 					<tbody>

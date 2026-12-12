@@ -290,7 +290,7 @@
 			     min-width:auto 때문에 카드가 콘텐츠 폭 아래로 줄지 못해 컬럼이 부풀고
 			     화면이 가로로 밀린다(375px 뷰포트에서 컬럼 573px 관측). --%>
 			<div class="grid gap-6 grid-cols-[minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
-				@template._components.ui.card(bodyClass = "gap-4", body = @`
+				@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 						<div class="space-y-2">
 							<h2 class="card-title" data-page-section>${scenariosTitle}</h2>
 							<p class="text-sm leading-6 text-base-content/60">${scenariosDescription}</p>
@@ -305,7 +305,7 @@
 				`)
 
 				<div class="space-y-6">
-					@template._components.ui.card(bodyClass = "gap-5", body = @`
+					@template._components.card(bodyClass = "gap-5", cssClass = "", body = @`
 							<div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
 								<div class="min-w-0 space-y-2">
 									<h2 class="card-title" data-page-section>${inputsTitle}</h2>
@@ -383,7 +383,7 @@
 						<%-- 모바일 단일 컬럼도 minmax(0,1fr) 로 못 박는다. 암시적 트랙은 auto 라
 						     내용의 min-content 만큼 벌어져(실측 366px) 화면 밖으로 나간다. --%>
 						<div class="grid gap-4 grid-cols-[minmax(0,1fr)] xl:grid-cols-2">
-							@template._components.ui.card(bodyClass = "gap-4", body = @`
+							@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 									<div class="space-y-2">
 										<h3 class="card-title">${cashFlowTitle}</h3>
 										<p class="text-sm leading-6 text-base-content/60">${cashFlowDescription}</p>
@@ -392,7 +392,7 @@
 										<canvas id="stockSimulatorCashFlowChart" role="img" aria-label="${cashFlowTitle}" class="amount-chart"></canvas>
 									</div>
 							`)
-							@template._components.ui.card(bodyClass = "gap-4", body = @`
+							@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 									<div class="space-y-2">
 										<h3 class="card-title">${assetTitle}</h3>
 										<p class="text-sm leading-6 text-base-content/60">${assetDescription}</p>
@@ -407,7 +407,7 @@
 			</div>
 
 			<div class="grid gap-6 grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_20rem]">
-				@template._components.ui.card(bodyClass = "gap-4", body = @`
+				@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 						<div class="space-y-2">
 							<h2 class="card-title" data-page-section>${compareTitle}</h2>
 							<p class="text-sm leading-6 text-base-content/60">${compareDescription}</p>
@@ -422,7 +422,7 @@
 						<div id="stockSimulatorTimelineList" class="space-y-3"></div>
 				`)
 
-				@template._components.ui.card(bodyClass = "gap-4", body = @`
+				@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 						<h2 class="card-title" data-page-section>${assumptionsTitle}</h2>
 						<ul class="list-disc space-y-3 pl-5 text-sm leading-6 text-base-content/70">
 							<li>${MessageUtil.getMessage("stock.simulator.assumption.one")}</li>
@@ -435,7 +435,7 @@
 				`)
 			</div>
 
-			@template._components.ui.card(bodyClass = "gap-4", body = @`
+			@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<div class="space-y-2">
 						<h2 class="card-title" data-page-section>${yearlyTitle}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${yearlyDescription}</p>

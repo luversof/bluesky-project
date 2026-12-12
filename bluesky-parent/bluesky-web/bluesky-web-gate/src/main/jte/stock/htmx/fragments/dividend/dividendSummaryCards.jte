@@ -76,7 +76,7 @@
 	<div class="grid grid-cols-1 ${hasComparison ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-3 mb-4">
 
 		<%-- Card 1: 기간 합계 (세전/세후/과세) --%>
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<%-- 세후 배당금 / 과세 금액: 서로 다른 개념이라 동등 비중의 별도 지표로 나란히 표시 --%>
 				<div class="flex flex-wrap items-start gap-x-6 gap-y-2 mb-2">
 					<div class="min-w-0">
@@ -139,7 +139,7 @@
 
 		<%-- Card 2: 전기 대비 --%>
 		@if(hasComparison)
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${previousComparisonLabel}
 					@if(prevStartDate != null && prevEndDate != null)
 					<span class="text-base-content/60">(<span class="whitespace-nowrap date-whole">${prevStartDate.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${prevEndDate.toString()}</span>)</span>
@@ -165,7 +165,7 @@
 		@endif
 
 		<%-- Card 3: 월평균 --%>
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${monthlyAverageLabel}</div>
 				<div class="text-xl font-semibold"><span id="avgAmountDisplay" class="amount-value">-</span></div>
 				<div class="text-xs text-base-content/60 mt-1" id="avgAmountDesc"></div>
@@ -175,7 +175,7 @@
 
 	<%-- 변동 요인: 전기 대비 종목별 배당 증감(왜 차이가 났는지) --%>
 	@if(hasComparison && dividendChangeContributors != null && !dividendChangeContributors.isEmpty())
-	@template._components.ui.card(cssClass = "mb-4", id = "dividendChangeCard", body = @`
+	@template._components.card(cssClass = "mb-4", id = "dividendChangeCard", bodyClass = "p-4", body = @`
 			<div class="flex items-baseline justify-between gap-2 mb-2">
 				<h2 data-page-section>${changeTitleLabel}</h2>
 				@if(prevStartDate != null && prevEndDate != null)

@@ -17,7 +17,7 @@
 		!{ String allTime = page.allTimeHref(); }
 		@template._components.ui.emptyState(message = BookkeepingView.msg(page.search() || page.filtered() ? "bookkeeping.search.empty" : "bookkeeping.entries.empty"), boxed = true, actionLabel = allTime == null ? "" : BookkeepingView.msg("bookkeeping.search.allTime"), actionHref = allTime == null ? "" : allTime)
 	@else
-		@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
+		@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`<ul class="divide-y divide-base-200">
 			@for(var date : dates)
 				<li class="flex flex-wrap items-center gap-x-3 bg-base-200/50 px-3 py-1 text-xs">
 					<span class="font-semibold text-base-content/70">${BookkeepingView.dayLabel(date, page.search() || page.spanned())}</span>

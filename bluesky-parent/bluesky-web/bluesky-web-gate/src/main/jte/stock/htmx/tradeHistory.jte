@@ -88,7 +88,7 @@ String sellCountPageLabel = sellCountIsPeriod
 	: StockViewSupport.msg("stock.trade.history.sell.count.page", sellLabel, countMessage.apply(sellCount));
 }
 
-@template._components.ui.card(cssClass = "mt-4", id = "trade-history-panel", body = @`
+@template._components.card(cssClass = "mt-4", id = "trade-history-panel", bodyClass = "p-4", body = @`
 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
 <h3 class="card-title">
 ${historyTitle}
@@ -107,7 +107,7 @@ ${historyTitle}
 <%-- 세 칸은 화면 폭이 아니라 자리 폭(@3xl = 48rem, 글꼴을 키우면 같이 커진다)으로 정한다(2026-09-30 실측: 1280px · 글꼴 200% 에서
      sm:grid-cols-3 가 세 칸으로 눌러 "1,815,470|,942" 처럼 금액이 갈렸다). 카드 금액은 15 글자까지 들어간다. --%>
 <div class="@container mb-4"><div class="grid grid-cols-1 @3xl:grid-cols-3 gap-3">
-@template._components.ui.card(body = @`
+@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 <div class="text-xs text-base-content/60 mb-1">${periodStatusLabel}</div>
 <div class="flex items-baseline gap-1 mb-2">
 <span class="text-xl font-semibold amount-value">&#x20A9;${df.format(safeBuy)}</span>
@@ -119,14 +119,14 @@ ${historyTitle}
 <span class="ml-auto">${MessageUtil.getMessage("stock.activity.label.trade")} ${countMessage.apply(totalItems)}</span>
 </div>
 `)
-@template._components.ui.card(body = @`
+@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 <div class="text-xs text-base-content/60 mb-1">${realizedProfitLabel}</div>
 <div class="text-xl font-semibold ${rpPositive ? "text-profit" : "text-loss"} amount-value">
 ${StockFormatUtil.displayWon(safeRp) > 0 ? "+" : ""}&#x20A9;${df.format(safeRp)}
 </div>
 <div class="text-xs text-base-content/60 mt-1">${sellCountPageLabel}</div>
 `)
-@template._components.ui.card(body = @`
+@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 <div class="text-xs text-base-content/60 mb-1">${tradingCostLabel}</div>
 <div class="text-xl font-semibold amount-value">&#x20A9;${df.format(safeFee.add(safeTax))}</div>
 <div class="flex gap-4 text-xs text-base-content/60 mt-1">

@@ -66,7 +66,7 @@
 							<div class="card-actions justify-end"><button type="button" class="btn btn-sm">취소</button><button type="button" class="btn btn-primary btn-sm">확인</button></div>
 						</div>
 					</div>
-					@template._components.ui.card(title = "_components/ui/card (여백 16px)", body = @`
+					@template._components.card(title = "_components/card (bodyClass p-4 · 여백 16px)", bodyClass = "p-4", cssClass = "", body = @`
 						<p class="text-sm text-base-content/70">gate 화면이 쓰는 카드 컴포넌트입니다. dynamiccrud2 는 자기 _components/card 로 같은 모양(.card + p-4)을 냅니다.</p>
 					`)
 				</div>

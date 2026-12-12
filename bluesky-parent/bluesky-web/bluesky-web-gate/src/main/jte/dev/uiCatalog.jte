@@ -120,7 +120,7 @@
 				</div>
 				<div class="space-y-1">
 					<h3 class="text-sm font-semibold">B3 <span class="font-normal text-base-content/60">카드 안 - 제목과 표가 한 카드 (11)</span></h3>
-					@template._components.ui.tableCard(body = @`
+					@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
 						<div class="card-body p-4 gap-3">
 							<h4 class="card-title text-base">종목별 평가</h4>
 							<div class="overflow-x-auto">
@@ -300,7 +300,7 @@
 					@for(var v : List.of(List.of("CT1", "text-base", "16px - 공용 card 기본 (16)"), List.of("CT2", "text-lg", "18px (16)")))
 						<div class="space-y-1">
 							<h3 class="text-sm font-semibold">${v.get(0)} <span class="font-normal text-base-content/60">${v.get(2)}</span></h3>
-							@template._components.ui.card(body = @`
+							@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 								<h4 class="card-title ${v.get(1)} mb-2">종목별 평가</h4>
 								<p class="text-sm text-base-content/70">카드 본문 글자는 14px 입니다. 제목과 본문의 크기 차이를 비교해 보세요.</p>
 							`)

@@ -102,7 +102,7 @@
 
 				<%-- 다음 거래일 예측(사용자 요청 2026-11-27): 가장 최근 기준일의 회차를 모두, 늦게 만든 것부터. 아무 때나 돌린 회차가 쌓인다. --%>
 				@if(upcoming != null && !upcoming.runs().isEmpty())
-					@template._components.ui.card(title = StockViewSupport.msg("stock.analysis.upcoming.title", String.valueOf(upcoming.targetDate()), String.valueOf(upcoming.baseDate())), body = @`
+					@template._components.card(title = StockViewSupport.msg("stock.analysis.upcoming.title", String.valueOf(upcoming.targetDate()), String.valueOf(upcoming.baseDate())), bodyClass = "p-4", cssClass = "", body = @`
 						<div class="overflow-x-auto">
 							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.upcoming.aria")}">
 								<thead><tr>
@@ -140,7 +140,7 @@
 
 				<%-- 시점별 적중(2026-11-27): 고른 버전 · 기간에서 언제 돌린 예측이 얼마나 맞나. 장중은 장이 열린 뒤 만든 늦은 예측. --%>
 				@if(slotHits != null && !slotHits.isEmpty())
-					@template._components.ui.card(title = MessageUtil.getMessage("stock.analysis.slotHits.title"), body = @`
+					@template._components.card(title = MessageUtil.getMessage("stock.analysis.slotHits.title"), bodyClass = "p-4", cssClass = "", body = @`
 						<div class="overflow-x-auto">
 							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.slotHits.title")}">
 								<thead><tr>
@@ -165,7 +165,7 @@
 
 				<%-- 일자별 적중(사용자 요청 2026-11-20): 기준일마다 그날 회차(운영 회차 우선)의 D+1 · D+5 가 맞았는지. 위에 기간 안 적중 수를 센다. --%>
 				<div id="analysis-daily">
-				@template._components.ui.card(title = "live".equals(dailyVersion) ? MessageUtil.getMessage("stock.analysis.daily.title.live") : StockViewSupport.msg("stock.analysis.daily.title.version", dailyVersion), body = @`
+				@template._components.card(title = "live".equals(dailyVersion) ? MessageUtil.getMessage("stock.analysis.daily.title.live") : StockViewSupport.msg("stock.analysis.daily.title.version", dailyVersion), bodyClass = "p-4", cssClass = "", body = @`
 						@if(daily == null || daily.isEmpty())
 							<p class="text-sm opacity-70">${MessageUtil.getMessage("stock.analysis.empty")}</p>
 						@else
@@ -253,7 +253,7 @@
 
 				<%-- 같은 날짜 버전 비교(사용자 요청 2026-11-21): 새 버전으로 예전 날짜를 다시 분석한 재분석 회차와 그날의 예전 버전을 나란히 놓고, 같은 날짜끼리만 적중을 센다. 재분석은 아침 작업이 새 버전마다 지난 60 거래일을 하루 10일씩 돌린다. --%>
 				@if(versionCompare != null && !versionCompare.rows().isEmpty())
-				@template._components.ui.card(title = MessageUtil.getMessage("stock.analysis.compare.title"), body = @`
+				@template._components.card(title = MessageUtil.getMessage("stock.analysis.compare.title"), bodyClass = "p-4", cssClass = "", body = @`
 						<p class="text-xs text-base-content/60 mb-3">${MessageUtil.getMessage("stock.analysis.compare.note")}</p>
 						@if(!versionCompare.vsNewest().isEmpty())
 							<ul class="text-sm font-semibold mb-3 space-y-1">
@@ -315,7 +315,7 @@
 							List.of("stock.analysis.rate.version", summary.byPromptVersion()),
 						List.of("stock.analysis.rate.night", summary.byNightMove() == null ? List.of() : summary.byNightMove())))
 						!{@SuppressWarnings("unchecked") var rows = (List<StockAnalysisClient.RateRow>) section.get(1);}
-						@template._components.ui.card(title = MessageUtil.getMessage((String) section.get(0)), body = @`
+						@template._components.card(title = MessageUtil.getMessage((String) section.get(0)), bodyClass = "p-4", cssClass = "", body = @`
 								@template.stock.htmx.fragments.components.rateTable(rows = rows, label = MessageUtil.getMessage((String) section.get(0)), rate = rate)
 				`)
 					@endfor
@@ -323,7 +323,7 @@
 
 				<%-- 장전가 그림자 집계(사용자 요청 2026-11-21): NXT 08:49 가격 방향으로 D+1 을 예측한 셈 치고 채점한다. 표본 밖(2026-11-24 ~)에서도 운영보다 나은지 본다. 예측을 저장하지 않는다. --%>
 				@if(summary.premarketShadow() != null && !summary.premarketShadow().isEmpty())
-				@template._components.ui.card(title = MessageUtil.getMessage("stock.analysis.shadow.title"), body = @`
+				@template._components.card(title = MessageUtil.getMessage("stock.analysis.shadow.title"), bodyClass = "p-4", cssClass = "", body = @`
 						<p class="text-xs text-base-content/60 mb-3">${MessageUtil.getMessage("stock.analysis.shadow.note")}</p>
 						<div class="overflow-x-auto">
 							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.shadow.title")}">
@@ -353,7 +353,7 @@
 
 				<%-- 버전 기록(사용자 요청 2026-11-21): 버전마다 바꾼 것 · 리플레이 결과 · 판단, 그리고 다음 개선 후보. 내용은 api-stock resources/analysis/releases.json. --%>
 				@if(releases != null && releases.releases() != null && !releases.releases().isEmpty())
-				@template._components.ui.card(title = MessageUtil.getMessage("stock.analysis.release.title"), body = @`
+				@template._components.card(title = MessageUtil.getMessage("stock.analysis.release.title"), bodyClass = "p-4", cssClass = "", body = @`
 						<p class="text-xs text-base-content/60 mb-3">${MessageUtil.getMessage("stock.analysis.release.note")}</p>
 							<div class="overflow-x-auto">
 								<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.release.title")}">
@@ -415,7 +415,7 @@
 
 				<%-- 회차 비교(사용자 요청 2026-11-10): 그날 돌린 회차들을 열로 놓고 기간별 방향 · 신뢰도를 나란히 본다. 고른 종목만. 행은 쪽으로 나눈다(2026-11-15). --%>
 				<div id="analysis-runs">
-				@template._components.ui.card(title = MessageUtil.getMessage("stock.analysis.runs.title"), body = @`
+				@template._components.card(title = MessageUtil.getMessage("stock.analysis.runs.title"), bodyClass = "p-4", cssClass = "", body = @`
 					@if(runs == null || runs.date() == null)
 						<p class="text-sm opacity-70">${MessageUtil.getMessage("stock.analysis.empty")}</p>
 					@else
@@ -490,7 +490,7 @@
 				</div>
 
 				<%-- 종목 현황: 고른 종목의 지표 · 뉴스(사용자 요청 2026-11-20 - 전 종목을 늘어놓지 않는다). --%>
-				@template._components.ui.card(title = MessageUtil.getMessage("stock.analysis.items.title"), body = @`
+				@template._components.card(title = MessageUtil.getMessage("stock.analysis.items.title"), bodyClass = "p-4", cssClass = "", body = @`
 						@if(input == null || input.items().isEmpty())
 							<p class="text-sm opacity-70">${MessageUtil.getMessage("stock.analysis.empty")}</p>
 						@else
@@ -547,7 +547,7 @@
 
 				<%-- 시장 상황(v2, 2026-11-10): 예측이 보는 공통 근거 - 간밤 미국 · 변동성 · 금리 · 환율 · 국내 지수. --%>
 				@if(input != null && input.market() != null && !input.market().lines().isEmpty())
-					@template._components.ui.card(title = MessageUtil.getMessage("stock.analysis.market.title"), body = @`
+					@template._components.card(title = MessageUtil.getMessage("stock.analysis.market.title"), bodyClass = "p-4", cssClass = "", body = @`
 						<div class="overflow-x-auto">
 							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.market.title")}">
 								<thead><tr>

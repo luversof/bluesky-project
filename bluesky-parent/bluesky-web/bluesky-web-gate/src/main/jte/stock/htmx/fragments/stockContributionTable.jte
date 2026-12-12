@@ -43,7 +43,7 @@
 	 접힌 줄도 세어야 한다 - 보이는 줄만 세면 접기가 표를 통째로 지운다. --%>
 @if(stockContributions != null && stockContributionTotal != null
 		&& stockContributions.size() + stockContributionOthersCount > 1)
-	@template._components.ui.card(cssClass = "mb-4", bodyClass = "gap-3", body = @`
+	@template._components.card(cssClass = "mb-4", bodyClass = "gap-3", body = @`
 			<div class="space-y-1">
 				<h3 class="card-title">${title}</h3>
 				<p class="text-xs text-base-content/60">${description}</p>

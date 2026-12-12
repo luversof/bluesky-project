@@ -22,7 +22,7 @@
 			@template._components.ui.pageHeader(title = BookkeepingView.msg("bookkeeping.title.settings"))
 			@template.bookkeeping.fragments.settingsTabs(bookId = book.id(), active = "data", sub = "mmbak")
 
-			@template._components.ui.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-mmbak-upload">
+			@template._components.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-mmbak-upload">
 				<h2 id="bk-mmbak-upload" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.import.upload")}</h2>
 				<p class="text-sm text-base-content/70 mb-3">${BookkeepingView.msg("bookkeeping.mmbak.help")}</p>
 				<form hx-encoding="multipart/form-data" hx-target="#bk-mmbak-result" hx-swap="innerHTML" hx-indicator="#bk-mmbak-loading" class="flex flex-wrap items-end gap-3">

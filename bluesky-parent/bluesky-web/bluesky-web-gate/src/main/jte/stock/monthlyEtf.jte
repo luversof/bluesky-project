@@ -135,7 +135,7 @@
 				@template._components.ui.statCard(label = MessageUtil.getMessage("stock.monthly.etf.summary.missing.payout"), value = amountFormat.format(monthlyEtfMissingPayoutCount), sub = MessageUtil.getMessage("stock.monthly.etf.summary.missing.payout.sub"), tone = monthlyEtfMissingPayoutCount > 0 ? "warning" : "")
 			`)
 
-			@template._components.ui.card(bodyClass = "gap-5", body = @`
+			@template._components.card(bodyClass = "gap-5", cssClass = "", body = @`
 
 				<%-- 표 제목·검색·기간 줄을 헤더 아래에 붙여 둔다(사용자 요청 2026-09-22). 목록이 21 행이 되면서
 				     좁하려고 맨 위까지 되돌아가야 했고, 어느 표를 보는 중인지도 사라진다.
@@ -609,7 +609,7 @@
 			`)
 			</div>
 
-			@template._components.ui.card(bodyClass = "gap-4", body = @`
+			@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 				<h2 class="card-title">${MessageUtil.getMessage("stock.monthly.etf.criteria.title")}</h2>
 				<ul class="list-disc space-y-3 pl-5 text-sm leading-6 text-base-content/70">
 					<li>${MessageUtil.getMessage("stock.monthly.etf.criteria.one")}</li>

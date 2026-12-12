@@ -25,7 +25,7 @@
 	<div class="hidden" hx-get="/poe2/htmx/sim/ranking" hx-trigger="load" hx-target="#poe2SimRanking" hx-swap="innerHTML"></div>
 @endif
 <div>
-	@template._components.ui.card(bodyClass = "gap-3", body = @`
+	@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 			<div class="flex flex-wrap items-center gap-3">
 				<div class="text-sm leading-6 text-base-content/60 min-w-0 flex-1">${descriptionLabel}</div>
 				@if(!available)

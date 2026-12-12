@@ -48,7 +48,7 @@
 	<div class="@container mb-4"><div class="grid grid-cols-1 @3xl:grid-cols-3 gap-3">
 
 		<%-- Card 1: 매수/매도 금액 --%>
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${periodStatusLabel}</div>
 				<div class="flex items-baseline gap-1 mb-2">
 					<span class="text-xl font-semibold amount-value">&#8361;${decimalFormat.format(safeBuy)}</span>
@@ -65,7 +65,7 @@
 		`)
 
 		<%-- Card 2: 실현손익 --%>
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<%-- 이 카드의 값은 거래 기록에 저장된 실현손익의 합이고, 대시보드 누적치는 수수료·세금을
 					 반영해 계산한 값이라 서로 다르다(실측 차 0.11%). 어느 쪽이 틀린 게 아니라
 					 근거가 달라서이므로 무엇을 보고 있는지 알려준다. --%>
@@ -92,7 +92,7 @@
 		`)
 
 		<%-- Card 3: 거래 비용 --%>
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${tradingCostLabel}</div>
 				<div class="text-xl font-semibold amount-value">&#8361;${decimalFormat.format(safeFee.add(safeTax))}</div>
 				<div class="flex gap-4 text-xs text-base-content/60 mt-1">

@@ -5,13 +5,13 @@
 		<%-- 로딩 스켈레톤: 히어로 2열 + 지표 4칸 형태를 흉내낸다 --%>
 		<div class="flex flex-col gap-4 animate-pulse" aria-hidden="true">
 			<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-				@template._components.ui.card(bodyClass = "p-5 gap-3", body = @`
+				@template._components.card(bodyClass = "p-5 gap-3", cssClass = "", body = @`
 					<div class="h-3 w-24 rounded bg-base-300"></div>
 					<div class="h-9 w-48 rounded bg-base-300"></div>
 					<div class="h-3 w-36 rounded bg-base-200"></div>
 					<div class="h-6 w-full rounded bg-base-200 mt-3"></div>
 				`)
-				@template._components.ui.card(bodyClass = "p-4 gap-2", body = @`
+				@template._components.card(bodyClass = "p-4 gap-2", cssClass = "", body = @`
 					<div class="h-3 w-32 rounded bg-base-300"></div>
 					<div class="h-36 w-full rounded bg-base-200"></div>
 				`)

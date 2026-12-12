@@ -45,7 +45,7 @@
 }
 
 <div id="stockCompoundSimulator" class="grid gap-6 grid-cols-[minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]" data-series-principal="${seriesPrincipalLabel}" data-series-profit="${seriesProfitLabel}" data-ratio-none="${ratioNoneLabel}" data-year-title="${MessageUtil.getMessage("stock.simulator.chart.year.title")}">
-	@template._components.ui.card(bodyClass = "gap-4", body = @`
+	@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 			<div class="flex flex-col gap-2">
 				<div class="space-y-2">
 					<h2 class="card-title">${inputsTitle}</h2>
@@ -115,25 +115,25 @@
 	     1440px(776px) 에서도 네 칸이면 132px 로 11 글자까지라 30 년 복리의 "1,234,567,890" 은 또 갈린다. --%>
 	<div class="space-y-6 @container">
 		<div class="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
-			@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+			@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 					<div class="text-xs font-semibold text-base-content/60">${summaryFinalLabel}</div>
 					<div id="stockCompoundFinalValue" class="font-mono text-xl font-semibold tabular-nums amount-value">-</div>
 			`)
-			@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+			@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 					<div class="text-xs font-semibold text-base-content/60">${summaryPrincipalLabel}</div>
 					<div id="stockCompoundTotalPrincipal" class="font-mono text-xl font-semibold tabular-nums amount-value">-</div>
 			`)
-			@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+			@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 					<div class="text-xs font-semibold text-base-content/60">${summaryProfitLabel}</div>
 					<div id="stockCompoundTotalProfit" class="font-mono text-xl font-semibold tabular-nums amount-value text-profit">-</div>
 			`)
-			@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+			@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 					<div class="text-xs font-semibold text-base-content/60">${summaryReturnLabel}</div>
 					<div id="stockCompoundTotalReturn" class="font-mono text-xl font-semibold tabular-nums text-profit">-</div>
 			`)
 		</div>
 
-		@template._components.ui.card(bodyClass = "gap-4", body = @`
+		@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 				<div class="space-y-2">
 					<h3 class="card-title">${chartTitle}</h3>
 					<p class="text-sm leading-6 text-base-content/60">${chartDescription}</p>
@@ -153,7 +153,7 @@
 				</div>
 		`)
 
-		@template._components.ui.card(bodyClass = "gap-4", body = @`
+		@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 				<div class="space-y-2">
 					<h3 class="card-title">${yearlyTitle}</h3>
 					<p class="text-sm leading-6 text-base-content/60">${yearlyDescription}</p>

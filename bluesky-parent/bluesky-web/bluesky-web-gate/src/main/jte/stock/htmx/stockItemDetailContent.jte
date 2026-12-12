@@ -421,7 +421,7 @@
 		@if(accountHoldings == null || accountHoldings.isEmpty())
 			<div class="bg-base-200 rounded-box p-6 text-center text-sm text-base-content/60">${MessageUtil.getMessage("stock.item.detail.empty.account.holdings")}</div>
 		@else
-			@template._components.ui.tableCard(body = @`
+			@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
 				<div class="overflow-x-auto">
 				<table class="table data-table w-full table-pin-rows pin-top-nav" data-sortable aria-label="${MessageUtil.getMessage("stock.item.detail.account.holdings.title")}">
 					<thead>
@@ -472,7 +472,7 @@
 			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
 			@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.trades"), boxed = true, padding = "py-6", widenRangeAction = !"all".equals(rangeMode))
 		@else
-			@template._components.ui.tableCard(body = @`
+			@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
 				<div class="overflow-x-auto table-head-sticky-xl">
 				<table class="table data-table w-full table-pin-rows pin-top-nav" data-sortable aria-label="${MessageUtil.getMessage("stock.page.trade.title")}">
 					<thead>
@@ -515,7 +515,7 @@
 			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
 			@template._components.ui.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.dividends"), boxed = true, padding = "py-6", widenRangeAction = !"all".equals(rangeMode))
 		@else
-			@template._components.ui.tableCard(body = @`
+			@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
 				<div class="overflow-x-auto table-head-sticky-xl">
 				<table class="table data-table w-full table-pin-rows pin-top-nav" data-sortable aria-label="${MessageUtil.getMessage("stock.page.dividend.title")}">
 					<thead>

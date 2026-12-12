@@ -12,7 +12,7 @@
 	<div class="flex flex-wrap gap-4 mb-4">
 
 		<%-- Left: 비중 분석 --%>
-		@template._components.ui.card(cssClass = "flex-[2] min-w-[200px]", body = @`
+		@template._components.card(cssClass = "flex-[2] min-w-[200px]", bodyClass = "p-4", body = @`
 				<h2 class="mb-3" data-page-section>${weightAnalysisLabel}</h2>
 				<%-- 범례는 자리가 모자라면 아래 줄로 내려간다. 캔버스가 flex-shrink-0 w-[200px] 라
 				     좁은 카드에서는 남는 폭이 음수가 되고 w-0 flex-1 인 범례가 0px 로 찌부러져 통째로 사라졌다
@@ -34,7 +34,7 @@
 		`)
 
 		<%-- Right: Monthly Bar Chart --%>
-		@template._components.ui.card(cssClass = "flex-[3] min-w-[280px] overflow-visible", body = @`
+		@template._components.card(cssClass = "flex-[3] min-w-[280px] overflow-visible", bodyClass = "p-4", body = @`
 				<h2 class="mb-3" data-page-section>${monthlyDividendsLabel}</h2>
 				<div class="chart-box relative h-[280px]">
 					<canvas id="monthlyBarChart" role="img" aria-label="${monthlyDividendsLabel}" class="amount-chart"></canvas>

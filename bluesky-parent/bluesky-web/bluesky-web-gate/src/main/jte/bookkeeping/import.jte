@@ -32,7 +32,7 @@
 				@template._components.alert(tone = "success", content = @`<span>${BookkeepingView.msg("bookkeeping.import.done", page.done())}</span> <a href="/bookkeeping/${book.id().toString()}" class="link">${BookkeepingView.msg("bookkeeping.import.toMonth")}</a>`)
 			@endif
 
-			@template._components.ui.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-import-upload">
+			@template._components.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-import-upload">
 				<h2 id="bk-import-upload" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.import.upload")}</h2>
 				<p class="text-sm text-base-content/70 mb-3">${BookkeepingView.msg("bookkeeping.import.help", CsvImport.MAX_ROWS)}</p>
 				<form method="post" action="${base}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3">
@@ -46,7 +46,7 @@
 
 			<%-- 데이터 묶음(가져오기 · 동기화 · 내보내기, docs/design/bookkeeping-ui-v3.md): 설정의 데이터 탭 --%>
 			!{ var today = java.time.LocalDate.now(); }
-			@template._components.ui.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-import-export">
+			@template._components.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-import-export">
 				<h2 id="bk-import-export" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.export.title")}</h2>
 				<form method="get" action="/bookkeeping/${book.id().toString()}/export.csv" class="flex flex-wrap items-end gap-3">
 					<label class="form-control">
@@ -70,14 +70,14 @@
 						<p class="text-sm mb-3">${BookkeepingView.msg("bookkeeping.import.counts", result.rows().size(), result.errors().size())}</p>
 						@if(!result.errors().isEmpty())
 							@template._components.alert(message = BookkeepingView.msg("bookkeeping.import.fixErrors"), tone = "warning", cssClass = "mb-3")
-							@template._components.ui.tableCard(cssClass = "mb-4", body = @`<ul class="divide-y divide-base-200 text-sm">
+							@template._components.card(cssClass = "mb-4", bodyClass = "p-0 gap-0", body = @`<ul class="divide-y divide-base-200 text-sm">
 								@for(var e : result.errors().subList(0, Math.min(result.errors().size(), 50)))
 									<li class="px-3 py-2"><span class="font-semibold">${BookkeepingView.msg("bookkeeping.import.line", e.line())}</span> ${e.message()}</li>
 								@endfor
 							</ul>`)
 						@endif
 						@if(!result.rows().isEmpty())
-							@template._components.ui.tableCard(cssClass = "mb-4", body = @`<ul class="divide-y divide-base-200 text-sm">
+							@template._components.card(cssClass = "mb-4", bodyClass = "p-0 gap-0", body = @`<ul class="divide-y divide-base-200 text-sm">
 								@for(var r : result.rows().subList(0, Math.min(result.rows().size(), 20)))
 									<li class="px-3 py-2"><span class="text-base-content/60">${BookkeepingView.msg("bookkeeping.import.line", r.line())}</span> <span class="amount-value">${r.summary()}</span></li>
 								@endfor

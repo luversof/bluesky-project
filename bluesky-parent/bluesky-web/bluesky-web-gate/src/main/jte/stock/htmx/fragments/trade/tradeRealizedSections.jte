@@ -100,7 +100,7 @@
 			</div>
 		</div>
 		</div></div>
-		@template._components.ui.tableCard(cssClass = "overflow-x-auto", body = @`
+		@template._components.card(cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", body = @`
 			<table class="table data-table w-full" aria-label="${byAccountSectionLabel}">
 				<thead>
 					<tr>
@@ -221,7 +221,7 @@
 			</div>
 		</div>
 		</div></div>
-		@template._components.ui.tableCard(cssClass = "overflow-x-auto table-head-sticky-xl", body = @`
+		@template._components.card(cssClass = "overflow-x-auto table-head-sticky-xl", bodyClass = "p-0 gap-0", body = @`
 			<table class="table data-table w-full" aria-label="${byStockSectionLabel}">
 				<thead>
 					<tr>

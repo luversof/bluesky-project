@@ -14,7 +14,7 @@
 	@if(page.budgets() == null)
 		<p role="status" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.budget.unavailable")}</p>
 	@else
-		@template._components.ui.card(bodyClass = "p-4", body = @`<form method="post" action="${base}/budgets">
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`<form method="post" action="${base}/budgets">
 			<p class="text-xs text-base-content/60 mb-3">${BookkeepingView.msg("bookkeeping.settings.budget.help", currency)}</p>
 			<div class="grid gap-3 sm:grid-cols-2">
 				<label class="form-control w-full">

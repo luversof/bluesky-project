@@ -82,7 +82,7 @@
 		</summary>
 
 		<%-- 표 기준 B3(2026-11-10): 표는 카드 안에 둔다 - 공용 tableCard. id 는 htmx 가 목록을 갈아 끼우는 자리라 그대로. --%>
-		@template._components.ui.tableCard(id = "dividendListContainer", cssClass = "relative mt-2", body = @`
+		@template._components.card(id = "dividendListContainer", cssClass = "relative mt-2", bodyClass = "p-0 gap-0", body = @`
 			<div class="flex-1 min-h-0 overflow-x-auto table-head-sticky-xl">
 				<table class="table data-table w-full table-pin-rows pin-top-nav" aria-label="${detailSummaryLabel}">
 					<%-- 정렬 머리는 <th> 에 hx-get 만 있어 마우스 전용이었다(실측 2026-09-09: 포커스 불가). tabindex 로 닿게 하고(Enter/Space 는 common.ts),

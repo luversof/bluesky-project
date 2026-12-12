@@ -18,7 +18,7 @@
 	String byAccountLabel = MessageUtil.getMessage("stock.label.by.account");
 }
 
-@template._components.ui.card(cssClass = "flex-[2] min-w-[200px]", body = @`
+@template._components.card(cssClass = "flex-[2] min-w-[200px]", bodyClass = "p-4", body = @`
 		<%-- 제목과 지표 탭은 자리가 모자라면 탭을 아래 줄로 내린다 - 한 줄에 밀어 넣으면 글꼴 200% 의 320px 에서 제목 "매수 집중도" 가
 		     한 글자씩 세로로 쌓였다(실측 2026-09-17). --%>
 		<div class="flex flex-wrap items-center justify-between gap-2 mb-2">

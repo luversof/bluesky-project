@@ -201,7 +201,7 @@
 				box-shadow: inset 3px 0 0 color-mix(in oklch, var(--color-secondary) 65%, transparent);
 			}
 		</style>
-		@template._components.ui.tableCard(cssClass = "overflow-x-auto", body = @`
+		@template._components.card(cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", body = @`
 			<%-- 투자원금 열은 md(768px)에서 폈는데 그 폭에서 이 표는 813px 이 필요하고 본문 열은 734px 뿐이다.
 			     실측 2026-09-10: 767px 6열·표 733·넘침 0 → 768px 7열·표 813·컨 734·넘침 79 → 820px 27 → 845px 2 → 850px 0.
 			     넓혔는데 더 나빠지는 구간이라 들어가는 폭에서 편다. 안쪽의 계좌별 보유 상세 표는 별도 분기점이므로 건드리지 않는다.
@@ -493,7 +493,7 @@
 				outline-offset: -2px;
 			}
 		</style>
-		@template._components.ui.tableCard(cssClass = "overflow-x-auto", body = @`
+		@template._components.card(cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", body = @`
 			<%-- 평균 단가·실현 손익·누적 배당 열은 xl(1280px)에서 폈는데, 그 폭에서 이 표는 1,125px 이 필요하고 본문 열은 1,022px 뿐이다.
 			     실측 2026-09-10: 1279px 8열·표 N·넘침 0 → 1280px 11열·표 N·컨테이너 N·넘침 103 → 1366px 17 → 1400px 0. 2026-09-10 헤더 접기 뒤 최소폭이 1,063px 이 되어 1340px 부터 넘침 0(1320px 1).
 			     넓혔는데 더 나빠지는 구간이라 실제로 들어가는 폭에서 편다. 같은 파일의 계좌별 보유 상세 표(47열)는 xl 에서 들어가므로 그대로 둔다. --%>

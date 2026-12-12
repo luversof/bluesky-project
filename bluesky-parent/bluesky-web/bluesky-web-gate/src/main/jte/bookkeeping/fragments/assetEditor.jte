@@ -12,7 +12,7 @@
 !{ String base = "/bookkeeping/" + book.id() + "/assets"; }
 <details id="bk-asset-manage" class="mt-6" open="${editAsset != null}">
 	<summary class="tap-target-24 cursor-pointer text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.assets.manage")}</summary>
-	@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
+	@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`<ul class="divide-y divide-base-200">
 		@for(var kind : AssetKind.values())
 			@for(var ab : assets)
 				!{ var a = ab.asset(); }
@@ -48,7 +48,7 @@
 			@endfor
 		@endfor
 	</ul>`)
-	@template._components.ui.card(cssClass = "mt-3", bodyClass = "p-3", body = @`<div>
+	@template._components.card(cssClass = "mt-3", bodyClass = "p-3", body = @`<div>
 		<h3 class="text-sm font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.asset.add")}</h3>
 		@template.bookkeeping.fragments.assetForm(action = base, currencies = currencies, kind = AssetKind.BANK, name = "", currency = book.baseCurrency(), openingBalance = "", paymentDay = null, hidden = false, editing = false, cancelHref = "", banks = assets.stream().map(x -> x.asset()).filter(x -> x.kind() == AssetKind.BANK && !x.hidden()).toList(), linkedAssetId = null)
 	</div>`)

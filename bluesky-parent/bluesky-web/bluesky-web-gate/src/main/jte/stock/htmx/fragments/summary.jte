@@ -107,7 +107,7 @@
 
 	<%-- 히어로: 총자산(주 지표) 카드 하나 + 자산 추이 미니 차트 --%>
 	<div class="grid grid-cols-1 ${hasTrendSeries ? "lg:grid-cols-2" : ""} gap-3">
-		@template._components.ui.card(cssClass = "hero-card", bodyClass = "p-5", body = @`
+		@template._components.card(cssClass = "hero-card", bodyClass = "p-5", body = @`
 			<div class="flex items-center gap-1 text-sm text-base-content/60">
 				<span>${currentTotalAssetLabel}</span>
 				@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.summary.tooltip.total.asset"))
@@ -192,7 +192,7 @@
 		`)
 
 		@if(hasTrendSeries)
-		@template._components.ui.card(cssClass = "h-full", bodyClass = "p-4 h-full gap-2", body = @`
+		@template._components.card(cssClass = "h-full", bodyClass = "p-4 h-full gap-2", body = @`
 			<div class="flex items-baseline justify-between gap-2">
 				<h2 class="text-sm font-semibold text-base-content/70">${trendChartTitleLabel} <span class="font-normal text-xs text-base-content/60">${trendChartCaptionLabel}</span></h2>
 				<a href="/stock/asset-growth" class="link link-hover text-xs shrink-0 tap-target-24">${assetGrowthMenuLabel} <span aria-hidden="true">→</span></a>
@@ -334,7 +334,7 @@
 			Function<BigDecimal, String> signedKrw = v -> (v.signum() == 0 ? "" : (v.signum() > 0 ? "+" : "-")) + StockFormatUtil.compactKrw(Math.abs(StockFormatUtil.displayWon(v)));
 			Function<BigDecimal, String> toneOf = StockFormatUtil::amountTone;
 		}
-		@template._components.ui.card(cssClass = "mt-3", bodyClass = "p-4", body = @`
+		@template._components.card(cssClass = "mt-3", bodyClass = "p-4", body = @`
 			<div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-2" data-core-holding-split>
 				<h3 class="text-sm font-semibold">${coreTitle}</h3>
 				<span class="text-xs text-base-content/60">${coreNote}</span>

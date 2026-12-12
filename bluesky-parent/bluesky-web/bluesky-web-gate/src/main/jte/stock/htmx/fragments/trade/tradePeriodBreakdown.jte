@@ -40,7 +40,7 @@
 
 <%-- 구간이 하나뿐이면 표가 위의 요약 카드를 되풀이할 뿐이라 아무것도 더해 주지 않는다. --%>
 @if(tradePeriods != null && tradePeriods.size() > 1)
-	@template._components.ui.card(cssClass = "mb-4", bodyClass = "gap-3", body = @`
+	@template._components.card(cssClass = "mb-4", bodyClass = "gap-3", body = @`
 			<div class="space-y-1">
 				<h3 class="card-title" data-page-section>${title}</h3>
 				<p class="text-xs text-base-content/60">${description}</p>
@@ -173,7 +173,7 @@
 <%-- 표를 낼 수 없는 구간이면 자리를 비우지 않고 까닭을 적는다 - 형제 조각(periodBreakdownTable)이 이미
      그렇게 한다. 실측 2026-09-16(빈 기간): 이 표만 제목째 사라져 같은 화면의 다른 구역과 어긋났다. --%>
 @elseif(!breakdownNote.isEmpty())
-	@template._components.ui.card(cssClass = "mb-4", bodyClass = "gap-2", body = @`
+	@template._components.card(cssClass = "mb-4", bodyClass = "gap-2", body = @`
 			<h3 class="card-title" data-page-section>${title}</h3>
 			<p class="text-xs text-base-content/60" data-trade-breakdown-note>${breakdownNote}</p>
 	`)

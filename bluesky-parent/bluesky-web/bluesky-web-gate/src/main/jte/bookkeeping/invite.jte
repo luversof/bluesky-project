@@ -19,7 +19,7 @@
 			@template._components.alert(message = error)
 		@endif
 		@if(preview != null)
-			@template._components.ui.card(body = @`
+			@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<p class="text-lg font-semibold wrap-anywhere">${preview.bookName()}</p>
 				@if(preview.used())
 					@template._components.alert(message = BookkeepingView.msg("bookkeeping.invite.used"), tone = "warning", cssClass = "mt-3")

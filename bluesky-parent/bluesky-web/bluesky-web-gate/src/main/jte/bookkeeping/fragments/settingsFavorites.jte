@@ -11,7 +11,7 @@
 	@elseif(page.favorites().isEmpty())
 		<p class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.favorite.empty")}</p>
 	@else
-		@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
+		@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`<ul class="divide-y divide-base-200">
 			@for(var fav : page.favorites())
 				<li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
 					<span class="text-sm"><span class="badge badge-sm mr-2">${BookkeepingView.msg("bookkeeping.type." + fav.type().name())}</span>${fav.name()}</span>

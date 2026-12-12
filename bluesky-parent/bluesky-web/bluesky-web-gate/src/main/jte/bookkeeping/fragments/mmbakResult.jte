@@ -16,7 +16,7 @@
 	@if(r.monthStartDay() != null)
 		<p class="mb-3 text-sm">${BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", String.valueOf(r.monthStartDay().from()), String.valueOf(r.monthStartDay().to()))}</p>
 	@endif
-	@template._components.ui.tableCard(cssClass = "overflow-x-auto", body = @`
+	@template._components.card(cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", body = @`
 		<table class="table data-table">
 			<thead>
 				<tr>

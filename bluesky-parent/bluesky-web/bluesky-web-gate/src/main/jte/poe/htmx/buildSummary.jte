@@ -20,7 +20,7 @@
 	}
 	<div class="space-y-4">
 		<%-- 캐릭터 요약 --%>
-		@template._components.ui.card(bodyClass = "gap-3", body = @`
+		@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 				<div class="flex flex-wrap items-center gap-3">
 					<h2 class="text-lg font-semibold">${classLine}</h2>
 					<span class="badge badge-primary badge-outline">${levelLabel}</span>
@@ -75,7 +75,7 @@
 
 		<%-- 스킬 그룹 --%>
 		@if(!build.skillGroups().isEmpty())
-			@template._components.ui.card(bodyClass = "gap-3", body = @`
+			@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 					<h2 class="text-sm font-semibold text-base-content/70">${MessageUtil.getMessage("poe.build.skills")}</h2>
 					<div class="space-y-2">
 						@for(PoeBuild.SkillGroup skillGroup : build.skillGroups())
@@ -118,7 +118,7 @@
 
 		<%-- 장비 --%>
 		@if(!build.items().isEmpty())
-			@template._components.ui.card(bodyClass = "gap-3", body = @`
+			@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 					<h2 class="text-sm font-semibold text-base-content/70">${MessageUtil.getMessage("poe.build.items")}</h2>
 					<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
 						@for(PoeBuild.BuildItem item : build.items())

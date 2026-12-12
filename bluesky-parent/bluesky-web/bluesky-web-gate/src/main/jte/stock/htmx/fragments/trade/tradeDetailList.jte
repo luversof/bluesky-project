@@ -67,7 +67,7 @@
 		</summary>
 
 		<%-- 표 기준 B3(2026-11-10): 표는 카드 안에 둔다 - 공용 tableCard. id 는 htmx 가 목록을 갈아 끼우는 자리라 그대로. --%>
-		@template._components.ui.tableCard(id = "tradeListContainer", cssClass = "relative mt-2", body = @`
+		@template._components.card(id = "tradeListContainer", cssClass = "relative mt-2", bodyClass = "p-0 gap-0", body = @`
 			<div class="flex-1 min-h-0 overflow-x-auto table-head-sticky-xl">
 				<table class="table data-table w-full table-pin-rows pin-top-nav" aria-label="${detailListLabel}">
 					<thead>

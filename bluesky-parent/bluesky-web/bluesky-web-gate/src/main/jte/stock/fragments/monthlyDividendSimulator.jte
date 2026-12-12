@@ -226,7 +226,7 @@
 
 	<div class="space-y-6">
 		<div class="space-y-6">
-			@template._components.ui.card(bodyClass = "gap-5", body = @`
+			@template._components.card(bodyClass = "gap-5", cssClass = "", body = @`
 					<div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
 						<div class="space-y-2">
 							<h2 class="card-title">${MessageUtil.getMessage("stock.simulator.monthly.form.title")}</h2>
@@ -410,7 +410,7 @@
 			     점수 = 연배당 수익률 + min(분배금 추세, 0) - 줄고 있으면 그만큼 깎는다(사용자 결정).
 			     무엇을 제치고 뽑혔는지 함께 적는다 - 근거 없이 "이걸 사라" 고만 하면 따를 수 없다. --%>
 			@if(!monthlyContributionPicks.isEmpty())
-				@template._components.ui.card(bodyClass = "gap-4", body = @`
+				@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<div class="space-y-2">
 						<h2 class="card-title">${MessageUtil.getMessage("stock.simulator.monthly.contribution.title")}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.contribution.desc")}</p>
@@ -446,7 +446,7 @@
 				`)
 			@endif
 
-			@template._components.ui.card(bodyClass = "gap-5", body = @`
+			@template._components.card(bodyClass = "gap-5", cssClass = "", body = @`
 					<div class="space-y-2">
 						<div class="space-y-2">
 							<h2 class="card-title" id="monthlyDividendCompareTable">${MessageUtil.getMessage("stock.simulator.monthly.section.table.title")}</h2>
@@ -950,7 +950,7 @@
 					@endif
 			`)
 
-			@template._components.ui.card(bodyClass = "gap-4", body = @`
+			@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<h2 class="card-title">${MessageUtil.getMessage("stock.simulator.monthly.section.criteria.title")}</h2>
 					<ul class="list-disc space-y-3 pl-5 text-sm leading-6 text-base-content/70">
 						<li>${MessageUtil.getMessage("stock.simulator.monthly.criteria.one")}</li>

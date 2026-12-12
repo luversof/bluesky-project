@@ -147,7 +147,7 @@
 	<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4" data-activity-summary="true">
 
 		<%-- Card 1: 매매 현황 --%>
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${tradeStatusLabel}</div>
 				<div class="flex items-baseline gap-1 mb-2">
 					<span class="text-xl font-semibold amount-value" data-activity-kind="buy-amount">₩${df.format(safeBuy)}</span>
@@ -160,7 +160,7 @@
 		`)
 
 		<%-- Card 2: 배당 수령 --%>
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${dividendReceivedLabel}</div>
 				<div class="flex items-baseline gap-1 mb-2">
 					<span class="text-xl font-semibold text-dividend amount-value" data-activity-kind="dividend-amount">₩${df.format(safeDividend)}</span>
@@ -169,7 +169,7 @@
 		`)
 
 		<%-- Card 3: 전체 활동 --%>
-		@template._components.ui.card(body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${totalActivityLabel}</div>
 				<%-- activities.size() 는 (날짜·유형·종목·매매구분) 으로 묶인 '줄' 수다. 그걸 "건" 으로 쓰면 바로 아래
 				     매매·배당 건수와도, 매매/배당 화면과도 어긋난다 - 실측 2026-09-10: 전체 310 인데 매매 258 + 배당 202 = 460.

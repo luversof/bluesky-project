@@ -48,7 +48,7 @@
 }
 
 @if(isAuthenticated)
-@template._components.ui.tableCard(cssClass = "mb-6", body = @`
+@template._components.card(cssClass = "mb-6", bodyClass = "p-0 gap-0", body = @`
 	<div class="card-body">
 		<h2 class="card-title mb-4">
 			<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

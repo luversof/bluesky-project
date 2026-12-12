@@ -27,7 +27,7 @@
      도는 동안 2초마다 스스로 다시 불러온다(끝나면 폴링 속성 자체가 없다 — JTE 는 null 속성을 빼고 그린다). --%>
 <div hx-get="${running ? "/poe2/htmx/admin/status" : null}" hx-trigger="${running ? "every 2s" : null}"
      hx-target="${running ? "#poe2Extract" : null}" hx-swap="${running ? "innerHTML" : null}">
-	@template._components.ui.card(bodyClass = "gap-3", body = @`
+	@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 			<%-- 버전 비교 — 갱신 단추 바로 옆. 최신이어도 "검사 결과"를 보여야 확인했다는 걸 안다(PoE1 과 같다) --%>
 			<div class="flex flex-wrap items-center gap-2 text-xs" data-poe2-version>
 				<span class="text-base-content/60">${MessageUtil.getMessage("poe.admin.version.current")}</span>

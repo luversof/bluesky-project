@@ -22,7 +22,7 @@
 	@elseif(fx.rates() == null)
 		<p role="status" class="text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.fx.unavailable")}</p>
 	@else
-		@template._components.ui.card(bodyClass = "p-4", body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 			<form method="post" action="${base}" class="flex flex-wrap items-end gap-3">
 				<input type="hidden" name="month" value="${fx.month().toString()}" />
 				@for(var c : fx.foreign())

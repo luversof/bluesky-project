@@ -221,7 +221,7 @@
 		<div class="space-y-6">
 			<%-- 링크만으로 등록(사용자 요청 2026-09-21): 종목 · 월배당 태그 · 프로필 · 지급 이력을 한 번에.
 			     여러 줄을 넣으면 줄마다 하나씩 등록하고, 실패한 줄은 사유와 함께 알린다. --%>
-			@template._components.ui.card(bodyClass = "gap-4", body = @`
+			@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<div class="space-y-2">
 						<h2 class="card-title">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.link.title")}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.link.desc")}</p>
@@ -237,7 +237,7 @@
 						<button type="submit" class="btn btn-primary w-full h-auto min-h-12 whitespace-normal py-3 leading-snug btn-sm">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.link.submit")}</button>
 					</form>
 			`)
-			@template._components.ui.card(bodyClass = "gap-4", body = @`
+			@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<div class="space-y-2">
 						<h2 id="monthly-reference-editor" class="card-title scroll-mt-24">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.title")}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.desc")}</p>
@@ -320,7 +320,7 @@
 					@endif
 			`)
 
-			@template._components.ui.card(bodyClass = "gap-4", body = @`
+			@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<div class="space-y-2">
 						<h2 class="card-title">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.title")}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.desc")}</p>
@@ -354,7 +354,7 @@
 		</div>
 
 		<div class="space-y-6">
-			@template._components.ui.card(bodyClass = "gap-5", body = @`
+			@template._components.card(bodyClass = "gap-5", cssClass = "", body = @`
 					<div class="space-y-2">
 						<h2 class="card-title">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.title")}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.desc")}</p>
@@ -547,7 +547,7 @@
 					</div>
 			`)
 
-			@template._components.ui.card(bodyClass = "gap-5", body = @`
+			@template._components.card(bodyClass = "gap-5", cssClass = "", body = @`
 					<%-- id: 프로필 목록을 바꿔 끼울 때 함께 바꾼다(행 링크가 정렬 · 거르기를 싣는다, 2026-10-13). --%>
 					<div class="flex flex-col gap-5" id="monthlyReferencePayoutList">
 					<div class="space-y-2">

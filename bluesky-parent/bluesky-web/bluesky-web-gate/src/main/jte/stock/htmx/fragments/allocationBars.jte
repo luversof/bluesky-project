@@ -14,7 +14,7 @@
 	String assetStatusLabel = MessageUtil.getMessage("layout.menu.stock.analytics");
 }
 <%-- outerHTML 스왑 대상이므로 데이터 유무와 무관하게 항상 최상위 요소(카드)를 출력한다 --%>
-@template._components.ui.card(cssClass = "h-full", body = @`
+@template._components.card(cssClass = "h-full", bodyClass = "p-4", body = @`
 	<div class="flex justify-between items-center mb-2">
 		<h2 class="card-title m-0">${titleLabel}</h2>
 		<a href="/stock/analytics" class="link link-hover text-xs">${assetStatusLabel} <span aria-hidden="true">→</span></a>

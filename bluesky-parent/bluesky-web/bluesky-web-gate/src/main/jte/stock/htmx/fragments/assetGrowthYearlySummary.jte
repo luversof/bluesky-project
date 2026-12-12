@@ -28,7 +28,7 @@
 }
 
 @if(yearlySummaries != null && !yearlySummaries.isEmpty())
-	@template._components.ui.card(cssClass = "mb-4", bodyClass = "gap-3", body = @`
+	@template._components.card(cssClass = "mb-4", bodyClass = "gap-3", body = @`
 			<div class="space-y-1">
 				<h3 class="card-title" data-page-section>${title}</h3>
 				<p class="text-xs text-base-content/60">${description}</p>

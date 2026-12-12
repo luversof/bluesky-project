@@ -16,9 +16,9 @@ import org.junit.jupiter.api.Test;
 /**
  * 공용 컴포넌트가 있는 UI 는 화면에서 직접 짜지 않는다(사용자 원칙 2026-11-10: "ui 작업 할 때 항상 컴포넌트를 먼저 구성한 후 공통 사용").
  *
- * <p>카드는 {@code _components/ui/card.jte}(표 카드는 tableCard.jte), 로딩 표시는 {@code spinner.jte}.
- * 2026-11-10 전수 검토에서 카드 7 곳 · 스피너 9 곳이 화면에서 직접 짜여 테두리 · 그림자 · 크기가 화면마다 달랐다. 툴팁은 {@link
- * TooltipConsistencyTest}, 표는 {@link TableConsistencyTest} 가 본다.
+ * <p>카드는 공용 {@code _components/card.jte}(bluesky-web-ui 복사본 - 표 카드는 bodyClass = "p-0 gap-0"), 로딩
+ * 표시는 {@code spinner.jte}. 2026-11-10 전수 검토에서 카드 7 곳 · 스피너 9 곳이 화면에서 직접 짜여 테두리 · 그림자 · 크기가 화면마다
+ * 달랐다. 툴팁은 {@link TooltipConsistencyTest}, 표는 {@link TableConsistencyTest} 가 본다.
  *
  * <p>가계부도 같은 규칙을 따른다(2026-12-01: 상자를 rounded-box border 로 직접 짠 곳이 25 곳이라 주식 화면보다 크고 제각각이었다).
  */
@@ -69,15 +69,38 @@ class UiComponentConsistencyTest {
     return out;
   }
 
+  /**
+   * 카드는 gate 모든 화면에서 공용 card 로 그린다(2026-12-12 gate ui/card · ui/tableCard 를 공용 card 로 합쳤다). 공통 CSS
+   * 견본(dev/)과 부품 자신(_components/)은 뺀다. PoE 목록의 미리보기 타일(poe-hover)은 카드 자체에 htmx 속성을 달아야 해 .card 클래스를
+   * 그대로 쓴다.
+   */
   @Test
   void 카드는_공용_card_로_그린다() throws IOException {
-    assertThat(offenders(RAW_CARD)).as("@template._components.ui.card / tableCard 로").isEmpty();
+    List<String> out = new ArrayList<>();
+    try (Stream<Path> walk = Files.walk(JTE)) {
+      for (Path p :
+          walk.filter(x -> x.toString().endsWith(".jte"))
+              .filter(x -> !x.startsWith(JTE.resolve("_components")))
+              .filter(x -> !x.startsWith(JTE.resolve("dev")) && !x.equals(JTE.resolve("dev.jte")))
+              .toList()) {
+        String[] lines =
+            Files.readString(p, StandardCharsets.UTF_8)
+                .replaceAll("(?s)<%--.*?--%>", "")
+                .split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+          if (RAW_CARD.matcher(lines[i]).find() && !lines[i].contains("poe-hover")) {
+            out.add(JTE.relativize(p).toString().replace('\\', '/') + ":" + (i + 1));
+          }
+        }
+      }
+    }
+    assertThat(out).as("@template._components.card 로").isEmpty();
   }
 
   @Test
   void 가계부는_카드처럼_보이는_상자를_직접_짜지_않는다() throws IOException {
     assertThat(offenders(RAW_BOX, JTE.resolve("bookkeeping")))
-        .as("@template._components.ui.card / tableCard 로")
+        .as("@template._components.card 로")
         .isEmpty();
   }
 

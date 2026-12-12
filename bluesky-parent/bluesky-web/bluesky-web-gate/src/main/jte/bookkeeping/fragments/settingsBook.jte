@@ -10,7 +10,7 @@
 <section aria-labelledby="bk-set-book" class="mb-6">
 	<h2 data-page-section id="bk-set-book" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.book")}</h2>
 	@if(page.owner())
-		@template._components.ui.card(bodyClass = "p-4", body = @`<form method="post" action="${base}/book" class="grid gap-3 sm:grid-cols-3 items-end">
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`<form method="post" action="${base}/book" class="grid gap-3 sm:grid-cols-3 items-end">
 			<label class="form-control w-full">
 				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.bookName")}</span>
 				<input type="text" name="name" value="${book.name()}" required maxlength="100" class="input input-bordered input-sm w-full" />
@@ -44,6 +44,6 @@
 			</form>
 		</details>
 	@else
-		@template._components.ui.card(bodyClass = "p-4", body = @`<p class="text-sm">${book.name()} · ${book.baseCurrency()} · ${BookkeepingView.msg("bookkeeping.field.monthStartDay")} ${BookkeepingView.msg("bookkeeping.field.monthStartDay.option", book.monthStartDay())}</p>`)
+		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`<p class="text-sm">${book.name()} · ${book.baseCurrency()} · ${BookkeepingView.msg("bookkeeping.field.monthStartDay")} ${BookkeepingView.msg("bookkeeping.field.monthStartDay.option", book.monthStartDay())}</p>`)
 	@endif
 </section>

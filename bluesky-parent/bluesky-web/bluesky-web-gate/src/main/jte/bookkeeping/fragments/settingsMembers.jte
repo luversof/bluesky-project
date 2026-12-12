@@ -7,7 +7,7 @@
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings"; }
 <section aria-labelledby="bk-set-members" class="mb-6">
 	<h2 data-page-section id="bk-set-members" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.members")}</h2>
-	@template._components.ui.tableCard(body = @`<ul class="divide-y divide-base-200">
+	@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`<ul class="divide-y divide-base-200">
 		@for(var m : page.members())
 			<li class="flex flex-wrap items-center gap-2 px-3 py-2">
 				<span class="min-w-0 flex-1 text-sm wrap-anywhere">${m.name()}
@@ -35,7 +35,7 @@
 		@endfor
 	</ul>`)
 	@if(page.owner())
-		@template._components.ui.card(cssClass = "mt-3", bodyClass = "p-3", body = @`<div>
+		@template._components.card(cssClass = "mt-3", bodyClass = "p-3", body = @`<div>
 			<form method="post" action="${base}/invites">
 				<button type="submit" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.settings.invite.create")}</button>
 			</form>

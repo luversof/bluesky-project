@@ -31,7 +31,7 @@
 		@template._components.alert(message = MessageUtil.getMessage("stock.admin.high.dividend.load.failed"), tone = "warning", cssClass = "")
 	@endif
 
-	@template._components.ui.card(bodyClass = "gap-4", labelledBy = "high-dividend-form-title", body = @`
+	@template._components.card(bodyClass = "gap-4", labelledBy = "high-dividend-form-title", cssClass = "", body = @`
 		<div class="space-y-2">
 			<h2 id="high-dividend-form-title" class="card-title">${MessageUtil.getMessage(edit != null ? "stock.admin.high.dividend.form.edit.title" : "stock.admin.high.dividend.form.title")}</h2>
 			<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.admin.high.dividend.form.desc")}</p>
@@ -74,7 +74,7 @@
 		</form>
 	`)
 
-	@template._components.ui.card(bodyClass = "gap-4", labelledBy = "high-dividend-list-title", body = @`
+	@template._components.card(bodyClass = "gap-4", labelledBy = "high-dividend-list-title", cssClass = "", body = @`
 		<h2 id="high-dividend-list-title" class="card-title">${MessageUtil.getMessage("stock.admin.high.dividend.list.title")}</h2>
 		@if(designations == null || designations.isEmpty())
 			<p class="text-sm text-base-content/60">${MessageUtil.getMessage("stock.admin.high.dividend.list.empty")}</p>

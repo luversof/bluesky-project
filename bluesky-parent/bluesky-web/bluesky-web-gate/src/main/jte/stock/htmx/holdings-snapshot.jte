@@ -31,7 +31,7 @@
 	String returnRateLabel = MessageUtil.getMessage("stock.label.return.rate");
 }
 
-@template._components.ui.card(cssClass = "mt-4", body = @`
+@template._components.card(cssClass = "mt-4", bodyClass = "p-4", body = @`
 		<div class="flex items-center justify-between mb-3">
 			<h3 class="card-title">
 				&#128203; ${snapshotTitle}

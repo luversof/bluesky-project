@@ -14,7 +14,7 @@
 	<h2 id="bk-quick-title" class="sr-only">${BookkeepingView.msg("bookkeeping.entry.add")}</h2>
 	<input type="checkbox" id="bk-quick-open" class="peer sr-only" />
 	<label for="bk-quick-open" class="btn btn-sm btn-primary w-full lg:hidden peer-checked:hidden">${BookkeepingView.msg("bookkeeping.entry.add")}</label>
-	@template._components.ui.card(cssClass = "hidden peer-checked:flex lg:flex", bodyClass = "p-3", body = @`
+	@template._components.card(cssClass = "hidden peer-checked:flex lg:flex", bodyClass = "p-3", body = @`
 		<form method="post" action="/bookkeeping/${book.id().toString()}/entries" class="grid gap-2 lg:grid-cols-[auto_9rem_8rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)_auto] lg:items-center" data-bk-quick>
 			<input type="hidden" name="month" value="${page.range().month().toString()}" />
 			<input type="hidden" name="next" value="quick" />

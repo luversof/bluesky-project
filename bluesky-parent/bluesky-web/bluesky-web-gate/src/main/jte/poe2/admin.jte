@@ -60,35 +60,35 @@
 
 			<!-- 현재 데이터 상태 -->
 			<div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-				@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+				@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 						<div class="text-xs font-semibold text-base-content/60">${MessageUtil.getMessage("poe.tab.gems")}</div>
 						<div class="text-xl font-semibold font-mono">${java.text.MessageFormat.format(countUnit, gems)}</div>
 				`)
-				@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+				@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 						<div class="text-xs font-semibold text-base-content/60">${MessageUtil.getMessage("poe.tab.uniques")}</div>
 						<div class="text-xl font-semibold font-mono">${java.text.MessageFormat.format(countUnit, uniques)}</div>
 				`)
-				@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+				@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 						<div class="text-xs font-semibold text-base-content/60">${MessageUtil.getMessage("poe.tab.items")}</div>
 						<div class="text-xl font-semibold font-mono">${java.text.MessageFormat.format(countUnit, baseItems)}</div>
 				`)
-				@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+				@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 						<div class="text-xs font-semibold text-base-content/60">${MessageUtil.getMessage("poe.tab.tree")}</div>
 						<div class="text-xl font-semibold">${hasTree ? treeReadyLabel : treeMissingLabel}</div>
 				`)
-				@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+				@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 						<div class="text-xs font-semibold text-base-content/60">${MessageUtil.getMessage("layout.menu.poe.atlas")}</div>
 						<div class="text-xl font-semibold">${hasAtlas ? treeReadyLabel : treeMissingLabel}</div>
 				`)
 				<%-- PoE2 에만 있는 데이터: 룬 · 영혼 핵 --%>
-				@template._components.ui.card(bodyClass = "gap-1 py-4", body = @`
+				@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 						<div class="text-xs font-semibold text-base-content/60">${MessageUtil.getMessage("poe2.admin.data.augments")}</div>
 						<div class="text-xl font-semibold font-mono">${java.text.MessageFormat.format(countUnit, augments)}</div>
 				`)
 			</div>
 
 			<!-- 데이터 산출물 · 실행 환경(PoE1 과 같은 표) -->
-			@template._components.ui.card(bodyClass = "gap-2", body = @`
+			@template._components.card(bodyClass = "gap-2", cssClass = "", body = @`
 					<h2 class="text-sm font-semibold text-base-content/70">${MessageUtil.getMessage("poe.admin.data.inventory")}</h2>
 					<div class="text-2xs text-base-content/60 -mt-1">${MessageUtil.getMessage("poe.admin.data.inventory.hint")}</div>
 					@if(dataLoadedAtEpochMs != null)

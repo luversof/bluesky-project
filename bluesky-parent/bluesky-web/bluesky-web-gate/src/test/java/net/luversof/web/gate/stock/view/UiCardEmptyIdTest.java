@@ -28,8 +28,7 @@ class UiCardEmptyIdTest {
 
   @Test
   void id_를_안_주면_id_속성이_없다() {
-    for (String template :
-        new String[] {"_components/ui/card.jte", "_components/ui/tableCard.jte"}) {
+    for (String template : new String[] {"_components/card.jte"}) {
       Map<String, Object> model = new HashMap<>();
       model.put("body", gg.jte.Content.class.cast(null));
       String html = render(template, model);
@@ -42,6 +41,6 @@ class UiCardEmptyIdTest {
     Map<String, Object> model = new HashMap<>();
     model.put("id", "dividendChangeCard");
     model.put("body", gg.jte.Content.class.cast(null));
-    assertThat(render("_components/ui/card.jte", model)).contains("id=\"dividendChangeCard\"");
+    assertThat(render("_components/card.jte", model)).contains("id=\"dividendChangeCard\"");
   }
 }

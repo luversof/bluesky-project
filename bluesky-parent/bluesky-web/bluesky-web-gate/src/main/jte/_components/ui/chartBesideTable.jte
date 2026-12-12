@@ -22,6 +22,6 @@
 	</section>
 	<section aria-labelledby="${tableId}" class="mb-6 min-w-0">
 		<h2 data-page-section id="${tableId}" class="mb-2">${tableTitle}</h2>
-		@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">${table}</div>`)
+		@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`<div class="overflow-x-auto">${table}</div>`)
 	</section>
 </div>

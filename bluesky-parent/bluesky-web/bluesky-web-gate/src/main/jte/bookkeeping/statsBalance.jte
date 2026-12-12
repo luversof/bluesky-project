@@ -138,7 +138,7 @@
 			@if(!page.kinds().isEmpty())
 				<section aria-labelledby="bk-bal-kind" class="mb-6">
 					<h2 data-page-section id="bk-bal-kind" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.stats.balance.byKind")}</h2>
-					@template._components.ui.tableCard(body = @`<div class="overflow-x-auto">
+					@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`<div class="overflow-x-auto">
 						<table class="table data-table text-xs" aria-labelledby="bk-bal-kind">
 							<thead>
 								<tr>

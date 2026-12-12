@@ -26,7 +26,7 @@
 	}
 	<div class="space-y-4">
 		<%-- 머리 + 스탯 = PoE1 빌드 요약 첫 카드와 같은 차림(10-12 C281): "직업 · 전직"(굵게) + 레벨 배지 --%>
-		@template._components.ui.card(bodyClass = "gap-3", body = @`
+		@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 		<div class="flex flex-wrap items-center gap-3">
 			<h2 class="text-lg font-semibold">${className != null ? className : "?"}@if(asc != null) · ${asc}@endif</h2>
 			@if(build.level() != null)<span class="badge badge-primary badge-outline">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.build.summary.level"), build.level())}</span>@endif
@@ -68,7 +68,7 @@
 
 		<%-- 스킬 묶음 --%>
 		@if(build.skills() != null && !build.skills().isEmpty())
-			@template._components.ui.card(bodyClass = "gap-3", body = @`
+			@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 				<h2 class="text-sm font-semibold text-base-content/70">${MessageUtil.getMessage("poe.build.skills")}</h2>
 				<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
 					@for(Poe2.BuildSkill g : build.skills())
@@ -106,7 +106,7 @@
 
 		<%-- 장비 --%>
 		@if(build.items() != null && !build.items().isEmpty())
-			@template._components.ui.card(bodyClass = "gap-3", body = @`
+			@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 				<h2 class="text-sm font-semibold text-base-content/70">${MessageUtil.getMessage("poe.build.items")}</h2>
 				<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
 					@for(Poe2.BuildItem it : build.items())
@@ -161,7 +161,7 @@
 
 		<%-- 패시브 --%>
 		@if(tree != null)
-			@template._components.ui.card(bodyClass = "gap-3", body = @`
+			@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 				<div class="flex flex-wrap items-baseline gap-3">
 					<h2 class="text-sm font-semibold text-base-content/70">${MessageUtil.getMessage("poe2.build.tree")}</h2>
 					<span class="text-xs text-base-content/60">${java.text.MessageFormat.format(MessageUtil.getMessage("poe2.build.points"), tree.allocated(), tree.ascendancyPoints())}</span>
