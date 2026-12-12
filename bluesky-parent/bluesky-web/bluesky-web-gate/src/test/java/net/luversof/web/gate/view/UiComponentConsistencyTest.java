@@ -178,6 +178,27 @@ class UiComponentConsistencyTest {
         .isEmpty();
   }
 
+  /**
+   * 설명 아이콘(원 안 물음표)은 공용 helpIcon 하나로 그린다. 값 설명(ui/infoTip)만 ⓘ 를 따로 그려 도움말 단추와 모양이 갈렸다(2026-12-13).
+   */
+  @Test
+  void 설명_아이콘은_공용_helpIcon_으로_그린다() throws IOException {
+    List<String> out = new ArrayList<>();
+    try (Stream<Path> walk = Files.walk(JTE)) {
+      for (Path p :
+          walk.filter(x -> x.toString().endsWith(".jte"))
+              .filter(x -> !x.equals(JTE.resolve("_components/helpIcon.jte")))
+              .toList()) {
+        if (Files.readString(p, StandardCharsets.UTF_8).contains("M9.1 9a3 3 0 0 1 5.8 1")) {
+          out.add(JTE.relativize(p).toString().replace('\\', '/'));
+        }
+      }
+    }
+    assertThat(out).as("@template._components.helpIcon 으로").isEmpty();
+    assertThat(Files.readString(JTE.resolve("_components/ui/infoTip.jte"), StandardCharsets.UTF_8))
+        .contains("@template._components.helpIcon(");
+  }
+
   @Test
   void 상세_조회_틀은_공용_filterPanel_로_그린다() throws IOException {
     assertThat(offenders(RAW_FILTER)).as("@template._components.ui.filterPanel 로").isEmpty();
