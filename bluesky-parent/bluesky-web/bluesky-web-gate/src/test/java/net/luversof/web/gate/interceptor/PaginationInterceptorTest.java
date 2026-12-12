@@ -22,7 +22,9 @@ class PaginationInterceptorTest {
   void 현재_쪽은_Page_번호다() throws Exception {
     var model = new ModelMap("page", new PageImpl<>(List.of("a"), PageRequest.of(2, 1), 5));
     new PaginationInterceptor().postHandle(null, model);
-    assertThat(((PaginationInterceptor.Pagination) model.get("pagePagination")).getCurrentPage())
+    assertThat(
+            ((net.luversof.web.common.menu.domain.Pagination) model.get("pagePagination"))
+                .getCurrentPage())
         .isEqualTo(2);
   }
 }

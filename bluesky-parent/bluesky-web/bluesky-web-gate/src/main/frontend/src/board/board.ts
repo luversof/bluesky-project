@@ -311,51 +311,27 @@ const boardAction = (() => {
 const boardList = (() => {
 	return {
 		addEventListener() {
-			document.addEventListener("listHtmxResponseTrigger", (event: Event) => {
-				const target = event.target as HTMLElement;
-
-				// 페이지네이션 버튼
-				target.querySelectorAll<HTMLElement>(".navButton").forEach((el) => {
-					el.addEventListener("click", (e) => {
-						const button = e.target as HTMLElement;
-						const page = button.dataset.page;
-						if (page) {
-							const params = new URLSearchParams(window.location.search);
-							params.set("page", page);
-							(window as any).htmx.trigger("#boardList", "listHtmxTrigger");
-						}
-					});
-				});
-
-				// 날짜 포맷팅 (dayjs 사용)
-				target.querySelectorAll<HTMLElement>("[data-date]").forEach((el) => {
+			// 목록은 쪽을 넘길 때마다 다시 그려진다(공용 htmxPagination) - 처리기를 행마다 달지 않고 document 에 한 번 단다.
+			// 예전엔 listHtmxResponseTrigger 때 행마다 달았는데, 쪽 단추가 요청한 응답은 그 이벤트를 떼어진 단추에 쏴 다시 달리지 않았다.
+			document.addEventListener("click", (e) => {
+				const el = e.target as HTMLElement;
+				if (!el.closest("#boardList")) return;
+				if (el.closest(".writeButton")) {
+					boardAction.moveToWrite();
+					return;
+				}
+				const row = el.closest<HTMLTableRowElement>("tr[data-boardArticleId]");
+				const boardArticleId = row?.dataset.boardarticleid;
+				if (boardArticleId) boardAction.moveToView(boardArticleId);
+			});
+			// 날짜 포맷팅 (dayjs 사용) - 목록을 그릴 때마다
+			document.addEventListener("htmx:afterSettle", () => {
+				document.querySelectorAll<HTMLElement>("#boardList [data-date]").forEach((el) => {
 					const date = el.dataset.date;
 					if (date && (window as any).dayjs) {
 						el.textContent = (window as any).dayjs().to(date);
 					}
 				});
-
-				// 글쓰기 버튼
-				target.querySelectorAll<HTMLElement>(".writeButton").forEach((el) => {
-					el.addEventListener("click", () => boardAction.moveToWrite());
-				});
-
-				// 게시글 행 클릭
-				target
-					.querySelectorAll<HTMLTableRowElement>(
-						"table tr[data-boardArticleId]",
-					)
-					.forEach((el) => {
-						el.addEventListener("click", (e) => {
-							const row = (e.target as HTMLElement).closest(
-								"tr",
-							) as HTMLTableRowElement;
-							const boardArticleId = row.dataset.boardarticleid;
-							if (boardArticleId) {
-								boardAction.moveToView(boardArticleId);
-							}
-						});
-					});
 			});
 		},
 	};

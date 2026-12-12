@@ -1,12 +1,16 @@
 @import org.springframework.data.domain.Page
 @import net.luversof.web.gate.board.domain.BoardArticle
-@import net.luversof.web.gate.interceptor.PaginationInterceptor.Pagination
+@import net.luversof.web.common.menu.domain.Pagination
 @import io.github.luversof.boot.context.support.MessageUtil
 @import java.time.format.DateTimeFormatter
 @import java.time.ZoneId
 
 @param Page<BoardArticle> page
 @param Pagination pagePagination
+@param String boardAlias
+
+<%-- 쪽 단추는 공용 htmxPagination - 이 조각을 다시 불러 #board-list-body 만 바꾼다 --%>
+<div id="board-list-body">
 
 <div class="overflow-x-auto">
 	<table class="table table-zebra">
@@ -21,16 +25,7 @@
 		</thead>
 		<tbody>
 			@if(page.getContent().isEmpty())
-				<tr>
-					<td colspan="4" class="text-center py-10">
-						<div class="flex flex-col items-center gap-2">
-							<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-							</svg>
-							<span class="text-gray-500">${MessageUtil.getMessage("boardArticle.noData")}</span>
-						</div>
-					</td>
-				</tr>
+				@template._components.emptyState(message = MessageUtil.getMessage("boardArticle.noData"), colspan = 4)
 			@else
 				@for(int i = 0; i < page.getContent().size(); i++)
 					!{var boardArticle = page.getContent().get(i);}
@@ -58,7 +53,9 @@
 		<!-- 왼쪽 여백 -->
 	</div>
 	<div>
-		@template._components.pagination(pagination = pagePagination)
+		@if(pagePagination != null && pagePagination.getTotalPage() > 1)
+			@template._components.htmxPagination(pagination = pagePagination, url = "/board/htmx/" + boardAlias + "/list", includeSelector = "this", targetSelector = "#board-list-body")
+		@endif
 	</div>
 	<div>
 		<button class="btn btn-primary btn-sm writeButton">
@@ -68,4 +65,5 @@
 			<span>${MessageUtil.getMessage("board.button.write")}</span>
 		</button>
 	</div>
+</div>
 </div>

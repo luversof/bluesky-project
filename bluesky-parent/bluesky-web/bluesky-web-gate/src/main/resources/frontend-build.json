@@ -12,7 +12,7 @@
 	"../../../../bluesky-web-ui/tokens.css": "c9d32df201cf8c5765a491f4dab195b67a33a1722c31c7b1cf8e1093a4536d4f",
 	"main.css": "7e295d1d128f85b1f5facdaa6077b5075e362fd2a85727861b9a9be59a8772c3",
 	"package.json": "f7b041b93be3f9706302fd0fccc2c9a6e3eaeba85598edd5df870336e5d8f53f",
-	"src/board/board.ts": "775714fe78db4fa15ca717cf275f64ed973a26fc678cbc0d2cbc361400052fba",
+	"src/board/board.ts": "b9a13cf504863c0b5f4774355522dd6fc88886fe10432936b475a9c418220494",
 	"src/common.ts": "7ed70adbb41413db5cf00037c0c668b62c73ff6871b165962139a3506d706406",
 	"src/date-range-picker.ts": "d2500bb10ed2f8ac647f7b4e1c25864e456942409ca1bd946ad8af9402a4223f",
 	"src/errorHandler.ts": "e67906087c468350294572c7152f55c85cc0a0a74968ec8e150e49d5a113f92f",

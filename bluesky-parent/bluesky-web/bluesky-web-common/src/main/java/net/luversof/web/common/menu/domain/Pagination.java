@@ -113,7 +113,9 @@ public class Pagination {
   }
 
   public Pagination(Page<?> page) {
-    currentPage = page.getPageable().getPageNumber();
+    // getNumber: 페이징 정보 없는 Page(PageResponse.toPage 가 page 메타 없을 때 만든다)도 0 -
+    // getPageable().getPageNumber() 는 예외였다(게시판 목록 500, 2026-12-12)
+    currentPage = page.getNumber();
     totalPage = page.getTotalPages();
 
     int navSize = 10;
