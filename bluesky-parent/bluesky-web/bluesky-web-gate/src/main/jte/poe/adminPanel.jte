@@ -46,8 +46,8 @@
 		@template._components.alert(message = MessageUtil.getMessage("poe.admin.initial.hint"), tone = "info", cssClass = "text-sm")
 	@endif
 
-	<!-- 현재 데이터 상태 -->
-	<div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+	<!-- 현재 데이터 상태 - 카드 수가 게임마다 달라(5 · 6) 고정 4칸이면 끝 카드가 둘째 줄에 외따로 남는다 -->
+	<div class="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
 		@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 				<div class="text-xs font-semibold text-base-content/60">${MessageUtil.getMessage("poe.tab.gems")}</div>
 				<div class="text-xl font-semibold font-mono">${java.text.MessageFormat.format(countUnit, gems)}</div>
@@ -88,7 +88,7 @@
 					@endif
 				</div>
 			@endif
-			<div class="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 text-xs" data-poe-artifacts>
+			<div class="grid gap-x-6 gap-y-1 grid-cols-[repeat(auto-fill,minmax(min(18rem,100%),1fr))] text-xs" data-poe-artifacts>
 				@for(var a : artifacts)
 					<div class="flex flex-wrap items-baseline gap-x-2 border-b border-base-200/60 py-0.5" data-artifact="${a.file()}">
 						<span class="w-28 shrink-0 text-base-content/70">${MessageUtil.getMessage(a.labelKey())}</span>
