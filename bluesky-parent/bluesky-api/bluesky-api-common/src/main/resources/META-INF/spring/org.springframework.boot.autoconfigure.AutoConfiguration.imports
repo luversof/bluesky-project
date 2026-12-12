@@ -1,2 +1,3 @@
 net.luversof.api.common.config.ApiCommonCorsAutoConfiguration
 net.luversof.api.common.config.ApiCommonSpringDocAutoConfiguration
+net.luversof.api.common.config.ApiCommonWebMvcConfig
