@@ -4,7 +4,7 @@
      브라우저 안에서만 거른다(common.ts applyFamFilter — 이름 없는 입력이라 제작 요청에 섞이지 않는다), 화폐를 써서 표가 바뀌어도 같은 거르기(restoreFamFilter).
      태그 여러 개 = 모두 가진 계열 --%>
 !{ boolean ko = PoeText.isKorean(); }
-<div class="space-y-1 rounded-box border border-base-300 bg-base-100 px-2 py-1.5 text-xs" data-craft-fam-filter>
+<div class="surface-inset space-y-1 px-2 py-1.5 text-xs" data-craft-fam-filter>
 	<div class="flex flex-wrap items-center gap-2">
 		<input type="search" class="input input-sm input-bordered w-40 min-w-0" placeholder="${ko ? "옵션 찾기" : "Find a modifier"}" aria-label="${ko ? "옵션 찾기" : "Find a modifier"}" data-craft-fam-q>
 		<label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="checkbox checkbox-xs" data-craft-fam-rollable>${ko ? "붙을 수 있는 것만" : "Rollable only"}</label>

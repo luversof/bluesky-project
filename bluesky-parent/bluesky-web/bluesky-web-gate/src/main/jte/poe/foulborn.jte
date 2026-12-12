@@ -45,7 +45,7 @@
 					: "Foulborn Unique Modifiers per unique item. A few could not be resolved to a name and keep the game's internal id (e.g. HelmetDex2) — names are never guessed."}
 			</div>
 
-			<form class="flex flex-wrap items-center gap-1.5 rounded-box bg-base-100 p-3 shadow-sm" method="get" action="/poe/foulborn">
+			<form class="surface flex flex-wrap items-center gap-1.5 p-3" method="get" action="/poe/foulborn">
 				<input id="poeFoulbornSearch" name="q" type="search" value="${query}"
 				       class="input input-sm input-bordered w-full sm:w-72"
 				       placeholder="${ko ? "아이템명·옵션 검색 (예: 붉은 꿈, 생명력)" : "Search item name or mod text"}" autocomplete="off" aria-label="${ko ? "아이템명·옵션 검색" : "Search item name or mod text"}">

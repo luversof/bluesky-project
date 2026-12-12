@@ -37,7 +37,7 @@
 	<p class="text-xs text-base-content/70 shrink-0" data-craft-calc-bench-note>${ko ? "작업대 옵션 — 위 목록의 '작업대 ≈ Tn' " + benchCount + "줄: 그 계열 목표를 T1~Tn 이하로 고르면 작업대로도 채웁니다(마우스를 올리면 작업대 옵션 문구)" : "Bench crafts — " + benchCount + " rows marked 'Bench ≈ Tn' above: with that family's target at T1~Tn or looser, the bench can finish it (hover for the craft)"}</p>
 @endif
 @if(!"top".equals(part) && extras != null && extras.corrupted() != null && !extras.corrupted().isEmpty())
-	<details class="rounded-box border border-base-300 bg-base-100" data-craft-calc-corrupted>
+	<details class="surface-inset" data-craft-calc-corrupted>
 		<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "타락 옵션(바알 오브)" : "Corrupted implicits (Vaal Orb)"} <span class="text-xs font-normal text-base-content/70">· ${extras.corrupted().size()}${ko ? "종 · 바알 한 번에 그 고정 속성이 붙을 확률(결과 넷 중 하나가 '고정 속성'). 타락하면 더 못 바꿔 계산기 목표로는 고르지 않습니다 — 위 에뮬레이터의 바알 오브로 시험" : " · chance per Vaal Orb (one of four outcomes is an implicit). Corrupted items can't be changed, so these aren't calculator targets — try the Vaal Orb in the emulator above"}</span></summary>
 		<div class="px-3 pb-3 overflow-x-auto">
 			<table class="table table-xs">

@@ -51,7 +51,7 @@
 		java.util.List<PoeCraft.Line> outside = lines.stream().filter(l -> gen.equals(l.gen()) && !famIds.contains(l.id())).toList();
 	}
 	@if(!gf.isEmpty() || !outside.isEmpty())
-		<details class="rounded-box border border-base-300 bg-base-100" open data-craft-pool-gen="${gen}">
+		<details class="surface-inset" open data-craft-pool-gen="${gen}">
 			<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">
 				${"prefix".equals(gen) ? (ko ? "접두" : "Prefixes") : (ko ? "접미" : "Suffixes")} · ${ko ? "붙음 " : ""}${gon}/${max}${ko ? "" : " filled"} · ${ko ? "계열 " : ""}${gf.size()}${ko ? "개" : " families"} · ${String.format("%.1f%%", gsum * 100)}@if(famAllW > 0) · <span class="font-normal text-base-content/70" title="${ko ? "확률 = 가중치 ÷ 양쪽(접두 + 접미) 붙을 수 있는 가중치 합" : "Chance = weight ÷ the rollable weight of both sides"}" data-craft-gen-weight="${gw}" data-craft-all-weight="${famAllW}">${ko ? "가중 " : "weight "}${String.format(java.util.Locale.ROOT, "%,d", gw)} / ${String.format(java.util.Locale.ROOT, "%,d", famAllW)}</span>@endif
 			</summary>

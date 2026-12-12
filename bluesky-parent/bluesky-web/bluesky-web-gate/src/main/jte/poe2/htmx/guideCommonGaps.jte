@@ -12,7 +12,7 @@
 	String an = gaps == null ? "" : (korean && gaps.ascendancyKo() != null ? gaps.ascendancyKo() : String.valueOf(gaps.ascendancy()));
 }
 @if(gaps != null && gaps.n() > 0)
-	<div class="rounded-box border border-base-200 bg-base-100 p-2 space-y-1.5 text-xs" data-guide-common-gaps>
+	<div class="surface-inset p-2 space-y-1.5 text-xs" data-guide-common-gaps>
 		<div class="font-semibold">
 			${korean ? "닌자 " + gaps.n() + "명 공통 특성 중 이 빌드에 없는 것" : "Common traits of " + gaps.n() + " ninja builds missing here"}
 			<span class="font-normal text-base-content/60">(${an} · ${nm} — ${korean ? "보조 젬 · 고유는 절반 이상, 주요 · 핵심노드는 4분의 3 이상이 쓰는 것. 효과는 빌드마다 달라 위 표 · 시뮬레이터 다듬기로 확인" : "supports and uniques used by half or more, notables and keystones by three quarters or more; effect differs per build — check the tables above or the simulator"})</span>

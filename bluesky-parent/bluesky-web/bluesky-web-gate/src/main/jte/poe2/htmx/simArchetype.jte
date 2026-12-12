@@ -28,7 +28,7 @@
 		// 한글 이름(10-25 Q172 — API 미리보기 응답이 채운다, 없으면 영어)
 		java.util.function.Function<java.util.List<Poe2.NinjaCount>, java.util.List<String>> names = l -> l.stream().map(c -> PoeText.name(c.nameKo(), c.name())).toList();
 	}
-	<div class="space-y-1 rounded-box border border-base-200 bg-base-100 px-3 py-2 text-xs" data-sim-hint>
+	<div class="surface-inset space-y-1 px-3 py-2 text-xs" data-sim-hint>
 		<div class="flex flex-wrap items-center gap-2">
 			<span class="text-base-content/60">${MessageUtil.getMessage("poe.sim.archetype")}</span>
 			<span class="badge badge-sm ${leanCls}">${leanLabel}</span>

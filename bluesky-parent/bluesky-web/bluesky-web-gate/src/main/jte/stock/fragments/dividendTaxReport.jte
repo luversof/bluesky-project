@@ -24,7 +24,7 @@
 		String needOther = MessageUtil.getMessage("stock.dividend.tax.need.other.short");
 		boolean isaWarning = report != null && report.chosen() != null && report.chosen().isaRestricted();
 	}
-	<section id="tax-report" class="scroll-mt-24 rounded-box border border-base-300 bg-base-100 p-4 shadow-sm" data-tax-report>
+	<section id="tax-report" class="surface scroll-mt-24 p-4" data-tax-report>
 		<h2 data-page-section>${MessageUtil.getMessage("stock.dividend.tax.title")}</h2>
 		<p class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.desc")}</p>
 

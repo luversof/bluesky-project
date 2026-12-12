@@ -26,7 +26,7 @@
 		@endfor
 	</p>
 	@else
-	<section class="rounded-box border border-base-300 bg-base-100 px-3 py-2 text-sm" data-record-buyby aria-labelledby="recordBuyByTitle">
+	<section class="surface-inset px-3 py-2 text-sm" data-record-buyby aria-labelledby="recordBuyByTitle">
 		<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
 			<h2 id="recordBuyByTitle" class="font-semibold">${MessageUtil.getMessage("stock.monthly.etf.buyby.title")}</h2>
 			@for(RecordDateBuyByView row : rows)

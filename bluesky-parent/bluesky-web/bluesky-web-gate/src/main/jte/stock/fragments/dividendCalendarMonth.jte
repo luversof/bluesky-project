@@ -47,7 +47,7 @@
 		: "";
 }
 
-<div class="rounded-box border border-base-300 bg-base-100 p-4 shadow-sm" data-dividend-calendar data-calendar-month="${calendar.month().toString()}">
+<div class="surface p-4" data-dividend-calendar data-calendar-month="${calendar.month().toString()}">
 	<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 		<h2 data-page-section>${monthLabel}</h2>
 	</div>

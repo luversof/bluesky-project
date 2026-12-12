@@ -113,7 +113,7 @@
 				<%-- 태그(PoE1 젬 화면과 같은 칸, 10-12 C265 짝 맞춤) --%>
 				!{java.util.List<String> displayTags = PoeText.lines(gem.tagsKo(), gem.tags());}
 				@if(displayTags != null && !displayTags.isEmpty())
-					<div class="rounded-box bg-base-100 p-4 shadow-sm" data-gem-tags>
+					<div class="surface p-4" data-gem-tags>
 						<h2 class="font-semibold mb-2">${MessageUtil.getMessage("poe.gems.tags")}</h2>
 						<div class="flex flex-wrap gap-1.5">
 							@for(String tag : displayTags)

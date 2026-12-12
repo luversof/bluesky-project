@@ -33,7 +33,7 @@
 	Poe2.SimResult r = result;
 	Poe2.NinjaArchetype bm = r.benchmark();
 }
-<div class="space-y-3 rounded-box bg-base-100 p-4 shadow-sm" data-sim-result>
+<div class="surface space-y-3 p-4" data-sim-result>
 	<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
 		<span class="text-lg font-semibold">${ko && r.skillKo() != null ? r.skillKo() : r.skill()}</span>
 		<%-- 전직(10-14 C311 사용자 요청 "어떤 전직인지 표시가 안 보인다") — 한국어 이름 + 자동으로 골랐으면 그 표시. 예전엔 영문 이름만 꾸밈없는 배지로 --%>

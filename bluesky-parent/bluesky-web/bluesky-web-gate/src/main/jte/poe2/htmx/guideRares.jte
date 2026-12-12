@@ -17,11 +17,11 @@
 	Poe2.GuideRares guide = rares;
 }
 @if(guide == null || guide.error() != null)
-	<div class="rounded-box border border-base-200 bg-base-100 p-2 text-xs text-base-content/60" data-guide-rares-error>${korean ? "레어 목표를 계산하지 못했습니다." : "Could not compute rare targets."}</div>
+	<div class="surface-inset p-2 text-xs text-base-content/60" data-guide-rares-error>${korean ? "레어 목표를 계산하지 못했습니다." : "Could not compute rare targets."}</div>
 @elseif(guide.rareTargets() != null && !guide.rareTargets().isEmpty())
 		<%-- ⑧ 레어 목표(10-02 사용자 요청 "고유만 보지 말고 레어로도") — 칸마다 지금 베이스의 좋은 레어(2등급 중간 롤, 접두 3 · 접미 3)로
 		     바꾸면. 피해용 · 생존용을 따로 골라 지금 아이템 대비 증감. 고유를 낀 칸도(그 고유 대신 레어). PoE1 가이드 "레어 목표"와 같은 기준. --%>
-			<div class="rounded-box border border-base-200 bg-base-100 p-2 space-y-2" data-guide-rares>
+			<div class="surface-inset p-2 space-y-2" data-guide-rares>
 				<div class="text-xs font-semibold">
 					${korean ? "좋은 레어로 바꾸면" : "If you swap to a good rare"}
 					<span class="font-normal text-base-content/60">${korean ? "(같은 베이스 · 옵션 2등급 중간 롤 · 접두 3 · 접미 3 · 지금 아이템 대비)" : "(same base · tier-2 mid rolls · 3 prefixes + 3 suffixes · vs current item)"}</span>

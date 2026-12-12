@@ -22,7 +22,7 @@
 <%-- 에센스 전용 옵션(10-21 C551, 같은 요청의 남은 출처) — 자연 풀에 같은 옵션이 없는 에센스 보장 옵션. 가문마다 최소 에센스 등급을 고르면 계산기는 그
      에센스 연타 줄로 채운다(다른 화폐는 이 옵션을 못 붙인다) --%>
 @if(!essOnly.isEmpty())
-	<details class="rounded-box border border-base-300 bg-base-100" data-craft-calc-essence-only>
+	<details class="surface-inset" data-craft-calc-essence-only>
 		<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "에센스 전용 옵션 목표" : "Essence-only modifier targets"} <span class="text-xs font-normal text-base-content/70">· ${essOnly.size()}${ko ? "종 · 자연 풀에 없어 그 에센스로만 붙음" : " · not in the natural pool, only that essence adds it"}</span></summary>
 		<div class="px-3 pb-3 grid gap-1 max-h-60 overflow-y-auto">
 			@for(PoeCraft.EssenceOnly f : essOnly)
@@ -50,7 +50,7 @@
 	</details>
 @endif
 @if(!delve.isEmpty())
-	<details class="rounded-box border border-base-300 bg-base-100" data-craft-calc-delve>
+	<details class="surface-inset" data-craft-calc-delve>
 		<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "탐광(화석 전용) 옵션 목표" : "Delve (fossil-only) modifier targets"} <span class="text-xs font-normal text-base-content/70">· ${delve.size()}${ko ? "종 · 고르면 그 옵션을 여는 화석 조합도 비교" : " · picking one also compares fossil combos that unlock it"}</span></summary>
 		<div class="px-3 pb-3 grid gap-1 max-h-60 overflow-y-auto">
 			@for(PoeCraft.DelveLine d : delve)
@@ -70,7 +70,7 @@
 	</details>
 @endif
 @if(!eld.isEmpty() || eldBlocked != null)
-	<details class="rounded-box border border-base-300 bg-base-100" data-craft-calc-eldritch-targets>
+	<details class="surface-inset" data-craft-calc-eldritch-targets>
 		<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "섬뜩한 고정 속성 목표" : "Eldritch implicit targets"} <span class="text-xs font-normal text-base-content/70">· ${ko ? "섬뜩한 불씨(작열의 총주교) · 영액(세계 포식자) — 명시 옵션 비용에 따로 더함 · 한쪽에 하나" : "Eldritch Ember (Exarch) · Ichor (Eater) — added to the explicit cost · one per side"}@if(eldBlocked != null) · ${eldBlocked}@endif</span></summary>
 		@if(eldBlocked == null)
 			<div class="px-3 pb-3 space-y-2 max-h-72 overflow-y-auto">

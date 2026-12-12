@@ -337,7 +337,7 @@
 							     (2026-10-13 자율 - 같은 화면 안의 보기 바꾸기라 새로 부를 까닭이 없다). 시뮬레이터 쪽 같은 링크는 ETF 화면으로 옮긴다. --%>
 							<div class="grid gap-3 sm:grid-cols-2" data-contribution-compare-cards hx-boost="true" data-swap-anchor-key="etf-compare">
 								@for(var slotPick : monthlyEtfContributionPicks.values())
-									<div class="rounded-box border border-base-200 bg-base-100 p-3" data-contribution-compare-card="${slotPick.payoutWindow()}|${slotPick.account()}">
+									<div class="surface-inset p-3" data-contribution-compare-card="${slotPick.payoutWindow()}|${slotPick.account()}">
 										<div class="text-xs font-medium text-base-content/60">${"MID_MONTH".equals(slotPick.payoutWindow()) ? midMonthLabel : monthEndLabel} · ${"BROKERAGE".equals(slotPick.account()) ? MessageUtil.getMessage("stock.simulator.monthly.contribution.account.brokerage") : MessageUtil.getMessage("stock.simulator.monthly.contribution.account.pension")}</div>
 										<div class="mt-1 flex flex-wrap items-baseline gap-2"><span class="font-mono font-semibold">${slotPick.symbol()}</span><span class="text-sm leading-tight wrap-anywhere">${slotPick.name()}</span></div>
 										@template.stock.fragments.contributionCompare(pick = slotPick, percentFormat = percentFormat)

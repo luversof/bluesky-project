@@ -16,7 +16,7 @@
 		String projectedText = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.projectedYearEnd()));
 		String thresholdText = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.threshold()));
 	}
-	<section class="rounded-box border border-base-300 bg-base-100 p-4 shadow-sm" data-financial-income>
+	<section class="surface p-4" data-financial-income>
 		<h2 data-page-section>${MessageUtil.getMessage("stock.dividend.financial.income.title")}</h2>
 		<p class="mt-1 text-xs text-base-content/60">${StockViewSupport.msg("stock.dividend.financial.income.desc", String.valueOf(view.year()))}</p>
 

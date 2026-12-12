@@ -299,7 +299,7 @@
 				java.util.Map<String, String> kindLabel = java.util.Map.of("normal", ko ? "보통 — 매직 → 레어 + 보장 옵션" : "Normal — magic to rare + guaranteed", "perfect", ko ? "완벽 — 레어에서 하나 지우고 보장" : "Perfect — remove one, add guaranteed", "corrupted", ko ? "타락 — 레어에서 하나 지우고 보장" : "Corrupted — remove one, add guaranteed", "alloy", ko ? "합금 — 레어에서 하나 지우고 보장" : "Alloy — remove one, add guaranteed");
 				String essWhy = blocked.get("ESSENCE");
 			}
-			<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="essence" data-swap-anchor-key="essence" open="${"ESSENCE".equals(lastAction)}">
+			<details class="surface-inset" data-craft-group="essence" data-swap-anchor-key="essence" open="${"ESSENCE".equals(lastAction)}">
 				<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "에센스" : "Essences"} <span class="text-xs font-normal text-base-content/70">· ${essences.size()}${ko ? "종 · 이 아이템 종류에 쓸 수 있는 것" : " for this item class"}</span></summary>
 				<div class="px-3 pb-3 flex flex-wrap items-center gap-2">
 					<select name="essence" class="select select-sm select-bordered min-w-0 flex-1" aria-label="${ko ? "에센스" : "Essence"}">
@@ -319,7 +319,7 @@
 		@endif
 		@if(!bones.isEmpty())
 			<%-- 훼손(C354, 심연 뼈) — 레어에 미공개 훼손 옵션 하나, 이미 훼손됐으면 못 씀, 꽉 차면 하나 지움. 갉힌 = 아이템 레벨 64 이하, 고대 = 드러낼 옵션 레벨 40 이상 --%>
-			<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="bone" data-swap-anchor-key="bone" open="${"DESECRATE".equals(lastAction)}">
+			<details class="surface-inset" data-craft-group="bone" data-swap-anchor-key="bone" open="${"DESECRATE".equals(lastAction)}">
 				<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "훼손(뼈)" : "Desecration (bones)"} <span class="text-xs font-normal text-base-content/70">· ${ko ? "레어에 미공개 훼손 옵션 하나 → 드러내기 셋 중 하나" : "adds one unrevealed desecrated modifier → reveal one of three"}</span></summary>
 				<div class="px-3 pb-3 flex flex-wrap items-center gap-2">
 					<%-- 기본 선택 = 지금 아이템에 쓸 수 있는 첫 뼈(C439 UX QA — 첫 항목 '아이템 레벨 64 이하'가 기본 82 에서 늘 실패) --%>
@@ -335,7 +335,7 @@
 		@endif
 		@if(!catalysts.isEmpty())
 			<%-- 기폭제(C386) — 반지 · 목걸이(보통) · 주얼(제련된) 퀄리티: 태그가 맞는 옵션 수치 × (100 + 퀄리티)%, 다른 종류를 바르면 처음부터 --%>
-			<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="catalyst" data-swap-anchor-key="catalyst" open="${lastAction != null && lastAction.startsWith("CATALYST")}">
+			<details class="surface-inset" data-craft-group="catalyst" data-swap-anchor-key="catalyst" open="${lastAction != null && lastAction.startsWith("CATALYST")}">
 				<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? (jewelItem ? "제련된 기폭제 — 주얼 퀄리티" : "기폭제 — 장신구 퀄리티") : (jewelItem ? "Refined catalysts — jewel quality" : "Catalysts — jewellery quality")} <span class="text-xs font-normal text-base-content/70" data-craft-quality-now="${qAmt > 0 ? qKey : null}">· ${qAmt > 0 && qInfo != null ? (ko ? "지금: " + qInfo.qualityLabelKo() + " " + qAmt + "%" : "now: " + qInfo.qualityLabel() + " " + qAmt + "%") : (ko ? "태그가 맞는 옵션 수치를 최대 20% 올림" : "raises matching modifier values by up to 20%")}</span></summary>
 				<div class="px-3 pb-3 space-y-2">
 					<div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
@@ -358,7 +358,7 @@
 				</div>
 			</details>
 		@endif
-		<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="recomb" data-swap-anchor-key="recomb" open="${st != null || (lastAction != null && java.util.Set.of("STASH", "SWAP", "UNSTASH", "RECOMBINE").contains(lastAction))}">
+		<details class="surface-inset" data-craft-group="recomb" data-swap-anchor-key="recomb" open="${st != null || (lastAction != null && java.util.Set.of("STASH", "SWAP", "UNSTASH", "RECOMBINE").contains(lastAction))}">
 			<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "재조합기" : "Recombinator"} <span class="text-xs font-normal text-base-content/70">· ${st == null ? (ko ? "지금 아이템을 재료로 보관한 뒤 다른 아이템과 합칩니다" : "store this item, then combine it with another") : (ko ? "고른 속성으로 레어 하나 — 실패해도 둘 다 소모" : "a rare with the selected modifiers — both consumed even on failure")}</span></summary>
 			<div class="px-3 pb-3 space-y-2">
 				@if(error == null && view.note() != null && view.note().startsWith("recombine:"))
@@ -426,7 +426,7 @@
 			</div>
 		</details>
 		<%-- 직접 편집(C357) — 넣기는 오른쪽 표의 + / +분열, 빼기는 여기서(화폐 비용 없음) --%>
-		<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="manual" data-swap-anchor-key="manual" open="${lastAction != null && lastAction.startsWith("MANUAL")}">
+		<details class="surface-inset" data-craft-group="manual" data-swap-anchor-key="manual" open="${lastAction != null && lastAction.startsWith("MANUAL")}">
 			<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "직접 편집" : "Edit directly"} <span class="text-xs font-normal text-base-content/70">· ${ko ? "시작 아이템 만들기 — 넣기는 확률 표(넓은 화면은 오른쪽, 좁은 화면은 아래)의 + / +분열" : "build a starting item — add with + / +frac (fractured) in the probability table (right, or below on narrow screens)"}</span></summary>
 			<div class="px-3 pb-3 space-y-1">
 				@if(lines.isEmpty())
@@ -441,7 +441,7 @@
 				@endfor
 			</div>
 		</details>
-		<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="omen" data-swap-anchor-key="omen" open="${!activeOmens.isEmpty()}">
+		<details class="surface-inset" data-craft-group="omen" data-swap-anchor-key="omen" open="${!activeOmens.isEmpty()}">
 			<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "징조" : "Omens"} <span class="text-xs font-normal text-base-content/70">· ${ko ? "체크한 징조는 다음 해당 화폐에 한 번 쓰이고 사라집니다 · 같은 화폐의 좌 · 우를 같이 걸면 '유효하지 않은 징조 조합'" : "checked omens apply once to the next matching currency · Sinistral and Dextral for the same currency together are an invalid combination"}</span>@if(!activeOmens.isEmpty()) <span class="badge badge-sm badge-info badge-outline" data-craft-omen-count>${activeOmens.size()}</span>@endif</summary>
 			<div class="px-3 pb-3 space-y-2">
 				@for(var g : omenGroups.entrySet())
@@ -468,7 +468,7 @@
 
 		@if(view.revealOffers() != null && !view.revealOffers().isEmpty() && !item.sanctified())
 			<%-- 드러내기(C354) — 영혼의 우물에서 셋 중 하나(아이템 상태로 정해진 셋) --%>
-			<div class="rounded-box border border-base-300 bg-base-100 p-3 space-y-2" data-craft-reveal>
+			<div class="surface-inset p-3 space-y-2" data-craft-reveal>
 				<div class="flex flex-wrap items-center gap-2">
 					<div class="text-sm font-medium flex-1">${ko ? "훼손된 속성 드러내기 — 셋 중 하나를 고르세요" : "Reveal the desecrated modifier — choose one of three"}</div>
 					<button type="submit" name="action" value="REVEAL_REROLL" class="btn btn-xs btn-ghost border border-base-300" data-craft-action="REVEAL_REROLL" disabled="${!activeOmens.contains("AbyssalEchoes")}" title="${ko ? "심연의 메아리의 징조를 체크하고 누르면 셋을 한 번 다시" : "Check Omen of Abyssal Echoes to reroll the options once"}">${ko ? "셋 다시(메아리)" : "Reroll (Echoes)"}</button>
@@ -808,7 +808,7 @@
 				spKo.put("Vaal Orb", "바알 오브");
 				java.util.function.Function<Double, String> fmt = v -> v == null ? "—" : v >= 100 ? String.format("%,.0f", v) : v >= 1 ? String.format("%.2f", v) : String.format("%.4f", v);
 			}
-			<details class="rounded-box border border-base-300 bg-base-100" data-craft-spent open>
+			<details class="surface-inset" data-craft-spent open>
 				<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "쓴 화폐" : "Currency spent"} <span class="text-xs font-normal text-base-content/70" data-craft-spent-total>· ${ko ? "합계 " : "total "}${fmt.apply(spent.totalDivine())} div@if(spent.missing() > 0) · ${ko ? "시세 없는 것 " + spent.missing() + "개 제외" : spent.missing() + " without price excluded"}@endif</span></summary>
 				<div class="px-3 pb-3 overflow-x-auto">
 					<table class="table table-xs">

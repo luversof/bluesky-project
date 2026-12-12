@@ -7,7 +7,7 @@ bluesky 웹 화면(jte + Tailwind v4)이 함께 쓰는 CSS. daisyUI 를 쓰지 �
 | `tokens.css` | 디자인 토큰: 색(light · dark), 둥글기(`--radius-box` 8px · `--radius-field` 4px), 그림자, 표면선 · 입력칸 경계선 |
 | `components.css` | 아래 컴포넌트 전부를 gate 에 있던 순서대로 가져온다 |
 | `components/button.css` | `.btn` (크기 · 색 · ghost · outline). 기본 단추는 입력칸과 같은 흰 바탕 + 경계선(`--color-control-line`), 색 단추는 경계선 없음 |
-| `components/card.css` | `.card` · `.card-body` · `.card-title` · `.card-actions`. 바탕 · 엷은 선 · 그림자는 `.card` 하나로 - 마크업에 `bg-base-100` · `border` · `shadow-sm` 을 붙이지 않는다(`SharedTokensTest` 가 막는다). 안쪽 여백은 `.card-body`(24px) 또는 `p-4` |
+| `components/card.css` | `.card` · `.card-body` · `.card-title` · `.card-actions`. 태그 · 속성을 그대로 둬야 하는 상자(form · nav · details · data-*)는 같은 표면 `.surface`, 그림자 없는 안쪽 판은 `.surface-inset`. 바탕 · 엷은 선 · 그림자는 `.card` 하나로 - 마크업에 `bg-base-100` · `border` · `shadow-sm` 을 붙이지 않는다(`SharedTokensTest` 가 막는다). 안쪽 여백은 `.card-body`(24px) 또는 `p-4` |
 | `components/badge.css` | `.badge` (크기 · 색 · outline) |
 | `components/table.css` | `.table` (-sm · -xs · -zebra · -pin-rows, 줄 hover). 머리 칸 바탕 `--table-head-bg` 는 불투명 - 앱의 붙는(sticky) 칸이 같은 값을 쓴다 |
 | `components/label.css` | `.label`(줄 감싸개) · `.label-text`(글자) · `.form-control`. 칸 이름 글자는 `.label-text` |

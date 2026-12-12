@@ -134,7 +134,7 @@
 			<%-- 붙여넣기 · 보관함은 넓은 화면에서 한 줄(10-23 Q35 — 첫 화면에서 카드를 위로) --%>
 			<div class="grid gap-2 lg:grid-cols-2 items-start min-w-0" data-craft-tools-row>
 			<%-- 게임 아이템 붙여넣기(10-20 C485, craftofexile 의 Import item) — 게임에서 Ctrl+C(상세 Ctrl+Alt+C)한 글. 이 화면 아무 데서나 Ctrl+V 해도 연다(common.ts) --%>
-			<details class="rounded-box border border-base-300 bg-base-100 px-3 py-2" data-craft-import>
+			<details class="surface-inset px-3 py-2" data-craft-import>
 				<summary class="cursor-pointer text-sm font-medium">${ko ? "게임 아이템 붙여넣기" : "Paste an in-game item"} <span class="text-xs font-normal text-base-content/60">${ko ? "— 게임에서 아이템에 마우스를 올리고 Ctrl+C(옵션 이름 · 등급까지는 Ctrl+Alt+C), 이 화면에서 Ctrl+V · Path of Building 아이템 글 · 빌드 코드(빌드 아이템 중 고르기)도" : "— hover the item in game, press Ctrl+C (Ctrl+Alt+C for names and tiers), then Ctrl+V on this page · Path of Building item text or a build code (pick a build item) works too"}</span></summary>
 				<form class="mt-2 space-y-2" hx-post="/poe/htmx/craft/import" hx-target="[data-craft-import-msg]" hx-swap="innerHTML" data-craft-import-form>
 					<textarea name="text" rows="8" class="textarea textarea-bordered w-full font-mono text-xs" aria-label="${ko ? "게임에서 복사한 아이템 글" : "Item text copied from the game"}" placeholder="Item Class: Gloves&#10;Rarity: Rare&#10;Doom Grip&#10;Titan Gauntlets&#10;--------&#10;Item Level: 84&#10;--------&#10;+120 to maximum Life" data-craft-import-text></textarea>
@@ -145,7 +145,7 @@
 				</form>
 			</details>
 			<%-- 보관함(10-20 C518, craftofexile beta 의 Inventory) — 이 브라우저에 담아 둔 아이템(공유 링크)을 다시 연다, 목록은 common.ts 가 그린다 --%>
-			<details class="rounded-box border border-base-300 bg-base-100 px-3 py-2" data-craft-inventory data-inv-lang="${ko ? "ko" : "en"}">
+			<details class="surface-inset px-3 py-2" data-craft-inventory data-inv-lang="${ko ? "ko" : "en"}">
 				<summary class="cursor-pointer text-sm font-medium">${ko ? "보관함" : "Inventory"} <span class="text-xs font-normal text-base-content/60" data-craft-inv-count></span> <span class="text-xs font-normal text-base-content/60">${ko ? "— 저장한 아이템을 그대로 다시 엽니다(이 브라우저에만)" : "— reopen saved items as they were (this browser only)"}</span></summary>
 				<%-- 보관함 탭(10-23 Q22, craftofexile 'storage tabs') — 탭 줄은 common.ts renderCraftInventory 가 그린다. 저장은 고른 탭에, 탭을 지우면 아이템은 기본 탭으로 --%>
 				<div class="mt-2 flex flex-wrap items-center gap-1" role="group" aria-label="${ko ? "보관함 탭" : "Inventory tabs"}" data-craft-inv-tabs></div>
@@ -190,7 +190,7 @@
 					<%-- 한 화면(C458): 왼쪽 목표 · 시작 · 실행, 오른쪽 결과 --%>
 					<%-- 가격 직접 입력(10-21 C529, craftofexile 'custom pricing') — 비우면 시세. 이 브라우저에 저장, 계산 · 쓴 화폐 · 최적 조합 비용에 쓴다(common.ts 가 요청마다 prices 로) --%>
 					@if(!craftPriceList.isEmpty())
-						<details class="rounded-box border border-base-300 bg-base-100 px-3 py-2" data-craft-prices>
+						<details class="surface-inset px-3 py-2" data-craft-prices>
 							<summary class="cursor-pointer text-sm font-medium">${ko ? "가격 직접 입력" : "Custom prices"} <span class="text-xs font-normal text-base-content/60" data-craft-prices-count></span> <span class="text-xs font-normal text-base-content/60">${ko ? "— 카오스 기준, 비우면 시세(회색 글씨) · 이 브라우저에 저장" : "— in chaos, blank uses the market price (grey) · saved in this browser"}</span></summary>
 							<div class="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3 text-xs">
 								@for(String[] pr : craftPriceList)
@@ -271,7 +271,7 @@
 						</div>
 						@if(!calcVeiled.isEmpty())
 							<%-- 장막 해제 옵션 목표(C421) — 체크하면 '장막의 카오스 오브 → 해제(목표 먼저)' 방법도 비교 --%>
-							<details class="rounded-box border border-base-300 bg-base-100" data-craft-calc-veil>
+							<details class="surface-inset" data-craft-calc-veil>
 								<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "장막 해제 옵션 목표" : "Unveiled modifier targets"} <span class="text-xs font-normal text-base-content/70">· ${calcVeiled.size()}${ko ? "종 · 고르면 장막의 카오스 오브 → 해제 방법도 비교" : " · picking one adds Veiled Chaos Orb → unveil"}</span></summary>
 								<div class="px-3 pb-3 grid gap-1 md:grid-cols-2">
 									@for(PoeCraft.VeiledLine vl : calcVeiled)
@@ -293,7 +293,7 @@
 						</div>
 						<%-- 최적 조합은 표와 동시에 시작(C458 — 표가 끝나길 기다리면 6~9초 늦었다). 백그라운드 작업이라 게이트 읽기 제한과 무관 --%>
 						<div hidden hx-post="/poe/htmx/craft/optimize" hx-trigger="submit from:closest form" hx-include="closest form, #craft-emu input[name=state]" hx-target="#craft-opt-result" hx-swap="outerHTML" data-craft-optimize-trigger></div>
-						<details class="rounded-box border border-base-300 bg-base-100" data-craft-calc-advanced>
+						<details class="surface-inset" data-craft-calc-advanced>
 							<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "고급 — 에센스 하나 비교 · 다단계 전략 직접 모의" : "Advanced — compare one essence · simulate your own strategy"}</summary>
 							<div class="px-3 pb-3 space-y-3">
 								@if(!essences.isEmpty())
@@ -387,7 +387,7 @@
 							java.util.Map<String, java.util.List<String[]>> actGroups = new java.util.LinkedHashMap<>();
 							for (String[] a : acts) actGroups.computeIfAbsent(a[0], k -> new java.util.ArrayList<>()).add(a);
 						}
-						<details class="rounded-box border border-base-300 bg-base-100" data-craft-strategy-editor>
+						<details class="surface-inset" data-craft-strategy-editor>
 							<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "단계 직접 엮기" : "Build your own steps"} <span class="text-xs font-normal text-base-content/60">· ${ko ? "전략에서 \"직접 엮기\"를 고르면 이 표대로 모의" : "pick \"Custom\" above to simulate these steps"}</span></summary>
 							<div class="px-3 pb-3 space-y-2">
 								@for(int i = 1; i <= 6; i++)

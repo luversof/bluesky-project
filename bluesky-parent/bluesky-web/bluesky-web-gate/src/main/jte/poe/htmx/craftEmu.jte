@@ -388,7 +388,7 @@
 
 		@if(!unveil.isEmpty() && "UNVEIL_OPEN".equals(lastAction))
 			<%-- 장막 해제(C341) — 제시 셋은 아이템 상태로 정해져 다시 열어도 같다. 고르면 그 옵션으로 바뀐다. '장막 해제' 단추를 눌렀을 때만(C475) --%>
-			<div class="rounded-box border border-base-300 bg-base-100 p-3 space-y-2" data-craft-unveil>
+			<div class="surface-inset p-3 space-y-2" data-craft-unveil>
 				<div class="text-sm font-medium">${ko ? "장막 해제 — 셋 중 하나를 고르세요" : "Unveil — choose one of three"}</div>
 				<div class="grid gap-2">
 					@for(PoeCraft.Line u : unveil)
@@ -482,7 +482,7 @@
 		</div>
 		<div class="space-y-2 [&>details:not([open])]:hidden" data-craft-groups>
 			@if(!essences.isEmpty())
-				<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="essence" data-swap-anchor-key="essence" open="${"essence".equals(openGroup)}">
+				<details class="surface-inset" data-craft-group="essence" data-swap-anchor-key="essence" open="${"essence".equals(openGroup)}">
 					<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "에센스" : "Essences"} <span class="text-xs font-normal text-base-content/60">· ${ko ? "보장 옵션 + 나머지는 카오스처럼" : "guaranteed modifier, rest like chaos"}</span></summary>
 					<div class="px-3 pb-3 space-y-2" data-craft-essence>
 						<%-- 종류 아이콘 · 등급 단추로 고르기(10-21 C547) — 조각(craftEmu 생성 메서드 64KB 한도) --%>
@@ -497,7 +497,7 @@
 					String resoKind = normal ? "alchemical" : "chaotic";
 					java.util.List<PoeCraft.Resonator> resos = options.resonators().stream().filter(r -> resoKind.equals(r.kind())).toList();
 				}
-				<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="fossil" data-swap-anchor-key="fossil" open="${"fossil".equals(openGroup)}">
+				<details class="surface-inset" data-craft-group="fossil" data-swap-anchor-key="fossil" open="${"fossil".equals(openGroup)}">
 					<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "화석 · 공명기" : "Fossils · Resonators"} <span class="text-xs font-normal text-base-content/60">· ${ko ? "1~4개, 옵션 태그 배수를 곱함 · 일반 = 연금술 공명기, 레어 = 혼돈 공명기" : "1–4, tag weight multipliers multiply · normal = alchemical, rare = chaotic"}</span></summary>
 					<div class="px-3 pb-3 space-y-2">
 						<div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
@@ -533,7 +533,7 @@
 					hGroups.put("reroll_with_influence_mod", new String[] {"영향력 재제작", "Reforge with an influence modifier"});
 					hGroups.put("reroll_influence_types", new String[] {"영향력 유형 바꾸기 + 재련", "Randomise influence types"});
 				}
-				<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="harvest" data-swap-anchor-key="harvest" open="${"harvest".equals(openGroup)}">
+				<details class="surface-inset" data-craft-group="harvest" data-swap-anchor-key="harvest" open="${"harvest".equals(openGroup)}">
 					<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "수확" : "Harvest"} <span class="text-xs font-normal text-base-content/60">· ${ko ? "레어 재제작 · 변환 · 추가/제거" : "reforge, convert, add/remove"}</span></summary>
 					<div class="px-3 pb-3 flex flex-wrap items-center gap-2">
 						<select name="harvest" class="select select-sm select-bordered min-w-0 flex-1" aria-label="${ko ? "수확 제작" : "Harvest craft"}">
@@ -557,7 +557,7 @@
 					java.util.List<PoeCraft.BenchCraft> metaCrafts = options.bench().stream().filter(b -> b.modId() != null && b.modId().contains("MasterItemGeneration")).toList();
 					java.util.List<PoeCraft.BenchCraft> normalCrafts = options.bench().stream().filter(b -> b.modId() == null || !b.modId().contains("MasterItemGeneration")).toList();
 				}
-				<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="bench" data-swap-anchor-key="bench" open="${"bench".equals(openGroup)}">
+				<details class="surface-inset" data-craft-group="bench" data-swap-anchor-key="bench" open="${"bench".equals(openGroup)}">
 					<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "작업대" : "Crafting bench"} <span class="text-xs font-normal text-base-content/60">· ${ko ? "작업대 옵션 하나(메타 제작 \"제작 옵션 3개\"면 셋) · 메타 제작" : "one crafted modifier (three with the multimod) · meta-crafts"}</span></summary>
 					<div class="px-3 pb-3 flex flex-wrap items-center gap-2">
 						<select name="bench" class="select select-sm select-bordered min-w-0 flex-1" aria-label="${ko ? "작업대 옵션" : "Bench craft"}">
@@ -589,7 +589,7 @@
 			@endif
 
 			@if(options != null && !options.conquerors().isEmpty())
-				<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="influence" data-swap-anchor-key="influence" open="${"influence".equals(openGroup)}">
+				<details class="surface-inset" data-craft-group="influence" data-swap-anchor-key="influence" open="${"influence".equals(openGroup)}">
 					<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "영향력 엑잘(정복자 · 쉐이퍼 · 엘더)" : "Influence exalts (conquerors, Shaper, Elder)"} <span class="text-xs font-normal text-base-content/60">· ${ko ? "영향력 없는 레어에 영향력 + 전용 옵션 하나" : "influence + one influenced modifier on an uninfluenced rare"}</span></summary>
 					<div class="px-3 pb-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
 						@for(String c : options.conquerors())
@@ -628,7 +628,7 @@
 
 			@if(eldritchClass)
 				<%-- 엘드리치(C343) — 불씨 = 작열의 총주교, 영액 = 세계 포식자 고정 속성(등급 = 화폐 등급). 섬뜩한 카오스 · 엑잘 · 소멸은 우세한 쪽만(총주교 = 접두, 포식자 = 접미, poedb) --%>
-				<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="eldritch" data-swap-anchor-key="eldritch" open="${"eldritch".equals(openGroup)}">
+				<details class="surface-inset" data-craft-group="eldritch" data-swap-anchor-key="eldritch" open="${"eldritch".equals(openGroup)}">
 					<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "섬뜩한" : "Eldritch"} <span class="text-xs font-normal text-base-content/60">· ${ko ? "불씨 · 영액 = 고정 속성(등급 = 화폐 등급), 섬뜩한 화폐 = 우세한 쪽 접두/접미만" : "embers · ichors = implicits (tier = currency tier), eldritch orbs = dominant side only"}</span></summary>
 					<div class="px-3 pb-3 space-y-2">
 						@for(String kind : java.util.List.of("EMBER", "ICHOR"))
@@ -671,7 +671,7 @@
 			<%-- 야수 제작 각인(C350) — 매직 아이템을 각인해 두고, 제왕 등이 마음에 안 들면 각인 상태로 되돌린다(한 번 쓰면 각인이 사라짐) --%>
 			@if(jewellery && !catalysts.isEmpty())
 				<%-- 기폭제(C385) — 반지 · 목걸이 · 허리띠 퀄리티: 태그가 맞는 옵션 수치 × (100 + 퀄리티)%(PoB 규칙), 다른 종류를 바르면 처음부터 --%>
-				<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="catalyst" data-swap-anchor-key="catalyst" open="${"catalyst".equals(openGroup)}">
+				<details class="surface-inset" data-craft-group="catalyst" data-swap-anchor-key="catalyst" open="${"catalyst".equals(openGroup)}">
 					<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "기폭제 — 장신구 퀄리티" : "Catalysts — jewellery quality"} <span class="text-xs font-normal text-base-content/60" data-craft-quality-now="${qAmt > 0 ? qKey : null}">· ${qAmt > 0 && qInfo != null ? (ko ? "지금: " + qInfo.qualityLabelKo() + " " + qAmt + "%" : "now: " + qInfo.qualityLabel() + " " + qAmt + "%") : (ko ? "태그가 맞는 옵션 수치를 최대 20% 올림" : "raises matching modifier values by up to 20%")}</span></summary>
 					<div class="px-3 pb-3 space-y-2">
 						<div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
@@ -710,7 +710,7 @@
 					new Ducat("ukatoa", "deepwatereldritch", "Ukatoa's Ducat", "우카토아의 두카트", "Replaces the implicit Modifier of a non-Unique Amulet with an Eldritch implicit, provided it does not already have one.", "비-고유 목걸이에 섬뜩한 고정 속성이 없는 경우, 고정 속성을 섬뜩한 고정 속성으로 교체합니다.", !"Amulet".equals(item.itemClass()) || item.corrupted() || (item.influence() != null && !item.influence().isEmpty()) || implicits.stream().anyMatch(l -> "exarch".equals(l.gen()) || "eater".equals(l.gen()))),
 					new Ducat("merrick", "deepwaterabysscurrency", "Merrick's Ducat", "메릭의 두카트", "Augment a Rare Abyssal Jewel with a random additional Modifier and corrupt it, even if it is already at maximum Modifier count.", "희귀 심연 주얼에 무작위 속성 하나를 추가하고 그 주얼을 타락시킵니다. 이미 속성 개수가 최대치인 경우에도 적용할 수 있습니다.", !"AbyssJewel".equals(item.itemClass()) || !rare || item.corrupted()));
 			}
-			<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="ducat" data-swap-anchor-key="ducat" open="${"ducat".equals(openGroup)}">
+			<details class="surface-inset" data-craft-group="ducat" data-swap-anchor-key="ducat" open="${"ducat".equals(openGroup)}">
 				<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "두카트 — 군왕호 올플레임 제작" : "Ducats — Allflame crafting aboard The Sovereign"} <span class="text-xs font-normal text-base-content/60">· ${ko ? "능력치 바꾸기 · 허리띠 덫/지뢰 · 판테온 위상 · 악명 높은 재련 · 목걸이 섬뜩한 고정 속성 · 심연 주얼 추가+타락" : "attribute swap · belt trap/mine · Pantheon aspect · Infamous reforge · amulet Eldritch implicit · abyss jewel add+corrupt"}</span></summary>
 				<div class="px-3 pb-3 space-y-2">
 					<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -725,7 +725,7 @@
 				</div>
 			</details>
 			<%-- 타락 뒤(C359) — 더럽혀진 화폐(타락한 희귀 아이템 전용, 인게임 설명 그대로 둘 중 하나) --%>
-			<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="tainted" data-swap-anchor-key="tainted" open="${"tainted".equals(openGroup)}">
+			<details class="surface-inset" data-craft-group="tainted" data-swap-anchor-key="tainted" open="${"tainted".equals(openGroup)}">
 				<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "타락 뒤 — 더럽혀진 화폐" : "After corruption — tainted currency"} <span class="text-xs font-normal text-base-content/60">· ${ko ? "타락한 희귀 아이템에만: 다시 굴림 | 전부 지움, 붙임 | 지움, 등급 ±1" : "corrupted rares only: reforge | clear, add | remove, tier ±1"}</span></summary>
 				<div class="px-3 pb-3 space-y-2">
 					<div class="grid grid-cols-3 gap-2">
@@ -745,7 +745,7 @@
 				</div>
 			</details>
 
-			<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="beast" data-swap-anchor-key="beast" open="${"beast".equals(openGroup)}">
+			<details class="surface-inset" data-craft-group="beast" data-swap-anchor-key="beast" open="${"beast".equals(openGroup)}">
 				<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "야수 제작 · 각인" : "Beastcrafting · Imprint"} <span class="text-xs font-normal text-base-content/60">· ${ko ? "접두/접미 맞바꾸기 · 영향력 옵션 추가 · 위상 스킬(아인하르 레시피)" : "prefix/suffix swap, influence mod, aspect skills (Einhar recipes)"}</span>@if(!imprintJson.isEmpty()) <span class="badge badge-sm badge-info badge-outline" data-craft-imprinted>${ko ? "각인됨" : "Imprinted"}</span>@endif</summary>
 				<div class="px-3 pb-3 flex flex-wrap gap-2">
 					<button type="submit" name="action" value="IMPRINT" class="btn btn-sm btn-ghost border border-base-300 ${recommend != null && "IMPRINT".equals(recommend.actionId()) ? "ring-2 ring-primary ring-offset-1 ring-offset-base-100" : ""}" data-craft-action="IMPRINT" disabled="${!magic}">${ko ? "각인 만들기(매직)" : "Create imprint (magic)"}</button>
@@ -794,7 +794,7 @@
 			</details>
 
 			<%-- 시작 아이템 직접 편집(C348 — craftofexile 처럼 분열 베이스 등에서 출발). 넣기는 오른쪽 "다음 옵션 확률" 표의 + · +분열, 빼기는 여기서 --%>
-			<details class="rounded-box border border-base-300 bg-base-100" data-craft-group="manual" data-swap-anchor-key="manual" open="${"manual".equals(openGroup)}">
+			<details class="surface-inset" data-craft-group="manual" data-swap-anchor-key="manual" open="${"manual".equals(openGroup)}">
 				<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "직접 편집" : "Edit directly"} <span class="text-xs font-normal text-base-content/60">· ${ko ? "시작 아이템 만들기 — 넣기는 확률 표(넓은 화면은 오른쪽, 좁은 화면은 아래)의 + / +분열(화폐 비용 없음)" : "build a starting item — add with + / +frac (fractured) in the probability table (right, or below on narrow screens; no currency)"}</span></summary>
 				<div class="px-3 pb-3 space-y-1">
 					@if(lines.isEmpty())
@@ -1139,7 +1139,7 @@
 				for (PoeCraft.Essence e : essences) spKo.put(e.name(), e.nameKo());
 				java.util.function.Function<Double, String> fmt = v -> v == null ? "—" : v >= 100 ? String.format("%,.0f", v) : v >= 1 ? String.format("%.1f", v) : String.format("%.3f", v);
 			}
-			<details class="rounded-box border border-base-300 bg-base-100" data-craft-spent open>
+			<details class="surface-inset" data-craft-spent open>
 				<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "쓴 화폐" : "Currency spent"} <span class="text-xs font-normal text-base-content/70" data-craft-spent-total>· ${ko ? "합계 " : "total "}${fmt.apply(spent.totalChaos())}c@if(spent.divineChaos() != null && spent.divineChaos() > 0) (${fmt.apply(spent.totalChaos() / spent.divineChaos())} div)@endif@if(spent.missing() > 0) · ${ko ? "시세 없는 것 " + spent.missing() + "개 제외" : spent.missing() + " without price excluded"}@endif</span></summary>
 				<div class="px-3 pb-3 overflow-x-auto">
 					<table class="table table-xs">

@@ -13,7 +13,7 @@
 @param BigDecimal goalMonthly = null
 @param BigDecimal goalContribution = null
 
-<section id="monthlyDividendGoal" class="rounded-box border border-base-300 bg-base-100 p-4 shadow-sm" hx-target="#monthlyDividendGoal" hx-select="#monthlyDividendGoal" hx-swap="outerHTML show:none" hx-push-url="false" hx-replace-url="false" data-monthly-goal>
+<section id="monthlyDividendGoal" class="surface p-4" hx-target="#monthlyDividendGoal" hx-select="#monthlyDividendGoal" hx-swap="outerHTML show:none" hx-push-url="false" hx-replace-url="false" data-monthly-goal>
 	<h2 data-page-section>${MessageUtil.getMessage("stock.simulator.monthly.goal.title")}</h2>
 	@if(basis == null || basis.rowCount() == 0 || basis.marketValue().signum() <= 0)
 		<p class="mt-1 text-sm text-base-content/60" data-monthly-goal-empty>${MessageUtil.getMessage("stock.simulator.monthly.goal.empty")}</p>

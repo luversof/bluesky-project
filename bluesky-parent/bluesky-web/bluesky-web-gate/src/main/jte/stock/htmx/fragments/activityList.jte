@@ -278,7 +278,7 @@
 						// 올해 기준 월 카드의 합이 114 인데 헤더는 214 였다(전체 기간은 310 대 460).
 						int monthActivityCount = activityByDate.subMap(monthFirstDay, true, activityMonth.atEndOfMonth(), true).values().stream().flatMap(List::stream).mapToInt(Activity::recordCount).sum();
 					}
-					<details class="rounded-box bg-base-100 p-3 shadow-sm" open="${activityMonth.equals(latestActivityMonth)}">
+					<details class="surface p-3" open="${activityMonth.equals(latestActivityMonth)}">
 						!{BigDecimal[] monthSummary = monthlyChartAmounts.getOrDefault(activityMonth, new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO });}
 						<summary class="flex flex-wrap items-baseline gap-x-2 gap-y-1 cursor-pointer select-none tap-target-24">
 							<span class="text-sm font-semibold">${monthTitle}</span>

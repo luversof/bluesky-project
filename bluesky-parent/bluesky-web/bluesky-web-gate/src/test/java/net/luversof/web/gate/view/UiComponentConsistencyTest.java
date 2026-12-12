@@ -134,16 +134,18 @@ class UiComponentConsistencyTest {
   }
 
   /**
-   * 카드처럼 보이는 상자(rounded-box + bg-base-100 + 그림자 또는 회색 테두리)를 class(와 id)만으로 짠 div · section. PoE ·
-   * 게시판 · 주식 화면에 63곳이 저마다 그림자 · 테두리 색을 달리 짜 공용 카드와 모양이 갈렸다(2026-12-13). data-* · hx-* 를 다는 상자와 접는
-   * details 는 아직 대상이 아니다 - 공용 card 가 그 속성을 넘기지 못한다.
+   * 카드처럼 보이는 상자(rounded-box + bg-base-100 + 그림자 또는 회색 테두리)를 손으로 짠 class. PoE · 게시판 · 주식 화면에 142곳이
+   * 저마다 그림자 · 테두리 색을 달리 짜 공용 카드와 모양이 갈렸다(2026-12-13). 속성 없는 상자는 _components/card, 태그 · 속성을 지켜야 하는
+   * 상자(form · nav · details · data-* · hx-*)는 공용 표면 클래스 surface(그림자) · surface-inset(선만)을 쓴다. 메뉴 ·
+   * 드롭다운 · 떠 있는 막대(sticky · shadow-lg/xl)는 대상이 아니다.
    */
-  private static final Pattern RAW_SURFACE_BOX =
-      Pattern.compile(
-          "<(?:div|section)(?:\\s+id=\"[^\"]*\")?\\s+class=\"([^\"]*)\"(?:\\s+id=\"[^\"]*\")?\\s*>");
+  private static final Pattern CLASS_ATTR = Pattern.compile("class=\"([^\"$]*)\"");
+
+  private static final List<String> FLOATING =
+      List.of("menu", "dropdown-content", "sticky", "shadow-xl", "shadow-lg");
 
   @Test
-  void 화면은_카드처럼_보이는_상자를_class_만으로_짜지_않는다() throws IOException {
+  void 화면은_카드처럼_보이는_상자를_손으로_짜지_않는다() throws IOException {
     List<String> out = new ArrayList<>();
     try (Stream<Path> walk = Files.walk(JTE)) {
       for (Path p :
@@ -153,7 +155,7 @@ class UiComponentConsistencyTest {
               .toList()) {
         String[] lines = Files.readString(p, StandardCharsets.UTF_8).split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
-          var m = RAW_SURFACE_BOX.matcher(lines[i]);
+          var m = CLASS_ATTR.matcher(lines[i]);
           while (m.find()) {
             List<String> t = List.of(m.group(1).split("\\s+"));
             boolean surface =
@@ -161,14 +163,19 @@ class UiComponentConsistencyTest {
                     || t.contains("shadow-md")
                     || (t.contains("border")
                         && (t.contains("border-base-200") || t.contains("border-base-300")));
-            if (t.contains("rounded-box") && t.contains("bg-base-100") && surface) {
+            if (t.contains("rounded-box")
+                && t.contains("bg-base-100")
+                && surface
+                && t.stream().noneMatch(FLOATING::contains)) {
               out.add(JTE.relativize(p).toString().replace('\\', '/') + ":" + (i + 1));
             }
           }
         }
       }
     }
-    assertThat(out).as("@template._components.card 로").isEmpty();
+    assertThat(out)
+        .as("@template._components.card 또는 class=\"surface\" · \"surface-inset\" 로")
+        .isEmpty();
   }
 
   @Test

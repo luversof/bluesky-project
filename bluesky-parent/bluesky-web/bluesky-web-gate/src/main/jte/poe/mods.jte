@@ -39,7 +39,7 @@
 
 			<%-- 아이템 종류 칩 — 분류별 줄 + 줄 이름. PoE2 모드 화면(poe2/mods.jte)과 같은 묶음 · 순서 · 칩 모양(10-12 C272).
 			     클릭 시 htmx 로 본문 교체 + URL ?itemClass= 동기화 --%>
-			<nav class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm" aria-label="${MessageUtil.getMessage("poe.mods.title")}" data-mod-classchips>
+			<nav class="surface space-y-2 p-3" aria-label="${MessageUtil.getMessage("poe.mods.title")}" data-mod-classchips>
 				@for(String cat : net.luversof.web.gate.poe.controller.PoeViewController.MOD_CATEGORIES)
 					!{ List<PoeModItemClass> inCat = modClasses.stream().filter(c -> cat.equals(net.luversof.web.gate.poe.controller.PoeViewController.modCategory(c.itemClass()))).toList(); }
 					@if(!inCat.isEmpty())

@@ -1,12 +1,16 @@
-/* 카드 .card · .card-body · .card-title · .card-actions */
+/* 카드 .card · .card-body · .card-title · .card-actions, 카드 표면 .surface · .surface-inset */
 @layer components {
 	/* ---- card ---- */
 	/* 카드 표면: 회색 1px 테두리만으로는 종이 위 표처럼 보인다. 엷은 선 + 낮고 넓은 그림자로 층을 준다.
 	   바탕 · 선 · 그림자까지 .card 하나로 끝난다 - 마크업에 bg-base-100 · border · shadow-sm 을 붙이지 않는다.
 	   예전엔 gate 마크업이 그것을 붙였고, 유틸리티 층이 이 규칙을 이겨 gate 카드만 밋밋했다(2026-12-04 사용자: dynamiccrud2 모양으로).
 	   안쪽 여백은 .card-body 또는 마크업의 p-4. */
-	.card { position: relative; display: flex; flex-direction: column; border-radius: var(--radius-box);
+	.card { position: relative; display: flex; flex-direction: column; }
+	/* .surface: 카드와 같은 표면을 다른 태그 · 속성(form · nav · details · data-* · hx-*)을 그대로 둔 채 입힌다 - _components/card 가 속성을 넘기지 못하는 자리.
+	   .surface-inset: 카드 안이나 옆의 작은 판(접는 그룹 · 보조 상자) - 그림자 없이 선만. 화면에서 rounded-box + bg-base-100 + 그림자 · 테두리를 손으로 짜지 않는다(gate UiComponentConsistencyTest, 2026-12-13). */
+	.card, .surface { border-radius: var(--radius-box);
 		border: 1px solid var(--color-surface-line); background-color: var(--color-base-100); box-shadow: var(--shadow-card); }
+	.surface-inset { border-radius: var(--radius-box); border: 1px solid var(--color-base-300); background-color: var(--color-base-100); }
 
 	.card-body { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.5rem; flex: 1 1 auto; }
 	/* 크기는 위 .card-title(16px, 사용자 선택 CT1 2026-11-10) 하나 - 여기에도 1.125rem 이 있어 뒤에 적힌 이쪽이 이겨 카드 제목이 18px 로 나왔다(2026-12-02). */

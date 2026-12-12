@@ -112,7 +112,7 @@
 			<%-- 붙여넣기 · 보관함은 넓은 화면에서 한 줄(10-23 Q35 — 첫 화면에서 카드를 위로) --%>
 			<div class="grid gap-2 lg:grid-cols-2 items-start min-w-0" data-craft-tools-row>
 			<%-- 게임 아이템 붙여넣기(10-20 C486, PoE1 C485 와 같은 칸) — 이 화면 아무 데서나 Ctrl+V 해도 연다(common.ts) --%>
-			<details class="rounded-box border border-base-300 bg-base-100 px-3 py-2" data-craft-import>
+			<details class="surface-inset px-3 py-2" data-craft-import>
 				<summary class="cursor-pointer text-sm font-medium">${ko ? "게임 아이템 붙여넣기" : "Paste an in-game item"} <span class="text-xs font-normal text-base-content/60">${ko ? "— 게임에서 아이템에 마우스를 올리고 Ctrl+C(옵션 이름 · 등급까지는 Ctrl+Alt+C), 이 화면에서 Ctrl+V · Path of Building 아이템 글 · 빌드 코드(빌드 아이템 중 고르기)도" : "— hover the item in game, press Ctrl+C (Ctrl+Alt+C for names and tiers), then Ctrl+V on this page · Path of Building item text or a build code (pick a build item) works too"}</span></summary>
 				<form class="mt-2 space-y-2" hx-post="/poe2/htmx/craft/import" hx-target="[data-craft-import-msg]" hx-swap="innerHTML" data-craft-import-form>
 					<textarea name="text" rows="8" class="textarea textarea-bordered w-full font-mono text-xs" aria-label="${ko ? "게임에서 복사한 아이템 글" : "Item text copied from the game"}" placeholder="Item Class: Gloves&#10;Rarity: Rare&#10;Grim Grasp&#10;Stocky Mitts&#10;--------&#10;Item Level: 80&#10;--------&#10;+110 to maximum Life" data-craft-import-text></textarea>
@@ -123,7 +123,7 @@
 				</form>
 			</details>
 			<%-- 보관함(10-20 C518, craftofexile beta 의 Inventory) — 이 브라우저에 담아 둔 아이템(공유 링크)을 다시 연다, 목록은 common.ts 가 그린다 --%>
-			<details class="rounded-box border border-base-300 bg-base-100 px-3 py-2" data-craft-inventory data-inv-lang="${ko ? "ko" : "en"}">
+			<details class="surface-inset px-3 py-2" data-craft-inventory data-inv-lang="${ko ? "ko" : "en"}">
 				<summary class="cursor-pointer text-sm font-medium">${ko ? "보관함" : "Inventory"} <span class="text-xs font-normal text-base-content/60" data-craft-inv-count></span> <span class="text-xs font-normal text-base-content/60">${ko ? "— 저장한 아이템을 그대로 다시 엽니다(이 브라우저에만)" : "— reopen saved items as they were (this browser only)"}</span></summary>
 				<%-- 보관함 탭(10-23 Q22, craftofexile 'storage tabs') — 탭 줄은 common.ts renderCraftInventory 가 그린다. 저장은 고른 탭에, 탭을 지우면 아이템은 기본 탭으로 --%>
 				<div class="mt-2 flex flex-wrap items-center gap-1" role="group" aria-label="${ko ? "보관함 탭" : "Inventory tabs"}" data-craft-inv-tabs></div>
@@ -171,7 +171,7 @@
 					<p class="text-sm text-base-content/70">${ko ? "목표 등급을 고르면 화폐 · 등급 · 징조 · 에센스 · 훼손 · 분열 · 새 베이스를 모두 섞어 지금 아이템에서 가장 싼 길을 찾습니다(같이 못 쓰는 조합은 제작 규칙대로 막음, 베이스 값 = '가격 직접 입력'의 베이스 아이템(비우면 제외), 옵션 가중치는 비공개라 균등 가정)." : "Pick target tiers — the cheapest path from the current item mixing orbs, tiers, omens, essences, desecration, fracturing and new bases (invalid combinations blocked by the crafting rules; base cost = 'Base item' in Custom prices (blank = excluded); weights assumed uniform)."}</p>
 					<%-- 가격 직접 입력(10-21 C530, PoE1 C529 짝) — 디바인 기준, 비우면 시세. 이 브라우저에 저장 --%>
 					@if(!craftPriceList.isEmpty())
-						<details class="rounded-box border border-base-300 bg-base-100 px-3 py-2" data-craft-prices>
+						<details class="surface-inset px-3 py-2" data-craft-prices>
 							<summary class="cursor-pointer text-sm font-medium">${ko ? "가격 직접 입력" : "Custom prices"} <span class="text-xs font-normal text-base-content/60" data-craft-prices-count></span> <span class="text-xs font-normal text-base-content/60">${ko ? "— 디바인 기준, 비우면 시세(회색 글씨) · 이 브라우저에 저장" : "— in divine, blank uses the market price (grey) · saved in this browser"}</span></summary>
 							<div class="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3 text-xs">
 								@for(String[] pr : craftPriceList)
@@ -241,7 +241,7 @@
 						</div>
 						@if(!calcDesecrated.isEmpty())
 							<%-- 훼손된 속성 목표(C420) — 체크하면 '연금 → 훼손 → 드러내기(목표 먼저)' 방법(+ 심연의 메아리 · 군주 징조)도 비교 --%>
-							<details class="rounded-box border border-base-300 bg-base-100" data-craft2-calc-dese>
+							<details class="surface-inset" data-craft2-calc-dese>
 								<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "훼손된 속성 목표" : "Desecrated modifier targets"} <span class="text-xs font-normal text-base-content/70">· ${calcDesecrated.size()}${ko ? "종 · 고르면 뼈 훼손 → 드러내기 방법도 비교" : " · picking one adds bone desecration → reveal methods"}</span></summary>
 								<div class="px-3 pb-3 grid gap-1 md:grid-cols-2">
 									<%-- 접두 먼저(C422 UX QA — 두 칸에 행 순서로 채워 접두 · 접미가 번갈아 섞였다) --%>
@@ -263,7 +263,7 @@
 						</div>
 						<%-- 최적 조합은 표와 동시에 시작(C461) — 백그라운드 작업 --%>
 						<div hidden hx-post="/poe2/htmx/craft/optimize" hx-trigger="submit from:closest form" hx-include="closest form, #craft2-emu input[name=state]" hx-target="#craft2-opt-result" hx-swap="outerHTML" data-craft2-optimize-trigger></div>
-						<details class="rounded-box border border-base-300 bg-base-100" data-craft2-calc-advanced>
+						<details class="surface-inset" data-craft2-calc-advanced>
 							<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "고급 — 반쪽 재조합 확률 · 다단계 전략 직접 모의" : "Advanced — half recombination chance · simulate your own strategy"}</summary>
 							<div class="px-3 pb-3 space-y-3">
 						<%-- 반쪽 재조합(C409) — 재조합 성공 확률(인게임 화면 값)을 넣으면 목표를 접두 · 접미로 나눠 따로 만든 뒤 합치는 방법도 비교 --%>
@@ -293,7 +293,7 @@
 							</select>
 							<button type="submit" class="btn btn-sm" hx-post="/poe2/htmx/craft/strategy" hx-target="#craft2-strategy-result" hx-swap="outerHTML" hx-include="#craft2-emu input[name=state], #craft2-emu input[name=base]" hx-disabled-elt="this" hx-indicator="[data-craft2-calc-busy]" data-craft2-strategy-run>${ko ? "전략 모의" : "Simulate strategy"}</button>
 						</div>
-						<details class="rounded-box border border-base-300 bg-base-100" data-craft2-strategy-editor>
+						<details class="surface-inset" data-craft2-strategy-editor>
 							<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">${ko ? "단계 직접 엮기(전략에서 '직접 엮기'를 고르면 이 표대로)" : "Build your own steps (pick 'Custom' above)"} <span class="text-xs font-normal text-base-content/70">· ${ko ? "줄마다 화폐 · 징조 · 언제까지 · 최대, \"다음 줄과 묶음\"이면 묶음 반복" : "currency · omen · until · max per row; grouped rows repeat together"}</span></summary>
 							<div class="px-3 pb-3 space-y-2">
 								@for(int i = 1; i <= 6; i++)

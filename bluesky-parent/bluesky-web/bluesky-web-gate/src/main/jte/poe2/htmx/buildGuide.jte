@@ -134,7 +134,7 @@
 			java.util.List<Pick> top = picks.size() > 6 ? picks.subList(0, 6) : picks;
 		}
 		@if(!top.isEmpty())
-			<div class="rounded-box border border-base-200 bg-base-100 p-2" data-guide-priority>
+			<div class="surface-inset p-2" data-guide-priority>
 				<div class="text-xs font-semibold mb-1">${korean ? "먼저 바꿀 것" : "Do these first"} <span class="font-normal text-base-content/60">${korean ? "(아래 표들의 제안을 DPS%+EHP% 합으로 줄 세운 위 " + top.size() + "개)" : "(top " + top.size() + " suggestions below, ranked by DPS% + EHP%)"}</span></div>
 				<ol class="space-y-1">
 					@for(Pick p : top)
@@ -165,7 +165,7 @@
 					java.util.List<Poe2.GuideSwap> list = k == 0 ? guide.swapsDps() : guide.swapsEhp();
 					String title = k == 0 ? (korean ? "피해(DPS)를 가장 올리는 고유 아이템" : "Best uniques for DPS") : (korean ? "생존(EHP)을 가장 올리는 고유 아이템" : "Best uniques for survival (EHP)");
 				}
-				<div class="rounded-box border border-base-200 bg-base-100 p-2" data-guide-swaps="${k == 0 ? "dps" : "ehp"}">
+				<div class="surface-inset p-2" data-guide-swaps="${k == 0 ? "dps" : "ehp"}">
 					<div class="text-xs font-semibold mb-1">${title}</div>
 					@if(list.isEmpty())
 						<div class="text-xs text-base-content/60">${korean ? "오르는 교체가 없습니다." : "No improving swap."}</div>
@@ -219,13 +219,13 @@
 		     hx-post="/poe2/htmx/build/guide/rares" hx-trigger="load" hx-swap="outerHTML"
 		     hx-include="#poe2BuildImport [name=code]"
 		     hx-vals='{"set": "${guide.weaponSet() == null ? "" : String.valueOf(guide.weaponSet())}"}'
-		     class="rounded-box border border-base-200 bg-base-100 p-2 text-xs text-base-content/60">
+		     class="surface-inset p-2 text-xs text-base-content/60">
 			<span class="loading loading-spinner loading-xs align-middle mr-1"></span>${korean ? "좋은 레어로 바꾸면 — 계산 중(칸마다 옵션을 하나씩 재 봅니다)…" : "If you swap to a good rare — calculating…"}
 		</div>
 
 		<%-- ⑤ 보조 젬 교체 — 가장 약한 보조 자리(미적용 우선)에 이 스킬에 적용되는 보조를 끼워 본 결과 --%>
 		@if(guide.gemWeakest() != null)
-			<div class="rounded-box border border-base-200 bg-base-100 p-2" data-guide-gemswaps>
+			<div class="surface-inset p-2" data-guide-gemswaps>
 				<div class="text-xs font-semibold mb-1">
 					${korean ? "보조 젬 교체: 「" + (guide.gemWeakestKo() != null ? guide.gemWeakestKo() : guide.gemWeakest()) + "」 자리에 끼우면" : "Support swap: replacing " + guide.gemWeakest()}
 					<span class="font-normal text-base-content/60">${korean ? "(기여가 가장 작은 보조 · 이 스킬에 적용되는 보조 " + guide.gemTried() + "가지 중 · 같은 계열은 가장 좋은 하나만)" : "(weakest support · " + guide.gemTried() + " compatible supports tried)"}</span>
@@ -263,7 +263,7 @@
 						java.util.List<Poe2.GuideNextNode> list = k == 0 ? guide.nextDps() : guide.nextEhp();
 						String title = k == 0 ? (korean ? "다음에 찍을 패시브 — 피해(DPS)" : "Next passives — DPS") : (korean ? "다음에 찍을 패시브 — 생존(EHP)" : "Next passives — EHP");
 					}
-					<div class="rounded-box border border-base-200 bg-base-100 p-2" data-guide-next-list="${k == 0 ? "dps" : "ehp"}">
+					<div class="surface-inset p-2" data-guide-next-list="${k == 0 ? "dps" : "ehp"}">
 						<div class="text-xs font-semibold mb-1">${title} <span class="font-normal text-base-content/60">${korean ? "(가는 길 포함 포인트 · 포인트당 순 · 안 찍은 주요 · 핵심노드 " + guide.nextTried() + "개 중)" : "(path points included · per point · " + guide.nextTried() + " tried)"}</span></div>
 						@if(list.isEmpty())
 							<div class="text-xs text-base-content/60">${korean ? "오르는 패시브가 없습니다." : "None."}</div>
@@ -296,7 +296,7 @@
 
 		<%-- ⑥ 칸별 옵션 목표 — 희귀·마법·일반 장비에 그 베이스 옵션 풀의 계열별 최고 등급(최대 롤)을 더해 본 결과(제작·구매 때 노릴 옵션) --%>
 		@if(guide.modTargets() != null && guide.modTargets().stream().anyMatch(t -> !t.dps().isEmpty() || !t.ehp().isEmpty()))
-			<div class="rounded-box border border-base-200 bg-base-100 p-2" data-guide-modtargets>
+			<div class="surface-inset p-2" data-guide-modtargets>
 				<div class="text-xs font-semibold mb-1">
 					${korean ? "칸별로 노릴 옵션" : "Mods to aim for, per slot"}
 					<span class="font-normal text-base-content/60">${korean ? "(지금 아이템에 그 옵션의 최고 등급·최대 롤을 더하면 — 이미 있는 옵션은 제외, 인게임에선 접두·접미 칸이 비어야 붙습니다)" : "(adding the top tier at max roll to the current item — existing mods excluded)"}</span>
@@ -327,7 +327,7 @@
 
 		<div class="grid gap-3 lg:grid-cols-3">
 			<%-- ② 장비 칸 기여(빼면) --%>
-			<div class="rounded-box border border-base-200 bg-base-100 p-2" data-guide-slots>
+			<div class="surface-inset p-2" data-guide-slots>
 				<div class="text-xs font-semibold mb-1">${korean ? "장비 칸 기여 (빼면)" : "Slot contribution (if removed)"}</div>
 				<table class="table table-xs">
 					<thead><tr><th>${korean ? "칸" : "Slot"}</th><th class="text-right">DPS</th><th class="text-right">EHP</th></tr></thead>
@@ -343,7 +343,7 @@
 				</table>
 			</div>
 			<%-- ③ 보조 젬 기여(끄면) --%>
-			<div class="rounded-box border border-base-200 bg-base-100 p-2" data-guide-supports>
+			<div class="surface-inset p-2" data-guide-supports>
 				<div class="text-xs font-semibold mb-1">${korean ? "주 스킬 보조 젬 기여 (끄면 잃는 몫)" : "Support gem contribution"}</div>
 				@if(guide.supports().isEmpty())
 					<div class="text-xs text-base-content/60">${korean ? "주 스킬 묶음에 보조 젬이 없습니다." : "No supports in the main group."}</div>
@@ -366,7 +366,7 @@
 				@endif
 			</div>
 			<%-- ④ 특화·핵심 패시브 기여(빼면) --%>
-			<div class="rounded-box border border-base-200 bg-base-100 p-2" data-guide-nodes>
+			<div class="surface-inset p-2" data-guide-nodes>
 				<div class="text-xs font-semibold mb-1">${korean ? "주요 · 핵심노드 패시브 기여 (빼면 잃는 몫)" : "Notable/keystone contribution"}</div>
 				@if(!strong.isEmpty())
 					<table class="table table-xs">

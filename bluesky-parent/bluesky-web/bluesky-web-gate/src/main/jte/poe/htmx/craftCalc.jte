@@ -34,7 +34,7 @@
 				PoeCraft.EldritchResult er = calc.eldritch();
 				Double bestRow = calc.results() == null ? null : calc.results().stream().map(PoeCraft.MethodResult::expectedCost).filter(java.util.Objects::nonNull).min(Double::compare).orElse(null);
 			}
-			<div class="rounded-box border border-base-300 bg-base-100 p-2 text-xs space-y-0.5" data-craft-calc-eldritch>
+			<div class="surface-inset p-2 text-xs space-y-0.5" data-craft-calc-eldritch>
 				@if(er.error() != null)
 					<div role="alert" class="text-warning" data-craft-calc-eldritch-error>${ko ? "섬뜩한 고정 속성 목표: " : "Eldritch implicit targets: "}${er.errorFor(ko)}</div>
 				@else

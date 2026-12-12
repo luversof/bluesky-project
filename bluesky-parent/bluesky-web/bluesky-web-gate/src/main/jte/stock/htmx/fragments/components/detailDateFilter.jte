@@ -53,7 +53,7 @@
 	coveredEndDate = coveredEndDate
 )
 
-<form id="${formId}" class="mb-4 rounded-box bg-base-100 p-3 shadow-sm flex flex-wrap items-end gap-2"
+<form id="${formId}" class="surface mb-4 p-3 flex flex-wrap items-end gap-2"
 	  hx-get="${contentUrl}"
 	  hx-target="#${fragmentId}"
 	  hx-select="#${fragmentId}"

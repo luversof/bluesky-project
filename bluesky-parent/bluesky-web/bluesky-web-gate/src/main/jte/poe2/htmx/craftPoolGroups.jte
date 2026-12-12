@@ -42,7 +42,7 @@
 		java.util.List<Poe2Craft.Line> outside = lines.stream().filter(l -> gen.equals(l.gen()) && !famIds.contains(l.id())).toList();
 	}
 	@if(!gf.isEmpty() || !outside.isEmpty())
-		<details class="rounded-box border border-base-300 bg-base-100" open data-craft-pool-gen="${gen}">
+		<details class="surface-inset" open data-craft-pool-gen="${gen}">
 			<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">
 				${"prefix".equals(gen) ? (ko ? "접두" : "Prefixes") : (ko ? "접미" : "Suffixes")} · ${ko ? "붙음 " : ""}${gon}/${max}${ko ? "" : " filled"} · ${ko ? "계열 " : ""}${gf.size()}${ko ? "개" : " families"} · ${String.format("%.1f%%", gsum * 100)}
 			</summary>

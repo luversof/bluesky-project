@@ -33,7 +33,7 @@
 
 			<%-- 코드 해석 · 재계산 · 가이드는 조회라 "처리되었습니다" 성공 토스트를 내지 않는다(PoE2 와 같음, 10-02 C34: 해석 실패 화면에 성공 토스트가 같이 떴다).
 			     결과 칸은 낭독기 알림(aria-live) — 실패 문구가 들린다 --%>
-			<form id="poeBuildImport" data-no-success-toast class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm"
+			<form id="poeBuildImport" data-no-success-toast class="surface space-y-2 p-3"
 			      hx-post="/poe/htmx/build/import"
 			      hx-target="#poeBuildSummary"
 			      hx-swap="innerHTML">
