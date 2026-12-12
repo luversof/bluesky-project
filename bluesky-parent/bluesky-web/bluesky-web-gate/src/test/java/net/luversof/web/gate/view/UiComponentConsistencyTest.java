@@ -178,6 +178,20 @@ class UiComponentConsistencyTest {
         .isEmpty();
   }
 
+  /** 지도(PoE1) · 경로석(PoE2) 정규식 화면은 본문 poe/regexPanel 하나를 쓴다(2026-12-13 - 두 벌이 따로 고쳐지고 있었다). */
+  @Test
+  void 정규식_화면_본문은_공용_regexPanel_하나() throws IOException {
+    List<String> out = new ArrayList<>();
+    try (Stream<Path> walk = Files.walk(JTE)) {
+      for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
+        if (Files.readString(p, StandardCharsets.UTF_8).contains("id=\"poeRegexOut\"")) {
+          out.add(JTE.relativize(p).toString().replace('\\', '/'));
+        }
+      }
+    }
+    assertThat(out).containsExactly("poe/regexPanel.jte");
+  }
+
   /**
    * 설명 아이콘(원 안 물음표)은 공용 helpIcon 하나로 그린다. 값 설명(ui/infoTip)만 ⓘ 를 따로 그려 도움말 단추와 모양이 갈렸다(2026-12-13).
    */
