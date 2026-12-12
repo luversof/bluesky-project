@@ -35,7 +35,7 @@
 
 			@template.poe.itemTabs(activeTab = "uniques")
 
-			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-3 space-y-2 block", body = @`
 				<form id="poeUniqueFilter" class="flex flex-wrap gap-2 items-center"
 				      hx-get="/poe/htmx/uniques"
 				      hx-target="#poeUniqueList"
@@ -46,7 +46,7 @@
 					<input type="hidden" name="itemClass" value="${activeValue}">
 				</form>
 				@template.poe.groupChips(groups = categoryGroups, field = "itemClass", target = "#poeUniqueFilter", groupLabelPrefix = "poe.itemgroup.", allLabel = categoryAllLabel, activeValue = activeValue)
-			</div>
+			`)
 
 			<div id="poeUniqueList" hx-get="${initialUrl}" hx-trigger="load" hx-swap="innerHTML">
 				<div class="flex justify-center p-10">

@@ -34,7 +34,7 @@
 		<div class="space-y-4">
 			@template.poe2.header(title = pageTitle, meta = meta)
 
-			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-3 space-y-2 block", body = @`
 				<form id="poe2GemFilter" class="flex flex-wrap gap-2 items-center"
 				      hx-get="/poe2/htmx/gems" hx-target="#poe2GemList" hx-swap="innerHTML"
 				      hx-trigger="input changed delay:300ms, change" data-url-sync="true">
@@ -69,7 +69,7 @@
 						</div>
 					@endfor
 				</div>
-			</div>
+			`)
 
 			<div id="poe2GemList" hx-get="${initialUrl}" hx-trigger="load" hx-swap="innerHTML">
 				<div class="flex justify-center p-10"><span class="loading loading-spinner loading-lg text-primary"></span></div>

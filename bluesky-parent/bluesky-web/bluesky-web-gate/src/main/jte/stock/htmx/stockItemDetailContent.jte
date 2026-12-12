@@ -283,10 +283,10 @@
 	@if(priceHistory != null && !priceHistory.isEmpty())
 		<div>
 			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.price.chart.title")}</h2>
-			<div class="bg-base-100 rounded-box border border-base-200 p-4">
+			@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 				<%-- 넓은 화면에서 256px 고정이면 1615 x 256(6:1)에 월봉 80 개가 납작했다(2026-10-27) - 폭 따라 키운다. --%>
 				<div class="chart-box h-64 md:h-80 xl:h-96"><canvas id="stockPriceChart" role="img" aria-label="${MessageUtil.getMessage("stock.item.detail.price.chart.title")}" class="amount-chart"></canvas></div>
-			</div>
+			`)
 			@if(priceChart != null && !priceChart.isEmpty())
 			<%-- 캔들 + 그 시점 평균 단가(사용자 요청 2026-10-02). 점선은 그 날 보유분의 평단이라 보유가 없던 기간에는 끊긴다 -
 			     이 기간에 보유가 한 번도 없었으면 점선을 설명하지 않는다(없는 선을 찾게 된다). 봉 단위(일 · 주 · 월)는 브라우저가 정해 앞에 적는다. --%>
@@ -376,10 +376,10 @@
 	@if(timeSeries != null && !timeSeries.isEmpty() && chartFormatter != null)
 		<div>
 			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
-			<div class="bg-base-100 rounded-box border border-base-200 p-4">
+			@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 				@template.stock.htmx.fragments.components.chartScaleToggle(canvasId = "stockDetailChart")
 				<div class="chart-box h-64"><canvas id="stockDetailChart" role="img" aria-label="${MessageUtil.getMessage("stock.item.detail.chart.title")}" class="amount-chart"></canvas></div>
-			</div>
+			`)
 		</div>
 		<script nonce="${CspNonceHolder.getNonce()}">
 		(function() {

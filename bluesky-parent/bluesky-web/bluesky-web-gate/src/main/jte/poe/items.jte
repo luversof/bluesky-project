@@ -36,7 +36,7 @@
 
 			@template.poe.itemTabs(activeTab = "items")
 
-			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-3 space-y-2 block", body = @`
 				<form id="poeItemFilter" class="flex flex-wrap gap-2 items-center"
 				      hx-get="/poe/htmx/items"
 				      hx-target="#poeItemList"
@@ -57,7 +57,7 @@
 						        class="btn btn-xs ${"all".equals(a[0]) ? "btn-primary" : "btn-outline"}">${itemsKo ? a[1] : a[2]}</button>
 					@endfor
 				</div>
-			</div>
+			`)
 
 			<div id="poeItemList" hx-get="${initialUrl}" hx-trigger="load" hx-swap="innerHTML">
 				<div class="flex justify-center p-10">

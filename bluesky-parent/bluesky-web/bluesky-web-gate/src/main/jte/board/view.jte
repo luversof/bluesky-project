@@ -36,7 +36,7 @@
 			
 			<div class="max-w-4xl mx-auto">
 				<!-- 게시글 헤더 -->
-				<div class="bg-base-100 rounded-box shadow-sm p-6 mb-4">
+				@template._components.card(cssClass = "mb-4", bodyClass = "p-6 block", body = @`
 					@template._components.pageHeader(title = boardArticle.title(), size = "text-3xl")
 					
 					<div class="flex items-center justify-between text-sm text-gray-600 pb-4 border-b">
@@ -55,17 +55,17 @@
 							</div>
 						</div>
 					</div>
-				</div>
+				`)
 				
 				<!-- 게시글 내용 -->
-				<div class="bg-base-100 rounded-box shadow-sm p-6 mb-4">
+				@template._components.card(cssClass = "mb-4", bodyClass = "p-6 block", body = @`
 					<article class="prose max-w-none">
 						<div>$unsafe{boardArticle.content()}</div>
 					</article>
-				</div>
+				`)
 				
 				<!-- 댓글 영역 -->
-				<div class="bg-base-100 rounded-box shadow-sm p-6 mb-6" id="commentSection">
+				@template._components.card(id = "commentSection", cssClass = "mb-6", bodyClass = "p-6 block", body = @`
 					<div class="flex items-center justify-between mb-4">
 						<h2 class="text-2xl font-semibold">${MessageUtil.getMessage("board.comment.title")}</h2>
 						<div class="text-sm text-gray-500">
@@ -93,7 +93,7 @@
 					@else
 						<div class="mt-6 text-sm text-gray-500">${MessageUtil.getMessage("board.comment.loginRequired")}</div>
 					@endif
-				</div>
+				`)
 				
 				<!-- 액션 버튼 -->
 				<div class="flex justify-between items-center">

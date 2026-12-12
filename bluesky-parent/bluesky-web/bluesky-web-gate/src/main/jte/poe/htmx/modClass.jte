@@ -221,10 +221,9 @@
 	     확률 분모 = 이 클래스 부패 풀 전체 가중치 합(craftofexile 방식). --%>
 	@if(mods.corrupted() != null && !mods.corrupted().isEmpty())
 		!{
-			long corruptedPool = 0;
-			for (PoeModClass.NamedFamily nf : mods.corrupted()) for (var t : nf.family().tiers()) corruptedPool += t.weight();
+			long corruptedPool = mods.corrupted().stream().flatMap(nf -> nf.family().tiers().stream()).mapToLong(t -> t.weight()).sum();
 		}
-		<div id="mod-sec-corrupted" class="mt-4 rounded-box bg-base-100 p-4 shadow-sm scroll-mt-20">
+		@template._components.card(id = "mod-sec-corrupted", cssClass = "mt-4 scroll-mt-20", bodyClass = "p-4 block", body = @`
 			<div class="mb-2 flex flex-wrap items-baseline gap-2">
 				<h2 class="font-semibold text-red-500">${ko ? "바알 오브 타락 고정 속성" : "Corrupted implicits"}</h2>
 				<span class="text-sm text-base-content/60">${ko ? "타락 시 뜰 수 있는 고정 속성 — 영향력과 무관" : "Possible implicits when corrupting — influence-independent"}</span>
@@ -235,16 +234,15 @@
 					@template.poe.htmx.modFamilyCard(key = nf.key(), family = nf.family(), ko = ko, poolWeight = corruptedPool)
 				@endfor
 			</div>
-		</div>
+		`)
 	@endif
 
 	<%-- 플라스크 인챈트(주입/점화 오브) — 플라스크 클래스만. 접두/접미와 별개 슬롯, 확률 분모 = 젠(주입|점화)별 합 --%>
 	@if(mods.enchants() != null && !mods.enchants().isEmpty())
 		!{
-			long enchantPool = 0;
-			for (PoeModClass.NamedFamily nf : mods.enchants()) for (var t : nf.family().tiers()) enchantPool += t.weight();
+			long enchantPool = mods.enchants().stream().flatMap(nf -> nf.family().tiers().stream()).mapToLong(t -> t.weight()).sum();
 		}
-		<div id="mod-sec-enchant" class="mt-4 rounded-box bg-base-100 p-4 shadow-sm scroll-mt-20">
+		@template._components.card(id = "mod-sec-enchant", cssClass = "mt-4 scroll-mt-20", bodyClass = "p-4 block", body = @`
 			<div class="mb-2 flex flex-wrap items-baseline gap-2">
 				<h2 class="font-semibold text-violet-500">${ko ? "플라스크 인챈트" : "Flask enchants"}</h2>
 				<span class="text-sm text-base-content/60">${ko ? "주입의 오브(사용 조건)·자극의 오브(강화) — 오브당 1개 부여" : "Instilling + Enkindling orbs"}</span>
@@ -255,18 +253,18 @@
 					@template.poe.htmx.modFamilyCard(key = nf.key(), family = nf.family(), ko = ko, poolWeight = enchantPool)
 				@endfor
 			</div>
-		</div>
+		`)
 	@endif
 
 	<%-- 섬뜩한 고정 속성(총주교/포식자) — 대상 슬롯일 때만. 제작 접두/접미와 별개(화폐로 붙이는 고정 속성) --%>
 	@if(eldritch != null)
-		<div id="mod-sec-eldritch" class="mt-4 rounded-box bg-base-100 p-4 shadow-sm scroll-mt-20">
+		@template._components.card(id = "mod-sec-eldritch", cssClass = "mt-4 scroll-mt-20", bodyClass = "p-4 block", body = @`
 			<div class="mb-2 flex flex-wrap items-baseline gap-2">
 				<h2 class="font-semibold text-amber-500">${ko ? "섬뜩한 고정 속성" : "Eldritch implicits"}</h2>
 				<span class="text-sm text-base-content/60">${ko ? "총주교·포식자 화폐로 부여 — 팩션당 1개씩 최대 2개" : "Exarch + Eater — up to one each"}</span>
 			</div>
 			@template.poe.htmx.eldritchPools(eldritch = eldritch, ko = ko)
-		</div>
+		`)
 	@endif
 
 	<%-- 에센스 — "이 에센스를 쓰면 이 클래스에 이 모드가 보장"(poedb/craftofexile 식). 계열별 접이식, 등급 내림차순.
@@ -277,7 +275,7 @@
 			var essFamilies = new java.util.LinkedHashMap<String, java.util.List<net.luversof.web.gate.poe.dto.PoeEssenceEntry>>();
 			for (var e : essences) essFamilies.computeIfAbsent(e.family(), k -> new java.util.ArrayList<>()).add(e);
 		}
-		<div id="mod-sec-essence" class="mt-4 rounded-box bg-base-100 p-4 shadow-sm scroll-mt-20">
+		@template._components.card(id = "mod-sec-essence", cssClass = "mt-4 scroll-mt-20", bodyClass = "p-4 block", body = @`
 			<div class="mb-2 flex flex-wrap items-baseline gap-2">
 				<h2 class="font-semibold text-teal-500">${ko ? "에센스" : "Essences"}</h2>
 				<span class="text-sm text-base-content/60">${ko ? "에센스로 제작 시 이 옵션이 보장 — 계열별 상위 등급 먼저" : "Guaranteed mod when crafting with an essence"}</span>
@@ -323,7 +321,7 @@
 					</details>
 				@endfor
 			</div>
-		</div>
+		`)
 	@endif
 
 	<%-- 작업대(벤치크래프트) — 화폐를 내고 확정 부여하는 모드(poedb/craftofexile 의 Crafting Bench 식).
@@ -337,7 +335,7 @@
 				benchFamilies.computeIfAbsent(benchKey, k -> new java.util.ArrayList<>()).add(b);
 			}
 		}
-		<div id="mod-sec-bench" class="mt-4 rounded-box bg-base-100 p-4 shadow-sm scroll-mt-20">
+		@template._components.card(id = "mod-sec-bench", cssClass = "mt-4 scroll-mt-20", bodyClass = "p-4 block", body = @`
 			<div class="mb-2 flex flex-wrap items-baseline gap-2">
 				<h2 class="font-semibold text-lime-500">${ko ? "작업대" : "Crafting bench"}</h2>
 				<span class="text-sm text-base-content/60">${ko ? "화폐를 내고 확정 부여 — 계열별 상위 등급 먼저, 비용 표기" : "Deterministic crafts for currency"}</span>
@@ -380,19 +378,19 @@
 					</details>
 				@endfor
 			</div>
-		</div>
+		`)
 	@endif
 
 	<%-- 속성 부여(성유) — 목걸이 전용. 프래그먼트 안에 둬야 ① htmx 클래스 전환에도 나타나고
 	     ② 페이지 검색 필터(scope 내 data-mod-family)가 그대로 걸린다. --%>
 	@if(anoints != null)
-		<div id="mod-sec-anoint" class="mt-4 rounded-box bg-base-100 p-4 shadow-sm scroll-mt-20">
+		@template._components.card(id = "mod-sec-anoint", cssClass = "mt-4 scroll-mt-20", bodyClass = "p-4 block", body = @`
 			<div class="mb-2 flex flex-wrap items-baseline gap-2">
 				<h2 class="font-semibold text-amber-500">${ko ? "성유" : "Anointments"}</h2>
 				<span class="text-sm text-base-content/60">${ko ? "성유 3개로 목걸이에 주요 스킬 부여 — 비싼 성유 우선 정렬, 검색 필터 적용" : "3 oils grant a notable on an amulet"}</span>
 				<span class="text-xs font-mono text-base-content/60">${anoints.size()}</span>
 			</div>
 			@template.poe.anointList(anoints = anoints, ko = ko)
-		</div>
+		`)
 	@endif
 @endif

@@ -34,7 +34,7 @@
 	!{ boolean comparing = !against.isBlank(); boolean ko = PoeText.isKorean(); }
 	<div class="space-y-2" data-sim-ranking>
 		<div class="text-xs text-base-content/60">${basisLabel}</div>
-		<div class="overflow-x-auto rounded-box bg-base-100 shadow-sm">
+		@template._components.card(cssClass = "", bodyClass = "p-0 overflow-x-auto block", body = @`
 			<table class="table table-sm">
 				<thead>
 					<tr>
@@ -76,7 +76,7 @@
 					@endfor
 				</tbody>
 			</table>
-		</div>
+		`)
 	</div>
 @endif
 </div>

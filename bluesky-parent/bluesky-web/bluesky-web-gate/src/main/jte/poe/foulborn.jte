@@ -65,13 +65,13 @@
 			</div>
 
 			@if(groups.isEmpty())
-				<div class="rounded-box bg-base-100 p-6 text-center text-sm text-base-content/60 shadow-sm">
+				@template._components.card(cssClass = "", bodyClass = "p-6 text-center text-sm text-base-content/60 block", body = @`
 					${ko ? "결과가 없습니다. 데이터 갱신을 한 번도 안 돌렸다면 관리 화면에서 실행하세요." : "No results. Run the data update if you have not yet."}
-				</div>
+				`)
 			@else
 				<div class="grid gap-2 md:grid-cols-2 [&>*]:min-w-0">
 					@for(PoeFoulbornGroup group : groups)
-						<div class="rounded-box bg-base-100 p-3 shadow-sm">
+						@template._components.card(cssClass = "", bodyClass = "p-3 block", body = @`
 							<div class="mb-1 flex flex-wrap items-baseline gap-2">
 								<span class="badge badge-outline badge-sm border-fuchsia-500/40 text-fuchsia-500">${net.luversof.web.gate.poe.PoeFoulbornCategories.label(group.categoryKo())}</span>
 								<%-- 이름이 있으면 그 유니크 상세로 — 삿된은 결국 "그 아이템" 이야기다 --%>
@@ -92,7 +92,7 @@
 								<span class="ml-auto text-xs font-mono text-base-content/60">${group.mods().size()}</span>
 							</div>
 							@template.poe.htmx.foulbornOptions(mods = group.mods())
-						</div>
+						`)
 					@endfor
 				</div>
 			@endif

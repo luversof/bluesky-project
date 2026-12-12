@@ -46,7 +46,7 @@
 			`)
 
 
-			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-3 space-y-2 block", body = @`
 				<form id="poeGemFilter" class="flex flex-wrap gap-2 items-center"
 				      hx-get="/poe/htmx/gems"
 				      hx-target="#poeGemList"
@@ -69,7 +69,7 @@
 					<input type="hidden" name="tag" value="${activeTag}">
 				</form>
 				@template.poe.groupChips(groups = tagGroups, field = "tag", target = "#poeGemFilter", groupLabelPrefix = "poe.gemgroup.", allLabel = tagAllLabel, activeValue = activeTag)
-			</div>
+			`)
 
 			<div id="poeGemList" hx-get="${initialUrl}" hx-trigger="load" hx-swap="innerHTML">
 				<div class="flex justify-center p-10">

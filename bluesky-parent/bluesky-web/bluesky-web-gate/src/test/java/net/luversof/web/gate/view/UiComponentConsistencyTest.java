@@ -133,6 +133,44 @@ class UiComponentConsistencyTest {
         .isEmpty();
   }
 
+  /**
+   * 카드처럼 보이는 상자(rounded-box + bg-base-100 + 그림자 또는 회색 테두리)를 class(와 id)만으로 짠 div · section. PoE ·
+   * 게시판 · 주식 화면에 63곳이 저마다 그림자 · 테두리 색을 달리 짜 공용 카드와 모양이 갈렸다(2026-12-13). data-* · hx-* 를 다는 상자와 접는
+   * details 는 아직 대상이 아니다 - 공용 card 가 그 속성을 넘기지 못한다.
+   */
+  private static final Pattern RAW_SURFACE_BOX =
+      Pattern.compile(
+          "<(?:div|section)(?:\\s+id=\"[^\"]*\")?\\s+class=\"([^\"]*)\"(?:\\s+id=\"[^\"]*\")?\\s*>");
+
+  @Test
+  void 화면은_카드처럼_보이는_상자를_class_만으로_짜지_않는다() throws IOException {
+    List<String> out = new ArrayList<>();
+    try (Stream<Path> walk = Files.walk(JTE)) {
+      for (Path p :
+          walk.filter(x -> x.toString().endsWith(".jte"))
+              .filter(x -> !x.startsWith(JTE.resolve("_components")))
+              .filter(x -> !x.equals(JTE.resolve("dev.jte")))
+              .toList()) {
+        String[] lines = Files.readString(p, StandardCharsets.UTF_8).split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+          var m = RAW_SURFACE_BOX.matcher(lines[i]);
+          while (m.find()) {
+            List<String> t = List.of(m.group(1).split("\\s+"));
+            boolean surface =
+                t.contains("shadow-sm")
+                    || t.contains("shadow-md")
+                    || (t.contains("border")
+                        && (t.contains("border-base-200") || t.contains("border-base-300")));
+            if (t.contains("rounded-box") && t.contains("bg-base-100") && surface) {
+              out.add(JTE.relativize(p).toString().replace('\\', '/') + ":" + (i + 1));
+            }
+          }
+        }
+      }
+    }
+    assertThat(out).as("@template._components.card 로").isEmpty();
+  }
+
   @Test
   void 상세_조회_틀은_공용_filterPanel_로_그린다() throws IOException {
     assertThat(offenders(RAW_FILTER)).as("@template._components.ui.filterPanel 로").isEmpty();

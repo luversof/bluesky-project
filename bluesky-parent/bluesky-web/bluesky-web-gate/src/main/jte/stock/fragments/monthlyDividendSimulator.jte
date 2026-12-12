@@ -283,7 +283,7 @@
 		     칩 · 폼이 위아래로 밀렸다(사용자 지적 2026-10-13: 전체 ↔ 월중 · 월말 위치가 달랐다). --%>
 		<div class="space-y-6" id="monthlyDividendResults" hx-target="#monthlyDividendResults" hx-select="#monthlyDividendResults" hx-select-oob="#simulatorTabs,#monthlyDividendFilterCarrySave,#monthlyDividendFilterCarryImport" hx-swap="outerHTML show:none" hx-push-url="false" hx-replace-url="true" data-swap-anchor="#monthlyDividendCompareTable" data-swap-announce="${MessageUtil.getMessage("stock.simulator.monthly.section.table.title")}">
 			<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-				<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+				@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
 					<div class="text-xs text-base-content/60">${selectionOverviewLabel}</div>
 					<div class="mt-3 space-y-3">
 						<div class="flex items-center justify-between gap-3 text-sm">
@@ -341,8 +341,8 @@
 							@endif
 						</p>
 					</div>
-				</div>
-				<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+				`)
+				@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
 					<div class="text-xs text-base-content/60">${selectionDividendLabel}</div>
 					<div class="mt-3 space-y-3">
 						<div>
@@ -359,8 +359,8 @@
 							<div class="mt-1 font-mono font-semibold amount-value">₩${amountFormat.format(totalExpectedAnnualDividend)}</div>
 						</div>
 					</div>
-				</div>
-				<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+				`)
+				@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
 					<div class="text-xs text-base-content/60">${selectionInvestmentLabel}</div>
 					<div class="mt-3 space-y-3">
 						<div>
@@ -382,8 +382,8 @@
 							</div>
 						</div>
 					</div>
-				</div>
-				<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+				`)
+				@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
 					<div class="text-xs text-base-content/60">${selectionEfficiencyLabel}</div>
 					<div class="mt-3 space-y-3">
 						<div>
@@ -402,7 +402,7 @@
 							<div class="mt-1 font-mono font-semibold">${percentFormat.format(portfolioExpectedAnnualYieldPct)}%</div>
 						</div>
 					</div>
-				</div>
+				`)
 			</div>
 
 			<%-- 이번에 무엇을 적립할까(사용자 요청 2026-09-22). 같은 자리를 두고 겹치는 종목이 둘씩 있어 매번 고민하게 된다.

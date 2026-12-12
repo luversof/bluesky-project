@@ -35,11 +35,11 @@
 				<span class="text-xs font-mono text-base-content/60">${notables.size()}</span>
 			`)
 
-			<div class="flex flex-wrap items-center gap-1.5 rounded-box bg-base-100 p-3 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-3 flex flex-row flex-wrap items-center gap-1.5", body = @`
 				<input id="poeClusterSearch" type="search" class="input input-sm input-bordered w-full sm:w-72"
 				       placeholder="${ko ? "주요 스킬 검색 (예: 생명력, 투사체)" : "Search notables"}" autocomplete="off" aria-label="${ko ? "주요 스킬 검색" : "Search notables"}">
 				<span id="poeClusterCount" class="text-xs font-mono text-base-content/60"></span>
-			</div>
+			`)
 
 			<div class="grid gap-2 md:grid-cols-2 [&>*]:min-w-0" id="poeClusterList">
 				@for(PoeClusterNotable n : shown)

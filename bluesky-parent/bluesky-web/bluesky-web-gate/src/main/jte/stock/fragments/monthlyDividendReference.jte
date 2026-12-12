@@ -89,10 +89,9 @@
 	boolean profileReorderEnabled = "display-order".equals(profileSortValue) && "asc".equals(profileDirectionValue) && !profileWindowFiltered;
 	String profileOrderEndpoint = "/stock/dividend/monthly-reference/profile/order";
 	StringBuilder referenceListBaseUrlSb = new StringBuilder("/stock/admin?tab=monthly-reference");
-	String monthlyDividendSimulatorUrl = "/stock/simulator?tab=monthly-dividend";
-	if (selectedMonthlyDividendSymbol != null && !selectedMonthlyDividendSymbol.isEmpty()) {
-		monthlyDividendSimulatorUrl += "&symbol=" + URLEncoder.encode(selectedMonthlyDividendSymbol, StandardCharsets.UTF_8);
-	}
+	// 카드 본문(람다) 안에서 쓰므로 한 번에 정한다
+	String monthlyDividendSimulatorUrl = "/stock/simulator?tab=monthly-dividend"
+			+ (selectedMonthlyDividendSymbol != null && !selectedMonthlyDividendSymbol.isEmpty() ? "&symbol=" + URLEncoder.encode(selectedMonthlyDividendSymbol, StandardCharsets.UTF_8) : "");
 	if (selectedMonthlyDividendSymbol != null && !selectedMonthlyDividendSymbol.isEmpty()) {
 		referenceListBaseUrlSb.append("&symbol=").append(URLEncoder.encode(selectedMonthlyDividendSymbol, StandardCharsets.UTF_8));
 	}
@@ -179,7 +178,7 @@
 	@endif
 	</div>
 
-	<div class="rounded-box border border-base-300 bg-base-100 p-4 shadow-sm">
+	@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 		<div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
 			<div class="space-y-2">
 				<h2 class="text-lg font-semibold">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.title")}</h2>
@@ -188,31 +187,31 @@
 			</div>
 			<a href="${monthlyDividendSimulatorUrl}" class="btn btn-outline btn-sm">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.to.simulator")}</a>
 		</div>
-	</div>
+	`)
 
 	<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-		<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+		@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
 			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.payout.count")}</p>
 			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">${amountFormat.format(payoutCount)}</p>
 			<p class="mt-2 text-sm text-base-content/60">${selectedMonthlyDividendSymbol}</p>
-		</div>
-		<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+		`)
+		@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
 			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.latest.dividend")}</p>
 			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">₩${amountFormat.format(latestDividend)}</p>
 			<p class="mt-2 text-sm text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.per.share")}</p>
-		</div>
-		<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+		`)
+		@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
 			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.average.dividend")}</p>
 			<%-- 평균은 넷째 자리까지 구해 두고 **표시할 때 한 번만** 반올림한다. 그대로 찍으면 같은 카드가
 			     종목에 따라 ₩32.25 와 ₩106.3636 으로 갈린다(실측 2026-09-16). --%>
 			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">₩${amountFormat.format(averageDividend.setScale(2, RoundingMode.HALF_UP))}</p>
 			<p class="mt-2 text-sm text-base-content/60">${MessageFormat.format(basisRowsTemplate, averageBasisRows)}</p>
-		</div>
-		<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
+		`)
+		@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
 			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.average.taxable.ratio")}</p>
 			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">@if(averageTaxableRatio == null)<span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span>@else${percentFormat.format(averageTaxableRatio)}%@endif</p>
 			<p class="mt-2 text-sm text-base-content/60">${MessageFormat.format(basisRowsTemplate, taxableBasisRows)}</p>
-		</div>
+		`)
 	</div>
 
 	<%-- 모바일 단일 컬럼도 minmax(0,1fr) 로 못 박는다. 암시적 트랙은 auto 라

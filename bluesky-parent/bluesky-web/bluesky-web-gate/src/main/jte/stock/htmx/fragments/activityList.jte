@@ -227,7 +227,7 @@
 	}
 
 	@if(!activityMonths.isEmpty())
-		<div class="rounded-box bg-base-100 p-3 shadow-sm mb-4">
+		@template._components.card(cssClass = "mb-4", bodyClass = "p-3 block", body = @`
 			<%-- 성격이 다른 둘을 각자 축으로 그린다. 배당은 매달 꾸준하고 작고, 실현손익은 판 달에만
 				 크게 난다 - 한 축에 두면 배당이 1px 이 된다. 부호는 손익 차트에만 뜻이 있다
 				 (플러스는 벌었고 마이너스는 잃은 것이라 설명이 필요 없다).
@@ -246,7 +246,7 @@
 					</div>
 				</div>
 			</div>
-		</div>
+		`)
 	@endif
 
 	<%-- View Tabs: 캘린더/타임라인/목록 (클라이언트 사이드 전환, localStorage 유지) --%>
@@ -426,7 +426,7 @@
 		@if(activityByDate.isEmpty())
 			@template._components.emptyState(message = noActivityDataLabel, action = !isAllMode ? @`@template._components.ui.widenRangeButton()` : null)
 		@else
-			<div class="rounded-box bg-base-100 p-4 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 				<%-- 타임라인은 날짜 묶음이 쭉 이어질 뿐이라 5.5화면을 굴려도 지금이 몇 월인지 알 수 없었다
 				     (실측 2026-09-10: 이 화면의 제목 수 0, 날짜 묶음 42개). 달이 바뀌는 자리에 구역 제목을 넣는다. --%>
 				!{ YearMonth tlPrevMonth = null; }
@@ -515,7 +515,7 @@
 						</div>
 					@endfor
 				</div>
-			</div>
+			`)
 		@endif
 	</div>
 	@endif

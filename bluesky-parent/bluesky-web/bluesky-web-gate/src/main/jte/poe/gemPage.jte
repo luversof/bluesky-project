@@ -54,7 +54,7 @@
 
 				<div class="flex-1 min-w-0 sm:min-w-[20rem] space-y-4">
 					<%-- 레벨별 진행표 — 레이어에 없는 상세 정보 --%>
-					<div class="rounded-box bg-base-100 p-4 shadow-sm">
+					@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 						<h2 class="font-semibold mb-2">${MessageUtil.getMessage("poe.gems.progression")}</h2>
 						<%-- 값이 하나도 없는 열은 그리지 않는다 — PoE2 젬 상세와 같다(10-12 C283: 바알 젬 등에서 빈 열 셋이 표를 좁혀 "레벨" 머리가 두 줄로 접혔다) --%>
 						!{
@@ -94,28 +94,28 @@
 								</tbody>
 							</table>
 						</div>
-					</div>
+					`)
 
 					!{java.util.List<String> displayQuality = PoeText.lines(gem.qualityStatLinesKo(), gem.qualityStatLines());}
 					@if(displayQuality != null && !displayQuality.isEmpty())
-						<div class="rounded-box bg-base-100 p-4 shadow-sm">
+						@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 							<h2 class="font-semibold mb-2">${MessageUtil.getMessage("poe.gems.quality.title")}</h2>
 							@for(String line : displayQuality)
 								<div class="text-sm text-[#8888ff]">$unsafe{PoeText.highlightValues(line)}</div>
 							@endfor
-						</div>
+						`)
 					@endif
 
 					!{java.util.List<String> displayTags = PoeText.lines(gem.tagsKo(), gem.tags());}
 					@if(displayTags != null && !displayTags.isEmpty())
-						<div class="rounded-box bg-base-100 p-4 shadow-sm">
+						@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 							<h2 class="font-semibold mb-2">${MessageUtil.getMessage("poe.gems.tags")}</h2>
 							<div class="flex flex-wrap gap-1.5">
 								@for(String tag : displayTags)
 									<span class="badge badge-outline badge-sm">${tag}</span>
 								@endfor
 							</div>
-						</div>
+						`)
 					@endif
 				</div>
 			</div>

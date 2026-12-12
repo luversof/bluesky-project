@@ -30,7 +30,7 @@
 		<div class="space-y-4">
 			@template.poe2.header(title = pageTitle, meta = meta)
 			@template.poe.itemTabs(activeTab = "items", base = "/poe2")
-			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-3 space-y-2 block", body = @`
 				<form id="poe2ItemFilter" class="flex flex-wrap gap-2 items-center"
 				      hx-get="/poe2/htmx/items" hx-target="#poe2ItemList" hx-swap="innerHTML"
 				      hx-trigger="input changed delay:300ms, change" data-url-sync="true">
@@ -49,7 +49,7 @@
 						<button type="button" data-attr="${a[0]}" class="btn btn-xs ${"all".equals(a[0]) ? "btn-primary" : "btn-outline"}">${itemsKo ? a[1] : a[2]}</button>
 					@endfor
 				</div>
-			</div>
+			`)
 			<div id="poe2ItemList" hx-get="${initialUrl}" hx-trigger="load" hx-swap="innerHTML">
 				<div class="flex justify-center p-10"><span class="loading loading-spinner loading-lg text-primary"></span></div>
 			</div>

@@ -33,7 +33,7 @@
 	contentPoe = @`
 		<div class="space-y-4">
 			@template.poe2.header(title = pageTitle, meta = meta)
-			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-3 space-y-2 block", body = @`
 				<form id="poe2AugmentFilter" class="flex flex-wrap gap-2 items-center"
 				      hx-get="/poe2/htmx/augments" hx-target="#poe2AugmentList" hx-swap="innerHTML"
 				      hx-trigger="input changed delay:300ms, change" data-url-sync="true">
@@ -55,7 +55,7 @@
 						<button type="button" class="poe-chip ${c.key().equals(activeClass) ? "poe-chip-active" : ""}" data-chip-value="${c.key()}">${PoeText.name(c.ko(), c.enName())}</button>
 					@endfor
 				</div>
-			</div>
+			`)
 			<div id="poe2AugmentList" hx-get="${initialUrl}" hx-trigger="load" hx-swap="innerHTML">
 				<div class="flex justify-center p-10"><span class="loading loading-spinner loading-lg text-primary"></span></div>
 			</div>

@@ -41,7 +41,7 @@
 			`)
 
 			<%-- 타입 칩 + 검색 — 클라이언트 필터(데이터 169건이라 서버 왕복 불필요) --%>
-			<div class="flex flex-wrap items-center gap-1.5 rounded-box bg-base-100 p-3 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-3 flex flex-row flex-wrap items-center gap-1.5", body = @`
 				<a class="poe-chip badge badge-primary cursor-pointer" data-tattoo-type-chip="">${ko ? "전체" : "All"}</a>
 				@for(var t : typeLabels.entrySet())
 					<a class="poe-chip badge badge-ghost cursor-pointer" data-tattoo-type-chip="${t.getKey()}">${t.getValue()}</a>
@@ -49,7 +49,7 @@
 				<input id="poeTattooSearch" type="search" class="input input-sm input-bordered w-full sm:w-64 sm:ml-2"
 				       placeholder="${ko ? "문신 검색 (예: 화염, 토템)" : "Search tattoos"}" autocomplete="off" aria-label="${ko ? "문신 검색" : "Search tattoos"}">
 				<span id="poeTattooCount" class="text-xs font-mono text-base-content/60"></span>
-			</div>
+			`)
 
 			<div class="grid gap-2 md:grid-cols-2 [&>*]:min-w-0" id="poeTattooList">
 				@for(PoeTattoo t : tattoos)

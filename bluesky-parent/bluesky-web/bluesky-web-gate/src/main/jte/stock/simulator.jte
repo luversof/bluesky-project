@@ -207,7 +207,7 @@
 				</script>
 			@endif
 
-			<div class="rounded-box border border-base-300 bg-base-100 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-0 block", body = @`
 				<div class="flex flex-col gap-6 px-6 py-6 lg:flex-row lg:items-end lg:justify-between">
 					<div class="space-y-3">
 						<div class="badge badge-primary badge-outline h-auto min-h-6 whitespace-normal py-0.5 text-center badge-sm">${toolTitle}</div>
@@ -219,7 +219,7 @@
 						<p class="mt-2">${storageNote}</p>
 					</div>
 				</div>
-			</div>
+			`)
 
 			<%-- 이 탭들은 주소를 바꾸는 링크다(역할은 tab 이 아니라 링크). 지금 어느 탭인지 시각 스타일로만
 			     알렸다 - 실측 2026-09-12: role/aria-selected/aria-current 가 모두 없어 낭독기에는 링크 셋으로만

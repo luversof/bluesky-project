@@ -71,7 +71,7 @@
 						boolean hasCrit = gem.levels().stream().anyMatch(l -> l.critChance() != null && l.critChance() > 0);
 						boolean hasReq = gem.levels().stream().anyMatch(l -> l.requiredLevel() != null);
 					}
-					<div class="flex-1 min-w-0 sm:min-w-[20rem] rounded-box bg-base-100 p-4 shadow-sm">
+					@template._components.card(cssClass = "flex-1 min-w-0 sm:min-w-[20rem]", bodyClass = "p-4 block", body = @`
 						<h2 class="font-semibold mb-2">${MessageUtil.getMessage("poe.gems.progression")}</h2>
 						<div class="overflow-x-auto">
 							<table class="table table-xs">
@@ -108,7 +108,7 @@
 								</tbody>
 							</table>
 						</div>
-					</div>
+					`)
 				@endif
 				<%-- 태그(PoE1 젬 화면과 같은 칸, 10-12 C265 짝 맞춤) --%>
 				!{java.util.List<String> displayTags = PoeText.lines(gem.tagsKo(), gem.tags());}

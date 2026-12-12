@@ -35,7 +35,7 @@
 			</div>
 			<div id="poe2TreeShell" class="space-y-3">
 			<%-- 툴바 — PoE1 과 같은 모바일 "도구" 접기(details.poe-tools · 데스크톱 펼침은 common.ts). 포인트는 접힘과 무관하게 밖에 둔다(10-12 C271) --%>
-			<div class="flex items-start gap-2 rounded-box bg-base-100 p-3 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-3 flex flex-row items-start gap-2", body = @`
 			<details class="poe-tools min-w-0 flex-1">
 				<summary class="btn btn-sm btn-outline sm:hidden">${MessageUtil.getMessage("poe.tree.tool.toggle")}</summary>
 				<div class="flex flex-wrap items-center gap-2 pt-2 sm:pt-0">
@@ -84,7 +84,7 @@
 				</div>
 			</details>
 				<span id="poe2TreePoints" class="min-w-0 self-center text-sm text-base-content/70" aria-live="polite"></span>
-			</div>
+			`)
 			<%-- 주얼 칸에 꽂을 고유 주얼(10-03 C73) — tree2.js 가 주얼 칸 우클릭 메뉴에서 쓴다. 옵션 줄은 연결 없이 찍기 규칙(From Nothing · 고리)에 쓴다 --%>
 			<datalist id="poe2TreeJewelList">@for(Poe2.Unique tj : treeJewels)<option value="${tj.slug()}" data-name="${tj.name()}" data-name-ko="${tj.nameKo() != null ? tj.nameKo() : tj.name()}" data-kw="${net.luversof.web.gate.poe2.Poe2View.keywordData(tj.keywords())}" data-explicits="${tj.explicits() == null ? "" : String.join("\n", tj.explicits())}" data-explicits-ko="${tj.explicitsKo() == null ? "" : String.join("\n", tj.explicitsKo())}" data-radius="${tj.radius() != null ? tj.radius() : ""}"></option>@endfor</datalist>
 			<%-- 변형(From Nothing 핵심 · Controlled Metamorphosis 고리 · 장대한 파장 …) — 고르기 창의 둘째 단계(10-03 C74) --%>

@@ -29,7 +29,7 @@
 		<div class="space-y-4">
 			@template.poe2.header(title = pageTitle, meta = meta)
 			@template.poe.itemTabs(activeTab = "uniques", base = "/poe2")
-			<div class="space-y-2 rounded-box bg-base-100 p-3 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-3 space-y-2 block", body = @`
 				<form id="poe2UniqueFilter" class="flex flex-wrap gap-2 items-center"
 				      hx-get="/poe2/htmx/uniques" hx-target="#poe2UniqueList" hx-swap="innerHTML"
 				      hx-trigger="input changed delay:300ms, change" data-url-sync="true">
@@ -39,7 +39,7 @@
 				</form>
 				<%-- 분류별 줄 + 줄 이름 — PoE1 고유 목록과 같은 모양(10-01: 한 줄에 전부 늘어놓았다) --%>
 				@template.poe2.classChips(classes = classes, target = "#poe2UniqueFilter", activeClass = activeClass)
-			</div>
+			`)
 			<div id="poe2UniqueList" hx-get="${initialUrl}" hx-trigger="load" hx-swap="innerHTML">
 				<div class="flex justify-center p-10"><span class="loading loading-spinner loading-lg text-primary"></span></div>
 			</div>

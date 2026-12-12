@@ -242,10 +242,10 @@
 	@if(timeSeries != null && !timeSeries.isEmpty() && chartFormatter != null)
 		<div>
 			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
-			<div class="bg-base-100 rounded-box border border-base-200 p-4">
+			@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 				@template.stock.htmx.fragments.components.chartScaleToggle(canvasId = "accountDetailChart")
 				<div class="chart-box h-64"><canvas id="accountDetailChart" role="img" aria-label="${MessageUtil.getMessage("stock.item.detail.chart.title")}" class="amount-chart"></canvas></div>
-			</div>
+			`)
 			<p class="text-xs text-base-content/60 mt-1">${MessageUtil.getMessage("stock.account.detail.chart.click.hint")}</p>
 		</div>
 		<%-- 보유 스냅샷 키보드 경로(실측 2026-09-09): 차트 점 클릭은 마우스 전용이라 같은 조각을 날짜 입력으로도 부른다. --%>

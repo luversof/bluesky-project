@@ -47,10 +47,10 @@
 							double v = s.value();
 							String shown = move ? String.format("%+.1f%%", (v - 1) * 100) : pct ? String.format("%.0f%%", v) : Math.abs(v) >= 100 || v == Math.rint(v) ? String.format("%,.0f", v) : String.format("%.2f", v);
 						}
-						<div class="rounded-box border border-base-200 bg-base-100 px-3 py-2">
+						@template._components.card(cssClass = "", bodyClass = "px-3 py-2 block", body = @`
 							<div class="text-xs text-base-content/60">${label}</div>
 							<div class="font-mono text-sm font-semibold">${shown}</div>
-						</div>
+						`)
 					@endfor
 				</div>
 			</div>

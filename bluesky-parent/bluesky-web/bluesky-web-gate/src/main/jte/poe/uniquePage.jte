@@ -49,7 +49,7 @@
 				@template.poe.htmx.uniqueVariants(item = item, base = base, variant = variant, oob = false)
 
 				<div class="flex-1 min-w-0 sm:min-w-[20rem] space-y-4">
-					<div class="rounded-box bg-base-100 p-4 shadow-sm">
+					@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 						<h2 class="font-semibold mb-2">${MessageUtil.getMessage("poe.uniques.info")}</h2>
 						<table class="table table-xs [overflow-wrap:anywhere]">
 							<tbody>
@@ -82,21 +82,23 @@
 								@endif
 							</tbody>
 						</table>
-					</div>
+					`)
 
 					<%-- 영문 원문도 **지금 보고 있는 변형** 기준이어야 한다 — 툴팁은 화염인데 원문만 카오스면 같은 화면이 서로 다른 말을 한다 --%>
 					!{
-						java.util.List<String> engMods = item.explicits();
+						java.util.List<String> engModsPick = item.explicits();
 						if (variant != null && item.variants() != null) {
 							for (var v : item.variants()) {
-								if (v.index() == variant.intValue()) engMods = v.explicits();
+								if (v.index() == variant.intValue()) engModsPick = v.explicits();
 							}
 						}
+						// 카드 본문(람다) 안에서 쓰므로 다시 대입하지 않는 변수로 넘긴다
+						java.util.List<String> engMods = engModsPick;
 					}
 					<%-- 인게임 "삿된 XXX" — 이 유니크의 기존 모드를 대체하는 옵션 풀.
 					     아이템마다 붙을 수 있는 옵션이 정해져 있어서, 아이템 화면에 함께 있어야 쓸모가 있다. --%>
 					@if(foulborn != null && !foulborn.isEmpty())
-						<div class="rounded-box bg-base-100 p-4 shadow-sm">
+						@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 							<div class="mb-2 flex flex-wrap items-baseline gap-2">
 								<h2 class="font-semibold text-fuchsia-500">${ko ? "삿된 고유 속성" : "Foulborn Unique Modifiers"}</h2>
 								<span class="text-xs font-mono text-base-content/60">${foulborn.stream().mapToInt(g -> g.mods().size()).sum()}</span>
@@ -106,16 +108,16 @@
 							<%-- 원본 → 삿된 대비. 인게임 색(삿된 #CD2285)과 취소선으로 "무엇이 밀려나는지" 를 그대로 보여준다 --%>
 							!{ java.util.List<net.luversof.web.gate.poe.dto.PoeFoulbornGroup.FoulbornMod> foulMods = foulborn.stream().flatMap(g -> g.mods().stream()).toList(); }
 							@template.poe.htmx.foulbornOptions(mods = foulMods)
-						</div>
+						`)
 					@endif
 
 					@if(ko && engMods != null && !engMods.isEmpty())
-						<div class="rounded-box bg-base-100 p-4 shadow-sm">
+						@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 							<h2 class="font-semibold mb-2">옵션 원문 (영문)</h2>
 							@for(String line : engMods)
 								<div class="text-xs text-base-content/60 whitespace-pre-line">${line}</div>
 							@endfor
-						</div>
+						`)
 					@endif
 				</div>
 			</div>

@@ -32,7 +32,7 @@
 			</div>
 			<div id="poe2TreeShell" class="space-y-3">
 			<%-- 툴바 — PoE1 과 같은 모바일 "도구" 접기(details.poe-tools · 데스크톱 펼침은 common.ts). 포인트는 접힘과 무관하게 밖에 둔다(10-12 C271) --%>
-			<div class="flex items-start gap-2 rounded-box bg-base-100 p-3 shadow-sm">
+			@template._components.card(cssClass = "", bodyClass = "p-3 flex flex-row items-start gap-2", body = @`
 			<details class="poe-tools min-w-0 flex-1">
 				<summary class="btn btn-sm btn-outline sm:hidden">${MessageUtil.getMessage("poe.tree.tool.toggle")}</summary>
 				<div class="flex flex-wrap items-center gap-2 pt-2 sm:pt-0">
@@ -53,7 +53,7 @@
 				</div>
 			</details>
 				<span id="poe2TreePoints" class="min-w-0 self-center text-sm text-base-content/70" aria-live="polite"></span>
-			</div>
+			`)
 			<div class="relative">
 				<canvas id="poe2TreeCanvas" class="w-full h-[72vh] rounded-box shadow-sm cursor-grab touch-none" style="background:#0e1116"
 				        data-locale="${PoeText.isKorean() ? "ko" : "en"}" data-tree-src="/poe-data/poe2/atlas-tree.json${net.luversof.web.gate.poe.config.PoeDataVersion.q("/poe-data/poe2/atlas-tree.json")}" data-sprite-base="/poe-data/poe2/atlas-sprites/"

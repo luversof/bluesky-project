@@ -52,7 +52,7 @@
 			default -> k;
 		};
 	}
-	<div class="mt-2 rounded-box bg-base-100 px-3 py-2 text-xs space-y-1 border border-base-200">
+	@template._components.card(cssClass = "mt-2", bodyClass = "px-3 py-2 text-xs space-y-1 block", body = @`
 		<div class="flex flex-wrap items-center gap-2">
 			<span class="text-base-content/60">${MessageUtil.getMessage("poe.sim.archetype")}</span>
 			<span class="badge badge-sm ${leanCls}">${leanLabel}</span>
@@ -134,5 +134,5 @@
 			</div>
 		@endif
 		<div class="text-2xs text-base-content/60">${ko ? "poe.ninja 96레벨+ 실빌드 전 컬럼 — 이상치 캐릭터 제외 후 중앙값. 이 성향에 맞춰 시뮬이 강점 축을 밉니다" : "poe.ninja lv96+ all columns — median after dropping outlier characters; sim pushes this build's strong axis"}</div>
-	</div>
+	`)
 @endif
