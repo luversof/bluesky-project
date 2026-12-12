@@ -192,6 +192,20 @@ class UiComponentConsistencyTest {
     assertThat(out).containsExactly("poe/regexPanel.jte");
   }
 
+  /** PoE1 · PoE2 데이터 관리 화면은 본문 poe/adminPanel 하나를 쓴다(2026-12-13). */
+  @Test
+  void 데이터_관리_화면_본문은_공용_adminPanel_하나() throws IOException {
+    List<String> out = new ArrayList<>();
+    try (Stream<Path> walk = Files.walk(JTE)) {
+      for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
+        if (Files.readString(p, StandardCharsets.UTF_8).contains("data-poe-artifacts")) {
+          out.add(JTE.relativize(p).toString().replace('\\', '/'));
+        }
+      }
+    }
+    assertThat(out).containsExactly("poe/adminPanel.jte");
+  }
+
   /**
    * 설명 아이콘(원 안 물음표)은 공용 helpIcon 하나로 그린다. 값 설명(ui/infoTip)만 ⓘ 를 따로 그려 도움말 단추와 모양이 갈렸다(2026-12-13).
    */
