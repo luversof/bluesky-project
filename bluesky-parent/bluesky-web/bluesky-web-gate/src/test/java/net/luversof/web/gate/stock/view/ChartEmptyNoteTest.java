@@ -41,7 +41,7 @@ class ChartEmptyNoteTest {
     // 감추기만 하고 안내를 안 넣으면 카드가 텅 빈다.
     int at = charts.indexOf("function renderChartEmptyNote");
     String body = charts.substring(at, charts.indexOf("StockCharts.renderChartEmptyNote", at));
-    assertThat(body).contains("createElement");
+    assertThat(body).as("공용 빈 상태(common.ts emptyStateNode)로 그린다").contains("emptyStateNode(");
     assertThat(body).contains("textContent");
     assertThat(body).as("자료가 생기면 안내를 걷어내야 한다").contains("removeChild");
   }
@@ -104,8 +104,16 @@ class ChartEmptyNoteTest {
         assertThat(className).as(path + " 의 안내 글자").doesNotContain("opacity-40");
         at += 7;
       }
-      assertThat(source).contains("text-xs text-base-content/70");
+      assertThat(source).as("공용 빈 상태로 그린다").contains("emptyStateNode(");
     }
+    // 2026-12-12 부터 글자는 공용 emptyState 가 그린다 - 글자는 흐리게 하지 않고(/60, base-200 위 4.83:1), 꾸밈 아이콘만
+    // opacity-40.
+    String component = read(java.nio.file.Path.of("src/main/jte/_components/emptyState.jte"));
+    assertThat(component)
+        .contains("text-center text-base-content/60")
+        .contains("<div class=\"text-sm\" data-empty-text>")
+        .contains(
+            "class=\"h-8 w-8 opacity-40\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" aria-hidden=\"true\"");
   }
 
   @Test

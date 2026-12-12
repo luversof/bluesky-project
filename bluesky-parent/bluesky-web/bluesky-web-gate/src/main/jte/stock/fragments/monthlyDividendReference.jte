@@ -412,7 +412,7 @@
 					</div>
 					<div id="monthlyDividendProfileOrderStatus" class="hidden">@template._components.alert(tone = "success", cssClass = "", hook = "profile-order-success", hidden = true)@template._components.alert(cssClass = "", hook = "profile-order-error", hidden = true)</div>
 					@if(monthlyDividendProfiles == null || monthlyDividendProfiles.isEmpty())
-						<div class="rounded-box border border-dashed border-base-300 bg-base-50 px-6 py-10 text-center text-sm text-base-content/60" data-profile-list-empty>${profileWindowFiltered ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.window.empty") : MessageUtil.getMessage("stock.page.dividend.monthly.reference.empty")}</div>
+						@template._components.emptyState(message = profileWindowFiltered ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.window.empty") : MessageUtil.getMessage("stock.page.dividend.monthly.reference.empty"), boxed = true)
 					@else
 						<div class="overflow-x-auto">
 							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.title")}">
@@ -559,7 +559,7 @@
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.list.desc")}</p>
 					</div>
 					@if(monthlyDividendPayouts == null || monthlyDividendPayouts.isEmpty())
-						<div class="rounded-box border border-dashed border-base-300 bg-base-50 px-6 py-10 text-center text-sm text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.empty")}</div>
+						@template._components.emptyState(message = MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.empty"), boxed = true)
 					@else
 						<div class="overflow-x-auto">
 							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.list.title")}">

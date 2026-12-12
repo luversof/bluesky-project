@@ -308,7 +308,7 @@
 	<div>
 		<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.account.detail.holdings.title")}</h2>
 		@if(holdings == null || holdings.isEmpty())
-			<div class="bg-base-200 rounded-box p-6 text-center text-sm text-base-content/60">${MessageUtil.getMessage("stock.account.detail.empty.holdings")}</div>
+			@template._components.emptyState(message = MessageUtil.getMessage("stock.account.detail.empty.holdings"), boxed = true, padding = "py-6")
 		@else
 			@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
 				<div class="overflow-x-auto">

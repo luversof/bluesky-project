@@ -241,5 +241,7 @@
 	})();
 	</script>
 
+	<%-- 스크립트가 그리는 빈 상태(차트 · 범례 · 시뮬레이터 표)도 공용 emptyState 모양 - common.ts emptyStateNode 가 복제한다 --%>
+	<template data-empty-state>@template._components.emptyState(message = "", padding = "py-4")</template>
 </body>
 </html>

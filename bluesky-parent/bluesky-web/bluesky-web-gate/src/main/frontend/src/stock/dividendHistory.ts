@@ -573,7 +573,7 @@ interface MonthRange {
             const legend = document.getElementById('donutLegend');
             if (d.labels.length === 0) {
                 canvasEl.style.display = 'none';
-                if (legend) legend.innerHTML = '<div class="text-xs text-base-content/70 pt-4 text-center">' + noPeriodHistoryLabel + '</div>';
+                if (legend) legend.replaceChildren(emptyStateNode(noPeriodHistoryLabel));
                 return;
             }
             if (canvasEl.parentElement) canvasEl.parentElement.style.display = '';

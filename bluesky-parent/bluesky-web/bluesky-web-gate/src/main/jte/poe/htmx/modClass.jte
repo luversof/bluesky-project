@@ -20,7 +20,7 @@
 }
 
 @if(mods == null)
-	<div class="p-6 text-center text-base-content/60">${ko ? "이 아이템 종류의 옵션 데이터가 없습니다." : "No mods for this class."}</div>
+	@template._components.emptyState(message = ko ? "이 아이템 종류의 옵션 데이터가 없습니다." : "No mods for this class.", padding = "py-6")
 @else
 	!{
 		String clsEnc = java.net.URLEncoder.encode(mods.itemClass(), java.nio.charset.StandardCharsets.UTF_8);

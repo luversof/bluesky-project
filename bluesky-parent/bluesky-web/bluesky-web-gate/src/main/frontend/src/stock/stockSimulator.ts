@@ -1413,7 +1413,7 @@ const simMilestonesPlugin = {
 		if (!yearlyRecords.length) {
 			elements.yearlyTableBody.innerHTML = `
 				<tr>
-					<td colspan="12" class="py-8 text-center text-sm text-base-content/60">${i18n.emptyTable}</td>
+					<td colspan="12">${emptyStateNode(i18n.emptyTable).outerHTML}</td>
 				</tr>`;
 			return;
 		}
@@ -1470,7 +1470,7 @@ function renderMonthlyDetailsTable(record) {
 			? record.monthlyRecords
 			: [];
 		if (!monthlyRecords.length) {
-			return `<div class="rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm text-base-content/60">${escapeHtml(i18n.emptyMonthlyTable)}</div>`;
+			return emptyStateNode(i18n.emptyMonthlyTable).outerHTML;
 		}
 
 		// 표 이름(aria-label)에 연도를 넣는다 - 연도마다 표가 하나씩이라 이름이 같으면 구분이 안 된다(실측 2026-09-09: 이름 없는 표 42개가 전부 이 표).

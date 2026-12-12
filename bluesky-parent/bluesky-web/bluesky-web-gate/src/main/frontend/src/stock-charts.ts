@@ -829,13 +829,11 @@ function renderChartEmptyNote(
 	canvas.style.display = "none";
 	let note = existing;
 	if (!note) {
-		note = document.createElement("div");
+		note = emptyStateNode(message, "h-full");
 		note.id = noteId;
-		note.className =
-			"text-xs text-base-content/70 h-full flex items-center justify-center text-center";
 		(canvas.parentElement || document.body).appendChild(note);
 	}
-	note.textContent = message;
+	(note.querySelector("[data-empty-text]") ?? note).textContent = message;
 	return true;
 }
 StockCharts.renderChartEmptyNote = renderChartEmptyNote;
@@ -1125,10 +1123,7 @@ StockCharts.initDonutFromData = function (
 			const emptyText = isProfitMode
 				? appMessage("stockChartMessageNoSellData", "No sell trades in this period.")
 				: appMessage("stockChartMessageNoBuyData", "No buy trades in this period.");
-			const holder = document.createElement("div");
-			holder.className = "text-xs text-base-content/70 pt-4 text-center";
-			holder.textContent = emptyText;
-			legendEl.replaceChildren(holder);
+			legendEl.replaceChildren(emptyStateNode(emptyText));
 		}
 		return null;
 	}

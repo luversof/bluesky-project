@@ -50,6 +50,14 @@ const canvas = makeEl("monthlyBarChart", "canvas");
 host.appendChild(canvas);
 globalThis.document = makeDoc([host, canvas]);
 globalThis.document.documentElement = makeEl("html");
+// 공용 빈 상태(common.ts emptyStateNode)는 common.js 에 있다 - 여기서는 글만 담는 요소로 흉내 낸다.
+globalThis.emptyStateNode = (message) => {
+	const el = globalThis.document.createElement("div");
+	el.textContent = message;
+	el.querySelector = () => null;
+	el.classList = { add: noop };
+	return el;
+};
 
 await import("../../resources/static/js/stock-charts.js");
 const api = globalThis.StockCharts;

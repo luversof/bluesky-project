@@ -13,6 +13,17 @@ function appLocale(): string {
 	);
 }
 (globalThis as any).appLocale = appLocale;
+
+// 스크립트가 그리는 빈 상태도 공용 emptyState(jte) 모양 - 레이아웃의 <template data-empty-state> 를 복제해 글만 채운다.
+// 차트 상자 · 범례 · 시뮬레이터 표가 저마다 "text-center text-base-content/70" 글자를 따로 만들어 아이콘 · 여백이 갈렸다(2026-12-12).
+function emptyStateNode(message: string, extraClass = ""): HTMLElement {
+	const template = document.querySelector<HTMLTemplateElement>("template[data-empty-state]");
+	const node = (template?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined) ?? document.createElement("div");
+	(node.querySelector("[data-empty-text]") ?? node).textContent = message;
+	if (extraClass) node.classList.add(...extraClass.split(" "));
+	return node;
+}
+(globalThis as any).emptyStateNode = emptyStateNode;
 (globalThis as any).__appLocaleInternals = { appLocale };
 
 // 페이지 간 크로스페이드(main.css 의 @view-transition)는 브라우저가 쪽마다 전환을 만든다. 옛 쪽 스냅샷이 늦어 새 쪽이 먼저

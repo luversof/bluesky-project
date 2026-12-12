@@ -43,6 +43,8 @@ function makeDom(configDataset) {
 		body: { dataset: {} },
 		documentElement: { lang: "en" },
 	};
+	// 공용 빈 상태(common.ts emptyStateNode)는 common.js 에 있다 - 여기서는 글만 담는 요소로 흉내 낸다.
+	globalThis.emptyStateNode = (message) => ({ textContent: message, classList: { add() {} }, querySelector: () => null });
 	// 이 모듈은 window 에 붙는다(classic <script> 로 로드되기 때문).
 	globalThis.window = globalThis.window ?? globalThis;
 	return nodes;

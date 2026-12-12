@@ -419,7 +419,7 @@
 	     자료가 유실된 것과 보유가 없는 것은 다르다.
 	     형제 문구(매매 · 배당 · 주가)와 달리 "이 기간에는" 을 붙이지 않는다 - 이 표는 기간과 무관한 현재 보유 스냅샷이다. --%>
 		@if(accountHoldings == null || accountHoldings.isEmpty())
-			<div class="bg-base-200 rounded-box p-6 text-center text-sm text-base-content/60">${MessageUtil.getMessage("stock.item.detail.empty.account.holdings")}</div>
+			@template._components.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.account.holdings"), boxed = true, padding = "py-6")
 		@else
 			@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
 				<div class="overflow-x-auto">
