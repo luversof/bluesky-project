@@ -125,15 +125,8 @@
 
 	// Detail search filter labels (reuse realized-profit keys)
 	String detailSearchLabel = MessageUtil.getMessage("common.label.detail") + " " + MessageUtil.getMessage("common.button.search");
-	String periodLabel = MessageUtil.getMessage("common.label.period");
 	String accountLabel = MessageUtil.getMessage("common.label.account");
 	String stockNameLabel = MessageUtil.getMessage("stock.activity.label.stock.name");
-	String tagLabel = MessageUtil.getMessage("common.label.tag");
-	String tagHelperLabel = MessageUtil.getMessage("stock.filter.tag.helper");
-	String tagSummaryLabel = MessageUtil.getMessage("stock.filter.tag.summary.selected");
-	String allLabel = MessageUtil.getMessage("common.label.all");
-	String searchLabel = MessageUtil.getMessage("common.button.search");
-	String resetLabel = MessageUtil.getMessage("common.button.reset");
 }
 
 @template._components.card(id = "assetGrowthFragment", bodyClass = "p-0 gap-0", cssClass = "", body = @`
@@ -184,94 +177,29 @@
 			@endif
 		@endif
 
-		@template._components.ui.filterPanel(
-			label = detailSearchLabel,
-			active = (selectedAccountIds != null && !selectedAccountIds.isEmpty()) || (selectedStockItemIds != null && !selectedStockItemIds.isEmpty()) || (selectedStockTags != null && !selectedStockTags.isEmpty()),
-			badge = @`@template.stock.htmx.fragments.components.filterBadge(
-					selectedAccountIds = selectedAccountIds,
-					selectedStockItemIds = selectedStockItemIds,
-					selectedStockTags = selectedStockTags
-				)`,
-			body = @`
-			<form id="assetGrowthSearchForm" class="filter-panel"
-				  hx-get="/stock/htmx/asset-growth/view"
-				  hx-target="#assetGrowthFragment"
-				  hx-select="#assetGrowthFragment"
-				  hx-swap="outerHTML"
-				  hx-trigger="submit">
-				<div class="filter-grid">
-					<div class="form-control w-full">
-						<label class="label p-1" id="filterPeriodLabel"><span class="label-text text-xs">${periodLabel}</span></label>
-						<div class="join w-full" role="group" aria-labelledby="filterPeriodLabel">
-							<input type="date" name="assetUiStartDate" aria-label="${MessageUtil.getMessage("common.label.date.start")}" id="assetStartDateInput" class="input input-sm input-bordered join-item w-1/2" value="${startLocal != null ? startLocal.toString() : ""}">
-							<input type="date" name="assetUiEndDate" aria-label="${MessageUtil.getMessage("common.label.date.end")}" id="assetEndDateInput" class="input input-sm input-bordered join-item w-1/2" value="${endDisplayLocal != null ? endDisplayLocal.toString() : ""}">
-						</div>
-					</div>
-
-					<div class="form-control w-full">
-						<label class="label p-1" for="filterAccountSelect"><span class="label-text text-xs">${accountLabel}</span></label>
-						<select id="filterAccountSelect" name="accountIdList" class="select select-bordered w-full max-h-40 overflow-auto select-sm" multiple size="${Math.min(accountList != null ? accountList.size() + 1 : 1, 7)}" data-max-visible="7">
-							<option value="">${allLabel}</option>
-							@if(accountList != null)
-								@for(Account account : accountList)
-									<option value="${account.id().toString()}" selected="${selectedAccountIds != null && selectedAccountIds.contains(account.id())}">${account.name()}</option>
-								@endfor
-							@endif
-						</select>
-					</div>
-
-					<div class="form-control w-full">
-						<label class="label p-1" for="filterStockSelect"><span class="label-text text-xs">${stockNameLabel}</span></label>
-						<select id="filterStockSelect" name="stockItemIdList" class="select select-bordered w-full max-h-40 overflow-auto bg-base-100 select-sm" multiple size="${Math.min(stockItemList != null ? stockItemList.size() + 1 : 1, 7)}" data-max-visible="7">
-							<option value="">${allLabel}</option>
-							@if(stockItemList != null)
-								@for(StockItem stockItem : stockItemList)
-									!{String stockItemTags = stockItem.tags() != null ? String.join("|", stockItem.tags()) : "";}
-									<option value="${stockItem.id().toString()}"
-											selected="${selectedStockItemIds != null && selectedStockItemIds.contains(stockItem.id())}"
-											data-stock-tags="${stockItemTags}">${stockItem.name()}</option>
-								@endfor
-							@endif
-						</select>
-					</div>
-
-					<div class="contents">
-						@template.stock.htmx.fragments.components.stockSelectionPanel(
-							tagLabel = tagLabel,
-							allLabel = allLabel,
-							helperLabel = tagHelperLabel,
-							selectedTagSummaryLabel = tagSummaryLabel,
-							stockTagList = stockTagList,
-							selectedStockTags = selectedStockTags,
-							stockItemList = stockItemList
-						)
-
-						<div class="flex justify-end gap-2 xl:self-end">
-							<button type="button" class="btn btn-sm btn-primary" data-selection-save="true"
-								hx-get="/stock/htmx/asset-growth/view"
-								hx-target="#assetGrowthFragment"
-								hx-select="#assetGrowthFragment"
-								hx-swap="outerHTML"
-								hx-include="#assetGrowthSearchForm">${searchLabel}</button>
-							<button type="button" class="btn btn-sm text-xs btn-outline"
-								hx-get="/stock/htmx/asset-growth/view"
-								hx-target="#assetGrowthFragment"
-								hx-select="#assetGrowthFragment"
-								hx-swap="outerHTML"
-								hx-include="#assetGrowthSearchForm"
-								data-selection-reset="true">${resetLabel}</button>
-						</div>
-					</div>
-				</div>
-				<input type="hidden" name="startDate" id="assetStartInstantInput" value="${startDate != null ? startDate.toString() : ""}">
-				<input type="hidden" name="endDate" id="assetEndInstantInput" value="${endDate != null ? endDate.toString() : ""}">
-				<input type="hidden" name="timeZone" id="assetTimeZoneInput" value="${timeZone != null ? timeZone : ""}">
-				<input type="hidden" name="rangeMode" id="assetRangeModeInput" value="${rangeMode != null ? rangeMode : ""}">
-				@if(coreHoldingExcluded)
-					<input type="hidden" name="excludeCore" value="true">
-				@endif
-			</form>
-		`)
+		@template.stock.htmx.fragments.components.listSearchForm(
+			formId = "assetGrowthSearchForm",
+			contentUrl = "/stock/htmx/asset-growth/view",
+			fragmentId = "assetGrowthFragment",
+			idPrefix = "asset",
+			summaryLabel = detailSearchLabel,
+			accountLabel = accountLabel,
+			stockLabel = stockNameLabel,
+			accountList = accountList,
+			stockItemList = stockItemList,
+			stockTagList = stockTagList,
+			selectedAccountId = null,
+			selectedStockItemId = null,
+			selectedAccountIds = selectedAccountIds,
+			selectedStockItemIds = selectedStockItemIds,
+			selectedStockTags = selectedStockTags,
+			startDate = startDate,
+			endDate = endDate,
+			timeZone = timeZone,
+			rangeMode = rangeMode,
+			zone = zone,
+			extraFields = coreHoldingExcluded ? @`<input type="hidden" name="excludeCore" value="true">` : null
+		)
 
 		<script type="module" src="/js/stock/assetGrowth.js"></script>
 

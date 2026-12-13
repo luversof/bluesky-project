@@ -35,6 +35,8 @@
 @param ZoneId zone
 <%-- 활동 목록만: 아직 렌더되지 않은 뷰로 전환할 때 common.js 가 조회 버튼(data-activity-refresh)을 눌러 다시 받는다. --%>
 @param boolean activityRefresh = false
+<%-- 화면만의 숨은 입력 칸(자산 성장의 핵심 보유 제외 excludeCore 등). 폼과 함께 보내져 기간 · 조건을 바꿔도 유지된다. --%>
+@param gg.jte.Content extraFields = null
 
 !{
 	String periodLabel = MessageUtil.getMessage("common.label.period");
@@ -136,6 +138,7 @@
 		<input type="hidden" name="endDate" id="${idPrefix}EndInstantInput" value="${endDate != null ? endDate.toString() : ""}">
 		<input type="hidden" name="timeZone" id="${idPrefix}TimeZoneInput" value="${timeZone != null ? timeZone : ""}">
 		<input type="hidden" name="rangeMode" id="${idPrefix}RangeModeInput" value="${rangeMode != null ? rangeMode : ""}">
+		@if(extraFields != null)${extraFields}@endif
 
 	</form>
 	`)

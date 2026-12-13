@@ -24,9 +24,8 @@ class DetailFilterDefaultTest {
 
   private static final List<Path> FORMS =
       List.of(
-          // 배당 · 매매 · 활동(2026-10-22 에 한 조각으로 합쳤다)
-          Path.of("src/main/jte/stock/htmx/fragments/components/listSearchForm.jte"),
-          Path.of("src/main/jte/stock/htmx/asset-growth.jte"));
+          // 배당 · 매매 · 활동(2026-10-22 에 한 조각으로 합쳤다), 자산 성장(2026-12-13 에 합류)
+          Path.of("src/main/jte/stock/htmx/fragments/components/listSearchForm.jte"));
 
   /** 틀은 공용 컴포넌트가 낸다(2026-12-01). 주식 화면은 open 을 넘기지 않고, 컴포넌트는 기본이 접힘 · 적용 여부를 싣는다. */
   private static final Path PANEL = Path.of("src/main/jte/_components/ui/filterPanel.jte");

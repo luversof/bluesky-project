@@ -231,6 +231,30 @@ class UiComponentConsistencyTest {
   }
 
   /**
+   * 주식 목록의 상세 조회 폼(기간 · 계좌 · 종목 · 태그)은 공용 listSearchForm 하나, 패시브 · 아틀라스 트리의 버전 머리는 공용
+   * poe/treeHeader 하나로 그린다. 자산 성장 화면이 폼을, 아틀라스 화면이 트리 화면을 통째로 베껴 두 벌씩이었다(2026-12-13).
+   */
+  @Test
+  void 상세_조회_폼과_트리_버전_머리는_공용_조각_하나() throws IOException {
+    List<String> form = new ArrayList<>();
+    List<String> header = new ArrayList<>();
+    try (Stream<Path> walk = Files.walk(JTE)) {
+      for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
+        String src = Files.readString(p, StandardCharsets.UTF_8);
+        String rel = JTE.relativize(p).toString().replace('\\', '/');
+        if (src.contains("filterPeriodLabel")) {
+          form.add(rel);
+        }
+        if (src.contains("data-poe-ver-select")) {
+          header.add(rel);
+        }
+      }
+    }
+    assertThat(form).containsExactly("stock/htmx/fragments/components/listSearchForm.jte");
+    assertThat(header).containsExactly("poe/treeHeader.jte");
+  }
+
+  /**
    * 설명 아이콘(원 안 물음표)은 공용 helpIcon 하나로 그린다. 값 설명(ui/infoTip)만 ⓘ 를 따로 그려 도움말 단추와 모양이 갈렸다(2026-12-13).
    */
   @Test

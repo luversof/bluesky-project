@@ -274,8 +274,8 @@ class HtmxReferenceTargetTest {
     assertThat(targets).as("hx-target 을 못 읽었다").isNotEmpty();
     // formId 인자를 id 로 세는 근거: 그 인자를 받는 조각이 실제로 form id 로 그린다.
     assertThat(formIdComponents).as("formId 를 form id 로 그리는 조각").isEqualTo(2);
-    // 검색 폼 3(배당 · 매매 · 활동) + 상세 기간 폼 2 + 정렬 머리칸 12.
-    assertThat(componentCalls).as("id 를 인자로 받는 조각 호출").isEqualTo(17);
+    // 검색 폼 4(배당 · 매매 · 활동 · 자산 성장) + 상세 기간 폼 2 + 정렬 머리칸 12.
+    assertThat(componentCalls).as("id 를 인자로 받는 조각 호출").isEqualTo(18);
 
     List<String> problems = new ArrayList<>();
     for (Map.Entry<String, Set<String>> entry : urls.entrySet()) {
