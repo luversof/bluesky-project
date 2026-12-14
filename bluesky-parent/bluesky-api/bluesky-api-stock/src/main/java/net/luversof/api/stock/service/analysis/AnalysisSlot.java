@@ -16,8 +16,12 @@ public enum AnalysisSlot {
   CLOSE(0, LocalTime.of(16, 0), false, false, false),
   /** 기준일 20:00 - 저녁 뉴스까지. 나머지는 CLOSE 와 같다. */
   EVENING(0, LocalTime.of(20, 0), false, false, false),
-  /** 다음 날 06:00 - 야간선물(05:00 마감) · 기준일 미국 장 뒤. 장전가 없음. */
-  NIGHT(1, LocalTime.of(6, 0), true, true, false),
+  /**
+   * 다음 날 05:00 - 야간선물 · 기준일 미국 장(둘 다 06:00 마감)을 마감 약 1 시간 전 값으로. 장전가 없음. 06:00 에서 당긴
+   * 이유(2026-12-15): PC 가 평일 05:20 쯤 잠들어 05:05 작업만 돈다. ES 시간봉 491 일에서 05:00 과 06:00 의 규칙 답이 86% 같았다.
+   * 과거 칸 채우기는 확정 종가를 쓴다.
+   */
+  NIGHT(1, LocalTime.of(5, 0), true, true, false),
   /** 다음 날 08:30 - NXT 장전가 30 분 뒤(v10 규칙). */
   PREMARKET(1, LocalTime.of(8, 30), true, true, true),
   /** 장이 열린 뒤 만든 실시간 예측. 입력은 PREMARKET 과 같고, 늦은 예측으로 따로 센다. */

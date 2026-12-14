@@ -289,7 +289,7 @@ public class MarketContextService {
         unavailable.add(def.key());
       }
     }
-    // 야간 거래는 기준일 18:00 ~ 다음 날 05:00 - 16:00 · 20:00 시점에는 아직 열려 있어 넣지 않는다.
+    // 야간 거래는 기준일 18:00 ~ 다음 날 06:00 - 16:00 · 20:00 시점에는 아직 열려 있어 넣지 않는다.
     if (asOf == null || slot.nightFutures()) {
       MarketLine night = nightFuturesLine(today);
       if (night == null) {

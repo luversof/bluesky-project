@@ -29,6 +29,9 @@ class AnalysisSlotTest {
     assertThat(AnalysisSlot.current(THU, kst("2026-11-26T18:05"))).isEqualTo(AnalysisSlot.CLOSE);
     assertThat(AnalysisSlot.current(THU, kst("2026-11-26T20:00"))).isEqualTo(AnalysisSlot.EVENING);
     assertThat(AnalysisSlot.current(THU, kst("2026-11-27T01:48"))).isEqualTo(AnalysisSlot.EVENING);
+    assertThat(AnalysisSlot.current(THU, kst("2026-11-27T04:55"))).isEqualTo(AnalysisSlot.EVENING);
+    // 05:05 작업(PC 가 05:20 쯤 잠들기 전)은 야간선물 시점이다.
+    assertThat(AnalysisSlot.current(THU, kst("2026-11-27T05:05"))).isEqualTo(AnalysisSlot.NIGHT);
     assertThat(AnalysisSlot.current(THU, kst("2026-11-27T06:10"))).isEqualTo(AnalysisSlot.NIGHT);
     assertThat(AnalysisSlot.current(THU, kst("2026-11-27T08:30")))
         .isEqualTo(AnalysisSlot.PREMARKET);

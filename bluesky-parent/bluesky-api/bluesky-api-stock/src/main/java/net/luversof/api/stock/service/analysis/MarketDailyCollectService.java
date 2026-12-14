@@ -37,8 +37,8 @@ import net.luversof.api.stock.service.kis.KisAuthService;
 
 /**
  * 시장 일별 시세 수집(2026-11-13): KOSPI200 선물 최근월물의 주간 종가와 야간 종가(KIS 국내선물옵션 기간별시세, FHKIF03020100 - 시장 F 주간
- * · CM 야간). 야간 거래는 그날 18:00 에 열려 다음 날 05:00 에 닫혀 간밤 미국 장에 대한 한국 시장의 반응을 담는다 - 리플레이(한 종목 245 일)에서 다음
- * 날 변화율과 상관 0.60, SOX(0.36)를 뺀 뒤에도 0.53.
+ * · CM 야간). 야간 거래는 그날 18:00 에 열려 다음 날 06:00(2025-06 KRX 자체 운영 전에는 05:00)에 닫혀 간밤 미국 장에 대한 한국 시장의 반응을
+ * 담는다 - 리플레이(한 종목 245 일)에서 다음 날 변화율과 상관 0.60, SOX(0.36)를 뺀 뒤에도 0.53.
  */
 @Service
 public class MarketDailyCollectService {
@@ -253,7 +253,8 @@ public class MarketDailyCollectService {
       if (!d.isAfter(lastDay)) {
         rows.add(row(StockMarketDaily.K200F_DAY, d, c.day().get(d), c.code()));
       }
-      // 야간 거래는 다음 날 05:00 에 닫힌다 - 오늘 날짜의 야간은 아직 열려 있다.
+      // 야간 거래는 다음 날 06:00 에 닫힌다 - 오늘 날짜의 야간은 아직 열려 있다. 00:00 ~ 06:00 에 받은 어제 야간은 마감 전 값이라
+      // NIGHT(05:00) 실시간 예측이 그 값을 쓰고, 다음 수집이 확정 종가로 덮어쓴다.
       if (d.isBefore(today)) {
         rows.add(row(StockMarketDaily.K200F_NIGHT, d, c.night().get(d), c.code()));
       }

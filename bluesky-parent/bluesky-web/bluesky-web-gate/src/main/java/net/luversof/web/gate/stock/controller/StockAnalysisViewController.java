@@ -277,8 +277,8 @@ public class StockAnalysisViewController {
   }
 
   /**
-   * 분석 시점(api-stock AnalysisSlot, 2026-11-27): 16:00 종가 뒤 · 20:00 저녁 · 06:00 야간선물 뒤 · 08:30 장전가 뒤.
-   * 고르기 기본은 PREMARKET - 그 전부터 쌓인 아침 분석과 같은 시점이다. all 은 시점을 섞는다(그날 운영 회차 우선).
+   * 분석 시점(api-stock AnalysisSlot, 2026-11-27): 16:00 종가 뒤 · 20:00 저녁 · 05:00 야간선물(2026-12-15 06:00
+   * 에서 당김) · 08:30 장전가 뒤. 고르기 기본은 PREMARKET - 그 전부터 쌓인 아침 분석과 같은 시점이다. all 은 시점을 섞는다(그날 운영 회차 우선).
    */
   static final List<String> SLOTS = List.of("PREMARKET", "NIGHT", "EVENING", "CLOSE", "all");
 

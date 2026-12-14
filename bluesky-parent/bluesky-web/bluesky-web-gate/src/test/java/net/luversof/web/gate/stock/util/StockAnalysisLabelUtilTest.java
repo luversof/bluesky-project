@@ -34,7 +34,7 @@ class StockAnalysisLabelUtilTest {
 
   @Test
   void 아는_코드를_말로_바꾼다() {
-    assertThat(StockAnalysisLabelUtil.slot("NIGHT")).isEqualTo("06:00 야간선물 뒤");
+    assertThat(StockAnalysisLabelUtil.slot("NIGHT")).isEqualTo("05:00 야간선물");
     assertThat(StockAnalysisLabelUtil.slot("all")).isEqualTo("모든 시점 (운영 회차 우선)");
     assertThat(StockAnalysisLabelUtil.direction("UP")).isEqualTo("상승");
     assertThat(StockAnalysisLabelUtil.direction("FLAT")).isEqualTo("보합");

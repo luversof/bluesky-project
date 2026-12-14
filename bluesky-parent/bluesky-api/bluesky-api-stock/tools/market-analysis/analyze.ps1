@@ -3,7 +3,7 @@
 # User decision 2026-11-27: a prediction runs at any time and judges the next close (D+1) and the 5th trading day
 # (D+5) with the data that existed at that moment. Every run is stored as its own run and graded.
 # - Live: GET /analysis/as-of-now gives the reference date (last closed trading day) and the slot of now
-#   (CLOSE 16:00 / EVENING 20:00 / NIGHT 06:00 / PREMARKET 08:30 / INTRADAY after the open). The input holds only
+#   (CLOSE 16:00 / EVENING 20:00 / NIGHT 05:00 / PREMARKET 08:30 / INTRADAY after the open). The input holds only
 #   what that slot can see: night futures from NIGHT on, the NXT premarket price from PREMARKET on.
 # - Backfill: (reference date, slot) pairs of the last 60 trading days with no prediction of the current prompt
 #   version are analyzed as of that moment (replay "re-analysis <version>"), newest date first, four slots a day,
@@ -83,8 +83,8 @@ function Invoke-Analysis([string]$AsOf, [string]$Slot, [string]$Label) {
     return $true
 }
 
-# Live run + backfill. Throws the first live failure after the backfill ran.
-function Invoke-AnalysisRun {
+# Live run + backfill. Throws the first live failure after the backfill ran. -NoBackfill: live run only (night.ps1).
+function Invoke-AnalysisRun([switch]$NoBackfill) {
     # BLUESKY_PROMPT_FILE: a candidate prompt (candidates/prompt-vN.md) to compare with the adopted one on the same pairs
     $promptFile = if ($env:BLUESKY_PROMPT_FILE) { $env:BLUESKY_PROMPT_FILE } else { "$PSScriptRoot\prompt.md" }
     $script:promptTemplate = Get-Content $promptFile -Raw -Encoding UTF8
@@ -108,7 +108,7 @@ function Invoke-AnalysisRun {
         } catch { $failed = $_; Write-Log "live analysis failed: $_" }
     }
 
-    if ($symbols -ne 'all') {
+    if ($symbols -ne 'all' -and -not $NoBackfill) {
         $todo = @()
         try {
             $todo = @(Invoke-Api GET ("/api/stock/analysis/missing-slots?symbols={0}&lookback=60&version={1}" -f `
