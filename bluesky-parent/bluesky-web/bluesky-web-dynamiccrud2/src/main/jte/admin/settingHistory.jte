@@ -60,7 +60,9 @@
 							<td class="whitespace-nowrap">${row.username()}</td>
 							<td>
 								<span class="badge">${t("setting.target." + row.target().name())}</span>
-								@if(row.targetName() != null)<span class="ml-1">${row.targetName()}</span>@endif
+								<%-- 지금도 있는 대상이면 그 관리 화면으로(SettingLogService.urlOf) --%>
+								@if(row.targetName() != null && row.targetUrl() != null)<a class="link ml-1" href="${row.targetUrl()}">${row.targetName()}</a>
+								@elseif(row.targetName() != null)<span class="ml-1">${row.targetName()}</span>@endif
 							</td>
 							<td class="whitespace-nowrap">${t("setting.action." + row.action().name())}</td>
 							<td class="text-xs">

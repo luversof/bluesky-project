@@ -178,7 +178,7 @@
 	.fav-star[aria-pressed="true"] path { fill: currentColor; }
 	@media (hover: none) { .fav-star { opacity: 1; } }
 	/* 전체 메뉴(menu/index) 프로젝트 카드: 제목 줄을 눌러 접고 펼친다, 꺾쇠는 왼쪽 메뉴와 같은 모양 · 자리 */
-	.index-summary { display: flex; align-items: center; justify-content: flex-start; gap: 0.375rem; cursor: pointer; list-style: none; }
+	.index-summary { display: flex; align-items: center; justify-content: flex-start; gap: 0.375rem; cursor: pointer; list-style: none; user-select: none; }
 	.index-summary::-webkit-details-marker { display: none; }
 	.index-card:not([open]) > .index-summary .dc2-chev { transform: rotate(-90deg); }
 	.index-grid { display: grid; grid-template-columns: repeat(var(--index-cols, 1), minmax(0, 1fr)); gap: 1rem; align-items: start; }
@@ -281,7 +281,8 @@
 	/* 화면 안내 상자(_components/guide) */
 	.guide-body { font-size: 0.875rem; }
 	/* 접히는 카드(_components/card collapsible): 제목 줄 앞 ▸ 가 펼치면 ▾ 로 돈다 */
-	.card-summary { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; list-style: none; }
+	/* 접는 제목 줄: 두 번 눌러 접고 펼 때 제목 글자가 선택되지 않게(user-select: none, DMT2 5074d02) */
+	.card-summary { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; list-style: none; user-select: none; }
 	.card-summary::-webkit-details-marker { display: none; }
 	.card-summary::before { content: "▸"; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); transition: transform .15s; }
 	.card-collapsible[open] > .card-summary::before { transform: rotate(90deg); }

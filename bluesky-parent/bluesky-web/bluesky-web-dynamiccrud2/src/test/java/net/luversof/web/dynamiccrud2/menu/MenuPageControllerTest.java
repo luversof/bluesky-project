@@ -537,7 +537,10 @@ class MenuPageControllerTest implements GeneralWebTest {
       mvc.perform(get(history).with(admin))
           .andExpect(status().isOk())
           .andExpect(content().string(Matchers.containsString("이력 5건")))
-          .andExpect(content().string(Matchers.containsString(name)));
+          .andExpect(content().string(Matchers.containsString(name)))
+          // 입력 · 수정 행은 사용 화면 링크(DMT2 4239c88)
+          .andExpect(content().string(Matchers.containsString("사용 화면에서 이 행 보기")))
+          .andExpect(content().string(Matchers.containsString("href=\"" + base)));
       // 전후 비교: 수정은 이전 이름(지움) → 새 이름, 삭제는 지운 행 값
       mvc.perform(get(history).param("query", update.toString()).with(admin))
           .andExpect(content().string(Matchers.containsString("이력 3건")))

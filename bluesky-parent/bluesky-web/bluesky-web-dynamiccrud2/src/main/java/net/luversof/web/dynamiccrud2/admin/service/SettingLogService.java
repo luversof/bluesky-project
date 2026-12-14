@@ -28,8 +28,10 @@ import net.luversof.web.dynamiccrud2.domain.SearchSettings;
 import net.luversof.web.dynamiccrud2.domain.SettingLog;
 import net.luversof.web.dynamiccrud2.domain.SettingLog.Action;
 import net.luversof.web.dynamiccrud2.domain.SettingLog.Target;
+import net.luversof.web.dynamiccrud2.repository.DbTableRepository;
 import net.luversof.web.dynamiccrud2.repository.MainMenuRepository;
 import net.luversof.web.dynamiccrud2.repository.MenuRepository;
+import net.luversof.web.dynamiccrud2.repository.ProjectRepository;
 import net.luversof.web.dynamiccrud2.repository.SettingLogRepository;
 
 /**
@@ -50,14 +52,20 @@ public class SettingLogService {
   private final SettingLogRepository settingLogRepository;
   private final MenuRepository menuRepository;
   private final MainMenuRepository mainMenuRepository;
+  private final ProjectRepository projectRepository;
+  private final DbTableRepository dbTableRepository;
 
   public SettingLogService(
       SettingLogRepository settingLogRepository,
       MenuRepository menuRepository,
-      MainMenuRepository mainMenuRepository) {
+      MainMenuRepository mainMenuRepository,
+      ProjectRepository projectRepository,
+      DbTableRepository dbTableRepository) {
     this.settingLogRepository = settingLogRepository;
     this.menuRepository = menuRepository;
     this.mainMenuRepository = mainMenuRepository;
+    this.projectRepository = projectRepository;
+    this.dbTableRepository = dbTableRepository;
   }
 
   // ---- 남기기 ----
@@ -297,6 +305,8 @@ public class SettingLogService {
       String username,
       Target target,
       String targetName,
+      /** 대상의 관리 화면(지운 대상 · 순서 바꾸기는 null) */
+      String targetUrl,
       Action action,
       List<Change> changes) {}
 
@@ -348,6 +358,7 @@ public class SettingLogService {
               log.getUsername(),
               log.getTarget(),
               log.getTargetName(),
+              urlOf(log),
               log.getAction(),
               changesOf(log)));
     }
@@ -357,6 +368,32 @@ public class SettingLogService {
         current,
         lastPage,
         settingLogRepository.findUsernames(menuId, tableId, scopeProject));
+  }
+
+  /** 이력의 대상 → 지금 그 대상을 고치는 관리 화면(DMT2 a28aac9). 지금 없는 대상이면 null - 없는 id 로 열면 오류 화면이 난다 */
+  private String urlOf(SettingLog log) {
+    var id = log.getTargetId();
+    if (id == null || log.getAction() == Action.DELETE) {
+      return null;
+    }
+    return switch (log.getTarget()) {
+      case PROJECT -> projectRepository.existsById(id) ? "/admin?project=" + id : null;
+      case MAIN_MENU ->
+          mainMenuRepository
+              .findById(id)
+              .map(m -> "/admin?project=" + m.getProjectId() + "#mm-" + id)
+              .orElse(null);
+      case MENU, SEARCH -> menuRepository.existsById(id) ? "/admin/menu/" + id : null;
+      case QUERY ->
+          log.getMenuId() == null
+              ? null
+              : menuRepository
+                  .findById(log.getMenuId())
+                  .filter(m -> m.getQueries().stream().anyMatch(q -> id.equals(q.getId())))
+                  .map(m -> "/admin/menu/" + m.getId() + "/query/" + id)
+                  .orElse(null);
+      case FIELD -> dbTableRepository.existsById(id) ? "/admin/table/" + id : null;
+    };
   }
 
   @SuppressWarnings("unchecked")

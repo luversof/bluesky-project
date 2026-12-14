@@ -88,8 +88,13 @@
 								<td class="text-right tabular-nums">${row.affectedRows()}</td>
 								<td class="text-xs">
 									<%-- 수정: 바뀐 칸은 이전값(지움) → 새값, 안 바뀐 칸은 값만 흐리게. 삭제: 지운 행 전체(지움 표시). 입력: 넣은 값 --%>
-									@for(var values : row.rows())
+									<%-- 입력 · 수정 행은 그 행으로 거른 사용 화면 링크(ChangeLogService.rowLink) --%>
+									@for(int i = 0; i < row.rows().size(); i++)
+										!{var values = row.rows().get(i);}
 										<div class="py-0.5">
+											@if(i < row.links().size())
+												<a class="link mr-1 inline-flex align-middle" href="${row.links().get(i)}" target="_blank" rel="noopener" title="${t("admin.history.openRow")}" aria-label="${t("admin.history.openRow")}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+											@endif
 											@for(var value : values)
 												<span class="mr-2 inline-block">
 													<span class="hint">${value.label()}</span>

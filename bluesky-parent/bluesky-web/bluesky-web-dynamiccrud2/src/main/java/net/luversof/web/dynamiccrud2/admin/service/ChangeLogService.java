@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,9 @@ import net.luversof.web.dynamiccrud2.domain.ChangeLog;
 import net.luversof.web.dynamiccrud2.domain.Menu;
 import net.luversof.web.dynamiccrud2.domain.MenuQuery;
 import net.luversof.web.dynamiccrud2.domain.QueryKind;
+import net.luversof.web.dynamiccrud2.domain.SearchOperator;
+import net.luversof.web.dynamiccrud2.domain.SearchSettings;
+import net.luversof.web.dynamiccrud2.menu.service.MenuPageService.MenuPath;
 import net.luversof.web.dynamiccrud2.repository.ChangeLogRepository;
 
 /**
@@ -34,10 +38,13 @@ public class ChangeLogService {
 
   private final ChangeLogRepository changeLogRepository;
   private final FieldService fieldService;
+  private final MenuService menuService;
 
-  public ChangeLogService(ChangeLogRepository changeLogRepository, FieldService fieldService) {
+  public ChangeLogService(
+      ChangeLogRepository changeLogRepository, FieldService fieldService, MenuService menuService) {
     this.changeLogRepository = changeLogRepository;
     this.fieldService = fieldService;
+    this.menuService = menuService;
   }
 
   /** 거르기 조건(빈 목록 = 안 거름, 여러 개면 그중 하나 - DMT2 12-03). from · to 는 그날 포함 */
@@ -57,6 +64,7 @@ public class ChangeLogService {
    * @param queryName 실행한 쿼리 이름(지운 쿼리면 "(지운 쿼리)")
    * @param kind 쿼리 종류(지운 쿼리면 null)
    * @param rows 실행한 행마다 값 목록(전후 비교)
+   * @param links rows 와 같은 순서로 그 행을 여는 사용 화면 주소(입력 · 수정만, 나머지는 빈 목록)
    * @param id 이력 id(되돌리기)
    * @param revertible 되돌리기 단추를 보일까: 수정 · 삭제이고, 전후 값이 있고, 되돌리기 이력이 아니고, 아직 안 되돌림
    * @param reverted 이미 되돌림
@@ -69,6 +77,7 @@ public class ChangeLogService {
       QueryKind kind,
       int affectedRows,
       List<List<Value>> rows,
+      List<String> links,
       UUID id,
       boolean revertible,
       boolean reverted,
@@ -116,6 +125,7 @@ public class ChangeLogService {
                 f.getColumnName(),
                 f.getLabel() == null || f.getLabel().isBlank() ? f.getColumnName() : f.getLabel()));
 
+    var linkOf = rowLink(menu);
     var reverted = new java.util.HashSet<>(changeLogRepository.findRevertedIds(menu.getId()));
     var rows = new ArrayList<Row>();
     for (var log : logs) {
@@ -144,6 +154,11 @@ public class ChangeLogService {
               query == null ? null : query.getKind(),
               log.getAffectedRows(),
               valuesOf(log, query == null ? null : query.getKind(), labels),
+              query != null
+                      && (query.getKind() == QueryKind.INSERT
+                          || query.getKind() == QueryKind.UPDATE)
+                  ? maps(values.get("rows")).stream().map(linkOf).toList()
+                  : List.of(),
               log.getId(),
               revertible,
               done,
@@ -151,6 +166,35 @@ public class ChangeLogService {
     }
     return new HistoryPage(
         rows, total, current, lastPage, changeLogRepository.findUsernames(menu.getId()));
+  }
+
+  /**
+   * 넣은 값(파라미터별) → 그 행을 찾아 여는 사용 화면 주소: 이름이 같은 검색칸(f.)을 그 값으로 채운다(DMT2 4239c88). 맞는 검색칸이 없으면 사용 화면만.
+   * shortcut: 파라미터 이름 = 목록 제목(별칭 없음)일 때만 맞는다 - 별칭을 쓴 메뉴는 검색칸이 안 채워진다, 자주 나오면 READ 분석으로 이름을 바꿔 맞춘다
+   */
+  private Function<Map<String, String>, String> rowLink(Menu menu) {
+    var mainMenu = menuService.getMainMenu(menu.getMainMenuId());
+    var url = MenuPath.url(menuService.getProject(mainMenu.getProjectId()), mainMenu, menu);
+    // 범위 검색칸은 넣은 값(날짜 · 시각 글자)이 검색 입력 형식과 다를 수 있어 쓰지 않는다
+    var searchLabels =
+        SearchSettings.of(menu.getSearchSettings()).fields().stream()
+            .filter(item -> item.operator() != SearchOperator.RANGE)
+            .map(SearchSettings.Item::label)
+            .toList();
+    return row -> {
+      var query = new java.util.StringJoiner("&", "?", "").setEmptyValue("");
+      for (var label : searchLabels) {
+        var value = row.get(label);
+        if (value != null && !value.isBlank()) {
+          query.add(
+              "f."
+                  + java.net.URLEncoder.encode(label, java.nio.charset.StandardCharsets.UTF_8)
+                  + "="
+                  + java.net.URLEncoder.encode(value, java.nio.charset.StandardCharsets.UTF_8));
+        }
+      }
+      return url + query;
+    };
   }
 
   /**

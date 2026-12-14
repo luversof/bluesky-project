@@ -179,14 +179,32 @@ class AdminControllerTest implements GeneralWebTest {
       mvc.perform(get("/admin/project/" + project.getId() + "/history").with(admin()))
           .andExpect(status().isOk())
           .andExpect(content().string(Matchers.containsString("set-log-a</del>")))
-          .andExpect(content().string(Matchers.containsString("set-log-b</ins>")));
+          .andExpect(content().string(Matchers.containsString("set-log-b</ins>")))
+          // 대상 이름은 지금 그 대상의 관리 화면 링크(DMT2 a28aac9)
+          .andExpect(
+              content()
+                  .string(
+                      Matchers.containsString(
+                          "href=\"/admin?project=" + project.getId() + "\">set-log-b</a>")))
+          .andExpect(
+              content()
+                  .string(
+                      Matchers.containsString(
+                          "href=\"/admin?project="
+                              + project.getId()
+                              + "#mm-"
+                              + mainMenu.getId()
+                              + "\">")));
       menuId = menuService.createMenu(mainMenu.getId(), "list", "m1", "dynamiccrud2", ref).getId();
       menuService.updateMenu(menuId, "list", "m1", null, 30, false, true);
       // 메뉴 변경 이력의 기본 탭은 메뉴 설정 변경
       mvc.perform(get("/admin/menu/" + menuId + "/history").with(admin()))
           .andExpect(status().isOk())
           .andExpect(content().string(Matchers.containsString("페이지 크기")))
-          .andExpect(content().string(Matchers.containsString("30</ins>")));
+          .andExpect(content().string(Matchers.containsString("30</ins>")))
+          .andExpect(
+              content()
+                  .string(Matchers.containsString("href=\"/admin/menu/" + menuId + "\">m1</a>")));
       // 바뀐 게 없는 저장은 남기지 않는다
       var before = settingLogRepository.countSearch(menuId, null, null, null, null, null, null);
       menuService.updateMenu(menuId, "list", "m1", null, 30, false, true);

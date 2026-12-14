@@ -89,7 +89,8 @@
 					@for(var mainMenuNode : selected.mainMenus())
 						!{var mainMenu = mainMenuNode.mainMenu();}
 						!{var mainMenuId = mainMenu.getId().toString();}
-						<div class="py-1.5 bg-base-100" data-id="${mainMenuId}">
+						<%-- id: 설정 변경 이력의 메인 메뉴 대상 링크가 여기로 온다(#mm-) --%>
+						<div id="mm-${mainMenuId}" class="py-1.5 bg-base-100 scroll-mt-20" data-id="${mainMenuId}">
 							<div class="reveal-row flex flex-wrap items-center gap-1 min-h-9">
 								@template._components.dragHandle(name = mainMenu.getName())
 								<button type="button" class="icon-btn" data-amm-toggle="${mainMenuId}" aria-controls="amm-body-${mainMenuId}" aria-expanded="true"
