@@ -14,7 +14,6 @@ import org.springframework.util.StringUtils;
 import io.github.luversof.boot.context.support.MessageUtil;
 import io.github.luversof.boot.exception.BlueskyErrorMessage;
 import io.github.luversof.boot.exception.BlueskyException;
-import io.github.luversof.boot.exception.ErrorMessage;
 import jakarta.servlet.http.HttpServletRequest;
 import net.luversof.client.user.util.UserUtil;
 import net.luversof.web.gate.stock.domain.StockItem;
@@ -165,16 +164,15 @@ public final class StockViewSupport {
     if (!(throwable instanceof BlueskyException blueskyException)) {
       return null;
     }
-    List<ErrorMessage> candidates = new ArrayList<>();
+    List<BlueskyErrorMessage> candidates = new ArrayList<>();
     if (blueskyException.getErrorMessage() != null) {
       candidates.add(blueskyException.getErrorMessage());
     }
     if (blueskyException.getErrorMessageList() != null) {
       candidates.addAll(blueskyException.getErrorMessageList());
     }
-    for (ErrorMessage candidate : candidates) {
-      if (candidate instanceof BlueskyErrorMessage errorMessage
-          && errorMessage.isDisplayableMessage()
+    for (BlueskyErrorMessage errorMessage : candidates) {
+      if (errorMessage.isDisplayableMessage()
           && errorMessage.getMessage() != null
           && !errorMessage.getMessage().isBlank()) {
         return errorMessage.getMessage();

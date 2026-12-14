@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 
 import io.github.luversof.boot.exception.BlueskyErrorMessage;
 import io.github.luversof.boot.exception.BlueskyException;
-import io.github.luversof.boot.exception.ErrorMessage;
 import net.luversof.web.gate.stock.StockControllerSources;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 
@@ -65,7 +64,7 @@ class RemoteFailureMessageTest {
   void 목록으로_온_사유도_읽는다() {
     BlueskyException ex =
         new BlueskyException(
-            List.<ErrorMessage>of(message("internal", false), message("수량은 1 이상이어야 합니다.", true)));
+            List.of(message("internal", false), message("수량은 1 이상이어야 합니다.", true)));
 
     assertThat(StockViewSupport.remoteDisplayableMessage(ex)).isEqualTo("수량은 1 이상이어야 합니다.");
   }
