@@ -131,8 +131,29 @@ public class MarketContextService {
    */
   public MarketContext fetch(UUID userId, LocalDate asOf, AnalysisSlot slot) {
     MarketContext base = fetchCached(userId, asOf, slot);
+    // 야간 거래는 기준일 18:00 ~ 다음 날 06:00 - 16:00 · 20:00 시점에는 아직 열려 있어 넣지 않는다.
+    if (asOf == null || slot.nightFutures()) {
+      base = withNightFutures(base, asOf);
+    }
     // 장전가는 분 단위로 바뀌어 캐시에 두지 않는다. 08:30 전 시점에는 없다(다음 날 아침 값이다).
     return asOf == null || slot.premarket() ? withPremarket(base, userId, asOf) : base;
+  }
+
+  /**
+   * 야간선물 줄은 캐시 밖에서 DB 로 붙인다. 실시간 캐시(30 분)에 두면 야간 행이 저장되기 전에 만든 입력이 계속 쓰였다(2026-12-15 05:05 첫 새벽 실행:
+   * 04:53 에 만든 입력이 남아 05:05:03 에 저장된 야간 값을 못 보고 K200NF 없이 분석).
+   */
+  private MarketContext withNightFutures(MarketContext base, LocalDate asOf) {
+    List<MarketLine> lines = new ArrayList<>(base.lines());
+    List<String> unavailable = new ArrayList<>(base.unavailable());
+    MarketLine night =
+        nightFuturesLine(asOf != null ? asOf : LocalDate.now(PredictionMath.MARKET_ZONE_ID));
+    if (night == null) {
+      unavailable.add(NIGHT_FUTURES_KEY);
+    } else {
+      lines.add(night);
+    }
+    return new MarketContext(base.fetchedAt(), lines, unavailable);
   }
 
   private MarketContext withPremarket(MarketContext base, UUID userId, LocalDate asOf) {
@@ -287,15 +308,6 @@ public class MarketContextService {
       } catch (RuntimeException e) {
         log.warn("market context: {} failed: {}", def.key(), e.getMessage());
         unavailable.add(def.key());
-      }
-    }
-    // 야간 거래는 기준일 18:00 ~ 다음 날 06:00 - 16:00 · 20:00 시점에는 아직 열려 있어 넣지 않는다.
-    if (asOf == null || slot.nightFutures()) {
-      MarketLine night = nightFuturesLine(today);
-      if (night == null) {
-        unavailable.add(NIGHT_FUTURES_KEY);
-      } else {
-        lines.add(night);
       }
     }
     return new MarketContext(Instant.now(), lines, unavailable);
