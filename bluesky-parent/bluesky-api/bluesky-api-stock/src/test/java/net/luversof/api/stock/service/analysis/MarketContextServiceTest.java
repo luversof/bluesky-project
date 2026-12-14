@@ -88,4 +88,23 @@ class MarketContextServiceTest {
     // 마지막 주간 종가 날의 야간 종가가 아직 없으면(그날 저녁 거래 중) 싣지 않는다.
     assertThat(MarketContextService.nightFuturesLineOf(days, nights.subList(0, 1))).isNull();
   }
+
+  @Test
+  void 스냅샷은_같은_기준일_시점으로_마지막에_돌려준_입력이다() {
+    MarketContextService service = new MarketContextService();
+    org.springframework.test.util.ReflectionTestUtils.setField(
+        service,
+        "stockMarketDailyRepository",
+        org.mockito.Mockito.mock(
+            net.luversof.api.stock.repository.StockMarketDailyRepository.class));
+    LocalDate base = LocalDate.of(2026, 1, 5);
+
+    MarketContextService.MarketContext served = service.fetch(null, base, AnalysisSlot.NIGHT);
+
+    assertThat(service.lastFetched(base, AnalysisSlot.NIGHT)).isSameAs(served);
+    // 야간선물 행이 없으면 빠졌다고 남는다(입력과 같게).
+    assertThat(served.unavailable()).contains("K200NF");
+    assertThat(service.lastFetched(base, AnalysisSlot.EVENING)).isNull();
+    assertThat(service.lastFetched(base.plusDays(1), AnalysisSlot.NIGHT)).isNull();
+  }
 }

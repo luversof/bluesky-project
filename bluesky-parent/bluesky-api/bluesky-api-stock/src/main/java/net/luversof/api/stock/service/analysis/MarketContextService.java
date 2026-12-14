@@ -112,10 +112,20 @@ public class MarketContextService {
       new java.util.concurrent.ConcurrentHashMap<>();
 
   /** 마지막으로 가져온 시장 상황(없으면 null). 예측 저장 때 입력 기록에 함께 남긴다. */
-  /** 실시간 예측 스냅샷용: 마지막 실시간 시장 입력 + 지금의 야간선물 줄(입력과 같게). */
-  public MarketContext lastFetched() {
-    MarketContext hit = cached;
-    return hit == null ? null : withNightFutures(hit, null);
+  /** 마지막으로 돌려준 시장 입력과 그 (기준일, 시점). */
+  private record Served(LocalDate asOf, AnalysisSlot slot, MarketContext context) {}
+
+  private volatile Served lastServed;
+
+  /**
+   * 실시간 예측 스냅샷용: 같은 (기준일, 시점) 으로 마지막에 돌려준 시장 입력, 없으면 null. 예전에는 asOf 없는 실시간 캐시를 돌려줬는데, 실시간 회차도 asOf
+   * 를 주며 입력을 받아(2026-11-27) 스냅샷이 비거나 다른 때 만든 캐시가 남았다(2026-12-15 새벽 실행에서 발견).
+   */
+  public MarketContext lastFetched(LocalDate asOf, AnalysisSlot slot) {
+    Served s = lastServed;
+    return s != null && java.util.Objects.equals(s.asOf(), asOf) && s.slot() == slot
+        ? s.context()
+        : null;
   }
 
   public MarketContext fetch(UUID userId) {
@@ -138,7 +148,9 @@ public class MarketContextService {
       base = withNightFutures(base, asOf);
     }
     // 장전가는 분 단위로 바뀌어 캐시에 두지 않는다. 08:30 전 시점에는 없다(다음 날 아침 값이다).
-    return asOf == null || slot.premarket() ? withPremarket(base, userId, asOf) : base;
+    MarketContext out = asOf == null || slot.premarket() ? withPremarket(base, userId, asOf) : base;
+    lastServed = new Served(asOf, slot, out);
+    return out;
   }
 
   /**

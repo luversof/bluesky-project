@@ -775,10 +775,11 @@ public class StockAnalysisService {
       prediction.setReplay(replay);
       @SuppressWarnings("unchecked")
       Map<String, Object> snapshot = new HashMap<>(jsonMapper.convertValue(built, Map.class));
-      // 예측이 본 시장 상황도 함께 남긴다(아침 작업이 입력을 만들 때 가져온 것 - 30 분 캐시). 리플레이는 그 시점 시장이 아니라 뺀다.
+      // 예측이 본 시장 상황도 함께 남긴다(같은 기준일 · 시점으로 방금 돌려준 입력). 리플레이는 그 시점 시장이 아니라 뺀다.
       if (replay == null) {
         snapshot.put(
-            "market", jsonMapper.convertValue(marketContextService.lastFetched(), Map.class));
+            "market",
+            jsonMapper.convertValue(marketContextService.lastFetched(asOf, slot), Map.class));
       }
       prediction.setInputSnapshot(snapshot);
       stockPredictionRepository.save(prediction);
