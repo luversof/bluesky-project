@@ -8,6 +8,8 @@
 @param String searchQuery
 @param String menuPath
 @param int listTimeoutSeconds = 10
+<%-- 이 메뉴의 목록 조회가 느리다는 기록이 있으면 안내(MenuPageService.slowListNotice, 없으면 null) --%>
+@param String slowListNotice = null
 @param net.luversof.web.dynamiccrud2.admin.service.MenuService.ProjectNode nav = null
 @param java.util.List<net.luversof.web.dynamiccrud2.domain.Project> projects = java.util.List.of()
 
@@ -167,6 +169,8 @@
 	</div>
 `, content = @`
 
+	<%-- 메뉴 관리 위 느린 조회 경고와 같은 기록(DMT2 e505fa6) - 이 검색 탓이 아니라 메뉴 쿼리가 느릴 수 있음을 알린다 --%>
+	@template._components.alert(message = slowListNotice, tone = "warning")
 	@if(usePage.message() != null)
 		@template._components.alert(message = usePage.message(), tone = "warning")
 	@endif

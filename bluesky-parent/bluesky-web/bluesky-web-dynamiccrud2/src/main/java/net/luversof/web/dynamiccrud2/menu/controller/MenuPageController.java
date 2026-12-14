@@ -118,6 +118,8 @@ public class MenuPageController {
     var usePage = useService.page(path.menu().getId(), searchInput(query), page, sort, desc, true);
     model.addAttribute("usePage", usePage);
     model.addAttribute("listTimeoutSeconds", useService.listTimeoutSeconds());
+    // 조회 뒤 메뉴로(이번 조회가 남긴 시간 초과 · 느린 조회 기록도 보이게 - DMT2 55d51fe)
+    model.addAttribute("slowListNotice", useService.slowListNotice(usePage.menu()));
     model.addAttribute("searchQuery", searchQuery(query));
     model.addAttribute("menuPath", path.url());
     // 왼쪽 메뉴(지금 프로젝트)와 상단 프로젝트 고르기(볼 수 있는 프로젝트)를 한 번 읽은 목록으로

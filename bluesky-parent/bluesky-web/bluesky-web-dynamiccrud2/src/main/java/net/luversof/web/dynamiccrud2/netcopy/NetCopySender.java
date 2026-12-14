@@ -219,7 +219,7 @@ public class NetCopySender {
         menu.getAuthority(),
         menu.getDisplayOrder(),
         menu.isEnableDisplay(),
-        menu.getOptions(),
+        menu.settingOptions(),
         refOf(base),
         queries);
   }

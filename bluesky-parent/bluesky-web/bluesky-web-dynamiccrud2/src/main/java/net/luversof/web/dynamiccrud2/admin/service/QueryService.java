@@ -448,7 +448,16 @@ public class QueryService {
     var tried =
         analysis != null
             ? tryRun(adapter, queryText, params, warnings, forSave, properties.listTimeoutSeconds())
-            : new TryRun(checkModify(adapter, queryText, warnings), null, true);
+            : new TryRun(checkModify(adapter, queryText, warnings), null, true, null);
+    // 메뉴 관리 위 경고(DMT2 7ee4e5c): 사용 화면이 쓰는 조회 쿼리(저장된 것 · 지금 저장하는 것)의 시험 실행만 남긴다(고치는 중인 초안은 빼고)
+    // 저장은 메뉴 객체에(메뉴와 함께 저장된다 - 저장이 거부되면 남지 않는다), 편집 열기는 options 칸만
+    if (analysis != null && tried.error() == null) {
+      if (forSave) {
+        readTimeouts.trialOnSave(menu, tried.slow());
+      } else if (queryText.strip().equals(savedReadText(menu))) {
+        readTimeouts.trial(menu, tried.slow());
+      }
+    }
     String passed = null;
     // 실행이 실패 · 시간 초과 · 느림이면 "문제가 없습니다" 를 보이지 않는다(그 까닭은 경고에)
     if (tried.error() == null && tried.clean()) {
@@ -495,8 +504,21 @@ public class QueryService {
     return views;
   }
 
-  /** clean = 시험 실행이 실패 · 시간 초과 없이 사용 화면 목록 제한의 절반 안에 끝났다 */
-  private record TryRun(String error, DatabaseAdapter.ReadResult preview, boolean clean) {}
+  /** clean = 시험 실행이 실패 · 시간 초과 없이 사용 화면 목록 제한의 절반 안에 끝났다, slow = 느림 · 시간 초과(없으면 null) */
+  private record TryRun(
+      String error,
+      DatabaseAdapter.ReadResult preview,
+      boolean clean,
+      net.luversof.web.dynamiccrud2.menu.service.MenuReadTimeouts.Slow slow) {}
+
+  /** 사용 화면이 쓰는(저장된) 조회 쿼리 문장(없으면 null) */
+  private static String savedReadText(Menu menu) {
+    return menu.getQueries().stream()
+        .filter(q -> q.getKind() == QueryKind.READ)
+        .map(MenuQuery::getQueryText)
+        .findFirst()
+        .orElse(null);
+  }
 
   /** 작업 저장(queryId null = 새 작업). 조회 작업이면 결과 컬럼 중 다른 테이블 · 계산 컬럼을 필드로 등록한다. */
   public Menu save(
@@ -556,7 +578,7 @@ public class QueryService {
     if (kind == QueryKind.READ) {
       registerResultFields(base, inspection.columns());
       // 고친 조회 쿼리로 새로 센다(메뉴 설정 상단 시간 초과 경고)
-      readTimeouts.clear(menuId);
+      readTimeouts.clear(menu);
     }
     var saved = menuRepository.save(menu);
     // 저장 전 콜백이 새 쿼리 id 를 채우므로 저장된 메뉴에서 다시 찾는다(이름 · 종류 · 있던 id)
@@ -683,28 +705,36 @@ public class QueryService {
         preview = adapter.sample(queryText, bind, empty, PREVIEW_ROWS);
       }
       var millis = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
-      var slow = millis * 2 > limitSeconds * 1000L;
-      if (slow) {
-        warnings.add(
-            Msg.t(
+      net.luversof.web.dynamiccrud2.menu.service.MenuReadTimeouts.Slow slow = null;
+      if (millis * 2 > limitSeconds * 1000L) {
+        slow =
+            new net.luversof.web.dynamiccrud2.menu.service.MenuReadTimeouts.Slow(
                 forSave ? "inspect.slowRun" : "inspect.slowSample",
-                String.format("%.1f", millis / 1000.0),
-                limitSeconds));
+                String.format("%.1f", millis / 1000.0));
+        warnings.add(slow.text(limitSeconds));
       }
-      return new TryRun(null, preview, !slow);
+      return new TryRun(null, preview, slow == null, slow);
     } catch (BadSqlGrammarException e) {
-      return new TryRun(Msg.t("inspect.rejected", firstLine(e)), null, false);
+      return new TryRun(Msg.t("inspect.rejected", firstLine(e)), null, false, null);
     } catch (DataAccessException e) {
-      warnings.add(
-          net.luversof.web.dynamiccrud2.menu.service.MenuPageService.isTimeout(e)
-              ? Msg.t("inspect.timeoutRun", limitSeconds)
-              : Msg.t("inspect.tryFailed", firstLine(e)));
+      if (net.luversof.web.dynamiccrud2.menu.service.MenuPageService.isTimeout(e)) {
+        return timedOut(warnings, limitSeconds);
+      }
+      warnings.add(Msg.t("inspect.tryFailed", firstLine(e)));
     } catch (com.mongodb.MongoExecutionTimeoutException e) {
-      warnings.add(Msg.t("inspect.timeoutRun", limitSeconds));
+      return timedOut(warnings, limitSeconds);
     } catch (IllegalArgumentException e) {
       warnings.add(Msg.t("inspect.tryError", e.getMessage()));
     }
-    return new TryRun(null, null, false);
+    return new TryRun(null, null, false, null);
+  }
+
+  private static TryRun timedOut(List<String> warnings, int limitSeconds) {
+    var slow =
+        new net.luversof.web.dynamiccrud2.menu.service.MenuReadTimeouts.Slow(
+            "inspect.timeoutRun", null);
+    warnings.add(slow.text(limitSeconds));
+    return new TryRun(null, null, false, slow);
   }
 
   /** 입력 · 수정 · 삭제 쿼리를 실행하지 않고 DB 에서 검사한다(tryEmptyRun 과 같은 오류 · 경고 규칙). */

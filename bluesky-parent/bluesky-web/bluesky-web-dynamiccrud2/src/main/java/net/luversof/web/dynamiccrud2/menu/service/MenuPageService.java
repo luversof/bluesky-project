@@ -391,8 +391,8 @@ public class MenuPageService {
   }
 
   /** 메뉴 설정 상단 경고: 최근 사용 화면 목록 조회가 시간 제한에 걸려 멈춘 횟수 · 처음 · 마지막(없으면 null) */
-  public String readTimeoutWarning(UUID menuId) {
-    var recent = readTimeouts.recent(menuId);
+  public String readTimeoutWarning(Menu menu) {
+    var recent = readTimeouts.recent(menu);
     if (recent == null) {
       return null;
     }
@@ -405,6 +405,31 @@ public class MenuPageService {
         recent.count(),
         time.format(recent.first()),
         time.format(recent.last()));
+  }
+
+  /** 메뉴 관리 위 경고: 마지막 느린 조회(저장된 조회 쿼리의 시험 실행 · 사용 화면 목록 조회)의 때와 경고(없으면 null) */
+  public String slowTrialWarning(Menu menu) {
+    var slowRead = readTimeouts.slowRead(menu);
+    if (slowRead == null) {
+      return null;
+    }
+    var time =
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+            .withZone(java.time.ZoneId.systemDefault());
+    return Msg.t(
+        "admin.menu.slowTrial",
+        time.format(slowRead.at()),
+        slowRead.slow().text(properties.listTimeoutSeconds()));
+  }
+
+  /**
+   * 사용 화면 위 안내(DMT2 e505fa6): 메뉴 관리 위 느린 조회 경고(최근 목록 시간 초과 · 저장된 조회 쿼리의 느린 시험 실행) 중 하나라도 있으면 목록 조회가
+   * 어려울 수 있다고 알린다(없으면 null)
+   */
+  public String slowListNotice(Menu menu) {
+    return readTimeouts.recent(menu) == null && readTimeouts.slowRead(menu) == null
+        ? null
+        : Msg.t("menu.page.slowList", properties.listTimeoutSeconds());
   }
 
   /** JSON 호출: 같은 계정이 조건을 바꿔 동시에 부르는 것은 정상이라 앞 조회를 취소하지 않는다(동시 조회 상한 · 시간 제한만) */
@@ -425,6 +450,11 @@ public class MenuPageService {
     var rows = new ArrayList<Row>();
     long total = 0;
     var message = bound.message() != null ? bound.message() : filtered.message();
+    // 시간 초과 문구: 좁힐 검색칸이 없으면 검색을 권하지 않는다(DMT2 55d51fe - 검색칸 없는 화면에 "검색칸으로 좁혀" 가 떴다)
+    var timeoutMessage =
+        bound.fields().isEmpty() && filtered.fields().isEmpty() && filtered.keyword() == null
+            ? Msg.t("menu.page.readTimeout.noSearch", properties.listTimeoutSeconds())
+            : Msg.t("menu.page.readTimeout", properties.listTimeoutSeconds());
     var effectiveSort = sortOf(ctx, sort, descending);
     if (effectiveSort == null) {
       sort = null;
@@ -439,7 +469,18 @@ public class MenuPageService {
               properties.listConcurrency(),
               BUSY_WAIT_MILLIS)) {
         try {
+          var start = System.nanoTime();
           var result = read(ctx, bound, filtered.filters(), effectiveSort, Math.max(page, 0));
+          // 끝났어도 시간 제한의 절반을 넘으면 메뉴 관리 위 경고 · 사용 화면 안내에 남긴다(DMT2 e505fa6 - 저장 때 시험 실행과 같은 기준).
+          // 빠른 조회는 지우지 않는다(조건을 좁힌 검색이 빠르다고 쿼리가 가벼워진 것은 아니다 - 쿼리 편집을 열거나 저장하면 다시 잰다)
+          var millis =
+              java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+          if (millis * 2 > properties.listTimeoutSeconds() * 1000L) {
+            readTimeouts.slowRead(
+                ctx.menu(),
+                new MenuReadTimeouts.Slow(
+                    "admin.menu.slowRead", String.format("%.1f", millis / 1000.0)));
+          }
           columns.addAll(columnsOf(ctx, result.labels()));
           total = result.total();
           for (var values : result.rows()) {
@@ -453,16 +494,16 @@ public class MenuPageService {
                   : e instanceof org.springframework.jdbc.CannotGetJdbcConnectionException
                       ? Msg.t("menu.page.readBusy")
                       : isTimeout(e)
-                          ? Msg.t("menu.page.readTimeout", properties.listTimeoutSeconds())
+                          ? timeoutMessage
                           : Msg.t(
                               "menu.page.readFailed",
                               firstLine(e.getMostSpecificCause().getMessage()));
           if (!guard.cancelled() && isTimeout(e)) {
-            readTimeouts.record(ctx.menu().getId());
+            readTimeouts.record(ctx.menu());
           }
         } catch (com.mongodb.MongoExecutionTimeoutException e) {
-          message = Msg.t("menu.page.readTimeout", properties.listTimeoutSeconds());
-          readTimeouts.record(ctx.menu().getId());
+          message = timeoutMessage;
+          readTimeouts.record(ctx.menu());
         }
       } catch (net.luversof.web.dynamiccrud2.adapter.ReadGuard.BusyException e) {
         message = Msg.t("menu.page.readBusy");

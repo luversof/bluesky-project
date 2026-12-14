@@ -541,10 +541,21 @@ class AdminControllerTest implements GeneralWebTest {
           .andExpect(content().string(Matchers.not(Matchers.containsString("문제가 없습니다"))));
       // 사용 화면 목록이 시간 제한에 걸린 기록이 있으면 메뉴 설정 위 경고, 조회 쿼리를 다시 저장하면 지운다
       try {
-        readTimeouts.record(menuId);
-        readTimeouts.record(menuId);
+        // 기록하면 넘긴 메뉴 객체에도 바로 보인다(사용 화면이 이번 조회의 기록으로 안내 - DMT2 55d51fe)
+        var timedOut = menuService.getMenu(menuId);
+        readTimeouts.record(timedOut);
+        readTimeouts.record(timedOut);
+        assertThat(readTimeouts.recent(timedOut).count()).isEqualTo(2);
         mvc.perform(get("/admin/menu/" + menuId).with(admin()))
             .andExpect(content().string(Matchers.containsString("10초 안에 끝나지 않아 멈췄습니다: 최근 2번")));
+        // 사용 화면에도 목록 조회가 어려울 수 있다는 안내(DMT2 e505fa6)
+        var useMenu = menuService.getMenu(menuId);
+        var useMain = menuService.getMainMenu(useMenu.getMainMenuId());
+        var useUrl =
+            net.luversof.web.dynamiccrud2.menu.service.MenuPageService.MenuPath.url(
+                menuService.getProject(useMain.getProjectId()), useMain, useMenu);
+        mvc.perform(get(useUrl).with(admin()))
+            .andExpect(content().string(Matchers.containsString("이 메뉴는 목록 조회 쿼리가 느려")));
         var read =
             menuService.getMenu(menuId).getQueries().stream()
                 .filter(q -> q.getKind() == QueryKind.READ)
@@ -558,9 +569,39 @@ class AdminControllerTest implements GeneralWebTest {
             read.getQueryText(),
             net.luversof.web.dynamiccrud2.admin.service.QueryService.settingsOf(read),
             read.getAuthority());
-        assertThat(readTimeouts.recent(menuId)).isNull();
+        assertThat(readTimeouts.recent(menuService.getMenu(menuId))).isNull();
+        // 느린 조회는 메뉴 관리 위에도(DMT2 7ee4e5c): 저장된 조회 쿼리의 시험 실행만 남긴다 - 위 pg_sleep 초안은 남지 않는다
+        assertThat(readTimeouts.slowRead(menuService.getMenu(menuId))).isNull();
+        var pageSize = menuService.getMenu(menuId).getPageSize();
+        readTimeouts.slowRead(
+            menuService.getMenu(menuId),
+            new net.luversof.web.dynamiccrud2.menu.service.MenuReadTimeouts.Slow(
+                "admin.menu.slowRead", "7.0"));
+        mvc.perform(get("/admin/menu/" + menuId).with(admin()))
+            .andExpect(content().string(Matchers.containsString("사용 화면 목록 조회에 7.0초 걸렸습니다")));
+        // 기록은 options 칸에 더하기만 하고(설정은 그대로), 망 복사로 보내는 설정에는 빠진다
+        var recorded = menuService.getMenu(menuId);
+        assertThat(recorded.getPageSize()).isEqualTo(pageSize);
+        assertThat(recorded.settingOptions()).doesNotContainKey("slowRead");
+        // 저장된 조회 쿼리 편집을 열면 다시 재고, 빨랐으면 지운다
+        mvc.perform(get("/admin/menu/" + menuId + "/query/" + read.getId()).with(admin()))
+            .andExpect(status().isOk());
+        assertThat(readTimeouts.slowRead(menuService.getMenu(menuId))).isNull();
+        mvc.perform(get(useUrl).with(admin()))
+            .andExpect(
+                content().string(Matchers.not(Matchers.containsString("이 메뉴는 목록 조회 쿼리가 느려"))));
       } finally {
-        readTimeouts.clear(menuId);
+        menuRepository.updateOptions(
+            menuId,
+            options -> {
+              if (options == null) {
+                return null;
+              }
+              var left = new java.util.LinkedHashMap<>(options);
+              left.remove("readTimeouts");
+              left.remove("slowRead");
+              return left;
+            });
       }
 
       // 저장 오류는 편집기를 다시 그리며 문구를 보인다(레이어면 레이어 안에)

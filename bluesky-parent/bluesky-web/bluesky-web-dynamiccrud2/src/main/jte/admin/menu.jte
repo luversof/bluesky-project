@@ -18,6 +18,8 @@
 @param String menuPath = null
 <%-- 최근 사용 화면 목록 조회가 시간 제한에 걸린 기록(MenuPageService.readTimeoutWarning, 없으면 null) --%>
 @param String readTimeoutWarning = null
+<%-- 저장된 조회 쿼리의 마지막 시험 실행이 느렸던 기록(MenuPageService.slowTrialWarning, 없으면 null) --%>
+@param String slowTrialWarning = null
 @param String apiBase = null
 @param List<net.luversof.web.dynamiccrud2.menu.service.MenuPageService.ApiCall> apiCalls = java.util.List.of()
 <%-- 목록 표시 여부 후보(MenuPageService.listColumns). 비면(연결 실패 등) 그 카드를 뺀다 --%>
@@ -47,6 +49,8 @@
 	@endif
 	<%-- 저장 때 시험 실행은 빨랐어도 데이터가 쌓여 느려진 조회 쿼리(DMT2 5e30841) --%>
 	@template._components.alert(message = readTimeoutWarning, tone = "warning")
+	<%-- 쿼리 편집에서 본 느린 시험 실행 경고를 메뉴 관리 위에도(DMT2 7ee4e5c) --%>
+	@template._components.alert(message = slowTrialWarning, tone = "warning")
 
 	@template._components.guide(title = t("admin.menu.guide.title"), rememberKey = "menu-guide", content = @`
 		<p>${t("admin.menu.guide.intro")}</p>

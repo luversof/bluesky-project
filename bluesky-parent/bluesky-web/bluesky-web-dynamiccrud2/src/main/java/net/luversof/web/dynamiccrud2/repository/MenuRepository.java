@@ -8,7 +8,8 @@ import org.springframework.data.repository.ListCrudRepository;
 
 import net.luversof.web.dynamiccrud2.domain.Menu;
 
-public interface MenuRepository extends ListCrudRepository<Menu, UUID> {
+/** options 한 칸만 고치기는 {@link MenuQueries} */
+public interface MenuRepository extends ListCrudRepository<Menu, UUID>, MenuQueries {
 
   List<Menu> findByMainMenuIdOrderByDisplayOrderAscNameAsc(UUID mainMenuId);
 

@@ -40,7 +40,8 @@ public class Menu {
   /**
    * 사람이 정하는 설정(JSON, UDP-6627). 키: pageSize(목록 행 수, 늘 있음 - 옛 칸 이관 표시도 겸함) ·
    * searchSettings(SearchSettings 맵, 없으면 화면에서 정한 검색칸 없음) · listHidden(목록에서 숨길 결과 이름, 한 줄에 하나 - 자세히
-   * · 수정에는 보인다) · enableExcel
+   * · 수정에는 보인다) · enableExcel. 앱이 남기는 느린 조회 기록도 여기 둔다(DMT2 a48c57b - 테이블 · 칸을 늘리지 않는다):
+   * readTimeouts · slowRead(MenuReadTimeouts). 설정이 아니라 망 복사로 보내지 않는다({@link #settingOptions})
    */
   @Column("options")
   private java.util.Map<String, Object> options = OptionMap.put(null, PAGE_SIZE, DEFAULT_PAGE_SIZE);
@@ -50,6 +51,8 @@ public class Menu {
   private static final String SEARCH_SETTINGS = "searchSettings";
   private static final String LIST_HIDDEN = "listHidden";
   private static final String ENABLE_EXCEL = "enableExcel";
+  private static final String READ_TIMEOUTS = "readTimeouts";
+  private static final String SLOW_READ = "slowRead";
 
   @Column("enableDisplay")
   private boolean enableDisplay = true;
@@ -160,6 +163,29 @@ public class Menu {
 
   public void setEnableExcel(boolean enableExcel) {
     options = OptionMap.put(options, ENABLE_EXCEL, enableExcel ? Boolean.TRUE : null);
+  }
+
+  /** 사용 화면 목록 조회가 시간 제한에 걸린 기록({"first","last","count"}, 없으면 null) */
+  public java.util.Map<String, Object> getReadTimeouts() {
+    return OptionMap.map(options, READ_TIMEOUTS);
+  }
+
+  public void setReadTimeouts(java.util.Map<String, Object> readTimeouts) {
+    options = OptionMap.put(options, READ_TIMEOUTS, readTimeouts);
+  }
+
+  /** 마지막 느린 조회(시험 실행 · 사용 화면, {"at","key","seconds"}, 없으면 null) */
+  public java.util.Map<String, Object> getSlowRead() {
+    return OptionMap.map(options, SLOW_READ);
+  }
+
+  public void setSlowRead(java.util.Map<String, Object> slowRead) {
+    options = OptionMap.put(options, SLOW_READ, slowRead);
+  }
+
+  /** 사람이 정하는 설정만(앱이 남긴 느린 조회 기록은 뺀다) - 망 복사로 보낼 때 */
+  public java.util.Map<String, Object> settingOptions() {
+    return OptionMap.put(OptionMap.put(options, READ_TIMEOUTS, null), SLOW_READ, null);
   }
 
   public boolean isEnableDisplay() {
