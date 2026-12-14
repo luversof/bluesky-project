@@ -424,12 +424,22 @@ public class MenuPageService {
 
   /**
    * 사용 화면 위 안내(DMT2 e505fa6): 메뉴 관리 위 느린 조회 경고(최근 목록 시간 초과 · 저장된 조회 쿼리의 느린 시험 실행) 중 하나라도 있으면 목록 조회가
-   * 어려울 수 있다고 알린다(없으면 null)
+   * 어려울 수 있다고 알린다(없으면 null). 이번 조회가 멈췄으면 그 문구(usePage.message)만 보이고(같은 이야기 두 번 - DMT2 b95e062), 좁힐
+   * 검색칸이 없으면 검색을 권하지 않는다
    */
-  public String slowListNotice(Menu menu) {
-    return readTimeouts.recent(menu) == null && readTimeouts.slowRead(menu) == null
-        ? null
-        : Msg.t("menu.page.slowList", properties.listTimeoutSeconds());
+  public String slowListNotice(UsePage usePage) {
+    var menu = usePage.menu();
+    if (usePage.message() != null
+        || (readTimeouts.recent(menu) == null && readTimeouts.slowRead(menu) == null)) {
+      return null;
+    }
+    var searchable =
+        !usePage.searchFields().isEmpty()
+            || !usePage.filterFields().isEmpty()
+            || usePage.keyword() != null;
+    return Msg.t(
+        searchable ? "menu.page.slowList" : "menu.page.slowList.noSearch",
+        properties.listTimeoutSeconds());
   }
 
   /** JSON 호출: 같은 계정이 조건을 바꿔 동시에 부르는 것은 정상이라 앞 조회를 취소하지 않는다(동시 조회 상한 · 시간 제한만) */
