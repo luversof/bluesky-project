@@ -72,6 +72,8 @@ public class StatsService {
 
   /** start ~ end 달(양 끝 포함, 최대 240개월). end 가 null 이면 오늘이 속한 달. */
   public List<MonthTotal> trend(UUID bookId, UUID userId, YearMonth start, YearMonth end) {
+    // 가계부를 읽기 전에 막는다 - 아니면 없는 가계부와 남의 가계부가 다른 오류로 구분된다
+    bookAccess.requireMember(bookId, userId);
     var last = end == null ? range(bookId, null).month() : end;
     var months = start == null ? 0 : ChronoUnit.MONTHS.between(start, last) + 1;
     if (months < 1 || months > MAX_TREND_MONTHS) {

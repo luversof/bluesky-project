@@ -2015,6 +2015,7 @@ public class Poe2CraftController {
     String variant = poolKey.substring(poolKey.indexOf('|') + 1);
     // 풀의 베이스 이름(C528) — 묶음 풀(잿빛 지팡이 · 불저항 지팡이 +N)은 세부 종류가 비어 있어 베이스 고르기 칸이 없었다
     List<String> poolBases;
+    boolean optionsFailed = false;
     try {
       Poe2Craft.Options opts = craftClient.options();
       poolBases =
@@ -2027,6 +2028,7 @@ public class Poe2CraftController {
                   .orElse(null);
     } catch (RuntimeException e) {
       poolBases = null;
+      optionsFailed = true;
     }
     List<String> pb = poolBases;
     try {
@@ -2045,7 +2047,10 @@ public class Poe2CraftController {
     } catch (RuntimeException e) {
       return List.of();
     }
-    basesCache.put(poolKey, hit);
+    // 풀 정보를 못 읽은 대체 목록(묶음 풀 베이스가 빠진다)은 기억하지 않는다 - 다음 요청이 다시 읽는다
+    if (!optionsFailed) {
+      basesCache.put(poolKey, hit);
+    }
     return hit;
   }
 

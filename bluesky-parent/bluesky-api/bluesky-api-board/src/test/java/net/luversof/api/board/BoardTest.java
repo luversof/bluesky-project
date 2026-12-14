@@ -3,69 +3,52 @@ package net.luversof.api.board;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.HashMap;
-import java.util.Map;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 
 import net.luversof.GeneralTest;
 import net.luversof.api.board.domain.Board;
 import net.luversof.api.board.service.BoardService;
 
+/** 게시판 생성 · 조회 · 수정. 매번 새 alias 로 만들고 끝나면 롤백한다(실제 DB 에 남기지 않는다). */
+@Transactional(transactionManager = "boardTransactionManager")
 class BoardTest implements GeneralTest {
-
-  private static final Logger log = LoggerFactory.getLogger(BoardTest.class);
 
   @Autowired private BoardService boardService;
 
-  @Test
-  void create() {
-    Board board = new Board();
-    board.setAlias("free");
-
-    // var jsonConfig = Map.of("key1", "value1", "key2", "value2");
+  static Board newBoard(BoardService boardService) {
+    var board = new Board();
+    // alias 칸은 15자
+    board.setAlias("t" + UUID.randomUUID().toString().substring(0, 13));
     var jsonConfig = new HashMap<String, Object>();
     jsonConfig.put("key1", "value1");
+    board.setJsonConfig(jsonConfig);
+    return boardService.create(board);
+  }
+
+  @Test
+  void 만든_게시판을_alias_로_찾는다() {
+    var board = newBoard(boardService);
+
+    var found = boardService.findByAlias(board.getAlias());
+
+    assertThat(found.getId()).isEqualTo(board.getId());
+    assertThat(found.getJsonConfig()).containsEntry("key1", "value1");
+  }
+
+  @Test
+  void 게시판_설정을_고친다() {
+    var board = newBoard(boardService);
+    var jsonConfig = new HashMap<String, Object>(board.getJsonConfig());
     jsonConfig.put("key2", "value2");
     board.setJsonConfig(jsonConfig);
 
-    boardService.create(board);
-    log.debug("board : {}", board);
-  }
+    boardService.update(board);
 
-  // 1407은 되고 1408은 안되네;;
-  int bitIndex = 1407;
-
-  @Test
-  void update() {
-    Board board = boardService.findByAlias("free");
-
-    if (board.getJsonConfig() == null) {
-      Map<String, Object> jsonConfig = Map.of("key3", "value3");
-      board.setJsonConfig(jsonConfig);
-    } else {
-      // board.getJsonConfig().put("key3", "value3");
-      // board.getJsonConfig().setKey3("key3");
-    }
-
-    var result = boardService.update(board);
-    assertThat(result).isNotNull();
-    log.debug("jsonConfig : {}", result.getJsonConfig());
-  }
-
-  @Test
-  void read() {
-    var board = boardService.findByAlias("free");
-    log.debug("board : {}", board);
-  }
-
-  @Test
-  void test2() {
-    Board board = boardService.findByAlias("free");
-    log.debug("board : {}", board);
-    Board board2 = boardService.findByAlias("free2");
-    log.debug("board2 : {}", board2);
+    assertThat(boardService.findByAlias(board.getAlias()).getJsonConfig())
+        .containsEntry("key2", "value2");
   }
 }

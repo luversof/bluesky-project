@@ -1,8 +1,0 @@
-spring:
-  cloud:
-    config:
-      enabled: false
-      import-check:
-        enabled: false
-  config:
-    import: "optional:configserver:"

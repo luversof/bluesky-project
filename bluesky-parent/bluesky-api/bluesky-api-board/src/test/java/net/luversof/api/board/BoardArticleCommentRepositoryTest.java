@@ -2,56 +2,57 @@ package net.luversof.api.board;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Transactional;
 
 import net.luversof.GeneralTest;
+import net.luversof.api.board.domain.BoardArticleComment;
 import net.luversof.api.board.domain.BoardArticleCommentCount;
 import net.luversof.api.board.repository.BoardArticleCommentRepository;
-import net.luversof.api.board.repository.BoardArticleRepository;
+import net.luversof.api.board.service.BoardArticleCommentService;
+import net.luversof.api.board.service.BoardArticleService;
+import net.luversof.api.board.service.BoardService;
 
-@Transactional
-@Rollback(false)
+/** 여러 글의 댓글 수를 한 번에 센다. 새 게시판에 글과 댓글을 만들고 롤백한다. */
+@Transactional(transactionManager = "boardTransactionManager")
 class BoardArticleCommentRepositoryTest implements GeneralTest {
 
-  @Autowired private BoardArticleRepository boardArticleRepository;
+  @Autowired private BoardService boardService;
+
+  @Autowired private BoardArticleService boardArticleService;
+
+  @Autowired private BoardArticleCommentService boardArticleCommentService;
 
   @Autowired private BoardArticleCommentRepository boardArticleCommentRepository;
 
-  @Test
-  @DisplayName("batch countByBoardArticleIds should return non-null ids and counts")
-  void countByBoardArticleIds_batch() {
-    // collect up to 5 existing article ids
-    List<UUID> ids = new ArrayList<>();
-    boardArticleRepository
-        .findAll()
-        .forEach(a -> {
-          if (ids.size() < 335) ids.add(a.getId());
-        });
+  private void comment(UUID boardArticleId) {
+    var comment = new BoardArticleComment();
+    comment.setBoardArticleId(boardArticleId);
+    comment.setUserId(UUID.randomUUID());
+    comment.setContent("댓글");
+    boardArticleCommentService.save(comment);
+  }
 
-    // if repository is empty the test is inconclusive but should not fail hard
-    if (ids.isEmpty()) {
-      // no articles to test against
-      return;
-    }
+  @Test
+  void 글마다_댓글_수를_센다() {
+    var board = BoardTest.newBoard(boardService);
+    var two = BoardArticleTest.newArticle(boardArticleService, board, "댓글 둘");
+    var one = BoardArticleTest.newArticle(boardArticleService, board, "댓글 하나");
+    comment(two.getId());
+    comment(two.getId());
+    comment(one.getId());
 
     List<BoardArticleCommentCount> counts =
-        boardArticleCommentRepository.countByBoardArticleIds(ids);
+        boardArticleCommentRepository.countByBoardArticleIds(List.of(two.getId(), one.getId()));
 
-    assertThat(counts).isNotNull();
-    assertThat(counts).isNotEmpty();
-
-    // each returned entry must have a non-null boardArticleId and a non-negative count
-    counts.forEach(c -> {
-      assertThat(c.getBoardArticleId()).isNotNull();
-      assertThat(c.getCount()).isGreaterThanOrEqualTo(0);
-    });
+    assertThat(counts)
+        .extracting(BoardArticleCommentCount::getBoardArticleId, c -> c.getCount())
+        .containsExactlyInAnyOrder(
+            org.assertj.core.groups.Tuple.tuple(two.getId(), 2L),
+            org.assertj.core.groups.Tuple.tuple(one.getId(), 1L));
   }
 }

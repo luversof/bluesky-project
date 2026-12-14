@@ -15,7 +15,11 @@ import org.springframework.web.multipart.MultipartFile;
 import net.luversof.api.bookkeeping.service.MmbakImportService;
 import net.luversof.api.bookkeeping.service.MmbakImportService.MmbakImportResult;
 
-/** 편한가계부 백업(.mmbak) 동기화. 규칙은 docs/design/bookkeeping-mmbak-sync.md. */
+/**
+ * 편한가계부 백업 가져오기
+ *
+ * <p>편한가계부 백업(.mmbak) 동기화. 규칙은 docs/design/bookkeeping-mmbak-sync.md.
+ */
 @RestController
 public class MmbakImportController {
 

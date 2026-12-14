@@ -21,7 +21,7 @@ Spring Boot 기반의 멀티 모듈 프로젝트로, 게시판, 블로그, 주�
 - **bluesky-web/**: 프론트엔드 웹 서버
   - bluesky-web-gate: 공용 Gateway
   - bluesky-web-default: 기본 웹
-  - bluesky-web-dynamiccrud: 동적 CRUD
+  - bluesky-web-dynamiccrud2: 동적 CRUD
   - bluesky-web-common: 공통 모듈
 
 - **bluesky-batch/**: 배치 작업

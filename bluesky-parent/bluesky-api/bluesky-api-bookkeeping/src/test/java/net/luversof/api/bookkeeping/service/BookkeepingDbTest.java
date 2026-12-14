@@ -155,6 +155,10 @@ class BookkeepingDbTest {
     assertForbidden(
         () -> assetService.list(book.id(), stranger), BookkeepingErrorCode.NOT_BOOK_MEMBER);
     assertForbidden(() -> bookService.get(book.id(), null), BookkeepingErrorCode.NOT_BOOK_MEMBER);
+    // end 를 비운 추세는 가계부를 읽어 이번 달을 정한다 - 그 전에 막아야 없는 가계부와 구분되지 않는다
+    assertForbidden(
+        () -> statsService.trend(UUID.randomUUID(), stranger, YearMonth.of(2026, 1), null),
+        BookkeepingErrorCode.NOT_BOOK_MEMBER);
 
     var member = join(book, owner);
     assertThat(bookService.get(book.id(), member).name()).isEqualTo("test");
