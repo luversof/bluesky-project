@@ -56,13 +56,20 @@ public class QueryService {
       FieldService fieldService,
       DatabaseAdapterResolver resolver,
       SettingLogService settingLog,
-      ChangeLogRepository changeLogRepository) {
+      ChangeLogRepository changeLogRepository,
+      net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties properties,
+      net.luversof.web.dynamiccrud2.menu.service.MenuReadTimeouts readTimeouts) {
     this.menuRepository = menuRepository;
     this.fieldService = fieldService;
     this.resolver = resolver;
     this.settingLog = settingLog;
     this.changeLogRepository = changeLogRepository;
+    this.properties = properties;
+    this.readTimeouts = readTimeouts;
   }
+
+  private final net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties properties;
+  private final net.luversof.web.dynamiccrud2.menu.service.MenuReadTimeouts readTimeouts;
 
   /**
    * 쿼리 등록 화면 아래 표.
@@ -440,10 +447,11 @@ public class QueryService {
     // 컬럼이면 오류
     var tried =
         analysis != null
-            ? tryRun(adapter, queryText, params, warnings, forSave)
-            : new TryRun(checkModify(adapter, queryText, warnings), null);
+            ? tryRun(adapter, queryText, params, warnings, forSave, properties.listTimeoutSeconds())
+            : new TryRun(checkModify(adapter, queryText, warnings), null, true);
     String passed = null;
-    if (tried.error() == null) {
+    // 실행이 실패 · 시간 초과 · 느림이면 "문제가 없습니다" 를 보이지 않는다(그 까닭은 경고에)
+    if (tried.error() == null && tried.clean()) {
       passed = analysis != null ? Msg.t("inspect.passed.read") : Msg.t("inspect.passed.modify");
     }
     var columns = analysis == null ? List.<ResultColumn>of() : analysis.columns();
@@ -487,7 +495,8 @@ public class QueryService {
     return views;
   }
 
-  private record TryRun(String error, DatabaseAdapter.ReadResult preview) {}
+  /** clean = 시험 실행이 실패 · 시간 초과 없이 사용 화면 목록 제한의 절반 안에 끝났다 */
+  private record TryRun(String error, DatabaseAdapter.ReadResult preview, boolean clean) {}
 
   /** 작업 저장(queryId null = 새 작업). 조회 작업이면 결과 컬럼 중 다른 테이블 · 계산 컬럼을 필드로 등록한다. */
   public Menu save(
@@ -546,6 +555,8 @@ public class QueryService {
     fieldService.resync(base.getId());
     if (kind == QueryKind.READ) {
       registerResultFields(base, inspection.columns());
+      // 고친 조회 쿼리로 새로 센다(메뉴 설정 상단 시간 초과 경고)
+      readTimeouts.clear(menuId);
     }
     var saved = menuRepository.save(menu);
     // 저장 전 콜백이 새 쿼리 id 를 채우므로 저장된 메뉴에서 다시 찾는다(이름 · 종류 · 있던 id)
@@ -649,7 +660,8 @@ public class QueryService {
       String queryText,
       List<ParamRow> params,
       List<String> warnings,
-      boolean forSave) {
+      boolean forSave,
+      int limitSeconds) {
     var bind = new HashMap<String, Object>();
     var empty = new java.util.HashSet<String>();
     for (var row : params) {
@@ -658,22 +670,41 @@ public class QueryService {
         empty.add(row.name());
       }
     }
+    // 걸린 시간도 본다: 사용 화면 목록은 limitSeconds 에서 멈추므로 그 절반을 넘으면 경고(DMT2 5e30841 - 시험 실행은 통과했는데 목록이 멈췄다)
+    var start = System.nanoTime();
     try {
+      DatabaseAdapter.ReadResult preview = null;
       if (forSave) {
-        // 저장: 사용 화면과 똑같이(건수 쿼리 포함) 한 행 실행 - 건수 쿼리로 감쌀 때만 나는 오류(MySQL 결과 이름 중복 등)도 저장 전에 막는다
+        // 저장: 사용 화면과 똑같이(건수 쿼리 포함, 같은 시간 제한) 한 행 실행 - 건수 쿼리로 감쌀 때만 나는 오류(MySQL 결과 이름 중복 등)도 저장 전에
+        // 막는다
         adapter.read(queryText, bind, empty, null, 0, 1);
-        return new TryRun(null, null);
+      } else {
+        // 테스트 단추: 자주 누르므로 건수를 세지 않고 앞 몇 행만(큰 테이블 COUNT 를 피한다)
+        preview = adapter.sample(queryText, bind, empty, PREVIEW_ROWS);
       }
-      // 테스트 단추: 자주 누르므로 건수를 세지 않고 앞 몇 행만(큰 테이블 COUNT 를 피한다)
-      return new TryRun(null, adapter.sample(queryText, bind, empty, PREVIEW_ROWS));
+      var millis = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+      var slow = millis * 2 > limitSeconds * 1000L;
+      if (slow) {
+        warnings.add(
+            Msg.t(
+                forSave ? "inspect.slowRun" : "inspect.slowSample",
+                String.format("%.1f", millis / 1000.0),
+                limitSeconds));
+      }
+      return new TryRun(null, preview, !slow);
     } catch (BadSqlGrammarException e) {
-      return new TryRun(Msg.t("inspect.rejected", firstLine(e)), null);
+      return new TryRun(Msg.t("inspect.rejected", firstLine(e)), null, false);
     } catch (DataAccessException e) {
-      warnings.add(Msg.t("inspect.tryFailed", firstLine(e)));
+      warnings.add(
+          net.luversof.web.dynamiccrud2.menu.service.MenuPageService.isTimeout(e)
+              ? Msg.t("inspect.timeoutRun", limitSeconds)
+              : Msg.t("inspect.tryFailed", firstLine(e)));
+    } catch (com.mongodb.MongoExecutionTimeoutException e) {
+      warnings.add(Msg.t("inspect.timeoutRun", limitSeconds));
     } catch (IllegalArgumentException e) {
       warnings.add(Msg.t("inspect.tryError", e.getMessage()));
     }
-    return new TryRun(null, null);
+    return new TryRun(null, null, false);
   }
 
   /** 입력 · 수정 · 삭제 쿼리를 실행하지 않고 DB 에서 검사한다(tryEmptyRun 과 같은 오류 · 경고 규칙). */

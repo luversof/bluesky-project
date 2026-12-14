@@ -43,6 +43,8 @@ class AdminControllerTest implements GeneralWebTest {
   @Autowired DbTableRepository dbTableRepository;
   @Autowired MenuRepository menuRepository;
   @Autowired net.luversof.web.dynamiccrud2.repository.SettingLogRepository settingLogRepository;
+  @Autowired net.luversof.web.dynamiccrud2.menu.service.MenuReadTimeouts readTimeouts;
+  @Autowired net.luversof.web.dynamiccrud2.admin.service.QueryService queryService;
 
   MockMvc mvc;
 
@@ -525,6 +527,41 @@ class AdminControllerTest implements GeneralWebTest {
                   .with(admin()))
           .andExpect(status().isOk())
           .andExpect(content().string(Matchers.containsString("name=\"p.name.required\"")));
+      // 느린 조회(DMT2 5e30841): 시험 실행이 목록 시간 제한(10초)의 절반을 넘으면 "문제가 없습니다" 대신 경고
+      mvc.perform(
+              post("/admin/menu/" + menuId + "/query/inspect")
+                  .param("kind", "READ")
+                  .param(
+                      "queryText",
+                      "SELECT m.id, m.name FROM \"MainMenu\" m CROSS JOIN (SELECT pg_sleep(6)) z")
+                  .header("HX-Request", "true")
+                  .with(admin()))
+          .andExpect(status().isOk())
+          .andExpect(content().string(Matchers.containsString("앞 몇 행을 읽는 데")))
+          .andExpect(content().string(Matchers.not(Matchers.containsString("문제가 없습니다"))));
+      // 사용 화면 목록이 시간 제한에 걸린 기록이 있으면 메뉴 설정 위 경고, 조회 쿼리를 다시 저장하면 지운다
+      try {
+        readTimeouts.record(menuId);
+        readTimeouts.record(menuId);
+        mvc.perform(get("/admin/menu/" + menuId).with(admin()))
+            .andExpect(content().string(Matchers.containsString("10초 안에 끝나지 않아 멈췄습니다: 최근 2번")));
+        var read =
+            menuService.getMenu(menuId).getQueries().stream()
+                .filter(q -> q.getKind() == QueryKind.READ)
+                .findFirst()
+                .orElseThrow();
+        queryService.save(
+            menuId,
+            read.getId(),
+            QueryKind.READ,
+            read.getName(),
+            read.getQueryText(),
+            net.luversof.web.dynamiccrud2.admin.service.QueryService.settingsOf(read),
+            read.getAuthority());
+        assertThat(readTimeouts.recent(menuId)).isNull();
+      } finally {
+        readTimeouts.clear(menuId);
+      }
 
       // 저장 오류는 편집기를 다시 그리며 문구를 보인다(레이어면 레이어 안에)
       mvc.perform(

@@ -306,6 +306,7 @@ public class AdminController {
   public String menu(@PathVariable UUID id, Model model) {
     var menu = menuService.getMenu(id);
     model.addAttribute("menu", menu);
+    model.addAttribute("readTimeoutWarning", useService.readTimeoutWarning(id));
     var mainMenu = menuService.getMainMenu(menu.getMainMenuId());
     model.addAttribute("projectId", mainMenu.getProjectId());
     // 화면 제목: 어느 프로젝트 · 메인 메뉴의 메뉴인지(사용자 요청 11-24 - 메뉴 이름만으로는 같은 이름 메뉴를 가리기 어렵다)

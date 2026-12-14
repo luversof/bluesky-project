@@ -16,6 +16,8 @@
 @param String error = null
 <%-- menuPath: 제목에 보일 "프로젝트 › 메인 메뉴 › 메뉴"(없으면 메뉴 이름) --%>
 @param String menuPath = null
+<%-- 최근 사용 화면 목록 조회가 시간 제한에 걸린 기록(MenuPageService.readTimeoutWarning, 없으면 null) --%>
+@param String readTimeoutWarning = null
 @param String apiBase = null
 @param List<net.luversof.web.dynamiccrud2.menu.service.MenuPageService.ApiCall> apiCalls = java.util.List.of()
 <%-- 목록 표시 여부 후보(MenuPageService.listColumns). 비면(연결 실패 등) 그 카드를 뺀다 --%>
@@ -43,6 +45,8 @@
 	@if(!slow.isEmpty())
 		@template._components.alert(message = t("admin.menu.slowSearch", String.join(" / ", slow)), tone = "warning")
 	@endif
+	<%-- 저장 때 시험 실행은 빨랐어도 데이터가 쌓여 느려진 조회 쿼리(DMT2 5e30841) --%>
+	@template._components.alert(message = readTimeoutWarning, tone = "warning")
 
 	@template._components.guide(title = t("admin.menu.guide.title"), rememberKey = "menu-guide", content = @`
 		<p>${t("admin.menu.guide.intro")}</p>

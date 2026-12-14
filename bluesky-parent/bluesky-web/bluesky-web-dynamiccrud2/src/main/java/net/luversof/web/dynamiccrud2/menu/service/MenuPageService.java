@@ -78,6 +78,9 @@ public class MenuPageService {
   private final RowSigner rowSigner;
   private final net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties properties;
 
+  /** 목록 조회 시간 초과 기록(메뉴 설정 상단 경고) */
+  private final net.luversof.web.dynamiccrud2.menu.service.MenuReadTimeouts readTimeouts;
+
   public MenuPageService(
       MenuService menuService,
       FieldService fieldService,
@@ -89,7 +92,9 @@ public class MenuPageService {
       MainMenuRepository mainMenuRepository,
       MenuRepository menuRepository,
       RowSigner rowSigner,
-      net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties properties) {
+      net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties properties,
+      net.luversof.web.dynamiccrud2.menu.service.MenuReadTimeouts readTimeouts) {
+    this.readTimeouts = readTimeouts;
     this.menuService = menuService;
     this.fieldService = fieldService;
     this.changeLogRepository = changeLogRepository;
@@ -385,6 +390,23 @@ public class MenuPageService {
     return properties.listTimeoutSeconds();
   }
 
+  /** 메뉴 설정 상단 경고: 최근 사용 화면 목록 조회가 시간 제한에 걸려 멈춘 횟수 · 처음 · 마지막(없으면 null) */
+  public String readTimeoutWarning(UUID menuId) {
+    var recent = readTimeouts.recent(menuId);
+    if (recent == null) {
+      return null;
+    }
+    var time =
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+            .withZone(java.time.ZoneId.systemDefault());
+    return Msg.t(
+        "admin.menu.readTimeout",
+        properties.listTimeoutSeconds(),
+        recent.count(),
+        time.format(recent.first()),
+        time.format(recent.last()));
+  }
+
   /** JSON 호출: 같은 계정이 조건을 바꿔 동시에 부르는 것은 정상이라 앞 조회를 취소하지 않는다(동시 조회 상한 · 시간 제한만) */
   public UsePage page(UUID menuId, SearchInput search, int page, String sort, boolean descending) {
     return page(menuId, search, page, sort, descending, false);
@@ -435,8 +457,12 @@ public class MenuPageService {
                           : Msg.t(
                               "menu.page.readFailed",
                               firstLine(e.getMostSpecificCause().getMessage()));
+          if (!guard.cancelled() && isTimeout(e)) {
+            readTimeouts.record(ctx.menu().getId());
+          }
         } catch (com.mongodb.MongoExecutionTimeoutException e) {
           message = Msg.t("menu.page.readTimeout", properties.listTimeoutSeconds());
+          readTimeouts.record(ctx.menu().getId());
         }
       } catch (net.luversof.web.dynamiccrud2.adapter.ReadGuard.BusyException e) {
         message = Msg.t("menu.page.readBusy");
@@ -1418,7 +1444,7 @@ public class MenuPageService {
    * 쿼리 시간 제한에 걸려 멈춘 조회인가. 드라이버마다 달라 SQLTimeoutException(MySQL · MariaDB) · SQLState HY008(SQL
    * Server "The query has timed out") · 57014(PostgreSQL) 로 본다
    */
-  static boolean isTimeout(Throwable e) {
+  public static boolean isTimeout(Throwable e) {
     for (var cause = e; cause != null; cause = cause.getCause()) {
       if (cause instanceof org.springframework.dao.QueryTimeoutException
           || cause instanceof java.sql.SQLTimeoutException) {
