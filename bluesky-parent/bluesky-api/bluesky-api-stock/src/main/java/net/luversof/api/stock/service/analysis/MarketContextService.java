@@ -112,8 +112,10 @@ public class MarketContextService {
       new java.util.concurrent.ConcurrentHashMap<>();
 
   /** 마지막으로 가져온 시장 상황(없으면 null). 예측 저장 때 입력 기록에 함께 남긴다. */
+  /** 실시간 예측 스냅샷용: 마지막 실시간 시장 입력 + 지금의 야간선물 줄(입력과 같게). */
   public MarketContext lastFetched() {
-    return cached;
+    MarketContext hit = cached;
+    return hit == null ? null : withNightFutures(hit, null);
   }
 
   public MarketContext fetch(UUID userId) {
