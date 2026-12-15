@@ -1,9 +1,11 @@
+// bluesky-web-ui/js/reorder.js 복사본. 여기서 고치지 말고 원본을 고친 뒤 mvn test -Dtest=SharedUiCopyTest -Dui.sync=true
 // 순서 바꾸기: [data-reorder-url] 목록의 바로 아래 [data-id] 항목을 ⠿ 손잡이로 끌거나(드래그 앤 드롭),
 // 손잡이에 초점을 두고 위 · 아래 화살표로 옮긴다. 바뀐 순서는 ids=… 로 data-reorder-url 에 보낸다.
 // 목록은 겹칠 수 있다(프로젝트 안 메인 메뉴) - 각 목록은 자기 바로 아래 항목만 다룬다.
 // 같은 data-reorder-group 목록끼리는 항목을 넘겨 줄 수 있다(메뉴를 다른 메인 메뉴로, 사용자 결정 11-24): 끌어 놓거나, 목록 맨 위 · 아래에서
 // 화살표를 한 번 더 누르면 이웃 목록으로 간다. 받은 목록이 자기 순서(옮겨 온 id 포함)를 보내면 서버가 옮기고, 화면은 다시 그린다
 // (사용 화면 주소 · 지우기 막힘 등이 바뀐다). 막히면(주소 이름 겹침 등 409) 사유를 알리고 서버 상태로 되돌린다.
+// 가로로 놓인 목록(flex 줄)은 끌 때 좌우로 자리를 재고, ← → 키로도 옮긴다.
 (() => {
   const focusKey = 'reorder-focus';
   let dragged = null;
@@ -12,10 +14,18 @@
   const items = (list) => [...list.children].filter((c) => c.dataset.id);
   const groupOf = (list) => list.dataset.reorderGroup || null;
   const groupLists = (group) => [...document.querySelectorAll('[data-reorder-group="' + group + '"]')];
+  const horizontal = (list) => {
+    const style = getComputedStyle(list);
+    return style.display.includes('flex') && !style.flexDirection.startsWith('column');
+  };
 
-  // 주소가 비어 있으면 바로 저장하지 않는다 - 폼 안 목록(검색칸)은 저장 단추를 누를 때 화면 순서대로 보낸다
+  // 주소가 비어 있으면 바로 저장하지 않고 목록에 reorder 이벤트만 낸다 - 폼 안 목록(검색칸)은 저장 단추를 누를 때 화면 순서대로 보내고,
+  // 바로 저장할 화면은 이 이벤트를 받아 자기 방식(폼 제출 등)으로 보낸다
   const save = (list, moved, focusId) =>
-    list.dataset.reorderUrl &&
+    list.dataset.reorderUrl
+      ? send(list, moved, focusId)
+      : list.dispatchEvent(new CustomEvent('reorder', { bubbles: true }));
+  const send = (list, moved, focusId) =>
     fetch(list.dataset.reorderUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -73,7 +83,7 @@
       if (over) {
         if (over === dragged) return;
         const rect = over.getBoundingClientRect();
-        const after = e.clientY > rect.top + rect.height / 2;
+        const after = horizontal(list) ? e.clientX > rect.left + rect.width / 2 : e.clientY > rect.top + rect.height / 2;
         list.insertBefore(dragged, after ? over.nextSibling : over);
       } else if (dragged.parentElement !== list && items(list).length === 0) {
         // 빈 목록(메뉴가 없는 메인 메뉴): 끄는 동안 놓을 자리가 보인다(main.css .reorder-dragging)
@@ -87,20 +97,21 @@
     list.addEventListener('keydown', (e) => {
       const handle = e.target.closest('.drag-handle');
       const item = handle && ownItem(handle);
-      if (!item || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      const key = (horizontal(list) && { ArrowLeft: 'ArrowUp', ArrowRight: 'ArrowDown' }[e.key]) || e.key;
+      if (!item || (key !== 'ArrowUp' && key !== 'ArrowDown')) return;
       const prev = item.previousElementSibling;
       const next = item.nextElementSibling;
       let target = null;
-      if (e.key === 'ArrowUp' && prev && prev.dataset.id) {
+      if (key === 'ArrowUp' && prev && prev.dataset.id) {
         list.insertBefore(item, prev);
-      } else if (e.key === 'ArrowDown' && next && next.dataset.id) {
+      } else if (key === 'ArrowDown' && next && next.dataset.id) {
         list.insertBefore(next, item);
       } else if (groupOf(list)) {
         // 맨 위 · 아래에서 한 번 더: 이웃 목록(앞 목록의 끝 / 뒤 목록의 처음)으로
         const lists = groupLists(groupOf(list));
-        target = lists[lists.indexOf(list) + (e.key === 'ArrowUp' ? -1 : 1)];
+        target = lists[lists.indexOf(list) + (key === 'ArrowUp' ? -1 : 1)];
         if (!target) return;
-        if (e.key === 'ArrowUp') target.appendChild(item);
+        if (key === 'ArrowUp') target.appendChild(item);
         else target.insertBefore(item, target.firstChild);
       } else {
         return;

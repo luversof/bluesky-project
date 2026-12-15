@@ -23,6 +23,16 @@
 		color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
 	}
 	.icon-btn[aria-disabled="true"] > svg { opacity: .4; }
+	/* 순서 바꾸기 손잡이(_components/dragHandle, js/reorder.js). .icon-btn 보다 뒤에 둬야 크기가 이긴다 */
+	.drag-handle {
+		display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem;
+		border-radius: var(--radius-field); cursor: grab; touch-action: none; user-select: none;
+		color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+	}
+	.drag-handle:hover { background-color: var(--color-base-200); color: var(--color-base-content); }
+	.drag-handle:active { cursor: grabbing; }
+	/* 순서 손잡이는 줄 맨 왼쪽이라 가운데 정렬하면 툴팁 왼쪽이 잘린다 - 왼쪽 맞춤 */
+	.drag-handle.icon-btn[data-tip]:hover::after, .drag-handle.icon-btn[data-tip]:focus-visible::after { left: 0; transform: none; }
 
 	/* 도움말(_components/help): 물음표에 마우스를 올리거나 초점을 주면 설명이 뜬다. 고정폭 글 안에 놓여도 설명은 본문 글꼴로 */
 	.help { position: relative; display: inline-flex; vertical-align: middle; font-family: var(--font-sans, sans-serif); }

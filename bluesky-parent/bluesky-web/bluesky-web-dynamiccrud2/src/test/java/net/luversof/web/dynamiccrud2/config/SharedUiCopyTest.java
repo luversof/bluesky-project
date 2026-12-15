@@ -15,9 +15,9 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * 공통 화면 부품의 원본은 bluesky-web-ui(jte/_components · js/ui.js · jte/ui-messages*.properties)이고, 이 앱의 것은
- * 복사본이다. 복사본이 원본과 다르면 실패한다. 원본을 고친 뒤 {@code mvn test -Dtest=SharedUiCopyTest -Dui.sync=true} 로 복사본을
- * 다시 만든다.
+ * 공통 화면 부품의 원본은 bluesky-web-ui(jte/_components · js/ui.js · js/reorder.js ·
+ * jte/ui-messages*.properties)이고, 이 앱의 것은 복사본이다. 복사본이 원본과 다르면 실패한다. 원본을 고친 뒤 {@code mvn test
+ * -Dtest=SharedUiCopyTest -Dui.sync=true} 로 복사본을 다시 만든다.
  */
 class SharedUiCopyTest {
 
@@ -40,9 +40,16 @@ class SharedUiCopyTest {
                 + read(original));
       }
     }
-    check(
-        APP.resolve("resources/static/js/ui.js"),
-        "// bluesky-web-ui/js/ui.js 복사본. " + HOW + "\n" + read(UI.resolve("js/ui.js")));
+    for (var script : new String[] {"ui.js", "reorder.js"}) {
+      check(
+          APP.resolve("resources/static/js").resolve(script),
+          "// bluesky-web-ui/js/"
+              + script
+              + " 복사본. "
+              + HOW
+              + "\n"
+              + read(UI.resolve("js").resolve(script)));
+    }
   }
 
   @Test
