@@ -561,7 +561,13 @@ public class Poe2SimService {
     }
     logger.info("PoE2 시뮬 후보 {}명 중 저장 코드 {}명(나머지는 poe.ninja 실시간)", pool.size(), storedHits);
     if (bestXml == null) {
-      throw new IllegalStateException("실빌드 후보를 하나도 계산하지 못했습니다(poe.ninja 응답·엔진 확인)");
+      String cause =
+          cands.stream()
+              .map(SimCandidate::error)
+              .filter(java.util.Objects::nonNull)
+              .findFirst()
+              .orElse("poe.ninja 응답·엔진 확인");
+      throw new IllegalStateException("실빌드 후보를 하나도 계산하지 못했습니다: " + cause);
     }
     // P5(10-14 사용자 요청 "내가 선택한 직업/스킬에 대해 닌자 특성을 참고해 최선의 결과") — 전직 자동이면 전직마다 최고 후보에 그 전직의 공통 트리를 덮어
     //   재 보고, 둘 중 나은 점수로 전직을 고른다(후보만 보면 공통 트리로 크게 오르는 전직을 놓친다). 전직당 엔진 1~2회

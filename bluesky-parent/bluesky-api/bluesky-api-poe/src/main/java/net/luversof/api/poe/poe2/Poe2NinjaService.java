@@ -580,6 +580,10 @@ public class Poe2NinjaService {
       if (res.statusCode() == 429) {
         throw new IllegalStateException("poe.ninja 요청 한도 초과(잠시 뒤 다시)");
       }
+      if (res.statusCode() == 403 || res.statusCode() == 404) {
+        throw new IllegalStateException(
+            "poe.ninja 에서 빌드를 받을 수 없습니다(" + res.statusCode() + ") — 빌드 조회가 닫혔거나 이 스냅샷이 사라졌습니다");
+      }
       if (res.statusCode() != 200) {
         throw new IllegalStateException("poe.ninja 응답 " + res.statusCode());
       }

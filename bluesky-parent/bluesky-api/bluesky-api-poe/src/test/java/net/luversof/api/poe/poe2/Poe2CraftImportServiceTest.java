@@ -38,7 +38,7 @@ class Poe2CraftImportServiceTest {
         --------
         Item Level: 80
         --------
-        +110 to maximum Life
+        +130 to maximum Life
         Adds 22 to 35 Fire damage to Attacks
         +38% to Cold Resistance
         12% increased Attack Speed (fractured)
@@ -69,7 +69,7 @@ class Poe2CraftImportServiceTest {
         아이템 레벨: 80
         --------
         { 접두어 속성 부여 "강건한" (등급: 2) — 생명력 }
-        생명력 최대치 +110(100-119)
+        생명력 최대치 +130(120-139)
         { 접두어 속성 부여 "폭발하는" (등급: 2) — 피해, 원소, 화염, 공격 }
         공격 시 화염 피해 22(20-24)~35(33-36) 추가
         { 접미어 속성 부여 "얼음판" (등급: 2) — 원소, 냉기, 저항 }
