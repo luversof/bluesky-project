@@ -122,6 +122,14 @@ eureka:
     # 1~2분 그 주소를 불러 로그인이 500 이었다(2026-12-06, NoRouteToHostException). 둘 다 5초로 줄여 새 주소를 곧 받는다.
     registry-fetch-interval-seconds: 5
 spring.cloud.loadbalancer.cache.ttl: 5s
+# 캐시가 남은 몇 초 동안 내려간 pod 로 간 호출은 다른 pod 로 한 번 다시 보낸다 (spring-retry 가 있는 앱만, 즉 bluesky-web-*).
+# 연결을 맺지 못한 예외만 넣는다. 서버가 요청을 받기 전이라 POST 도 두 번 실행되지 않는다.
+spring.cloud.loadbalancer.retry:
+  retry-on-all-operations: true
+  retryable-exceptions:
+  - java.net.ConnectException
+  - java.net.NoRouteToHostException
+  - org.apache.hc.client5.http.ConnectTimeoutException
 
 # Spring Boot 4 에서 OTLP 프로퍼티가 management.opentelemetry.* 로 변경되었다.
 # (tracing 쪽은 타입이 달라져 properties-migrator 가 자동 변환하지 못하므로 새 이름을 직접 써야 한다)

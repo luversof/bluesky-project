@@ -37,6 +37,11 @@
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-loadbalancer</artifactId>
 		</dependency>
+		<!-- 있어야 LoadBalancer 재시도가 켜진다 (조건은 bluesky-core bootstrap.yml 의 spring.cloud.loadbalancer.retry) -->
+		<dependency>
+			<groupId>org.springframework.retry</groupId>
+			<artifactId>spring-retry</artifactId>
+		</dependency>
 		<!-- (e) spring-cloud -->
 
 		<!-- (s) observability -->
