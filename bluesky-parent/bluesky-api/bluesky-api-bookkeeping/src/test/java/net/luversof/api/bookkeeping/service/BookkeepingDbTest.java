@@ -306,9 +306,16 @@ class BookkeepingDbTest {
     assertThat(entryService.suggest(book.id(), owner, "a")).isEmpty();
     assertThat(entryService.suggest(book.id(), owner, "LA")).containsExactly("latte", "later");
     assertThat(entryService.firstDate(book.id(), owner)).isEqualTo(day);
+    // 앞날로 적은 내역은 마지막 날짜로 치지 않는다
+    var today = LocalDate.now();
+    entryService.create(book.id(), owner, expense(today, "100", cash.id(), coffee.id(), "now"));
+    entryService.create(
+        book.id(), owner, expense(today.plusDays(3), "100", cash.id(), coffee.id(), "planned"));
+    assertThat(entryService.lastDate(book.id(), owner)).isEqualTo(today);
     bookService.delete(book.id(), owner);
     var empty = newBook(owner, 1);
     assertThat(entryService.firstDate(empty.id(), owner)).isNull();
+    assertThat(entryService.lastDate(empty.id(), owner)).isNull();
     bookService.delete(empty.id(), owner);
   }
 

@@ -91,6 +91,21 @@ public class EntryController {
     return new FirstDate(entryService.firstDate(bookId, userId));
   }
 
+  /** 오늘까지의 내역 중 가장 늦은 날짜. 내역이 없으면 date 가 null. */
+  public record LastDate(LocalDate date) {}
+
+  /**
+   * 오늘까지의 내역 중 가장 늦은 날짜(이체 포함, 앞날로 적은 내역은 빼고)
+   *
+   * @param bookId 가계부 id
+   * @param userId 요청한 사용자
+   * @return 가장 늦은 날짜(내역이 없으면 null)
+   */
+  @GetMapping("/last-date")
+  public LastDate lastDate(@PathVariable UUID bookId, @RequestParam UUID userId) {
+    return new LastDate(entryService.lastDate(bookId, userId));
+  }
+
   /**
    * 내역 등록
    *

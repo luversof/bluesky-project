@@ -171,6 +171,20 @@ public class EntryQuery {
         .list();
   }
 
+  /** until 까지의 내역 중 가장 늦은 날짜. 내역이 없으면 null. */
+  public LocalDate lastDate(UUID bookId, LocalDate until) {
+    var rows =
+        jdbcClient
+            .sql(
+                "SELECT MAX(\"entryDate\") FROM \"Entry\""
+                    + " WHERE \"book_id\" = :bookId AND \"entryDate\" <= :until")
+            .param("bookId", bookId)
+            .param("until", until)
+            .query(LocalDate.class)
+            .list();
+    return rows.isEmpty() ? null : rows.get(0);
+  }
+
   /** 가장 이른 내역 날짜. 내역이 없으면 null. */
   public LocalDate firstDate(UUID bookId) {
     var rows =

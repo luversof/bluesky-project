@@ -321,17 +321,71 @@ public final class StatsView {
     return percent(now.subtract(before), before.abs());
   }
 
-  /** 도넛 차트 JSON(분류별 조각, slices 와 같은 순서 - 표 줄과 색이 맞는다). */
-  public static String doughnutJson(List<Slice> slices) {
+  /** 차트 팔레트(charts.jte)의 회색 - "그 외"처럼 분류가 아닌 것. 분류 색은 이 번호를 건너뛴다. */
+  private static final int GREY = 9;
+
+  /** 도넛에서 이 비중(%)보다 작은 조각은 "그 외 N개"로 묶는다(표에는 모두 남는다). */
+  private static final BigDecimal DONUT_MIN = BigDecimal.valueOf(2);
+
+  /** 도넛에 따로 그릴 조각 수(앞에서부터). 묶을 것이 하나뿐이면 묶지 않는다. */
+  public static int donutShown(List<Slice> slices) {
+    int shown = (int) slices.stream().filter(s -> s.percent().compareTo(DONUT_MIN) >= 0).count();
+    return shown == 0 || slices.size() - shown < 2 ? slices.size() : shown;
+  }
+
+  /**
+   * 도넛 차트 JSON(slices 와 같은 순서). 작은 조각은 하나로 묶는다. colors 는 조각, rowColors 는 표 줄의 팔레트 번호.
+   *
+   * @param order 화면 기간 전체의 조각(큰 것 먼저) - 여기서의 자리가 그 분류의 색이라 달 · 해 칸을 바꿔도 색이 같다(2026-12-17)
+   */
+  public static String doughnutJson(List<Slice> slices, List<Slice> order) {
+    var ids = order.stream().map(Slice::categoryId).toList();
+    int shown = donutShown(slices);
+    var labels = new ArrayList<String>();
+    var values = new ArrayList<String>();
+    var rowColors = new ArrayList<String>();
+    for (int i = 0; i < slices.size(); i++) {
+      var s = slices.get(i);
+      if (i < shown) {
+        int rank = ids.indexOf(s.categoryId());
+        labels.add(jsonString(s.name()));
+        values.add(s.amount().stripTrailingZeros().toPlainString());
+        rowColors.add(String.valueOf(rank < 0 ? GREY : color(rank)));
+      } else {
+        rowColors.add(String.valueOf(GREY));
+      }
+    }
+    var colors = new ArrayList<>(rowColors.subList(0, shown));
+    if (shown < slices.size()) {
+      labels.add(jsonString(othersLabel(slices.size() - shown)));
+      values.add(sum(slices.subList(shown, slices.size())).stripTrailingZeros().toPlainString());
+      colors.add(String.valueOf(GREY));
+    }
     return "{\"labels\":["
-        + String.join(",", slices.stream().map(x -> jsonString(x.name())).toList())
+        + String.join(",", labels)
         + "],\"values\":["
-        + String.join(
-            ",", slices.stream().map(x -> x.amount().stripTrailingZeros().toPlainString()).toList())
+        + String.join(",", values)
+        + "],\"colors\":["
+        + String.join(",", colors)
+        + "],\"rowColors\":["
+        + String.join(",", rowColors)
         + "]}";
   }
 
-  /** 현금흐름 차트 JSON: 수입 · 지출 막대와 순수입 선. prior 가 있으면 전년 수입 · 지출 점선을 더한다. */
+  private static int color(int rank) {
+    return rank < GREY ? rank : rank + 1;
+  }
+
+  /** 묶은 것의 이름. 실제 분류 "기타"와 헷갈리지 않게 수를 적는다. */
+  private static String othersLabel(int count) {
+    return BookkeepingView.msg("bookkeeping.stats.kindTrend.other", String.valueOf(count));
+  }
+
+  /**
+   * 현금흐름 차트 JSON: 수입 · 지출 막대와 순수입 선. prior 가 있으면 전년 수입 · 지출 점선을 더한다.
+   *
+   * <p>lower: 지출(1번 계열)은 아래 칸에 따로 그린다 - 한 축이면 수입이 훨씬 클 때 지출 막대가 보이지 않았다(2026-12-17).
+   */
   public static String flowJson(
       List<FlowRow> rows,
       List<FlowRow> prior,
@@ -353,7 +407,7 @@ public final class StatsView {
               priorExpenseLabel, prior.stream().map(FlowRow::expense).toList(), "line", true));
     }
     var labels = rows.stream().map(r -> jsonString(r.label())).toList();
-    return "{\"labels\":["
+    return "{\"lower\":1,\"labels\":["
         + String.join(",", labels)
         + "],\"series\":["
         + String.join(",", series)
@@ -379,7 +433,7 @@ public final class StatsView {
   }
 
   /**
-   * 분류별 추이 JSON(쌓은 막대): 기간 합이 큰 대분류 top 개를 칸마다, 나머지는 하나로(otherLabel). 하나만 남으면 묶지 않는다. 그 종류의 내역이 없으면
+   * 분류별 추이 JSON(쌓은 막대): 기간 합이 큰 대분류 top 개를 칸마다, 나머지는 "그 외 N개" 하나로. 하나만 남으면 묶지 않는다. 그 종류의 내역이 없으면
    * null.
    *
    * @param monthly 표시 통화의 월 · 분류별 합(기간 밖 달은 버린다)
@@ -390,8 +444,7 @@ public final class StatsView {
       String currency,
       CategoryKind kind,
       Period period,
-      int top,
-      String otherLabel) {
+      int top) {
     var overall = slices(sumCategories(monthly, period), categories, currency, kind, null);
     if (overall.isEmpty()) {
       return null;
@@ -422,7 +475,10 @@ public final class StatsView {
       series.add(seriesJson(shown.get(i).name(), columns.get(i), "bar", false));
     }
     if (shown.size() < overall.size()) {
-      series.add(seriesJson(otherLabel, columns.get(shown.size()), "bar", false));
+      var others =
+          seriesJson(
+              othersLabel(overall.size() - shown.size()), columns.get(shown.size()), "bar", false);
+      series.add(others.substring(0, others.length() - 1) + ",\"color\":" + GREY + "}");
     }
     return "{\"stacked\":true,\"labels\":["
         + String.join(",", buckets.stream().map(StatsView::jsonString).toList())
@@ -475,8 +531,8 @@ public final class StatsView {
   }
 
   /**
-   * 이번 달 누적 지출 JSON(선, 축은 0 부터): 이번 달은 오늘까지, 지난달은 같은 순번의 날까지 겹치고, 월 예산이 있으면 수평 점선. 두 달 모두 지출이 없으면
-   * null.
+   * 이번 달 누적 지출 JSON(선, 축은 0 부터): 이번 달은 입력한 날(until)까지, 지난달은 같은 순번의 날까지 겹치고, 월 예산이 있으면 수평 점선. 두 달 모두
+   * 지출이 없으면 null.
    *
    * @param range 이번 가계부 월(칸 = 그 달의 날)
    * @param previous 지난 가계부 월 - 날 수가 다르면 짧은 쪽 뒤는 비운다
@@ -487,11 +543,11 @@ public final class StatsView {
       MonthRange previous,
       List<DailyTotal> previousDaily,
       BigDecimal budget,
-      LocalDate today,
+      LocalDate until,
       String currentLabel,
       String previousLabel,
       String budgetLabel) {
-    var current = cumulative(range, daily, today);
+    var current = cumulative(range, daily, until);
     var before = cumulative(previous, previousDaily, previous.to());
     int days = current.size();
     if (Collections.max(nonNull(current)).signum() == 0
@@ -524,7 +580,7 @@ public final class StatsView {
    *
    * @param rows 고른 해의 달(1~12월) 칸
    * @param priorRows 전년 같은 달 칸(없으면 빈 목록)
-   * @param passed 고른 해에서 지난(오늘이 속한 달까지) 달 수 - 그 뒤는 비운다
+   * @param passed 고른 해에서 내역을 입력한 달까지의 달 수 - 그 뒤는 비운다
    */
   public static String yearBurnUpJson(
       List<String> labels,

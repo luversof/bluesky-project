@@ -9,7 +9,7 @@
 @param String id = "bk-st-calendar"
 
 <%-- 지출 달력(통계 월별의 고른 달, 2026-12-06 사용자): 날짜 칸을 그날 지출로 칠한다(data-heat 0~4, 0 = 무지출, 그 달 가장 큰 날에 견준 4등분).
-     오지 않은 날은 칠하지 않는다. 칸을 누르면 그날 내역(달력 보기). 손익 색과 헷갈리지 않게 금액에 색을 박지 않는다(AmountColorConventionTest).
+     오지 않은 날과 아직 입력하지 않은 날(마지막 내역 뒤)은 칠하지 않고, 입력이 밀렸으면 마지막 내역 날짜를 밝힌다. 칸을 누르면 그날 내역(달력 보기). 손익 색과 헷갈리지 않게 금액에 색을 박지 않는다(AmountColorConventionTest).
      구역 막대에는 감싸는 쪽이 올린다(달마다 한 벌이라). --%>
 !{ String title = BookkeepingView.msg("bookkeeping.stats.thisMonth.calendar"); }
 !{ var yearMonth = month.range().month(); }
@@ -17,6 +17,9 @@
 	<div class="flex flex-wrap items-baseline justify-between gap-x-3 mb-2">
 		<h2 id="${id}">${title} (${BookkeepingView.rangeLabel(month.range())} · ${currency})</h2>
 		<p class="text-xs text-base-content/70">
+			@if(month.behind())
+				${BookkeepingView.msg("bookkeeping.stats.thisMonth.lastEntry", month.until().getMonthValue() + "." + month.until().getDayOfMonth())} ·
+			@endif
 			${BookkeepingView.msg("bookkeeping.stats.thisMonth.noSpend", String.valueOf(month.noSpendDays()))}
 			@template.bookkeeping.fragments.spendHeatLegend()
 		</p>

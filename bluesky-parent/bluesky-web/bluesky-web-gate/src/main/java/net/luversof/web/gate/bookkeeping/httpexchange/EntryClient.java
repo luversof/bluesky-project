@@ -84,6 +84,12 @@ public interface EntryClient {
   @GetExchange("/first-date")
   FirstDate firstDate(@PathVariable UUID bookId, @RequestParam UUID userId);
 
+  /** 오늘까지의 내역 중 가장 늦은 날짜(내역이 없으면 date 가 null). */
+  record LastDate(LocalDate date) {}
+
+  @GetExchange("/last-date")
+  LastDate lastDate(@PathVariable UUID bookId, @RequestParam UUID userId);
+
   /** 가져오기 결과. */
   record ImportResult(int count) {}
 

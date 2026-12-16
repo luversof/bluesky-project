@@ -65,8 +65,8 @@ public class BookkeepingStatsViewController {
 
   private static final Logger log = LoggerFactory.getLogger(BookkeepingStatsViewController.class);
 
-  /** 분류별 지출 추이에 따로 쌓을 대분류 수(나머지는 기타 하나). */
-  static final int KIND_TREND_TOP = 5;
+  /** 분류별 지출 추이에 따로 쌓을 대분류 수(나머지는 "그 외 N개" 하나). */
+  static final int KIND_TREND_TOP = 8;
 
   /**
    * 분류별 한 장에 쓰는 것(통화 · 기간 · 종류별 조각).
@@ -127,8 +127,9 @@ public class BookkeepingStatsViewController {
    *
    * @param months 고른 해의 달(오늘이 속한 가계부 월까지)마다 한 벌
    * @param yearBurnUp StatsView.yearBurnUpJson, 올해 · 전년 모두 지출이 없으면 null
+   * @param entered 내역을 입력한 마지막 가계부 월 - 그 뒤는 지출이 없는 게 아니라 아직 모른다
    */
-  public record Spending(List<ThisMonth> months, String yearBurnUp) {
+  public record Spending(List<ThisMonth> months, String yearBurnUp, YearMonth entered) {
 
     /** 그 달("2026-11") 한 벌, 없으면(오지 않은 달) null. */
     public ThisMonth month(String key) {
@@ -144,18 +145,22 @@ public class BookkeepingStatsViewController {
    *
    * @param burnUp StatsView.burnUpJson, 그 달 · 전달 모두 지출이 없으면 null
    * @param weeks 달력 칸(totals 는 그날 지출 한 줄)
-   * @param noSpendDays 오늘까지 지출이 없던 날 수
+   * @param noSpendDays until 까지 지출이 없던 날 수
+   * @param until 내역을 입력한 마지막 날(오늘까지) - 그 뒤를 무지출로 세면 입력이 밀린 날까지 아낀 날로 보였다(2026-12-17)
    */
   public record ThisMonth(
       StatsClient.MonthRange range,
       String burnUp,
       List<List<BookkeepingView.CalendarDay>> weeks,
       BigDecimal max,
-      int noSpendDays) {
+      int noSpendDays,
+      java.time.LocalDate until) {
 
     public static ThisMonth of(
-        StatsClient.MonthRange range, List<StatsClient.DailyTotal> daily, String burnUp) {
-      var today = java.time.LocalDate.now();
+        StatsClient.MonthRange range,
+        List<StatsClient.DailyTotal> daily,
+        String burnUp,
+        java.time.LocalDate until) {
       var max =
           daily.stream()
               .map(StatsClient.DailyTotal::expense)
@@ -163,10 +168,16 @@ public class BookkeepingStatsViewController {
       var spent = new HashSet<java.time.LocalDate>();
       daily.stream().filter(t -> t.expense().signum() > 0).forEach(t -> spent.add(t.date()));
       int noSpend = 0;
-      for (var d = range.from(); !d.isAfter(range.to()) && !d.isAfter(today); d = d.plusDays(1)) {
+      for (var d = range.from(); !d.isAfter(range.to()) && !d.isAfter(until); d = d.plusDays(1)) {
         noSpend += spent.contains(d) ? 0 : 1;
       }
-      return new ThisMonth(range, burnUp, BookkeepingView.calendar(range, daily), max, noSpend);
+      return new ThisMonth(
+          range, burnUp, BookkeepingView.calendar(range, daily), max, noSpend, until);
+    }
+
+    /** 이 달에 지났지만 아직 입력하지 않은 날이 있나(화면이 마지막 내역 날짜를 밝힌다). */
+    public boolean behind() {
+      return until.isBefore(range.to()) && until.isBefore(java.time.LocalDate.now());
     }
 
     /** 그날 지출(없으면 0). */
@@ -174,11 +185,9 @@ public class BookkeepingStatsViewController {
       return day.totals().isEmpty() ? BigDecimal.ZERO : day.totals().get(0).expense();
     }
 
-    /** 칸의 진하기 0~4(StatsView.heatLevel). 오지 않은 날은 -1. */
+    /** 칸의 진하기 0~4(StatsView.heatLevel). 오지 않았거나 아직 입력하지 않은 날은 -1. */
     public int level(BookkeepingView.CalendarDay day) {
-      return day.date().isAfter(java.time.LocalDate.now())
-          ? -1
-          : StatsView.heatLevel(expense(day), max);
+      return day.date().isAfter(until) ? -1 : StatsView.heatLevel(expense(day), max);
     }
   }
 
@@ -546,6 +555,8 @@ public class BookkeepingStatsViewController {
                 Period.Unit.YEAR)
             : new Period(Period.CUSTOM, shown, shown.plusMonths(11), Period.Unit.MONTH);
     var previous = yearMode ? null : period.previous();
+    // 진행 중인 해는 전년의 같은 달까지만 견준다 - 전년 열두 달과 견주면 연초에는 모두 크게 준 것으로 보였다(2026-12-17)
+    var compared = previous == null ? null : sameMonths(previous, period, current);
     // 칸(달 · 해)을 누르면 분류별이 그 칸으로 바뀐다(다시 불러오지 않는다). 주소의 &month=(월별) · &year=(연별)이면 그 칸을 골라 연다
     String selected =
         yearMode
@@ -592,7 +603,7 @@ public class BookkeepingStatsViewController {
             categories,
             display,
             period,
-            previous,
+            compared,
             monthBudgets == null ? null : monthBudgets.times(budgetMonths(period, current)));
     var columns = new ArrayList<Column>();
     columns.add(
@@ -600,32 +611,39 @@ public class BookkeepingStatsViewController {
             "",
             BookkeepingView.msg(
                 yearMode ? "bookkeeping.stats.column.all" : "bookkeeping.stats.column.year"),
-            yearMode ? null : BookkeepingView.msg("bookkeeping.stats.vsPrevYear"),
+            yearMode ? null : priorYearLabel(compared),
             kinds));
     for (var r : rows) {
       Period slice;
       Period prior;
       String label;
+      String compareLabel;
       if (yearMode) {
         int y = Integer.parseInt(r.label());
         slice =
             new Period(Period.CUSTOM, YearMonth.of(y, 1), YearMonth.of(y, 12), Period.Unit.YEAR);
-        prior =
-            new Period(
-                Period.CUSTOM, YearMonth.of(y - 1, 1), YearMonth.of(y - 1, 12), Period.Unit.YEAR);
+        prior = sameMonths(slice.previous(), slice, current);
         label = BookkeepingView.msg("bookkeeping.nav.yearOption", r.label());
+        compareLabel = priorYearLabel(prior);
       } else {
         var m = YearMonth.parse(r.label());
         slice = new Period(Period.CUSTOM, m, m, Period.Unit.MONTH);
         prior = new Period(Period.CUSTOM, m.minusMonths(1), m.minusMonths(1), Period.Unit.MONTH);
         label = BookkeepingView.monthLabel(m);
+        // 이번 달의 분류별 합은 날짜로 자를 수 없다 - 견주는 쪽이 한 달 전체임을 밝힌다
+        compareLabel =
+            BookkeepingView.msg(
+                m.equals(current)
+                    ? "bookkeeping.stats.vsPrevMonth.whole"
+                    : "bookkeeping.stats.vsPrevMonth");
       }
       columns.add(
           new Column(
               r.label(),
-              label,
-              BookkeepingView.msg(
-                  yearMode ? "bookkeeping.stats.vsPrevYear" : "bookkeeping.stats.vsPrevMonth"),
+              slice.contains(current)
+                  ? BookkeepingView.msg("bookkeeping.stats.inProgress", label)
+                  : label,
+              compareLabel,
               kindViews(picked, categories, display, slice, prior, monthBudgets)));
     }
     // 환율 없음(missing)이 요약 위 배지에 들어가도록 화면을 만들기 전에 받는다
@@ -658,16 +676,10 @@ public class BookkeepingStatsViewController {
             StatsView.flowTotal(rows, totalLabel),
             previous == null
                 ? null
-                : StatsView.flowTotal(StatsView.flowRows(monthly, previous), totalLabel),
+                : StatsView.flowTotal(StatsView.flowRows(monthly, compared), totalLabel),
             filter(book, keep, query, cats, assetFilter, true, assets, categories),
             StatsView.kindTrendJson(
-                picked,
-                categories,
-                display,
-                CategoryKind.EXPENSE,
-                period,
-                KIND_TREND_TOP,
-                BookkeepingView.msg("bookkeeping.stats.kindTrend.other")),
+                picked, categories, display, CategoryKind.EXPENSE, period, KIND_TREND_TOP),
             spending,
             List.copyOf(columns),
             selected,
@@ -847,19 +859,21 @@ public class BookkeepingStatsViewController {
       var budget = display.equals(book.baseCurrency()) ? monthBudget(bookId, userId) : null;
       var all = rows.stream().map(r -> YearMonth.parse(r.label())).toList();
       int year = all.get(0).getYear();
+      var until = enteredUntil(bookId, userId);
+      var entered = Period.monthOf(until, book.monthStartDay());
       var yearBurnUp =
           StatsView.yearBurnUpJson(
               all.stream().map(BookkeepingStatsViewController::monthName).toList(),
               rows,
               priorRows,
               budget,
-              all.stream().filter(m -> !m.isAfter(current)).count(),
+              all.stream().filter(m -> !m.isAfter(entered)).count(),
               BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(year)),
               BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(year - 1)),
               BookkeepingView.msg("bookkeeping.stats.thisMonth.budgetCumulative"));
       var shown = all.stream().filter(m -> !m.isAfter(current)).toList();
       if (shown.isEmpty()) {
-        return new Spending(List.of(), yearBurnUp);
+        return new Spending(List.of(), yearBurnUp, entered);
       }
       var first = shown.get(0).minusMonths(1);
       var last = shown.get(shown.size() - 1);
@@ -872,7 +886,6 @@ public class BookkeepingStatsViewController {
         wanted.add(m);
       }
       var stats = loader.months(bookId, userId, wanted);
-      var today = java.time.LocalDate.now();
       var months = new ArrayList<ThisMonth>();
       for (var m : shown) {
         var now = stats.get(m);
@@ -900,17 +913,30 @@ public class BookkeepingStatsViewController {
                 before.range(),
                 previousDaily,
                 budget,
-                today,
+                until,
                 monthName(m),
                 monthName(m.minusMonths(1)),
                 BookkeepingView.msg("bookkeeping.stats.thisMonth.budget"));
-        months.add(ThisMonth.of(now.range(), daily, burnUp));
+        months.add(ThisMonth.of(now.range(), daily, burnUp, until));
       }
-      return new Spending(List.copyOf(months), yearBurnUp);
+      return new Spending(List.copyOf(months), yearBurnUp, entered);
     } catch (RuntimeException e) {
       log.warn("bookkeeping spending unavailable", e);
       return null;
     }
+  }
+
+  /** 내역을 입력한 마지막 날(오늘까지). 내역이 없거나 못 받으면 오늘. */
+  private java.time.LocalDate enteredUntil(UUID bookId, UUID userId) {
+    try {
+      var date = entryClient.lastDate(bookId, userId).date();
+      if (date != null) {
+        return date;
+      }
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping last entry date unavailable", e);
+    }
+    return java.time.LocalDate.now();
   }
 
   private static String monthName(YearMonth m) {
@@ -951,6 +977,23 @@ public class BookkeepingStatsViewController {
               k == CategoryKind.EXPENSE ? budgets : null));
     }
     return List.copyOf(out);
+  }
+
+  /** 견줄 앞 기간. period 가 진행 중이면 앞 기간도 같은 달 수까지만. */
+  public static Period sameMonths(Period prior, Period period, YearMonth current) {
+    return new Period(
+        Period.CUSTOM,
+        prior.start(),
+        prior.start().plusMonths(budgetMonths(period, current) - 1L),
+        prior.unit());
+  }
+
+  /** 전년 비교의 이름: 열두 달이면 "전년", 일부면 "전년 1~3월". */
+  public static String priorYearLabel(Period prior) {
+    return prior.months() == 12
+        ? BookkeepingView.msg("bookkeeping.stats.vsPrevYear")
+        : BookkeepingView.msg(
+            "bookkeeping.stats.vsPrevYear.until", String.valueOf(prior.end().getMonthValue()));
   }
 
   /** 예산과 견줄 달 수: 올해면 이번 달까지, 지난 해 · 앞으로의 해는 12. */

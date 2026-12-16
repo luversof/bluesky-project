@@ -108,6 +108,12 @@ public class EntryService {
     return entryQuery.firstDate(bookId);
   }
 
+  /** 오늘까지의 내역 중 가장 늦은 날짜(통계가 여기까지만 "지출 없음"으로 센다). 내역이 없으면 null. */
+  public LocalDate lastDate(UUID bookId, UUID userId) {
+    bookAccess.requireMember(bookId, userId);
+    return entryQuery.lastDate(bookId, LocalDate.now());
+  }
+
   private static boolean isEmpty(List<?> list) {
     return list == null || list.isEmpty();
   }

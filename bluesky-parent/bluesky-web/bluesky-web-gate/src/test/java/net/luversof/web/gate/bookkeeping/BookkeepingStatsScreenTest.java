@@ -150,14 +150,14 @@ class BookkeepingStatsScreenTest {
     var period =
         new Period(Period.CUSTOM, YearMonth.of(2026, 9), YearMonth.of(2026, 11), Period.Unit.MONTH);
     // 큰 것 하나 + 기타 - 기타가 하나뿐이면 묶지 않고 그 이름 그대로(커피 → 대분류 식비)
-    var json = StatsView.kindTrendJson(MONTHLY, CATS, "KRW", CategoryKind.EXPENSE, period, 1, "기타");
+    var json = StatsView.kindTrendJson(MONTHLY, CATS, "KRW", CategoryKind.EXPENSE, period, 1);
     assertThat(json)
         .startsWith("{\"stacked\":true,\"labels\":[\"2026-09\",\"2026-10\",\"2026-11\"]")
         .contains(
             "\"label\":\"교통 \\\"택시\\\"\",\"type\":\"bar\",\"dashed\":false,\"values\":[10000,0,50000]")
         .contains("\"label\":\"식비\",\"type\":\"bar\",\"dashed\":false,\"values\":[0,0,5000]")
-        .doesNotContain("기타");
-    // 셋 이상이면 나머지를 기타로
+        .doesNotContain("그 외");
+    // 셋 이상이면 나머지를 "그 외 N개"로 - 실제 분류 "기타"와 이름이 겹치지 않게
     var more = new java.util.ArrayList<>(MONTHLY);
     var etc =
         new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "생활", 2, false, false);
@@ -166,10 +166,72 @@ class BookkeepingStatsScreenTest {
             YearMonth.of(2026, 10), etc.id(), CategoryKind.EXPENSE, "KRW", new BigDecimal("700")));
     var cats = new java.util.ArrayList<>(CATS);
     cats.add(etc);
-    assertThat(StatsView.kindTrendJson(more, cats, "KRW", CategoryKind.EXPENSE, period, 1, "기타"))
-        .contains("\"label\":\"기타\",\"type\":\"bar\",\"dashed\":false,\"values\":[0,700,5000]");
-    assertThat(StatsView.kindTrendJson(MONTHLY, CATS, "KRW", CategoryKind.INCOME, period, 5, "기타"))
+    assertThat(StatsView.kindTrendJson(more, cats, "KRW", CategoryKind.EXPENSE, period, 1))
+        .contains(
+            "\"label\":\"그 외 2개\",\"type\":\"bar\",\"dashed\":false,\"values\":[0,700,5000],\"color\":9}");
+    assertThat(StatsView.kindTrendJson(MONTHLY, CATS, "KRW", CategoryKind.INCOME, period, 5))
         .isNull();
+  }
+
+  @Test
+  void doughnutKeepsColorsOfTheWholePeriodAndGroupsSmallSlices() {
+    var a = slice("a", "50", "50");
+    var b = slice("b", "47", "47");
+    var c = slice("c", "2", "2");
+    var d = slice("d", "0.6", "0.6");
+    var e = slice("e", "0.4", "0.4");
+    var order = List.of(b, a, c, d, e);
+    // 색은 기간 전체의 자리(b = 0, a = 1), 2% 미만 둘은 회색 하나로. 표 줄은 모두 색을 받는다
+    assertThat(StatsView.doughnutJson(List.of(a, b, c, d, e), order))
+        .isEqualTo(
+            "{\"labels\":[\"a\",\"b\",\"c\",\"그 외 2개\"],\"values\":[50,47,2,1],"
+                + "\"colors\":[1,0,2,9],\"rowColors\":[1,0,2,9,9]}");
+    // 묶을 것이 하나뿐이면 그대로 둔다
+    assertThat(StatsView.donutShown(List.of(a, b, c, d))).isEqualTo(4);
+  }
+
+  private static StatsView.Slice slice(String name, String amount, String percent) {
+    return new StatsView.Slice(
+        UUID.randomUUID(), name, new BigDecimal(amount), new BigDecimal(percent), null, false);
+  }
+
+  @Test
+  void runningYearIsComparedWithTheSameMonthsOfLastYear() {
+    var year =
+        new Period(Period.CUSTOM, YearMonth.of(2026, 1), YearMonth.of(2026, 12), Period.Unit.MONTH);
+    var running =
+        BookkeepingStatsViewController.sameMonths(year.previous(), year, YearMonth.of(2026, 3));
+    assertThat(running.start()).isEqualTo(YearMonth.of(2025, 1));
+    assertThat(running.end()).isEqualTo(YearMonth.of(2025, 3));
+    assertThat(BookkeepingStatsViewController.priorYearLabel(running)).isEqualTo("전년 1~3월 ");
+    var past =
+        BookkeepingStatsViewController.sameMonths(year.previous(), year, YearMonth.of(2027, 2));
+    assertThat(past).isEqualTo(year.previous());
+    assertThat(BookkeepingStatsViewController.priorYearLabel(past)).isEqualTo("전년 ");
+  }
+
+  @Test
+  void daysAfterTheLastEntryAreNotNoSpendDays() {
+    var range =
+        new StatsClient.MonthRange(
+            YearMonth.of(2026, 3),
+            java.time.LocalDate.of(2026, 3, 1),
+            java.time.LocalDate.of(2026, 3, 31));
+    var daily = List.of(day("2026-03-02", "100"));
+    var until = java.time.LocalDate.of(2026, 3, 4);
+    var month = BookkeepingStatsViewController.ThisMonth.of(range, daily, null, until);
+    assertThat(month.noSpendDays()).isEqualTo(3); // 1 · 3 · 4일, 5일부터는 모른다
+    assertThat(month.behind()).isTrue();
+    var levels = new java.util.HashMap<java.time.LocalDate, Integer>();
+    month.weeks().stream()
+        .flatMap(List::stream)
+        .filter(c -> c.date() != null)
+        .forEach(c -> levels.put(c.date(), month.level(c)));
+    assertThat(levels.get(until)).isZero();
+    assertThat(levels.get(until.plusDays(1))).isEqualTo(-1);
+    var full = BookkeepingStatsViewController.ThisMonth.of(range, daily, null, range.to());
+    assertThat(full.noSpendDays()).isEqualTo(30);
+    assertThat(full.behind()).isFalse();
   }
 
   @Test
@@ -244,8 +306,10 @@ class BookkeepingStatsScreenTest {
                     BookkeepingStatsViewController.ThisMonth.of(
                         LAST_RANGE,
                         List.of(day("2026-10-26", "9000"), day("2026-10-27", "3000")),
-                        "{\"labels\":[],\"series\":[]}")),
-                "{\"zero\":true,\"labels\":[],\"series\":[]}"),
+                        "{\"labels\":[],\"series\":[]}",
+                        LAST_RANGE.to())),
+                "{\"zero\":true,\"labels\":[],\"series\":[]}",
+                YearMonth.of(2026, 11)),
             BookkeepingStatsScreenTest.columns(stats, false),
             null);
     var html = render(screen);
