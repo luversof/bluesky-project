@@ -20,29 +20,8 @@
 /* 컴포넌트 - daisyUI 이름의 컴포넌트는 전부 공통(bluesky-web-ui/components.css)을 쓴다(2026-12-04 사용자: 전부 공통으로).
    여기는 이 앱에만 있는 것(모달 · 고른 검색칸 · 상단 앱 이동 등)만 둔다. 카드 안쪽 여백은 마크업의 p-4. */
 @layer components {
-	/* .btn:hover 가 특이도가 높아 덮으면 회색 바탕에 흰 글자가 된다(2026-11-17 실측) */
-	.btn-error:hover { background-color: color-mix(in oklab, var(--color-error) 88%, black); }
-	/* 줄 안 삭제처럼 덜 센 위험 단추: 테두리형 빨강(DMT2 23980c3) */
-	.btn-error-outline { background-color: transparent; border-color: var(--color-error); color: var(--color-error); }
-	.btn-error-outline:hover { background-color: color-mix(in oklab, var(--color-error) 10%, transparent); }
-	.btn:disabled { opacity: .5; cursor: not-allowed; }
-	/* 처리 중(js/ui.js 가 누른 단추에 aria-busy): 글자 앞에 도는 고리, 다시 누를 수 없게.
-	   사용자가 원한 표시라 reduced-motion 에서도 멈추지 않고 천천히 돈다(이 PC 는 reduced-motion 이 늘 켜져 있다) */
+	/* 처리 중(js/ui.js 가 누른 것에 aria-busy)이면 다시 누를 수 없게. 도는 고리는 공통 button.css */
 	[aria-busy="true"] { cursor: progress; pointer-events: none; }
-	.btn[aria-busy="true"] { opacity: .85; }
-	.btn[aria-busy="true"]::before {
-		content: ""; width: 1em; height: 1em; flex: none;
-		border: 2px solid currentColor; border-right-color: transparent; border-radius: 9999px;
-		animation: busy-spin .7s linear infinite;
-	}
-	/* 표 칸 안 단추(사용 화면 행의 수정 등): 고리가 자리를 차지하면 단추 → 열 → 표 폭이 잠깐 바뀐다 - 글자를 감추고 그 자리 가운데에 겹쳐 그린다(DMT2 9a0866d) */
-	td .btn[aria-busy="true"] { position: relative; -webkit-text-fill-color: transparent; }
-	td .btn[aria-busy="true"] > * { visibility: hidden; }
-	td .btn[aria-busy="true"]::before { position: absolute; inset: 0; margin: auto; }
-	@media (prefers-reduced-motion: reduce) {
-		.btn[aria-busy="true"]::before { animation-duration: 1.6s; }
-	}
-	@keyframes busy-spin { to { transform: rotate(1turn); } }
 	/* 목록 맨 아래 "+ ○○ 추가" 줄(_components/addToggle). + 는 ⠿ 자리(같은 폭), 글자는 이름 자리에 와서 같은 깊이로 읽힌다 */
 	.add-row {
 		display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2rem; padding-right: 0.5rem;
@@ -211,7 +190,6 @@
 
 	/* 입력칸 모양(36px · 4px, 3:1 테두리, 마우스 · 입력 중 테두리)은 공통 components/input.css - 여기서 padding 을 다시 주면
 	   .select 의 화살표 자리(padding-right)를 덮어 글자와 화살표가 겹친다(2026-12-04 실측) */
-	.input:disabled, .select:disabled { opacity: .45; cursor: not-allowed; }
 	.textarea.code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8125rem; line-height: 1.5; }
 
 	/* 고른 검색칸 한 줄(_components/searchFieldRow) */

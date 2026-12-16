@@ -43,6 +43,7 @@
 					<button type="button" class="btn btn-ghost">ghost</button>
 					<button type="button" class="btn btn-active">active</button>
 					<button type="button" class="btn" disabled>disabled</button>
+					<button type="button" class="btn" aria-busy="true">처리 중</button>
 				</div>
 				<div class="${box}">
 					<button type="button" class="btn">기본 36px</button>
@@ -125,6 +126,10 @@
 						<button type="button" class="btn btn-primary btn${v}">조회</button>
 					</div>
 				@endfor
+				<div class="${box}">
+					<label class="form-control w-48"><span class="label-text">고르기(사용 못 함)</span><select class="select w-full" disabled><option>전체</option></select></label>
+					<label class="form-control w-48"><span class="label-text">여러 줄(사용 못 함)</span><textarea class="textarea w-full" rows="1" disabled>textarea</textarea></label>
+				</div>
 				<label class="form-control max-w-md"><span class="label-text">여러 줄</span><textarea class="textarea w-full" rows="2">textarea</textarea></label>
 			</section>
 
@@ -136,6 +141,8 @@
 					<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" /> 안 고름</label>
 					<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="toggle" checked /> 켬</label>
 					<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="toggle" /> 끔</label>
+					<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" checked disabled /> 고름(사용 못 함)</label>
+					<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="toggle" checked disabled /> 켬(사용 못 함)</label>
 				</div>
 			</section>
 

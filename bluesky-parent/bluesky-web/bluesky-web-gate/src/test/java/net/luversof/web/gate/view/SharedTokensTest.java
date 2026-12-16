@@ -85,6 +85,25 @@ class SharedTokensTest {
     assertThat(redefined).as("dynamiccrud2 main.css 가 공통 클래스를 다시 정의한다").isEmpty();
   }
 
+  /** 색 단추에 자기 :hover 바탕이 없으면 .btn:hover 의 회색 바탕이 이겨, 올리는 순간 흰 글자가 사라진다(gate 삭제 단추, 2026-12-17). */
+  @Test
+  void everyFilledButtonHasItsOwnHover() throws IOException {
+    var css = Files.readString(GateCss.UI.resolve("components/button.css"), StandardCharsets.UTF_8);
+    var filled =
+        Pattern.compile("(?m)^\\t\\.(btn-[\\w]+) \\{ background-color: var\\(--color-")
+            .matcher(css);
+    var colors = new java.util.TreeSet<String>();
+    while (filled.find()) {
+      colors.add(filled.group(1));
+    }
+    assertThat(colors).contains("btn-primary", "btn-error");
+    for (String c : colors) {
+      assertThat(css)
+          .as("." + c + " 의 :hover 바탕")
+          .contains("\t." + c + ":hover { background-color:");
+    }
+  }
+
   /** 카드 표면을 덮는 유틸리티 - 유틸리티 층이 공통 .card 를 이겨, 붙인 화면만 다른 카드가 된다(gate 카드가 그랬다, 2026-12-04). */
   private static final Set<String> CARD_SURFACE =
       Set.of(

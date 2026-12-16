@@ -44,13 +44,39 @@
 	.btn-warning { background-color: var(--color-warning); color: var(--color-warning-content); border-color: transparent; }
 	.btn-error { background-color: var(--color-error); color: var(--color-error-content); border-color: transparent; }
 	.btn-neutral { background-color: var(--color-neutral); color: var(--color-neutral-content); border-color: transparent; }
+	/* 색 단추마다 hover 바탕을 준다 - 없으면 .btn:hover 의 회색 바탕이 이겨 흰 바탕에 흰 글자로 글자가 사라진다(실측 2026-12-17 gate 삭제 단추) */
+	.btn-secondary:hover { background-color: color-mix(in oklab, var(--color-secondary) 88%, black); }
+	.btn-warning:hover { background-color: color-mix(in oklab, var(--color-warning) 88%, black); }
+	.btn-error:hover { background-color: color-mix(in oklab, var(--color-error) 88%, black); }
+	.btn-neutral:hover { background-color: color-mix(in oklab, var(--color-neutral) 85%, var(--color-base-100)); }
 	.btn-ghost { background-color: transparent; border-color: transparent; }
 	.btn-ghost:hover { background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent); }
 	/* 기본 단추와 같은 경계선 - 바탕만 비운다(색 있는 바탕 위에서 쓴다) */
 	.btn-outline { background-color: transparent; border-color: var(--color-control-line); color: var(--color-base-content); }
 	.btn-outline:hover { background-color: var(--color-base-200); }
-	.btn-active { background-color: var(--color-base-300); }
+	/* 줄 안 삭제처럼 덜 센 위험 단추: 테두리형 빨강 */
+	.btn-error-outline, .btn-outline.btn-error { background-color: transparent; border-color: var(--color-error); color: var(--color-error); }
+	.btn-error-outline:hover, .btn-outline.btn-error:hover { background-color: color-mix(in oklab, var(--color-error) 10%, transparent); }
+	.btn-active, .btn-active:hover { background-color: var(--color-base-300); }
+	/* 누르는 동안 조금 어둡게 - 눌린 것이 보인다 */
+	.btn:active { filter: brightness(.94); }
 	.btn-disabled, .btn:disabled, .btn[disabled] { opacity: .5; cursor: not-allowed; pointer-events: none; }
+	/* 처리 중(js/ui.js 가 누른 단추에 aria-busy): 글자 앞에 도는 고리.
+	   사용자가 원한 표시라 reduced-motion 에서도 멈추지 않고 천천히 돈다(이 PC 는 reduced-motion 이 늘 켜져 있다) */
+	.btn[aria-busy="true"] { opacity: .85; }
+	.btn[aria-busy="true"]::before {
+		content: ""; width: 1em; height: 1em; flex: none;
+		border: 2px solid currentColor; border-right-color: transparent; border-radius: 9999px;
+		animation: busy-spin .7s linear infinite;
+	}
+	/* 표 칸 안 단추(사용 화면 행의 수정 등): 고리가 자리를 차지하면 단추 → 열 → 표 폭이 잠깐 바뀐다 - 글자를 감추고 그 자리 가운데에 겹쳐 그린다(DMT2 9a0866d) */
+	td .btn[aria-busy="true"] { position: relative; -webkit-text-fill-color: transparent; }
+	td .btn[aria-busy="true"] > * { visibility: hidden; }
+	td .btn[aria-busy="true"]::before { position: absolute; inset: 0; margin: auto; }
+	@media (prefers-reduced-motion: reduce) {
+		.btn[aria-busy="true"]::before { animation-duration: 1.6s; }
+	}
+	@keyframes busy-spin { to { transform: rotate(1turn); } }
 	/* 라디오/체크박스를 버튼으로(세그먼트 컨트롤) — input 은 텍스트를 못 담으므로 aria-label 을 그린다 */
 	.btn:is(input[type="checkbox"], input[type="radio"]) { appearance: none; -webkit-appearance: none; }
 	.btn:is(input[type="checkbox"], input[type="radio"])::after { content: attr(aria-label); }
