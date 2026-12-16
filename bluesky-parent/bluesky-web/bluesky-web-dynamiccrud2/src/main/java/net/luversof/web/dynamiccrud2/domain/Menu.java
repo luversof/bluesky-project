@@ -188,6 +188,13 @@ public class Menu {
     return OptionMap.put(OptionMap.put(options, READ_TIMEOUTS, null), SLOW_READ, null);
   }
 
+  /** 사람이 정하는 설정을 통째로 바꾼다(망 복사로 받을 때). 느린 조회 기록은 이 DB 에서 잰 것이라 지금 것을 지킨다 */
+  public void replaceSettingOptions(java.util.Map<String, Object> settings) {
+    options =
+        OptionMap.put(
+            OptionMap.put(settings, READ_TIMEOUTS, getReadTimeouts()), SLOW_READ, getSlowRead());
+  }
+
   public boolean isEnableDisplay() {
     return enableDisplay;
   }

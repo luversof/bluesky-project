@@ -5,6 +5,8 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import net.luversof.web.dynamiccrud2.config.Msg;
@@ -26,6 +28,8 @@ import net.luversof.web.dynamiccrud2.repository.MenuRepository;
  */
 @Component
 public class MenuReadTimeouts {
+
+  private static final Logger LOG = LoggerFactory.getLogger(MenuReadTimeouts.class);
 
   /** 이 기간 안에 난 시간 초과만 경고하고, 이보다 오래 쉬었으면 횟수를 새로 센다 */
   public static final Duration RECENT = Duration.ofDays(7);
@@ -94,11 +98,15 @@ public class MenuReadTimeouts {
         });
   }
 
-  /** options 칸만 고쳐 쓰고 쓴 값을 menu 객체에도 넣는다(없는 메뉴면 그대로) */
+  /** options 칸만 고쳐 쓰고 쓴 값을 menu 객체에도 넣는다(없는 메뉴면 그대로). 곁다리 기록이라 실패해도 조회 · 편집은 그대로 간다 */
   private void apply(Menu menu, java.util.function.UnaryOperator<Map<String, Object>> change) {
-    var written = menuRepository.updateOptions(menu.getId(), change);
-    if (written != null) {
-      menu.setOptions(written);
+    try {
+      var written = menuRepository.updateOptions(menu.getId(), change);
+      if (written != null) {
+        menu.setOptions(written);
+      }
+    } catch (RuntimeException e) {
+      LOG.error("[SLOW_READ_RECORD_FAILED] menu={}", menu.getId(), e);
     }
   }
 

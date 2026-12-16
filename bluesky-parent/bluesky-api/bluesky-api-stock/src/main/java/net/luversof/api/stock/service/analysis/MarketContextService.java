@@ -111,7 +111,6 @@ public class MarketContextService {
   private final java.util.Map<String, MarketContext> pastCache =
       new java.util.concurrent.ConcurrentHashMap<>();
 
-  /** 마지막으로 가져온 시장 상황(없으면 null). 예측 저장 때 입력 기록에 함께 남긴다. */
   /** 마지막으로 돌려준 시장 입력과 그 (기준일, 시점). */
   private record Served(LocalDate asOf, AnalysisSlot slot, MarketContext context) {}
 
@@ -270,7 +269,7 @@ public class MarketContextService {
       }
       MarketContext result = load(userId, asOf, slot);
       // 다 받은 것만 둔다 - 초당 한도(500)로 몇 개 빠진 결과를 두면 그날은 재기동 전까지 계속 빠진 채로 나온다(2026-11-12 리플레이 입력 146 일).
-      if (result.unavailable().isEmpty()) {
+      if (result.unavailable().isEmpty() && settled(asOf, slot, result.fetchedAt())) {
         pastCache.put(key, result);
       }
       return result;
@@ -284,6 +283,16 @@ public class MarketContextService {
       cached = result;
     }
     return result;
+  }
+
+  /**
+   * 그 시점 입력이 더 바뀌지 않는가. 기준일 미국 장(다음 날 06:00 KST 마감)을 보는 시점은 07:00 뒤에 받은 것만 확정이다 - 05:05 새벽 실행이 받은
+   * 마감 전 값을 캐시에 두면 나중의 채우기가 확정 종가 대신 그 값을 쓴다(2026-12-17).
+   */
+  static boolean settled(LocalDate asOf, AnalysisSlot slot, Instant fetchedAt) {
+    return !slot.overseasOfBaseDate()
+        || !fetchedAt.isBefore(
+            asOf.plusDays(1).atTime(7, 0).atZone(PredictionMath.MARKET_ZONE_ID).toInstant());
   }
 
   private MarketContext load(UUID userId, LocalDate asOf, AnalysisSlot slot) {

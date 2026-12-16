@@ -236,7 +236,7 @@ public class NetCopySettingsService {
       menu = menuService.getMenu(menu.getId());
       var optionsBefore = SettingLogService.snapshot(menu);
       var searchBefore = SettingLogService.snapshot(SearchSettings.of(menu.getSearchSettings()));
-      menu.setOptions(item.options() == null ? null : new LinkedHashMap<>(item.options()));
+      menu.replaceSettingOptions(item.options());
       var saved = menuRepository.save(menu);
       settingLog.record(
           Target.MENU,

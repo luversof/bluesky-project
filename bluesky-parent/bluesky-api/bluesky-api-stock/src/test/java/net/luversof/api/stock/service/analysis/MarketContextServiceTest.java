@@ -90,6 +90,23 @@ class MarketContextServiceTest {
   }
 
   @Test
+  void 미국_장_마감_전에_받은_새벽_입력은_캐시에_두지_않는다() {
+    LocalDate base = LocalDate.of(2026, 1, 5);
+    // 05:05 KST - 기준일 미국 장이 아직 열려 있다
+    var beforeClose = java.time.Instant.parse("2026-01-05T20:05:00Z");
+    // 08:30 KST
+    var afterClose = java.time.Instant.parse("2026-01-05T23:30:00Z");
+
+    assertThat(MarketContextService.settled(base, AnalysisSlot.NIGHT, beforeClose)).isFalse();
+    assertThat(MarketContextService.settled(base, AnalysisSlot.NIGHT, afterClose)).isTrue();
+    // 저녁 시점은 전날 미국 장까지만 봐 바로 확정이다
+    assertThat(
+            MarketContextService.settled(
+                base, AnalysisSlot.EVENING, java.time.Instant.parse("2026-01-05T11:00:00Z")))
+        .isTrue();
+  }
+
+  @Test
   void 스냅샷은_같은_기준일_시점으로_마지막에_돌려준_입력이다() {
     MarketContextService service = new MarketContextService();
     org.springframework.test.util.ReflectionTestUtils.setField(
