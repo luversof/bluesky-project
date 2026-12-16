@@ -952,6 +952,20 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 	const split = data.lower !== undefined;
 	const onlyLines = data.series.every((x) => x.type === "line");
 	const scales: Record<string, any> = {
+		// Chart.js 는 먼저 적은 축을 아래 칸에 놓는다 - lower 가 y 보다 앞이어야 한다(2026-12-17 순서를 바꿨다가 위아래가 뒤집혔다)
+		...(split && {
+			lower: yAxisStyle({
+				position: "left",
+				stack: "flow",
+				stackWeight: 2,
+				beginAtZero: true,
+				ticks: {
+					maxTicksLimit: 4,
+					// 아래 칸 맨 위 눈금은 위 칸의 0 과 겹쳐 적지 않는다
+					callback: (v: number, i: number, ticks: any[]) => (i > 0 && i === ticks.length - 1 ? "" : compact.format(v)),
+				},
+			}),
+		}),
 		x: xAxisStyle({ stacked: !!data.stacked }),
 		y: yAxisStyle({
 			// stackWeight 는 칸을 나눌 때만 준다 - 한 축에 주면 Chart.js 가 축을 그 배수만큼 길게 잡아 그래프가 잘렸다(2026-12-17)
@@ -962,19 +976,6 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 			ticks: { callback: (v: number) => (data.percent ? v + "%" : compact.format(v)) },
 		}),
 	};
-	if (split) {
-		scales.lower = yAxisStyle({
-			position: "left",
-			stack: "flow",
-			stackWeight: 2,
-			beginAtZero: true,
-			ticks: {
-				maxTicksLimit: 4,
-				// 아래 칸 맨 위 눈금은 위 칸의 0 과 겹쳐 적지 않는다
-				callback: (v: number, i: number, ticks: any[]) => (i > 0 && i === ticks.length - 1 ? "" : compact.format(v)),
-			},
-		});
-	}
 	return new Chart(canvas, {
 		type: "bar",
 		data: {

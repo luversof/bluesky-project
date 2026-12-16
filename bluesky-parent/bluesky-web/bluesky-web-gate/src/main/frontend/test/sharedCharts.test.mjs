@@ -36,6 +36,8 @@ test("한 축 그래프에는 stackWeight 가 없고, 두 칸이면 계열 하�
 	const two = seriesChart({ series: [bar, { ...bar, label: "c" }, line], lower: 1 });
 	assert.deepEqual(two.data.datasets.map((d) => d.yAxisID), ["y", "lower", "y"]);
 	assert.equal(two.options.scales.y.stack, two.options.scales.lower.stack);
+	const order = Object.keys(two.options.scales);
+	assert.ok(order.indexOf("lower") < order.indexOf("y"), "Chart.js 는 먼저 적은 축을 아래에 놓는다");
 	const tick = two.options.scales.lower.ticks.callback;
 	assert.equal(tick(200, 2, [0, 1, 2]), "", "맨 위 눈금은 위 칸의 0 과 겹친다");
 	assert.notEqual(tick(100, 1, [0, 1, 2]), "");
