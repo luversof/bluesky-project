@@ -150,6 +150,28 @@ function barStyle(color: any, extra?: any) {
 	return Object.assign({ backgroundColor: color, borderRadius: 2, maxBarThickness: BAR_MAX_THICKNESS }, extra || {});
 }
 
+/** 이보다 좁은 그래프는 간략하게 그린다(휴대폰은 300px 안팎). 화면 폭이 아니라 그래프 폭이라 PC 의 좁은 카드에도 맞는다. */
+const COMPACT_CHART_PX = 480;
+/** 좁은 그래프의 범례 항목 상한(앞에서부터 = 큰 것부터). 9 개가 여섯 줄로 접혀 그림이 240px 중 90px 만 남았다. 나머지 이름은 툴팁에 있다. */
+const COMPACT_LEGEND_ITEMS = 4;
+
+/**
+ * 좁은 그래프인가. 좁으면 날짜를 줄이고(shortDateLabel), 세로축 제목을 빼고, 눈금 · 매매 표시 · 최고 최저 글자를 간략하게 한다.
+ * 빠진 값은 툴팁에 그대로 있다. Chart.js 가 크기가 바뀔 때마다 옵션을 다시 풀어 폭이 바뀌면 따라 바뀐다.
+ */
+function isCompactChart(chart: any): boolean {
+	const width = (chart && chart.width) || 0;
+	return width > 0 && width < COMPACT_CHART_PX;
+}
+
+/** 좁은 그래프의 날짜 눈금: "2025-12-14" -> "25.12", 열 달이 안 되는 기간은 "12.14"(월만 적으면 같은 글자가 잇따른다). 날짜가 아니면 그대로. */
+function shortDateLabel(label: any, labels: any[]): any {
+	const m = /^\d{2}(\d{2})[-.](\d{2})(?:-(\d{2}))?$/.exec(String(label));
+	if (!m) return label;
+	const days = (Date.parse(labels[labels.length - 1]) - Date.parse(labels[0])) / 86400000;
+	return m[3] && days < 300 ? m[2] + "." + m[3] : m[1] + "." + m[2];
+}
+
 /** PC 폭(lg)에서 가로축 눈금 하나에 줄 그림 폭. */
 const X_TICK_SPACING_PX = 110;
 
@@ -168,7 +190,19 @@ function xTickLimit(base: number) {
 /** 가로축: 세로 격자 없음, 눕히지 않고 건너뛴다(휴대폰 폭에서 눕힌 눈금이 그림 높이를 먹었다 - 2026-10-28). */
 function xAxisStyle(extra?: any) {
 	const e = extra || {};
-	const ticks = Object.assign({ font: { size: 11 }, maxRotation: 0, autoSkip: true, padding: 6 }, e.ticks || {});
+	const ticks = Object.assign(
+		{
+			font: { size: 11 },
+			maxRotation: 0,
+			autoSkip: true,
+			padding: 6,
+			callback: function (this: any, value: any) {
+				const label = this.getLabelForValue(value);
+				return isCompactChart(this.chart) ? shortDateLabel(label, this.chart.data.labels) : label;
+			},
+		},
+		e.ticks || {},
+	);
 	// 상한이 없는 축은 autoSkip 이 이미 폭만큼 단다. 해 눈금(dateAxisTicks, autoSkip false)은 스스로 폭을 본다.
 	if (typeof ticks.maxTicksLimit === "number") ticks.maxTicksLimit = xTickLimit(ticks.maxTicksLimit);
 	return Object.assign({}, e, {
@@ -178,13 +212,20 @@ function xAxisStyle(extra?: any) {
 	});
 }
 
-/** 세로축: 가로 격자만 옅게, 축선 · 눈금 막대 없음. 눈금 수는 Chart.js 가 높이로 정한다 - 6 개로 묶었더니 간격이 2억 -> 5억으로 벌어져 위가 비었다(2026-12-02). */
+/** 세로축: 가로 격자만 옅게, 축선 · 눈금 막대 없음. 눈금 수는 Chart.js 가 높이로 정한다 - 6 개로 묶었더니 간격이 2억 -> 5억으로 벌어져 위가 비었다(2026-12-02).
+ * 좁은 그래프만 6 개로 묶고 축 제목(세로로 눕힌 글자)을 뺀다 - 300px 폭에서 제목이 그림 폭을 먹었다. */
 function yAxisStyle(extra?: any) {
 	const e = extra || {};
-	return Object.assign({}, e, {
+	const title = e.title && e.title.display
+		? { title: Object.assign({}, e.title, { display: (ctx: any) => !isCompactChart(ctx && ctx.chart) }) }
+		: {};
+	return Object.assign({}, e, title, {
 		grid: Object.assign({ color: chartGridColor, drawTicks: false }, e.grid || {}),
 		border: Object.assign({ display: false }, e.border || {}),
-		ticks: Object.assign({ font: { size: 11 }, padding: 8 }, e.ticks || {}),
+		ticks: Object.assign(
+			{ font: { size: 11 }, padding: 8, maxTicksLimit: (ctx: any) => (isCompactChart(ctx && ctx.chart) ? 6 : 11) },
+			e.ticks || {},
+		),
 	});
 }
 
@@ -202,7 +243,8 @@ function legendStyle(extra?: any) {
 			labels,
 			{
 				generateLabels(chart: any) {
-					const items = custom ? custom(chart) : Chart.defaults.plugins.legend.labels.generateLabels(chart);
+					const all = custom ? custom(chart) : Chart.defaults.plugins.legend.labels.generateLabels(chart);
+					const items = isCompactChart(chart) ? all.slice(0, COMPACT_LEGEND_ITEMS) : all;
 					return items.map((item: any) => {
 						const ds = chart.data.datasets[item.datasetIndex];
 						if (!ds) return item;
@@ -477,14 +519,16 @@ StockCharts.extremeGapText = extremeGapText;
  * 최고 · 최저 표시의 글자. 예전엔 그 지점의 평가액("▼ 최고 ₩N (N%)")만 적었다. 자산 성장은 사용자 요청(2026-10-21)으로
  * 금액을 "최고 대비 / 최저 대비 손익" 으로 적는다 - 금액 = 지금 - 그 지점("▼ 최고 대비 -₩N (-5.23%)"). 부호는 반올림 뒤에 정한다(0 엔
  * 방향이 없다 - assetGrowth 의 formatSignedCurrency 와 같은 규칙).
+ * 좁은 그래프(compact)는 둘 중 하나만 - "대비" 글자면 비율("▼ 최고 대비 -5.23%"), 아니면 그 지점 값("▼ 최고 ₩N").
  */
-function extremeLabelText(isMax: boolean, label: string, extreme: number, lastV: number, gapAmount: boolean): string {
+function extremeLabelText(isMax: boolean, label: string, extreme: number, lastV: number, gapAmount: boolean, compact?: boolean): string {
 	const gap = extremeGapText(lastV, extreme);
 	const pct = gap ? " (" + gap + ")" : "";
 	const head = (isMax ? "▼ " : "▲ ") + label + " ";
 	if (!gapAmount) {
-		return head + StockCharts.formatCurrency!(extreme) + pct;
+		return head + StockCharts.formatCurrency!(extreme) + (compact ? "" : pct);
 	}
+	if (compact && gap) return head + gap;
 	const diff = Math.round(lastV - extreme);
 	const sign = diff > 0 ? "+" : diff < 0 ? "-" : "";
 	return head + sign + StockCharts.formatCurrency!(Math.abs(diff)) + pct;
@@ -1277,7 +1321,15 @@ StockCharts.holdingsChartConfig = function (series: any, texts: any, opts?: any)
 			if (!xAxis || !yAxis) return;
 			const left = chart.chartArea.left;
 			const right = chart.chartArea.right;
-			const arrow = 7;
+			// 좁은 그래프: 표시를 작게 하고, 같은 종류가 겹칠 만큼 붙으면 첫 표시 하나로 묶는다(1 년치가 이어진 띠가 되어 선을 가렸다).
+			const compact = isCompactChart(chart);
+			const arrow = compact ? 4 : 7;
+			const last: Record<string, number> = {};
+			const crowded = (kind: string, px: number) => {
+				if (compact && px - last[kind] < arrow * 2 + 2) return true;
+				last[kind] = px;
+				return false;
+			};
 			const drawn: any[] = [];
 			function drawArrow(cx: number, cy: number, up: boolean, color: string) {
 				ctx.save();
@@ -1302,11 +1354,11 @@ StockCharts.holdingsChartConfig = function (series: any, texts: any, opts?: any)
 				const px = xAxis.getPixelForValue(i);
 				if (px < left || px > right) continue;
 				const py = yAxis.getPixelForValue(cost);
-				if (Number(buyCountData[i]) > 0) {
+				if (Number(buyCountData[i]) > 0 && !crowded("buy", px)) {
 					drawArrow(px, py + 2, true, chartMarkerColors().buy);
 					drawn.push({ px: px, py: py + 2 + arrow * 0.7, date: labels[i] });
 				}
-				if (parseFloat(dailyRealizedData[i]) > 0) {
+				if (parseFloat(dailyRealizedData[i]) > 0 && !crowded("sell", px)) {
 					drawArrow(px, py - 2, false, chartMarkerColors().sell);
 					drawn.push({ px: px, py: py - 2 - arrow * 0.7, date: labels[i] });
 				}
@@ -1366,7 +1418,7 @@ StockCharts.holdingsChartConfig = function (series: any, texts: any, opts?: any)
 				const px = xAxis.getPixelForValue(idx);
 				if (px < area.left || px > area.right) return;
 				const py = yAxis.getPixelForValue(v);
-				const text = extremeLabelText(isMax, label, v, lastV, extremeGapAmount);
+				const text = extremeLabelText(isMax, label, v, lastV, extremeGapAmount, isCompactChart(chart));
 				ctx.save();
 				ctx.font = "11px sans-serif";
 				const w = ctx.measureText(text).width;
@@ -1849,7 +1901,7 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 			const xAxis = chart.scales["x"];
 			const yAxis = chart.scales["y"];
 			if (!xAxis || !yAxis || !chart.isDatasetVisible(1)) return;
-			const size = 5;
+			const size = isCompactChart(chart) ? 4 : 5;
 			const area = chart.chartArea;
 			candles.forEach((c: any, i: number) => {
 				const px = xAxis.getPixelForValue(i);
@@ -1965,7 +2017,7 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 				if (px < area.left || px > area.right) return;
 				const py = yAxis.getPixelForValue(v);
 				const gap = extremeGapText(lastClose, v);
-				const text = label + " " + fmt(v) + (gap ? " (" + gap + ")" : "");
+				const text = label + " " + fmt(v) + (gap && !isCompactChart(chart) ? " (" + gap + ")" : "");
 				ctx.save();
 				ctx.font = "11px sans-serif";
 				const w = ctx.measureText(text).width;

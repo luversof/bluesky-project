@@ -139,3 +139,57 @@ test("가로축 눈금 수: PC 폭(lg)의 넓은 그림에서만 110px 마다 �
 	assert.equal(yearTicks.maxTicksLimit, undefined, "해 눈금은 스스로 폭을 본다");
 	assert.equal(yearTicks.autoSkip, false);
 });
+
+test("좁은 그래프(480px 미만)는 날짜 · 축 제목 · 눈금 수를 줄이고, 넓으면 그대로", () => {
+	const narrow = { width: 300, data: {} };
+	const wide = { width: 1100, data: {} };
+	const tick = (chart, labels, i) => {
+		chart.data.labels = labels;
+		return S.x().ticks.callback.call({ chart, getLabelForValue: (v) => labels[v] }, i);
+	};
+	const year = ["2025-12-14", "2026-06-16", "2026-12-13"];
+	assert.equal(tick(narrow, year, 0), "25.12");
+	assert.equal(tick(wide, year, 0), "2025-12-14");
+	assert.equal(tick(narrow, ["2026-11-02", "2026-12-13"], 1), "12.13", "짧은 기간은 월.일");
+	assert.equal(tick(narrow, ["2025-12", "2026-01"], 0), "25.12");
+	assert.equal(tick(narrow, ["2025.12", "2026.01"], 0), "25.12", "활동 내역의 점 표기");
+	assert.equal(tick(narrow, [2024, 2025], 1), 2025, "날짜가 아니면 그대로");
+
+	const y = S.y({ title: { display: true, text: "총액" } });
+	assert.equal(y.title.display({ chart: narrow }), false);
+	assert.equal(y.title.display({ chart: wide }), true);
+	assert.equal(y.title.text, "총액");
+	assert.equal(y.ticks.maxTicksLimit({ chart: narrow }), 6);
+	assert.equal(y.ticks.maxTicksLimit({ chart: wide }), 11);
+	assert.equal(S.y({ title: { display: false } }).title.display, false, "끈 제목은 끈 채로");
+});
+
+test("좁은 그래프의 최고 · 최저 글자는 하나만 적는다", () => {
+	const text = globalThis.window.StockCharts.extremeLabelText;
+	assert.equal(text(true, "최고 대비", 200, 100, true, true), "▼ 최고 대비 -50.00%");
+	assert.equal(text(true, "최고", 200, 100, false, true), "▼ 최고 ₩200");
+	assert.equal(text(true, "최고", 200, 100, false), "▼ 최고 ₩200 (-50.00%)");
+});
+
+test("좁은 그래프는 붙은 매수 표시를 하나로 묶는다", () => {
+	const labels = ["2026-01-01", "2026-01-02", "2026-01-03"];
+	const config = globalThis.window.StockCharts.holdingsChartConfig({ labels, value: [1, 1, 1], cost: [1, 1, 1], buyCount: [1, 1, 1], dailyRealized: [0, 0, 0] }, {});
+	const marks = config.plugins.find((p) => p.id === "holdingsTradeMarkers");
+	const draw = (width) => {
+		const ctx = new Proxy({}, { get: () => () => {}, set: () => true });
+		// 표시 간격 6px: 좁은 그래프의 묶는 거리(10px)보다 가깝다.
+		const chart = { width, ctx, chartArea: { left: 0, right: 100 }, scales: { x: { getPixelForValue: (i) => i * 6 }, y: { getPixelForValue: () => 50 } } };
+		marks.afterDatasetsDraw(chart);
+		return chart.$drawnMarkers.map((m) => m.date);
+	};
+	assert.deepEqual(draw(1100), labels);
+	assert.deepEqual(draw(300), [labels[0], labels[2]]);
+});
+
+test("좁은 그래프의 범례는 앞의 넷만", () => {
+	globalThis.Chart = { ...globalThis.Chart, defaults: { plugins: { legend: { labels: { generateLabels: (c) => c.data.datasets.map((_, i) => ({ datasetIndex: i })) } } } } };
+	const datasets = Array.from({ length: 9 }, () => S.bar("red"));
+	const count = (width) => S.legend().labels.generateLabels({ width, config: { type: "bar" }, data: { datasets } }).length;
+	assert.equal(count(300), 4);
+	assert.equal(count(1100), 9);
+});

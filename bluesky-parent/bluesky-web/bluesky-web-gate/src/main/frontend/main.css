@@ -1750,7 +1750,7 @@ thead [data-sort-key] {
 	   1차의 높이 상한 200px 는 1920 폭에서 8 ~ 11 : 1 띠였다(실측: 캔들 1615 x 200, 활동 1625 x 150 - 휴대폰 크기 그래프).
 	   width 100% 를 빼면 max-height 가 비율을 타고 폭 상한(400 x 3.2 = 1280px)이 되어 틀이 좁아진다.
 	   틀의 h-* class 는 덮지만 인라인 style 높이는 못 덮는다 - 틀 높이는 class 로 적는다.
-	   예외 둘은 그대로: 자산 성장 큰 그래프(chart-box-full, 450px - 이벤트 표시가 겹친다, 사용자 선택 2026-12-03)와
+	   예외 둘은 그대로: 자산 성장 큰 그래프(chart-box-full, 450px · 휴대폰 300px - 이벤트 표시가 겹친다, 사용자 선택 2026-12-03)와
 	   고정 크기 정사각 도넛(chart-box-square). */
 	[data-density="compact"] .chart-box:not(.chart-box-square):not(.chart-box-full) {
 		width: 100%; height: auto; aspect-ratio: 3.2 / 1; min-height: 240px; max-height: 400px;
