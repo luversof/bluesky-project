@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { alignMainGroup, decodePob, encodePob } from "../poe-extract/ninja-normalize.mjs";
-import { BASE2, httpGet } from "./ninja-protocol2.mjs";
+import { BASE2, currentLeague2, httpGet } from "./ninja-protocol2.mjs";
 import { MEMBERS_PATH, writeConsensus } from "./archetype-consensus2.mjs";
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // 로컬 api 자가서명 인증서
@@ -22,6 +22,7 @@ const MIN_VIABLE_EHP = 3000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
 
+await currentLeague2(); // 빌드 검색이 닫혀 있으면 여기서 끝난다 — 아키타입마다 8명씩 헛요청하지 않게
 const arch = JSON.parse(fs.readFileSync(path.join(DIR, "ninja-archetypes2.json"), "utf8"));
 const { builds, league, snapshot } = JSON.parse(fs.readFileSync(path.join(DIR, "ninja-builds2.json"), "utf8"));
 const outPath = path.join(DIR, "ninja-start-builds2.json");
