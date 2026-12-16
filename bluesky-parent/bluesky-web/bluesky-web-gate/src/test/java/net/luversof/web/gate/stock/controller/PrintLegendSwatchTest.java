@@ -28,14 +28,10 @@ class PrintLegendSwatchTest {
 
   @Test
   void 범례_점에_클래스를_붙인다() throws IOException {
-    for (String src :
-        new String[] {
-          "src/main/frontend/src/stock-charts.ts", "src/main/frontend/src/stock/dividendHistory.ts"
-        }) {
-      assertThat(read(src))
-          .as(src + " 의 범례 점에 클래스가 없으면 인쇄 규칙이 걸리지 않는다")
-          .contains("class=" + '"' + "chart-legend-swatch");
-    }
+    // 범례 줄은 공통 파일(donutLegendHtml) 한 곳에만 있다(2026-12-17)
+    assertThat(read("src/main/frontend/src/stock-charts.ts"))
+        .as("범례 점에 클래스가 없으면 인쇄 규칙이 걸리지 않는다")
+        .contains("class=" + '"' + "chart-legend-swatch");
   }
 
   @Test

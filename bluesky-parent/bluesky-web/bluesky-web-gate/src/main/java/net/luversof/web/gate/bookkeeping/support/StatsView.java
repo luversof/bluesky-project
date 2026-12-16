@@ -321,7 +321,7 @@ public final class StatsView {
     return percent(now.subtract(before), before.abs());
   }
 
-  /** 차트 팔레트(charts.jte)의 회색 - "그 외"처럼 분류가 아닌 것. 분류 색은 이 번호를 건너뛴다. */
+  /** 차트 팔레트(stock-charts.ts ITEM_PALETTE)의 회색 - "그 외"처럼 분류가 아닌 것. 분류 색은 이 번호를 건너뛴다. */
   private static final int GREY = 9;
 
   /** 도넛에서 이 비중(%)보다 작은 조각은 "그 외 N개"로 묶는다(표에는 모두 남는다). */

@@ -65,15 +65,8 @@ interface MonthRange {
         const netAmountLabel: string = cfg.netAmountLabel || "";
         const othersLabel: string = cfg.othersLabel || "";
 
-        const CHART_COLORS = [
-            'rgba(99,102,241,0.8)','rgba(34,197,94,0.8)','rgba(251,191,36,0.8)',
-            'rgba(239,68,68,0.8)','rgba(59,130,246,0.8)','rgba(236,72,153,0.8)',
-            'rgba(14,165,233,0.8)','rgba(249,115,22,0.8)','rgba(168,85,247,0.8)',
-            'rgba(20,184,166,0.8)','rgba(245,158,11,0.8)','rgba(16,185,129,0.8)'
-        ];
         // 월별 막대 · 도넛(종목별)이 따로 두는 종목 수. 나머지는 "기타" 한 계열 · 한 조각.
         const DIVIDEND_CHART_TOP = 8;
-        const DIVIDEND_OTHERS_COLOR = 'rgba(148,163,184,0.6)';
 
         // stock-charts.ts 의 resolveLocale 과 같은 순서. 인라인 시절엔 브라우저 로케일(undefined)을 썼는데 앱 로케일과 어긋난다.
         function resolveLocale(): string {
@@ -463,7 +456,7 @@ interface MonthRange {
             const datasets = topStocks.map((s: string, i: number) => ({
                 label: s,
                 data: seriesMap[s],
-                backgroundColor: CHART_COLORS[i % CHART_COLORS.length],
+                backgroundColor: win.StockCharts.style.itemColor(i),
                 // borderWidth 를 0 으로 박으면 stock-charts 의 요소 테두리(WCAG 1.4.11)가 안 걸린다
                 // - 실측 2026-09-10: 이 차트만 라이트 84개 요소가 3:1 미달로 남았다. 기본값(1)에 맡긴다.
                 borderRadius: 2
@@ -478,7 +471,7 @@ interface MonthRange {
                 datasets.push({
                     label: othersText,
                     data: othersSeries,
-                    backgroundColor: DIVIDEND_OTHERS_COLOR,
+                    backgroundColor: win.StockCharts.style.othersColor,
                     borderRadius: 2
                 });
             }
@@ -492,20 +485,15 @@ interface MonthRange {
                 map[key] = (map[key] || 0) + Number(d.net);
             });
             const sorted = Object.entries(map).sort((a: [string, number], b: [string, number]) => b[1] - a[1]);
-            const colors = sorted.map((_: [string, number], i: number) => CHART_COLORS[i % CHART_COLORS.length]);
+            const S = win.StockCharts.style;
             // 종목별은 월별 막대와 같은 상위 DIVIDEND_CHART_TOP 개 + "기타" - 같은 종목이 두 그림에서 같은 색이다(2026-10-27,
             // 예전엔 18 조각 중 작은 것들이 실선 한 줄로 겹쳤다). 계좌별은 몇 개뿐이라 그대로.
-            if (groupBy === 'stock' && sorted.length > DIVIDEND_CHART_TOP + 1) {
-                const tail = sorted.slice(DIVIDEND_CHART_TOP);
-                const head = sorted.slice(0, DIVIDEND_CHART_TOP);
-                const othersText = othersLabel.replace("{0}", String(tail.length)).replace("{1}", String(DIVIDEND_CHART_TOP));
-                return {
-                    labels: head.map((e: [string, number]) => e[0]).concat(othersText),
-                    data: head.map((e: [string, number]) => e[1]).concat(tail.reduce((acc: number, e: [string, number]) => acc + e[1], 0)),
-                    colors: colors.slice(0, DIVIDEND_CHART_TOP).concat(DIVIDEND_OTHERS_COLOR),
-                };
-            }
-            return { labels: sorted.map((e: [string, number]) => e[0]), data: sorted.map((e: [string, number]) => e[1]), colors };
+            const { kept, others } = win.StockCharts.groupTop(sorted, groupBy === 'stock' ? DIVIDEND_CHART_TOP : Infinity, othersLabel);
+            return {
+                labels: kept.map((e: [string, number]) => e[0]).concat(others ? others.label : []),
+                values: kept.map((e: [string, number]) => e[1]).concat(others ? others.sum : []),
+                colors: kept.map((_: [string, number], i: number) => S.itemColor(i)).concat(others ? S.othersColor : [])
+            };
         }
 
         function initMonthlyChart() {
@@ -567,7 +555,7 @@ interface MonthRange {
         function initDonutChart(mode: string) {
             const d = buildDonutData(mode);
             const canvasId = 'donutChart';
-            const canvasEl = document.getElementById(canvasId);
+            const canvasEl = document.getElementById(canvasId) as HTMLCanvasElement | null;
             if (!canvasEl) return;
             if (donutChart) try { donutChart.destroy(); } catch(e) {}
             const legend = document.getElementById('donutLegend');
@@ -578,46 +566,10 @@ interface MonthRange {
             }
             if (canvasEl.parentElement) canvasEl.parentElement.style.display = '';
             canvasEl.style.display = '';
-            var config = {
-                type: 'doughnut',
-                data: {
-                    labels: d.labels,
-                    datasets: [{
-                        data: d.data,
-                        backgroundColor: d.colors,
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: { callbacks: { label: (ctx: any) => ' ' + formatCurrency(Math.round(ctx.parsed)) } }
-                    },
-                    cutout: '62%'
-                }
-            };
-            win.ensureStockCharts(function() { donutChart = win.StockCharts.createChart(canvasId, config, donutChart); });
-            const total = d.data.reduce((sum: number, v: number) => sum + v, 0);
-            if (legend) {
-                // 조각마다 따로 반올림하면 합이 100.0 이 아니게 된다(매매 도넛 실측 99.9%). 공용 규칙을 쓴다.
-                const shownPercents = win.StockCharts && win.StockCharts.balancedPercents
-                    ? win.StockCharts.balancedPercents(d.data, 1)
-                    : d.data.map((v: number) => (total > 0 ? ((v / total) * 100).toFixed(1) : '0.0'));
-                // 이름은 사용자가 넣은 글자라 HTML 로 해석하지 않는다(따옴표가 title 을 깼다 - 검토 지적 2026-10-29).
-                const esc = win.StockCharts && win.StockCharts.escapeHtml ? win.StockCharts.escapeHtml : (v: string) => String(v);
-                legend.innerHTML = d.labels.map((rawLabel: string, i: number) => {
-                    const label = esc(rawLabel);
-                    const pct = shownPercents[i];
-                    const color = d.colors[i];
-                    return '<div class="flex items-center gap-1 mb-0.5">'
-                        + '<span class="chart-legend-swatch" style="flex-shrink:0;display:inline-block;width:8px;height:8px;border-radius:50%;background:' + color + '"></span>'
-                        + '<span class="flex-1 min-w-0 tooltip" data-tip="' + label + '"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + label + '</span></span>' // 공용 툴팁(2026-11-10) - 자르는 칸 바깥이 툴팁
-                        + '<span style="flex-shrink:0;opacity:0.75;">' + pct + '%</span>'
-                        + '</div>';
-                }).join('');
-            }
+            donutChart = win.StockCharts.createDonut(canvasEl, d, {
+                tooltip: { callbacks: { label: (ctx: any) => ' ' + formatCurrency(Math.round(ctx.parsed)) } }
+            });
+            if (legend) legend.innerHTML = win.StockCharts.donutLegendHtml(d);
         }
 
         function updateAvgCard() {
@@ -731,8 +683,8 @@ interface MonthRange {
         if (win.StockClientTableSort) win.StockClientTableSort.initialize({ tableSelector: "[data-dividend-yield-sortable-table]", rowSelector: "[data-dividend-yield-row]", tieBreakKeys: ["label"] });
         initializeDividendYieldSelection();
 
-        // Chart.js 는 stockLayout 에서 1회 로드되어 항상 존재한다. (initAll 은 ensureStockCharts 로 헬퍼 보장)
-        setTimeout(initAll, 0);
+        // Chart.js 는 stockLayout 에서 1회 로드되어 항상 존재한다. 색 · 도넛은 공통 파일(StockCharts)의 것이라 그것을 받은 뒤에 그린다.
+        setTimeout(() => win.ensureStockCharts(initAll), 0);
         setTimeout(() => { const SC = win.StockCharts; const fit = (c: any) => { if (!c) return; if (SC && SC.resizeIfChanged) SC.resizeIfChanged(c); else c.resize(); }; fit(monthlyChart); fit(donutChart); }, 200);
 
 

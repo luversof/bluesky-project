@@ -25,6 +25,13 @@ interface StockChartsAPI {
 		message: string,
 	) => boolean;
 	createChart?: (canvasId: string, config: any, existingInstance?: any) => any;
+	/** 항목이 많으면 큰 것 top 개만 남기고 나머지를 하나로 묶는다. */
+	groupTop?: typeof groupTop;
+	/** 도넛 하나(가계부 분류 · 매매 · 배당이 같이 쓴다). */
+	createDonut?: typeof createDonut;
+	donutLegendHtml?: typeof donutLegendHtml;
+	/** 칸마다 막대 · 선 계열(가계부 통계 · 자산). 계열 하나를 아래 칸에 따로 그릴 수 있다(lower). */
+	createSeriesChart?: typeof createSeriesChart;
 	dateAxisTicks?: (labels: string[]) => any;
 	logTickLabel?: (value: number) => string;
 	holdingsChartConfig?: (series: any, texts: any, opts?: any) => any;
@@ -54,6 +61,9 @@ interface StockChartsAPI {
 
 interface ChartStyleAPI {
 	colors: Record<string, string>;
+	paletteColor: (n: number) => string;
+	itemColor: (rank: number) => string;
+	othersColor: string;
 	alpha: (color: string, a: number) => string;
 	line: (color: string, extra?: any) => any;
 	area: (color: string, fill?: any, extra?: any) => any;
@@ -83,6 +93,26 @@ const CHART_COLORS: Record<string, string> = {
 	dividend: "rgba(29, 167, 80, 1)", // 배당 · 수익 합산
 	realized: "rgba(99, 102, 241, 1)", // 실현 손익 누적
 };
+
+/**
+ * 뜻이 없는 항목(분류 · 종목 · 계좌)의 색. 서버가 번호로 가리키기도 한다(StatsView - 순서를 바꾸면 안 된다).
+ * 9번 회색은 묶은 나머지("그 외 N개")의 몫이라 항목은 건너뛴다. 10번부터는 앞 색의 어두운 짝.
+ */
+const ITEM_PALETTE = [
+	"#3763d0", "#e0803a", "#2a9d8f", "#c0457a", "#8a6bd1", "#b49a2e", "#4f8fbf", "#a35d3d", "#5c9e5a", "#7f7f8f",
+	"#1f3a80", "#8f4a16", "#14564d", "#74213f", "#4f3590", "#6b5a12", "#24546f", "#5e3018", "#2f5e2d", "#3d3d4a",
+];
+const OTHERS_INDEX = 9;
+
+function paletteColor(n: number): string {
+	return ITEM_PALETTE[n % ITEM_PALETTE.length];
+}
+
+/** 큰 것부터 센 자리(0 부터)의 색. */
+function itemColor(rank: number): string {
+	const r = rank % (ITEM_PALETTE.length - 1);
+	return ITEM_PALETTE[r < OTHERS_INDEX ? r : r + 1];
+}
 
 /** 면 그라데이션 위 · 아래 알파. 위가 진하고 바닥으로 갈수록 사라진다. */
 const AREA_TOP_ALPHA = 0.22;
@@ -298,6 +328,9 @@ const areaGradientPlugin = {
 
 StockCharts.style = {
 	colors: CHART_COLORS,
+	paletteColor,
+	itemColor,
+	othersColor: ITEM_PALETTE[OTHERS_INDEX],
 	alpha: withAlpha,
 	line: lineStyle,
 	area: areaStyle,
@@ -306,21 +339,6 @@ StockCharts.style = {
 	y: yAxisStyle,
 	legend: legendStyle,
 };
-
-const TRADE_COLORS = [
-	"rgba(99,102,241,0.8)",
-	"rgba(34,197,94,0.8)",
-	"rgba(251,191,36,0.8)",
-	"rgba(239,68,68,0.8)",
-	"rgba(59,130,246,0.8)",
-	"rgba(236,72,153,0.8)",
-	"rgba(14,165,233,0.8)",
-	"rgba(249,115,22,0.8)",
-	"rgba(168,85,247,0.8)",
-	"rgba(20,184,166,0.8)",
-	"rgba(245,158,11,0.8)",
-	"rgba(16,185,129,0.8)",
-];
 
 const PROFIT_COLORS_POS = [
 	"rgba(239,68,68,0.85)",
@@ -673,19 +691,12 @@ function buildDonutData(
 	// 종목이 많으면 크기 상위 DONUT_TOP 개만 조각으로 두고 나머지는 "기타" 한 조각(2026-10-27). 실측 매매 전체 기간:
 	// 43 조각에 색 12 개가 돌아 같은 색이 3~4 번 나왔고 23 조각이 1% 미만이라 안 보였다(상위 10 개가 74%).
 	// 계좌는 몇 개뿐이고 문구가 "종목" 이라 종목별만 묶는다.
-	let entries = Object.entries(map);
-	let others: [string, number] | null = null;
-	if (groupBy === "stock" && entries.length > DONUT_TOP + 1) {
-		const byMagnitude = [...entries].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-		const tail = byMagnitude.slice(DONUT_TOP);
-		entries = byMagnitude.slice(0, DONUT_TOP);
-		const othersText = appMessage("stockChartLabelOthers", "Other {0} stocks (beyond top {1})")
-			.replace("{0}", String(tail.length))
-			.replace("{1}", String(DONUT_TOP));
-		others = [othersText, tail.reduce((acc, e) => acc + e[1], 0)];
-	}
-	// "기타" 조각의 크기는 합의 절댓값이 아니라 각 크기의 합이다 - 손익이 섞이면 서로 지워져 조각이 사라진다.
-	const othersSize = others ? sumMagnitude(map, entries) : 0;
+	// "기타" 조각의 크기는 합의 절댓값이 아니라 각 크기의 합이다(size) - 손익이 섞이면 서로 지워져 조각이 사라진다.
+	const { kept: entries, others } = groupTop(
+		Object.entries(map),
+		groupBy === "stock" ? DONUT_TOP : Infinity,
+		appMessage("stockChartLabelOthers", "Other {0} stocks (beyond top {1})"),
+	);
 	if (metric === "profit") {
 		const pos = entries.filter((e) => e[1] >= 0).sort((a, b) => b[1] - a[1]);
 		const neg = entries.filter((e) => e[1] < 0).sort((a, b) => a[1] - b[1]);
@@ -701,16 +712,16 @@ function buildDonutData(
 					: PROFIT_COLORS_NEG[(i - posLen) % PROFIT_COLORS_NEG.length],
 			),
 		};
-		return others ? appendOthers(d, others, othersSize) : d;
+		return others ? appendOthers(d, others) : d;
 	} else {
 		const sorted = entries.sort((a, b) => b[1] - a[1]);
 		const d = {
 			labels: sorted.map((e) => e[0]),
 			data: sorted.map((e) => e[1]),
 			rawData: sorted.map((e) => e[1]),
-			colors: sorted.map((_, i) => TRADE_COLORS[i % TRADE_COLORS.length]),
+			colors: sorted.map((_, i) => itemColor(i)),
 		};
-		return others ? appendOthers(d, others, othersSize) : d;
+		return others ? appendOthers(d, others) : d;
 	}
 }
 
@@ -766,28 +777,250 @@ StockCharts.logTickLabel = logTickLabel;
 
 // 도넛에 따로 두는 조각 수. 넘으면 나머지는 "기타" 한 조각.
 const DONUT_TOP = 10;
-const DONUT_OTHERS_COLOR = "rgba(148,163,184,0.6)";
 
-// 조각으로 남지 않은 항목들의 크기(절댓값) 합.
-function sumMagnitude(map: Record<string, number>, kept: [string, number][]): number {
-	const keptKeys = new Set(kept.map((e) => e[0]));
-	return Object.entries(map)
-		.filter((e) => !keptKeys.has(e[0]))
-		.reduce((acc, e) => acc + Math.abs(e[1]), 0);
+/**
+ * 크기(절댓값)가 큰 top 개만 남기고 나머지를 하나로 묶는다. 나머지가 하나뿐이면 묶지 않는다.
+ * label 의 {0} = 묶은 수, {1} = top. others.sum 은 부호 있는 합, others.size 는 크기의 합.
+ */
+function groupTop(entries: [string, number][], top: number, label: string) {
+	if (entries.length <= top + 1) return { kept: entries, others: null };
+	const byMagnitude = [...entries].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+	const tail = byMagnitude.slice(top);
+	return {
+		kept: byMagnitude.slice(0, top),
+		others: {
+			label: label.replace("{0}", String(tail.length)).replace("{1}", String(top)),
+			sum: tail.reduce((acc, e) => acc + e[1], 0),
+			size: tail.reduce((acc, e) => acc + Math.abs(e[1]), 0),
+		},
+	};
 }
+StockCharts.groupTop = groupTop;
 
 function appendOthers(
 	d: { labels: string[]; data: number[]; rawData: number[]; colors: string[] },
-	others: [string, number],
-	size: number,
+	others: { label: string; sum: number; size: number },
 ) {
 	return {
-		labels: d.labels.concat(others[0]),
-		data: d.data.concat(size),
-		rawData: d.rawData.concat(others[1]),
-		colors: d.colors.concat(DONUT_OTHERS_COLOR),
+		labels: d.labels.concat(others.label),
+		data: d.data.concat(others.size),
+		rawData: d.rawData.concat(others.sum),
+		colors: d.colors.concat(ITEM_PALETTE[OTHERS_INDEX]),
 	};
 }
+
+/** 조각 · 막대를 누르면 그 자리의 주소로 간다(links: 순서대로, null 이면 안 간다). */
+function linkOptions(links?: (string | null)[] | null) {
+	if (!links) return {};
+	const target = (items: any[]) => (items.length ? links[items[0].index] : null);
+	return {
+		onClick: (_: any, items: any[]) => {
+			const url = target(items);
+			if (url) location.href = url;
+		},
+		onHover: (e: any, items: any[]) => {
+			e.native.target.style.cursor = target(items) ? "pointer" : "default";
+		},
+	};
+}
+
+/** 큰 조각(5% 이상)에 이름 · 비중을 적는다(2026-12-05 사용자 - 항목이 눈에 보이게). 이름이 조각보다 길면 비중만. */
+const sliceLabelPlugin = {
+	id: "sliceLabels",
+	afterDatasetsDraw(chart: any) {
+		const values: number[] = chart.data.datasets[0].data;
+		const total = values.reduce((a, b) => a + b, 0);
+		if (!total) return;
+		const ctx = chart.ctx;
+		ctx.save();
+		ctx.font = "600 12px " + getComputedStyle(document.body).fontFamily;
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		ctx.fillStyle = "#fff";
+		chart.getDatasetMeta(0).data.forEach((arc: any, i: number) => {
+			if (values[i] / total < 0.05) return;
+			const at = arc.tooltipPosition();
+			const pct = Math.round((values[i] / total) * 1000) / 10 + "%";
+			const room = ((arc.innerRadius + arc.outerRadius) / 2) * arc.circumference;
+			if (ctx.measureText(chart.data.labels[i]).width < room * 0.9) {
+				ctx.fillText(chart.data.labels[i], at.x, at.y - 7);
+				ctx.fillText(pct, at.x, at.y + 8);
+			} else {
+				ctx.fillText(pct, at.x, at.y);
+			}
+		});
+		ctx.restore();
+	},
+};
+
+/**
+ * 도넛 하나. 범례는 부르는 쪽이 옆에 따로 둔다(표 줄 · donutLegendHtml) - legend: true 면 그림 아래에.
+ * cutout: 가운데 구멍. sliceLabels: 조각 위에 이름 · 비중(고리가 두꺼워야 들어간다).
+ */
+function createDonut(
+	canvas: HTMLCanvasElement,
+	d: { labels: string[]; values: number[]; colors: string[] },
+	opts: { cutout?: string; tooltip?: any; links?: (string | null)[] | null; legend?: boolean; sliceLabels?: boolean } = {},
+) {
+	return new Chart(canvas, {
+		type: "doughnut",
+		data: {
+			labels: d.labels,
+			datasets: [{ data: d.values, backgroundColor: d.colors, borderWidth: 1 }],
+		},
+		options: {
+			responsive: true,
+			maintainAspectRatio: false,
+			cutout: opts.cutout || "62%",
+			...linkOptions(opts.links),
+			plugins: {
+				legend: opts.legend ? legendStyle() : { display: false },
+				tooltip: opts.tooltip || {},
+			},
+		},
+		plugins: opts.sliceLabels ? [sliceLabelPlugin] : [],
+	});
+}
+StockCharts.createDonut = createDonut;
+
+/** 도넛 옆 범례 줄: 색 · 이름 · 비중. note 는 비중 앞 부호와 그 칸의 클래스(기본: 옅게). */
+function donutLegendHtml(
+	d: { labels: string[]; values: number[]; colors: string[] },
+	note: (i: number) => { sign: string; cls: string } = () => ({ sign: "", cls: "opacity-75" }),
+): string {
+	// 조각마다 따로 반올림하면 범례 백분율의 합이 100.0 이 아니게 된다(실측: 매매 도넛 43개 합 99.9%).
+	const percents = balancedPercents(d.values, 1);
+	return d.labels
+		.map((raw, i) => {
+			// 이름은 사용자가 넣은 글자라 HTML 로 해석하지 않는다(따옴표가 title 을 깼다 - 검토 지적 2026-10-29).
+			const label = escapeHtml(raw);
+			const { sign, cls } = note(i);
+			return (
+				'<div class="flex items-center gap-1 mb-0.5">' +
+				'<span class="chart-legend-swatch" style="flex-shrink:0;display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
+				d.colors[i] +
+				'"></span>' +
+				// 잘린 이름의 전체 글자는 공용 툴팁으로(2026-11-10 title 대신). 자르는 칸(overflow hidden)이 말풍선도 자르므로 바깥 칸이 툴팁이다.
+				'<span class="flex-1 min-w-0 tooltip" data-tip="' +
+				label +
+				'"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
+				label +
+				"</span></span>" +
+				'<span class="shrink-0 ' +
+				cls +
+				'">' +
+				sign +
+				percents[i] +
+				"%</span>" +
+				"</div>"
+			);
+		})
+		.join("");
+}
+StockCharts.donutLegendHtml = donutLegendHtml;
+
+interface SeriesChartData {
+	labels: string[];
+	series: { label: string; values: any[]; type: "bar" | "line"; dashed?: boolean; color?: number; colors?: number[] }[];
+	/** 막대끼리 쌓기(선은 따로). */
+	stacked?: boolean;
+	/** 값이 % - 축 · 툴팁. */
+	percent?: boolean;
+	/** 값이 [아래, 위] - 폭포, 툴팁은 위 - 아래. */
+	floating?: boolean;
+	/** 선만 있어도 축을 0 부터(누적). */
+	zero?: boolean;
+	/** 이 번호의 계열만 아래 칸에 따로 - 축도 따로. 크기대가 다른 두 계열이 한 축이면 작은 쪽이 안 보인다(2026-12-17). */
+	lower?: number;
+}
+
+/** 칸마다 막대 · 선 계열. 색은 팔레트 번호(없으면 계열 순서). 값 null 은 칸을 비운다. 선 계열은 막대 위에 겹친다. */
+function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, links?: (string | null)[] | null) {
+	// 세로축은 짧게(1.2억 · 3,500만) - 전체 금액은 칸에 올리면 툴팁으로 본다. compactNumber 는 10억부터 소수를 버려
+	// 자산 눈금(13.5억 · 14억)이 같은 글자가 되므로 쓰지 않는다.
+	const locale = resolveLocale().replace("_", "-");
+	const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 } as any);
+	const full = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+	// 폭포: 시작 · 끝 막대(0 부터)가 축을 0 에 붙이면 수입 · 지출 계단이 납작하다 - 계단 끝값 둘레에서 축을 시작한다(시작 · 끝 막대는 아래가 잘린다)
+	let floorMin: number | undefined;
+	if (data.floating) {
+		const ends = ([] as number[]).concat(...data.series[0].values).filter((v: number) => v !== 0);
+		const lo = Math.min(...ends);
+		const hi = Math.max(...ends);
+		floorMin = lo > 0 ? Math.max(0, lo - (hi - lo) * 0.3) : undefined;
+	}
+	const split = data.lower !== undefined;
+	const onlyLines = data.series.every((x) => x.type === "line");
+	const scales: Record<string, any> = {
+		x: xAxisStyle({ stacked: !!data.stacked }),
+		y: yAxisStyle({
+			// stackWeight 는 칸을 나눌 때만 준다 - 한 축에 주면 Chart.js 가 축을 그 배수만큼 길게 잡아 그래프가 잘렸다(2026-12-17)
+			...(split ? { stack: "flow", stackWeight: 3 } : {}),
+			stacked: !!data.stacked,
+			min: floorMin,
+			beginAtZero: floorMin === undefined && (data.zero || !onlyLines),
+			ticks: { callback: (v: number) => (data.percent ? v + "%" : compact.format(v)) },
+		}),
+	};
+	if (split) {
+		scales.lower = yAxisStyle({
+			position: "left",
+			stack: "flow",
+			stackWeight: 2,
+			beginAtZero: true,
+			ticks: {
+				maxTicksLimit: 4,
+				// 아래 칸 맨 위 눈금은 위 칸의 0 과 겹쳐 적지 않는다
+				callback: (v: number, i: number, ticks: any[]) => (i > 0 && i === ticks.length - 1 ? "" : compact.format(v)),
+			},
+		});
+	}
+	return new Chart(canvas, {
+		type: "bar",
+		data: {
+			labels: data.labels,
+			datasets: data.series.map((x, i) => {
+				const color = paletteColor(x.color ?? i);
+				const line = x.type === "line";
+				return Object.assign(line ? {} : barStyle(color), {
+					type: line ? "line" : "bar",
+					label: x.label,
+					data: x.values,
+					backgroundColor: x.colors ? x.colors.map(paletteColor) : color,
+					borderColor: color,
+					borderDash: x.dashed ? [6, 4] : undefined,
+					pointRadius: line ? 2 : undefined,
+					// 곡선 보정(tension)은 점 사이를 부풀려 실제로 없는 마이너스 구간을 그렸다 - 직선으로
+					tension: 0,
+					order: line ? 0 : 1,
+					yAxisID: i === data.lower ? "lower" : "y",
+					// 두 칸이면 칸마다 막대가 하나라 나란히 두지 않는다
+					grouped: !split,
+					// 쌓는 차트: 막대끼리만 쌓고 선은 따로
+					stack: data.stacked ? (line ? "line" : "bars") : undefined,
+				});
+			}),
+		},
+		options: {
+			maintainAspectRatio: false,
+			...linkOptions(links),
+			plugins: {
+				a11ySummary: { unit: data.percent ? "%" : "" },
+				legend: legendStyle({ display: data.series.length > 1 }),
+				tooltip: {
+					callbacks: {
+						label: (c: any) => {
+							const v = data.floating ? c.raw[1] - c.raw[0] : c.parsed.y;
+							return (data.series.length > 1 ? c.dataset.label + ": " : "") + full.format(v) + (data.percent ? "%" : "");
+						},
+					},
+				},
+			},
+			scales,
+		},
+	});
+}
+StockCharts.createSeriesChart = createSeriesChart;
 
 function makeDonutTooltipHandler(
 	rawData: any[],
@@ -1172,34 +1405,22 @@ StockCharts.initDonutFromData = function (
 		return null;
 	}
 	canvas.style.display = "";
-	const inst = new Chart(canvas, {
-		type: "doughnut",
-		data: {
-			labels: d.labels,
-			datasets: [{ data: d.data, backgroundColor: d.colors, borderWidth: 1 }],
-		},
-		options: {
-			responsive: true,
-			maintainAspectRatio: false,
-			cutout: "65%",
-			plugins: {
-				legend: { display: false },
-				tooltip: {
-					enabled: false,
-					external: makeDonutTooltipHandler(
-						d.rawData,
-						isProfitMode,
-						opts.tooltipId || "tradeDonutTooltipEl",
-					),
-					// 그림 툴팁(위 handler)이 아니라 키보드 알림 칸이 읽는 글(2026-10-08 S74). 조각 크기는 절댓값이라 기본 글은
-					// "78,000" 처럼 단위 · 부호가 없어 손실도 이익처럼 읽혔다 - 그림 툴팁과 같은 원 단위 + 부호(+/-)로.
-					callbacks: {
-						label: (ctx: any) => {
-							const raw = d.rawData[ctx.dataIndex] !== undefined ? d.rawData[ctx.dataIndex] : 0;
-							const sign = isProfitMode ? (raw > 0 ? "+" : raw < 0 ? "-" : "") : "";
-							return sign + "₩" + fmtAmt(Math.abs(raw));
-						},
-					},
+	const donut = { labels: d.labels, values: d.data, colors: d.colors };
+	const inst = createDonut(canvas, donut, {
+		tooltip: {
+			enabled: false,
+			external: makeDonutTooltipHandler(
+				d.rawData,
+				isProfitMode,
+				opts.tooltipId || "tradeDonutTooltipEl",
+			),
+			// 그림 툴팁(위 handler)이 아니라 키보드 알림 칸이 읽는 글(2026-10-08 S74). 조각 크기는 절댓값이라 기본 글은
+			// "78,000" 처럼 단위 · 부호가 없어 손실도 이익처럼 읽혔다 - 그림 툴팁과 같은 원 단위 + 부호(+/-)로.
+			callbacks: {
+				label: (ctx: any) => {
+					const raw = d.rawData[ctx.dataIndex] !== undefined ? d.rawData[ctx.dataIndex] : 0;
+					const sign = isProfitMode ? (raw > 0 ? "+" : raw < 0 ? "-" : "") : "";
+					return sign + "₩" + fmtAmt(Math.abs(raw));
 				},
 			},
 		},
@@ -1211,43 +1432,14 @@ StockCharts.initDonutFromData = function (
 			? appMessage("stockChartTitleProfitContribution", "Profit Contribution")
 			: appMessage("stockChartTitleBuyConcentration", "Buy Concentration");
 	if (legendEl) {
-		const total = d.data.reduce((a: number, b: number) => a + b, 0);
-		// 조각마다 따로 반올림하면 범례 백분율의 합이 100.0 이 아니게 된다(실측: 매매 도넛 43개 합 99.9%).
-		const shownPercents = balancedPercents(d.data, 1);
-		legendEl.innerHTML = d.labels
-			.map((rawLabel: string, i: number) => {
-				const l = escapeHtml(rawLabel);
-				const pct = shownPercents[i];
-				const raw = d.rawData[i];
-				const sign = isProfitMode ? (raw >= 0 ? "\u25b2 " : "\u25bc ") : "";
-				// 손익 부호 색은 표와 같은 테마 토큰(text-error/text-info)으로. 인라인 rgba(239,68,68,.9)+opacity .75 는
-				// 라이트에서 2.52:1 이었다(axe 실측 2026-09-09, 매매 화면 '실현손익' 도넛 범례 7개 전부).
-				const valClass = isProfitMode
-					? raw >= 0
-						? "text-error"
-						: "text-info"
-					: "opacity-75";
-				return (
-					'<div class="flex items-center gap-1 mb-0.5">' +
-					'<span class="chart-legend-swatch" style="flex-shrink:0;display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
-					d.colors[i] +
-					'"></span>' +
-					// 잘린 이름의 전체 글자는 공용 툴팁으로(2026-11-10 title 대신). 자르는 칸(overflow hidden)이 말풍선도 자르므로 바깥 칸이 툴팁이다.
-					'<span class="flex-1 min-w-0 tooltip" data-tip="' +
-					l +
-					'"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
-					l +
-					"</span></span>" +
-					'<span class="shrink-0 ' +
-					valClass +
-					'">' +
-					sign +
-					pct +
-					"%</span>" +
-					"</div>"
-				);
-			})
-			.join("");
+		// 손익 부호 색은 표와 같은 테마 토큰(text-error/text-info)으로. 인라인 rgba(239,68,68,.9)+opacity .75 는
+		// 라이트에서 2.52:1 이었다(axe 실측 2026-09-09, 매매 화면 '실현손익' 도넛 범례 7개 전부).
+		legendEl.innerHTML = donutLegendHtml(
+			donut,
+			isProfitMode
+				? (i) => (d.rawData[i] >= 0 ? { sign: "\u25b2 ", cls: "text-error" } : { sign: "\u25bc ", cls: "text-info" })
+				: undefined,
+		);
 	}
 	return inst;
 };

@@ -1,0 +1,67 @@
+// 도넛 · 항목 색 · 두 칸 그래프는 stock-charts 한 곳에만 있다(2026-12-17 가계부 · 매매 · 배당의 세 벌을 합쳤다).
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import test from "node:test";
+
+globalThis.window = globalThis.window ?? {};
+globalThis.window.addEventListener = globalThis.window.addEventListener ?? (() => {});
+globalThis.document = globalThis.document ?? {
+	getElementById: () => null,
+	querySelectorAll: () => [],
+	addEventListener: () => {},
+};
+globalThis.Chart = class { constructor(canvas, config) { this.config = config; } };
+globalThis.Chart.defaults = {};
+globalThis.Chart.instances = {};
+
+await import("../../resources/static/js/stock-charts.js");
+const C = globalThis.window.StockCharts;
+
+const bar = { label: "a", type: "bar", values: [1, 2] };
+const line = { label: "b", type: "line", values: [1, 2] };
+const seriesChart = (data, links) => C.createSeriesChart({}, { labels: ["1", "2"], ...data }, links).config;
+
+test("항목 색은 묶은 나머지의 회색을 건너뛰고, 열아홉 개까지 겹치지 않는다", () => {
+	const colors = Array.from({ length: 19 }, (_, i) => C.style.itemColor(i));
+	assert.equal(new Set(colors).size, 19);
+	assert.ok(!colors.includes(C.style.othersColor));
+	assert.equal(C.style.paletteColor(9), C.style.othersColor, "서버(StatsView)가 9번을 회색으로 쓴다");
+});
+
+// Chart.js 는 stack 없는 축의 stackWeight 도 높이에 곱한다 - 배포 화면에서 그래프 아래가 잘렸다(2026-12-17).
+test("한 축 그래프에는 stackWeight 가 없고, 두 칸이면 계열 하나가 아래 축으로 간다", () => {
+	const one = seriesChart({ series: [bar, line] });
+	assert.deepEqual(Object.keys(one.options.scales).sort(), ["x", "y"]);
+	assert.equal(one.options.scales.y.stackWeight, undefined);
+	const two = seriesChart({ series: [bar, { ...bar, label: "c" }, line], lower: 1 });
+	assert.deepEqual(two.data.datasets.map((d) => d.yAxisID), ["y", "lower", "y"]);
+	assert.equal(two.options.scales.y.stack, two.options.scales.lower.stack);
+	const tick = two.options.scales.lower.ticks.callback;
+	assert.equal(tick(200, 2, [0, 1, 2]), "", "맨 위 눈금은 위 칸의 0 과 겹친다");
+	assert.notEqual(tick(100, 1, [0, 1, 2]), "");
+});
+
+test("계열 색은 팔레트 번호, 없으면 순서", () => {
+	const { datasets } = seriesChart({ series: [bar, { ...bar, color: 9 }, { ...bar, colors: [2, 0] }] }).data;
+	assert.equal(datasets[0].backgroundColor, C.style.paletteColor(0));
+	assert.equal(datasets[1].backgroundColor, C.style.othersColor);
+	assert.deepEqual(datasets[2].backgroundColor, [C.style.paletteColor(2), C.style.paletteColor(0)]);
+});
+
+test("묶인 조각은 눌러도 가지 않고 손 모양도 아니다", () => {
+	const { onHover, onClick } = C.createDonut({}, { labels: ["a", "b"], values: [1, 2], colors: ["x", "y"] }, { links: ["/a", null] }).config.options;
+	const cursor = (index) => { const e = { native: { target: { style: {} } } }; onHover(e, [{ index }]); return e.native.target.style.cursor; };
+	assert.equal(cursor(0), "pointer");
+	assert.equal(cursor(1), "default");
+	onClick({}, [{ index: 1 }]);
+	onClick({}, []);
+});
+
+test("도넛을 직접 만드는 곳은 공통 파일뿐이다", () => {
+	const root = new URL("../../", import.meta.url);
+	const found = readdirSync(root, { recursive: true })
+		.map((f) => String(f).replaceAll("\\", "/"))
+		.filter((f) => /^(jte|frontend\/src)\/.*\.(jte|ts)$/.test(f))
+		.filter((f) => /type:\s*["']doughnut["']/.test(readFileSync(new URL(f, root), "utf8")));
+	assert.deepEqual(found, ["frontend/src/stock-charts.ts"]);
+});
