@@ -29,13 +29,16 @@ class TableAccessibleNameTest {
   /** 시뮬레이터 연도별 월 상세 표는 스크립트가 그린다 - 그 템플릿 문자열도 같은 규칙. */
   private static final Path TS = Path.of("src/main/frontend/src/stock");
 
+  // 주식 화면이 부르는 표 카드 컴포넌트의 표도 센다(2026-12-17)
+  private static final Path TABLE_CARD = Path.of("src/main/jte/_components/ui/tableCard.jte");
+
   private static final Pattern TABLE = Pattern.compile("<table\\b[^>]*>");
 
   @Test
   void 모든_표에_접근성_이름이_있다() throws IOException {
     List<String> offenders = new ArrayList<>();
     int tables = 0;
-    for (Path root : List.of(JTE, TS)) {
+    for (Path root : List.of(JTE, TS, TABLE_CARD)) {
       try (Stream<Path> walk = Files.walk(root)) {
         for (Path p :
             walk.filter(x -> x.toString().endsWith(".jte") || x.toString().endsWith(".ts"))

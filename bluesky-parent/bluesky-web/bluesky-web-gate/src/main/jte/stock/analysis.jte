@@ -102,17 +102,13 @@
 
 				<%-- 다음 거래일 예측(사용자 요청 2026-11-27): 가장 최근 기준일의 회차를 모두, 늦게 만든 것부터. 아무 때나 돌린 회차가 쌓인다. --%>
 				@if(upcoming != null && !upcoming.runs().isEmpty())
-					@template._components.card(title = StockViewSupport.msg("stock.analysis.upcoming.title", String.valueOf(upcoming.targetDate()), String.valueOf(upcoming.baseDate())), bodyClass = "p-4", cssClass = "", body = @`
-						<div class="overflow-x-auto">
-							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.upcoming.aria")}">
-								<thead><tr>
+					@template._components.ui.tableCard(title = StockViewSupport.msg("stock.analysis.upcoming.title", String.valueOf(upcoming.targetDate()), String.valueOf(upcoming.baseDate())), label = MessageUtil.getMessage("stock.analysis.upcoming.aria"), note = MessageUtil.getMessage("stock.analysis.upcoming.note"), bodyClass = "p-4", cssClass = "", head = @`
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.col.runTime")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.slot")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.version")}</th>
 									<th scope="col">D+1</th>
 									<th scope="col">D+5</th>
-								</tr></thead>
-								<tbody>
+					`, rows = @`
 									@for(var r : upcoming.runs())
 										<tr>
 											<td class="whitespace-nowrap">${r.createdDate() == null ? "-" : runTime.format(r.createdDate())}
@@ -131,24 +127,16 @@
 											@endfor
 										</tr>
 									@endfor
-								</tbody>
-							</table>
-						</div>
-						<p class="mt-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.analysis.upcoming.note")}</p>
 					`)
 				@endif
 
 				<%-- 시점별 적중(2026-11-27): 고른 버전 · 기간에서 언제 돌린 예측이 얼마나 맞나. 장중은 장이 열린 뒤 만든 늦은 예측. --%>
 				@if(slotHits != null && !slotHits.isEmpty())
-					@template._components.card(title = MessageUtil.getMessage("stock.analysis.slotHits.title"), bodyClass = "p-4", cssClass = "", body = @`
-						<div class="overflow-x-auto">
-							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.slotHits.title")}">
-								<thead><tr>
+					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.slotHits.title"), note = MessageUtil.getMessage("stock.analysis.slotHits.note"), bodyClass = "p-4", cssClass = "", head = @`
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.slot")}</th>
 									<th scope="col" class="text-right">D+1</th>
 									<th scope="col" class="text-right">D+5</th>
-								</tr></thead>
-								<tbody>
+					`, rows = @`
 									@for(var h : slotHits)
 										<tr>
 											<td class="whitespace-nowrap">${StockAnalysisLabelUtil.slot(h.slot())}</td>
@@ -156,10 +144,6 @@
 											<td class="whitespace-nowrap text-right">${h.hits().d5Graded() == 0 ? "-" : StockViewSupport.msg("stock.analysis.slotHits.value", rate.apply(h.hits().d5RatePct()), String.valueOf(h.hits().d5Hit()), String.valueOf(h.hits().d5Graded()))}</td>
 										</tr>
 									@endfor
-								</tbody>
-							</table>
-						</div>
-						<p class="mt-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.analysis.slotHits.note")}</p>
 					`)
 				@endif
 

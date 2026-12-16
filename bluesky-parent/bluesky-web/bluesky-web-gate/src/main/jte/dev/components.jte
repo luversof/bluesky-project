@@ -112,6 +112,18 @@
 						<p class="px-3 py-2 text-xs text-base-content/60"><code>${v}</code></p>
 					</div>
 				@endfor
+				<%-- _components/ui/tableCard: 카드 + 스크롤 래퍼 + 표 이름 + 빈 상태 + 아래 설명. 화면은 이것을 부른다 --%>
+				<div class="grid gap-4 md:grid-cols-2">
+					@template._components.ui.tableCard(title = "_components/ui/tableCard", note = "head 는 th 칸, rows 는 tr 줄만 넘깁니다. 표 이름은 카드 제목입니다.", cssClass = "", head = @`
+						<th scope="col">이름</th><th scope="col" class="text-right">금액</th>
+					`, rows = @`
+						<tr><td>견본 항목 하나</td><td class="text-right tabular-nums">12,000</td></tr>
+						<tr><td>견본 항목 둘</td><td class="text-right tabular-nums">3,400</td></tr>
+					`)
+					@template._components.ui.tableCard(title = "tableCard - empty", empty = true, columns = 2, emptyMessage = "이 기간에는 기록이 없습니다", emptyHint = "기간을 넓혀 보세요", cssClass = "", head = @`
+						<th scope="col">이름</th><th scope="col" class="text-right">금액</th>
+					`, rows = @``)
+				</div>
 			</section>
 
 			<%-- ===== label.css · input.css ===== --%>
