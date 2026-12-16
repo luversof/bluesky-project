@@ -1,11 +1,14 @@
 package net.luversof.client.common.config;
 
+import java.time.Duration;
 import java.util.function.Function;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestClientBuilderConfigurer;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
@@ -23,6 +26,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 @AutoConfiguration(before = RestClientAutoConfiguration.class)
 public class ClientCommonAutoConfiguration {
+
+  /** 클러스터 안 연결은 수 ms 다. 배포로 사라진 pod 주소는 거부 응답도 없어, 짧게 끊어야 다른 pod 로 빨리 재시도한다. */
+  private static final Duration POD_CONNECT_TIMEOUT = Duration.ofSeconds(1);
 
   @Bean
   @ConditionalOnMissingBean
@@ -53,8 +59,14 @@ public class ClientCommonAutoConfiguration {
   @Scope("prototype")
   @LoadBalanced
   RestClient.Builder blueskyRestClientBuilder(
-      RestClientBuilderConfigurer restClientBuilderConfigurer, JsonMapper jsonMapper) {
-    return apiBuilder(restClientBuilderConfigurer, jsonMapper);
+      RestClientBuilderConfigurer restClientBuilderConfigurer,
+      JsonMapper jsonMapper,
+      ClientHttpRequestFactoryBuilder<?> requestFactoryBuilder,
+      HttpClientSettings httpClientSettings) {
+    return apiBuilder(restClientBuilderConfigurer, jsonMapper)
+        .requestFactory(
+            requestFactoryBuilder.build(
+                httpClientSettings.withConnectTimeout(POD_CONNECT_TIMEOUT)));
   }
 
   private static RestClient.Builder apiBuilder(
