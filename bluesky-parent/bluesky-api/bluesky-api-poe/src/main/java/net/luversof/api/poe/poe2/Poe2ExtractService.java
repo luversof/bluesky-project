@@ -237,12 +237,14 @@ public class Poe2ExtractService {
                 }
                 code = process.waitFor();
                 if (code == 0) {
+                  append("[poe2] 엔진 소스 반영: 파일 " + engine.syncSource() + "개");
                   dataService.reload();
                   craft.reload();
                   append("[poe2] 데이터 다시 읽음");
                 }
               } catch (Exception e) {
                 logger.warn("PoE2 추출 실패", e);
+                code = -1; // 추출은 됐어도 반영에 실패하면 성공으로 보이지 않게
                 append("추출 실패: " + e.getMessage());
               } finally {
                 synchronized (this) {

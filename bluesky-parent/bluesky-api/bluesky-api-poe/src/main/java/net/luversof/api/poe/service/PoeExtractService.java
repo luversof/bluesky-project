@@ -293,6 +293,7 @@ public class PoeExtractService {
                   appendLog("데이터 재로드 중...");
                   // 상주 PoB 워커는 기동 시 소스/트리를 메모리에 올려두므로 갱신 후 그대로 두면 낡은 상태로 계산해
                   // 예외 없이 빈 결과를 돌려준다(엔진 벤치 캘리브레이션이 전건 실패한 실사고). 먼저 비운다.
+                  appendLog("엔진 소스 반영: 파일 " + poePobEngineService.syncSource() + "개");
                   poePobEngineService.reset();
                   poeGemDataService.reload();
                   // 베이스를 먼저 재로드해야 고유의 세부 itemClass 조인이 최신 데이터로 계산된다

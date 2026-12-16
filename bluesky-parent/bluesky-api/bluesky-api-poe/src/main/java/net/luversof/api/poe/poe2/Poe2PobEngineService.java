@@ -37,6 +37,7 @@ public class Poe2PobEngineService {
   private static final String APPLIED = "@@APPLIED@@";
 
   private final Path sourceDir;
+  private final Path masterSourceDir;
   private final Path script;
   private final Path guideScript;
   private final Path applyScript;
@@ -60,8 +61,10 @@ public class Poe2PobEngineService {
       @Value("${poe2.pob.script:tools/poe-pob/calc.lua}") String script,
       @Value("${poe2.pob.guide-script:tools/poe2-pob/guide2.lua}") String guideScript,
       @Value("${poe2.pob.apply-script:tools/poe2-pob/apply2.lua}") String applyScript,
-      @Value("${poe.pob.luajit-path:}") String luajitPath) {
+      @Value("${poe.pob.luajit-path:}") String luajitPath,
+      @Value("${poe2.data-dir:${user.home}/.poe-gamedata/poe2}") String dataDir) {
     this.sourceDir = Path.of(sourceDir);
+    this.masterSourceDir = Path.of(dataDir, "work", "pob2-src");
     this.script = Path.of(script).toAbsolutePath();
     this.guideScript = Path.of(guideScript).toAbsolutePath();
     this.applyScript = Path.of(applyScript).toAbsolutePath();
@@ -78,6 +81,11 @@ public class Poe2PobEngineService {
         luajitPath != null && !luajitPath.isBlank()
             ? luajitPath
             : Files.exists(winget) ? winget.toString() : "luajit";
+  }
+
+  /** 갱신이 새로 받은 PoB 소스를 계산에 쓰는 복사본에 맞춘다 — 바뀐 파일 수(같은 폴더를 쓰는 로컬은 0). */
+  public int syncSource() throws java.io.IOException {
+    return net.luversof.api.poe.service.PobSourceMirror.sync(masterSourceDir, sourceDir);
   }
 
   /** 이 서버에서 계산할 수 있는가(PoB-PoE2 소스 + 러너). */

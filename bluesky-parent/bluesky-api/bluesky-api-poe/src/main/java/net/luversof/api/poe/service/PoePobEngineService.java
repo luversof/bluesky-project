@@ -114,6 +114,7 @@ public class PoePobEngineService {
   private static final String REQUEST_END = "@@END@@";
 
   private final Path sourceDir;
+  private final Path masterSourceDir;
   private final Path runnerScript;
   private final Path workerScript;
 
@@ -162,8 +163,10 @@ public class PoePobEngineService {
       @Value("${poe.pob.eval-timeout-ms:120000}") long evalTimeoutMs,
       @Value("${poe.pob.worker-recycle-after:400}") int workerRecycleAfter,
       @Value("${poe.pob.once-timeout-ms:300000}") long onceTimeoutMs,
-      @Value("${poe.pob.luajit-path:}") String luajitPath) {
+      @Value("${poe.pob.luajit-path:}") String luajitPath,
+      @Value("${poe.data-dir:${user.home}/.poe-gamedata/poe1}") String dataDir) {
     this.sourceDir = Path.of(sourceDir);
+    this.masterSourceDir = Path.of(dataDir, "work", "pob-src");
     this.runnerScript = Path.of(runnerScript).toAbsolutePath();
     this.workerScript = Path.of(workerScript).toAbsolutePath();
     // calc.lua 옆의 party-export.lua — 러너 경로를 바꾸면 함께 따라간다
@@ -714,6 +717,11 @@ public class PoePobEngineService {
       return;
     }
     idleWorkers.offer(worker);
+  }
+
+  /** 갱신이 새로 받은 PoB 소스를 계산에 쓰는 복사본에 맞춘다 — 바뀐 파일 수(같은 폴더를 쓰는 로컬은 0). */
+  public int syncSource() throws java.io.IOException {
+    return PobSourceMirror.sync(masterSourceDir, sourceDir);
   }
 
   /**
