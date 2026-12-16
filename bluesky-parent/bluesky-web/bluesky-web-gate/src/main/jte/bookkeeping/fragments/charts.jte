@@ -88,7 +88,11 @@
 				floorMin = lo > 0 ? Math.max(0, lo - (hi - lo) * 0.3) : undefined;
 			}
 			// 위아래 두 칸: 축을 이어 쌓고(stack) 아래 칸은 0 부터. 칸마다 막대가 하나라 나란히 두지 않는다(grouped)
-			var lowerAxis = data.lower === undefined ? {} : { lower: { position: "left", stack: "flow", stackWeight: 2, beginAtZero: true, ticks: { color: text, maxTicksLimit: 4, callback: function (v) { return compact.format(v); } } } };
+			// stackWeight 는 칸을 나눌 때만 준다 - 한 축에 주면 Chart.js 가 축을 그 배수만큼 길게 잡아 그래프가 잘렸다(2026-12-17)
+			var split = data.lower !== undefined;
+			var upperAxis = split ? { stack: "flow", stackWeight: 3 } : {};
+			// 아래 칸 맨 위 눈금은 위 칸의 0 과 겹쳐 적지 않는다
+			var lowerAxis = !split ? {} : { lower: { position: "left", stack: "flow", stackWeight: 2, beginAtZero: true, ticks: { color: text, maxTicksLimit: 4, callback: function (v, i, ticks) { return i > 0 && i === ticks.length - 1 ? "" : compact.format(v); } } } };
 			new Chart(canvas, {
 				type: "bar",
 				data: {
@@ -109,14 +113,14 @@
 							tension: 0,
 							order: line ? 0 : 1,
 							yAxisID: i === data.lower ? "lower" : "y",
-							grouped: data.lower === undefined,
+							grouped: !split,
 							// 쌓는 차트(자산 추이): 막대끼리만 쌓고 선(순자산)은 따로
 							stack: data.stacked ? (line ? "line" : "bars") : undefined
 						});
 					})
 				},
 				// data-bk-links: 칸마다 누를 주소(통계 → 그 달 내역 · 그 해 월별). 한 계열이면 범례를 뺀다
-				options: { maintainAspectRatio: false, onClick: links ? function (_, items) { if (items.length && links[items[0].index]) { location.href = links[items[0].index]; } } : undefined, onHover: links ? function (e, items) { e.native.target.style.cursor = items.length ? "pointer" : "default"; } : undefined, plugins: { a11ySummary: { unit: data.percent ? "%" : "" }, legend: { display: data.series.length > 1, labels: { color: text } }, tooltip: { callbacks: { label: function (c) { var v = data.floating ? c.raw[1] - c.raw[0] : c.parsed.y; return (data.series.length > 1 ? c.dataset.label + ": " : "") + full.format(v) + (data.percent ? "%" : ""); } } } }, scales: Object.assign(lowerAxis, { x: { stacked: !!data.stacked, ticks: { color: text } }, y: { stack: data.lower === undefined ? undefined : "flow", stackWeight: 3, stacked: !!data.stacked, min: floorMin, beginAtZero: floorMin === undefined && (data.zero || !data.series.every(function (s) { return s.type === "line"; })), ticks: { color: text, callback: function (v) { return data.percent ? v + "%" : compact.format(v); } } } }) }
+				options: { maintainAspectRatio: false, onClick: links ? function (_, items) { if (items.length && links[items[0].index]) { location.href = links[items[0].index]; } } : undefined, onHover: links ? function (e, items) { e.native.target.style.cursor = items.length ? "pointer" : "default"; } : undefined, plugins: { a11ySummary: { unit: data.percent ? "%" : "" }, legend: { display: data.series.length > 1, labels: { color: text } }, tooltip: { callbacks: { label: function (c) { var v = data.floating ? c.raw[1] - c.raw[0] : c.parsed.y; return (data.series.length > 1 ? c.dataset.label + ": " : "") + full.format(v) + (data.percent ? "%" : ""); } } } }, scales: Object.assign(lowerAxis, { x: { stacked: !!data.stacked, ticks: { color: text } }, y: Object.assign(upperAxis, { stacked: !!data.stacked, min: floorMin, beginAtZero: floorMin === undefined && (data.zero || !data.series.every(function (s) { return s.type === "line"; })), ticks: { color: text, callback: function (v) { return data.percent ? v + "%" : compact.format(v); } } }) }) }
 			});
 		}
 	})();

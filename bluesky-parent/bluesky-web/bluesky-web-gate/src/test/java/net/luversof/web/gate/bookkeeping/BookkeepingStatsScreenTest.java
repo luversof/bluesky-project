@@ -195,6 +195,18 @@ class BookkeepingStatsScreenTest {
         UUID.randomUUID(), name, new BigDecimal(amount), new BigDecimal(percent), null, false);
   }
 
+  /** 한 축 그래프에 stackWeight 가 들어가면 축이 그 배수만큼 길어져 그래프가 잘린다(2026-12-17 배포 화면에서 발견). */
+  @Test
+  void onlySplitChartsGetAStackWeight() throws Exception {
+    var charts =
+        java.nio.file.Files.readString(
+            java.nio.file.Path.of("src/main/jte/bookkeeping/fragments/charts.jte"));
+    assertThat(charts)
+        .contains("var upperAxis = split ? { stack: \"flow\", stackWeight: 3 } : {};")
+        .contains("var lowerAxis = !split ? {} : {");
+    assertThat(charts.split("stackWeight:", -1)).hasSize(3);
+  }
+
   @Test
   void runningYearIsComparedWithTheSameMonthsOfLastYear() {
     var year =
