@@ -25,7 +25,9 @@
 !{ String cur = stats.displayCurrency(); }
 !{ var total = page.total(); }
 !{ var prior = page.prior(); }
-!{ var rate = total.savingsRate(); }
+<%-- 검색어 · 분류로 좁히면 수입과 지출의 일부만 남아 저축률이 뜻을 잃는다(지출 분류 하나만 고르면 아주 큰 음수가 나왔다, 2026-12-17) --%>
+!{ boolean partial = page.filter().searching() || !page.filter().categoryIds().isEmpty(); }
+!{ var rate = partial ? null : total.savingsRate(); }
 !{ var current = Period.currentMonth(book.monthStartDay()); }
 <%-- 견주는 전년: 진행 중인 해면 "전년 1~3월"처럼 같은 달까지(첫 칸 = 기간 전체의 비교 이름) --%>
 !{ String priorWord = yearly ? "" : page.columns().get(0).compareLabel(); }
@@ -84,7 +86,7 @@
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.income"), value = BookkeepingView.amount(total.income(), cur), subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.income(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.expense"), value = BookkeepingView.amount(total.expense(), cur), subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.expense(), cur))
 				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.summary.net"), value = BookkeepingView.amount(total.net(), cur), tone = total.net().signum() < 0 ? "text-error" : "", subBefore = prior == null ? "" : priorWord, subAmount = prior == null ? "" : BookkeepingView.amount(prior.net(), cur))
-				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.cashflow.savingsRate"), tip = BookkeepingView.msg("bookkeeping.help.savingsRate"), value = rate == null ? "-" : rate.toPlainString() + "%", amount = false, sub = prior == null || prior.savingsRate() == null ? "" : priorWord + prior.savingsRate().toPlainString() + "%")
+				@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.cashflow.savingsRate"), tip = BookkeepingView.msg("bookkeeping.help.savingsRate"), value = rate == null ? "-" : rate.toPlainString() + "%", amount = false, sub = partial || prior == null || prior.savingsRate() == null ? "" : priorWord + prior.savingsRate().toPlainString() + "%")
 			`)
 			<%-- 통화가 여럿이면 통화마다 수입 · 지출 · 합계를 나란히(같은 조건). 누르면 그 통화로 본다 - 고른 통화 하나만 보면 다른 통화가 있는지조차 몰랐다. --%>
 			@if(!page.currencyTotals().isEmpty())
@@ -146,7 +148,7 @@
 				</table>
 			`)
 
-		!{ String savings = StatsView.savingsJson(page.rows(), total, BookkeepingView.msg("bookkeeping.cashflow.savingsRate"), BookkeepingView.msg("bookkeeping.stats.savings.average")); }
+		!{ String savings = partial ? null : StatsView.savingsJson(page.rows(), total, BookkeepingView.msg("bookkeeping.cashflow.savingsRate"), BookkeepingView.msg("bookkeeping.stats.savings.average")); }
 		!{ String noData = BookkeepingView.msg("bookkeeping.stats.empty"); }
 		!{ String trendTitle = BookkeepingView.msg("bookkeeping.stats.kindTrend", BookkeepingView.msg("bookkeeping.kind.EXPENSE")); }
 		<div class="grid gap-x-6 xl:grid-cols-2">
@@ -154,7 +156,7 @@
 				id = "bk-st-savings",
 				title = BookkeepingView.msg("bookkeeping.stats.savings.trend"),
 				tip = BookkeepingView.msg("bookkeeping.help.savingsTrend"),
-				empty = savings == null ? @`@template._components.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
+				empty = savings == null ? @`@template._components.emptyState(message = partial ? BookkeepingView.msg("bookkeeping.stats.savings.partial") : noData, boxed = true, padding = "py-6")` : null,
 				chart = @`<canvas data-bk-chart="bar" data-bk-data="${savings}" role="img" aria-label="${BookkeepingView.msg("bookkeeping.stats.savings.trend")}"></canvas>`)
 			@template._components.ui.chartCard(
 				id = "bk-st-expense-trend",

@@ -93,7 +93,7 @@ class BookkeepingStatsFilterTest {
                     null),
                 new KindView(CategoryKind.INCOME, List.of(), Map.of(), null)),
             null);
-    var row = BookkeepingStatsScreenTest.flow("2026-11", "0", "55000");
+    var row = BookkeepingStatsScreenTest.flow("2026-11", "100", "55000");
     var html =
         BookkeepingStatsScreenTest.render(
             new StatsScreen(
@@ -123,6 +123,8 @@ class BookkeepingStatsFilterTest {
         .contains("mode=year&amp;q=%EC%BB%A4%ED%94%BC")
         .contains("mode=balance&amp;year=2026&amp;q=");
     assertThat(html).doesNotContain(">예산</th>");
+    // 일부 내역만 골랐으면 저축률을 계산하지 않고 까닭을 밝힌다
+    assertThat(html).contains("검색어나 분류로 좁힌 동안에는 저축률을 계산하지 않습니다.").doesNotContain("-54900.0%");
   }
 
   @Test
