@@ -5,7 +5,7 @@
 @param java.util.UUID menuId
 @param String queryText
 
-<form class="grid grid-cols-1 gap-4" hx-post="/admin/menu/${menuId.toString()}/query/test" hx-target="#t-result">
+<form class="card p-4 grid grid-cols-1 gap-4" hx-post="/admin/menu/${menuId.toString()}/query/test" hx-target="#t-result">
 	<h2 class="font-semibold">${t("admin.query.testRead")}</h2>
 	<ul class="hint list-disc pl-5">
 		<li>${t("admin.query.testRead.hint", net.luversof.web.dynamiccrud2.admin.service.QueryService.TEST_ROWS)}</li>
