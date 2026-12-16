@@ -134,6 +134,14 @@ try {
 } catch (e) {
 	console.warn(`[poe2] ⚠ 거래소 스탯 사전 갱신 실패 — 기존 파일로 계속: ${String(e.message).split("\n")[0]}`);
 }
+// 제작 화면(/poe2/craft) — 옵션 · 징조 · 화폐 · 에센스(parse-craft2), 화폐 그림, 화폐 시세. 제작 화면에만 쓰여 비치명
+for (const [name, file] of [["제작 데이터", "parse-craft2.mjs"], ["제작 화폐 그림", "currency-icons2.mjs"], ["화폐 시세(poe.ninja)", "fetch-ninja-prices2.mjs"]]) {
+	try {
+		step(name, file);
+	} catch (e) {
+		console.warn(`[poe2] ⚠ ${name} 실패 — 기존 파일로 계속: ${String(e.message).split("\n")[0]}`);
+	}
+}
 // 빌드 재계산 엔진(PoB-PoE2) — 상류 최신으로 받아 표준 LuaJIT 용으로 고치고(patch-pob2) 표본을 계산해 본다(verify-engine2).
 //   실패해도 데이터는 멀쩡하다(빌드 화면의 재계산만 안 된다) — 경고로 남기고 끝낸다.
 try {

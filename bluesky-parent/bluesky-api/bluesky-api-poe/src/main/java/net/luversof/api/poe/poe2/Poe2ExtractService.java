@@ -75,16 +75,19 @@ public class Poe2ExtractService {
 
   private final net.luversof.api.poe.service.PoeExtractService poeExtractService;
   private final Poe2PobEngineService engine;
+  private final Poe2CraftService craft;
 
   public Poe2ExtractService(
       @Value("${poe2.extract-dir:tools/poe2-extract}") String extractDir,
       Poe2DataService dataService,
       net.luversof.api.poe.service.PoeExtractService poeExtractService,
-      Poe2PobEngineService engine) {
+      Poe2PobEngineService engine,
+      Poe2CraftService craft) {
     this.extractDir = Path.of(extractDir);
     this.dataService = dataService;
     this.poeExtractService = poeExtractService;
     this.engine = engine;
+    this.craft = craft;
   }
 
   public synchronized Status status() {
@@ -235,6 +238,7 @@ public class Poe2ExtractService {
                 code = process.waitFor();
                 if (code == 0) {
                   dataService.reload();
+                  craft.reload();
                   append("[poe2] 데이터 다시 읽음");
                 }
               } catch (Exception e) {
