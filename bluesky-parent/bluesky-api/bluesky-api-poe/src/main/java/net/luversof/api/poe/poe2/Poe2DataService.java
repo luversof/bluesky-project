@@ -75,6 +75,9 @@ public class Poe2DataService {
   /** 패시브 트리 색인(빌드 요약용) — 노드 id → 이름·종류, 직업·전직 한국어. 트리 JSON 은 2MB 라 처음 쓸 때 읽는다. */
   private volatile TreeIndex treeIndex;
 
+  // 데이터 파일이 없을 때의 기본값 - 파일이 있으면 그 값(parse-tree2 가 PoB 최신 트리로 적는다)
+  private volatile String treeVersion = "1_0";
+
   /** 영문 이름 → 한글(10-25 Q172) — 젬 · 젬이 주는 스킬 · 트리 노드 · 고유 순. 처음 쓸 때 만들고 reload 때 버린다. */
   private volatile Map<String, String> nameKoIndex;
 
@@ -759,6 +762,12 @@ public class Poe2DataService {
     return t;
   }
 
+  /** 로드된 트리의 버전("1_0") — 엔진에 넘기는 빌드 XML 의 treeVersion. */
+  public String treeVersion() {
+    treeIndex();
+    return treeVersion;
+  }
+
   /** 트리 색인 — 없거나 못 읽으면 빈 색인(빌드 요약은 영문 이름으로 폴백). */
   public TreeIndex treeIndex() {
     TreeIndex idx = treeIndex;
@@ -779,6 +788,7 @@ public class Poe2DataService {
       if (Files.exists(path)) {
         try (InputStream in = Files.newInputStream(path)) {
           tools.jackson.databind.JsonNode root = jsonMapper.readTree(in);
+          treeVersion = root.path("treeVersion").asString(treeVersion);
           for (tools.jackson.databind.JsonNode c : root.path("classes")) {
             classKo.put(
                 c.path("name").asString(), c.path("nameKo").asString(c.path("name").asString()));

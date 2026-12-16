@@ -1,12 +1,12 @@
 // PoB-PoE2 소스(~/.poe-gamedata/poe2/work/pob2-src)를 받아(없으면 얕은 클론, 있으면 fetch+reset) 표준 LuaJIT 으로 돌게 고친다(멱등).
 // PoB 는 자체 LuaJIT 포크라 표준 LuaJIT 이 못 읽는 문법 두 가지를 쓴다 — 파일 하나만 걸려도 엔진 전체가 로드 단계에서 죽는다:
-//  ① 복합 대입 `x += 1` → PoE1 patch-pob.mjs 의 일반 변환을 POB_SRC 로 그대로 재사용
-//  ② 안전 탐색 `a?.b` / `a?.[k]` (PoE2 전용, 09-30 기준 8곳) → `(a and a.b…)` — 뒤따르는 `.c.d` 까지 한 괄호에 넣어 체인 전체를 단락한다
-//     (`gem.gemData?.grantedEffect.support` 를 `(gem.gemData and gem.gemData.grantedEffect).support` 로 풀면 nil 에서 터진다).
-// 생성 데이터(Data/·TreeData/)는 손대지 않는다. 끝에 남은 `?.` 가 있으면 파일:줄로 알린다(자가 검증).
+//  복합 대입 `x += 1` · 안전 탐색 `a?.b` → PoE1 patch-pob.mjs 를 POB_SRC 로 그대로 재사용(변환 규칙은 ../poe-extract/lua-desugar.mjs)
+//  줄 가운데 복합 대입 · `continue` · 짧은 함수 → 아래
+// 생성 데이터(Data/·TreeData/)는 손대지 않는다.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { BRACKET, ID, outsideStrings } from "../poe-extract/lua-desugar.mjs";
 import { POE1_TOOLS, WORK_DIR } from "./paths.mjs";
 
 // POB2_ROOT: 다른 사본(릴리스 태그 비교 등)을 패치할 때 덮어쓴다
@@ -37,7 +37,7 @@ if (!fs.existsSync(SRC)) {
 }
 if (ref) console.log(`[pob2] PoB-PoE2 ${ref}: ${execFileSync("git", ["-C", ROOT, "log", "-1", "--format=%h %cs %s"]).toString().trim()}`);
 
-// ① 복합 대입 — PoE1 스크립트 재사용
+// ① 복합 대입 · ② 안전 탐색 — PoE1 스크립트 재사용
 execFileSync(process.execPath, [path.join(POE1_TOOLS, "patch-pob.mjs")], { stdio: "inherit", env: { ...process.env, POB_SRC: SRC } });
 // PoB 자체 시험(spec/)도 같은 문법을 쓴다 — pob2-spec-runner.lua 로 우리 엔진을 검증할 때 읽히도록 같이 되돌린다(엔진 동작과 무관)
 const SPEC = path.join(ROOT, "spec");
@@ -47,11 +47,6 @@ function* allLuaFiles() {
 	if (fs.existsSync(SPEC)) yield* luaFiles(SPEC);
 }
 
-// ② 안전 탐색
-const ID = "[A-Za-z_][A-Za-z0-9_]*";
-const BRACKET = "\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\]"; // 한 겹 중첩까지: SkillType?.[skillTypeMap[x]]
-const SAFE_RE = new RegExp(`(${ID}(?:\\.${ID})*)\\?\\.(${BRACKET}|${ID})((?:\\.${ID}|${BRACKET})*)`, "g");
-
 function* luaFiles(dir) {
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 		const full = path.join(dir, entry.name);
@@ -60,32 +55,6 @@ function* luaFiles(dir) {
 			yield* luaFiles(full);
 		} else if (entry.name.endsWith(".lua")) yield full;
 	}
-}
-/** 따옴표 밖 구간에만 fn 적용(문자열 패턴 ":?.*" 같은 것은 건드리지 않는다), 줄끝 주석도 제외 */
-function outsideStrings(line, fn) {
-	let out = "", buf = "", quote = null;
-	for (let i = 0; i < line.length; i++) {
-		const c = line[i];
-		if (quote) {
-			buf += c;
-			if (c === "\\") buf += line[++i] ?? "";
-			else if (c === quote) {
-				out += buf;
-				buf = "";
-				quote = null;
-			}
-			continue;
-		}
-		if (c === "-" && line[i + 1] === "-") return out + fn(buf) + line.slice(i);
-		if (c === '"' || c === "'") {
-			out += fn(buf);
-			buf = c;
-			quote = c;
-			continue;
-		}
-		buf += c;
-	}
-	return out + (quote ? buf : fn(buf));
 }
 // ①-b 줄 가운데 복합 대입 — `if c == "{" then depth += 1 elseif c == "}" then depth -= 1 end` (PoE1 규칙은 줄 머리만 본다)
 const INLINE_RE = new RegExp(`\\b(then|else|do)(\\s+)(${ID}(?:\\.${ID}|${BRACKET})*)\\s*(\\.\\.|[-+*/%^])=(?!=)\\s*(.+?)(?=\\s+(?:elseif|else|end)\\b)`, "g");
@@ -258,38 +227,3 @@ for (const file of allLuaFiles()) {
 	}
 }
 if (lambdaCount) console.log(`[pob2] 짧은 함수 → function: ${lambdaCount}줄`);
-
-let files = 0, count = 0;
-const left = [];
-for (const file of allLuaFiles()) {
-	const before = fs.readFileSync(file, "utf8");
-	if (!before.includes("?.")) continue;
-	let changed = 0;
-	const after = before
-		.split("\n")
-		.map((line) =>
-			outsideStrings(line, (code) =>
-				code.replace(SAFE_RE, (m, obj, first, rest) => {
-					changed++;
-					const acc = first.startsWith("[") ? first : "." + first;
-					return `(${obj} and ${obj}${acc}${rest})`;
-				}),
-			),
-		)
-		.join("\n");
-	if (changed) {
-		fs.writeFileSync(file, after);
-		files++;
-		count += changed;
-		console.log(`  안전 탐색 ${changed}곳 변환: ${path.relative(SRC, file)}`);
-	}
-	after.split("\n").forEach((l, i) => {
-		if (outsideStrings(l, (code) => (/\?\./.test(code) ? "\u0000" : "")).includes("\u0000")) left.push(`${path.relative(SRC, file)}:${i + 1}: ${l.trim()}`);
-	});
-}
-console.log(count ? `[pob2] 안전 탐색 되돌리기: ${count}곳 / ${files}파일` : "[pob2] 안전 탐색 되돌리기: 대상 없음");
-if (left.length) {
-	console.warn(`  ⚠ 안전 탐색 ${left.length}곳이 남았습니다 — 엔진이 로드 단계에서 죽습니다:`);
-	for (const l of left.slice(0, 5)) console.warn("    " + l);
-	process.exitCode = 1;
-}

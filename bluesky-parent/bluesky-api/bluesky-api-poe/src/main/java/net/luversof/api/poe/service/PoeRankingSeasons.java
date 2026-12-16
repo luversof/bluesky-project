@@ -42,9 +42,13 @@ public final class PoeRankingSeasons {
     return parts[0] + "." + parts[1];
   }
 
-  /** 시즌 키를 버전 순(새 것 먼저)으로 — "3.29" 가 "3.3" 보다 새 것(문자열 순이 아니라 숫자 순). */
+  /**
+   * 시즌 키를 버전 순(새 것 먼저)으로 — "3.29" 가 "3.3" 보다 새 것(문자열 순이 아니라 숫자 순). PoE2 앞서 해보기의 4.x 는 게임 버전 0.x 라
+   * 1.0 보다 옛것이다.
+   */
   static final Comparator<String> NEWEST_FIRST =
-      Comparator.<String>comparingInt(s -> Integer.parseInt(s.split("\\.")[0]))
+      Comparator.<String>comparingInt(
+              s -> s.startsWith("4.") ? 0 : Integer.parseInt(s.split("\\.")[0]))
           .thenComparingInt(s -> Integer.parseInt(s.split("\\.")[1]))
           .reversed();
 

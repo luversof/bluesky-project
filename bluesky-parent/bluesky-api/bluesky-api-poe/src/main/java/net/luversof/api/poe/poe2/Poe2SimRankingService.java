@@ -259,7 +259,7 @@ public class Poe2SimRankingService {
   private GemRank evaluate(Poe2.Gem gem) {
     try {
       String weapon = weaponFor(gem.weaponRequirements());
-      Poe2PobEngineService.Result r = engine.calc(templateXml(gem, weapon));
+      Poe2PobEngineService.Result r = engine.calc(templateXml(gem, weapon, data.treeVersion()));
       if (r.error() != null) {
         log("실패 " + gem.name() + ": " + r.error());
         return null;
@@ -305,7 +305,7 @@ public class Poe2SimRankingService {
   }
 
   /** 기준 캐릭터 XML — tools 시제품(scratchpad rank2-proto)으로 무기 부가 피해·젬 레벨이 실제 반영되는 것을 확인한 형식. */
-  static String templateXml(Poe2.Gem gem, String weapon) {
+  static String templateXml(Poe2.Gem gem, String weapon, String treeVersion) {
     StringBuilder items = new StringBuilder();
     StringBuilder slots = new StringBuilder();
     String standard =
@@ -344,7 +344,9 @@ public class Poe2SimRankingService {
         + xmlAttr(gem.id())
         + "\" enabled=\"true\" count=\"1\" enableGlobal1=\"true\" enableGlobal2=\"false\"/>"
         + "</Skill></SkillSet></Skills>\n"
-        + "<Tree activeSpec=\"1\"><Spec ascendClassId=\"0\" treeVersion=\"0_5\" classId=\"6\" nodes=\"\"/></Tree>\n"
+        + "<Tree activeSpec=\"1\"><Spec ascendClassId=\"0\" treeVersion=\""
+        + treeVersion
+        + "\" classId=\"6\" nodes=\"\"/></Tree>\n"
         + "<Items activeItemSet=\"1\" useSecondWeaponSet=\"false\">\n"
         + items
         + "<ItemSet useSecondWeaponSet=\"false\" id=\"1\">"

@@ -28,7 +28,13 @@ export const writeJson = (name, data) => {
 	const dir = process.env.POE_DATA_OUT || DATA_DIR;
 	fs.mkdirSync(dir, { recursive: true });
 	const out = path.join(dir, name);
-	fs.writeFileSync(out, JSON.stringify(data));
+	const json = JSON.stringify(data);
+	// 원본 형식이 바뀌면 파서가 오류 없이 빈 결과를 낸다(1.0 때 베이스 0개 · 옵션 풀 0개) — 멀쩡한 데이터를 덮지 않고 멈춘다
+	const before = fs.existsSync(out) ? fs.statSync(out).size : 0;
+	if (before > 100_000 && Buffer.byteLength(json) < before / 2) {
+		throw new Error(`${name}: 새 결과가 기존의 절반도 안 된다(${before} → ${Buffer.byteLength(json)} bytes) — 덮지 않음. 맞는 결과면 기존 파일을 지우고 다시 돌린다`);
+	}
+	fs.writeFileSync(out, json);
 	return out;
 };
 

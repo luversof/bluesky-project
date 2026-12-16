@@ -1,8 +1,8 @@
-// PoE2 패시브 트리(PoB-PoE2 src/TreeData/0_5/tree.json) → 뷰어용 경량 JSON (한국어 이름·스탯 포함).
+// PoE2 패시브 트리(PoB-PoE2 src/TreeData/<버전>/tree.lua) → 뷰어용 경량 JSON (한국어 이름·스탯 포함).
 // 사용법: node parse-tree2.mjs   → ~/.poe-gamedata/poe2/passive-tree.json
 //
 // 입력
-//   - 트리: PoB-PoE2 dev 브랜치 tree.json (work/pob/tree-0_5.json, 없으면 받는다). 영어 전용.
+//   - 트리: PoB-PoE2 dev 브랜치 tree.lua (common2 loadPobTree). 영어 전용.
 //   - 한국어: PoE2 게임 테이블 PassiveSkills(영/한 같은 행 순서) — PassiveSkillGraphId == PoB 노드 skill 로 조인.
 //   - 스탯 문장: PoE2 스탯 서술 파일(.csd, UTF-16LE, PoE1 과 같은 DSL)을 PoE1 서술기로 읽는다.
 //
@@ -30,26 +30,15 @@
 //   classes[].integerId — GGG/PoB 직업 번호(빌드 코드용). index 는 PoB classes 배열 순서.
 //   classes[].ascendancies[].startNodeId, 노드 options(능력치 택1), flavour/flavourKo(키스톤 문구).
 //
-// 리마인더: PoE2 게임 테이블 ReminderText 는 DNT 자리표시 2행뿐이고 PassiveSkills.ReminderStrings 도 전부 비어 있어
-//   (PoB 트리에도 reminderText 가 없음) reminders 는 현재 비어 있다 — 데이터가 생기면 채우도록 코드만 둔다.
+// 리마인더는 없다: PassiveSkills.ReminderStrings 는 늘 비어 있다가 1.0 스키마에서 사라졌고 PoB 트리에도 reminderText 가 없다.
 import fs from "node:fs";
 import path from "node:path";
 import { FILES_DIR, WORK_DIR, loadConfig, loadTable, writeJson } from "./paths.mjs";
 import { createStatDescriber, reportUnknownHandlers } from "../poe-extract/statDescriptions.mjs";
-import { loadKeywords, markupIds } from "./common2.mjs";
+import { latestTreeVersion, loadKeywords, loadPobTree, markupIds } from "./common2.mjs";
 
-const TREE_VERSION = "0_5";
-const TREE_PATH = path.join(WORK_DIR, "pob", `tree-${TREE_VERSION}.json`);
-const TREE_URL = `https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/dev/src/TreeData/${TREE_VERSION}/tree.json`;
-
-if (!fs.existsSync(TREE_PATH)) {
-	console.log("다운로드:", TREE_URL);
-	const response = await fetch(TREE_URL);
-	if (!response.ok) throw new Error(`트리 다운로드 실패: ${response.status}`);
-	fs.mkdirSync(path.dirname(TREE_PATH), { recursive: true });
-	fs.writeFileSync(TREE_PATH, await response.text());
-}
-const tree = JSON.parse(fs.readFileSync(TREE_PATH, "utf8"));
+const TREE_VERSION = await latestTreeVersion();
+const tree = await loadPobTree(TREE_VERSION);
 const { patch } = loadConfig();
 
 // 엔진(PoB-PoE2 릴리스, patch-pob2.mjs 가 받은 것)이 실제로 읽는 트리의 노드 id — PassiveTree.lua 는 tree.lua 를 연다(같은 폴더 tree.json 아님,
@@ -162,14 +151,6 @@ const passivesEn = loadTable("English", "PassiveSkills");
 const passivesKo = loadTable("Korean", "PassiveSkills");
 const clientEn = loadTable("English", "ClientStrings");
 const clientKo = loadTable("Korean", "ClientStrings");
-let reminderEn = [];
-let reminderKo = [];
-try {
-	reminderEn = loadTable("English", "ReminderText");
-	reminderKo = loadTable("Korean", "ReminderText");
-} catch {
-	/* 테이블 없음 → 리마인더 생략 */
-}
 const usableText = (s) => s && !/^\[DNT/.test(s) && s !== "WIP";
 // 키워드 설명(10-04 C110) — PoE2 는 리마인더 대신 스탯 문구의 강조 용어([Critical|Critical Hit] 의 앞쪽 Id)를 KeywordPopups(용어 · 정의)로
 //   풀어 준다(인게임 툴팁에서 Alt). 스탯은 마크업을 벗겨 싣지만 그 전에 Id 를 모아 노드 keywords 로, 쓰인 용어만 맨 위 keywords 사전으로 싣는다
@@ -261,9 +242,6 @@ passivesEn.forEach((row, i) => {
 		statValues.set(statsTable[statIndex].Id, row[key] ?? 0);
 	});
 	const ko = passivesKo[i];
-	const reminders = (row.ReminderStrings || [])
-		.map((r) => ({ en: reminderEn[r]?.Text, ko: reminderKo[r]?.Text }))
-		.filter((r) => usableText(r.en));
 	const described = describeLines(statValues);
 	const extra = extraLines(row);
 	gameByGraphId.set(row.PassiveSkillGraphId, {
@@ -271,7 +249,6 @@ passivesEn.forEach((row, i) => {
 		nameKo: usableText(ko?.Name) ? stripMarkup(ko.Name) : null,
 		flavourKo: usableText(ko?.FlavourText) ? stripMarkup(ko.FlavourText) : null,
 		valuesMissing,
-		reminders,
 		keywords: described.keywords,
 		enLines: [...described.enLines, ...extra.en],
 		koLines: [...described.koLines, ...extra.ko],
@@ -376,7 +353,10 @@ for (const [idStr, n] of Object.entries(tree.nodes)) {
 	positions.set(id, p);
 	const kind = kindOf(n);
 	const game = gameByGraphId.get(n.skill);
-	const pobStats = n.stats || [];
+	// 여러 효과 중 하나를 고르는 노드(1.0 isMultipleChoiceVariant — 데드아이 "Projectile Proximity Specialisation" 등)는 효과가 options 에 있다.
+	//   뷰어에 고르는 기능은 없으니 선택지를 "이름: 효과" 줄로 모두 보여 준다
+	const variants = n.isMultipleChoiceVariant ? Object.values(n.options || {}) : [];
+	const pobStats = variants.length ? variants.flatMap((o) => (o.stats || []).map((s) => `${o.name}: ${s}`)) : n.stats || [];
 
 	// 이름
 	// 이름: 게임 행 한글. 단 전직 시작 노드 몇 개는 게임 행 이름이 옛 전직명이다(Invoker→"Master of the Elements",
@@ -396,7 +376,13 @@ for (const [idStr, n] of Object.entries(tree.nodes)) {
 	// 게임 행이 없는 노드는 PoB 영문 그대로.
 	let statsKo = pobStats.slice();
 	if (!game) stat.noRow++;
-	if (pobStats.length) {
+	if (variants.length) {
+		statsKo = variants.flatMap((o) => {
+			const g = gameByGraphId.get(o.effectId);
+			const stats = o.stats || [];
+			return (g?.koLines?.length ? alignLines(stats, g.enLines, g.koLines).lines : stats).map((s) => `${g?.nameKo || o.name}: ${s}`);
+		});
+	} else if (pobStats.length) {
 		stat.withStats++;
 		stat.lineTotal += pobStats.length;
 		if (game) {
@@ -456,10 +442,6 @@ for (const [idStr, n] of Object.entries(tree.nodes)) {
 	//   (PoB PassiveSpec voicesSinisterSocketAliases: voices_jewel_slot1, 2, 3__, 4, 5 순서). 그 너머 노드는 유료로 이어진다
 	const SINISTER_ALIASES = ["voices_jewel_slot1", "voices_jewel_slot2", "voices_jewel_slot3__", "voices_jewel_slot4", "voices_jewel_slot5"];
 	if (n.sinister && SINISTER_ALIASES.includes(n.aliasPassiveSocket)) entry.sinisterSlot = SINISTER_ALIASES.indexOf(n.aliasPassiveSocket) + 1;
-	if (game?.reminders?.length) {
-		entry.reminders = game.reminders.map((r) => stripMarkup(r.en));
-		entry.remindersKo = game.reminders.map((r) => (usableText(r.ko) ? stripMarkup(r.ko) : stripMarkup(r.en)));
-	}
 	if (game?.keywords?.length && pobStats.length) {
 		entry.keywords = game.keywords;
 		for (const k of game.keywords) usedKeywords.add(k);

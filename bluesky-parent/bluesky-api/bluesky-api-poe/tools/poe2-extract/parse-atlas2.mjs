@@ -7,7 +7,7 @@
 // 하위 트리: 뿌리 7개(일반·의식·균열·환영·심연·사원·탐험 — 이름은 게임 ReceivedAtlasPassivePoint<키>1, 침입(Incursion) = 사원) — 뿌리에서 다른 뿌리를 넘지 않는 BFS 로 노드마다 소속(tree)을 붙인다.
 import fs from "node:fs";
 import path from "node:path";
-import { CSD_CHAINS, createDescriber, createKeywordIndex, loadKeywords, pobFile, stripMarkup } from "./common2.mjs";
+import { CSD_CHAINS, createDescriber, createKeywordIndex, loadKeywords, latestTreeVersion, loadPobTree, stripMarkup } from "./common2.mjs";
 import { DATA_DIR, loadConfig, loadTable, openLoader, writeJson } from "./paths.mjs";
 
 const loader = await openLoader();
@@ -39,7 +39,7 @@ const readPsg = async (p) => {
 };
 
 // ── 좌표 상수(본 트리와 공용) ──
-const pobTree = JSON.parse(await pobFile("src/TreeData/0_5/tree.json"));
+const pobTree = await loadPobTree(await latestTreeVersion());
 const { orbitRadii, skillsPerOrbit, orbitAnglesByOrbit } = pobTree.constants;
 const angle = (orbit, index) => {
 	const table = orbitAnglesByOrbit?.[orbit];

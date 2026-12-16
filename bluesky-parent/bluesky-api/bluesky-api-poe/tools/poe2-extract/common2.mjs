@@ -1,8 +1,10 @@
 // PoE2 파서 공용 도우미 — 마크업 제거·slug·스탯 설명(영/한)·PoB-PoE2 원본 받기.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { createModTranslator, createStatDescriber, parsedBlocks } from "../poe-extract/statDescriptions.mjs";
-import { FILES_DIR, WORK_DIR } from "./paths.mjs";
+import { findLuaJit } from "../poe-extract/paths.mjs";
+import { FILES_DIR, REPO_DIR, WORK_DIR } from "./paths.mjs";
 
 /** PoE2 문구 마크업 "[Critical|Critical Hit]" → "Critical Hit", "[Spirit]" → "Spirit". 한국어도 같은 규칙. */
 export function stripMarkup(text) {
@@ -190,17 +192,47 @@ export function createTranslator(chain = "item") {
 }
 
 /** PathOfBuilding-PoE2(dev) 원본 파일 — work/pob 에 캐시(없을 때만 받는다, refresh=true 면 다시). */
-export async function pobFile(relPath, { refresh = false } = {}) {
+export async function pobFile(relPath) {
+	return fs.readFileSync(await pobLocal(relPath), "utf8");
+}
+
+/** 원본을 work/pob 에 받아 두고 그 경로를 돌려준다. 12시간 지난 캐시는 다시 받고, 실패하면 옛 파일로 계속한다
+ *  (예전엔 한 번 받으면 영원히 그대로라 1.0 이 나온 뒤에도 0.5 젬 · 베이스 · 트리를 읽었다). */
+export async function pobLocal(relPath) {
 	const dir = path.join(WORK_DIR, "pob");
 	fs.mkdirSync(dir, { recursive: true });
 	const local = path.join(dir, relPath.replace(/[\\/]/g, "@"));
-	if (!refresh && fs.existsSync(local)) return fs.readFileSync(local, "utf8");
-	const url = `https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/dev/${relPath}`;
-	const res = await fetch(url);
-	if (!res.ok) throw new Error(`PoB-PoE2 ${relPath}: HTTP ${res.status}`);
-	const text = await res.text();
-	fs.writeFileSync(local, text);
-	return text;
+	const cached = fs.existsSync(local);
+	if (cached && Date.now() - fs.statSync(local).mtimeMs < 12 * 3600 * 1000) return local;
+	try {
+		const res = await fetch(`https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/dev/${relPath}`);
+		if (!res.ok) throw new Error(`HTTP ${res.status}`);
+		fs.writeFileSync(local, Buffer.from(await res.arrayBuffer()));
+	} catch (e) {
+		if (!cached) throw new Error(`PoB-PoE2 ${relPath}: ${e.message}`);
+		console.warn(`PoB-PoE2 ${relPath} 다시 받기 실패 — 캐시로 계속: ${e.message}`);
+	}
+	return local;
+}
+
+/** 지금 트리 버전("1_0") = PoB treeVersionList 의 마지막. 계산 엔진(릴리스)이 아는 버전이어야 하므로 엔진 소스를 먼저 본다. */
+export async function latestTreeVersion() {
+	const engine = path.join(WORK_DIR, "pob2-src", "src", "GameVersions.lua");
+	const lua = fs.existsSync(engine) ? fs.readFileSync(engine, "utf8") : await pobFile("src/GameVersions.lua");
+	const list = [...(lua.match(/treeVersionList = \{([^}]*)\}/)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+	if (!list.length) throw new Error("PoB GameVersions.lua 에서 트리 버전을 못 읽었다");
+	return list[list.length - 1];
+}
+
+/** PoB 패시브 트리(tree.lua → 객체). 1.0 부터 PoB 가 tree.json 을 싣지 않아 luajit 으로 푼다(dkjson 은 엔진 소스의 것).
+ *  아이콘 경로는 1.0 부터 .png 로 적혀 있지만 게임 파일은 .dds 다. */
+export async function loadPobTree(version) {
+	const file = await pobLocal(`src/TreeData/${version}/tree.lua`);
+	const json = execFileSync(findLuaJit() || "luajit", [path.join(REPO_DIR, "..", "poe2-pob", "dump-tree2.lua"), path.join(WORK_DIR, "pob2-src"), file], {
+		encoding: "utf8",
+		maxBuffer: 64 * 1024 * 1024,
+	});
+	return JSON.parse(json, (k, v) => (k === "icon" && typeof v === "string" ? v.replace(/\.png$/, ".dds") : v));
 }
 
 /** 한 row 의 Stat1..N / Stat1Value.. 를 Map 으로 (interval 값이면 [min,max] → 중간 대신 min/max 를 따로 준다). */

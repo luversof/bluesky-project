@@ -11,9 +11,10 @@ const FILES = [
 	"traptool", "wand",
 ];
 
-// PoB 베이스 블록 → { name, type, subType, hidden, implicit, req, tags }
+// PoB 베이스 블록 → { id, type, subType, hidden, implicit, req, tags }
 function parseBases(lua) {
 	const out = [];
+	// 키는 게임 베이스 Id(1.0 PoB 부터 — 예전엔 이름이라 같은 이름 베이스를 암시 · 요구 능력치로 짝지었다)
 	for (const m of lua.matchAll(/itemBases\["([^"]+)"\] = \{([\s\S]*?)\n\}/g)) {
 		const body = m[2];
 		const str = (k) => (body.match(new RegExp(`\\n\\t${k} = "([^"]*)"`)) || [])[1] ?? null;
@@ -38,7 +39,7 @@ function parseBases(lua) {
 		const weapon = {};
 		const wM = body.match(/\n\tweapon = \{([^}]*)\}/);
 		if (wM) for (const x of wM[1].matchAll(/(Physical|Fire|Cold|Lightning|Chaos)(Min|Max) = (\d+)/g)) weapon[x[1] + x[2]] = Number(x[3]);
-		out.push({ name: m[1], type: str("type"), subType: str("subType"), hidden: /\n\thidden = true/.test(body), implicit: str("implicit"), req, tags, ward, spirit, chargesUsed, chargesMax, buff, weapon });
+		out.push({ id: m[1], type: str("type"), subType: str("subType"), hidden: /\n\thidden = true/.test(body), implicit: str("implicit"), req, tags, ward, spirit, chargesUsed, chargesMax, buff, weapon });
 	}
 	return out;
 }
@@ -76,15 +77,7 @@ const [flasks] = T("Flasks");
 const [visuals] = T("ItemVisualIdentity");
 const byBase = (rows) => new Map(rows.map((r) => [r.BaseItemType, r]));
 const armourOf = byBase(armours), weaponOf = byBase(weapons), shieldOf = byBase(shields), attrOf = byBase(attrs), flaskOf = byBase(flasks);
-// 같은 이름 베이스가 여럿이다(10-08 C180 — 토너먼트 사슬옷 ×3 = 화염 · 냉기 · 번개 저항 암시, 룬벼림 짧은 활 ×2 = 암시 · 요구 레벨이 다름).
-//   예전엔 이름 → 첫 행 하나라 PoB 의 세 항목이 모두 같은 게임 행(화염 저항)을 받았다 → 이름이 같은 행 목록을 두고 PoB 항목마다 암시 · 요구 레벨이 맞는 행을 한 번씩 고른다
-const baseIdxsByName = new Map();
-bases.forEach((b, i) => {
-	if (!b.Name) return;
-	if (!baseIdxsByName.has(b.Name)) baseIdxsByName.set(b.Name, []);
-	baseIdxsByName.get(b.Name).push(i);
-});
-const usedBaseIdx = new Set();
+const baseIdxById = new Map(bases.map((b, i) => [b.Id, i]));
 const describe = createDescriber();
 const translateMods = createTranslator();
 // "Grants Skill: Parry" 는 스탯 설명이 아니라 ClientStrings(ItemDisplayGrantedSkill) 문구 — 스킬 이름만 한국어로 바꿔 끼운다
@@ -259,25 +252,6 @@ const implicitKey = (lines) =>
 		.map((l) => l.replace(/[+-]?\(?\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?\)?/g, "#").replace(/\s+/g, " ").trim().toLowerCase())
 		.join("|");
 // PoB 베이스 항목 → 게임 BaseItemTypes 행: 이름이 하나면 그 행, 여럿이면 아직 안 쓴 행 중 암시가 같은(2점) · 요구 레벨이 같은(1점) 행
-const pickBaseIdx = (pb) => {
-	const all = baseIdxsByName.get(pb.name) || [];
-	if (all.length <= 1) return all[0];
-	const free = all.filter((i) => !usedBaseIdx.has(i));
-	const cands = free.length ? free : all;
-	const want = implicitKey(pb.implicit ? pb.implicit.split("\\n").map(stripMarkup) : []);
-	// 암시가 같고 능력치 요구만 다른 변형(룬벼림 움켜쥐는 사슬옷 ×4 = 힘 · 민첩 · 지능 조합)도 있어 요구 능력치도 맞춰 본다
-	const reqOf = (i) => attrOf.get(i) || {};
-	const score = (i) =>
-		(implicitKey(implicitLines(i, "English")) === want ? 4 : 0) +
-		(bases[i].DropLevel === pb.req.level ? 1 : 0) +
-		((reqOf(i).ReqStr ?? 0) === (pb.req.str ?? 0) ? 1 : 0) +
-		((reqOf(i).ReqDex ?? 0) === (pb.req.dex ?? 0) ? 1 : 0) +
-		((reqOf(i).ReqInt ?? 0) === (pb.req.int ?? 0) ? 1 : 0);
-	const best = cands.reduce((a, i) => (score(i) > score(a) ? i : a), cands[0]);
-	usedBaseIdx.add(best);
-	return best;
-};
-
 // 키워드 설명(10-04 C113, 고유 C112 짝) — 암시 줄의 강조 용어를 원문 템플릿 색인으로 찾아 정의째
 const keywordById = loadKeywords(loadTable);
 const keywordIdsOf = createKeywordIndex(CSD_CHAINS.item);
@@ -292,7 +266,7 @@ let hidden = 0;
 for (const file of FILES) {
 	for (const pb of parseBases(await pobFile(`src/Data/Bases/${file}.lua`))) {
 		if (pb.hidden) hidden++;
-		const i = pickBaseIdx(pb);
+		const i = baseIdxById.get(pb.id);
 		if (i == null) continue;
 		// 개발용 베이스(Id 끝이 Dev — Keyblade TwoHandSwordDev)는 숨긴다(10-30 R14 ③ — 목록에 일반 베이스처럼 나왔다, 참조하는 고유 없음)
 		if (!pb.hidden && /Dev$/.test(bases[i].Id)) pb.hidden = true;

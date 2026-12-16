@@ -45,6 +45,8 @@ export async function httpGet(url, asText = false) {
 /** 현재 빌드 리그 — index-state 의 buildLeagues 맨 앞(SC). HTML 정규식은 하이픈 리그를 놓쳤다(09-30 "캐릭터가 없다" 오판). */
 export async function currentLeague2() {
 	const state = JSON.parse(await httpGet(`${BASE2}/api/data/index-state`, true));
+	// 2026-12 부터 poe.ninja 가 스냅샷 목록을 내리고 빌드 검색을 /api/protected/ 로 옮겨 자동 요청을 막는다 — 우회하지 않는다
+	if (!state.snapshotVersions) throw new Error("poe.ninja 가 빌드 검색을 자동 요청에 닫았다(snapshotVersions 없음) — 실빌드는 기존 파일로 둔다");
 	const snaps = {};
 	for (const s of state.snapshotVersions || []) {
 		const name = s.snapshotName;

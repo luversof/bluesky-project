@@ -17,7 +17,8 @@ if (!fs.existsSync(DAT_LIB)) {
 }
 
 /** 패치 서버(patch.pathofexile2.com:13060)에 [1,6] 을 보내면 CDN 주소가 UTF-16 으로 온다 → { base, version, kakao }.
- *  해외는 GGG(…/patch/4.x.y.z/), 한국 IP 는 카카오(…kakaogames.com/production/patch/0.5.5.4.2/). 응답이 없으면 null. */
+ *  해외는 GGG(…/patch/1.0.0.4/), 한국 IP 는 카카오(…kakaogames.com/production/patch/1.0.0.4.3/). 응답이 없으면 null.
+ *  번호 앞자리를 못박지 않는다 — 1.0 출시 때 "0." · "4." 만 알아봐 응답을 버리고 옛 번들을 새 스키마로 읽다 죽었다(12-16). */
 function patchServer() {
 	return new Promise((resolve) => {
 		const s = net.connect(13060, "patch.pathofexile2.com", () => s.write(Buffer.from([1, 6])));
@@ -25,10 +26,8 @@ function patchServer() {
 		const done = () => {
 			for (const off of [0, 1]) {
 				const text = buf.subarray(off).toString("utf16le");
-				const g = text.match(/(https?:\/\/[^\s\u0000]*?\/patch\/(4\.\d+\.\d+\.\d+)\/)/);
-				if (g) return resolve({ base: g[1], version: g[2], kakao: false });
-				const k = text.match(/(https?:\/\/[^\s\u0000]*?kakaogames\.com\/[^/]+\/patch\/(0\.\d+\.\d+\.\d+(?:\.\d+)?)\/)/);
-				if (k) return resolve({ base: k[1], version: k[2], kakao: true });
+				const m = text.match(/(https?:\/\/[^\s\u0000]*?\/patch\/(\d+\.\d+\.\d+\.\d+(?:\.\d+)?)\/)/);
+				if (m) return resolve({ base: m[1], version: m[2], kakao: m[1].includes("kakaogames.com") });
 			}
 			resolve(null);
 		};
@@ -53,11 +52,12 @@ const configPath = path.join(REPO_DIR, "config.json");
 const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
 // 받는 곳 = 패치 서버가 알려 준 CDN 그대로(10-12 C260 — PoE1 이 최신 버전을 확인해 받듯이). 예전엔 카카오 응답이면 경고만 하고 GGG 4.5.5.4 로
 //   받았는데, GGG 가 새 핫픽스(0.5.5e)로 옛 패치 폴더를 내리자 캐시 없는 PC 에서 404(번들 29). 카카오 0.A.B.C.D ↔ GGG 4.A.B.C
-//   (0.5.5.4.2 ↔ 4.5.5.4 — 지금까지 받은 데이터와 같다): patch 는 라이브러리가 PoE2 스키마를 고르는 "4." 번호로 두고,
+//   (0.5.5.4.2 ↔ 4.5.5.4 — 지금까지 받은 데이터와 같다): patch 는 GGG 식 번호(앞서 해보기 4.x, 정식 1.x — "3." 이 아니면 라이브러리가 PoE2 로 읽는다)로 두고,
 //   실제 주소는 cdn(cdn-redirect.mjs 가 번들 주소를 바꾼다), 표시용 번호는 cdnVersion.
 const info = await patchServer();
 if (info) {
-	const patch = info.kakao ? "4." + info.version.split(".").slice(1, 4).join(".") : info.version;
+	// 1.0 부터 카카오와 GGG 가 같은 번호를 쓴다(1.0.0.4.3 ↔ 1.0.0.4) — 앞서 해보기 때만 0.x ↔ 4.x
+	const patch = info.kakao ? info.version.split(".").slice(0, 4).join(".").replace(/^0\./, "4.") : info.version;
 	const cdn = info.kakao ? info.base : null;
 	const before = { patch: config.patch, cdn: config.cdn || null, cdnVersion: config.cdnVersion || null };
 	config.patch = patch;
@@ -77,7 +77,7 @@ if (info) {
 		console.log(`[poe2] 패치 ${config.patch}${config.cdnVersion ? " (카카오 CDN " + config.cdnVersion + ")" : ""} (최신)`);
 	}
 } else {
-	console.log(`[poe2] 패치 ${config.patch} (패치 서버 응답 없음 — 설정값 그대로)`);
+	console.log(`[poe2] 패치 ${config.patch} (패치 서버 응답이 없거나 버전을 못 읽음 — 설정값 그대로)`);
 }
 
 step("테이블 추출", "extract.mjs");

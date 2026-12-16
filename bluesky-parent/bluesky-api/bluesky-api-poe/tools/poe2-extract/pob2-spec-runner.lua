@@ -61,6 +61,7 @@ assert = setmetatable({}, {
 	__call = function(_, v, msg, ...) return rawAssert(v, msg, ...) end,
 })
 function stub() error("stub 미지원") end
+spy = { on = stub }
 
 -- ── describe / it ──
 local ctx = { before = {}, after = {} }
@@ -83,6 +84,9 @@ function after_each(fn) local c = stackCtx[#stackCtx]; c.after[#c.after + 1] = f
 function setup(fn) fn() end
 lazy_setup = setup
 function teardown(fn) local c = stackCtx[#stackCtx]; c.teardown[#c.teardown + 1] = fn end
+-- busted finally: 시험이 끝나면(실패해도) 되돌리는 함수 — 없으면 바꿔 둔 전역이 뒤 시험으로 샌다
+local finalizers = {}
+function finally(fn) finalizers[#finalizers + 1] = fn end
 function pending() counts.skip = counts.skip + 1 end
 function it(name, fn)
 	-- busted 는 함수 없는 it 를 보류(pending)로 센다(TestSocketables 는 등록 때 바로 단언하고 nil 을 넘긴다)
@@ -91,6 +95,9 @@ function it(name, fn)
 		for i = 1, #stackCtx do for _, b in ipairs(stackCtx[i].before) do b() end end
 		fn()
 	end)
+	for _, f in ipairs(finalizers) do pcall(f) end
+	finalizers = {}
+	launch.promptMsg = nil -- 화면 그리기 시험이 남긴 오류 창이 뒤 시험의 "오류 없음" 단언에 걸리지 않게
 	for i = #stackCtx, 1, -1 do for _, a in ipairs(stackCtx[i].after) do pcall(a) end end
 	if ok then counts.pass = counts.pass + 1
 	else

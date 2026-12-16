@@ -57,11 +57,10 @@ public class Poe2ExtractService {
       java.util.regex.Pattern.compile("\"patch\"\\s*:\\s*\"([^\"]+)\"");
   private static final java.util.regex.Pattern CDN_VERSION_PATTERN =
       java.util.regex.Pattern.compile("\"cdnVersion\"\\s*:\\s*\"([^\"]+)\"");
-  private static final java.util.regex.Pattern GGG_URL =
-      java.util.regex.Pattern.compile("/patch/(4\\.\\d+\\.\\d+\\.\\d+)/");
-  private static final java.util.regex.Pattern KAKAO_URL =
+  // 앞자리를 못박지 않는다 — 1.0 출시 때 "0." · "4." 만 알아봐 최신 버전을 못 읽었다(12-16)
+  private static final java.util.regex.Pattern PATCH_URL =
       java.util.regex.Pattern.compile(
-          "kakaogames\\.com/[^/]+/patch/(0\\.\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)/");
+          "(kakaogames\\.com/[^/]+)?/patch/(\\d+\\.\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)/");
   private static final long LATEST_TTL_MS = 10 * 60 * 1000L;
   private volatile String[] cachedLatest;
   private volatile long cachedLatestAt;
@@ -168,21 +167,30 @@ public class Poe2ExtractService {
       }
       for (int off = 0; off <= 1; off++) {
         String text = new String(buf, off, Math.max(0, total - off), StandardCharsets.UTF_16LE);
-        java.util.regex.Matcher g = GGG_URL.matcher(text);
-        if (g.find()) {
-          return remember(new String[] {g.group(1), null}, now);
-        }
-        java.util.regex.Matcher k = KAKAO_URL.matcher(text);
-        if (k.find()) {
-          String[] parts = k.group(1).split("\\.");
-          String ggg = "4." + parts[1] + "." + parts[2] + "." + parts[3];
-          return remember(new String[] {ggg, k.group(1)}, now);
+        String[] parsed = parsePatchUrl(text);
+        if (parsed != null) {
+          return remember(parsed, now);
         }
       }
     } catch (Exception e) {
       logger.debug("PoE2 패치 서버 조회 실패", e);
     }
     return cached;
+  }
+
+  /** 패치 서버 응답의 주소 → {GGG 식 번호, 카카오 번호 또는 null}. 앞서 해보기 때만 카카오 0.x ↔ GGG 4.x, 1.0 부터는 같은 번호. */
+  static String[] parsePatchUrl(String text) {
+    java.util.regex.Matcher m = PATCH_URL.matcher(text);
+    if (!m.find()) {
+      return null;
+    }
+    String version = m.group(2);
+    if (m.group(1) == null) {
+      return new String[] {version, null};
+    }
+    String[] p = version.split("\\.");
+    String major = "0".equals(p[0]) ? "4" : p[0];
+    return new String[] {major + "." + p[1] + "." + p[2] + "." + p[3], version};
   }
 
   private String[] remember(String[] value, long now) {

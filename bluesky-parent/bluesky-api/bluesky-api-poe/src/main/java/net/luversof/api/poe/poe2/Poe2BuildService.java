@@ -767,11 +767,13 @@ public class Poe2BuildService {
     String xml =
         gem != null
             ? Poe2SimRankingService.templateXml(
-                gem, Poe2SimRankingService.weaponFor(gem.weaponRequirements()))
+                gem, Poe2SimRankingService.weaponFor(gem.weaponRequirements()), data.treeVersion())
             : "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PathOfBuilding2>\n"
                 + "<Build level=\"90\" targetVersion=\"0_1\" className=\"Warrior\" ascendClassName=\"None\""
                 + " mainSocketGroup=\"1\" characterLevelAutoMode=\"false\"/>\n"
-                + "<Tree activeSpec=\"1\"><Spec ascendClassId=\"0\" treeVersion=\"0_5\" classId=\"6\" nodes=\"\"/></Tree>\n"
+                + "<Tree activeSpec=\"1\"><Spec ascendClassId=\"0\" treeVersion=\""
+                + data.treeVersion()
+                + "\" classId=\"6\" nodes=\"\"/></Tree>\n"
                 + "</PathOfBuilding2>\n";
     xml = withTree(xml, className, ascendancy, nodes, attrs, sets);
     if (jewels != null && !jewels.isEmpty()) {
@@ -1035,7 +1037,9 @@ public class Poe2BuildService {
     String tree =
         "<Tree activeSpec=\"1\"><Spec ascendClassId=\""
             + ascId
-            + "\" treeVersion=\"0_5\" classId=\""
+            + "\" treeVersion=\""
+            + data.treeVersion()
+            + "\" classId=\""
             + classId
             + "\" nodes=\""
             + ids.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(","))
