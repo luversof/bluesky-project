@@ -165,6 +165,8 @@
 			@if(netcopyAdmin)
 				<a class="btn btn-sm" href="/admin/menu/${menu.getId().toString()}">@template._components.btnIcon(name = "settings")${t("menu.page.manage")}</a>
 			@endif
+			<%-- JSON 호출 설명(메뉴 관리 "JSON 호출"과 같은 것)을 레이어로 - 볼 수 있는 조회 · 실행할 수 있는 작업만(DMT2 0c5a3d4) --%>
+			<button type="button" class="btn btn-sm" hx-get="${menuPath}/api-doc" hx-target="#apiDocPanel">@template._components.btnIcon(name = "info")${t("menu.page.api")}</button>
 		</span>
 	</div>
 `, content = @`
@@ -177,6 +179,7 @@
 
 	<%-- 작업 폼은 목록 위 레이어로 띄워 스크롤 위치를 바꾸지 않는다 --%>
 	@template._components.modal(id = "actionDialog", panelId = "actionPanel", label = t("menu.page.actionLabel"))
+	@template._components.modal(id = "apiDocDialog", panelId = "apiDocPanel", label = t("admin.menu.api"), wide = true)
 	@if(netcopyAdmin && !netcopyTargets.isEmpty())
 		@template._components.modal(id = "netcopyDialog", panelId = "netcopyPanel", label = t("netcopy.dialog"), wide = true)
 	@endif

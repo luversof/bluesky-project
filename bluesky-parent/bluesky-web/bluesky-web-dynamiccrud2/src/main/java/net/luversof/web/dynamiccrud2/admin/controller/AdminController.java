@@ -351,7 +351,7 @@ public class AdminController {
         net.luversof.web.dynamiccrud2.menu.service.MenuPageService.MenuPath.url(
             menuService.getProject(mainMenu.getProjectId()), mainMenu, menu));
     try {
-      model.addAttribute("apiCalls", useService.apiDoc(id));
+      model.addAttribute("apiCalls", useService.apiDoc(id, false));
     } catch (RuntimeException e) {
       model.addAttribute("apiCalls", List.of());
     }

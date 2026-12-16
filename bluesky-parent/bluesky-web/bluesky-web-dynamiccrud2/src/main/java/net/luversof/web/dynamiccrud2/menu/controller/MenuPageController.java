@@ -133,6 +133,19 @@ public class MenuPageController {
     return "menu/page";
   }
 
+  /** JSON 호출 설명 레이어(htmx 조각). 조회와 이 사용자가 실행할 수 있는 작업만(DMT2 0c5a3d4) */
+  @GetMapping(MENU_PATH + "/api-doc")
+  public String apiDoc(
+      @PathVariable String project,
+      @PathVariable String mainMenu,
+      @PathVariable String menu,
+      Model model) {
+    var path = useService.resolve(project, mainMenu, menu);
+    model.addAttribute("apiBase", path.url());
+    model.addAttribute("apiCalls", useService.apiDoc(path.menu().getId(), true));
+    return "menu/apiDoc";
+  }
+
   /** 작업 폼(htmx 조각). 행은 체크박스 rows 또는 행 버튼 row(행 JSON) */
   @PostMapping(MENU_PATH + "/action/{queryId}/form")
   public String form(

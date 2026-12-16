@@ -169,42 +169,7 @@
 	<%-- JSON 호출 설명: 위 쿼리 · 검색 설정에서 만든다(MenuPageService.apiDoc). 처음엔 접어 둔다 --%>
 	@if(apiBase != null && !apiCalls.isEmpty())
 		@template._components.card(title = t("admin.menu.api"), help = t("admin.menu.api.help"), collapsible = true, open = false, info = true, rememberKey = "menu-api", body = @`
-			<div class="grid gap-5">
-				@for(var call : apiCalls)
-					<section class="grid gap-2">
-						<p class="flex flex-wrap items-center gap-2">
-							<%-- 쿼리 설정 표와 같은 모양: 종류 배지 · 이름 먼저, 그 뒤 메서드 · 주소 --%>
-							<span class="badge ${call.kind() == net.luversof.web.dynamiccrud2.domain.QueryKind.READ ? "badge-primary" : ""}">${call.kind().name()}</span>
-							<span class="font-semibold">${call.name()}</span>
-							<span class="hint font-mono">${call.method()}</span>
-							<code class="code text-sm break-all">${apiBase}${call.path()}</code>
-						</p>
-						@if(call.rows())
-							<p class="hint">$unsafe{t("admin.menu.api.rows")}</p>
-						@endif
-						@if(!call.params().isEmpty())
-							<div class="overflow-x-auto">
-								<table class="table" aria-label="${t("admin.menu.api.params", call.name())}">
-									<thead><tr><th>${call.method().equals("GET") ? t("admin.menu.api.col.query") : t("admin.menu.api.col.input")}</th><th>${t("admin.table.col.required")}</th><th>${t("admin.menu.api.col.desc")}</th></tr></thead>
-									<tbody>
-										@for(var param : call.params())
-											<tr><td class="font-mono text-xs whitespace-nowrap">${param.name()}</td><td>${param.required() ? "✓" : ""}</td><td>${param.description()}</td></tr>
-										@endfor
-									</tbody>
-								</table>
-							</div>
-						@endif
-					</section>
-				@endfor
-				<div class="grid gap-2 sm:grid-cols-2">
-					<div><p class="text-sm font-semibold mb-1">${t("admin.menu.api.example.list")}</p><pre class="code text-xs overflow-x-auto">{"total": 1, "page": 0, "pageSize": 20, "sort": null, "descending": false, "message": null,
- "columns": [{"label": "id", "header": "id", "inputType": "TEXT", "sortable": true}],
- "rows": [{"values": ["…"], "row": "…"}]}</pre></div>
-					<div><p class="text-sm font-semibold mb-1">${t("admin.menu.api.example.action")}</p><pre class="code text-xs overflow-x-auto">POST  {"inputs": {"name": "…"}, "rows": ["…"]}
-200   {"affected": 1}
-400   {"error": "…"}</pre></div>
-				</div>
-			</div>
+			@template._components.apiDoc(apiBase = apiBase, apiCalls = apiCalls)
 		`)
 	@endif
 `)

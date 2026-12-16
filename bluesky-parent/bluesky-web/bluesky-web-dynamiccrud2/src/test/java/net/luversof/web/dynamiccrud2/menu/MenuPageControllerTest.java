@@ -617,7 +617,7 @@ class MenuPageControllerTest implements GeneralWebTest {
               content()
                   .string(
                       Matchers.containsString(
-                          "<details class=\"card card-collapsible card-info p-4 mb-4\" data-remember-open=\"menu-guide\">")))
+                          "<details class=\"card card-collapsible card-info px-4 py-2 open:pb-4 mb-4\" data-remember-open=\"menu-guide\">")))
           // 제목 오른쪽 사용 화면 주소 링크
           .andExpect(
               content()
@@ -702,9 +702,41 @@ class MenuPageControllerTest implements GeneralWebTest {
         bulkIds.forEach(projectRepository::deleteById);
       }
 
+      // 사용 화면 "JSON API" 레이어: 조회와 실행할 수 있는 작업만. 작업을 ADMIN 전용으로 바꾸면 USER 에게서 빠진다(DMT2 0c5a3d4)
+      mvc.perform(get(base).with(normalUser()))
+          .andExpect(content().string(Matchers.containsString("hx-get=\"" + base + "/api-doc\"")));
+      mvc.perform(get(base + "/api-doc").with(normalUser()))
+          .andExpect(status().isOk())
+          .andExpect(content().string(Matchers.containsString(base + "/api<")))
+          .andExpect(content().string(Matchers.containsString(base + "/api/action/" + update)))
+          .andExpect(content().string(Matchers.containsString(">s.name<")))
+          // 관리자용 문장(쿼리 · 검색 설정을 바꾸면 …)은 빼고 보인다(DMT2 8292427)
+          .andExpect(content().string(Matchers.not(Matchers.containsString("검색 설정을 바꾸면"))));
+      var updateQuery =
+          menuService.getMenu(menuId).getQueries().stream()
+              .filter(q -> q.getId().equals(update))
+              .findFirst()
+              .orElseThrow();
+      queryService.save(
+          menuId,
+          update,
+          QueryKind.UPDATE,
+          updateQuery.getName(),
+          updateQuery.getQueryText(),
+          null,
+          "ROLE_ADMIN");
+      mvc.perform(get(base + "/api-doc").with(normalUser()))
+          .andExpect(content().string(Matchers.containsString(base + "/api/action/" + insert)))
+          .andExpect(
+              content()
+                  .string(Matchers.not(Matchers.containsString(base + "/api/action/" + update))));
+      mvc.perform(get(base + "/api-doc").with(user("admin").roles("ADMIN")))
+          .andExpect(content().string(Matchers.containsString(base + "/api/action/" + update)));
+
       // 메뉴를 ADMIN 전용으로 바꾸면 USER 는 403, 목록에서도 빠진다
       menuService.updateMenu(menuId, "list", "프로젝트 관리", "ROLE_ADMIN", 20, true, true);
       mvc.perform(get(base).with(normalUser())).andExpect(status().isForbidden());
+      mvc.perform(get(base + "/api-doc").with(normalUser())).andExpect(status().isForbidden());
       mvc.perform(
               get(base + "/api")
                   .accept(org.springframework.http.MediaType.APPLICATION_JSON)

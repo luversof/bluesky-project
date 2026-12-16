@@ -291,9 +291,14 @@ public class MenuPageService {
   /**
    * 이 메뉴의 JSON 호출(조회 + 입력 · 수정 · 삭제) 설명. 사용 화면과 같은 규칙(검색칸 · 메뉴 검색 설정 · 파라미터 역할)에서 만들어 쿼리를 고치면 같이
    * 바뀐다. 쿼리를 실행하지 않는다
+   *
+   * @param forUser 사용 화면 "JSON API" 레이어 - 메뉴 읽기 권한을 확인하고, 실행 권한이 있는 작업만 남긴다(DMT2 0c5a3d4)
    */
-  public List<ApiCall> apiDoc(UUID menuId) {
+  public List<ApiCall> apiDoc(UUID menuId, boolean forUser) {
     var ctx = context(menuId);
+    if (forUser) {
+      authorizer.checkRead(ctx.menu());
+    }
     var bound = bindSearch(ctx, Map.of());
     var filtered = bindFilters(ctx, SearchInput.EMPTY, bound.params());
     var read = new ArrayList<ApiParam>();
@@ -329,6 +334,7 @@ public class MenuPageService {
     calls.add(new ApiCall(QueryKind.READ, ctx.read().getName(), "GET", "/api", read, false));
     ctx.menu().getQueries().stream()
         .filter(q -> q.getKind() != QueryKind.READ)
+        .filter(q -> !forUser || authorizer.canRun(ctx.menu(), q))
         .sorted(
             java.util.Comparator.comparing(MenuQuery::getKind)
                 .thenComparing(MenuQuery::getDisplayOrder)
