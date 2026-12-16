@@ -83,6 +83,14 @@ class BookkeepingAnalysisTest {
             net.luversof.web.gate.bookkeeping.support.BookkeepingView.shortAmount(
                 new BigDecimal("217")))
         .isEqualTo("217");
+    // 반올림이 다음 단위에 닿으면 그 단위로 적는다("10천" 이 아니라 "1만")
+    for (var c :
+        java.util.Map.of("9800", "1만", "-9800", "-1만", "99996000", "1억", "0", "0").entrySet()) {
+      assertThat(
+              net.luversof.web.gate.bookkeeping.support.BookkeepingView.shortAmount(
+                  new BigDecimal(c.getKey())))
+          .isEqualTo(c.getValue());
+    }
   }
 
   @Test

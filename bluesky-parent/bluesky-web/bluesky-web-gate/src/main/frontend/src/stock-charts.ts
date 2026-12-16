@@ -896,7 +896,8 @@ function donutLegendHtml(
 			const label = escapeHtml(raw);
 			const { sign, cls } = note(i);
 			return (
-				'<div class="flex items-center gap-1 mb-0.5">' +
+				// pr-3: 목록이 길어 스크롤바가 뜨면 휴대폰에서 비중의 "%" 를 가렸다
+				'<div class="flex items-center gap-1 mb-0.5 pr-3">' +
 				'<span class="chart-legend-swatch" style="flex-shrink:0;display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
 				d.colors[i] +
 				'"></span>' +

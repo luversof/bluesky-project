@@ -2,6 +2,7 @@ package net.luversof.web.gate.bookkeeping.support;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
+import java.text.ParsePosition;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -61,7 +62,10 @@ public final class BookkeepingView {
             LocaleContextHolder.getLocale(), NumberFormat.Style.SHORT);
     format.setMaximumFractionDigits(0);
     // BigDecimal 을 넘기면 JDK 가 소수 자리 설정을 무시해 "222만" · "1억" 이 된다 - 화면 표시용이라 double 로 충분하다
-    return format.format(value == null ? 0 : value.doubleValue());
+    var text = format.format(value == null ? 0 : value.doubleValue());
+    // 단위를 고른 뒤 반올림해 9,800 이 "10천" 이 된다 - 적힌 값을 다시 읽어 한 번 더 적으면 "1만" 이 된다
+    var rounded = format.parse(text, new ParsePosition(0));
+    return rounded == null ? text : format.format(rounded.doubleValue());
   }
 
   /** 입력 칸에 넣을 금액(구분 기호 없음, 뒤 0 제거). */
