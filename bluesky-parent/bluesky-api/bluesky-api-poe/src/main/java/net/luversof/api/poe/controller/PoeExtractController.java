@@ -41,6 +41,8 @@ public class PoeExtractController {
       boolean imageMagickInstalled,
       boolean running,
       String status,
+      // 2 이상이면 배포로 끊긴 갱신을 이어서 다시 돈 실행
+      int attempt,
       List<String> logLines) {}
 
   /** 데이터 버전 정보 — 현재 로드된 데이터/설정/최신 버전 + 최신 일치 여부 + PoB 계산 엔진 버전 */
@@ -97,6 +99,7 @@ public class PoeExtractController {
         poeExtractService.isImageMagickInstalled(),
         poeExtractService.isRunning(),
         poeExtractService.lastStatus().name(),
+        poeExtractService.attempt(),
         poeExtractService.logTail());
   }
 

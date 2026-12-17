@@ -6,6 +6,7 @@
 @param boolean available = false
 @param boolean running = false
 @param String status = "IDLE"
+@param int attempt = 1
 @param List<String> logLines = java.util.List.of()
 @param String latestPatch = null
 @param boolean outdated = false
@@ -71,6 +72,10 @@
 					<span class="badge badge-warning badge-outline">${MessageUtil.getMessage("poe.admin.extract.status.partial")}</span>
 				@elseif("FAILED".equals(status) && !running)
 					<span class="badge badge-error badge-outline">${statusFailedLabel}</span>
+				@endif
+				<%-- 배포로 끊긴 갱신을 새 pod 가 이어서 돈 실행 — 그 줄은 로그 맨 앞이라 금방 밀려나므로 결과 옆에 남긴다 --%>
+				@if(attempt > 1)
+					<span class="badge badge-info badge-outline">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.admin.extract.resumed"), attempt)}</span>
 				@endif
 			</div>
 			@if(!logLines.isEmpty())

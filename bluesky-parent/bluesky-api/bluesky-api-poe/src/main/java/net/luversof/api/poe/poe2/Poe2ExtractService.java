@@ -44,7 +44,9 @@ public class Poe2ExtractService {
       boolean imageMagickInstalled,
       // PoB-PoE2 계산 엔진(LuaJIT + 소스) — PoE1 관리 화면 "PoB 엔진" 줄 짝
       boolean engineAvailable,
-      String status) {}
+      String status,
+      // 2 이상이면 배포로 끊긴 갱신을 이어서 다시 돈 실행(로그는 앞줄이 밀려나 따로 싣는다)
+      int attempt) {}
 
   /**
    * 데이터 버전 — 현재 로드된 데이터 · 추출 설정 · 패치 서버의 최신(PoE1 VersionInfo 짝, 10-12 C261). 한국 IP 는 패치 서버가 카카오 CDN
@@ -83,6 +85,7 @@ public class Poe2ExtractService {
   private volatile String startedAt;
   private volatile String finishedAt;
   private volatile Integer exitCode;
+  private volatile int attempt = 1;
 
   private final net.luversof.api.poe.service.PoeExtractService poeExtractService;
   private final Poe2PobEngineService engine;
@@ -114,7 +117,8 @@ public class Poe2ExtractService {
         isAvailable(),
         poeExtractService.isImageMagickInstalled(),
         engine.available(),
-        result);
+        result,
+        attempt);
   }
 
   /** 이 서버에서 추출 스크립트를 돌릴 수 있는가(PoE1 isAvailable 짝). */
@@ -234,6 +238,7 @@ public class Poe2ExtractService {
       startedAt = OffsetDateTime.now().withNano(0).toString();
       finishedAt = null;
       exitCode = null;
+      this.attempt = attempt;
     }
     if (attempt > 1) {
       append("[poe2] 배포로 끊긴 갱신을 이어서 다시 실행합니다(" + attempt + "번째)");

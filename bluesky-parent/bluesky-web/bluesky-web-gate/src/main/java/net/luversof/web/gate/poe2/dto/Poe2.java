@@ -738,7 +738,9 @@ public final class Poe2 {
       Boolean available,
       Boolean imageMagickInstalled,
       Boolean engineAvailable,
-      String status) {}
+      String status,
+      // 2 이상이면 배포로 끊긴 갱신을 이어서 다시 돈 실행
+      Integer attempt) {}
 
   /** 데이터 버전 — 현재 · 설정 · 패치 서버 최신(GGG 식 번호) + 카카오 CDN 번호(API 와 짝, 10-12 C261). */
   public record ExtractVersion(

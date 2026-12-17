@@ -71,6 +71,8 @@ public final class PoeJobStatus {
       boolean imageMagickInstalled,
       boolean running,
       String status,
+      // 2 이상이면 배포로 끊긴 갱신을 이어서 다시 돈 실행
+      Integer attempt,
       List<String> logLines) {}
 
   /** {@code GET /api/poe/extract/version} — 현재 데이터/설정/최신 패치 버전 + PoB 계산 엔진 버전 */

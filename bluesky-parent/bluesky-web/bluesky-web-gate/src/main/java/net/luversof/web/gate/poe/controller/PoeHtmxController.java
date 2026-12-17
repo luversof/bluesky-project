@@ -1049,6 +1049,7 @@ public class PoeHtmxController {
       Model model,
       jakarta.servlet.http.HttpServletResponse response) {
     PoeJobStatus.Extract status = poeExtractClient.status();
+    model.addAttribute("attempt", status.attempt() == null ? 1 : status.attempt());
     PoeJobStatus.ExtractVersion version = poeExtractClient.version(); // 최신 버전은 API 에서 캐시(10분)
     model.addAttribute("isAuthenticated", principal != null);
     model.addAttribute("available", status.available());

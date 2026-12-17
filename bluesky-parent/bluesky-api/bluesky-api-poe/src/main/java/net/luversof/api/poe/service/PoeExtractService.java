@@ -85,6 +85,8 @@ public class PoeExtractService {
 
   private final ExtractResume resume;
   private volatile Process currentProcess;
+  // 지금(또는 마지막) 실행이 몇 번째인가 — 2 이상이면 배포로 끊겨 이어서 돈 실행. 로그는 300줄만 남아 화면에 따로 싣는다
+  private volatile int attempt = 1;
   private final Deque<String> logLines = new ArrayDeque<>();
   private volatile Status lastStatus = Status.IDLE;
 
@@ -243,6 +245,10 @@ public class PoeExtractService {
     return lastStatus;
   }
 
+  public int attempt() {
+    return attempt;
+  }
+
   public List<String> logTail() {
     synchronized (logLines) {
       return new ArrayList<>(logLines);
@@ -262,6 +268,7 @@ public class PoeExtractService {
       return false;
     }
     resume.begin(attempt, "toLatest=" + toLatest);
+    this.attempt = attempt;
     synchronized (logLines) {
       logLines.clear();
     }

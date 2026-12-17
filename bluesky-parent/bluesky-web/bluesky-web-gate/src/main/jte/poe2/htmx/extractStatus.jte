@@ -21,6 +21,7 @@
 		? java.text.MessageFormat.format(MessageUtil.getMessage("poe.admin.extract.run.latest"), latestPatch)
 		: MessageUtil.getMessage("poe.admin.extract.run");
 	String result = status.status();
+	int attempt = status.attempt() == null ? 1 : status.attempt();
 }
 
 <%-- PoE2 추출 상태 조각 — PoE1 관리 화면(poe/htmx/extractStatus.jte)과 같은 구성 · 같은 문구(10-12 C261).
@@ -68,6 +69,10 @@
 					<span class="badge badge-success badge-outline">${MessageUtil.getMessage("poe.admin.extract.status.success")}</span>
 				@elseif("FAILED".equals(result) && !running)
 					<span class="badge badge-error badge-outline">${MessageUtil.getMessage("poe.admin.extract.status.failed")}</span>
+				@endif
+				<%-- 배포로 끊긴 갱신을 새 pod 가 이어서 돈 실행 — 그 줄은 로그 맨 앞이라 금방 밀려나므로 결과 옆에 남긴다 --%>
+				@if(attempt > 1)
+					<span class="badge badge-info badge-outline">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.admin.extract.resumed"), attempt)}</span>
 				@endif
 			</div>
 			@if(!tail.isEmpty())
