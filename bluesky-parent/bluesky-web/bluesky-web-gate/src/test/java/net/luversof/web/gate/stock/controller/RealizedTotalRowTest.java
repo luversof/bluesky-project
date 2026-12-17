@@ -41,7 +41,8 @@ class RealizedTotalRowTest {
   void 두_표_모두_합계_줄을_가진다() throws IOException {
     String template = read(TEMPLATE);
 
-    assertThat(count(template, "<tfoot>")).isEqualTo(2);
+    // 2026-12-17: 표가 tableCard 로 옮겨 tfoot 은 컴포넌트가 그리고 여기서는 foot 칸을 넘긴다.
+    assertThat(count(template, "foot = @`")).isEqualTo(2);
     assertThat(count(template, "data-realized-total")).isEqualTo(2);
     assertThat(count(template, "${totalLabel}")).isEqualTo(2);
   }

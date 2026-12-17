@@ -123,6 +123,21 @@
 					@template._components.ui.tableCard(title = "tableCard - empty", empty = true, columns = 2, emptyMessage = "이 기간에는 기록이 없습니다", emptyHint = "기간을 넓혀 보세요", cssClass = "", head = @`
 						<th scope="col">이름</th><th scope="col" class="text-right">금액</th>
 					`, rows = @``)
+					@template._components.ui.tableCard(title = "tableCard - intro · foot", cssClass = "", intro = @`
+						<p class="text-xs text-base-content/60 mb-3">intro 는 표 위, foot 은 합계 줄(tfoot)입니다.</p>
+					`, head = @`
+						<th scope="col">이름</th><th scope="col" class="text-right">금액</th>
+					`, rows = @`
+						<tr><td>견본 항목 하나</td><td class="text-right tabular-nums">12,000</td></tr>
+						<tr><td>견본 항목 둘</td><td class="text-right tabular-nums">3,400</td></tr>
+					`, foot = @`
+						<tr class="border-t-2 border-base-content/20 font-semibold"><th scope="row">합계</th><td class="text-right tabular-nums">15,400</td></tr>
+					`)
+					@template._components.ui.tableCard(label = "tableCard - 제목 없음", cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", scrollClass = "", head = @`
+						<th scope="col">제목 없이 꽉 찬 표</th><th scope="col" class="text-right">금액</th>
+					`, rows = @`
+						<tr><td>견본 항목 하나</td><td class="text-right tabular-nums">12,000</td></tr>
+					`)
 				</div>
 			</section>
 

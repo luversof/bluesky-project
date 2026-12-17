@@ -16,10 +16,7 @@
 	@if(r.monthStartDay() != null)
 		<p class="mb-3 text-sm">${BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", String.valueOf(r.monthStartDay().from()), String.valueOf(r.monthStartDay().to()))}</p>
 	@endif
-	@template._components.card(cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", body = @`
-		<table class="table data-table">
-			<thead>
-				<tr>
+	@template._components.ui.tableCard(cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", scrollClass = "", head = @`
 					<th scope="col"></th>
 					<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.mmbak.created")}</th>
 					<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.mmbak.linked")}</th>
@@ -27,9 +24,7 @@
 					<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.mmbak.hidden")}</th>
 					<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.mmbak.deleted")}</th>
 					<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.mmbak.unchanged")}</th>
-				</tr>
-			</thead>
-			<tbody>
+	`, rows = @`
 				@for(var row : java.util.List.of(
 						java.util.Map.entry("bookkeeping.mmbak.assets", r.assets()),
 						java.util.Map.entry("bookkeeping.mmbak.categories", r.categories()),
@@ -45,7 +40,5 @@
 						<td class="text-right tabular-nums">${c.unchanged()}</td>
 					</tr>
 				@endfor
-			</tbody>
-		</table>
 	`)
 @endif

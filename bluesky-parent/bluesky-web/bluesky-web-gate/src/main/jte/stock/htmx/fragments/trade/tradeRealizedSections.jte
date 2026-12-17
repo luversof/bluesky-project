@@ -100,18 +100,13 @@
 			</div>
 		</div>
 		</div></div>
-		@template._components.card(cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", body = @`
-			<table class="table data-table w-full" aria-label="${byAccountSectionLabel}">
-				<thead>
-					<tr>
+		@template._components.ui.tableCard(label = byAccountSectionLabel, cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", scrollClass = "", tableClass = "table data-table w-full", head = @`
 						<th scope="col">${accountLabel}</th>
 						<th scope="col" class="text-right">${soldCostLabel}</th>
 						<th scope="col" class="text-right">${sellAmountLabel}</th>
 						<th scope="col" class="text-right">${realizedProfitLabel}</th>
 						<th scope="col" class="text-right">${returnRateLabel}</th>
-					</tr>
-				</thead>
-				<tbody>
+		`, rows = @`
 				@for(AccountRealizedRow row : accountRealizedList)
 					!{BigDecimal rowNet = row.realizedNet() != null ? row.realizedNet() : BigDecimal.ZERO;}
 					!{BigDecimal rowSoldCost = row.soldCost() != null ? row.soldCost() : BigDecimal.ZERO;}
@@ -153,8 +148,7 @@
 						@endif
 					</tr>
 				@endfor
-				</tbody>
-				<tfoot>
+		`, foot = @`
 					<tr class="border-t-2 border-base-content/20 font-semibold" data-realized-total>
 						<th scope="row">${totalLabel}</th>
 						<td class="text-right amount-value">${decimalFormat.format(accTotalSoldCost)}</td>
@@ -166,8 +160,6 @@
 						<td class="text-right"><span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${rateNoneLabel}">-</span><span class="sr-only">${rateNoneLabel}</span></td>
 						@endif
 					</tr>
-				</tfoot>
-			</table>
 		`)
 	</div>
 	@else
@@ -221,18 +213,13 @@
 			</div>
 		</div>
 		</div></div>
-		@template._components.card(cssClass = "overflow-x-auto table-head-sticky-xl", bodyClass = "p-0 gap-0", body = @`
-			<table class="table data-table w-full" aria-label="${byStockSectionLabel}">
-				<thead>
-					<tr>
+		@template._components.ui.tableCard(label = byStockSectionLabel, cssClass = "overflow-x-auto table-head-sticky-xl", bodyClass = "p-0 gap-0", scrollClass = "", tableClass = "table data-table w-full", head = @`
 						<th scope="col">${stockLabel}</th>
 						<th scope="col" class="text-right">${soldCostLabel}</th>
 						<th scope="col" class="text-right">${sellAmountLabel}</th>
 						<th scope="col" class="text-right">${realizedProfitLabel}</th>
 						<th scope="col" class="text-right">${returnRateLabel}</th>
-					</tr>
-				</thead>
-				<tbody>
+		`, rows = @`
 				@for(TradeProfit item : stockRealizedList)
 					<%-- 실현손익은 거래에 기록된 값(증권사 기준)으로 통일한다. 계좌별 표·헤드라인·거래목록과 같은 기준이라야 합이 맞는다. --%>
 					!{BigDecimal itemNet = item.realizedProfit() != null ? item.realizedProfit() : BigDecimal.ZERO;}
@@ -265,8 +252,7 @@
 						@endif
 					</tr>
 				@endfor
-				</tbody>
-				<tfoot>
+		`, foot = @`
 					<tr class="border-t-2 border-base-content/20 font-semibold" data-realized-total>
 						<th scope="row">${totalLabel}</th>
 						<td class="text-right amount-value">${decimalFormat.format(stockTotalSoldCost)}</td>
@@ -278,8 +264,6 @@
 						<td class="text-right"><span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${rateNoneLabel}">-</span><span class="sr-only">${rateNoneLabel}</span></td>
 						@endif
 					</tr>
-				</tfoot>
-			</table>
 		`)
 	</div>
 	@else

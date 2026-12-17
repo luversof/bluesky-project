@@ -38,10 +38,7 @@
 	!{ boolean comparing = !against.isBlank(); boolean showSpec = comparing && specColumn; boolean ko = PoeText.isKorean(); }
 	<div class="space-y-2" data-sim-ranking>
 		<div class="text-xs text-base-content/60">${basisLabel}</div>
-		@template._components.card(cssClass = "", bodyClass = "p-0 overflow-x-auto block", body = @`
-			<table class="table table-sm">
-				<thead>
-					<tr>
+		@template._components.ui.tableCard(cssClass = "", bodyClass = "p-0 overflow-x-auto block", scrollClass = "", tableClass = "table table-sm", head = @`
 						<th class="w-14 text-right">${rankLabel}</th>
 						@if(comparing)
 							<th class="w-14 text-center whitespace-nowrap" title="${MessageUtil.getMessage("poe.ranking.change.title")}">${MessageUtil.getMessage("poe.ranking.change")}</th>
@@ -55,9 +52,7 @@
 						@if(showSpec)
 							<th class="whitespace-nowrap" title="${MessageUtil.getMessage("poe.ranking.spec.change.title")}">${MessageUtil.getMessage("poe.ranking.spec.change")}</th>
 						@endif
-					</tr>
-				</thead>
-				<tbody>
+		`, rows = @`
 					@for(int rankIndex0 = 0; rankIndex0 < ranking.size(); rankIndex0++)
 						!{
 							PoeGemRank rankEntry = ranking.get(rankIndex0);
@@ -97,8 +92,6 @@
 							@endif
 						</tr>
 					@endfor
-				</tbody>
-			</table>
 		`)
 	</div>
 @endif

@@ -28,13 +28,16 @@ import net.luversof.web.gate.stock.view.YieldAnalyticsSource;
 class TotalRowHeaderTest {
 
   private static final Path FRAGMENTS = Path.of("src/main/jte/stock/htmx/fragments");
-  private static final Pattern TFOOT = Pattern.compile("<tfoot[^>]*>(.*?)</tfoot>", Pattern.DOTALL);
+  // tableCard 로 옮긴 표는 합계 줄을 foot 칸으로 넘긴다(2026-12-17).
+  private static final Pattern TFOOT =
+      Pattern.compile("<tfoot[^>]*>(.*?)</tfoot>|foot = @`(.*?)`", Pattern.DOTALL);
 
   private List<Path> templatesWithTotalRow() throws IOException {
     try (Stream<Path> walk = Files.walk(FRAGMENTS)) {
       List<Path> found = new ArrayList<>();
       for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
-        if (Files.readString(p, StandardCharsets.UTF_8).contains("<tfoot")) found.add(p);
+        String src = Files.readString(p, StandardCharsets.UTF_8);
+        if (src.contains("<tfoot") || src.contains("foot = @`")) found.add(p);
       }
       return found;
     }
@@ -61,7 +64,7 @@ class TotalRowHeaderTest {
       Matcher m = TFOOT.matcher(Files.readString(p, StandardCharsets.UTF_8));
       while (m.find()) {
         checked++;
-        String block = m.group(1);
+        String block = m.group(1) != null ? m.group(1) : m.group(2);
         int firstTd = block.indexOf("<td");
         int firstTh = block.indexOf("<th");
         boolean headerFirst = firstTh >= 0 && (firstTd < 0 || firstTh < firstTd);

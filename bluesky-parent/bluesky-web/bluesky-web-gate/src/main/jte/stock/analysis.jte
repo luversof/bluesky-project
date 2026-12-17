@@ -237,7 +237,7 @@
 
 				<%-- 같은 날짜 버전 비교(사용자 요청 2026-11-21): 새 버전으로 예전 날짜를 다시 분석한 재분석 회차와 그날의 예전 버전을 나란히 놓고, 같은 날짜끼리만 적중을 센다. 재분석은 아침 작업이 새 버전마다 지난 60 거래일을 하루 10일씩 돌린다. --%>
 				@if(versionCompare != null && !versionCompare.rows().isEmpty())
-				@template._components.card(title = MessageUtil.getMessage("stock.analysis.compare.title"), bodyClass = "p-4", cssClass = "", body = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.compare.title"), bodyClass = "p-4", cssClass = "", intro = @`
 						<p class="text-xs text-base-content/60 mb-3">${MessageUtil.getMessage("stock.analysis.compare.note")}</p>
 						@if(!versionCompare.vsNewest().isEmpty())
 							<ul class="text-sm font-semibold mb-3 space-y-1">
@@ -248,9 +248,7 @@
 								@endfor
 							</ul>
 						@endif
-						<div class="overflow-x-auto">
-							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.compare.title")}">
-								<thead><tr>
+				`, head = @`
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.col.baseDate")}</th>
 									@for(var v : versionCompare.versions())
 										<th scope="col" class="whitespace-nowrap">${v}
@@ -262,8 +260,7 @@
 											@endif
 										</th>
 									@endfor
-								</tr></thead>
-								<tbody>
+				`, rows = @`
 									@for(var row : versionCompare.rows())
 										<tr>
 											<td class="whitespace-nowrap">${String.valueOf(row.baseDate())}</td>
@@ -285,9 +282,6 @@
 											@endfor
 										</tr>
 									@endfor
-								</tbody>
-							</table>
-						</div>
 				`)
 				@endif
 
@@ -307,18 +301,15 @@
 
 				<%-- 장전가 그림자 집계(사용자 요청 2026-11-21): NXT 08:49 가격 방향으로 D+1 을 예측한 셈 치고 채점한다. 표본 밖(2026-11-24 ~)에서도 운영보다 나은지 본다. 예측을 저장하지 않는다. --%>
 				@if(summary.premarketShadow() != null && !summary.premarketShadow().isEmpty())
-				@template._components.card(title = MessageUtil.getMessage("stock.analysis.shadow.title"), bodyClass = "p-4", cssClass = "", body = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.shadow.title"), bodyClass = "p-4", cssClass = "", intro = @`
 						<p class="text-xs text-base-content/60 mb-3">${MessageUtil.getMessage("stock.analysis.shadow.note")}</p>
-						<div class="overflow-x-auto">
-							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.shadow.title")}">
-								<thead><tr>
+				`, head = @`
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.shadow.col.period")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.shadow.col.band")}</th>
 									<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.shadow.col.days")}</th>
 									<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.shadow.col.hit")}</th>
 									<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.shadow.col.paired")}</th>
-								</tr></thead>
-								<tbody>
+				`, rows = @`
 									@for(var s : summary.premarketShadow())
 										!{String periodKey = "OOS".equals(s.period()) ? "stock.analysis.shadow.period.oos" : "stock.analysis.shadow.period.in";}
 										<tr class="${"all".equals(s.band()) ? "font-semibold" : null}">
@@ -329,9 +320,6 @@
 											<td class="text-right whitespace-nowrap">${s.pairedDays() == 0 ? "-" : StockViewSupport.msg("stock.analysis.shadow.pairedValue", String.valueOf(s.pairedDays()), String.valueOf(s.pairedHit()), String.valueOf(s.pairedSystemHit()))}</td>
 										</tr>
 									@endfor
-								</tbody>
-							</table>
-						</div>
 				`)
 				@endif
 
@@ -531,17 +519,13 @@
 
 				<%-- 시장 상황(v2, 2026-11-10): 예측이 보는 공통 근거 - 간밤 미국 · 변동성 · 금리 · 환율 · 국내 지수. --%>
 				@if(input != null && input.market() != null && !input.market().lines().isEmpty())
-					@template._components.card(title = MessageUtil.getMessage("stock.analysis.market.title"), bodyClass = "p-4", cssClass = "", body = @`
-						<div class="overflow-x-auto">
-							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.market.title")}">
-								<thead><tr>
+					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.market.title"), bodyClass = "p-4", cssClass = "", head = @`
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.market.col.indicator")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.col.baseDate")}</th>
 									<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.close")}</th>
 									<th scope="col" class="text-right">D-1</th>
 									<th scope="col" class="text-right">D-5</th>
-								</tr></thead>
-								<tbody>
+					`, rows = @`
 									@for(var line : input.market().lines())
 										<tr>
 											<th scope="row" class="font-medium">${line.name()}</th>
@@ -551,9 +535,7 @@
 											<td class="text-right ${line.change5dPct() == null ? "" : (line.change5dPct().signum() > 0 ? "text-profit" : (line.change5dPct().signum() < 0 ? "text-loss" : ""))}">${pct.apply(line.change5dPct())}</td>
 										</tr>
 									@endfor
-								</tbody>
-							</table>
-						</div>
+					`, after = @`
 						@if(!input.market().unavailable().isEmpty())
 							<p class="mt-2 text-xs text-base-content/60">${StockViewSupport.msg("stock.analysis.market.unavailable", String.join(", ", input.market().unavailable()))}</p>
 						@endif
