@@ -79,7 +79,7 @@
 					</div>
 					<button id="poe2TreeEval" type="submit" class="btn btn-sm btn-primary btn-outline">${MessageUtil.getMessage("poe.tree.eval")}</button>
 					<%-- PoE1 트리의 "→ 시뮬"과 같은 자리(10-02) — 이 트리로 시뮬레이터를 연다(tree2.js) --%>
-					<button id="poe2TreeToSim" type="button" class="btn btn-sm btn-secondary btn-outline">${MessageUtil.getMessage("poe.tree.tosim")}</button>
+					<button id="poe2TreeToSim" type="button" class="btn btn-sm btn-outline">${MessageUtil.getMessage("poe.tree.tosim")}</button>
 				</form>
 				</div>
 			</details>

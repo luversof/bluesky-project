@@ -35,7 +35,6 @@
 				<div class="${box}">
 					<button type="button" class="btn">기본</button>
 					<button type="button" class="btn btn-primary">primary</button>
-					<button type="button" class="btn btn-secondary">secondary</button>
 					<button type="button" class="btn btn-neutral">neutral</button>
 					<button type="button" class="btn btn-warning">warning</button>
 					<button type="button" class="btn btn-error">error</button>
@@ -76,7 +75,8 @@
 			<%-- ===== badge.css ===== --%>
 			<section aria-labelledby="cmp-badge" class="space-y-3">
 				<h2 id="cmp-badge" class="text-lg font-semibold">badge.css <code class="text-sm font-normal text-base-content/60">.badge</code></h2>
-				@for(var v : List.of("", "badge-outline", "badge-ghost"))
+				<%-- ghost 는 색과 섞으면 색이 지워져(뒤에 정의) 일곱 개가 모두 같은 회색이었다 - 색 없는 한 벌만 아래 크기 줄에 둔다(2026-12-17) --%>
+				@for(var v : List.of("", "badge-outline"))
 					<div class="${box}">
 						<span class="text-xs text-base-content/60 w-24">${v.isEmpty() ? "채움" : v}</span>
 						<span class="badge ${v}">기본</span>
@@ -92,6 +92,7 @@
 					<span class="badge badge-xs">badge-xs</span>
 					<span class="badge badge-sm">badge-sm</span>
 					<span class="badge">기본</span>
+					<span class="badge badge-ghost">badge-ghost</span>
 				</div>
 			</section>
 

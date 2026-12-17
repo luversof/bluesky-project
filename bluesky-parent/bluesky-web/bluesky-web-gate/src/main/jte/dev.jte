@@ -80,7 +80,6 @@
 			<div class="flex flex-wrap items-center gap-2">
 				<button class="btn">default</button>
 				<button class="btn btn-primary">primary</button>
-				<button class="btn btn-secondary">secondary</button>
 				<button class="btn btn-warning">warning</button>
 				<button class="btn btn-error">error</button>
 				<button class="btn btn-neutral">neutral</button>
