@@ -41,6 +41,15 @@
 			@endif
 			if (localStorage.getItem('sidebarCollapsed') === 'true') document.documentElement.classList.add('sidebar-collapsed');
 		})();
+		// 페이지 간 크로스페이드(main.css 의 @view-transition)는 옛 쪽 스냅샷이 늦어 새 쪽이 먼저 보이면 브라우저가 전환을 취소하고,
+		// 받을 곳 없는 그 promise 가 콘솔에 "Uncaught (in promise) InvalidStateError: Transition was aborted ... Page already revealed" 로
+		// 찍힌다(2026-12-06 사용자). 취소는 전환만 건너뛸 뿐 쪽은 그대로 뜨므로 이 거절만 골라 넘긴다 - 다른 거절은 그대로 찍힌다.
+		// 2026-12-18 까지는 common.js 에 있었는데, 그 앞의 htmx 를 받는 사이에 첫 그리기와 취소가 먼저 일어나 처리기가 늦었다
+		// (실측: 옛 쪽 pageswap 에는 거절이 없고 새 쪽에서만 찍혔다). 그래서 머리의 첫 스크립트에 둔다.
+		addEventListener('unhandledrejection', function(e) {
+			var r = e.reason;
+			if (r instanceof DOMException && r.name === 'InvalidStateError' && r.message.indexOf('Transition was aborted') === 0) e.preventDefault();
+		});
 	</script>
 	<%-- 본문 폰트. 한글 웹폰트가 없어 윈도우에서는 맑은 고딕으로 떨어졌다(실측 2026-09-10).
 	     자체 호스팅은 정적 파일이 3.2MB 늘고, Google Fonts 는 외부 두 곳을 열어야 했다.

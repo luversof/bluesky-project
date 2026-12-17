@@ -26,18 +26,6 @@ function emptyStateNode(message: string, extraClass = ""): HTMLElement {
 (globalThis as any).emptyStateNode = emptyStateNode;
 (globalThis as any).__appLocaleInternals = { appLocale };
 
-// 페이지 간 크로스페이드(main.css 의 @view-transition)는 브라우저가 쪽마다 전환을 만든다. 옛 쪽 스냅샷이 늦어 새 쪽이 먼저
-// 보이면(pagereveal 이 지난 뒤) 브라우저가 전환을 만들자마자 취소하고, 받을 곳 없는 그 promise 가 콘솔에
-// "Uncaught (in promise) InvalidStateError: Transition was aborted because of invalid state. Page already revealed" 로 찍혔다
-// (2026-12-06 사용자). pagereveal 의 viewTransition 은 이때 이미 없어 거기서는 못 받는다. 취소는 전환만 건너뛸 뿐 쪽은
-// 그대로 뜨므로 이 거절만 골라 조용히 넘긴다 - 다른 거절은 그대로 찍힌다.
-window.addEventListener("unhandledrejection", (e) => {
-	const r = e.reason;
-	if (r instanceof DOMException && r.name === "InvalidStateError" && r.message.startsWith("Transition was aborted")) {
-		e.preventDefault();
-	}
-});
-
 // data-bk-autosubmit 폼의 select 를 바꾸면 바로 제출(가계부 연 · 월 고르기, 통계 통화). 문서에 한 번 걸어 폼이 쪽 어디에 있든 받는다 -
 // 조각 안 스크립트로 걸면 그보다 뒤에 나오는 폼(통계 통화)은 빠졌다.
 document.addEventListener("change", (e) => {
