@@ -21,7 +21,11 @@ import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+
+import jakarta.annotation.PreDestroy;
 
 /**
  * PoE 데이터 추출 파이프라인(tools/poe-extract/run-all.mjs)을 웹에서 실행한다.
@@ -75,6 +79,12 @@ public class PoeExtractService {
   private final PoeMetaPopularityService poeMetaPopularityService;
 
   private final AtomicBoolean running = new AtomicBoolean(false);
+
+  /** 갱신이 끊겼을 때 이어서 다시 하는 최대 횟수(사용자가 누른 실행 포함) */
+  private static final int RESUME_MAX_ATTEMPTS = 3;
+
+  private final ExtractResume resume;
+  private volatile Process currentProcess;
   private final Deque<String> logLines = new ArrayDeque<>();
   private volatile Status lastStatus = Status.IDLE;
 
@@ -83,6 +93,7 @@ public class PoeExtractService {
 
   public PoeExtractService(
       @Value("${poe.extract-dir:tools/poe-extract}") String extractDir,
+      @Value("${poe.data-dir:${user.home}/.poe-gamedata/poe1}") String dataDir,
       PoeGemDataService poeGemDataService,
       PoeUniqueDataService poeUniqueDataService,
       PoeBaseItemDataService poeBaseItemDataService,
@@ -104,6 +115,7 @@ public class PoeExtractService {
       PoeDataLoadStamp poeDataLoadStamp,
       PoeMetaPopularityService poeMetaPopularityService) {
     this.extractDir = Path.of(extractDir).toAbsolutePath();
+    this.resume = ExtractResume.inDataDir(Path.of(dataDir));
     this.poeGemDataService = poeGemDataService;
     this.poeUniqueDataService = poeUniqueDataService;
     this.poeBaseItemDataService = poeBaseItemDataService;
@@ -242,9 +254,14 @@ public class PoeExtractService {
    * @return 시작했으면 true, 이미 실행 중이면 false
    */
   public boolean start(boolean toLatest) {
+    return start(toLatest, 1);
+  }
+
+  private boolean start(boolean toLatest, int attempt) {
     if (!isAvailable() || !running.compareAndSet(false, true)) {
       return false;
     }
+    resume.begin(attempt, "toLatest=" + toLatest);
     synchronized (logLines) {
       logLines.clear();
     }
@@ -267,12 +284,16 @@ public class PoeExtractService {
                     appendLog("최신 버전 조회 실패 — 현재 config.json 버전으로 진행(" + current + ")");
                   }
                 }
+                if (attempt > 1) {
+                  appendLog("배포로 끊긴 갱신을 이어서 다시 실행합니다(" + attempt + "번째)");
+                }
                 appendLog("파이프라인 시작: " + extractDir);
                 Process process =
                     new ProcessBuilder("node", "run-all.mjs")
                         .directory(extractDir.toFile())
                         .redirectErrorStream(true)
                         .start();
+                currentProcess = process;
                 // 엔진 점검(verify-engine.mjs)은 데이터 추출과 별개 관심사라 종료 코드로 알리지 않는다.
                 // exit≠0 으로 알리면 아래 재로드 체인이 통째로 건너뛰어져 방금 뽑은 새 데이터가 버려진다.
                 boolean engineUnhealthy = false;
@@ -339,6 +360,8 @@ public class PoeExtractService {
                 appendLog("오류: " + e.getMessage());
                 lastStatus = Status.FAILED;
               } finally {
+                currentProcess = null;
+                resume.finish();
                 running.set(false);
               }
             },
@@ -346,6 +369,26 @@ public class PoeExtractService {
     worker.setDaemon(true);
     worker.start();
     return true;
+  }
+
+  /** 배포로 끊긴 갱신이 남아 있으면 이전 pod 가 내려간 뒤 이어서 다시 실행한다. */
+  @EventListener(ApplicationReadyEvent.class)
+  public void resumeInterrupted() {
+    if (isAvailable()) {
+      resume.resumeWhenStale(
+          RESUME_MAX_ATTEMPTS, (attempt, args) -> start("toLatest=true".equals(args), attempt));
+    }
+  }
+
+  /** 앱이 내려간다 — 갱신을 멈추고 표시를 남긴다. node 를 그대로 두면 고아로 남아 다음 실행과 같은 파일을 동시에 쓴다. */
+  @PreDestroy
+  public void stopForShutdown() {
+    Process process = currentProcess;
+    if (process != null && process.isAlive()) {
+      resume.interrupted();
+      process.descendants().forEach(ProcessHandle::destroy);
+      process.destroy();
+    }
   }
 
   private void appendLog(String line) {

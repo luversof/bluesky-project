@@ -13,7 +13,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+
+import jakarta.annotation.PreDestroy;
+import net.luversof.api.poe.service.ExtractResume;
 
 /**
  * PoE2 데이터 추출 — tools/poe2-extract/run-all2.mjs 를 백그라운드로 돌리고(패치 확인 → 테이블 → 파서), 끝나면 {@link
@@ -68,6 +73,12 @@ public class Poe2ExtractService {
   private final Path extractDir;
   private final Poe2DataService dataService;
   private final AtomicBoolean running = new AtomicBoolean();
+
+  /** 갱신이 끊겼을 때 이어서 다시 하는 최대 횟수(사용자가 누른 실행 포함) */
+  private static final int RESUME_MAX_ATTEMPTS = 3;
+
+  private final ExtractResume resume;
+  private volatile Process currentProcess;
   private final Deque<String> log = new ArrayDeque<>();
   private volatile String startedAt;
   private volatile String finishedAt;
@@ -79,11 +90,13 @@ public class Poe2ExtractService {
 
   public Poe2ExtractService(
       @Value("${poe2.extract-dir:tools/poe2-extract}") String extractDir,
+      @Value("${poe2.data-dir:${user.home}/.poe-gamedata/poe2}") String dataDir,
       Poe2DataService dataService,
       net.luversof.api.poe.service.PoeExtractService poeExtractService,
       Poe2PobEngineService engine,
       Poe2CraftService craft) {
     this.extractDir = Path.of(extractDir);
+    this.resume = ExtractResume.inDataDir(Path.of(dataDir));
     this.dataService = dataService;
     this.poeExtractService = poeExtractService;
     this.engine = engine;
@@ -208,14 +221,22 @@ public class Poe2ExtractService {
 
   /** 추출 시작 — 이미 돌고 있으면 false. */
   public boolean start() {
+    return start(1);
+  }
+
+  private boolean start(int attempt) {
     if (!running.compareAndSet(false, true)) {
       return false;
     }
+    resume.begin(attempt, "");
     synchronized (this) {
       log.clear();
       startedAt = OffsetDateTime.now().withNano(0).toString();
       finishedAt = null;
       exitCode = null;
+    }
+    if (attempt > 1) {
+      append("[poe2] 배포로 끊긴 갱신을 이어서 다시 실행합니다(" + attempt + "번째)");
     }
     Thread thread =
         new Thread(
@@ -226,6 +247,7 @@ public class Poe2ExtractService {
                 pb.directory(extractDir.toFile());
                 pb.redirectErrorStream(true);
                 Process process = pb.start();
+                currentProcess = process;
                 process.getOutputStream().close();
                 try (BufferedReader reader =
                     new BufferedReader(
@@ -247,6 +269,8 @@ public class Poe2ExtractService {
                 code = -1; // 추출은 됐어도 반영에 실패하면 성공으로 보이지 않게
                 append("추출 실패: " + e.getMessage());
               } finally {
+                currentProcess = null;
+                resume.finish();
                 synchronized (this) {
                   exitCode = code;
                   finishedAt = OffsetDateTime.now().withNano(0).toString();
@@ -258,6 +282,25 @@ public class Poe2ExtractService {
     thread.setDaemon(true);
     thread.start();
     return true;
+  }
+
+  /** 배포로 끊긴 갱신이 남아 있으면 이전 pod 가 내려간 뒤 이어서 다시 실행한다. */
+  @EventListener(ApplicationReadyEvent.class)
+  public void resumeInterrupted() {
+    if (isAvailable()) {
+      resume.resumeWhenStale(RESUME_MAX_ATTEMPTS, (attempt, args) -> start(attempt));
+    }
+  }
+
+  /** 앱이 내려간다 — 갱신을 멈추고 표시를 남긴다. node 를 그대로 두면 고아로 남아 다음 실행과 같은 파일을 동시에 쓴다. */
+  @PreDestroy
+  public void stopForShutdown() {
+    Process process = currentProcess;
+    if (process != null && process.isAlive()) {
+      resume.interrupted();
+      process.descendants().forEach(ProcessHandle::destroy);
+      process.destroy();
+    }
   }
 
   private synchronized void append(String line) {
