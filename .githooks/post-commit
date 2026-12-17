@@ -1,4 +1,4 @@
 #!/bin/sh
 # 첫 커밋에는 부모가 없다
 git rev-parse -q --verify HEAD~1 >/dev/null || exit 0
-exec "$(dirname "$0")/install-client-common.sh" HEAD~1 HEAD
+exec "$(dirname "$0")/install-client-modules.sh" HEAD~1 HEAD

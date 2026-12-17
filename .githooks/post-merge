@@ -1,2 +1,2 @@
 #!/bin/sh
-exec "$(dirname "$0")/install-client-common.sh" ORIG_HEAD HEAD
+exec "$(dirname "$0")/install-client-modules.sh" ORIG_HEAD HEAD
