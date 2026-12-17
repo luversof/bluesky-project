@@ -18,7 +18,6 @@
 @param boolean amount = true
 @param String href = null
 @param String icon = ""
-@param String accent = "primary"
 <%-- 같은 라벨의 카드가 한 화면에 둘 있을 때 범위를 밝힌다(화면에는 구역 제목으로 이미 나뉘어 있다).
      실측 2026-09-11: 대시보드에 "실현 손익" 카드가 둘(전체 N · 올해 N)인데
      라벨 글자가 같아 낭독기로는 구분되지 않았고, 카드를 덮는 링크 이름도 둘 다 "실현 손익" 이었다
@@ -34,13 +33,12 @@
 !{
 	String toneClass = tone == null ? "" : tone;
 	String subClass = toneClass.isEmpty() ? "text-base-content/60" : toneClass;
-	String chip = "stat-chip stat-chip-" + (accent == null || accent.isEmpty() ? "primary" : accent);
 }
 
 <div class="stat-card${href != null ? " stat-card-link" : ""}">
 	<div class="stat-card-head">
 		@if(icon != null && !icon.isEmpty())
-		<span class="${chip}">@template._components.ui.statIcon(name = icon)</span>
+		<span class="stat-chip">@template._components.ui.statIcon(name = icon)</span>
 		@endif
 		<span class="stat-card-label">${label}@if(scopeNote != null && !scopeNote.isEmpty())<span class="sr-only"> ${scopeNote}</span>@endif</span>
 		@if(tip != null)

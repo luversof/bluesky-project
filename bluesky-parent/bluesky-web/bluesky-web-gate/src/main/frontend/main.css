@@ -265,17 +265,16 @@ html.poe-theme [data-theme-toggle] { display: none; }
 		   (계좌 상세 여섯 곳 27 · 7 · 7 · 4 -> 0), 단어 안 끊김은 그 폭에서만 0 -> 28, 다른 폭은 변화 없음. */
 		word-break: keep-all; overflow-wrap: anywhere;
 	}
-	/* 아이콘 칩: 성격별로 옅은 색 바탕에 같은 계열 선 아이콘. */
+	/* 아이콘 칩: 라벨 앞의 성격 표시. 2026-12-18 까지는 카드마다 색(주황 · 빨강 · 파랑 · 초록 · 회색)이 달랐다 - 손익 색은
+	   이미 값 글자가 갖고 있어 칩 색은 같은 뜻을 한 번 더 말하는 장식이었고, 네 장이 서로 다른 색이라 눈이 값보다 칩으로 갔다.
+	   모양(8px 상자)은 두고 바탕 · 선 색을 라벨과 같은 옅은 회색 하나로 둔다. */
 	.stat-chip {
 		display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
 		width: 2rem; height: 2rem; border-radius: var(--radius-box);
+		background-color: var(--color-base-200);
+		color: color-mix(in oklch, var(--color-base-content) 62%, transparent);
 	}
 	.stat-chip svg { width: 1.125rem; height: 1.125rem; }
-	.stat-chip-primary { background-color: color-mix(in oklch, var(--color-primary) 12%, transparent); color: var(--color-primary); }
-	.stat-chip-profit { background-color: color-mix(in oklch, #bd2c38 12%, transparent); color: #bd2c38; }
-	.stat-chip-loss { background-color: color-mix(in oklch, #3159c4 12%, transparent); color: #3159c4; }
-	.stat-chip-dividend { background-color: color-mix(in oklch, #147449 12%, transparent); color: #147449; }
-	.stat-chip-neutral { background-color: color-mix(in oklch, var(--color-base-content) 10%, transparent); color: color-mix(in oklch, var(--color-base-content) 72%, transparent); }
 	/* 카드 안쪽이 글꼴에 비해 아주 좁으면 장식(아이콘 칩 · 호버 화살표)을 뺀다 - 라벨만 남긴다. 기준이 rem 이라 글꼴을 키우면 같이 커진다.
 	   실측 2026-09-17(브라우저 기본 글꼴 32px): 대시보드 카드 안쪽이 320 ~ 414px 에서 1.31 ~ 2.78rem 인데 칩 2rem 과 화살표가 들어가
 	   카드 머리가 넘쳤고 320px 에서는 페이지를 36px 밀었다. 기본 글꼴에서 가장 좁은 카드 안쪽은 6.25rem(320px) 이라 5rem 은

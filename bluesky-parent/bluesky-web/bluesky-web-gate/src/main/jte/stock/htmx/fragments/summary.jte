@@ -218,7 +218,6 @@
 			sub = returnRateLabel + " " + StockFormatUtil.signedPct(unrealizedRate, 2),
 			tone = evalColor,
 			icon = "trend-up",
-			accent = evalColor.contains("loss") ? "loss" : "profit",
 			href = "/stock/analytics",
 			scopeNote = allScopeNote)
 		@template._components.ui.statCard(
@@ -227,7 +226,6 @@
 			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(totalRealizedProfit)),
 			tone = realizedColor,
 			icon = "exchange",
-			accent = realizedColor.contains("loss") ? "loss" : "profit",
 			href = "/stock/trade?rangeMode=all",
 			scopeNote = allScopeNote)
 		@template._components.ui.statCard(
@@ -236,7 +234,6 @@
 			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(totalDividend)),
 			tone = "text-dividend",
 			icon = "gift",
-			accent = "dividend",
 			href = "/stock/dividend?rangeMode=all",
 			scopeNote = allScopeNote)
 		@template._components.ui.statCard(
@@ -246,7 +243,6 @@
 			sub = profitableStockRatioLabel,
 			amount = false,
 			icon = "target",
-			accent = "primary",
 			href = "/stock/analytics",
 			scopeNote = allScopeNote)
 	</div>
@@ -276,7 +272,6 @@
 					subAmount = StockFormatUtil.compactKrw(StockFormatUtil.displayWon(periodSummary.sellAmount())),
 					subAfter = " · " + periodCount.apply(periodSummary.sellCount()),
 					icon = "exchange",
-					accent = "neutral",
 					href = "/stock/trade?rangeMode=ytd",
 					scopeNote = ytdScopeNote)
 				@template._components.ui.statCard(
@@ -288,7 +283,6 @@
 					subAmountTone = previousPeriodSummary == null || previousPeriodSummary.realizedProfit() == null || previousPeriodSummary.realizedProfit().signum() == 0 ? "text-base-content/60" : (previousPeriodSummary.realizedProfit().signum() < 0 ? "text-loss" : "text-profit"),
 					tone = StockFormatUtil.displayWon(periodSummary.realizedProfit()) < 0 ? "text-loss" : (StockFormatUtil.displayWon(periodSummary.realizedProfit()) > 0 ? "text-profit" : ""),
 					icon = "trend-up",
-					accent = StockFormatUtil.displayWon(periodSummary.realizedProfit()) < 0 ? "loss" : (StockFormatUtil.displayWon(periodSummary.realizedProfit()) > 0 ? "profit" : "neutral"),
 					href = "/stock/trade?rangeMode=ytd",
 					scopeNote = ytdScopeNote)
 				@template._components.ui.statCard(
@@ -301,7 +295,6 @@
 					subAfter = previousPeriodSummary != null && previousPeriodSummary.dividendNet() != null && periodSummary.dividendNet() != null && StockAmountUtil.percentOrNull(periodSummary.dividendNet().subtract(previousPeriodSummary.dividendNet()), previousPeriodSummary.dividendNet(), 1) != null ? " (" + StockFormatUtil.signedPct(StockAmountUtil.percentOrNull(periodSummary.dividendNet().subtract(previousPeriodSummary.dividendNet()), previousPeriodSummary.dividendNet(), 1).doubleValue(), 1) + ")" : "",
 					tone = "text-dividend",
 					icon = "gift",
-					accent = "dividend",
 					href = "/stock/dividend?rangeMode=ytd",
 					scopeNote = ytdScopeNote)
 				@template._components.ui.statCard(
@@ -310,7 +303,6 @@
 					valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(periodTradeCost)) + " (" + MessageUtil.getMessage("stock.trade.label.fee") + " " + StockFormatUtil.fullKrw(StockFormatUtil.displayWon(periodSummary.tradeFee())) + " · " + MessageUtil.getMessage("stock.trade.label.trading.tax") + " " + StockFormatUtil.fullKrw(StockFormatUtil.displayWon(periodSummary.tradeTax())) + ")",
 					sub = periodCostPct != null ? StockViewSupport.msg("stock.summary.period.cost.pct", periodCostPct.toPlainString()) : "",
 					icon = "wallet",
-					accent = "neutral",
 					href = "/stock/trade?rangeMode=ytd",
 					scopeNote = ytdScopeNote)
 			</div>
