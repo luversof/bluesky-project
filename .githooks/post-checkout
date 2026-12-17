@@ -1,4 +1,4 @@
 #!/bin/sh
 # $3 = 1 이면 브랜치 이동, 0 이면 파일 하나 되돌리기
 [ "$3" = 1 ] || exit 0
-exec "$(dirname "$0")/install-client-modules.sh" "$1" "$2"
+exec "$(dirname "$0")/install-changed-modules.sh" "$1" "$2"
