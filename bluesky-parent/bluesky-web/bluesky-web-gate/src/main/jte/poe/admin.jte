@@ -1,9 +1,7 @@
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param String patch = ""
 @param String latestPatch = null
 @param boolean upToDate = false
@@ -25,10 +23,7 @@
 
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentPoe = @`
 		<%-- extract: 추출 파이프라인 실행/상태 (고정 래퍼가 interval 폴링, 유휴 시 286 으로 중단) --%>
 		@template.poe.adminPanel(pageTitle = pageTitle, patch = patch, latestPatch = latestPatch, upToDate = upToDate, dataDir = dataDir,

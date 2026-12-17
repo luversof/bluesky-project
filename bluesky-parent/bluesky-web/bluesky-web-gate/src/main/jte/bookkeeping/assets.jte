@@ -3,6 +3,7 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.CardBillView
 @import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book
+@import net.luversof.web.gate.view.PageContext
 @param java.util.Map<java.util.UUID, java.util.List<java.math.BigDecimal>> monthEnds = java.util.Map.of()
 @param Book book
 @param AssetGroups.Page page
@@ -12,9 +13,7 @@
 @param java.util.List<String> currencies = java.util.List.of()
 @param net.luversof.web.gate.bookkeeping.controller.BookkeepingAssetViewController.Worth worth = null
 @param String error = null
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 자산 화면: 지금의 순자산 · 자산 · 부채(기준통화 환산), 종류별 자산과 잔액, 아래에 자산 관리(추가 · 수정). 시간에 따른 변화(그래프 · 추이선)는
      통계의 자산 현황이 맡는다(2026-12-05). 금액은 색 없이 부호로(음수 = 카드 · 대출 잔액). 자산을 누르면 내역에서 그 자산의 내역만 본다. --%>
@@ -26,9 +25,7 @@
 	bookId = book.id(),
 	bookName = book.name(),
 	active = "assets",
-	isAuthenticated = isAuthenticated,
-	username = username,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		@template._components.pageHeader(title = title)
 		@if(error != null)

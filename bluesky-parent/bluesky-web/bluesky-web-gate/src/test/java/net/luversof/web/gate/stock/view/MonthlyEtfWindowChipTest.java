@@ -18,6 +18,7 @@ import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import io.github.luversof.boot.context.support.MessageUtil;
+import net.luversof.web.gate.view.PageContext;
 
 /**
  * 월배당 ETF 화면의 지급 시기 칩(사용자 요청 2026-10-13 - 시뮬레이터처럼 폼의 칸 대신 칩).
@@ -43,8 +44,7 @@ class MonthlyEtfWindowChipTest {
 
   private static String render(String window, Map<String, Integer> counts) {
     Map<String, Object> model = new HashMap<>();
-    model.put("isAuthenticated", true);
-    model.put("username", "probe");
+    model.put("ctx", PageContext.of(true, "probe", "local"));
     model.put("monthlyEtfPayoutWindow", window);
     model.put("monthlyEtfPayoutWindowCounts", counts);
     model.put("monthlyEtfKeyword", "TIGER");

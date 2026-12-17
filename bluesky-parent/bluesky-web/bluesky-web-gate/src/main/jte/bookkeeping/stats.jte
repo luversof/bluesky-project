@@ -5,10 +5,9 @@
 @import net.luversof.web.gate.bookkeeping.support.Period
 @import net.luversof.web.gate.bookkeeping.support.StatsView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsScreen
+@import net.luversof.web.gate.view.PageContext
 @param StatsScreen page
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 통계(docs/design/bookkeeping-ui-v3.md): 월별(고른 해의 1~12월, 한 칸 = 한 달) | 연별(해마다 한 칸) | 자산 현황(statsBalance.jte).
      검색 · 분류 · 자산 필터는 내역과 같은 칸(entrySearch)이고, 걸린 조건은 칸 숫자 · 링크 · 탭 이동에 모두 따라간다.
@@ -38,9 +37,7 @@
 	bookId = book.id(),
 	bookName = book.name(),
 	active = "stats",
-	isAuthenticated = isAuthenticated,
-	username = username,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		@template._components.pageHeader(title = title, description = !yearly && period.contains(current) ? BookkeepingView.msg("bookkeeping.stats.inProgress", label) : label)
 

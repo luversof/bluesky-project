@@ -1,9 +1,7 @@
 @import java.util.List
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 공통 컴포넌트 견본(2026-12-04 사용자: "공통 컴포넌트를 확인할 수 있는 페이지"). bluesky-web-ui/components/ 의 클래스를
      파일 순서대로 한 벌씩 그린다 - 공통 CSS 를 고친 뒤 여기서 라이트 · 다크(머리글의 테마 단추)를 함께 본다.
@@ -16,10 +14,7 @@
 
 @template._layout.stockLayout(
 	pageTitle = "공통 컴포넌트",
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentStock = @`
 		<div class="space-y-8" data-component-gallery>
 			@template._components.pageHeader(title = "공통 컴포넌트", description = "bluesky-web-ui/components/ 의 클래스를 파일마다 한 벌씩 그렸습니다. 공통 CSS 를 고친 뒤 라이트 · 다크로 확인합니다.")

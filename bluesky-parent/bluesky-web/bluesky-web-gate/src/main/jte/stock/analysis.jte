@@ -5,11 +5,9 @@
 @import net.luversof.web.gate.stock.httpexchange.StockAnalysisClient
 @import net.luversof.web.gate.stock.support.StockViewSupport
 @import net.luversof.web.gate.stock.util.StockAnalysisLabelUtil
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param boolean loadError = false
 @param StockAnalysisClient.Summary summary = null
 @param StockAnalysisClient.AnalysisInput input = null
@@ -43,10 +41,7 @@
 
 @template._layout.stockLayout(
 	pageTitle = MessageUtil.getMessage("stock.analysis.title"),
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentStock = @`
 		<div class="space-y-6">
 			@template._components.pageHeader(title = MessageUtil.getMessage("stock.analysis.title"), description = MessageUtil.getMessage("stock.analysis.note"))

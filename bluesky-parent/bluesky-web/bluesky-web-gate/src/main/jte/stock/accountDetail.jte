@@ -17,11 +17,9 @@
 @import java.time.Instant
 @import net.luversof.web.gate.stock.util.RealizedBasisGap
 @import net.luversof.web.gate.stock.util.ChartSeriesJs
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param boolean contentReady = false
 @param boolean notFound = false
 @param String accountIdParam = ""
@@ -33,10 +31,7 @@
      2026-10-21 에 지웠다. 표시(contentReady)는 DetailShellContractTest 가 지킨다. --%>
 @template._layout.stockLayout(
 	pageTitle = notFound ? MessageUtil.getMessage("stock.account.detail.notfound.title") : MessageUtil.getMessage("stock.account.detail.breadcrumb"),
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentStock = @`
 		<div class="w-full">
 			@if(!contentReady)

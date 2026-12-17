@@ -1,16 +1,11 @@
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = ""
-@param String profile = ""
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 @template._layout.stockLayout(
 	pageTitle = MessageUtil.getMessage("stock.page.asset.growth.title"),
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentStock = @`
 		<div class="space-y-6" data-sync-url="/stock/htmx/asset-growth/view">
 			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.asset.growth.title"))

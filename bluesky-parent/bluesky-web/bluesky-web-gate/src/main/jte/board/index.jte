@@ -1,15 +1,10 @@
+@import net.luversof.web.gate.view.PageContext
 @param String title = "게시판"
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 @template._layout.boardLayout(
 	title = title,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		<div class="container mx-auto px-4 py-8">
 			<div class="prose max-w-none">

@@ -143,7 +143,7 @@ class StockHtmxErrorResolverTest {
 
     assertThat(view).isNotNull();
     assertThat(view.getViewName()).isEqualTo("stock/pageError");
-    assertThat(view.getModel()).containsKeys("titleKey", "descKey", "isAuthenticated");
+    assertThat(view.getModel()).containsKeys("titleKey", "descKey", "isAuthenticated", "ctx");
     assertThat(response.getStatus()).isEqualTo(200);
   }
 

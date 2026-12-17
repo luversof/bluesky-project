@@ -3,11 +3,9 @@
 @import io.github.luversof.boot.context.support.MessageUtil
 @import net.luversof.web.gate.poe.dto.PoeGem
 @import net.luversof.web.gate.poe.dto.PoeUniqueItem
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param String patch = ""
 @param List<PoeGem> activeGems = java.util.List.of()
 @param List<PoeUniqueItem> uniqueItems = java.util.List.of()
@@ -42,10 +40,7 @@
 
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentPoe = @`
 		<div class="space-y-4">
 			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
@@ -131,12 +126,12 @@
 							<input type="checkbox" name="thorough" value="true" class="checkbox checkbox-sm">
 							<span>${MessageUtil.getMessage("poe.sim.opt.thorough")}</span>
 						</label>
-						@if(isAuthenticated)
+						@if(ctx.isAuthenticated())
 							<button type="submit" class="btn btn-primary btn-sm">${optimizeRun}</button>
 						@else
 							<!-- 비로그인 시 실행 버튼을 살려두면 눌러도 아무 일이 없어(서버가 조용히 무시) 오해를 부른다 -->
 							<button type="button" class="btn btn-primary btn-sm btn-disabled" disabled>${optimizeRun}</button>
-							<a class="link link-primary text-xs" href="${loginUrl}">${MessageUtil.getMessage("poe.sim.opt.login")}</a>
+							<a class="link link-primary text-xs" href="${ctx.loginUrl()}">${MessageUtil.getMessage("poe.sim.opt.login")}</a>
 						@endif
 						</div>
 					</div>

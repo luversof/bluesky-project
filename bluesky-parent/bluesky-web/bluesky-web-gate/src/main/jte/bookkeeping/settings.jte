@@ -1,13 +1,12 @@
 @import java.util.List
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage
+@import net.luversof.web.gate.view.PageContext
 @param SettingsPage page
 @param List<String> currencies
 @param java.util.Map<String, java.math.BigDecimal> budgetHints = null
 @param String error = null
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 설정: 탭마다 주소가 따로다(fragments/settingsTabs). 탭에 필요한 것만 컨트롤러가 채운다. --%>
 !{ String title = BookkeepingView.msg("bookkeeping.title.settings"); }
@@ -17,9 +16,7 @@
 	bookId = page.book().id(),
 	bookName = page.book().name(),
 	active = "settings",
-	isAuthenticated = isAuthenticated,
-	username = username,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		@template._components.pageHeader(title = title)
 		@template.bookkeeping.fragments.settingsTabs(bookId = page.book().id(), active = tab)

@@ -3,11 +3,9 @@
 @import net.luversof.web.gate.poe.PoeText
 @import io.github.luversof.boot.context.support.MessageUtil
 @import net.luversof.web.gate.util.CspNonceHolder
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param Poe2.Meta meta = null
 @param List<Poe2.ItemClass> classes = java.util.List.of()
 @param String initialQ = ""
@@ -21,10 +19,7 @@
 
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	menu = "poe2",
 	contentPoe = @`
 		<div class="space-y-4">

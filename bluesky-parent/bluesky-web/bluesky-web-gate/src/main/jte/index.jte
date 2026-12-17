@@ -1,9 +1,8 @@
-@param boolean isAuthenticated = false
-@param String username = ""
+@import net.luversof.web.gate.view.PageContext
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 @template._layout.defaultLayout(
-	isAuthenticated = isAuthenticated,
-	username = username,
+	ctx = ctx,
 	content = @`
 		index 본문
 	`

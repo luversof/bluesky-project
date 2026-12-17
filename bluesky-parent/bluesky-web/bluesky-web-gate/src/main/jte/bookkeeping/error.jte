@@ -1,15 +1,12 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
+@import net.luversof.web.gate.view.PageContext
 @param String error = ""
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 !{ String title = BookkeepingView.msg("bookkeeping.title.error"); }
 @template._layout.bookkeepingLayout(
 	title = title,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		@template._components.pageHeader(title = title)
 		@template._components.alert(message = error, cssClass = "")

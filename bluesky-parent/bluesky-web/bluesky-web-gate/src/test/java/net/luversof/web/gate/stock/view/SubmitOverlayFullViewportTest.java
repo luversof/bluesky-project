@@ -17,6 +17,7 @@ import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import io.github.luversof.boot.context.support.MessageUtil;
+import net.luversof.web.gate.view.PageContext;
 
 /**
  * 가져오기 오버레이는 화면 전체를 덮어야 한다.
@@ -62,7 +63,7 @@ class SubmitOverlayFullViewportTest {
   @Test
   void 오버레이는_고정_사방영_여백영을_함께_갖는다() {
     Map<String, Object> model = new HashMap<>();
-    model.put("isAuthenticated", true);
+    model.put("ctx", PageContext.of(true, "probe", "local"));
     model.put("adminTab", "monthly-reference");
     String classes = panelClasses(render("stock/admin.jte", model));
 
@@ -75,7 +76,7 @@ class SubmitOverlayFullViewportTest {
   @Test
   void 시뮬레이터_화면의_오버레이도_같다() {
     Map<String, Object> model = new HashMap<>();
-    model.put("isAuthenticated", true);
+    model.put("ctx", PageContext.of(true, "probe", "local"));
     model.put("simulatorTab", "monthly-dividend");
     String classes = panelClasses(render("stock/simulator.jte", model));
 
@@ -86,7 +87,7 @@ class SubmitOverlayFullViewportTest {
   @Test
   void 오버레이는_처음에_숨어_있다() {
     Map<String, Object> model = new HashMap<>();
-    model.put("isAuthenticated", true);
+    model.put("ctx", PageContext.of(true, "probe", "local"));
     model.put("adminTab", "monthly-reference");
 
     assertThat(panelClasses(render("stock/admin.jte", model))).contains(" hidden ");

@@ -1,11 +1,9 @@
 @import java.util.List
 @import net.luversof.web.gate.poe.dto.PoeGroups
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param String patch = ""
 @param List<PoeGroups.Group> categoryGroups = java.util.List.of()
 @param String initialQ = ""
@@ -22,10 +20,7 @@
 
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentPoe = @`
 		<div class="space-y-4">
 			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`

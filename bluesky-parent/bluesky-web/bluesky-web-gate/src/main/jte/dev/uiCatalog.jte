@@ -1,10 +1,8 @@
 @import java.math.BigDecimal
 @import java.util.List
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 표 UI 견본(사용자 요청 2026-11-10: "테이블도 다 ui 가 제각각" - 통합 전에 기준 모양을 고르는 화면).
      주식 화면 표 39 개가 클래스 조합 14 가지 · 감싸는 상자 6 가지로 갈라져 있다. 같은 견본 데이터를 후보마다 그려 나란히 보고,
@@ -24,10 +22,7 @@
 
 @template._layout.stockLayout(
 	pageTitle = "UI 견본",
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentStock = @`
 		<div class="space-y-8" data-ui-catalog>
 			@template._components.pageHeader(title = "UI 견본", description = "같은 내용을 후보마다 그렸습니다. 항목마다 코드 하나씩 골라 주세요. 고른 것이 공용 컴포넌트의 기준이 됩니다. 괄호 안 숫자는 지금 주식 화면에서 그 모양을 쓰는 수입니다.")

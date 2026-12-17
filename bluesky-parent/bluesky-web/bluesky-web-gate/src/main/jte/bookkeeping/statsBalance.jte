@@ -4,10 +4,9 @@
 @import net.luversof.web.gate.bookkeeping.support.Period
 @import net.luversof.web.gate.bookkeeping.support.StatsView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.BalanceScreen
+@import net.luversof.web.gate.view.PageContext
 @param BalanceScreen page
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 통계 › 자산 현황(GLOSSARY.md): 칸 끝 시점의 총 자산 · 부채 · 순자산(기준통화 환산). 월말 = 고른 해의 달마다(이번 달까지), 연말 = 해마다(올해는 이번 달 끝).
      요약(마지막 칸) → 총 자산 · 순자산 선 | 칸별 표(전월 · 전년 대비와 기간 합계, 넓은 화면에서 나란히) → 순자산 변화 폭포 | 금액 표 → 종류별 잔액 표.
@@ -25,9 +24,7 @@
 	bookId = book.id(),
 	bookName = book.name(),
 	active = "stats",
-	isAuthenticated = isAuthenticated,
-	username = username,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		@template._components.pageHeader(title = title, description = label)
 

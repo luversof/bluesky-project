@@ -4,11 +4,9 @@
 @import java.util.List
 @import net.luversof.web.gate.stock.dto.view.FinancialIncomeThresholdView
 @import net.luversof.web.gate.stock.dto.view.UpcomingDividendScheduleView
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 <%-- 다가올 배당(이번 달 남은 날 + 다음 달 예정). 옛 배당 캘린더 탭의 '앞으로' 를 옮겨 왔다 - 2026-09-17 사용자 결정. --%>
 @param boolean upcomingHasRows = false
 @param UpcomingDividendScheduleView upcomingSchedule = null
@@ -23,10 +21,7 @@
 
 @template._layout.stockLayout(
 	pageTitle = MessageUtil.getMessage("stock.page.dividend.title"),
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentStock = @`
 		<div class="space-y-6" data-sync-url="/stock/htmx/dividend/list">
 			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.dividend.title"))

@@ -1,17 +1,12 @@
 @import net.luversof.web.gate.util.CspNonceHolder
+@import net.luversof.web.gate.view.PageContext
 @param gg.jte.Content content
 @param String title = "Bluesky Board"
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 @template._layout.defaultLayout(
 	title = title,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		<script src="/js/vendor/dayjs.min.js"></script>
 		<script src="/js/vendor/dayjs.locale.ko.js"></script>

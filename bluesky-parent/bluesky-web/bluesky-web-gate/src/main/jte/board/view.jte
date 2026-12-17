@@ -3,6 +3,7 @@
 @import io.github.luversof.boot.context.support.MessageUtil
 @import java.time.format.DateTimeFormatter
 @import java.time.ZoneId
+@import net.luversof.web.gate.view.PageContext
 
 @param Board board
 @param BoardArticle boardArticle
@@ -10,23 +11,17 @@
 @param boolean isOwner = false
 @param java.util.UUID currentUserId = null
 @param String title = "게시글 보기"
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 @template._layout.boardLayout(
 	title = title,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		<div class="container mx-auto px-4 py-8" data-board-mode="view"
 			data-board-id="${board.id() != null ? board.id().toString() : ""}"
 			data-board-alias="${board.alias()}"
 			data-board-article-id="${boardArticleId != null ? boardArticleId.toString() : ""}"
-			data-is-authenticated="${isAuthenticated}"
+			data-is-authenticated="${ctx.isAuthenticated()}"
 			data-current-user-id="${currentUserId != null ? currentUserId.toString() : ""}"
 			data-comment-delete-label="${MessageUtil.getMessage("board.comment.delete")}"
 			data-comment-delete-confirm="${MessageUtil.getMessage("board.comment.deleteConfirm")}"
@@ -79,7 +74,7 @@
 					</div>
 					<button id="commentLoadMore" type="button" class="btn btn-ghost w-full mt-4 hidden">${MessageUtil.getMessage("board.comment.loadMore")}</button>
 					
-					@if(isAuthenticated)
+					@if(ctx.isAuthenticated())
 						<div class="mt-6">
 							<form id="commentForm" class="space-y-3">
 								<label class="block text-sm font-medium" for="commentContent">${MessageUtil.getMessage("board.comment.placeholder")}</label>

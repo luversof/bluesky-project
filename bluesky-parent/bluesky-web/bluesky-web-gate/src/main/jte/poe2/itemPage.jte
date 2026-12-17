@@ -1,11 +1,9 @@
 @import net.luversof.web.gate.poe2.dto.Poe2
 @import net.luversof.web.gate.poe.PoeText
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param Poe2.Meta meta = null
 @param Poe2.BaseItem base
 @param Poe2.ModPool pool = null
@@ -16,10 +14,7 @@
 <%-- PoE2 베이스 상세 — 툴팁 + 이 베이스에 붙을 수 있는 옵션(접두 · 접미 등급 표). --%>
 @template._layout.poeLayout(
 	title = title,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	menu = "poe2",
 	contentPoe = @`
 		<div class="space-y-4">

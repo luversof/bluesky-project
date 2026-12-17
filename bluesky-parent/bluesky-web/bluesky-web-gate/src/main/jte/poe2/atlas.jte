@@ -1,11 +1,9 @@
 @import net.luversof.web.gate.poe2.dto.Poe2
 @import net.luversof.web.gate.poe.PoeText
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param Poe2.Meta meta = null
 
 !{ String pageTitle = MessageUtil.getMessage("poe2.atlas.title"); }
@@ -14,10 +12,7 @@
      아이콘 /poe-data/poe2/atlas-sprites/(atlas-sprites2.mjs). 하위 트리 7개(아틀라스·의식·균열·환영·심연·사원·탐험) 뿌리가 모두 시작점, 점수는 트리별. --%>
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	menu = "poe2",
 	contentPoe = @`
 		<div class="space-y-3">

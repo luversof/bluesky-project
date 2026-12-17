@@ -18,14 +18,12 @@
 @import java.util.regex.Pattern
 @import net.luversof.web.gate.stock.dto.view.RecordDateBuyByView
 @import net.luversof.web.gate.stock.util.StockPickBasisLabelUtil
+@import net.luversof.web.gate.view.PageContext
 
 <%-- 월배당 ETF 목록. 등록된 월배당 기준 데이터(프로필 + 지급 이력)로 만든 **종목 단위** 정보다.
      사용자 요청 2026-09-21: 내가 받을 배당금(시뮬레이터 월배당 탭)과 성격이 다르므로 화면을 나눴다.
      금액 · 수량 · 예상 배당금은 여기에 없다 - 보유 중인지만 표시한다. --%>
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param List<MonthlyEtfRowView> monthlyEtfRows = List.of()
 @param int monthlyEtfTotalCount = 0
 @param long monthlyEtfHeldCount = 0L
@@ -114,10 +112,7 @@
 
 @template._layout.stockLayout(
 	pageTitle = MessageUtil.getMessage("stock.page.monthly.etf.title"),
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentStock = @`
 		<div class="space-y-6">
 			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.monthly.etf.title"), description = MessageUtil.getMessage("stock.page.monthly.etf.desc"))

@@ -1,10 +1,8 @@
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 @param gg.jte.Content contentPoe
 @param String title = "Bluesky PoE"
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 <%-- 좌측 메뉴 묶음 — PoE1 은 "poe", PoE2 화면은 "poe2" 를 넘긴다(같은 틀·같은 툴팁 스타일을 쓴다) --%>
 @param String menu = "poe"
 
@@ -13,10 +11,7 @@
      다크로 고정하므로 기존 PoE 전용 다크 규칙(툴팁·등급색 등)이 그대로 적용된다. --%>
 @template._layout.defaultLayout(
 	title = title,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	hideHamburger = true,
 	fixedTheme = "dark",
 	htmlClass = "poe-theme",

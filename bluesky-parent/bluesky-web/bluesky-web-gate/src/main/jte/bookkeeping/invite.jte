@@ -1,18 +1,15 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.httpexchange.MemberClient.InvitePreview
+@import net.luversof.web.gate.view.PageContext
 @param String token
 @param InvitePreview preview = null
 @param String error = null
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 !{ String title = BookkeepingView.msg("bookkeeping.title.invite"); }
 @template._layout.bookkeepingLayout(
 	title = title,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		@template._components.pageHeader(title = title)
 		@if(error != null)

@@ -1,11 +1,10 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.Period
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage
+@import net.luversof.web.gate.view.PageContext
 @param MonthPage page
 @param String error = null
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 내역(가계부 첫 화면, docs/design/bookkeeping-ui-v3.md): 한 칸 세로 배치 - 월 이동 → 수입 · 지출 · 합계 → 빠른 입력 줄 → 검색 · 필터 →
      날짜별 목록(최근 날짜 위, 반복 회차는 그 날에 "예정" 줄). 목록 | 달력 보기 전환. 검색어가 있으면 전체 기간이라 월 이동 · 빠른 입력이 숨는다.
@@ -23,9 +22,7 @@
 	bookId = book.id(),
 	bookName = book.name(),
 	active = "month",
-	isAuthenticated = isAuthenticated,
-	username = username,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		@template._components.pageHeader(title = title, description = page.search() ? BookkeepingView.msg("bookkeeping.search.result", page.q()) : monthLabel + " (" + (page.spanned() ? BookkeepingView.spanLabel(page.span()) : BookkeepingView.rangeLabel(page.range())) + ")")
 		@if(error != null)

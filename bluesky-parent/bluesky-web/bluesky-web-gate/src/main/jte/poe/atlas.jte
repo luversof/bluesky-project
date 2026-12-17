@@ -1,9 +1,7 @@
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param String patch = ""
 @param boolean hasAtlasData = false
 @param java.util.List<String> treeVersions = java.util.List.of()
@@ -23,10 +21,7 @@
 
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentPoe = @`
 		<div class="space-y-4">
 			@template.poe.treeHeader(title = pageTitle, patchLabel = patchLabel, treeVersions = treeVersions, activeVer = activeVer, activePatch = activePatch)

@@ -1,21 +1,16 @@
 @import net.luversof.web.gate.board.domain.Board
 @import net.luversof.web.gate.board.domain.BoardArticle
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
 @param Board board
 @param BoardArticle boardArticle
 @param String title = "게시판 글 수정"
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 @template._layout.boardLayout(
 	title = title,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		<link rel="stylesheet" href="/css/vendor/easymde.min.css">
 		<script src="/js/vendor/easymde.min.js"></script>

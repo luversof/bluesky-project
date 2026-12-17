@@ -27,6 +27,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import net.luversof.client.user.util.UserUtil;
 import net.luversof.web.gate.advice.GlobalModelAttributeAdvice;
 import net.luversof.web.gate.stock.support.StockParamException;
+import net.luversof.web.gate.view.PageContext;
 
 /**
  * 주식 화면 요청이 실패하면 화면에 보이는 오류로 응답한다(조각 요청은 조각, 페이지 요청은 전체 화면).
@@ -233,6 +234,12 @@ public class StockHtmxErrorResolver implements HandlerExceptionResolver, Environ
     if (environment != null) {
       modelAndView.addObject("profile", GlobalModelAttributeAdvice.profileOf(environment));
     }
+    modelAndView.addObject(
+        "ctx",
+        PageContext.of(
+            UserUtil.getUserId() != null,
+            UserUtil.getUsername(),
+            environment != null ? GlobalModelAttributeAdvice.profileOf(environment) : "local"));
     modelAndView.addObject("titleKey", titleKey);
     modelAndView.addObject("descKey", descKey);
     return modelAndView;

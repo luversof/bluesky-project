@@ -12,11 +12,9 @@
 @import net.luversof.web.gate.stock.dto.response.LedgerIntegrityResponse
 @import net.luversof.web.gate.stock.dto.view.MonthlyDividendLatestPayoutView
 @import net.luversof.web.gate.stock.dto.response.HighDividendDesignationResponse
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param String adminTab = "data-management"
 @param DataStatusResponse dataStatus = null
 @param LedgerIntegrityResponse ledgerIntegrity = null
@@ -60,10 +58,7 @@
 }
 @template._layout.stockLayout(
 	pageTitle = adminPageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentStock = @`
 		<div class="space-y-6">
 			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.admin.title"))
@@ -109,8 +104,8 @@
 						loadFailed = highDividendLoadFailed,
 						result = highDividendResult)
 				@else
-					@template.stock.htmx.fragments.adminActions(isAuthenticated = isAuthenticated, dataStatus = dataStatus, ledgerIntegrity = ledgerIntegrity)
-					@if(isAuthenticated)
+					@template.stock.htmx.fragments.adminActions(isAuthenticated = ctx.isAuthenticated(), dataStatus = dataStatus, ledgerIntegrity = ledgerIntegrity)
+					@if(ctx.isAuthenticated())
 						@template.stock.fragments.analysisAdmin()
 					@endif
 				@endif

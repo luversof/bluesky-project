@@ -18,6 +18,7 @@ import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import io.github.luversof.boot.context.support.MessageUtil;
+import net.luversof.web.gate.view.PageContext;
 
 /**
  * 관리(월배당 기준) 화면을 통째로 그려 파일로 남긴다.
@@ -46,8 +47,7 @@ class AdminPageDumpForProbeTest {
   @Test
   void 관리_월배당_기준_화면을_파일로_남긴다() throws Exception {
     Map<String, Object> model = new HashMap<>();
-    model.put("isAuthenticated", true);
-    model.put("username", "probe");
+    model.put("ctx", PageContext.of(true, "probe", "local"));
     model.put("adminTab", "monthly-reference");
 
     StringOutput output = new StringOutput();

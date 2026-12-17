@@ -2,11 +2,9 @@
 @import net.luversof.web.gate.poe.PoeText
 @import io.github.luversof.boot.context.support.MessageUtil
 @import net.luversof.web.gate.util.CspNonceHolder
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param Poe2.Meta meta = null
 @param Poe2.SimOptions options = null
 @param String preSkill = ""
@@ -34,10 +32,7 @@
 
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	menu = "poe2",
 	contentPoe = @`
 		<div class="space-y-4">
@@ -126,11 +121,11 @@
 									<option value="Uber">${MessageUtil.getMessage("poe.sim.opt.scenario.uber")}</option>
 									<option value="keep">${MessageUtil.getMessage("poe2.sim.opt.scenario.keep")}</option>
 								</select>
-								@if(isAuthenticated)
+								@if(ctx.isAuthenticated())
 									<button type="submit" class="btn btn-primary btn-sm" data-sim-run>${MessageUtil.getMessage("poe.sim.opt.run")}</button>
 								@else
 									<button type="button" class="btn btn-primary btn-sm btn-disabled" disabled>${MessageUtil.getMessage("poe.sim.opt.run")}</button>
-									<a class="link link-primary text-xs" href="${loginUrl}">${MessageUtil.getMessage("poe.sim.opt.login")}</a>
+									<a class="link link-primary text-xs" href="${ctx.loginUrl()}">${MessageUtil.getMessage("poe.sim.opt.login")}</a>
 								@endif
 							</div>
 						</div>

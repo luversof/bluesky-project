@@ -1,11 +1,10 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.CsvImport
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingImportController.ImportPage
+@import net.luversof.web.gate.view.PageContext
 @param ImportPage page
 @param String error = null
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- CSV 가져오기: 올리기 → 미리보기(오류가 있으면 넣기를 막는다) → 넣기. 형식은 내보내기와 같다. CSV 글자는 숨은 칸으로 다시 보낸다. --%>
 !{ var book = page.book(); }
@@ -17,9 +16,7 @@
 	bookId = book.id(),
 	bookName = book.name(),
 	active = "settings",
-	isAuthenticated = isAuthenticated,
-	username = username,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		<%-- 폼 화면: 화면 폭 전부면 입력칸과 문장이 너무 길어진다 --%>
 		<div class="max-w-4xl">

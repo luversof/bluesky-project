@@ -1,6 +1,7 @@
 @import java.util.UUID
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.BookSummary
+@import net.luversof.web.gate.view.PageContext
 @param gg.jte.Content content
 @param String title = ""
 @param UUID bookId = null
@@ -9,10 +10,7 @@
      항목이 사라진 것처럼 보였다). 비면 메뉴 없이 본문만(초대 · 오류 화면). --%>
 @param java.util.List<BookSummary> books = null
 @param String active = ""
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 가계부 화면 껍데기. 가계부 안이면(bookId) 주식 · PoE 와 같은 좌측 메뉴 틀(lg 미만은 하단 dock)에 본문을 화면 폭 전부로 둔다.
      가계부 밖(첫 가계부 만들기 · 초대)은 메뉴 없이 본문만. 링크가 bookId 를 품어 설정 메뉴 묶음(navmenu) 대신 여기서 만든다.
@@ -27,10 +25,7 @@
 <%-- 가계부 화면은 모두 상세 화면이라 PC 폭에서 촘촘하다(density compact, docs/design/gate-density.md). --%>
 @template._layout.defaultLayout(
 	title = title == null || title.isEmpty() ? suffix : title + " · " + suffix,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	hideHamburger = menuBookId != null,
 	density = "compact",
 	content = @`

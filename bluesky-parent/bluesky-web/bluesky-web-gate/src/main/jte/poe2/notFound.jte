@@ -1,11 +1,9 @@
 @import net.luversof.web.gate.poe2.dto.Poe2
 @import io.github.luversof.boot.context.support.MessageUtil
 @import net.luversof.web.gate.poe.PoeText
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param Poe2.Meta meta = null
 @param String slug = ""
 @param String listUrl = "/poe2"
@@ -15,10 +13,7 @@
 !{ String notFoundKey = listUrl.startsWith("/poe2/uniques") ? "poe.notfound.unique" : listUrl.startsWith("/poe2/items") ? "poe.notfound.item" : "poe.notfound.gem"; }
 @template._layout.poeLayout(
 	title = MessageUtil.getMessage(notFoundKey),
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	menu = "poe2",
 	contentPoe = @`
 		<div class="space-y-4">

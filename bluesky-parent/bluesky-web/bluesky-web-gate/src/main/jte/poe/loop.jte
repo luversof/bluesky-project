@@ -1,9 +1,7 @@
 @import net.luversof.web.gate.poe.PoeText
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param String stamp = ""
 @param java.util.List<String> currentTask = java.util.List.of()
 @param boolean jobKnown = false
@@ -24,10 +22,7 @@
 
 @template._layout.poeLayout(
 	title = ko ? "자율 개선 현황" : "Improvement loop status",
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentPoe = @`
 		<div class="space-y-4">
 			@template._components.pageHeader(title = ko ? "자율 개선 현황" : "Improvement loop status", size = "text-2xl", cssClass = "", after = @`

@@ -2,11 +2,9 @@
 @import net.luversof.web.gate.poe2.dto.Poe2
 @import net.luversof.web.gate.poe2.dto.Poe2Craft
 @import net.luversof.web.gate.poe.PoeText
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param Poe2.Meta meta = null
 @param List<Poe2.ModPoolSummary> pools = java.util.List.of()
 @param String activeKey = null
@@ -60,10 +58,7 @@
 
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	menu = "poe2",
 	contentPoe = @`
 		<div class="space-y-4" data-craft2-page>

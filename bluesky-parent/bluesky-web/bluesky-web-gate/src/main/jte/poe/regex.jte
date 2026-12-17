@@ -1,10 +1,8 @@
 @import net.luversof.web.gate.poe.PoeText
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param String patch = ""
 
 !{
@@ -15,12 +13,9 @@
 
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentPoe = @`
-		@template.poe.regexPanel(isAuthenticated = isAuthenticated, ko = ko, keyPrefix = "poe", tierTabs = true,
+		@template.poe.regexPanel(isAuthenticated = ctx.isAuthenticated(), ko = ko, keyPrefix = "poe", tierTabs = true,
 			quantLabelKey = "poe.regex.quant", quantMax = 300, packMax = 99,
 			pickHint = ko ? "옵션 클릭: 선택/해제(선택하면 제외 — 빨강, !로 거름) · \"제외\" 배지 클릭: 포함(초록, 강조)으로 전환 · 문구가 포함관계인 옵션(일반↔17등급 쌍둥이)은 함께 선택됩니다" : "Click a mod: select/clear (selected = exclude, red) · click the \"excl\" badge to switch it to include (green) · text-subset twins (normal↔T17) are linked",
 			header = @`

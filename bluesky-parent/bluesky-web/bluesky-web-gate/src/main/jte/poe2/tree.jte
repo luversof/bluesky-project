@@ -1,11 +1,9 @@
 @import net.luversof.web.gate.poe2.dto.Poe2
 @import net.luversof.web.gate.poe.PoeText
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param Poe2.Meta meta = null
 @param java.util.List<Poe2.SimChoice> evalSkills = java.util.List.of()
 @param java.util.List<Poe2.Unique> treeJewels = java.util.List.of()
@@ -15,10 +13,7 @@
 <%-- PoE2 패시브 트리 — 캔버스 뷰어/플래너(js/poe2/tree2.js). 데이터는 게이트가 /poe-data/poe2/passive-tree.json 으로 서빙. --%>
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	menu = "poe2",
 	contentPoe = @`
 		<div class="space-y-3">

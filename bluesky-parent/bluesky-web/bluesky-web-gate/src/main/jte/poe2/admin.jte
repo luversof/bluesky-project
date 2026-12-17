@@ -1,10 +1,8 @@
 @import net.luversof.web.gate.poe2.dto.Poe2
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param Poe2.Meta meta = null
 @param String patch = ""
 @param String latestPatch = null
@@ -30,10 +28,7 @@
      산출물 · 실행 환경이 PoE2 에만 없었고 단추 이름도 "데이터 추출 실행" 으로 달랐다). 실행은 로그인 사용자만. --%>
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	menu = "poe2",
 	contentPoe = @`
 		@template.poe.adminPanel(pageTitle = pageTitle, patch = patch, latestPatch = latestPatch, upToDate = upToDate, dataDir = dataDir,

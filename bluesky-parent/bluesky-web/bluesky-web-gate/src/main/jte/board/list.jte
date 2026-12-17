@@ -1,20 +1,15 @@
 @import net.luversof.web.gate.board.domain.Board
+@import net.luversof.web.gate.view.PageContext
 
 @param Board board
 @param String title = "게시판 목록"
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 @template._layout.boardLayout(
 	title = title,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	content = @`
-		<div class="container mx-auto px-4 py-8" data-board-mode="list" data-board-alias="${board.alias()}" data-is-authenticated="${isAuthenticated}">
+		<div class="container mx-auto px-4 py-8" data-board-mode="list" data-board-alias="${board.alias()}" data-is-authenticated="${ctx.isAuthenticated()}">
 			<!-- 헤더 -->
 			@template._components.pageHeader(
 				title = board.jsonConfig() != null && board.jsonConfig().get("name") != null ? board.jsonConfig().get("name").toString() : "",

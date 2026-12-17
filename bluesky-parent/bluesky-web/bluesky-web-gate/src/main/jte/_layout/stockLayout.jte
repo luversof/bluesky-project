@@ -1,9 +1,7 @@
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 @param gg.jte.Content contentStock
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 <%-- 화면 이름. 비면 예전처럼 "Bluesky Stock" 만. 실측 2026-09-09: 화면 12개의 <title> 이 전부 같아 탭·히스토리에서 구분이 안 됐다. --%>
 @param String pageTitle = ""
 <%-- 대시보드면 true(큰 숫자 카드 · 큰 그래프). 나머지 주식 화면은 상세 화면이라 PC 폭에서 촘촘하다(docs/design/gate-density.md). --%>
@@ -11,10 +9,7 @@
 
 @template._layout.defaultLayout(
 	title = pageTitle == null || pageTitle.isEmpty() ? "Bluesky Stock" : pageTitle + " \u00B7 Bluesky Stock",
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	hideHamburger = true,
 	density = dashboard ? "" : "compact",
 	showHideAmounts = true,

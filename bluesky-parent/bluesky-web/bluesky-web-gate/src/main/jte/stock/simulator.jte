@@ -14,11 +14,9 @@
 @import net.luversof.web.gate.stock.service.MonthlyContributionPickSupport
 @import net.luversof.web.gate.stock.service.MonthlyDividendGoalCalculator
 @import net.luversof.web.gate.stock.service.MonthlyDividendReferenceSupport
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param String simulatorTab = "sustainability"
 @param String simulatorTabHrefSustainability = "/stock/simulator?tab=sustainability"
 @param String simulatorTabHrefMonthlyDividend = "/stock/simulator?tab=monthly-dividend"
@@ -126,10 +124,7 @@
 
 @template._layout.stockLayout(
 	pageTitle = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	contentStock = @`
 		<div id="stockSimulatorApp" class="space-y-6">
 			@if(sustainabilityTab)

@@ -16,6 +16,7 @@ import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import io.github.luversof.boot.context.support.MessageUtil;
+import net.luversof.web.gate.view.PageContext;
 
 /**
  * 월배당 시뮬레이터의 "스냅샷 이후 보유 수량이 바뀐 종목 N개" 경고.
@@ -50,7 +51,7 @@ class SimulatorStaleQuantityWarningTest {
 
   private String render(long staleCount, String currentTotal) {
     Map<String, Object> model = new HashMap<>();
-    model.put("isAuthenticated", true);
+    model.put("ctx", PageContext.of(true, "probe", "local"));
     model.put("simulatorTab", "monthly-dividend");
     model.put("monthlyDividendStaleQuantityCount", staleCount);
     model.put("monthlyDividendCurrentQuantityTotal", new BigDecimal(currentTotal));

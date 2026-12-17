@@ -1,12 +1,10 @@
 @import net.luversof.web.gate.util.CspNonceHolder
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
 @param gg.jte.Content content
 @param String title = "Bluesky"
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param boolean hideHamburger = false
 <%-- 금액 숨김 토글을 머리 막대에 낼지(주식 화면만, 사용자 요청 2026-10-01). 토글이 없는 화면에서는 숨김 상태도 걸지 않는다 -
      끌 단추가 없는데 금액만 흐려지면 안 된다. --%>
@@ -143,7 +141,7 @@
 	<a href="#mainContent"
 	   class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-box focus:bg-primary focus:text-primary-content focus:shadow-lg">${MessageUtil.getMessage("common.label.skip.to.content")}</a>
 
-	@template._components.body.navbar.navbar(isAuthenticated = isAuthenticated, username = username, loginUrl = loginUrl, profile = profile, hideHamburger = hideHamburger, showHideAmounts = showHideAmounts)
+	@template._components.body.navbar.navbar(isAuthenticated = ctx.isAuthenticated(), username = ctx.username(), loginUrl = ctx.loginUrl(), profile = ctx.profile(), hideHamburger = hideHamburger, showHideAmounts = showHideAmounts)
 
 	<%-- 본문 랜드마크. 없으면 화면 낭독기에서 "본문으로 건너뛰기"가 동작하지 않는다
 	     (실측: 주식 8개 화면 모두 main 랜드마크 0개). --%>

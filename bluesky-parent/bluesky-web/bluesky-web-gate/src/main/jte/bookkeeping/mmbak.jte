@@ -1,9 +1,8 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book
+@import net.luversof.web.gate.view.PageContext
 @param Book book
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 편한가계부 백업 동기화: 파일 고르기 → 미리보기(dryRun) → 반영. 같은 폼의 두 단추가 htmx 로 같은 파일을 보내고 결과 조각만 바꾼다. --%>
 !{ String title = BookkeepingView.msg("bookkeeping.mmbak.title"); }
@@ -13,9 +12,7 @@
 	bookId = book.id(),
 	bookName = book.name(),
 	active = "settings",
-	isAuthenticated = isAuthenticated,
-	username = username,
-	profile = profile,
+	ctx = ctx,
 	content = @`
 		<%-- 폼 화면: 화면 폭 전부면 입력칸과 문장이 너무 길어진다 --%>
 		<div class="max-w-4xl">

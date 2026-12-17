@@ -1,10 +1,8 @@
 @import net.luversof.web.gate.poe2.dto.Poe2
 @import io.github.luversof.boot.context.support.MessageUtil
+@import net.luversof.web.gate.view.PageContext
 
-@param boolean isAuthenticated = false
-@param String username = ""
-@param String loginUrl = "https://user.web.bluesky.local/login/redirect"
-@param String profile = "local"
+@param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param Poe2.Meta meta = null
 @param String startAscendancy = ""
 @param String startSkill = ""
@@ -16,10 +14,7 @@
 <%-- PoE2 빌드 — PoB(PoE2) 코드 붙여 넣기 → 요약(htmx). 코드가 커서 POST(form 본문)로 보낸다. --%>
 @template._layout.poeLayout(
 	title = pageTitle,
-	isAuthenticated = isAuthenticated,
-	username = username,
-	loginUrl = loginUrl,
-	profile = profile,
+	ctx = ctx,
 	menu = "poe2",
 	contentPoe = @`
 		<div class="space-y-4">
