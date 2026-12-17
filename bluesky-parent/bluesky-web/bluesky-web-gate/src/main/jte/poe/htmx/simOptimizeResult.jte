@@ -740,10 +740,10 @@
 			<div class="flex flex-wrap items-center gap-1.5">
 				<span class="text-xs font-semibold text-base-content/60 mr-1">${net.luversof.web.gate.poe.PoeText.isKorean() ? "판테온(채택)" : "Pantheon (picked)"}</span>
 				@if(!pjMajor.isBlank())
-					<span class="badge badge-secondary badge-outline badge-sm">${pjMajor}</span>
+					<span class="badge badge-outline badge-sm">${pjMajor}</span>
 				@endif
 				@if(!pjMinor.isBlank())
-					<span class="badge badge-secondary badge-outline badge-sm">${pjMinor}</span>
+					<span class="badge badge-outline badge-sm">${pjMinor}</span>
 				@endif
 			</div>
 		@endif
@@ -858,7 +858,7 @@
 							String nodeCount = parts.length > 2 ? parts[2] : "";
 						}
 						<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm [overflow-wrap:anywhere]">
-							<span class="badge badge-secondary badge-outline badge-sm shrink-0 w-16 justify-center">${sizeLabel}</span>
+							<span class="badge badge-outline badge-sm shrink-0 w-16 justify-center">${sizeLabel}</span>
 							<span class="text-base-content/80">${nodeCount}${net.luversof.web.gate.poe.PoeText.isKorean() ? "노드" : ""}@if(parts.length > 4 && !parts[4].isBlank()) ·
 								@for(String notable : parts[4].split("[|]"))
 									<a class="link-hover underline decoration-dotted" href="/poe/clusters?q=${java.net.URLEncoder.encode(notable, java.nio.charset.StandardCharsets.UTF_8)}" title="${net.luversof.web.gate.poe.PoeText.isKorean() ? "클러스터 주요 스킬 사전에서 보기" : "Open in cluster notables"}">${notable}</a>

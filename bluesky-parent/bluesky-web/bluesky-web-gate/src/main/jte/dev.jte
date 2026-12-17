@@ -109,7 +109,6 @@
 			<div class="flex flex-wrap items-center gap-2">
 				<span class="badge">default</span>
 				<span class="badge badge-primary">primary</span>
-				<span class="badge badge-secondary">secondary</span>
 				<span class="badge badge-info">info</span>
 				<span class="badge badge-success">success</span>
 				<span class="badge badge-error">error</span>

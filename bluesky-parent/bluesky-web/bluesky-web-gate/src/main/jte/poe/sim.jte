@@ -81,7 +81,7 @@
 								<span class="badge badge-sm badge-outline border-sky-400 text-sky-300">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.sim.opt.fixedtree.masteries"), masteries.split(",").length)}</span>
 							@endif
 							@if(!clusters.isBlank())
-								<span class="badge badge-sm badge-secondary badge-outline">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.sim.opt.fixedtree.clusters"), clusters.split(",").length)}</span>
+								<span class="badge badge-sm badge-outline">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.sim.opt.fixedtree.clusters"), clusters.split(",").length)}</span>
 							@endif
 							@if(!jewels.isBlank())
 								<span class="badge badge-sm badge-accent badge-outline">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.sim.opt.fixedtree.jewels"), jewels.split(",").length)}</span>

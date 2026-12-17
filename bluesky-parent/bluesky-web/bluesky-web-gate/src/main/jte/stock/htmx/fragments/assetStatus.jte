@@ -155,7 +155,7 @@
 					<div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
 						<div class="flex flex-wrap items-center gap-2">
 							<h3 class="text-sm font-semibold">${accountSelectionSummaryLabel}</h3>
-							<span class="badge badge-secondary badge-outline badge-sm" data-account-selection-count>${accountSelectionSummaryLabel}</span>
+							<span class="badge badge-outline badge-sm" data-account-selection-count>${accountSelectionSummaryLabel}</span>
 						</div>
 						<button type="button" class="btn btn-xs self-start btn-outline" data-account-selection-clear>${stockSelectionClearLabel}</button>
 					</div>

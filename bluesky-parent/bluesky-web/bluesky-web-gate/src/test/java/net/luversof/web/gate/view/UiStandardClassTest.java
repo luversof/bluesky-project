@@ -212,4 +212,23 @@ class UiStandardClassTest {
         .as("TB1: tabs tabs-box w-full bg-base-200/70 p-1")
         .isEmpty();
   }
+
+  /** 공통 CSS 에서 뺀 회색 secondary 변형(2026-12-17) - 정의가 없어 맨 모양으로 그려지므로 다시 쓰지 않는다. */
+  @Test
+  void 지운_secondary_변형을_쓰지_않는다() throws IOException {
+    Pattern removed = Pattern.compile("\\b(btn|badge)-secondary\\b");
+    List<String> found = new ArrayList<>();
+    for (Path root : List.of(Path.of("src/main/jte"), Path.of("src/main/frontend/src"))) {
+      try (Stream<Path> walk = Files.walk(root)) {
+        for (Path p : walk.filter(x -> x.toString().matches(".*\\.(jte|ts)$")).toList()) {
+          if (removed.matcher(Files.readString(p, StandardCharsets.UTF_8)).find()) {
+            found.add(p.toString());
+          }
+        }
+      }
+    }
+    assertThat(found)
+        .as("btn-secondary · badge-secondary 는 없다 - 보조 동작은 btn-outline, 무채 배지는 맨 .badge")
+        .isEmpty();
+  }
 }

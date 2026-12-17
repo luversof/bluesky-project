@@ -15,7 +15,8 @@
 		   (실측 32px 단추에서 대문자 가운데 17px, 아이콘 16px - 사용자 12-15). 글자는 이름 없는 flex 항목이라 text-box 가 먹지 않아 여백으로 맞추고, 아이콘은 아래 .btn > svg 로 제자리 */
 		padding-block-end: 2px;
 		font-size: 0.875rem;
-		font-weight: 600;
+		/* 500 - 단추 · 탭 · 제목이 모두 600 이면 위계가 굵기에만 기댄다(2026-12-17 unslop) */
+		font-weight: 500;
 		line-height: 1;
 		border-radius: var(--radius-field);
 		/* 기본 단추는 입력칸과 같은 표면 · 경계선(배경과 3:1, --color-control-line). 예전 옅은 회색 바탕(base-200) 은 흰 배경과

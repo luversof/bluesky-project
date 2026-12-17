@@ -31,7 +31,7 @@
 			<span class="text-sm text-base-content/60 mr-1">${"Jewel".equals(mods.itemClass()) || "AbyssJewel".equals(mods.itemClass()) ? (ko ? "주얼 종류" : "Jewel type") : (ko ? "능력치 변형" : "Attribute")}</span>
 			@for(var v : mods.variants())
 				!{ String url = "/poe/mods?itemClass=" + clsEnc + "&variant=" + v.key() + "&influence=" + mods.influence(); }
-				<a class="poe-chip badge ${v.key().equals(mods.variant()) ? "badge-secondary" : "badge-ghost"} cursor-pointer"
+				<a class="poe-chip badge ${v.key().equals(mods.variant()) ? "poe-chip-active" : "badge-ghost"} cursor-pointer"
 				   href="${url}"
 				   hx-get="/poe/htmx/mods?itemClass=${clsEnc}&variant=${v.key()}&influence=${mods.influence()}"
 				   hx-target="#poeModBody" hx-swap="innerHTML" hx-push-url="${url}">

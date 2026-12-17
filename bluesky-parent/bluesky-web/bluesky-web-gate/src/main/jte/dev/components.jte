@@ -70,24 +70,21 @@
 			<%-- ===== badge.css ===== --%>
 			<section aria-labelledby="cmp-badge" class="space-y-3">
 				<h2 id="cmp-badge" class="text-lg font-semibold">badge.css <code class="text-sm font-normal text-base-content/60">.badge</code></h2>
-				<%-- ghost 는 색과 섞으면 색이 지워져(뒤에 정의) 일곱 개가 모두 같은 회색이었다 - 색 없는 한 벌만 아래 크기 줄에 둔다(2026-12-17) --%>
-				@for(var v : List.of("", "badge-outline"))
-					<div class="${box}">
-						<span class="text-xs text-base-content/60 w-24">${v.isEmpty() ? "채움" : v}</span>
-						<span class="badge ${v}">기본</span>
-						<span class="badge ${v} badge-primary">primary</span>
-						<span class="badge ${v} badge-success">success</span>
-						<span class="badge ${v} badge-warning">warning</span>
-						<span class="badge ${v} badge-error">error</span>
-						<span class="badge ${v} badge-info">info</span>
-						<span class="badge ${v} badge-neutral">neutral</span>
-					</div>
-				@endfor
+				<%-- 의미색은 -outline 이 없어도 옅은 바탕 + 색 글자, 꽉 찬 바탕은 neutral 하나. ghost 는 맨 .badge 와 같은 모양의 옛 이름(2026-12-17 unslop) --%>
+				<div class="${box}">
+					<span class="badge">기본</span>
+					<span class="badge badge-primary">primary</span>
+					<span class="badge badge-success">success</span>
+					<span class="badge badge-warning">warning</span>
+					<span class="badge badge-error">error</span>
+					<span class="badge badge-info">info</span>
+					<span class="badge badge-neutral">neutral</span>
+				</div>
 				<div class="${box}">
 					<span class="badge badge-xs">badge-xs</span>
 					<span class="badge badge-sm">badge-sm</span>
 					<span class="badge">기본</span>
-					<span class="badge badge-ghost">badge-ghost</span>
+					<span class="badge badge-lg">badge-lg</span>
 				</div>
 			</section>
 

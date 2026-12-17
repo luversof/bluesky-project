@@ -10,7 +10,7 @@
 	.checkbox-sm { width: 1rem; height: 1rem; }
 	.checkbox:checked { background-color: var(--color-primary); border-color: var(--color-primary);
 		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.5'%3e%3cpath d='M3 8l3.5 3.5L13 4.5'/%3e%3c/svg%3e");
-		background-repeat: no-repeat; background-position: center; background-size: 0.9rem; }
+		background-repeat: no-repeat; background-position: center; background-size: 0.875rem; }
 	/* 다크의 기본색은 밝은 파랑이라 흰 표시가 흐리다(2.5:1) - 단추 글자(primary-content)와 같은 어두운 색으로 */
 	[data-theme="dark"] .checkbox:checked {
 		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2307101f' stroke-width='2.5'%3e%3cpath d='M3 8l3.5 3.5L13 4.5'/%3e%3c/svg%3e"); }
@@ -19,12 +19,13 @@
 		border-radius: 9999px; background-color: var(--color-base-300); cursor: pointer; transition: background-color .15s;
 	}
 	.toggle-xs { width: 2rem; height: 1rem; }
-	.toggle::before { content: ""; position: absolute; top: 50%; left: 0.15rem; transform: translateY(-50%);
-		width: 1.2rem; height: 1.2rem; border-radius: 9999px; background: #fff; transition: left .15s; }
-	.toggle-xs::before { width: 0.8rem; height: 0.8rem; }
+	/* 손잡이 20px(xs 12px), 양옆 2px. 켜면 translate 로 옮긴다 - left 를 움직이면 매 프레임 배치를 다시 한다(2026-12-17 unslop) */
+	.toggle::before { content: ""; position: absolute; top: 50%; left: 0.125rem; transform: translateY(-50%);
+		width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: #fff; transition: translate .15s; }
+	.toggle-xs::before { width: 0.75rem; height: 0.75rem; }
 	.toggle:checked { background-color: var(--color-primary); }
 	.toggle:checked::before { background: var(--color-primary-content); }
 	:is(.checkbox, .toggle):disabled { opacity: .45; cursor: not-allowed; }
-	.toggle:checked::before { left: calc(100% - 1.35rem); }
-	.toggle-xs:checked::before { left: calc(100% - 0.9rem); }
+	.toggle:checked::before { translate: 1.5rem 0; }
+	.toggle-xs:checked::before { translate: 1rem 0; }
 }

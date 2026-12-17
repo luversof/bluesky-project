@@ -49,7 +49,7 @@
 			@if(hasWindow)
 			<%-- 아주 좁은 화면에서는 줄바꿈을 허용한다. nowrap + shrink-0 이면 이 배지가 카드의 최소 폭을
 				 라벨 길이만큼 밀어 화면 밖으로 나간다(실측: 영어 320px 에서 29px). --%>
-			<span class="badge badge-sm ${nextWindowIsMid ? "badge-info" : "badge-secondary"} badge-outline shrink-0 whitespace-nowrap max-sm:shrink max-sm:whitespace-normal max-sm:h-auto">${nextWindowLabel}@if(nextPayDateLabel != null && !nextPayDateLabel.isEmpty()) · ${nextPayDateLabel}@endif</span>
+			<span class="badge badge-sm ${nextWindowIsMid ? "badge-info" : ""} badge-outline shrink-0 whitespace-nowrap max-sm:shrink max-sm:whitespace-normal max-sm:h-auto">${nextWindowLabel}@if(nextPayDateLabel != null && !nextPayDateLabel.isEmpty()) · ${nextPayDateLabel}@endif</span>
 			@endif
 		</div>
 		<a href="/stock/dividend" class="link link-hover text-xs shrink-0">${dividendMenuLabel} <span aria-hidden="true">→</span></a>

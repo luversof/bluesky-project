@@ -294,20 +294,16 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	}
 
 	/* 첫 화면의 주 지표 카드. 흰 카드가 줄줄이 놓이면 어디가 제일 중요한지 보이지 않는다
-	   - 옅은 브랜드 색을 깔고 위쪽에 얇은 강조선을 둬서 한 장만 도드라지게 한다. */
+	   - 위쪽에 얇은 강조선을 둬서 한 장만 도드라지게 한다. */
 	/* 강조선은 배경 층으로 그린다. 예전엔 ::before 막대를 카드의 overflow: hidden 으로 둥근 모서리에 맞춰 잘랐는데, 그 overflow 가
 	   카드 안 툴팁(총자산 설명 · 통합손익 계산 내역)까지 카드 가장자리에서 잘랐다(사용자 보고 2026-10-21). 배경은 모서리 곡선을
 	   저절로 따른다 - 막대 층은 padding-box 로 잘라 예전처럼 테두리 안쪽 곡선을 따른다. 카드에 overflow 를 다시 걸지 말 것. */
 	.hero-card {
-		background-image:
-			linear-gradient(var(--color-primary), var(--color-primary)),
-			linear-gradient(160deg,
-				color-mix(in oklch, var(--color-primary) 7%, var(--color-base-100)) 0%,
-				var(--color-base-100) 58%);
-		background-size: 100% 3px, auto;
-		background-repeat: no-repeat, repeat;
-		background-clip: padding-box, border-box;
-		border-color: color-mix(in oklch, var(--color-primary) 18%, var(--color-surface-line));
+		/* 강조선 한 줄만. 예전엔 옅은 브랜드 색 그라데이션 바탕 · 브랜드 색 테두리도 깔았다 - 표면은 다른 카드와 같게 두고 선 하나로 고른다(2026-12-17 unslop) */
+		background-image: linear-gradient(var(--color-primary), var(--color-primary));
+		background-size: 100% 3px;
+		background-repeat: no-repeat;
+		background-clip: padding-box;
 	}
 
 	/* 구역 제목. 14px 굵은 글자 한 줄이라 본문 소제목과 구분이 안 됐다 - 앞에 짧은 강조 막대를 둔다.
@@ -315,7 +311,7 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	/* 상세 화면처럼 구역 이동 막대(data-page-section)는 두지 않는 곳도 같은 모양을 쓴다 - .section-title(2026-12-02). */
 	:is(h2, h3):is([data-page-section], .section-title) {
 		display: flex; align-items: center; gap: 0.5rem;
-		font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em;
+		font-size: 0.9375rem; font-weight: 600;
 	}
 	:is(h2, h3):is([data-page-section], .section-title)::before {
 		content: ""; flex: none; width: 3px; height: 1.05em; border-radius: 999px;
@@ -1397,16 +1393,11 @@ html.poe-alt .poe-kw-hint,
 	max-width: 100%;
 	overflow-wrap: anywhere;
 }
-/* 배경/글자색은 활성 badge 변형이 아닐 때만 — 무조건 덮으면 badge-secondary/accent(선택 활성)가
+/* 배경/글자색은 활성 표시가 아닐 때만 — 무조건 덮으면 poe-chip-active/badge-accent(선택 활성)가
    ghost 와 똑같아 보인다(변형/영향력 탭 "선택 안 됨" 사용자 보고의 원인) */
-.poe-chip:not(.badge-secondary):not(.badge-accent):not(.badge-primary):not(.poe-chip-active) {
+.poe-chip:not(.badge-accent):not(.badge-primary):not(.poe-chip-active) {
 	background: var(--color-base-100, transparent);
 	color: var(--color-base-content, inherit);
-}
-.poe-chip.badge-secondary {
-	background: var(--color-secondary, #f000b8);
-	border-color: var(--color-secondary, #f000b8);
-	color: var(--color-secondary-content, #fff);
 }
 .poe-chip.badge-accent {
 	background: var(--color-accent, #37cdbe);
@@ -1628,10 +1619,8 @@ tr.sim-tint-depleted > td {
 	margin-inline: 0.25rem;
 }
 .stock-sidebar .sidebar-link.text-primary {
-	background-image: linear-gradient(90deg,
-		color-mix(in oklch, var(--color-primary) 16%, transparent),
-		color-mix(in oklch, var(--color-primary) 7%, transparent));
-	box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-primary) 18%, transparent);
+	/* 지금 메뉴: 한 단계 옅은 바탕 + 왼쪽 막대. 예전 그라데이션 · 테두리 고리는 뺐다(2026-12-17 unslop) */
+	background-color: color-mix(in oklch, var(--color-primary) 10%, transparent);
 }
 .stock-sidebar .sidebar-link.text-primary::before {
 	content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);

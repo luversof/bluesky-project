@@ -888,7 +888,7 @@
 			const special = m.special ? specialDefs[m.special] : undefined;
 			if (special) {
 				const sb = document.createElement("span");
-				sb.className = "badge badge-secondary badge-xs whitespace-nowrap";
+				sb.className = "badge badge-xs whitespace-nowrap";
 				sb.textContent = uiKo ? special.ko : special.en;
 				sb.title = special.title[uiKo ? 0 : 1] || "";
 				badges.appendChild(sb);
