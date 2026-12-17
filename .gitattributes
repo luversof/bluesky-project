@@ -1,0 +1,2 @@
+# git hook 은 sh 가 읽는다 - CRLF 면 #!/bin/sh\r 로 깨진다
+.githooks/* text eol=lf

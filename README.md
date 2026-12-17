@@ -21,6 +21,12 @@ GitHub, Kakao 등의 OAuth2 Provider를 통한 소셜 로그인을 지원합니�
 
 ### 실행 방법
 
+0. **git hook 연결 (PC 마다 한 번)**
+   ```bash
+   git config core.hooksPath .githooks
+   ```
+   커밋 · pull · 브랜치 이동으로 `bluesky-client-common` 이 바뀌면 `~/.m2` 에 설치한다(모듈만 따로 시험할 때 옛 jar 를 쓰지 않게).
+
 1. **데이터베이스 스키마 생성**
    ```sql
    -- OAuth2 Client 토큰 저장용 테이블
