@@ -28,9 +28,10 @@ class TableTotalRowColspanTest {
 
   private String footer(Path path) throws IOException {
     String template = Files.readString(path, StandardCharsets.UTF_8);
-    int from = template.indexOf("<tfoot>");
-    assertThat(from).as(path + " 에 tfoot 이 없다").isGreaterThan(0);
-    return template.substring(from, template.indexOf("</tfoot>", from));
+    // 합계 줄은 tableCard 의 foot 칸에 있다(2026-12-17).
+    int from = template.indexOf("foot = @`");
+    assertThat(from).as(path + " 에 tableCard foot 이 없다").isGreaterThan(0);
+    return template.substring(from, template.indexOf("`)", from));
   }
 
   @Test

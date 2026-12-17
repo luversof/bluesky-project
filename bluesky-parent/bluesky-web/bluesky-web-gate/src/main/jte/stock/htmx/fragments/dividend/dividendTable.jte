@@ -82,13 +82,9 @@
 		</summary>
 
 		<%-- 표 기준 B3(2026-11-10): 표는 카드 안에 둔다 - 공용 tableCard. id 는 htmx 가 목록을 갈아 끼우는 자리라 그대로. --%>
-		@template._components.card(id = "dividendListContainer", cssClass = "relative mt-2", bodyClass = "p-0 gap-0", body = @`
-			<div class="flex-1 min-h-0 overflow-x-auto table-head-sticky-xl">
-				<table class="table data-table w-full table-pin-rows pin-top-nav" aria-label="${detailSummaryLabel}">
-					<%-- 정렬 머리는 <th> 에 hx-get 만 있어 마우스 전용이었다(실측 2026-09-09: 포커스 불가). tabindex 로 닿게 하고(Enter/Space 는 common.ts),
-					     정렬 상태는 ▲▼ 글자 외에 aria-sort 로도 알린다. --%>
-					<thead>
-					<tr>
+		<%-- 정렬 머리는 <th> 에 hx-get 만 있어 마우스 전용이었다(실측 2026-09-09: 포커스 불가). tabindex 로 닿게 하고(Enter/Space 는 common.ts),
+		     정렬 상태는 ▲▼ 글자 외에 aria-sort 로도 알린다. --%>
+		@template._components.ui.tableCard(id = "dividendListContainer", label = detailSummaryLabel, cssClass = "relative mt-2", bodyClass = "p-0 gap-0", scrollClass = "flex-1 min-h-0 overflow-x-auto table-head-sticky-xl", tableClass = "table data-table w-full table-pin-rows pin-top-nav", head = @`
 						@template.stock.htmx.fragments.components.sortHeader(field = "payDate", label = dateLabel, cellClass = "cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/dividend/list", fragmentId = "dividendListFragment", formId = "dividendSearchForm")
 						@template.stock.htmx.fragments.components.sortHeader(field = "stockItemName", label = stockNameLabel, cellClass = "cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/dividend/list", fragmentId = "dividendListFragment", formId = "dividendSearchForm")
 						@template.stock.htmx.fragments.components.sortHeader(field = "accountName", label = accountLabel, cellClass = "cursor-pointer hover:bg-base-300 hidden sm:table-cell", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/dividend/list", fragmentId = "dividendListFragment", formId = "dividendSearchForm")
@@ -100,9 +96,7 @@
 						<th scope="col" class="text-right hidden xl:table-cell print:table-cell">${basisCostLabel}</th>
 						<th scope="col" class="text-right">${yieldOnBasisCostLabel}</th>
 						@template.stock.htmx.fragments.components.sortHeader(field = "taxableAmount", label = taxableAmountLabel, cellClass = "text-right cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/dividend/list", fragmentId = "dividendListFragment", formId = "dividendSearchForm")
-					</tr>
-					</thead>
-					<tbody>
+		`, rows = @`
 					@for(DividendView item : dividendList)
 					<tr>
 						<td class="whitespace-nowrap date-whole">${item.payDate() != null ? dateFormatter.format(StockZoneUtil.recordedDate(item.payDate(), zone)) : ""}</td>
@@ -123,8 +117,7 @@
 					@if(dividendList == null || dividendList.isEmpty())
 					@template._components.emptyState(message = noDividendHistoryLabel, action = widenRangeAction ? @`@template._components.ui.widenRangeButton()` : null, colspan = 11, padding = "py-10")
 					@endif
-					</tbody>
-					<tfoot>
+		`, foot = @`
 						<tr class="font-semibold bg-base-200">
 							<%-- 합계 라벨의 colspan 은 고정인데 그 범위 안의 계좌 열은 sm 미만에서 숨는다. 그대로 두면 합계 줄이 헤더보다
 						     한 칸 넓어져 값이 다른 열 밑에 붙는다 - 실측 2026-09-11 375px: 헤더 보임 6 칸인데 합계 줄은 7 칸.
@@ -140,9 +133,5 @@
 							<td class="text-right" aria-label="${noTotalTitle}"><span class="tooltip" aria-hidden="true" data-tip="${noTotalTitle}">-</span></td>
 							<td class="text-right amount-value">@if(totalTaxableAmount == null || totalTaxableAmount.signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(totalTaxableAmount)}@endif</td>
 						</tr>
-					</tfoot>
-				</table>
-			</div>
-
 		`)
 	</details>

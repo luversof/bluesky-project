@@ -286,10 +286,10 @@ class TableHeadStickyTest {
 
     assertThat(boxOf(item, "stock.page.trade.title"))
         .as("종목 상세 매매 33 행 1147px")
-        .contains("<div class=\"overflow-x-auto table-head-sticky-xl\">");
+        .contains("scrollClass = \"overflow-x-auto table-head-sticky-xl\"");
     assertThat(boxOf(item, "stock.page.dividend.title"))
         .as("종목 상세 배당 49 행 1663px")
-        .contains("<div class=\"overflow-x-auto table-head-sticky-xl\">");
+        .contains("scrollClass = \"overflow-x-auto table-head-sticky-xl\"");
     assertThat(boxOf(item, "stock.item.detail.account.holdings.title"))
         .as("계좌별 보유 표는 계좌 수만큼(5 행)이라 짧다 - 계좌 상세의 보유 표처럼 안 붙인다")
         .doesNotContain("table-head-sticky-xl");
@@ -312,6 +312,10 @@ class TableHeadStickyTest {
     int at = template.indexOf(messageKey);
     while (at >= 0) {
       String before = template.substring(Math.max(0, at - 120), at);
+      // tableCard 는 표 이름(label)을 앞에, 상자 클래스(scrollClass)를 뒤에 받는다(2026-12-17).
+      if (before.contains("tableCard(label = ")) {
+        return template.substring(at, Math.min(template.length(), at + 300));
+      }
       if (before.contains("aria-label")) {
         return template.substring(Math.max(0, at - 400), at);
       }

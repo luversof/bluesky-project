@@ -26,11 +26,7 @@
 		     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
 		@template._components.emptyState(message = MessageUtil.getMessage(emptyKey), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
 	@else
-		@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
-			<div class="overflow-x-auto table-head-sticky-xl">
-			<table class="table data-table w-full table-pin-rows pin-top-nav" data-sortable aria-label="${MessageUtil.getMessage("stock.page.dividend.title")}">
-				<thead>
-					<tr>
+		@template._components.ui.tableCard(label = MessageUtil.getMessage("stock.page.dividend.title"), cssClass = "", bodyClass = "p-0 gap-0", scrollClass = "overflow-x-auto table-head-sticky-xl", tableClass = "table data-table w-full table-pin-rows pin-top-nav", sortable = true, head = @`
 						<th scope="col">${MessageUtil.getMessage("common.label.date")}</th>
 						@if(stockNameById != null)
 							<th scope="col">${MessageUtil.getMessage("stock.account.detail.col.stock")}</th>
@@ -38,9 +34,7 @@
 						<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.item.detail.div.gross")}</th>
 						<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.item.detail.div.tax")}</th>
 						<th scope="col" class="text-right">${MessageUtil.getMessage("stock.item.detail.div.net")}</th>
-					</tr>
-				</thead>
-				<tbody>
+		`, rows = @`
 					@for(DividendResponse dividend : dividends)
 						!{ boolean dividendTaxZero = dividend.tax() == null || dividend.tax().signum() == 0; }
 						<tr>
@@ -53,9 +47,6 @@
 							<td class="text-right font-semibold amount-value text-dividend">${String.format("%,d", StockFormatUtil.displayWon(dividend.netAmount()))}</td>
 						</tr>
 					@endfor
-				</tbody>
-			</table>
-			</div>
 		`)
 	@endif
 </div>

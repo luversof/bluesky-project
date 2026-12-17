@@ -67,11 +67,7 @@
 		</summary>
 
 		<%-- 표 기준 B3(2026-11-10): 표는 카드 안에 둔다 - 공용 tableCard. id 는 htmx 가 목록을 갈아 끼우는 자리라 그대로. --%>
-		@template._components.card(id = "tradeListContainer", cssClass = "relative mt-2", bodyClass = "p-0 gap-0", body = @`
-			<div class="flex-1 min-h-0 overflow-x-auto table-head-sticky-xl">
-				<table class="table data-table w-full table-pin-rows pin-top-nav" aria-label="${detailListLabel}">
-					<thead>
-					<tr>
+		@template._components.ui.tableCard(id = "tradeListContainer", label = detailListLabel, cssClass = "relative mt-2", bodyClass = "p-0 gap-0", scrollClass = "flex-1 min-h-0 overflow-x-auto table-head-sticky-xl", tableClass = "table data-table w-full table-pin-rows pin-top-nav", head = @`
 						@template.stock.htmx.fragments.components.sortHeader(field = "tradeDate", label = dateLabel, cellClass = "cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/trade/list", fragmentId = "tradeListFragment", formId = "tradeSearchForm")
 						<th scope="col">${typeLabel}</th>
 						@template.stock.htmx.fragments.components.sortHeader(field = "stockItemName", label = stockLabel, cellClass = "cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/trade/list", fragmentId = "tradeListFragment", formId = "tradeSearchForm")
@@ -85,9 +81,7 @@
 						@template.stock.htmx.fragments.components.sortHeader(field = "fee", label = feeLabel, cellClass = "text-right cursor-pointer hover:bg-base-300 hidden min-[1300px]:table-cell print:table-cell", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/trade/list", fragmentId = "tradeListFragment", formId = "tradeSearchForm")
 						<th scope="col" class="text-right hidden min-[1300px]:table-cell print:table-cell">${tradingTaxLabel}</th>
 						@template.stock.htmx.fragments.components.sortHeader(field = "realizedProfit", label = realizedProfitLabel, cellClass = "text-right cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/trade/list", fragmentId = "tradeListFragment", formId = "tradeSearchForm")
-					</tr>
-					</thead>
-					<tbody>
+		`, rows = @`
 					@for(TradeResponse trade : tradeList)
 					<tr>
 						<td class="whitespace-nowrap">${trade.tradeDate() != null ? dateFormatter.format(StockZoneUtil.recordedDate(trade.tradeDate(), zone)) : ""}</td>
@@ -114,8 +108,7 @@
 					@if(tradeList == null || tradeList.isEmpty())
 					@template._components.emptyState(message = noTradeDataLabel, action = widenRangeAction ? @`@template._components.ui.widenRangeButton()` : null, colspan = 10, padding = "py-10")
 					@endif
-					</tbody>
-					<tfoot>
+		`, foot = @`
 						<tr class="font-semibold bg-base-200">
 							<%-- 합계 라벨의 colspan 은 고정인데 그 범위 안의 계좌 열은 sm 미만에서 숨는다. 그대로 두면 합계 줄이 헤더보다
 						     한 칸 넓어져 값이 다른 열 밑에 붙는다 - 실측 2026-09-11 375px: 헤더 보임 7 칸인데 합계 줄은 8 칸.
@@ -130,9 +123,5 @@
 								${totalRealizedProfit != null ? StockFormatUtil.signedWon(StockFormatUtil.displayWon(totalRealizedProfit)) : "0"}
 							</td>
 						</tr>
-					</tfoot>
-				</table>
-			</div>
-
 		`)
 	</details>

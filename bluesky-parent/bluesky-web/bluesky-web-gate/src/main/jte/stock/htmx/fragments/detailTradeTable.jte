@@ -25,11 +25,7 @@
 		     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
 		@template._components.emptyState(message = MessageUtil.getMessage(emptyKey), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
 	@else
-		@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
-			<div class="overflow-x-auto table-head-sticky-xl">
-			<table class="table data-table w-full table-pin-rows pin-top-nav" data-sortable aria-label="${MessageUtil.getMessage("stock.page.trade.title")}">
-				<thead>
-					<tr>
+		@template._components.ui.tableCard(label = MessageUtil.getMessage("stock.page.trade.title"), cssClass = "", bodyClass = "p-0 gap-0", scrollClass = "overflow-x-auto table-head-sticky-xl", tableClass = "table data-table w-full table-pin-rows pin-top-nav", sortable = true, head = @`
 						<th scope="col">${MessageUtil.getMessage("common.label.date")}</th>
 						@if(stockNameById != null)
 							<th scope="col">${MessageUtil.getMessage("stock.account.detail.col.stock")}</th>
@@ -40,9 +36,7 @@
 						<th scope="col" class="text-right">${MessageUtil.getMessage("stock.item.detail.col.amount")}</th>
 						<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.item.detail.col.fees")}</th>
 						<th scope="col" class="text-right">${MessageUtil.getMessage("stock.profit.realized")}</th>
-					</tr>
-				</thead>
-				<tbody>
+		`, rows = @`
 					@for(TradeResponse trade : trades)
 						!{boolean isBuy = trade.type() == TradeType.BUY;}
 						!{long fees = (trade.fee() != null ? trade.fee().longValue() : 0) + (trade.tax() != null ? trade.tax().longValue() : 0);}
@@ -59,9 +53,6 @@
 							<td class="text-right amount-value ${!isBuy && trade.realizedProfit() != null ? StockFormatUtil.amountTone(trade.realizedProfit()) : "opacity-40"} tooltip" data-tip="${!isBuy && trade.realizedProfit() != null ? null : MessageUtil.getMessage("stock.trade.realized.none.buy")}" aria-label="${!isBuy && trade.realizedProfit() != null ? null : MessageUtil.getMessage("stock.trade.realized.none.buy")}">${!isBuy && trade.realizedProfit() != null ? StockFormatUtil.signedWon(StockFormatUtil.displayWon(trade.realizedProfit())) : "-"}</td>
 						</tr>
 					@endfor
-				</tbody>
-			</table>
-			</div>
 		`)
 	@endif
 </div>

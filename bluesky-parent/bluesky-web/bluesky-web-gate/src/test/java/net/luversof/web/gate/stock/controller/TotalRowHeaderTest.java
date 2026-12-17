@@ -115,8 +115,9 @@ class TotalRowHeaderTest {
   void 날짜로_시작하는_목록은_그대로_둔다() throws IOException {
     for (String name : new String[] {"trade/tradeDetailList.jte", "dividend/dividendTable.jte"}) {
       String template = Files.readString(FRAGMENTS.resolve(name), StandardCharsets.UTF_8);
-      int body = template.indexOf("<tbody>");
-      String block = template.substring(body, template.indexOf("</tbody>", body));
+      // 목록 행은 tableCard 의 rows 칸이다(2026-12-17).
+      int body = template.indexOf("rows = @`");
+      String block = template.substring(body, template.indexOf("foot = @`", body));
       assertThat(block).as(name + " 의 목록 행에 행 머리글을 달면 안 된다").doesNotContain("<th scope=\"row\"");
     }
   }

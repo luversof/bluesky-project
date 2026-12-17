@@ -3,7 +3,7 @@
      표 이름(aria-label)은 label, 없으면 카드 제목이다(TableAccessibleNameTest). 스크롤 래퍼는 넘칠 때만 common.ts syncScrollableFocus 가 tabindex 를 단다.
      head 는 <th> 칸들만, rows 는 <tr> 줄들만, foot 은 합계 <tr> 줄들만 넘긴다.
      제목 없이 표만 꽉 채우는 카드는 title 을 빼고 bodyClass = "p-0 gap-0", cssClass = "overflow-x-auto"(모서리 자르기), scrollClass = "".
-     표에 data-* 표식 · 붙는 머리(table-pin-rows)가 필요하거나 표가 둘 이상이면 아직은 card 안에 손으로 쓴다. --%>
+     붙는 머리는 tableClass 에 table-pin-rows 를 넣는다. 표에 data-sortable 밖의 data-* 표식이 필요하거나 표가 둘 이상이면 아직은 card 안에 손으로 쓴다. --%>
 @param gg.jte.Content head
 @param gg.jte.Content rows
 @param String title = null
@@ -26,11 +26,13 @@
 @param String tableClass = "table data-table"
 @param String scrollClass = "overflow-x-auto"
 @param String id = null
+<%-- sortable: 표에 data-sortable 을 달아 tableSort.ts 의 머리 눌러 정렬을 켠다 --%>
+@param boolean sortable = false
 
 @template._components.card(title = title, help = help, actions = actions, cssClass = cssClass, bodyClass = bodyClass, id = id, body = @`
 	@if(intro != null)${intro}@endif
 	<div class="${scrollClass}">
-		<table class="${tableClass}" aria-label="${label != null ? label : title}">
+		<table class="${tableClass}" data-sortable="${sortable ? "" : null}" aria-label="${label != null ? label : title}">
 			<thead><tr>${head}</tr></thead>
 			<tbody>
 				@if(empty)
