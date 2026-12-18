@@ -105,4 +105,16 @@ class AssetStatusPrintColumnTest {
     assertThat(built).as("메이븐은 프론트엔드를 빌드하지 않는다 - npm run build 산출물이 배포본이다").contains("print-dense");
     assertThat(built).contains("data-account-detail-row");
   }
+
+  /** 세로 인쇄에서 숨기는 평균 단가 · 현재가는 매수 금액 · 평가 금액 밑에 접혀 나와야 한다(머리 · 줄 · 합계 x 2 열). */
+  @Test
+  void 세로_인쇄에서_숨긴_열은_접혀_나온다() throws IOException {
+    String template = read(ASSET_STATUS);
+
+    assertThat(template.split("print:portrait:hidden", -1)).hasSize(6 + 1);
+    for (String folded : new String[] {"data-average-cost-folded", "data-current-price-folded"}) {
+      String line = template.lines().filter(l -> l.contains(folded)).findFirst().orElseThrow();
+      assertThat(line).contains("hidden print:portrait:block");
+    }
+  }
 }
