@@ -147,7 +147,7 @@ class TableColumnBreakpointTest {
     assertThat(body.lines().filter(l -> l.contains("xl:table-cell")).count())
         .as("xl(1280px)에서 펴면 본문 열보다 103px 넓어져 가로 스크롤이 생긴다")
         .isZero();
-    assertThat(body.lines().filter(l -> l.contains("min-[1340px]:table-cell")).count())
+    assertThat(body.lines().filter(l -> l.contains("min-[1440px]:table-cell")).count())
         .as("평균 단가·실현 손익·누적 배당 열이 사라지면 그 값을 어디서도 볼 수 없다")
         .isEqualTo(9);
   }
