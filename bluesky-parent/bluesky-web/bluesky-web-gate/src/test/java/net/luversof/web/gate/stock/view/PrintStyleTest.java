@@ -72,6 +72,28 @@ class PrintStyleTest {
     assertThat(block).contains("break-inside: avoid;");
   }
 
+  /**
+   * 긴 표가 쪽을 넘어가도 빈 쪽 없이 이어지고, 이어진 쪽에서도 읽힌다.
+   *
+   * <p>실측 2026-12-19(A4 PDF, 자산 현황): 카드가 통째로 밀려 첫 쪽이 비고, 이어진 쪽의 머리글에서 열 이름이 빠지고, 전체 합계가 쪽마다 찍혔다.
+   */
+  @Test
+  void 긴_표는_쪽을_넘어_이어진다() throws IOException {
+    String block = printBlock().replaceAll("\\s+", " ");
+    assertThat(block)
+        .as("표를 담은 카드를 나누지 않으면 첫 쪽이 빈다")
+        .contains(":is(.card, .rounded-box, .rounded-2xl):has(table) { break-inside: auto; }");
+    assertThat(block)
+        .as("합계가 쪽마다 되풀이된다")
+        .contains("tfoot { display: table-row-group; break-before: avoid; }");
+    assertThat(block)
+        .as("접힌 선택 요약이 쪽에 빈칸을 만든다")
+        .contains(".selection-reveal:not(.is-open), footer.footer { display: none !important; }");
+    assertThat(block)
+        .as("되풀이된 머리글에서 열 이름이 사라진다")
+        .contains("thead [data-sort-key] { display: contents !important; }");
+  }
+
   @Test
   void 인쇄_규칙은_화면_표시를_건드리지_않는다() throws IOException {
     String css = css();

@@ -541,7 +541,7 @@
 						<tbody>
 							@for(Activity activity : activities)
 								<tr>
-									<td class="whitespace-nowrap">
+									<td class="whitespace-nowrap date-whole">
 										${activity.date() != null ? StockZoneUtil.recordedDate(activity.date(), zone).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) : ""}
 									</td>
 									<td>

@@ -619,6 +619,36 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	tr, .card, .rounded-box, .rounded-2xl {
 		break-inside: avoid;
 	}
+	/* 다만 표를 담은 카드는 나눈다. 한 쪽보다 긴 카드는 통째로 다음 쪽으로 밀린 뒤 어차피 잘려, 첫 쪽이 제목만 찍힌 채 비었다
+	   (실측 2026-12-19, A4 PDF: 자산 현황 세로 1쪽 14% · 가로 1쪽 21% 만 참). 표는 줄(tr) 단위로 나뉜다. */
+	:is(.card, .rounded-box, .rounded-2xl):has(table) {
+		break-inside: auto;
+	}
+	/* 제목은 다음 내용과, 계좌 줄은 바로 아래 보유 상세와 같은 쪽에 둔다. 제목을 감싼 줄과 그 아래 설명 한 줄도 제목으로 본다
+	   (배당 화면은 제목과 설명만 쪽 끝에 남고 표는 다음 쪽으로 갔다). */
+	h2, h3, h4, tr:has(+ tr[data-account-detail-row]),
+	:is(div:has(> h2), div:has(> div:first-child > h2), div:has(> h2) + div:has(> p)):not(:has(table)) {
+		break-after: avoid;
+	}
+	/* 합계는 표 끝에 한 번만 찍는다. tfoot 은 쪽마다 되풀이돼 전체 합계가 그 쪽 소계처럼 읽혔다.
+	   합계 줄만 홀로 다음 쪽에 남지 않게 앞 줄과 붙인다. */
+	tfoot {
+		display: table-row-group;
+		break-before: avoid;
+	}
+	/* 접힌 선택 요약은 높이 0 이라 화면에는 안 보이지만, 쪽을 나눌 때는 안쪽 상자가 자리를 차지해 빈칸 · 빈 쪽을 만들었다(2026-12-19). */
+	.selection-reveal:not(.is-open),
+	footer.footer {
+		display: none !important;
+	}
+	/* 정렬 버튼 상자를 푼다. Chrome 은 쪽마다 되풀이하는 머리글에서 버튼 안 글자를 그리지 않아 열 이름이 사라지고 화살표만 남았다.
+	   화살표는 정렬 중인 열에만 남긴다. */
+	thead [data-sort-key] {
+		display: contents !important;
+	}
+	thead th:not([aria-sort="ascending"], [aria-sort="descending"]) [data-sort-indicator] {
+		display: none;
+	}
 }
 
 /* 포커스가 고정 막대 뒤로 숨지 않게(WCAG 2.4.11). 실측 2026-09-10(qa/focus-obscured.cjs, 375px, 10화면): Tab 으로 옮긴 포커스
