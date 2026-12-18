@@ -6,17 +6,17 @@
 # 이 폴더를 쓰려면 PC 마다 한 번: git config core.hooksPath .githooks
 # 사용: install-changed-modules.sh <이전 커밋> <새 커밋>
 [ -n "$1" ] && [ -n "$2" ] || exit 0
-top=$(git rev-parse --show-toplevel)
-modules=$(git diff --name-only "$1" "$2" -- bluesky-parent | while read -r f; do
-	d=$(dirname "$f")
-	while [ "$d" != "." ] && [ ! -f "$top/$d/pom.xml" ]; do d=$(dirname "$d"); done
-	[ "$d" = "." ] || echo "${d#bluesky-parent}"
-done | sort -u | sed 's#^/##; s#^$#.#' | paste -sd, -)
+cd "$(git rev-parse --show-toplevel)/bluesky-parent" || exit 0
+# 디렉터리를 먼저 추린 뒤 pom.xml 이 나올 때까지 올라간다. dirname 대신 셸 치환이라 파일 수만큼 프로세스를 띄우지 않는다.
+modules=$(git diff --name-only --relative "$1" "$2" | while read -r f; do
+	case $f in */*) echo "${f%/*}" ;; *) echo . ;; esac
+done | sort -u | while read -r d; do
+	while [ "$d" != . ] && [ ! -f "$d/pom.xml" ]; do case $d in */*) d=${d%/*} ;; *) d=. ;; esac; done
+	[ -f "$d/pom.xml" ] && echo "$d"
+done | sort -u | paste -sd, -)
 [ -n "$modules" ] || exit 0
 command -v mvn >/dev/null 2>&1 || { echo "[hook] mvn 이 없어 $modules 을 설치하지 못했다" >&2; exit 0; }
+args="install -pl $modules -am -DskipTests -Djib.skip=true"
 echo "[hook] $modules 이 바뀌어 ~/.m2 에 설치한다"
-cd "$top/bluesky-parent" &&
-	mvn -q install -pl "$modules" -am -DskipTests -Djib.skip=true >/dev/null 2>&1 &&
-	echo "[hook] 설치 끝" ||
-	echo "[hook] 설치 실패 - 직접 실행: cd bluesky-parent && mvn install -pl $modules -am -DskipTests -Djib.skip=true" >&2
+mvn -q $args >/dev/null 2>&1 && echo "[hook] 설치 끝" || echo "[hook] 설치 실패 - 직접 실행: cd bluesky-parent && mvn $args" >&2
 exit 0
