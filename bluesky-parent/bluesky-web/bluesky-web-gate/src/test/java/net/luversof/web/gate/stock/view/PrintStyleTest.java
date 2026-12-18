@@ -92,6 +92,9 @@ class PrintStyleTest {
     assertThat(block)
         .as("되풀이된 머리글에서 열 이름이 사라진다")
         .contains("thead [data-sort-key] { display: contents !important; }");
+    assertThat(block)
+        .as("표 안 날짜가 줄바꿈 해제 규칙에 져서 갈린다")
+        .contains(".date-whole, table .date-whole { white-space: nowrap !important;");
   }
 
   @Test

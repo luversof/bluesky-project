@@ -533,7 +533,8 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	}
 	/* 다만 날짜는 종이에서도 한 덩어리다(2026-09-30). 위 해제가 화면용 날짜 상자까지 풀어 "2026-09-/30" 이 인쇄에서 두 줄이 됐다
 	   (실측: 배당 내역 42 · 배당 캘린더 28 곳이 종이에서 2 줄). 날짜 상자에만 date-whole 을 붙여 되살린다 - 10 글자라 열을 밀지 않는다. 자산 현황 세로 인쇄에 접어 찍는 "평균 단가 N" · "현재가 N" 도 쓴다(2026-12-18). */
-	.date-whole {
+	/* `table .date-whole` 이 있어야 위의 `table .whitespace-nowrap` 해제를 이긴다. 없으면 표 안 날짜는 그대로 갈렸다(2026-12-19 활동 내역). */
+	.date-whole, table .date-whole {
 		white-space: nowrap !important;
 	}
 	/* 표 금액은 화면에서 부호까지 한 줄로 묶었지만(가로 스크롤 상자 안이라 문서는 안 넘친다) 종이에는 스크롤이 없다 -
