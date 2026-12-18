@@ -675,18 +675,19 @@
 							@if(!holdingAccounts.isEmpty())
 								<tr id="${stockDetailRowId}" class="hidden bg-base-200/40" data-stock-detail-row>
 									<td colspan="12" class="p-0">
-										<div class="px-3 py-3">
+										<div class="px-3 py-3 max-sm:px-1.5">
 											<div class="text-xs font-semibold text-base-content/60 mb-2">${stockAccountsDetailLabel}</div>
-											<div class="overflow-x-auto">
+											<%-- contain: 안쪽 표의 폭이 바깥 표를 밀지 않는다 - 펼치면 360px 에서 45px 넘쳐 총손익이 잘렸다(2026-12-18). --%>
+											<div class="overflow-x-auto contain-inline-size">
 												<table class="table data-table w-full" aria-label="${!stockRowName.isBlank() ? MessageFormat.format(stockAccountsDetailNamedPattern, stockRowName) : stockAccountsDetailLabel}">
 													<thead>
 														<tr>
-															<th scope="col">${accountLabel}</th>
+															<th scope="col" class="max-sm:px-1 max-sm:text-xs">${accountLabel}</th>
 															<th scope="col" class="text-right hidden sm:table-cell print:table-cell">${quantityLabel}</th>
 															<th scope="col" class="text-right hidden lg:table-cell print:table-cell">${averageCostLabel}</th>
 															<th scope="col" class="text-right hidden md:table-cell print:table-cell">${buyAmountLabel}</th>
-															<th scope="col" class="text-right">${evaluationAmountLabel}</th>
-															<th scope="col" class="text-right">${evaluationProfitLabel}</th>
+															<th scope="col" class="text-right max-sm:px-1 max-sm:text-xs">${evaluationAmountLabel}</th>
+															<th scope="col" class="text-right max-sm:px-1 max-sm:text-xs">${evaluationProfitLabel}</th>
 															<th scope="col" class="text-right hidden xl:table-cell print:table-cell">${weightLabel}</th>
 														</tr>
 													</thead>
@@ -702,13 +703,13 @@
 														@for(int accountIndex = 0; accountIndex < holdingAccounts.size(); accountIndex++)
 															!{AssetStatusStockAccountView holdingAccount = holdingAccounts.get(accountIndex);}
 															<tr data-stock-detail-account="${holdingAccount.accountId() != null ? holdingAccount.accountId().toString() : ""}">
-																<th scope="row" class="font-semibold"><a href="${StockDetailLinkUtil.account(holdingAccount.accountId() != null ? holdingAccount.accountId().toString() : "")}" class="link link-hover">${holdingAccount.accountName() != null ? holdingAccount.accountName() : "-"}</a></th>
+																<th scope="row" class="font-semibold max-sm:px-1 max-sm:text-xs"><a href="${StockDetailLinkUtil.account(holdingAccount.accountId() != null ? holdingAccount.accountId().toString() : "")}" class="link link-hover">${holdingAccount.accountName() != null ? holdingAccount.accountName() : "-"}</a></th>
 																<td class="text-right hidden sm:table-cell print:table-cell amount-value">${String.format("%,d", holdingAccount.holdingQuantity())}</td>
 																<td class="text-right hidden lg:table-cell print:table-cell amount-value">${String.format("%,d", holdingAccount.averageBuyPrice() != null ? holdingAccount.averageBuyPrice().setScale(0, RoundingMode.HALF_UP).longValue() : 0)}</td>
 																<td class="text-right hidden md:table-cell print:table-cell amount-value text-base-content/60">${String.format("%,d", StockFormatUtil.displayWon(holdingAccount.buyAmount()))}</td>
-																<td class="text-right amount-value text-principal">${String.format("%,d", StockFormatUtil.displayWon(holdingAccount.evaluationAmount()))}</td>
+																<td class="text-right amount-value text-principal max-sm:px-1 max-sm:text-xs">${String.format("%,d", StockFormatUtil.displayWon(holdingAccount.evaluationAmount()))}</td>
 																<%-- 금액만 가린다 - 수익률(%)은 금액 숨김에도 보여야 한다(사용자 요청 2026-09-23). --%>
-																<td class="text-right font-semibold ${StockFormatUtil.amountTone(holdingAccount.evaluationProfit())}">
+																<td class="text-right font-semibold max-sm:px-1 max-sm:text-xs ${StockFormatUtil.amountTone(holdingAccount.evaluationProfit())}">
 																	<span class="amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(holdingAccount.evaluationProfit()))}</span>
 																	<span class="text-xs">(${StockFormatUtil.signedPct(holdingAccount.evaluationProfitRatePct() != null ? holdingAccount.evaluationProfitRatePct().doubleValue() : 0.0, 1)})</span>
 																</td>
