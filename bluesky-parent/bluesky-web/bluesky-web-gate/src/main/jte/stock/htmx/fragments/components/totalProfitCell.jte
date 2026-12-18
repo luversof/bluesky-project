@@ -9,6 +9,8 @@
 @param String annualizedText = ""
 @param String annualizedNote = ""
 @param boolean shortTerm = false
+<%-- 평가 손익률("-3.1%"). 평가 손익 열이 숨는 sm 아래에서만 내역에 적는다. --%>
+@param String evaluationRate = ""
 
 !{
 	var pct = breakdown.combinedProfitPct();
@@ -21,7 +23,7 @@
 @endif
 <%-- 실현 손익 · 누적 배당 열이 숨는 폭에서만, 무엇을 더한 값인지 적는다. --%>
 <div class="text-xs font-normal text-base-content/60 min-[1440px]:hidden print:hidden" data-combined-breakdown>
-	<span class="block whitespace-nowrap">${MessageUtil.getMessage("stock.asset.status.cell.breakdown.evaluation")} <span class="amount-value">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(breakdown.evaluationProfit()))}</span></span>
+	<span class="block whitespace-nowrap">${MessageUtil.getMessage("stock.asset.status.cell.breakdown.evaluation")} <span class="amount-value">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(breakdown.evaluationProfit()))}</span>@if(!evaluationRate.isEmpty())<span class="block sm:hidden">(${evaluationRate})</span>@endif</span>
 	<span class="block whitespace-nowrap">${MessageUtil.getMessage("stock.asset.status.cell.breakdown.realized")} <span class="amount-value">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(breakdown.realizedProfit()))}</span></span>
 	<span class="block whitespace-nowrap">${MessageUtil.getMessage("stock.asset.status.cell.breakdown.dividend")} <span class="amount-value">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(breakdown.dividendTotal()))}</span></span>
 </div>

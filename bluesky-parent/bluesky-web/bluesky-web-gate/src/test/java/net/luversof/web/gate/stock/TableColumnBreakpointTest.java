@@ -145,8 +145,8 @@ class TableColumnBreakpointTest {
     String body = outer.toString();
 
     assertThat(body.lines().filter(l -> l.contains("xl:table-cell")).count())
-        .as("xl(1280px)에서 펴면 본문 열보다 103px 넓어져 가로 스크롤이 생긴다")
-        .isZero();
+        .as("xl(1280px)에서 펴는 열은 보유 기간 · 비중(머리 · 줄 · 합계)뿐이다 - 더 펴면 본문 열보다 넓어져 가로 스크롤이 생긴다")
+        .isEqualTo(6);
     assertThat(body.lines().filter(l -> l.contains("min-[1440px]:table-cell")).count())
         .as("평균 단가·실현 손익·누적 배당 열이 사라지면 그 값을 어디서도 볼 수 없다")
         .isEqualTo(9);
@@ -215,5 +215,25 @@ class TableColumnBreakpointTest {
     long yearly = before.lines().filter(l -> l.contains("yield-extra-col")).count();
 
     assertThat(yearly).as("연도별 표의 예전 열(머리 · 본문 · 합계)").isGreaterThanOrEqualTo(15);
+  }
+
+  /** 자산 현황 종목 표의 총손익은 휴대폰 폭에서도 보인다(사용자 요청 2026-12-18) - 머리 · 종목 줄 · 합계 줄 어디에도 숨김이 없어야 한다. */
+  @Test
+  void totalProfitColumnIsNeverHidden() throws IOException {
+    List<String> lines =
+        Files.readAllLines(
+            Path.of("src/main/jte/stock/htmx/fragments/assetStatus.jte"), StandardCharsets.UTF_8);
+    List<String> cells = new ArrayList<>();
+    for (int i = 0; i < lines.size(); i++) {
+      String line = lines.get(i);
+      if (line.contains("sortKey = \"combinedProfit\"")) {
+        cells.add(line);
+      } else if (line.contains("components.totalProfitCell(")) {
+        cells.add(line.contains("<td") ? line : lines.get(i - 1));
+      }
+    }
+
+    assertThat(cells).as("머리 · 종목 줄 · 합계 줄").hasSize(3);
+    assertThat(cells).noneMatch(cell -> cell.contains("hidden"));
   }
 }
