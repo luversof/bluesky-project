@@ -107,7 +107,12 @@ class PrintColumnRestoreTest {
         Files.readString(FRAGMENTS.resolve("assetStatus.jte"), StandardCharsets.UTF_8);
 
     assertThat(template).as("인쇄 복원이 없는 lg 열이 남으면 안 된다").doesNotContain("hidden lg:table-cell\"");
-    assertThat(template).as("인쇄 복원이 없는 xl 열이 남으면 안 된다").doesNotContain("hidden xl:table-cell\"");
+    // 보유 기간 · 비중은 열 대신 이름 · 평가 금액 밑에 접어 찍는다(2026-12-18) - 열로 펴면 A4 에서 775px 로 넘쳤다.
+    assertThat(template.split("hidden xl:table-cell\"", -1)).as("접는 열은 보유 기간 · 비중뿐").hasSize(6 + 1);
+    for (String folded : List.of("data-holding-period-folded", "data-weight-folded")) {
+      String line = template.lines().filter(l -> l.contains(folded)).findFirst().orElseThrow();
+      assertThat(line).as(folded + " 는 인쇄에도 나와야 한다").doesNotContain("print:hidden");
+    }
     assertThat(template).as("넓은 표는 인쇄에서 한 단계 더 조인다").contains("print-dense");
   }
 

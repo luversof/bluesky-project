@@ -42,7 +42,7 @@ class AssetStatusPrintColumnTest {
     while (matcher.find()) {
       leftBehind++;
     }
-    assertThat(leftBehind).as("인쇄에서 되살리지 않은 열 칸 수").isZero();
+    assertThat(leftBehind).as("인쇄에서도 접어 찍는 보유 기간 · 비중(머리 · 줄 · 합계)뿐").isEqualTo(6);
     assertThat(template).as("되살린 칸이 실제로 있어야 한다").contains("print:table-cell");
   }
 
