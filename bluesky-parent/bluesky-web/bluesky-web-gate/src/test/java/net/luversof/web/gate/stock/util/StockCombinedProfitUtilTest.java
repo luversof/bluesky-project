@@ -48,7 +48,7 @@ class StockCombinedProfitUtilTest {
   void 합산은_평가손익과_실현손익과_배당을_더한_값이다() {
     var byStock =
         StockCombinedProfitUtil.byStockItem(
-            List.of(stock(A, "-12444645", "906369")), Map.of(A, bd("5385714")));
+            List.of(stock(A, "-12444645", "906369")), Map.of(A, bd("5385714")), Map.of());
 
     var row = byStock.get(A);
     assertThat(row.realizedProfit()).isEqualByComparingTo(bd("906369"));
@@ -61,7 +61,8 @@ class StockCombinedProfitUtilTest {
   /** 배당이 없는 종목은 0 으로 읽는다. 배당 맵에는 배당을 받은 종목만 들어 있다(실측: 보유 43 종목 중 18). */
   @Test
   void 배당이_없는_종목은_0_으로_읽는다() {
-    var byStock = StockCombinedProfitUtil.byStockItem(List.of(stock(A, "100", "50")), Map.of());
+    var byStock =
+        StockCombinedProfitUtil.byStockItem(List.of(stock(A, "100", "50")), Map.of(), Map.of());
 
     assertThat(byStock.get(A).dividendTotal()).isEqualByComparingTo(BigDecimal.ZERO);
     assertThat(byStock.get(A).combinedProfit()).isEqualByComparingTo(bd("150"));
@@ -71,7 +72,8 @@ class StockCombinedProfitUtilTest {
   @Test
   void null_값을_0_으로_읽는다() {
     var byStock =
-        StockCombinedProfitUtil.byStockItem(List.of(stock(A, null, null)), Map.of(A, bd("700")));
+        StockCombinedProfitUtil.byStockItem(
+            List.of(stock(A, null, null)), Map.of(A, bd("700")), Map.of());
 
     assertThat(byStock.get(A).combinedProfit()).isEqualByComparingTo(bd("700"));
   }
@@ -81,7 +83,9 @@ class StockCombinedProfitUtilTest {
   void 종목_id_가_없으면_건너뛴다() {
     var byStock =
         StockCombinedProfitUtil.byStockItem(
-            java.util.Arrays.asList(stock(null, "100", "0"), null, stock(A, "200", "0")), Map.of());
+            java.util.Arrays.asList(stock(null, "100", "0"), null, stock(A, "200", "0")),
+            Map.of(),
+            Map.of());
 
     assertThat(byStock).hasSize(1).containsKey(A);
   }
@@ -91,7 +95,9 @@ class StockCombinedProfitUtilTest {
   void 합계는_세_값을_각각_더한다() {
     var byStock =
         StockCombinedProfitUtil.byStockItem(
-            List.of(stock(A, "100", "50"), stock(B, "-30", "20")), Map.of(A, bd("10"), B, bd("5")));
+            List.of(stock(A, "100", "50"), stock(B, "-30", "20")),
+            Map.of(A, bd("10"), B, bd("5")),
+            Map.of());
 
     var total = StockCombinedProfitUtil.total(byStock);
     assertThat(total.realizedProfit()).isEqualByComparingTo(bd("70"));
@@ -106,17 +112,40 @@ class StockCombinedProfitUtilTest {
   void 합계의_실현손익은_부호를_살린다() {
     var byStock =
         StockCombinedProfitUtil.byStockItem(
-            List.of(stock(A, "0", "500"), stock(B, "0", "-300")), Map.of());
+            List.of(stock(A, "0", "500"), stock(B, "0", "-300")), Map.of(), Map.of());
 
     assertThat(StockCombinedProfitUtil.total(byStock).realizedProfit())
         .isEqualByComparingTo(bd("200"));
   }
 
+  /** 판 적이 있는 종목은 지금 보유 원가가 아니라 지금까지 산 총액으로 나눈다. */
+  @Test
+  void 누적_수익률은_지금까지_산_총액으로_나눈다() {
+    var byStock =
+        StockCombinedProfitUtil.byStockItem(
+            List.of(stock(A, "100", "50"), stock(B, "-30", null)),
+            Map.of(A, bd("50")),
+            Map.of(A, bd("1000"), B, bd("600")));
+
+    assertThat(byStock.get(A).combinedProfitPct()).isEqualByComparingTo("20");
+    assertThat(byStock.get(A).evaluationProfit()).isEqualByComparingTo("100");
+    assertThat(StockCombinedProfitUtil.total(byStock).combinedProfitPct())
+        .isEqualByComparingTo("10.625");
+  }
+
+  @Test
+  void 산_총액을_모르면_수익률도_없다() {
+    var byStock =
+        StockCombinedProfitUtil.byStockItem(List.of(stock(A, "100", "50")), Map.of(), Map.of());
+
+    assertThat(byStock.get(A).combinedProfitPct()).isNull();
+  }
+
   /** 빈 목록과 null 은 0 으로 답한다. */
   @Test
   void 자료가_없으면_0_이다() {
-    assertThat(StockCombinedProfitUtil.byStockItem(null, Map.of())).isEmpty();
-    assertThat(StockCombinedProfitUtil.byStockItem(List.of(), null)).isEmpty();
+    assertThat(StockCombinedProfitUtil.byStockItem(null, Map.of(), Map.of())).isEmpty();
+    assertThat(StockCombinedProfitUtil.byStockItem(List.of(), null, Map.of())).isEmpty();
     var total = StockCombinedProfitUtil.total(Map.of());
     assertThat(total.combinedProfit()).isEqualByComparingTo(BigDecimal.ZERO);
   }

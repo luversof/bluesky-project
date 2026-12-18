@@ -148,7 +148,7 @@ class AssetStatusStockAccountsTest {
             bd("100000"),
             bd("0"),
             bd("1000000"));
-    var breakdown = StockCombinedProfitUtil.byStockItem(List.of(stock), Map.of());
+    var breakdown = StockCombinedProfitUtil.byStockItem(List.of(stock), Map.of(), Map.of());
     Map<String, Object> model = new HashMap<>();
     model.put("accountTotalMap", new LinkedHashMap<UUID, TradeProfit>());
     model.put("accountProfitBasisMap", new LinkedHashMap<UUID, BigDecimal>());

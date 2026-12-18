@@ -111,7 +111,9 @@ class SummaryPrincipalBasisRenderTest {
     // 설정 원금 800,000 (취득원가 1,000,000 과 다르다) -> 두 비율의 분모가 갈린다.
     String html = render(bd("800000"), bd("-200000"));
 
-    assertThat(html).as("요약 카드를 그리지 못했다 - 검사가 무력해진다").contains("합산");
+    assertThat(html)
+        .as("요약 카드를 그리지 못했다 - 검사가 무력해진다")
+        .contains(MessageUtil.getMessage("stock.summary.label.total.combined.profit"));
     assertThat(html)
         .as("설정 원금과 취득원가가 다른데 그 차이를 밝히지 않는다")
         .contains(MessageUtil.getMessage("stock.summary.label.manual.principal.adjustment"));

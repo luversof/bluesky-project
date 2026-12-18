@@ -34,7 +34,7 @@
 @param List<StockItem> stockItemList = List.of()
 @param List<TradeProfit> stockAggregated
 @param Map<UUID, StockCombinedProfitUtil.Breakdown> stockProfitBreakdown = Map.of()
-@param StockCombinedProfitUtil.Breakdown stockProfitBreakdownTotal = new StockCombinedProfitUtil.Breakdown(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO)
+@param StockCombinedProfitUtil.Breakdown stockProfitBreakdownTotal = StockCombinedProfitUtil.Breakdown.ZERO
 @param int soldOutStockCount = 0
 @param BigDecimal soldOutRealizedProfit = BigDecimal.ZERO
 @param BigDecimal soldOutDividend = BigDecimal.ZERO
@@ -521,7 +521,7 @@
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationProfit", sortType = "number", label = evaluationProfitLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "realizedProfit", sortType = "number", label = realizedProfitLabel, cellClass = "text-right hidden min-[1340px]:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "dividendTotal", sortType = "number", label = dividendTotalLabel, cellClass = "text-right hidden min-[1340px]:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "combinedProfit", sortType = "number", label = combinedProfitLabel, cellClass = "text-right hidden lg:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "combinedProfit", sortType = "number", label = combinedProfitLabel, sub = MessageUtil.getMessage("stock.asset.status.col.combined.profit.sub"), cellClass = "text-right hidden lg:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "weight", sortType = "number", label = weightLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 					</tr>
 				</thead>
@@ -550,7 +550,7 @@
 							!{String stockTagTooltip = stockTagTooltipById.apply(item.stockItemId());}
 							!{var breakdown = stockProfitBreakdown != null && stockProfitBreakdown.get(item.stockItemId()) != null
 								? stockProfitBreakdown.get(item.stockItemId())
-								: new StockCombinedProfitUtil.Breakdown(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);}
+								: StockCombinedProfitUtil.Breakdown.ZERO;}
 							!{LocalDate firstBuyDate = firstBuyDateByStockItem == null ? null : firstBuyDateByStockItem.get(item.stockItemId());}
 							!{List<AssetStatusStockAccountView> holdingAccounts = stockHoldingAccountMap != null && stockHoldingAccountMap.get(item.stockItemId()) != null ? stockHoldingAccountMap.get(item.stockItemId()) : List.of();}
 							!{String stockDetailRowId = "asset-status-stock-detail-" + (item.stockItemId() != null ? item.stockItemId().toString() : "stock");}
@@ -657,12 +657,7 @@
 									@endif
 								</td>
 								<td class="text-right font-semibold hidden lg:table-cell print:table-cell ${StockFormatUtil.amountTone(breakdown.combinedProfit())}">
-									<span class="amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(breakdown.combinedProfit()))}</span>
-								@if(!annualizedText.isEmpty())
-									<%-- 1 년이 안 된 보유의 연평균은 흐리게 둔다(요구: 표시하되 약하게). 다만 /50 은 대비 3.55:1 로
-									     읽히지 않았다 - /60(4.95:1) 이 기준을 넘는 가장 흐린 단계다. 여전히 /70 보다 약하다. --%>
-									<div class="text-xs font-normal ${holdingReturn.shortTerm() ? "text-base-content/60" : "text-base-content/70"} tooltip" data-annualized-return data-short-term="${String.valueOf(holdingReturn.shortTerm())}" data-tip="${annualizedNote}"><span class="sr-only">${annualizedNameLabel} </span>${annualizedText}<span class="sr-only">, ${annualizedNote}</span></div>
-								@endif
+									@template.stock.htmx.fragments.components.totalProfitCell(breakdown = breakdown, annualizedText = annualizedText, annualizedNote = annualizedNote, shortTerm = holdingReturn.shortTerm())
 								</td>
 								<%-- 비중 막대(2026-10-28): 숫자만으로는 82% 와 5% 의 차이를 읽어야 했다. 글자는 그대로, 배경만. --%>
 								<td class="text-right text-base-content/70" style="${StockFormatUtil.weightBarStyle(totalWeightPct)}">${stockWeightLabelById.getOrDefault(item.stockItemId(), StockFormatUtil.pct(totalWeightPct.doubleValue(), 1))}</td>
@@ -738,7 +733,7 @@
 						<td class="text-right font-semibold amount-value ${StockFormatUtil.amountTone(totalEvaluationProfit)}">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(totalEvaluationProfit))}</td>
 						<td class="text-right hidden min-[1340px]:table-cell print:table-cell ${StockFormatUtil.amountTone(stockProfitBreakdownTotal.realizedProfit())}"><span class="amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(stockProfitBreakdownTotal.realizedProfit()))}</span></td>
 						<td class="text-right hidden min-[1340px]:table-cell print:table-cell"><span class="amount-value text-dividend">${String.format("%,d", StockFormatUtil.displayWon(stockProfitBreakdownTotal.dividendTotal()))}</span></td>
-						<td class="text-right font-semibold hidden lg:table-cell print:table-cell ${StockFormatUtil.amountTone(stockProfitBreakdownTotal.combinedProfit())}"><span class="amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(stockProfitBreakdownTotal.combinedProfit()))}</span></td>
+						<td class="text-right font-semibold hidden lg:table-cell print:table-cell ${StockFormatUtil.amountTone(stockProfitBreakdownTotal.combinedProfit())}">@template.stock.htmx.fragments.components.totalProfitCell(breakdown = stockProfitBreakdownTotal)</td>
 						<td class="text-right text-base-content/70">${totalEvaluationAmount != null && totalEvaluationAmount.compareTo(BigDecimal.ZERO) > 0 ? "100.0%" : "0.0%"}</td>
 					</tr>
 				</tfoot>

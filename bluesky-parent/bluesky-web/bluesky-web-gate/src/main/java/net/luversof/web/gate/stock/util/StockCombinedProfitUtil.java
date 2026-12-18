@@ -33,13 +33,33 @@ public final class StockCombinedProfitUtil {
    * @param realizedProfit 누적 실현손익
    * @param dividendTotal 누적 배당(세후)
    * @param combinedProfit 현재 평가손익 + 실현손익 + 배당
+   * @param totalBuyCost 지금까지 산 총액(매수 수수료 포함). 모르면 0
    */
   public record Breakdown(
-      BigDecimal realizedProfit, BigDecimal dividendTotal, BigDecimal combinedProfit) {}
+      BigDecimal realizedProfit,
+      BigDecimal dividendTotal,
+      BigDecimal combinedProfit,
+      BigDecimal totalBuyCost) {
+
+    public static final Breakdown ZERO =
+        new Breakdown(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
+
+    /** 합산에 들어간 평가손익 몫. */
+    public BigDecimal evaluationProfit() {
+      return combinedProfit.subtract(realizedProfit).subtract(dividendTotal);
+    }
+
+    /** 누적 수익률(%) = 합산 손익 / 지금까지 산 총액. 배당 탭 · 대시보드와 같은 분모다. 총액을 모르면 null. */
+    public BigDecimal combinedProfitPct() {
+      return StockAmountUtil.percentOrNull(combinedProfit, totalBuyCost, 4);
+    }
+  }
 
   /** 종목 id 로 찾는다. 화면은 줄마다 한 번 찾아 세 칸을 채운다. */
   public static Map<UUID, Breakdown> byStockItem(
-      List<TradeProfit> stockAggregated, Map<UUID, BigDecimal> dividendByStockItem) {
+      List<TradeProfit> stockAggregated,
+      Map<UUID, BigDecimal> dividendByStockItem,
+      Map<UUID, BigDecimal> totalBuyCostByStockItem) {
     Map<UUID, Breakdown> result = new LinkedHashMap<>();
     if (stockAggregated == null) {
       return result;
@@ -56,7 +76,10 @@ public final class StockCombinedProfitUtil {
       result.put(
           profit.stockItemId(),
           new Breakdown(
-              realized, dividend, nz(profit.evaluationProfit()).add(realized).add(dividend)));
+              realized,
+              dividend,
+              nz(profit.evaluationProfit()).add(realized).add(dividend),
+              nz(totalBuyCostByStockItem.get(profit.stockItemId()))));
     }
     return result;
   }
@@ -67,6 +90,7 @@ public final class StockCombinedProfitUtil {
     return new Breakdown(
         StockAmountUtil.sum(rows, Breakdown::realizedProfit),
         StockAmountUtil.sum(rows, Breakdown::dividendTotal),
-        StockAmountUtil.sum(rows, Breakdown::combinedProfit));
+        StockAmountUtil.sum(rows, Breakdown::combinedProfit),
+        StockAmountUtil.sum(rows, Breakdown::totalBuyCost));
   }
 }

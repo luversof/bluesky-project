@@ -11,6 +11,8 @@
 @param String buttonClass
 <%-- 머리글 용어 설명(ⓘ 툴팁). 단추 안에는 초점 요소를 둘 수 없어 단추 옆에 둔다 - 정렬은 단추, 설명은 아이콘으로 나뉜다(2026-11-10 툴팁 통합). --%>
 @param String hint = null
+<%-- 이름 아래 늘 보이는 짧은 설명. --%>
+@param String sub = null
 <th scope="col" class="${cellClass}">
 	@if(hint == null)
 	<button type="button"
@@ -32,4 +34,5 @@
 			@template._components.ui.infoTip(desc = hint)
 		</div>
 	@endif
+	@if(sub != null)<div class="px-1 text-2xs font-normal text-base-content/60 break-keep">${sub}</div>@endif
 </th>

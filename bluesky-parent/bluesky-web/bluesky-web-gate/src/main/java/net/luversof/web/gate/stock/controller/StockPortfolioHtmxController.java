@@ -243,8 +243,16 @@ public class StockPortfolioHtmxController extends StockBaseHtmxController {
         dividendByStockItemFuture == null
             ? Map.<UUID, BigDecimal>of()
             : emptyIfNullMap(StockAsyncSupport.join(dividendByStockItemFuture));
+    // 총손익 수익률의 분모는 지금까지 산 총액이다. stockAggregated 의 totalBuyCost 는 지금 보유 원가로 바뀐 값이라 원본에서 읽는다.
+    Map<UUID, BigDecimal> totalBuyCostByStockItem = new HashMap<>();
+    for (TradeProfit tp : stockGroupedList) {
+      if (tp.stockItemId() != null && tp.totalBuyCost() != null) {
+        totalBuyCostByStockItem.put(tp.stockItemId(), tp.totalBuyCost());
+      }
+    }
     var stockProfitBreakdown =
-        StockCombinedProfitUtil.byStockItem(stockAggregated, dividendByStockItem);
+        StockCombinedProfitUtil.byStockItem(
+            stockAggregated, dividendByStockItem, totalBuyCostByStockItem);
     SoldOutSummary soldOut = soldOutSummary(soldOutList, stockGroupedList, dividendByStockItem);
     model.addAttribute("soldOutStockCount", soldOut.stockCount());
     model.addAttribute("soldOutRealizedProfit", soldOut.realizedProfit());

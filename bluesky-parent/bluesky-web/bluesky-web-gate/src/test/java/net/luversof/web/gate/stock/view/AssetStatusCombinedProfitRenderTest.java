@@ -72,6 +72,13 @@ class AssetStatusCombinedProfitRenderTest {
         bd("2000000"));
   }
 
+  /** 총손익 수익률의 분모. 한 번 사서 그대로 든 종목으로 친다. */
+  private static Map<UUID, BigDecimal> buyCosts(List<TradeProfit> stocks) {
+    Map<UUID, BigDecimal> result = new HashMap<>();
+    stocks.forEach(stock -> result.put(stock.stockItemId(), stock.totalBuyCost()));
+    return result;
+  }
+
   private static String message(String code) {
     return MessageUtil.getMessage(code);
   }
@@ -118,7 +125,7 @@ class AssetStatusCombinedProfitRenderTest {
       Map<UUID, LocalDate> firstBuyDates,
       LocalDate holdingBasisDate,
       Map<UUID, List<net.luversof.web.gate.stock.dto.response.StockCashFlowResponse>> cashFlows) {
-    var breakdown = StockCombinedProfitUtil.byStockItem(stocks, dividends);
+    var breakdown = StockCombinedProfitUtil.byStockItem(stocks, dividends, buyCosts(stocks));
     Map<String, Object> model = new HashMap<>();
     model.put("accountTotalMap", new LinkedHashMap<UUID, TradeProfit>());
     model.put("accountProfitBasisMap", new LinkedHashMap<UUID, BigDecimal>());
@@ -260,7 +267,7 @@ class AssetStatusCombinedProfitRenderTest {
       Map<UUID, List<net.luversof.web.gate.stock.dto.response.AssetStatusStockAccountView>>
           accounts) {
     var stocks = List.of(stock());
-    var breakdown = StockCombinedProfitUtil.byStockItem(stocks, Map.of());
+    var breakdown = StockCombinedProfitUtil.byStockItem(stocks, Map.of(), buyCosts(stocks));
     Map<String, Object> model = new HashMap<>();
     model.put("accountTotalMap", new LinkedHashMap<UUID, TradeProfit>());
     model.put("accountProfitBasisMap", new LinkedHashMap<UUID, BigDecimal>());
@@ -448,6 +455,7 @@ class AssetStatusCombinedProfitRenderTest {
                 boughtOnce("2025-09-14", "-1000000")));
 
     assertThat(table).contains("data-annualized-return");
+    assertThat(table).as("칸에 보이는 %는 누적이다").contains("(+20.0%)");
     assertThat(table)
         .contains(MessageFormat.format(message("stock.asset.status.cell.annualized"), "+20.0%"));
     assertThat(table).as("1 년을 채웠으면 확대된 값이 아니다").contains("data-short-term=\"false\"");
@@ -472,6 +480,9 @@ class AssetStatusCombinedProfitRenderTest {
     assertThat(table)
         .as("날짜대로 펼치지 않으면 62.4% 가 나온다")
         .contains(MessageFormat.format(message("stock.asset.status.cell.annualized"), "+76.6%"));
+    assertThat(table)
+        .as("보이는 %는 누적 +20.0% 이고 연 환산은 툴팁에만 있다 - 평가 손익률과 같은 잣대라야 견줄 수 있다")
+        .containsPattern("data-combined-rate[^>]*>\\(\\+20\\.0%\\)");
     assertThat(table).contains("data-short-term=\"true\"");
     assertThat(table)
         .contains(MessageFormat.format(message("stock.asset.status.cell.annualized.short"), "117"));
