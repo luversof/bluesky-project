@@ -635,12 +635,12 @@
 								<td class="text-right hidden min-[1440px]:table-cell print:table-cell print:portrait:hidden amount-value">${String.format("%,d", item.averageBuyPrice() != null ? item.averageBuyPrice().setScale(0, RoundingMode.HALF_UP).longValue() : 0)}</td>
 								<td class="text-right hidden sm:table-cell print:table-cell text-base-content/60">
 									<span class="amount-value">${String.format("%,d", StockFormatUtil.displayWon(item.totalBuyCost()))}</span>
-									<div class="hidden print:portrait:block whitespace-nowrap text-2xs font-normal text-base-content/60" data-average-cost-folded>${averageCostLabel} <span class="amount-value">${String.format("%,d", item.averageBuyPrice() != null ? item.averageBuyPrice().setScale(0, RoundingMode.HALF_UP).longValue() : 0)}</span></div>
+									<div class="hidden print:portrait:block date-whole text-2xs font-normal text-base-content/60" data-average-cost-folded>${averageCostLabel} <span class="amount-value">${String.format("%,d", item.averageBuyPrice() != null ? item.averageBuyPrice().setScale(0, RoundingMode.HALF_UP).longValue() : 0)}</span></div>
 								</td>
 								<td class="text-right hidden lg:table-cell print:table-cell print:portrait:hidden amount-value">${String.format("%,d", StockFormatUtil.displayWon(item.currentPrice()))}</td>
 								<td class="text-right font-semibold max-sm:px-1 max-sm:text-xs">
 									<span class="amount-value text-principal">${String.format("%,d", StockFormatUtil.displayWon(item.evaluationAmount()))}</span>
-									<div class="hidden print:portrait:block whitespace-nowrap text-2xs font-normal text-base-content/60" data-current-price-folded>${currentPriceLabel} <span class="amount-value">${String.format("%,d", StockFormatUtil.displayWon(item.currentPrice()))}</span></div>
+									<div class="hidden print:portrait:block date-whole text-2xs font-normal text-base-content/60" data-current-price-folded>${currentPriceLabel} <span class="amount-value">${String.format("%,d", StockFormatUtil.displayWon(item.currentPrice()))}</span></div>
 									<div class="text-xs font-normal text-base-content/60 xl:hidden" data-weight-folded>${weightLabel} ${stockWeightLabelById.getOrDefault(item.stockItemId(), StockFormatUtil.pct(totalWeightPct.doubleValue(), 1))}</div>
 								</td>
 								<td class="text-right font-semibold hidden sm:table-cell print:table-cell ${StockFormatUtil.amountTone(item.evaluationProfit())}">
