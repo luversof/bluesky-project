@@ -503,7 +503,7 @@
 			<table class="table data-table w-full print-dense" data-sortable-table data-asset-status-stock-table aria-label="${stockSectionTitle}">
 				<thead>
 					<tr>
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "stockName", sortType = "text", label = stockNameLabel, cellClass = "max-sm:px-2 max-sm:text-xs", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "stockName", sortType = "text", label = stockNameLabel, cellClass = "max-sm:px-1.5 max-sm:text-xs", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						<%-- 보유 기간은 종목 이름 다음에 온다 - "이 종목을 언제부터 들고 있나" 는 이름 바로 옆에서 읽힌다.
 						     정렬 값은 행의 data-holding-days(일수)다. '6년 6개월' 같은 표시 문자열로 정렬하면 6개월이 6년보다 뒤에 온다. --%>
 						<th scope="col" class="hidden xl:table-cell print:table-cell">
@@ -520,11 +520,11 @@
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "averageCost", sortType = "number", label = averageCostLabel, cellClass = "text-right hidden min-[1440px]:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "buyAmount", sortType = "number", label = buyAmountLabel, cellClass = "text-right hidden sm:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "currentPrice", sortType = "number", label = currentPriceLabel, cellClass = "text-right hidden lg:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationAmount", sortType = "number", label = evaluationAmountLabel, cellClass = "text-right max-sm:px-2 max-sm:text-xs", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationAmount", sortType = "number", label = evaluationAmountLabel, cellClass = "text-right max-sm:px-1 max-sm:text-xs", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationProfit", sortType = "number", label = evaluationProfitLabel, cellClass = "text-right hidden sm:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "realizedProfit", sortType = "number", label = realizedProfitLabel, cellClass = "text-right hidden min-[1440px]:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "dividendTotal", sortType = "number", label = dividendTotalLabel, cellClass = "text-right hidden min-[1440px]:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "combinedProfit", sortType = "number", label = combinedProfitLabel, sub = MessageUtil.getMessage("stock.asset.status.col.combined.profit.sub"), cellClass = "text-right max-sm:px-2 max-sm:text-xs", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "combinedProfit", sortType = "number", label = combinedProfitLabel, sub = MessageUtil.getMessage("stock.asset.status.col.combined.profit.sub"), cellClass = "text-right max-sm:px-1 max-sm:text-xs", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "weight", sortType = "number", label = weightLabel, cellClass = "text-right hidden xl:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 					</tr>
 				</thead>
@@ -595,15 +595,15 @@
 								data-combined-profit="${breakdown.combinedProfit().toPlainString()}"
 								data-holding-days="${holdingReturn.holdingDays()}"
 								data-detail-row-id="${stockDetailRowId}">
-								<th scope="row" class="font-semibold max-sm:px-2 max-sm:text-xs">
+								<th scope="row" class="font-semibold max-sm:px-1.5 max-sm:text-xs">
 									<div>@if(stockTagTooltip != null && !stockTagTooltip.isBlank())@template._components.ui.tooltip(text = stockTagTooltip, placement = "top", focusable = false, content = @`<a href="${StockDetailLinkUtil.item(item.stockItemId() != null ? item.stockItemId().toString() : "")}" class="link link-hover">${item.stockItemName() != null ? item.stockItemName() : "-"}</a>`)@else<a href="${StockDetailLinkUtil.item(item.stockItemId() != null ? item.stockItemId().toString() : "")}" class="link link-hover">${item.stockItemName() != null ? item.stockItemName() : "-"}</a>@endif</div>
 									@if(holdingReturn.hasPeriod())
-										<div class="text-xs font-normal text-base-content/60 break-keep xl:hidden print:hidden" data-holding-period-folded>${holdingPeriodLabel} ${holdingPeriodText}</div>
+										<div class="text-xs font-normal text-base-content/60 break-keep clear-left xl:hidden print:hidden" data-holding-period-folded>${holdingPeriodLabel} ${holdingPeriodText}</div>
 									@endif
 									<%-- 계좌 표의 "보유 종목 보기" 와 같은 모양 · 같은 여닫기(assetStatus.ts). 이름에 종목을 넣는다 - 줄마다 같은 글자면 버튼끼리 갈리지 않는다. --%>
 									@if(!holdingAccounts.isEmpty())
 										<button type="button"
-												class="btn btn-xs h-auto min-h-6 px-1 mt-1 text-xs font-normal text-base-content/60 hover:text-base-content btn-outline max-sm:whitespace-normal max-sm:break-keep"
+												class="btn btn-xs h-auto min-h-6 px-1 mt-1 text-xs font-normal text-base-content/60 hover:text-base-content btn-outline"
 												data-stock-detail-toggle="${stockDetailRowId}"
 												aria-controls="${stockDetailRowId}"
 												aria-expanded="false"
@@ -634,7 +634,7 @@
 								<td class="text-right hidden min-[1440px]:table-cell print:table-cell amount-value">${String.format("%,d", item.averageBuyPrice() != null ? item.averageBuyPrice().setScale(0, RoundingMode.HALF_UP).longValue() : 0)}</td>
 								<td class="text-right hidden sm:table-cell print:table-cell amount-value text-base-content/60">${String.format("%,d", StockFormatUtil.displayWon(item.totalBuyCost()))}</td>
 								<td class="text-right hidden lg:table-cell print:table-cell amount-value">${String.format("%,d", StockFormatUtil.displayWon(item.currentPrice()))}</td>
-								<td class="text-right font-semibold max-sm:px-2 max-sm:text-xs">
+								<td class="text-right font-semibold max-sm:px-1 max-sm:text-xs">
 									<span class="amount-value text-principal">${String.format("%,d", StockFormatUtil.displayWon(item.evaluationAmount()))}</span>
 									<div class="text-xs font-normal text-base-content/60 xl:hidden print:hidden" data-weight-folded>${weightLabel} ${stockWeightLabelById.getOrDefault(item.stockItemId(), StockFormatUtil.pct(totalWeightPct.doubleValue(), 1))}</div>
 								</td>
@@ -665,7 +665,7 @@
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${MessageUtil.getMessage("stock.dividend.received.none")}">-</span><span class="sr-only">${MessageUtil.getMessage("stock.dividend.received.none")}</span>
 									@endif
 								</td>
-								<td class="text-right font-semibold max-sm:px-2 max-sm:text-xs ${StockFormatUtil.amountTone(breakdown.combinedProfit())}">
+								<td class="text-right font-semibold max-sm:px-1 max-sm:text-xs ${StockFormatUtil.amountTone(breakdown.combinedProfit())}">
 									@template.stock.htmx.fragments.components.totalProfitCell(breakdown = breakdown, annualizedText = annualizedText, annualizedNote = annualizedNote, shortTerm = holdingReturn.shortTerm(), evaluationRate = StockFormatUtil.signedPct(evalProfitRate.doubleValue(), 1))
 								</td>
 								<%-- 비중 막대(2026-10-28): 숫자만으로는 82% 와 5% 의 차이를 읽어야 했다. 글자는 그대로, 배경만. --%>
@@ -731,18 +731,18 @@
 				<tfoot class="bg-base-200 font-semibold">
 					!{BigDecimal totalStockBuyAmount = StockAssetStatusUtil.totalBuyCost(stockAggregated);}
 					<tr>
-						<th scope="row" class="max-sm:px-2 max-sm:text-xs">${totalLabel}</th>
+						<th scope="row" class="max-sm:px-1.5 max-sm:text-xs">${totalLabel}</th>
 						<%-- 보유 기간 열은 합계가 없다(기간을 더할 수는 없다). 칸 수만 맞춘다. --%>
 						<td class="hidden xl:table-cell print:table-cell"></td>
 						<td class="hidden lg:table-cell print:table-cell"></td>
 						<td class="hidden min-[1440px]:table-cell print:table-cell"></td>
 						<td class="text-right hidden sm:table-cell print:table-cell amount-value text-base-content/60">${String.format("%,d", StockFormatUtil.displayWon(totalStockBuyAmount))}</td>
 						<td class="hidden lg:table-cell print:table-cell"></td>
-						<td class="text-right amount-value text-principal max-sm:px-2 max-sm:text-xs">${String.format("%,d", StockFormatUtil.displayWon(totalEvaluationAmount))}</td>
+						<td class="text-right amount-value text-principal max-sm:px-1 max-sm:text-xs">${String.format("%,d", StockFormatUtil.displayWon(totalEvaluationAmount))}</td>
 						<td class="text-right font-semibold amount-value hidden sm:table-cell print:table-cell ${StockFormatUtil.amountTone(totalEvaluationProfit)}">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(totalEvaluationProfit))}</td>
 						<td class="text-right hidden min-[1440px]:table-cell print:table-cell ${StockFormatUtil.amountTone(stockProfitBreakdownTotal.realizedProfit())}"><span class="amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(stockProfitBreakdownTotal.realizedProfit()))}</span></td>
 						<td class="text-right hidden min-[1440px]:table-cell print:table-cell"><span class="amount-value text-dividend">${String.format("%,d", StockFormatUtil.displayWon(stockProfitBreakdownTotal.dividendTotal()))}</span></td>
-						<td class="text-right font-semibold max-sm:px-2 max-sm:text-xs ${StockFormatUtil.amountTone(stockProfitBreakdownTotal.combinedProfit())}">@template.stock.htmx.fragments.components.totalProfitCell(breakdown = stockProfitBreakdownTotal)</td>
+						<td class="text-right font-semibold max-sm:px-1 max-sm:text-xs ${StockFormatUtil.amountTone(stockProfitBreakdownTotal.combinedProfit())}">@template.stock.htmx.fragments.components.totalProfitCell(breakdown = stockProfitBreakdownTotal)</td>
 						<td class="text-right text-base-content/70 hidden xl:table-cell print:table-cell">${totalEvaluationAmount != null && totalEvaluationAmount.compareTo(BigDecimal.ZERO) > 0 ? "100.0%" : "0.0%"}</td>
 					</tr>
 				</tfoot>

@@ -34,5 +34,5 @@
 			@template._components.ui.infoTip(desc = hint)
 		</div>
 	@endif
-	@if(sub != null)<div class="px-1 text-2xs font-normal text-base-content/60 break-keep">${sub}</div>@endif
+	@if(sub != null)<div class="px-1 max-sm:px-0 text-2xs font-normal text-base-content/60 break-keep">${sub}</div>@endif
 </th>
