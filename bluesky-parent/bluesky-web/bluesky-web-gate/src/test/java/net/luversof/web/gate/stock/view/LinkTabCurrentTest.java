@@ -32,12 +32,13 @@ class LinkTabCurrentTest {
   }
 
   @Test
-  void 시뮬레이터_세_탭이_현재를_알린다() throws IOException {
+  void 시뮬레이터_네_탭이_현재를_알린다() throws IOException {
     String template =
         Files.readString(Path.of("src/main/jte/stock/simulator.jte"), StandardCharsets.UTF_8);
 
-    assertThat(count(template, "aria-current=" + (char) 34 + "${")).as("탭 셋").isEqualTo(3);
-    for (String flag : new String[] {"sustainabilityTab", "monthlyDividendTab", "compoundTab"}) {
+    assertThat(count(template, "aria-current=" + (char) 34 + "${")).as("탭 넷").isEqualTo(4);
+    for (String flag :
+        new String[] {"sustainabilityTab", "retirementTab", "monthlyDividendTab", "compoundTab"}) {
       assertThat(template)
           .as(flag + " 탭")
           .contains(

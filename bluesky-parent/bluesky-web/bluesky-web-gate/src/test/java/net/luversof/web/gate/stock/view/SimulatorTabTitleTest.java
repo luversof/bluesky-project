@@ -33,8 +33,8 @@ class SimulatorTabTitleTest {
       keys.add(template.substring(start, template.indexOf((char) 34, start)));
       at = template.indexOf("pageTitle = MessageUtil.getMessage(", at + 1);
     }
-    assertThat(keys).as("탭 셋의 제목 지정").hasSize(3);
-    assertThat(keys).as("세 탭이 같은 제목을 쓰면 안 된다").doesNotHaveDuplicates();
+    assertThat(keys).as("탭 넷의 제목 지정").hasSize(4);
+    assertThat(keys).as("네 탭이 같은 제목을 쓰면 안 된다").doesNotHaveDuplicates();
     assertThat(keys).contains("stock.page.simulator.monthly.title");
   }
 

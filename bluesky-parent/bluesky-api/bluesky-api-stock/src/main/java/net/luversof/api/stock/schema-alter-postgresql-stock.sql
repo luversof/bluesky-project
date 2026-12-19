@@ -222,3 +222,36 @@ CREATE UNIQUE INDEX IF NOT EXISTS uk_taxYearInput_userId_year ON "TaxYearInput" 
 ALTER TABLE "TaxYearInput" ADD COLUMN IF NOT EXISTS "otherNonWageIncome" NUMERIC;
 -- 되돌리기
 -- ALTER TABLE "TaxYearInput" DROP COLUMN IF EXISTS "otherNonWageIncome";
+
+-- 2026-12-19 은퇴 계획 입력값(사용자마다 한 줄)과 날짜가 정해진 큰돈. 금액은 오늘 물가 기준, 개인 값은 DB 에만 둔다.
+CREATE TABLE IF NOT EXISTS "RetirementPlan" (
+	"id" UUID NOT NULL PRIMARY KEY,
+	"user_id" UUID NOT NULL,
+	"birthDate" DATE NOT NULL,
+	"retireMonth" INTEGER NOT NULL,
+	"untilAge" INTEGER NOT NULL,
+	"annualSpending" NUMERIC NOT NULL,
+	"monthlySaving" NUMERIC,
+	"severancePay" NUMERIC,
+	"severanceYearlyIncrease" NUMERIC,
+	"pensionMonthly" NUMERIC,
+	"pensionStartAge" INTEGER NOT NULL,
+	"realReturnPct" NUMERIC,
+	"fundingStockItem_id" UUID,
+	"reservedCash" NUMERIC,
+	"stockDropPct" NUMERIC,
+	"badOtherReturnPct" NUMERIC
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_retirementPlan_userId ON "RetirementPlan" ("user_id");
+CREATE TABLE IF NOT EXISTS "RetirementPlanEvent" (
+	"retirementPlan_id" UUID NOT NULL REFERENCES "RetirementPlan" ("id") ON DELETE CASCADE,
+	"displayOrder" INTEGER NOT NULL,
+	"eventDate" DATE NOT NULL,
+	"name" VARCHAR(100),
+	"kind" VARCHAR(20) NOT NULL,
+	"amount" NUMERIC NOT NULL,
+	PRIMARY KEY ("retirementPlan_id", "displayOrder")
+);
+-- 되돌리기
+-- DROP TABLE IF EXISTS "RetirementPlanEvent";
+-- DROP TABLE IF EXISTS "RetirementPlan";

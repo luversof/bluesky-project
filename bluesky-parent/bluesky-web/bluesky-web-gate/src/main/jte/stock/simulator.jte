@@ -19,6 +19,9 @@
 @param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param String simulatorTab = "sustainability"
 @param String simulatorTabHrefSustainability = "/stock/simulator?tab=sustainability"
+@param String simulatorTabHrefRetirement = "/stock/simulator?tab=retirement"
+@param net.luversof.web.gate.stock.service.RetirementPlanSupport.View retirementPlan = null
+@param String retirementResult = ""
 @param String simulatorTabHrefMonthlyDividend = "/stock/simulator?tab=monthly-dividend"
 @param String simulatorTabHrefCompound = "/stock/simulator?tab=compound"
 @param List<MonthlyDividendSnapshotResponse> monthlyDividendRows = List.of()
@@ -67,7 +70,8 @@
 !{
 	boolean monthlyDividendTab = "monthly-dividend".equals(simulatorTab);
 	boolean compoundTab = "compound".equals(simulatorTab);
-	boolean sustainabilityTab = !monthlyDividendTab && !compoundTab;
+	boolean retirementTab = "retirement".equals(simulatorTab);
+	boolean sustainabilityTab = !monthlyDividendTab && !compoundTab && !retirementTab;
 	// 탭별 헤더 문구는 탭당 한 블록에서 일괄 할당한다 (탭 추가 시 블록 하나만 추가)
 	String pageTitle;
 	String description;
@@ -80,6 +84,12 @@
 		storageNote = MessageUtil.getMessage("stock.simulator.compound.storage.note");
 		toolTitle = MessageUtil.getMessage("stock.simulator.compound.tool.title");
 		toolDescription = MessageUtil.getMessage("stock.simulator.compound.tool.desc");
+	} else if (retirementTab) {
+		pageTitle = MessageUtil.getMessage("stock.page.simulator.retirement.title");
+		description = MessageUtil.getMessage("stock.simulator.retirement.description");
+		storageNote = MessageUtil.getMessage("stock.simulator.retirement.storage.note");
+		toolTitle = MessageUtil.getMessage("stock.simulator.retirement.tool.title");
+		toolDescription = MessageUtil.getMessage("stock.simulator.retirement.tool.desc");
 	} else if (monthlyDividendTab) {
 		// 2026-09-12 까지 이 분기가 지속가능성 제목을 그대로 썼다 - 월배당 탭인데 화면 제목과 브라우저 탭이
 		// 모두 "지속가능성 시뮬레이터" 였다(적립식 복리 탭은 자기 제목을 갖고 있었다).
@@ -97,6 +107,7 @@
 		toolDescription = MessageUtil.getMessage("stock.simulator.tool.dividend.desc");
 	}
 	String sustainabilityTabLabel = MessageUtil.getMessage("stock.simulator.tab.sustainability");
+	String retirementTabLabel = MessageUtil.getMessage("stock.simulator.tab.retirement");
 	String monthlyDividendTabLabel = MessageUtil.getMessage("stock.simulator.tab.monthly.dividend");
 	String compoundTabLabel = MessageUtil.getMessage("stock.simulator.tab.compound");
 	String scenariosTitle = MessageUtil.getMessage("stock.simulator.section.scenarios.title");
@@ -222,6 +233,7 @@
 			<%-- id: 월배당 비교표가 구역만 바꿔 끼울 때 탭 링크(지금 조건을 싣는다)도 함께 바꾼다(hx-select-oob, 2026-10-13). --%>
 			<div class="tabs tabs-scroll tabs-box w-full bg-base-200/70 p-1" id="simulatorTabs">
 				<a href="${simulatorTabHrefSustainability}" aria-current="${sustainabilityTab ? "page" : null}" class="${sustainabilityTab ? activeSimulatorTabClass : inactiveSimulatorTabClass}">${sustainabilityTabLabel}</a>
+				<a href="${simulatorTabHrefRetirement}" aria-current="${retirementTab ? "page" : null}" class="${retirementTab ? activeSimulatorTabClass : inactiveSimulatorTabClass}">${retirementTabLabel}</a>
 				<a href="${simulatorTabHrefMonthlyDividend}" aria-current="${monthlyDividendTab ? "page" : null}" class="${monthlyDividendTab ? activeSimulatorTabClass : inactiveSimulatorTabClass}">${monthlyDividendTabLabel}</a>
 				<a href="${simulatorTabHrefCompound}" aria-current="${compoundTab ? "page" : null}" class="${compoundTab ? activeSimulatorTabClass : inactiveSimulatorTabClass}">${compoundTabLabel}</a>
 			</div>
@@ -270,6 +282,8 @@
 				)
 				<script type="module" src="/js/stock/monthlyDividendProfileOrder.js"></script>
 				<script type="module" src="/js/stock/submitOverlay.js"></script>
+			@elseif(retirementTab)
+				@template.stock.fragments.retirementPlan(view = retirementPlan, saveResult = retirementResult)
 			@elseif(compoundTab)
 				@template.stock.fragments.compoundSimulator()
 				<%-- compoundSimulator.js 는 Chart 를 직접 쓰므로 이 화면에서만 Chart.js 를 먼저 로드한다

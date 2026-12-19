@@ -35,6 +35,7 @@ import io.github.luversof.boot.security.access.prepost.BlueskyPreAuthorize;
 import jakarta.servlet.http.HttpServletRequest;
 import net.luversof.client.user.util.UserUtil;
 import net.luversof.web.gate.stock.dto.request.MonthlyDividendSnapshotUpsertRequest;
+import net.luversof.web.gate.stock.dto.request.RetirementPlanForm;
 import net.luversof.web.gate.stock.dto.response.MonthlyDividendCatalogResponse;
 import net.luversof.web.gate.stock.dto.response.MonthlyDividendPayoutResponse;
 import net.luversof.web.gate.stock.dto.response.MonthlyDividendProfileResponse;
@@ -51,6 +52,7 @@ import net.luversof.web.gate.stock.service.MonthlyDividendCalculator;
 import net.luversof.web.gate.stock.service.MonthlyDividendGoalCalculator;
 import net.luversof.web.gate.stock.service.MonthlyDividendReferenceSupport;
 import net.luversof.web.gate.stock.service.MonthlyDividendViewSupport;
+import net.luversof.web.gate.stock.service.RetirementPlanSupport;
 import net.luversof.web.gate.stock.support.StockAsyncSupport;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 import net.luversof.web.gate.stock.util.KrxRecordDateUtil;
@@ -93,6 +95,8 @@ public class StockViewController {
   @Autowired private MonthlyDividendReferenceSupport monthlyDividendReferenceSupport;
 
   @Autowired private HighDividendAdminSupport highDividendAdminSupport;
+
+  @Autowired private RetirementPlanSupport retirementPlanSupport;
 
   @Autowired
   public void setMonthlyDividendViewSupport(MonthlyDividendViewSupport monthlyDividendViewSupport) {
@@ -219,10 +223,19 @@ public class StockViewController {
     // 탭은 탭만 바꾼다 - 실측 2026-09-12: 월배당 표를 종목코드로 정렬한 뒤 다른 탭에 갔다 돌아오면
     // sort/direction 이 주소에서 사라져 기본 순서로 되돌아갔다. 배당 화면과 같은 규칙을 쓴다.
     String simulatorQuery = request.getQueryString();
-    for (String each : new String[] {"sustainability", "monthly-dividend", "compound"}) {
+    for (String each :
+        new String[] {"sustainability", "retirement", "monthly-dividend", "compound"}) {
       model.addAttribute(
           simulatorTabHrefAttribute(each),
           StockTabLinkUtil.tabHref("/stock/simulator", simulatorQuery, each));
+    }
+
+    if ("retirement".equals(simulatorTab)) {
+      RetirementPlanSupport.View retirementPlan = retirementPlanSupport.load(UserUtil.getUserId());
+      if (model.getAttribute("retirementDraft") instanceof RetirementPlanForm draft) {
+        retirementPlan = retirementPlan.withDraft(draft);
+      }
+      model.addAttribute("retirementPlan", retirementPlan);
     }
 
     if ("monthly-dividend".equals(simulatorTab)) {
@@ -393,6 +406,10 @@ public class StockViewController {
 
     if ("compound".equalsIgnoreCase(tab)) {
       return "compound";
+    }
+
+    if ("retirement".equalsIgnoreCase(tab)) {
+      return "retirement";
     }
 
     return "sustainability";
