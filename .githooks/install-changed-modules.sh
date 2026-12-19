@@ -12,7 +12,11 @@ modules=$(git diff --name-only --relative "$1" "$2" | while read -r f; do
 	case $f in */*) echo "${f%/*}" ;; *) echo . ;; esac
 done | sort -u | while read -r d; do
 	while [ "$d" != . ] && [ ! -f "$d/pom.xml" ]; do case $d in */*) d=${d%/*} ;; *) d=. ;; esac; done
-	[ -f "$d/pom.xml" ] && echo "$d"
+	[ -f "$d/pom.xml" ] || continue
+	# 다른 모듈이 쓰지 않는 앱(gate 등)은 설치해도 읽는 곳이 없다 - 커밋마다 40초를 기다리기만 했다(2026-12-19).
+	# 루트 pom 의 버전 목록은 쓰는 것이 아니라 세지 않는다
+	git grep -q "<artifactId>${d##*/}</artifactId>" -- '*pom.xml' ":!$d/pom.xml" ':!pom.xml' || [ "$d" = . ] || continue
+	echo "$d"
 done | sort -u | paste -sd, -)
 [ -n "$modules" ] || exit 0
 command -v mvn >/dev/null 2>&1 || { echo "[hook] mvn 이 없어 $modules 을 설치하지 못했다" >&2; exit 0; }
