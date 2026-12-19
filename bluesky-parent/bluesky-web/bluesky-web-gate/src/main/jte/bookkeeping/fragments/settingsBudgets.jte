@@ -19,14 +19,14 @@
 			<div class="grid gap-3 sm:grid-cols-2">
 				<label class="form-control w-full">
 					<span class="label-text text-sm mb-1 font-medium">${BookkeepingView.msg("bookkeeping.budget.total")}</span>
-					<input type="text" inputmode="decimal" name="budget.total" value="${BudgetView.input(page.budgets(), null)}" class="input input-sm input-bordered w-full" />
+					@template._components.ui.moneyInput(name = "budget.total", value = BudgetView.input(page.budgets(), null), decimal = true)
 					@template.bookkeeping.fragments.budgetHint(value = hints == null ? null : hints.get(BudgetView.TOTAL), currency = currency)
 				</label>
 				@for(var c : page.categories())
 					@if(c.kind() == CategoryKind.EXPENSE && c.parentId() == null && !c.hidden())
 						<label class="form-control w-full">
 							<span class="label-text text-sm mb-1">${c.name()}</span>
-							<input type="text" inputmode="decimal" name="budget.${c.id().toString()}" value="${BudgetView.input(page.budgets(), c.id())}" class="input input-sm input-bordered w-full" />
+							@template._components.ui.moneyInput(name = "budget." + c.id(), value = BudgetView.input(page.budgets(), c.id()), decimal = true)
 							@template.bookkeeping.fragments.budgetHint(value = hints == null ? null : hints.get(c.id().toString()), currency = currency)
 						</label>
 					@endif

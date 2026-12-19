@@ -150,6 +150,11 @@
 					<label class="form-control w-48"><span class="label-text">고르기(사용 못 함)</span><select class="select w-full" disabled><option>전체</option></select></label>
 					<label class="form-control w-48"><span class="label-text">여러 줄(사용 못 함)</span><textarea class="textarea w-full" rows="1" disabled>textarea</textarea></label>
 				</div>
+				<%-- 금액 입력(_components/ui/moneyInput): 입력하는 동안에도 세 자리마다 쉼표 --%>
+				<div class="${box}">
+					<label class="form-control w-48"><span class="label-text">금액</span>@template._components.ui.moneyInput(name = "demoWon", value = "1234567", min = "0")</label>
+					<label class="form-control w-48"><span class="label-text">금액(소수)</span>@template._components.ui.moneyInput(name = "demoDecimal", value = "1234.56", decimal = true)</label>
+				</div>
 				<label class="form-control max-w-md"><span class="label-text">여러 줄</span><textarea class="textarea w-full" rows="2">textarea</textarea></label>
 			</section>
 

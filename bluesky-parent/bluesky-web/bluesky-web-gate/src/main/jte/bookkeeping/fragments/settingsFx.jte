@@ -28,7 +28,7 @@
 				@for(var c : fx.foreign())
 					<label class="form-control">
 						<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.fx.rate", c, book.baseCurrency())}</span>
-						<input type="text" inputmode="decimal" name="rate.${c}" value="${fx.input(c)}" class="input input-sm input-bordered w-32" />
+						@template._components.ui.moneyInput(name = "rate." + c, value = fx.input(c), decimal = true, cssClass = "w-32")
 					</label>
 				@endfor
 				<button type="submit" class="btn btn-sm btn-primary">${BookkeepingView.msg("bookkeeping.fx.save")}</button>

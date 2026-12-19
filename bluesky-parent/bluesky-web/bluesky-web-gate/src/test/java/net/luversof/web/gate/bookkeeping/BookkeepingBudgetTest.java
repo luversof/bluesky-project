@@ -147,10 +147,10 @@ class BookkeepingBudgetTest {
                 null,
                 List.of()));
     assertThat(html).contains("action=\"/bookkeeping/" + BOOK + "/settings/budgets\"");
-    assertThat(html).contains("name=\"budget.total\" value=\"100000\"");
+    assertThat(html).contains("name=\"budget.total\" value=\"100,000\"");
     assertThat(html)
         .contains(
-            "name=\"budget." + BookkeepingSettingsScreenTest.FOOD.id() + "\" value=\"30000\"");
+            "name=\"budget." + BookkeepingSettingsScreenTest.FOOD.id() + "\" value=\"30,000\"");
     assertThat(html)
         .doesNotContain("name=\"budget." + BookkeepingSettingsScreenTest.COFFEE.id() + "\"");
 

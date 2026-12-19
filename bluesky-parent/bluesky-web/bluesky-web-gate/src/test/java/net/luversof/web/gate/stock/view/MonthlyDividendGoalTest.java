@@ -180,7 +180,7 @@ class MonthlyDividendGoalTest {
         .contains("id=\"monthlyDividendGoal\"")
         .contains("hx-select=\"#monthlyDividendGoal\"")
         .contains("hx-replace-url=\"false\"")
-        .contains("name=\"goalMonthly\" value=\"2000000\"")
+        .contains("name=\"goalMonthly\" value=\"2,000,000\"")
         .contains("120,000,000")
         .contains("data-monthly-goal-months=");
     int shortfall = html.indexOf("data-monthly-goal-shortfall");

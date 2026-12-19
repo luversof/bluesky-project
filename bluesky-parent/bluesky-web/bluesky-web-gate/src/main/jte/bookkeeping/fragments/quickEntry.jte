@@ -26,7 +26,7 @@
 				@endfor
 			</div>
 			<input type="date" name="entryDate" value="${q.date()}" required aria-label="${BookkeepingView.msg("bookkeeping.field.date")}" class="input input-sm input-bordered w-full" />
-			<input type="text" name="amount" required inputmode="decimal" autocomplete="off" placeholder="${BookkeepingView.msg("bookkeeping.field.amount")}" aria-label="${BookkeepingView.msg("bookkeeping.field.amount")}" class="input input-sm input-bordered w-full" />
+			@template._components.ui.moneyInput(name = "amount", label = BookkeepingView.msg("bookkeeping.field.amount"), placeholder = BookkeepingView.msg("bookkeeping.field.amount"), decimal = true, required = true)
 			<%-- 종류마다 다른 칸: 지출 · 수입 분류, 이체는 받는 자산. 안 쓰는 칸은 꺼서(disabled) 보내지 않는다. --%>
 			<select name="expenseCategoryId" data-qe-type="EXPENSE" hidden="${q.type() != EntryType.EXPENSE}" disabled="${q.type() != EntryType.EXPENSE}" aria-label="${BookkeepingView.msg("bookkeeping.field.category")}" class="select select-sm select-bordered w-full">
 				<option value="">${BookkeepingView.msg("bookkeeping.field.category")}</option>

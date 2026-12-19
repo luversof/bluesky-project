@@ -69,24 +69,6 @@ class NumberStaysWholeTest {
     }
   }
 
-  /**
-   * 입력 칸 라벨 줄(라벨 + 금액 미리보기)은 자리가 모자라면 금액을 다음 줄로 내린다(2026-09-30): 영어 "Recurring Contribution" 옆에서
-   * "20,000,/000" 으로 갈렸다(1280 · 1440px). 같은 모양의 지속가능성 입력 줄도 함께.
-   */
-  @Test
-  void 입력_라벨_줄은_금액을_다음_줄로_내린다() throws IOException {
-    for (String path :
-        java.util.List.of(
-            "src/main/jte/stock/fragments/compoundSimulator.jte",
-            "src/main/jte/stock/simulator.jte")) {
-      String source = Files.readString(Path.of(path), StandardCharsets.UTF_8);
-      assertThat(source).as(path).doesNotContain("<div class=\"label justify-between gap-3\">");
-      assertThat(source)
-          .as(path)
-          .contains("<div class=\"label flex-wrap justify-between gap-x-3 gap-y-0\">");
-    }
-  }
-
   @Test
   void 복리_결과_카드는_자리_폭으로_열을_정한다() throws IOException {
     String template =

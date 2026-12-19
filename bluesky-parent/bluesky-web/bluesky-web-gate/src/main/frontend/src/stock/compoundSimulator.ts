@@ -142,10 +142,6 @@ function formatPercent(value: number, scale = 1): string {
 	const yearsInput = document.getElementById(
 		"stockCompoundYears",
 	) as HTMLInputElement | null;
-	const initialPreview = document.getElementById("stockCompoundInitialPreview");
-	const contributionPreview = document.getElementById(
-		"stockCompoundContributionPreview",
-	);
 	const finalValueEl = document.getElementById("stockCompoundFinalValue");
 	const totalPrincipalEl = document.getElementById(
 		"stockCompoundTotalPrincipal",
@@ -183,7 +179,8 @@ function formatPercent(value: number, scale = 1): string {
 	let growthChart: any = null;
 
 	function readNumber(input: HTMLInputElement | null, fallback: number) {
-		const raw = input?.value?.trim();
+		// 금액 칸(moneyInput)은 값에 쉼표가 있다
+		const raw = input?.value?.replace(/,/g, "").trim();
 		// Number("") === 0 이므로 빈 입력은 명시적으로 fallback 처리한다
 		if (!raw) {
 			return fallback;
@@ -223,10 +220,10 @@ function formatPercent(value: number, scale = 1): string {
 			}
 			const saved = JSON.parse(raw);
 			if (initialInput && Number.isFinite(Number(saved.initial))) {
-				initialInput.value = String(saved.initial);
+				initialInput.value = moneyText(saved.initial);
 			}
 			if (contributionInput && Number.isFinite(Number(saved.contribution))) {
-				contributionInput.value = String(saved.contribution);
+				contributionInput.value = moneyText(saved.contribution);
 			}
 			if (
 				frequencySelect &&
@@ -279,19 +276,6 @@ function formatPercent(value: number, scale = 1): string {
 			monthly: frequencySelect?.value === "monthly",
 			contributeAtBegin: timingSelect?.value !== "end",
 		});
-	}
-
-	function renderPreviews() {
-		if (initialPreview) {
-			initialPreview.textContent = currencyFormatter.format(
-				Math.round(Math.max(0, readNumber(initialInput, 0))),
-			);
-		}
-		if (contributionPreview) {
-			contributionPreview.textContent = currencyFormatter.format(
-				Math.round(Math.max(0, readNumber(contributionInput, 0))),
-			);
-		}
 	}
 
 	function renderSummary(rows: YearRow[]) {
@@ -565,7 +549,6 @@ function formatPercent(value: number, scale = 1): string {
 			}
 		}
 		const rows = simulate();
-		renderPreviews();
 		renderSummary(rows);
 		renderTable(rows);
 		renderChart(rows);
@@ -588,7 +571,7 @@ function formatPercent(value: number, scale = 1): string {
 			) as HTMLInputElement | null;
 			if (!target) return;
 			const delta = Number(button.getAttribute("data-amount-add")) || 0;
-			target.value = String(delta === 0 ? 0 : readNumber(target, 0) + delta);
+			target.value = moneyText(delta === 0 ? 0 : readNumber(target, 0) + delta);
 			update();
 		});
 	}

@@ -23,11 +23,11 @@
 			<input type="hidden" name="tab" value="monthly-dividend" />
 			<label class="form-control min-w-0">
 				<span class="label-text text-xs">${MessageUtil.getMessage("stock.simulator.monthly.goal.field.goal")}</span>
-				<input type="text" inputmode="numeric" name="goalMonthly" value="${goalMonthly != null ? goalMonthly.toPlainString() : ""}" class="input input-bordered input-sm w-40 font-mono" placeholder="3000000" autocomplete="off" />
+				@template._components.ui.moneyInput(name = "goalMonthly", value = goalMonthly, placeholder = "3,000,000", min = "0", cssClass = "w-40 font-mono")
 			</label>
 			<label class="form-control min-w-0">
 				<span class="label-text text-xs">${MessageUtil.getMessage("stock.simulator.monthly.goal.field.contribution")}</span>
-				<input type="text" inputmode="numeric" name="goalContribution" value="${goalContribution != null ? goalContribution.toPlainString() : ""}" class="input input-bordered input-sm w-40 font-mono" placeholder="0" autocomplete="off" />
+				@template._components.ui.moneyInput(name = "goalContribution", value = goalContribution, placeholder = "0", min = "0", cssClass = "w-40 font-mono")
 			</label>
 			<button type="submit" class="btn btn-sm btn-primary">${MessageUtil.getMessage("stock.simulator.monthly.goal.submit")}</button>
 		</form>

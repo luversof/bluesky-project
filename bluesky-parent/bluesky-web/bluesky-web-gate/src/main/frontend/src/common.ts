@@ -14,6 +14,68 @@ function appLocale(): string {
 }
 (globalThis as any).appLocale = appLocale;
 
+// ===== 금액 입력 칸(_components/ui/moneyInput) =====
+// 세 자리마다 쉼표를 찍고 입력하는 동안에도 유지한다. 칸의 value 에 쉼표가 있으므로 스크립트에서는
+// moneyNumber(input.value) 로 읽고 input.value = moneyText(값) 으로 쓴다(common.js 는 모든 화면에 먼저 로드된다).
+function moneyText(value: unknown, decimal = false, negative = true): string {
+	const raw = String(value ?? "").trim();
+	const sign = negative && raw.startsWith("-") ? "-" : "";
+	// 소수를 받지 않는 칸은 점 뒤를 버린다 - 점만 지우면 "1234.56" 을 붙여 넣을 때 123,456 이 된다.
+	const [head, ...rest] = raw.replace(/[^0-9.]/g, "").split(".");
+	const whole = head.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+$)/g, ",");
+	return sign + whole + (decimal && rest.length ? "." + rest.join("") : "");
+}
+
+function moneyNumber(text: string): number {
+	return Number(text.replace(/,/g, ""));
+}
+
+(globalThis as any).moneyText = moneyText;
+(globalThis as any).moneyNumber = moneyNumber;
+
+// 글자 칸이라 브라우저가 최소 · 최대를 보지 않는다. 숫자 칸에 대신 물어 브라우저 언어의 안내 문구까지 그대로 쓴다.
+function moneyValidity(input: HTMLInputElement): string {
+	const probe = document.createElement("input");
+	probe.type = "number";
+	probe.step = "any";
+	probe.min = input.dataset.min ?? "";
+	probe.max = input.dataset.max ?? "";
+	probe.value = input.value.replace(/,/g, "");
+	return probe.validationMessage;
+}
+
+function formatMoneyInput(input: HTMLInputElement, forward = false) {
+	const negative = !input.dataset.min || input.dataset.min.startsWith("-");
+	const text = moneyText(input.value, input.dataset.moneyInput === "decimal", negative);
+	if (text !== input.value) {
+		// 커서는 뒤에 남은 숫자 개수로 되찾는다 - 앞에 쉼표가 늘거나 줄어도 같은 숫자 사이에 있다.
+		const after = input.value.slice(input.selectionEnd ?? input.value.length).replace(/[^0-9.]/g, "").length;
+		let caret = text.length;
+		for (let left = after; left > 0 && caret > 0; caret--) {
+			if (text[caret - 1] !== ",") left--;
+		}
+		// 쉼표를 Backspace 로 지우면 쉼표 앞에 선다 - 뒤에 서면 쉼표만 되살아나 더 지울 수 없다. Delete 는 반대다.
+		if (!forward && text[caret - 1] === ",") caret--;
+		input.value = text;
+		if (document.activeElement === input) input.setSelectionRange(caret, caret);
+	}
+	input.setCustomValidity(moneyValidity(input));
+}
+
+// 잡기 단계라 화면 스크립트의 input 처리보다 먼저 돈다. 한글 조합 중에는 건드리지 않고 끝난 뒤 맞춘다.
+for (const type of ["input", "compositionend"]) {
+	document.addEventListener(
+		type,
+		(event) => {
+			const input = event.target as HTMLInputElement;
+			if (input.dataset?.moneyInput && !(event as InputEvent).isComposing) {
+				formatMoneyInput(input, (event as InputEvent).inputType === "deleteContentForward");
+			}
+		},
+		true,
+	);
+}
+
 // 스크립트가 그리는 빈 상태도 공용 emptyState(jte) 모양 - 레이아웃의 <template data-empty-state> 를 복제해 글만 채운다.
 // 차트 상자 · 범례 · 시뮬레이터 표가 저마다 "text-center text-base-content/70" 글자를 따로 만들어 아이콘 · 여백이 갈렸다(2026-12-12).
 function emptyStateNode(message: string, extraClass = ""): HTMLElement {

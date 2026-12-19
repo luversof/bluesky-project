@@ -53,15 +53,13 @@ class CompoundQuickAddNameTest {
   void 금액_칸은_제_이름을_따로_가진다() throws IOException {
     String template = Files.readString(TEMPLATE, StandardCharsets.UTF_8);
 
-    assertThat(template).contains("id=\"stockCompoundInitial\"");
+    assertThat(template).contains("id = \"stockCompoundInitial\"");
     assertThat(template)
         .as("초기 원금 칸의 이름")
-        .contains(
-            "value=\"0\" class=\"input input-bordered w-full input-sm\" aria-label=\"${initialLabel}\"");
+        .contains("id = \"stockCompoundInitial\", label = initialLabel");
     assertThat(template)
         .as("정기 납입액 칸의 이름")
-        .contains(
-            "value=\"20000000\" class=\"input input-bordered w-full input-sm\" aria-label=\"${contributionLabel}\"");
+        .contains("id = \"stockCompoundContribution\", label = contributionLabel");
   }
 
   @Test

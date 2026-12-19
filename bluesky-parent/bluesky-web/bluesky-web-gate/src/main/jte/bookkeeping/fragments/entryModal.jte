@@ -68,7 +68,7 @@
 			</div>
 			<label class="form-control">
 				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.amount")}</span>
-				<input type="text" name="amount" value="${f.amount()}" required autofocus inputmode="decimal" autocomplete="off" class="input input-bordered input-sm w-full" />
+				@template._components.ui.moneyInput(name = "amount", value = f.amount(), decimal = true, required = true, autofocus = true)
 			</label>
 			<label class="form-control">
 				<span class="label-text mb-1">${BookkeepingView.msg(f.type() == EntryType.INCOME ? "bookkeeping.field.asset.income" : f.type() == EntryType.EXPENSE ? "bookkeeping.field.asset.expense" : "bookkeeping.field.asset.from")}</span>
@@ -90,7 +90,7 @@
 				</label>
 				<label class="form-control" data-bk-toamount>
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.toAmount")}</span>
-					<input type="text" name="toAmount" value="${f.toAmount()}" inputmode="decimal" autocomplete="off" class="input input-bordered input-sm w-full" />
+					@template._components.ui.moneyInput(name = "toAmount", value = f.toAmount(), decimal = true)
 					<span class="label-text-alt text-base-content/60 mt-1">${BookkeepingView.msg("bookkeeping.field.toAmount.hint")}</span>
 				</label>
 			@else

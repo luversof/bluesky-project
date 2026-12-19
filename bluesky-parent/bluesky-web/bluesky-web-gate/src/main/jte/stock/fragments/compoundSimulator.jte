@@ -56,12 +56,8 @@
 			<%-- 우측 결과 영역과 높이 균형을 맞추기 위해 md 이상에서 2열 배치 --%>
 			<form id="stockCompoundForm" class="grid gap-4 md:grid-cols-2">
 				<label class="form-control">
-					<%-- 라벨 줄은 자리가 모자라면 미리보기 금액을 다음 줄로 내린다(2026-09-30): 영어 "Recurring Contribution" 옆에서 금액이 "20,000,/000" 으로 갈렸다(1280 · 1440px). --%>
-					<div class="label flex-wrap justify-between gap-x-3 gap-y-0">
-						<span class="label-text font-medium">${initialLabel}</span>
-						<span id="stockCompoundInitialPreview" class="label-text-alt text-right font-medium text-base-content/60 amount-value"></span>
-					</div>
-					<input id="stockCompoundInitial" name="initial" type="number" min="0" step="10000" value="0" class="input input-bordered w-full input-sm" aria-label="${initialLabel}" />
+					<div class="label"><span class="label-text font-medium">${initialLabel}</span></div>
+					@template._components.ui.moneyInput(name = "initial", value = "0", id = "stockCompoundInitial", label = initialLabel, min = "0")
 					<%-- 0 개수를 세지 않도록 만원 단위 증감 버튼 제공 (클릭 시 즉시 재계산) --%>
 					<div class="mt-1 flex flex-wrap gap-1">
 						<button type="button" class="btn btn-xs btn-outline" aria-label="${MessageFormat.format(quickAddAriaPattern, initialLabel, quickAddSmallLabel)}" data-amount-add-target="stockCompoundInitial" data-amount-add="1000000">${quickAddSmallLabel}</button>
@@ -70,11 +66,8 @@
 					</div>
 				</label>
 				<label class="form-control">
-					<div class="label flex-wrap justify-between gap-x-3 gap-y-0">
-						<span class="label-text font-medium">${contributionLabel}</span>
-						<span id="stockCompoundContributionPreview" class="label-text-alt text-right font-medium text-base-content/60 amount-value"></span>
-					</div>
-					<input id="stockCompoundContribution" name="contribution" type="number" min="0" step="10000" value="20000000" class="input input-bordered w-full input-sm" aria-label="${contributionLabel}" />
+					<div class="label"><span class="label-text font-medium">${contributionLabel}</span></div>
+					@template._components.ui.moneyInput(name = "contribution", value = "20000000", id = "stockCompoundContribution", label = contributionLabel, min = "0")
 					<div class="mt-1 flex flex-wrap gap-1">
 						<button type="button" class="btn btn-xs btn-outline" aria-label="${MessageFormat.format(quickAddAriaPattern, contributionLabel, quickAddSmallLabel)}" data-amount-add-target="stockCompoundContribution" data-amount-add="1000000">${quickAddSmallLabel}</button>
 						<button type="button" class="btn btn-xs btn-outline" aria-label="${MessageFormat.format(quickAddAriaPattern, contributionLabel, quickAddLargeLabel)}" data-amount-add-target="stockCompoundContribution" data-amount-add="10000000">${quickAddLargeLabel}</button>

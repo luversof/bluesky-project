@@ -567,13 +567,6 @@ const simMilestonesPlugin = {
 		yearlyTableBody: document.getElementById("stockSimulatorYearlyTableBody"),
 		cashFlowChartCanvas: document.getElementById("stockSimulatorCashFlowChart"),
 		assetChartCanvas: document.getElementById("stockSimulatorAssetChart"),
-		principalPreview: document.getElementById("stockSimulatorPrincipalPreview"),
-		currentPricePreview: document.getElementById(
-			"stockSimulatorCurrentPricePreview",
-		),
-		annualSpendingPreview: document.getElementById(
-			"stockSimulatorAnnualSpendingPreview",
-		),
 	};
 
 	let state = loadState();
@@ -900,7 +893,7 @@ const simMilestonesPlugin = {
 
 		nextScenario[field] = normalizeScenarioNumericField(
 			field,
-			target.value,
+			moneyNumber(target.value), // 금액 칸(moneyInput)은 값에 쉼표가 있다
 			scenario[field],
 		);
 		return normalizeScenario(nextScenario, index);
@@ -987,7 +980,6 @@ const simMilestonesPlugin = {
 		if (!options.skipForm) {
 			renderForm();
 		}
-		renderFieldPreviews();
 		renderScenarioList(simulations);
 		renderSummaryCards(simulations);
 		renderCashFlowChart(simulations);
@@ -1004,45 +996,27 @@ const simMilestonesPlugin = {
 
 		hydratingForm = true;
 		elements.form.elements.name.value = activeScenario.name;
-		elements.form.elements.principal.value = activeScenario.principal;
-		elements.form.elements.currentPrice.value = activeScenario.currentPrice;
+		elements.form.elements.principal.value = moneyText(
+			activeScenario.principal,
+		);
+		elements.form.elements.currentPrice.value = moneyText(
+			activeScenario.currentPrice,
+		);
 		elements.form.elements.annualPriceGrowthPct.value =
 			activeScenario.annualPriceGrowthPct;
 		elements.form.elements.dividendYieldPct.value =
 			activeScenario.dividendYieldPct;
 		elements.form.elements.annualDividendGrowthPct.value =
 			activeScenario.annualDividendGrowthPct;
-		elements.form.elements.annualSpending.value = activeScenario.annualSpending;
+		elements.form.elements.annualSpending.value = moneyText(
+			activeScenario.annualSpending,
+		);
 		elements.form.elements.annualSpendingGrowthPct.value =
 			activeScenario.annualSpendingGrowthPct;
 		elements.form.elements.years.value = activeScenario.years;
 		elements.form.elements.reinvestDividends.checked =
 			activeScenario.reinvestDividends;
 		hydratingForm = false;
-	}
-
-	function renderFieldPreviews() {
-		if (!elements.form) {
-			return;
-		}
-
-		if (elements.principalPreview) {
-			elements.principalPreview.textContent = formatInputPreview(
-				elements.form.elements.principal?.value,
-			);
-		}
-
-		if (elements.currentPricePreview) {
-			elements.currentPricePreview.textContent = formatInputPreview(
-				elements.form.elements.currentPrice?.value,
-			);
-		}
-
-		if (elements.annualSpendingPreview) {
-			elements.annualSpendingPreview.textContent = formatInputPreview(
-				elements.form.elements.annualSpending?.value,
-			);
-		}
 	}
 
 	function renderScenarioList(simulations) {
@@ -1959,19 +1933,6 @@ function renderMonthlyDetailsTable(record) {
 		const rounded = Math.round(Number(value || 0));
 		const formatted = currencyFormatter.format(Math.abs(rounded));
 		return rounded < 0 ? `-₩${formatted}` : `₩${formatted}`;
-	}
-
-	function formatInputPreview(value) {
-		if (value === "" || value === null || value === undefined) {
-			return "";
-		}
-
-		const number = Number(value);
-		if (!Number.isFinite(number)) {
-			return "";
-		}
-
-		return currencyFormatter.format(Math.round(number));
 	}
 
 	function formatCompactCurrency(value) {

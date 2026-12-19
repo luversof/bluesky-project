@@ -284,7 +284,6 @@
 				<script type="module" src="/js/stock/submitOverlay.js"></script>
 			@elseif(retirementTab)
 				@template.stock.fragments.retirementPlan(view = retirementPlan, saveResult = retirementResult)
-				<script type="module" src="/js/stock/retirementPlan.js"></script>
 			@elseif(compoundTab)
 				@template.stock.fragments.compoundSimulator()
 				<%-- compoundSimulator.js 는 Chart 를 직접 쓰므로 이 화면에서만 Chart.js 를 먼저 로드한다
@@ -331,18 +330,12 @@
 									<input id="stockSimulatorName" name="name" type="text" maxlength="40" class="input input-bordered w-full input-sm" />
 								</label>
 								<label class="form-control">
-									<div class="label flex-wrap justify-between gap-x-3 gap-y-0">
-										<span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.field.principal")}</span>
-										<span id="stockSimulatorPrincipalPreview" class="label-text-alt text-right font-medium text-base-content/60 amount-value"></span>
-									</div>
-									<input id="stockSimulatorPrincipal" name="principal" type="number" min="10000" step="10000" class="input input-bordered w-full input-sm" />
+									<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.field.principal")}</span></div>
+									@template._components.ui.moneyInput(name = "principal", id = "stockSimulatorPrincipal", min = "10000")
 								</label>
 								<label class="form-control">
-									<div class="label flex-wrap justify-between gap-x-3 gap-y-0">
-										<span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.field.current.price")}</span>
-										<span id="stockSimulatorCurrentPricePreview" class="label-text-alt text-right font-medium text-base-content/60 amount-value"></span>
-									</div>
-									<input id="stockSimulatorCurrentPrice" name="currentPrice" type="number" min="1" step="1" class="input input-bordered w-full input-sm" />
+									<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.field.current.price")}</span></div>
+									@template._components.ui.moneyInput(name = "currentPrice", id = "stockSimulatorCurrentPrice", min = "1")
 								</label>
 								<label class="form-control">
 									<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.field.annual.price.growth")}</span></div>
@@ -357,11 +350,8 @@
 									<input id="stockSimulatorAnnualDividendGrowthPct" name="annualDividendGrowthPct" type="number" min="-100" max="200" step="0.1" class="input input-bordered w-full input-sm" />
 								</label>
 												<label class="form-control">
-													<div class="label flex-wrap justify-between gap-x-3 gap-y-0">
-														<span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.field.annual.spending")}</span>
-														<span id="stockSimulatorAnnualSpendingPreview" class="label-text-alt text-right font-medium text-base-content/60 amount-value"></span>
-													</div>
-													<input id="stockSimulatorAnnualSpending" name="annualSpending" type="number" min="0" step="10000" class="input input-bordered w-full input-sm" />
+													<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.field.annual.spending")}</span></div>
+													@template._components.ui.moneyInput(name = "annualSpending", id = "stockSimulatorAnnualSpending", min = "0")
 												</label>
 												<label class="form-control">
 													<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.field.annual.spending.growth")}</span></div>

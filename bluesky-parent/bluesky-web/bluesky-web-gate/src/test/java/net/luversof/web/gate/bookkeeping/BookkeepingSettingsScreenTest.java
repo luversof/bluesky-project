@@ -167,7 +167,7 @@ class BookkeepingSettingsScreenTest {
     assertThat(html)
         .contains("action=\"/bookkeeping/" + BOOK + "/settings/fx\"")
         .contains("name=\"month\" value=\"2026-11\"")
-        .contains("name=\"rate.USD\" value=\"1380.5\"")
+        .contains("name=\"rate.USD\" value=\"1,380.5\"")
         .contains("/settings/fx?month=2026-10")
         .contains("/settings/fx?month=2026-12");
     var none =

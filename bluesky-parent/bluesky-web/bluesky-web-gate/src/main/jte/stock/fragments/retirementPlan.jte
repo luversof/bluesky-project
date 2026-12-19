@@ -94,8 +94,7 @@
 											@endfor
 										</select>
 									</td>
-									<td><input id="retirement-event-amount-${i}" name="${prefix}amount" type="number" min="1" step="1" inputmode="numeric" value="${event.getAmount() != null ? event.getAmount().toPlainString() : ""}" aria-label="${MessageUtil.getMessage("stock.retirement.event.amount")} ${rowNo}" class="input input-bordered w-full min-w-36 input-sm" />
-										<div class="mt-0.5 text-right text-xs text-base-content/60 tabular-nums amount-value" data-won-preview="retirement-event-amount-${i}"></div></td>
+									<td>@template._components.ui.moneyInput(name = prefix + "amount", value = event.getAmount(), label = MessageUtil.getMessage("stock.retirement.event.amount") + " " + rowNo, min = "1", cssClass = "w-full min-w-36")</td>
 								</tr>
 							@endfor
 						</tbody>

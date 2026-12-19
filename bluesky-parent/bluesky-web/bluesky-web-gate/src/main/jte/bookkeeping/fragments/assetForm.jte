@@ -41,7 +41,7 @@
 	</label>
 	<label class="form-control w-full">
 		<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.settings.asset.openingBalance")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.openingBalance"), forId = idp + "-openingBalance")</span>
-		<input id="${idp}-openingBalance" aria-describedby="${idp}-openingBalance-tip" type="text" name="openingBalance" value="${openingBalance}" inputmode="decimal" autocomplete="off" class="input input-sm input-bordered w-full" />
+		@template._components.ui.moneyInput(name = "openingBalance", value = openingBalance, id = idp + "-openingBalance", describedBy = idp + "-openingBalance-tip", decimal = true)
 	</label>
 	<label class="form-control w-full">
 		<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.settings.asset.paymentDay")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.paymentDay"), forId = idp + "-paymentDay")</span>

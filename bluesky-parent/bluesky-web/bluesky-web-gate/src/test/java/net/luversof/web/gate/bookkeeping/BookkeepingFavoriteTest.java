@@ -70,7 +70,7 @@ class BookkeepingFavoriteTest {
     assertThat(html).contains("fav=" + LUNCH.id()).contains("점심 &lt;김밥&gt;");
     assertThat(html).contains("formaction=\"/bookkeeping/" + BOOK + "/favorites\"");
     assertThat(html).contains("name=\"favoriteName\"").contains("formnovalidate");
-    assertThat(html).contains("value=\"9000\"");
+    assertThat(html).contains("value=\"9,000\"");
 
     // 수정 모달에는 단추가 없고 "즐겨찾기로 저장"은 있다
     var lunchEntry =

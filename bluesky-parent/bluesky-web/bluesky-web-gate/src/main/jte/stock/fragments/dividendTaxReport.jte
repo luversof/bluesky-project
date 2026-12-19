@@ -232,15 +232,15 @@
 				<input type="hidden" name="year" value="${view.year()}" />
 				<label class="form-control min-w-0">
 					<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.dividend.tax.input.other.income")}</span> @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.other.income"), forId = "tax-other-income")</div>
-					<input id="tax-other-income" aria-describedby="tax-other-income-tip" name="otherIncomeTaxBase" type="number" min="0" step="1" inputmode="numeric" value="${report.otherIncomeTaxBase() != null ? report.otherIncomeTaxBase().toPlainString() : ""}" class="input input-bordered w-full min-w-0 input-sm" />
+					@template._components.ui.moneyInput(name = "otherIncomeTaxBase", value = report.otherIncomeTaxBase(), id = "tax-other-income", describedBy = "tax-other-income-tip", min = "0", cssClass = "w-full min-w-0")
 				</label>
 				<label class="form-control min-w-0">
 					<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.dividend.tax.input.other.financial")}</span> @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.other.financial"), forId = "tax-other-financial")</div>
-					<input id="tax-other-financial" aria-describedby="tax-other-financial-tip" name="otherFinancialIncome" type="number" min="0" step="1" inputmode="numeric" value="${report.otherFinancialIncome() != null ? report.otherFinancialIncome().toPlainString() : ""}" class="input input-bordered w-full min-w-0 input-sm" />
+					@template._components.ui.moneyInput(name = "otherFinancialIncome", value = report.otherFinancialIncome(), id = "tax-other-financial", describedBy = "tax-other-financial-tip", min = "0", cssClass = "w-full min-w-0")
 				</label>
 				<label class="form-control min-w-0">
 					<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.dividend.tax.input.other.nonwage")}</span> @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.other.nonwage"), forId = "tax-other-nonwage")</div>
-					<input id="tax-other-nonwage" aria-describedby="tax-other-nonwage-tip" name="otherNonWageIncome" type="number" min="0" step="1" inputmode="numeric" value="${report.otherNonWageIncome() != null ? report.otherNonWageIncome().toPlainString() : ""}" class="input input-bordered w-full min-w-0 input-sm" />
+					@template._components.ui.moneyInput(name = "otherNonWageIncome", value = report.otherNonWageIncome(), id = "tax-other-nonwage", describedBy = "tax-other-nonwage-tip", min = "0", cssClass = "w-full min-w-0")
 				</label>
 				<button type="submit" class="btn btn-primary btn-sm">${MessageUtil.getMessage("stock.dividend.tax.input.submit")}</button>
 			</form>

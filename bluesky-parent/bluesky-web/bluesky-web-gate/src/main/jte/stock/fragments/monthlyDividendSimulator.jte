@@ -255,7 +255,7 @@
 						</label>
 						<label class="form-control">
 							<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.monthly.form.field.average.buy.price")}</span></div>
-							<input name="averageBuyPrice" type="number" min="0" step="0.01" value="${averageBuyPriceValue}" class="input input-bordered w-full input-sm" required />
+							@template._components.ui.moneyInput(name = "averageBuyPrice", value = averageBuyPriceValue, decimal = true, min = "0", required = true)
 							@if(formAverageBuyPriceDiffers)
 								<span class="label-text-alt mt-1 text-warning amount-value" data-form-current-average-buy-price>${StockViewSupport.msg("stock.simulator.monthly.table.cell.average.buy.price.current", amountFormat.format(formCurrentAverageBuyPrice))}</span>
 							@endif
