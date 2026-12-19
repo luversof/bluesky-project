@@ -30,13 +30,15 @@ class MoneyInputUtilTest {
   }
 
   @Test
-  void 요청의_금액은_쉼표가_있어도_읽는다() {
+  void 요청의_금액과_수량은_쉼표가_있어도_읽는다() {
     var conversion = new DefaultFormattingConversionService();
     new GateWebMvcConfig().addFormatters(conversion);
     assertThat(conversion.convert("1,234,567.5", BigDecimal.class))
         .isEqualByComparingTo("1234567.5");
     assertThat(conversion.convert("1234", BigDecimal.class)).isEqualByComparingTo("1234");
     assertThat(conversion.convert("", BigDecimal.class)).isNull();
+    assertThat(conversion.convert("1,234", Integer.class)).isEqualTo(1234);
+    assertThat(conversion.convert("", Integer.class)).isNull();
     assertThatThrownBy(() -> conversion.convert("abc", BigDecimal.class))
         .hasRootCauseInstanceOf(NumberFormatException.class);
   }

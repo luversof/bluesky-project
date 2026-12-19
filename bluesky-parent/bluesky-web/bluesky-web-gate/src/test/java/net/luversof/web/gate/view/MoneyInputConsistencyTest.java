@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
-/** 금액 칸은 공용 부품(_components/ui/moneyInput)만 쓴다 - 직접 쓴 칸은 쉼표가 찍히지 않는다. */
+/** 금액 · 수량 칸은 공용 부품(_components/ui/moneyInput)만 쓴다 - 직접 쓴 칸은 쉼표가 찍히지 않는다. */
 class MoneyInputConsistencyTest {
 
   private static final Path JTE = Path.of("src/main/jte");
@@ -25,10 +25,10 @@ class MoneyInputConsistencyTest {
   private static final Pattern NOT_TYPED =
       Pattern.compile("type=\"(?:hidden|radio|checkbox|date|month|search)\"");
 
-  /** 금액으로 보는 칸 이름. 비율(…Pct)은 뺀다. */
+  /** 금액 · 수량으로 보는 칸 이름. 비율(…Pct)은 뺀다. */
   private static final Pattern MONEY =
       Pattern.compile(
-          "(?i)amount|price|spending|saving|goal|balance|income|principal|budget|initial|contribution|cash|^rate\\.");
+          "(?i)amount|price|spending|saving|goal|balance|income|principal|budget|initial|contribution|cash|quantity|^rate\\.");
 
   @Test
   void 가계부와_주식의_금액_칸은_공용_부품을_쓴다() throws IOException {
@@ -54,6 +54,6 @@ class MoneyInputConsistencyTest {
       }
     }
     assertThat(raw).as("moneyInput 으로 바꿀 칸").isEmpty();
-    assertThat(used).as("moneyInput 을 쓰는 자리").isGreaterThanOrEqualTo(18);
+    assertThat(used).as("moneyInput 을 쓰는 자리").isGreaterThanOrEqualTo(21);
   }
 }

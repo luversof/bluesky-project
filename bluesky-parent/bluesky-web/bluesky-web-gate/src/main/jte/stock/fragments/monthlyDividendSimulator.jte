@@ -248,7 +248,7 @@
 						</label>
 						<label class="form-control">
 							<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.monthly.form.field.quantity")}</span></div>
-							<input name="heldQuantity" type="number" min="1" step="1" value="${heldQuantityValue}" class="input input-bordered w-full input-sm" required />
+							@template._components.ui.moneyInput(name = "heldQuantity", value = heldQuantityValue, min = "1", required = true)
 							@if(formQuantityDiffers)
 								<span class="label-text-alt mt-1 text-warning amount-value" data-form-current-quantity>${StockViewSupport.msg("stock.simulator.monthly.table.cell.quantity.current", amountFormat.format(formCurrentQuantity))}</span>
 							@endif

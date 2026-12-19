@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 import org.springframework.util.NumberUtils;
 
-/** 금액 입력 칸(_components/ui/moneyInput)의 쉼표를 찍고 지운다. */
+/** 금액 · 수량 입력 칸(_components/ui/moneyInput)의 쉼표를 찍고 지운다. */
 public final class MoneyInputUtil {
 
   private static final Pattern NUMBER = Pattern.compile("(-?)(\\d+)(\\.\\d+)?");
@@ -30,9 +30,9 @@ public final class MoneyInputUtil {
     return matcher.group(1) + grouped + (matcher.group(3) == null ? "" : matcher.group(3));
   }
 
-  /** 쉼표가 있는 금액을 읽는다. 비었으면 null. */
-  public static BigDecimal parse(String text) {
+  /** 쉼표가 있는 숫자를 읽는다. 비었으면 null. */
+  public static <T extends Number> T parse(String text, Class<T> type) {
     String plain = text.replace(",", "").strip();
-    return plain.isEmpty() ? null : NumberUtils.parseNumber(plain, BigDecimal.class);
+    return plain.isEmpty() ? null : NumberUtils.parseNumber(plain, type);
   }
 }

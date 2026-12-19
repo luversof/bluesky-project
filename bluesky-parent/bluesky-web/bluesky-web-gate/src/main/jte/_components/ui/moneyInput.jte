@@ -1,7 +1,7 @@
 @import net.luversof.web.gate.util.MoneyInputUtil
-<%-- 금액 입력 칸. 세 자리마다 쉼표를 찍어 보이고, 입력하는 동안에도 유지한다(common.ts "금액 입력 칸").
-     쉼표째 전송하며 서버가 지운다(GateWebMvcConfig 의 BigDecimal 변환). 스크립트로 읽고 쓸 때는 moneyNumber · moneyText 를 쓴다.
-     금액 칸은 직접 <input> 을 쓰지 않고 이 부품을 쓴다(MoneyInputConsistencyTest). --%>
+<%-- 금액 · 수량 입력 칸. 세 자리마다 쉼표를 찍어 보이고, 입력하는 동안에도 유지한다(common.ts "금액 입력 칸").
+     쉼표째 전송하며 서버가 지운다(GateWebMvcConfig 의 BigDecimal · Integer 변환). 스크립트로 읽고 쓸 때는 moneyNumber · moneyText 를 쓴다.
+     금액 · 수량 칸은 직접 <input> 을 쓰지 않고 이 부품을 쓴다(MoneyInputConsistencyTest). --%>
 @param String name
 @param Object value = null
 @param String id = null

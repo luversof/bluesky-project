@@ -39,10 +39,13 @@ public class GateWebMvcConfig implements WebMvcConfigurer {
     registry.addWebRequestInterceptor(new PaginationInterceptor());
   }
 
-  /** 금액 입력 칸(moneyInput)은 쉼표째 보낸다. */
+  /** 금액 · 수량 입력 칸(moneyInput)은 쉼표째 보낸다. */
   @Override
   public void addFormatters(FormatterRegistry registry) {
-    registry.addConverter(String.class, BigDecimal.class, MoneyInputUtil::parse);
+    registry.addConverter(
+        String.class, BigDecimal.class, text -> MoneyInputUtil.parse(text, BigDecimal.class));
+    registry.addConverter(
+        String.class, Integer.class, text -> MoneyInputUtil.parse(text, Integer.class));
   }
 
   @Bean

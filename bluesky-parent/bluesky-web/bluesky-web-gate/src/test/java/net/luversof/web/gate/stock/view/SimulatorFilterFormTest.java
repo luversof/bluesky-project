@@ -54,10 +54,13 @@ class SimulatorFilterFormTest {
   @Test
   void 보유_수량_없는_행은_저장할_수_없다() throws IOException {
     String template = Files.readString(Path.of(FRAGMENT), StandardCharsets.UTF_8);
-    int quantityAt = template.indexOf("<input name=\"heldQuantity\"");
+    int quantityAt = template.indexOf("name = \"heldQuantity\"");
     assertThat(quantityAt).as("보유 수량 입력이 없다").isGreaterThan(0);
-    String quantityInput = template.substring(quantityAt, template.indexOf(">", quantityAt));
-    assertThat(quantityInput).as("보유 수량은 1 주부터").contains("min=\"1\"").contains("required");
+    String quantityInput = template.substring(quantityAt, template.indexOf(")", quantityAt));
+    assertThat(quantityInput)
+        .as("보유 수량은 1 주부터")
+        .contains("min = \"1\"")
+        .contains("required = true");
 
     assertThat(StockControllerSources.all())
         .as("서버도 0 을 막는다 - 미보유 종목은 이 표에 올리지 않는다")
