@@ -133,7 +133,7 @@
 			intro = @`<p class="mb-2 text-sm text-base-content/60">${MessageUtil.getMessage("stock.retirement.result.assets")} <span class="font-medium text-base-content tabular-nums amount-value">${won.apply(view.totalValue())}</span> · ${MessageUtil.getMessage("stock.retirement.annualSpending")} <span class="font-medium text-base-content tabular-nums amount-value">${won.apply(plan.getAnnualSpending())}</span></p>`,
 			head = @`
 				<th scope="col">${MessageUtil.getMessage("stock.retirement.result.retire")}</th>
-				<th scope="col" class="text-right">${MessageUtil.getMessage("stock.retirement.result.age")}</th>
+				<th scope="col" class="text-right whitespace-nowrap">${MessageUtil.getMessage("stock.retirement.result.age")}</th>
 				@for(RetirementPlanCalculator.Outcome outcome : result.rows().get(0).outcomes())
 					<th scope="col" class="text-right whitespace-nowrap">${RetirementPlanLabelUtil.market(outcome.marketCode())} @template._components.ui.infoTip(desc = RetirementPlanLabelUtil.marketHelp(outcome.marketCode()))</th>
 				@endfor
