@@ -284,6 +284,7 @@
 				<script type="module" src="/js/stock/submitOverlay.js"></script>
 			@elseif(retirementTab)
 				@template.stock.fragments.retirementPlan(view = retirementPlan, saveResult = retirementResult)
+				<script type="module" src="/js/stock/retirementPlan.js"></script>
 			@elseif(compoundTab)
 				@template.stock.fragments.compoundSimulator()
 				<%-- compoundSimulator.js 는 Chart 를 직접 쓰므로 이 화면에서만 Chart.js 를 먼저 로드한다

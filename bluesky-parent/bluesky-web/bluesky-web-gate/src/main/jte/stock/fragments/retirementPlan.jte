@@ -32,7 +32,7 @@
 		boolean fundingHeld = view.holdings() != null && view.holdings().stream().anyMatch(item -> item.stockItemId().equals(plan.getFundingStockItemId()));
 	}
 	@template._components.card(title = MessageUtil.getMessage("stock.retirement.input.title"), collapsible = true, open = !view.saved() || "save-failed".equals(saveResult), cssClass = "", body = @`
-		<form method="post" action="/stock/simulator/retirement" class="space-y-5" data-retirement-form>
+		<form method="post" action="/stock/simulator/retirement" class="space-y-6" data-retirement-form>
 			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				<label class="form-control min-w-0">
 					<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.retirement.birthDate")}</span> @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.retirement.birthDate.help"), forId = "retirement-birthDate")</div>
@@ -40,11 +40,11 @@
 				</label>
 				@template.stock.fragments.retirementNumber(name = "retireMonth", label = MessageUtil.getMessage("stock.retirement.retireMonth"), help = MessageUtil.getMessage("stock.retirement.retireMonth.help"), value = plan.getRetireMonth(), min = "1", max = "12", required = true)
 				@template.stock.fragments.retirementNumber(name = "untilAge", label = MessageUtil.getMessage("stock.retirement.untilAge"), help = MessageUtil.getMessage("stock.retirement.untilAge.help"), value = plan.getUntilAge(), min = "60", max = "120", required = true)
-				@template.stock.fragments.retirementNumber(name = "annualSpending", label = MessageUtil.getMessage("stock.retirement.annualSpending"), help = MessageUtil.getMessage("stock.retirement.annualSpending.help"), value = plan.getAnnualSpending(), required = true)
-				@template.stock.fragments.retirementNumber(name = "monthlySaving", label = MessageUtil.getMessage("stock.retirement.monthlySaving"), help = MessageUtil.getMessage("stock.retirement.monthlySaving.help"), value = plan.getMonthlySaving())
-				@template.stock.fragments.retirementNumber(name = "severancePay", label = MessageUtil.getMessage("stock.retirement.severancePay"), help = MessageUtil.getMessage("stock.retirement.severancePay.help"), value = plan.getSeverancePay())
-				@template.stock.fragments.retirementNumber(name = "severanceYearlyIncrease", label = MessageUtil.getMessage("stock.retirement.severanceYearlyIncrease"), help = MessageUtil.getMessage("stock.retirement.severanceYearlyIncrease.help"), value = plan.getSeveranceYearlyIncrease())
-				@template.stock.fragments.retirementNumber(name = "pensionMonthly", label = MessageUtil.getMessage("stock.retirement.pensionMonthly"), help = MessageUtil.getMessage("stock.retirement.pensionMonthly.help"), value = plan.getPensionMonthly())
+				@template.stock.fragments.retirementNumber(name = "annualSpending", label = MessageUtil.getMessage("stock.retirement.annualSpending"), help = MessageUtil.getMessage("stock.retirement.annualSpending.help"), value = plan.getAnnualSpending(), money = true, required = true)
+				@template.stock.fragments.retirementNumber(name = "monthlySaving", label = MessageUtil.getMessage("stock.retirement.monthlySaving"), help = MessageUtil.getMessage("stock.retirement.monthlySaving.help"), value = plan.getMonthlySaving(), money = true)
+				@template.stock.fragments.retirementNumber(name = "severancePay", label = MessageUtil.getMessage("stock.retirement.severancePay"), help = MessageUtil.getMessage("stock.retirement.severancePay.help"), value = plan.getSeverancePay(), money = true)
+				@template.stock.fragments.retirementNumber(name = "severanceYearlyIncrease", label = MessageUtil.getMessage("stock.retirement.severanceYearlyIncrease"), help = MessageUtil.getMessage("stock.retirement.severanceYearlyIncrease.help"), value = plan.getSeveranceYearlyIncrease(), money = true)
+				@template.stock.fragments.retirementNumber(name = "pensionMonthly", label = MessageUtil.getMessage("stock.retirement.pensionMonthly"), help = MessageUtil.getMessage("stock.retirement.pensionMonthly.help"), value = plan.getPensionMonthly(), money = true)
 				@template.stock.fragments.retirementNumber(name = "pensionStartAge", label = MessageUtil.getMessage("stock.retirement.pensionStartAge"), help = MessageUtil.getMessage("stock.retirement.pensionStartAge.help"), value = plan.getPensionStartAge(), min = "55", max = "75", required = true)
 			</div>
 
@@ -67,7 +67,7 @@
 							@endif
 						</select>
 					</label>
-					@template.stock.fragments.retirementNumber(name = "reservedCash", label = MessageUtil.getMessage("stock.retirement.reservedCash"), help = MessageUtil.getMessage("stock.retirement.reservedCash.help"), value = plan.getReservedCash())
+					@template.stock.fragments.retirementNumber(name = "reservedCash", label = MessageUtil.getMessage("stock.retirement.reservedCash"), help = MessageUtil.getMessage("stock.retirement.reservedCash.help"), value = plan.getReservedCash(), money = true)
 				</div>
 				<div class="overflow-x-auto">
 					<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.retirement.event.title")}">
@@ -94,7 +94,8 @@
 											@endfor
 										</select>
 									</td>
-									<td><input name="${prefix}amount" type="number" min="1" step="1" inputmode="numeric" value="${event.getAmount() != null ? event.getAmount().toPlainString() : ""}" aria-label="${MessageUtil.getMessage("stock.retirement.event.amount")} ${rowNo}" class="input input-bordered w-full min-w-36 input-sm" /></td>
+									<td><input id="retirement-event-amount-${i}" name="${prefix}amount" type="number" min="1" step="1" inputmode="numeric" value="${event.getAmount() != null ? event.getAmount().toPlainString() : ""}" aria-label="${MessageUtil.getMessage("stock.retirement.event.amount")} ${rowNo}" class="input input-bordered w-full min-w-36 input-sm" />
+										<div class="mt-0.5 text-right text-xs text-base-content/60 tabular-nums amount-value" data-won-preview="retirement-event-amount-${i}"></div></td>
 								</tr>
 							@endfor
 						</tbody>
