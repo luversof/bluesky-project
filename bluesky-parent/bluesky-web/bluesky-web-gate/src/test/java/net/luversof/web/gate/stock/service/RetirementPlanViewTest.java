@@ -103,6 +103,17 @@ class RetirementPlanViewTest {
   }
 
   @Test
+  void 목표_나이를_이미_넘겼으면_결과_표_대신_알리고_매도_일정은_그대로_둔다() {
+    var plan = plan();
+    plan.setUntilAge(60);
+    String html = render(RetirementPlanSupport.view(plan, holdings(), TODAY));
+
+    assertThat(html)
+        .contains("data-alert=\"retirement-until-passed\"", "data-sale-from=\"2030-02\"")
+        .doesNotContain("data-retirement-year", "data-alert=\"retirement-safe\"");
+  }
+
+  @Test
   void 처음에는_빈_양식만_그린다() {
     String html = render(RetirementPlanSupport.view(null, holdings(), TODAY));
 

@@ -1,6 +1,7 @@
 package net.luversof.web.gate.stock.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.time.YearMonth;
 import java.util.List;
@@ -72,6 +73,60 @@ class RetirementPlanCalculatorTest {
   }
 
   @Test
+  void 목표_나이가_된_뒤의_퇴직은_보지_않는다() {
+    Input base = input(0, 0, 0, 0);
+    assertThat(RetirementPlanCalculator.calculate(untilAge(base, 62), List.of(FLAT)).rows())
+        .extracting(RetirementPlanCalculator.Row::retireAt)
+        .containsExactly(YearMonth.of(2030, 2), YearMonth.of(2031, 2));
+
+    var passed = RetirementPlanCalculator.calculate(untilAge(base, 60), List.of(FLAT));
+    assertThat(passed.rows()).isEmpty();
+    assertThat(passed.firstSafe()).isNull();
+  }
+
+  private static Input untilAge(Input input, int untilAge) {
+    return new Input(
+        input.now(),
+        input.birth(),
+        input.retireMonth(),
+        untilAge,
+        input.annualSpending(),
+        input.monthlySaving(),
+        input.severancePay(),
+        input.severanceYearlyIncrease(),
+        input.pensionMonthly(),
+        input.pensionStartAge(),
+        input.longTermReturnPct(),
+        input.stockQuantity(),
+        input.stockPrice(),
+        input.otherValue(),
+        input.reservedCash(),
+        input.events());
+  }
+
+  @Test
+  void 다음_달에_낼_돈은_이번_달에_판다() {
+    var plan =
+        RetirementPlanCalculator.salePlan(
+            input(
+                1_000,
+                0,
+                0,
+                0,
+                event(2030, 2, Kind.STOCK_SALE, 3_000_000),
+                event(2030, 5, Kind.STOCK_SALE, 900_000)));
+
+    assertThat(plan.phases())
+        .extracting(
+            RetirementPlanCalculator.SalePhase::from,
+            RetirementPlanCalculator.SalePhase::to,
+            RetirementPlanCalculator.SalePhase::monthlyAmount)
+        .containsExactly(
+            tuple(NOW, NOW, 3_000_000L),
+            tuple(YearMonth.of(2030, 2), YearMonth.of(2030, 4), 300_000L));
+  }
+
+  @Test
   void 납부금은_정한_종목부터_쓰고_모자라면_다른_자산에서_낸다() {
     Event due = event(2030, 6, Kind.STOCK_SALE, 15_000_000);
     YearMonth retire = YearMonth.of(2034, 2);
@@ -120,6 +175,7 @@ class RetirementPlanCalculatorTest {
             input(100, 0, 0, 0, event(2030, 1, Kind.STOCK_SALE, 950_000)));
 
     assertThat(plan.phases()).hasSize(1);
+    assertThat(plan.phases().get(0).from()).as("이번 달에 낼 돈은 이번 달에 판다").isEqualTo(NOW);
     assertThat(plan.phases().get(0).monthlyAmount()).isEqualTo(950_000);
     assertThat(plan.belowWarning()).as("필요 주가 9,500 x 1.1 > 지금 10,000").isTrue();
     assertThat(RetirementPlanCalculator.salePlan(input(100, 0, 0, 0))).isNull();

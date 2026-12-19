@@ -121,11 +121,14 @@
 	@endif
 	@if(view.result() != null)
 		!{RetirementPlanCalculator.Result result = view.result();}
-		@if(result.firstSafe() != null)
+		@if(result.rows().isEmpty())
+			@template._components.alert(message = StockViewSupport.msg("stock.retirement.until.passed", String.valueOf(plan.getUntilAge())), tone = "warning", cssClass = "", hook = "retirement-until-passed")
+		@elseif(result.firstSafe() != null)
 			@template._components.alert(message = StockViewSupport.msg("stock.retirement.safe.from", ym.apply(result.firstSafe()), String.valueOf(plan.getUntilAge())), tone = "success", cssClass = "", hook = "retirement-safe")
 		@else
 			@template._components.alert(message = StockViewSupport.msg("stock.retirement.safe.none", String.valueOf(result.rows().size()), String.valueOf(plan.getUntilAge())), tone = "warning", cssClass = "", hook = "retirement-safe")
 		@endif
+		@if(!result.rows().isEmpty())
 		@template._components.ui.tableCard(
 			title = MessageUtil.getMessage("stock.retirement.result.title"),
 			cssClass = "",
@@ -152,6 +155,7 @@
 				@endfor
 			`,
 			note = MessageUtil.getMessage("stock.retirement.result.note"))
+		@endif
 
 		@if(result.salePlan() != null)
 			!{RetirementPlanCalculator.SalePlan sale = result.salePlan();}

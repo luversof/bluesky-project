@@ -99,6 +99,7 @@ public final class RetirementPlanCalculator {
       List<SalePhase> phases) {}
 
   /**
+   * @param rows 목표 나이가 되기 전의 퇴직 시점만. 없으면 빈 목록
    * @param firstSafe 모든 시장 가정에서 목표 나이까지 유지되는 가장 이른 퇴직. 없으면 null
    */
   public record Result(List<Row> rows, YearMonth firstSafe, SalePlan salePlan) {}
@@ -109,7 +110,9 @@ public final class RetirementPlanCalculator {
     if (!first.isAfter(input.now())) {
       first = first.plusYears(1);
     }
-    for (int i = 0; i < RETIRE_CHOICES; i++) {
+    // 목표 나이 뒤의 퇴직은 생활비를 한 번도 빼지 않아 늘 "유지" 로 나왔다
+    YearMonth end = input.birth().plusYears(input.untilAge());
+    for (int i = 0; i < RETIRE_CHOICES && first.plusYears(i).isBefore(end); i++) {
       YearMonth at = first.plusYears(i);
       rows.add(
           new Row(
@@ -222,7 +225,7 @@ public final class RetirementPlanCalculator {
 
   /**
    * 납부 달 전달까지 돈이 마련되도록 매달 팔 금액. 앞에서부터 "그 날짜까지 필요한 평균 금액" 이 가장 큰 납부일을 골라 한 구간으로 잡는다. 어느 납부일도 늦지 않으면서
-   * 구간이 바뀔수록 금액이 늘지 않는다.
+   * 구간이 바뀔수록 금액이 늘지 않는다. 다음 달부터 팔되, 다음 달 안에 낼 돈이 있으면 이번 달부터 판다.
    *
    * @return 팔아 낼 돈이 없거나 종목 · 시세를 모르면 null
    */
@@ -238,7 +241,8 @@ public final class RetirementPlanCalculator {
       return null;
     }
     List<SalePhase> phases = new ArrayList<>();
-    YearMonth from = input.now().plusMonths(1);
+    YearMonth next = input.now().plusMonths(1);
+    YearMonth from = sales.get(0).month().isAfter(next) ? next : input.now();
     double raised = input.reservedCash();
     while (raised < due - 1) {
       double needed = 0;
@@ -248,7 +252,7 @@ public final class RetirementPlanCalculator {
         needed += sale.amount();
         YearMonth to = sale.month().minusMonths(1);
         if (to.isBefore(from)) {
-          to = from; // 다음 달 안에 낼 돈은 첫 달에 한꺼번에 판다
+          to = from; // 이번 달에 낼 돈은 이번 달에 한꺼번에 판다
         }
         double monthly = (needed - raised) / (ChronoUnit.MONTHS.between(from, to) + 1);
         if (monthly > 0 && monthly >= best) {
