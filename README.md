@@ -38,6 +38,12 @@ Spring Boot 멀티 모듈 프로젝트. 모듈은 모두 `bluesky-parent` 아래
    ```
    접속: https://dev.bluesky.local:40122 (`localdev` 포트는 40xxx)
 
+5. **gate 의 TypeScript · CSS 를 고쳤으면 빌드**: 결과물(`src/main/resources/static`)도 커밋한다. Maven 은 이 빌드를 하지 않는다.
+   ```bash
+   cd bluesky-web/bluesky-web-gate/src/main/frontend
+   npm run build
+   ```
+
 ## 커밋 전
 
 ```bash
