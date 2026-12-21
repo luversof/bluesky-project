@@ -815,30 +815,38 @@ html { scroll-padding-top: var(--sticky-top-stack); }
 /* 구역 막대가 있는 화면은 붙는 머리글이 막대 밑에 가렸다 - 막대 높이만큼 내린다. 필터 줄은 막대와 같은 자리에 붙으므로 뺀다. */
 #mainContent:has([data-page-section-nav]):not(:has(.table-filter-sticky)) { --table-head-sticky-top: var(--sticky-top-stack); }
 
-/* 표 제목과 열 이름을 함께 붙인다(tableCard stickyHead, 2026-12-21 사용자). 화면 폭으로 끊지 않는다: 표가 상자에 들어오면 상자를 걷어
-   sticky 로 붙고(is-fit), 넘쳐서 가로 스크롤 상자가 필요하면 common.ts syncTableTitleStacks 가 머리 줄을 옮긴다. */
-.card-body:has(> .table-title-sticky) > :has(> .card-title) {
+/* 긴 표의 카드 제목과 열 이름을 함께 붙인다(2026-12-21 사용자: 모든 화면). 표마다 표식을 달지 않는다 - common.ts markStickyTables 가
+   긴 표를 찾아 .table-title-sticky(표 상자)와 .sticky-card-title(카드 제목 줄)을 단다. 화면 폭으로 끊지 않는다: 표가 상자에 들어오면
+   상자를 걷어 sticky 로 붙고(is-fit), 가로 스크롤 상자가 필요하면 common.ts 가 머리 줄을 옮긴다. */
+.sticky-card-title {
 	position: sticky;
 	top: var(--table-head-sticky-top, var(--site-header-height, 4.4375rem));
 	z-index: 15;
-	margin-bottom: 0;
+	/* 여백을 안쪽 여백으로 바꿔 자리는 그대로 두고, 제목과 열 이름 사이로 본문이 비치지 않게 한다. */
+	margin-block: -0.5rem 0;
 	padding-block: 0.5rem;
 	background-color: var(--color-base-100);
 }
+/* 열 이름이 멈추는 자리. 스크립트가 px 로 읽는다. 1px 은 소수점 높이 때문에 생기는 틈을 덮는다. */
+.table-title-sticky > table {
+	scroll-margin-top: calc(var(--table-head-sticky-top, var(--site-header-height, 4.4375rem)) + var(--sticky-title-height, 0px) - 1px);
+}
 .table-title-sticky.is-fit { overflow: visible; }
 .table-title-sticky > table > thead { position: relative; z-index: 10; }
-.table-title-sticky > table > thead > tr > th { background-color: var(--color-base-100); }
+/* 머리칸 바탕이 비치는 표만 채운다 - 색이 있는 표(.data-table)는 그대로. */
+@layer base {
+	.table-title-sticky > table > thead > tr > th { background-color: var(--color-base-100); }
+}
 .table-title-sticky.is-fit > table > thead > tr > th {
 	position: sticky;
-	/* 1px 겹친다 - 소수점 높이 때문에 제목과 열 이름 사이로 본문이 비치지 않게. */
-	top: calc(var(--table-head-sticky-top, var(--site-header-height, 4.4375rem)) + var(--sticky-title-height, 2.75rem) - 1px);
+	top: calc(var(--table-head-sticky-top, var(--site-header-height, 4.4375rem)) + var(--sticky-title-height, 0px) - 1px);
 	z-index: 10;
 }
 .table-title-sticky > table > tbody * {
-	scroll-margin-top: calc(var(--sticky-title-height, 2.75rem) + var(--sticky-thead-height, 0px) + 0.5rem);
+	scroll-margin-top: calc(var(--sticky-title-height, 0px) + var(--sticky-thead-height, 0px) + 0.5rem);
 }
 @media print {
-	.card-body:has(> .table-title-sticky) > :has(> .card-title) { position: static; }
+	.sticky-card-title { position: static; }
 	.table-title-sticky > table > thead { transform: none !important; }
 	.table-title-sticky.is-fit > table > thead > tr > th { position: static; }
 }

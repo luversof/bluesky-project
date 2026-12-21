@@ -18,3 +18,19 @@ test("지나간 만큼 내려 붙는 자리에 둔다", () => {
 test("표가 끝나면 표 밖으로 나가지 않는다", () => {
 	assert.equal(theadShift(150, -2000, 1000, 40), 960);
 });
+
+const modeBody = /function stickyTableMode\([\s\S]*?\}\): "none" \| "fit" \| "shift" \{([\s\S]*?)\n\}/.exec(source);
+const mode = (over) =>
+	new Function("t", modeBody[1])({ height: 900, viewport: 800, scrolls: false, clipped: false, headRows: 1, overflows: false, ...over });
+
+test("긴 표는 붙이고, 짧은 표와 제 상자에서 구르는 표는 두고 본다", () => {
+	assert.equal(mode({}), "fit");
+	assert.equal(mode({ height: 200 }), "none");
+	assert.equal(mode({ scrolls: true }), "none");
+});
+
+test("sticky 가 갇히는 표는 스크립트가 옮긴다", () => {
+	assert.equal(mode({ overflows: true }), "shift", "가로로 넘친다");
+	assert.equal(mode({ clipped: true }), "shift", "바깥 상자가 가둔다");
+	assert.equal(mode({ headRows: 2 }), "shift", "두 줄 머리는 같은 자리에 겹친다");
+});

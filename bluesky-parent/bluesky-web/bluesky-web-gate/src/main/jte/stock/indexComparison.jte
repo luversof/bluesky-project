@@ -44,7 +44,7 @@
 					@endfor
 				`)
 
-				@template._components.ui.tableCard(stickyHead = true, title = MessageUtil.getMessage("stock.indexComparison.money.title"), help = MessageUtil.getMessage("stock.indexComparison.money.help"), bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), help = MessageUtil.getMessage("stock.indexComparison.money.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.priceProfit")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.dividends")}</th>
@@ -100,7 +100,7 @@
 					@endif
 				@endfor
 
-				@template._components.ui.tableCard(stickyHead = true, title = MessageUtil.getMessage("stock.indexComparison.year.title"), note = MessageUtil.getMessage("stock.indexComparison.table.note"), bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.year.title"), note = MessageUtil.getMessage("stock.indexComparison.table.note"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.row.head")}</th>
 					@for(Integer year : years)
@@ -128,7 +128,7 @@
 					@endif
 				</div>
 
-				@template._components.ui.tableCard(stickyHead = true, title = MessageUtil.getMessage("stock.indexComparison.period.title"), note = MessageUtil.getMessage("stock.indexComparison.period.note"), bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.period.title"), note = MessageUtil.getMessage("stock.indexComparison.period.note"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.row.head")}</th>
 					@for(Integer option : IndexComparisonViewSupport.PERIOD_MONTHS)
@@ -141,7 +141,7 @@
 					@endfor
 				`)
 
-				@template._components.ui.tableCard(stickyHead = true, title = MessageUtil.getMessage("stock.indexComparison.follow.title"), help = MessageUtil.getMessage("stock.indexComparison.follow.help"), bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), help = MessageUtil.getMessage("stock.indexComparison.follow.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.up")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.down")}</th>

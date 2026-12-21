@@ -2672,7 +2672,7 @@ function syncStickyStackTop(): void {
 	const top = headerHeight + holderHeight;
 	if (top > 0) document.documentElement.style.setProperty("--table-head-sticky-top", top + "px");
 	syncStickyTheadHeights();
-	syncTableTitleStacks();
+	markStickyTables();
 }
 
 /**
@@ -2695,25 +2695,89 @@ function theadShift(stuck: number, boxTop: number, boxHeight: number, headHeight
 }
 
 /**
- * tableCard stickyHead: 표가 상자에 들어오면 is-fit 을 달아 CSS sticky 에 맡기고, 넘치면 머리 줄을 직접 옮긴다.
- * 가로 스크롤 상자 안에서는 sticky 가 창에 붙지 않는다(main.css .table-head-sticky 설명).
+ * 표 머리를 어떻게 붙일지. none: 짧거나, 제 상자 안에서 세로로 구르는 표. fit: CSS sticky 로 된다.
+ * shift: 가로 스크롤 상자나 바깥 상자가 sticky 를 가두거나, 머리가 두 줄이라 스크립트가 옮긴다.
  */
-function syncTableTitleStacks(): void {
-	document.querySelectorAll<HTMLElement>(".table-title-sticky").forEach((box) => {
-		const table = box.querySelector<HTMLElement>(":scope > table");
-		const head = box.querySelector<HTMLElement>(":scope > table > thead");
-		const title = box.parentElement ? (box.parentElement.firstElementChild as HTMLElement) : null;
-		if (!table || !head || !title || title === box) return;
-		const fits = table.offsetWidth <= box.clientWidth + 1;
-		box.classList.toggle("is-fit", fits);
-		box.style.setProperty("--sticky-title-height", title.offsetHeight + "px");
-		box.style.setProperty("--sticky-thead-height", head.offsetHeight + "px");
-		let shift = 0;
-		if (!fits) {
-			const rect = box.getBoundingClientRect();
-			const stuck = parseFloat(getComputedStyle(title).top) + title.offsetHeight - 1;
-			shift = theadShift(stuck, rect.top, table.offsetHeight, head.offsetHeight);
+function stickyTableMode(t: { height: number; viewport: number; scrolls: boolean; clipped: boolean; headRows: number; overflows: boolean }): "none" | "fit" | "shift" {
+	if (t.scrolls || t.height < t.viewport * 0.4) return "none";
+	return t.clipped || t.headRows > 1 || t.overflows ? "shift" : "fit";
+}
+
+/** 상자가 자손의 sticky 를 가두는지(clips), 실제로 세로로 구르는지(scrolls). */
+function verticalClip(el: Element): { clips: boolean; scrolls: boolean } {
+	const overflow = getComputedStyle(el).overflowY;
+	const clips = overflow !== "visible" && overflow !== "clip";
+	return { clips, scrolls: clips && overflow !== "hidden" && el.scrollHeight > el.clientHeight + 2 };
+}
+
+/**
+ * 긴 표를 찾아 카드 제목과 열 이름을 붙인다. 표가 50 여 화면에 흩어져 있어 화면마다 표식을 달지 않는다.
+ * 이미 스스로 붙는 표(.table-head-sticky · -xl 이 켜진 폭)는 건드리지 않는다.
+ */
+function markStickyTables(): void {
+	const main = document.getElementById("mainContent");
+	if (!main) return;
+	// 구역 안에서 따로 붙는 줄(가계부 통계의 칸 고르기) 아래에 붙인다.
+	main.querySelectorAll<HTMLElement>(".sticky-below-nav").forEach((bar) => {
+		if (bar.parentElement) {
+			bar.parentElement.style.setProperty("--table-head-sticky-top", parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + "px");
 		}
+	});
+	const titles = new Set<Element>();
+	main.querySelectorAll<HTMLTableElement>("table").forEach((table) => {
+		const box = table.parentElement;
+		const head = table.tHead;
+		if (!box || !head || !head.rows.length || table.closest("dialog")) return;
+		const own = verticalClip(box);
+		if (!box.classList.contains("table-title-sticky") && !own.clips && box.matches(".table-head-sticky, .table-head-sticky-xl")) return;
+		const card = box.closest(".card-body");
+		let scrolls = own.scrolls;
+		let clipped = false;
+		let titleClipped = false;
+		for (let el = box.parentElement; el && el !== main; el = el.parentElement) {
+			const clip = verticalClip(el);
+			scrolls = scrolls || clip.scrolls;
+			clipped = clipped || clip.clips;
+			if (card && el !== card && el.contains(card)) titleClipped = titleClipped || clip.clips;
+		}
+		const mode = stickyTableMode({
+			height: table.offsetHeight,
+			viewport: window.innerHeight,
+			scrolls,
+			clipped,
+			headRows: head.rows.length,
+			overflows: table.offsetWidth > box.clientWidth + 1,
+		});
+		box.classList.toggle("table-title-sticky", mode !== "none");
+		box.classList.toggle("is-fit", mode === "fit");
+		if (mode === "none") {
+			head.style.transform = "";
+			return;
+		}
+		// 단추가 여러 줄로 접힌 제목 줄은 화면을 너무 가려 붙이지 않는다.
+		const title = card && !titleClipped ? Array.from(card.children).find((el) => el.querySelector(":scope > .card-title")) : null;
+		const titleHeight = title ? (title as HTMLElement).offsetHeight + (title.classList.contains("sticky-card-title") ? 0 : 16) : 0;
+		const stickTitle = title != null && titleHeight <= 88;
+		if (stickTitle) titles.add(title!);
+		box.style.setProperty("--sticky-title-height", (stickTitle ? titleHeight : 0) + "px");
+		box.style.setProperty("--sticky-thead-height", head.offsetHeight + "px");
+	});
+	main.querySelectorAll(".sticky-card-title").forEach((el) => {
+		if (!titles.has(el)) el.classList.remove("sticky-card-title");
+	});
+	titles.forEach((el) => el.classList.add("sticky-card-title"));
+	shiftTableHeads();
+}
+
+/** sticky 가 안 되는 표의 머리 줄을 붙는 자리로 옮긴다. 굴릴 때마다 돈다. */
+function shiftTableHeads(): void {
+	document.querySelectorAll<HTMLElement>(".table-title-sticky").forEach((box) => {
+		const table = box.querySelector<HTMLTableElement>(":scope > table");
+		const head = table ? table.tHead : null;
+		if (!table || !head) return;
+		const shift = box.classList.contains("is-fit")
+			? 0
+			: theadShift(parseFloat(getComputedStyle(table).scrollMarginTop), table.getBoundingClientRect().top, table.offsetHeight, head.offsetHeight);
 		head.style.transform = shift > 0 ? "translateY(" + shift + "px)" : "";
 	});
 }
@@ -2722,11 +2786,10 @@ function requestTableTitleSync(): void {
 	if (tableTitleFrame) return;
 	tableTitleFrame = requestAnimationFrame(() => {
 		tableTitleFrame = 0;
-		syncTableTitleStacks();
+		shiftTableHeads();
 	});
 }
 window.addEventListener("scroll", requestTableTitleSync, { passive: true });
-window.addEventListener("resize", requestTableTitleSync);
 
 let stickyStackObserver: ResizeObserver | null = null;
 function observeStickyStack(observer: ResizeObserver): void {
@@ -2736,7 +2799,9 @@ function observeStickyStack(observer: ResizeObserver): void {
 	if (holder) observer.observe(holder);
 	// 머리 줄은 폭 · 글꼴에 따라 줄이 접혀 높이가 바뀐다.
 	document.querySelectorAll(":is(.table-head-sticky, .table-head-sticky-xl) > table > thead").forEach((head) => observer.observe(head));
-	document.querySelectorAll(".table-title-sticky, .table-title-sticky > table").forEach((el) => observer.observe(el));
+	// 탭을 바꾸거나 목록을 펼치면 표 높이가 바뀐다.
+	const main = document.getElementById("mainContent");
+	if (main) observer.observe(main);
 }
 function watchStickyStackTop(): void {
 	syncStickyStackTop();
@@ -2764,7 +2829,7 @@ function watchSiteHeaderHeight(): void {
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watchSiteHeaderHeight, { once: true });
 else watchSiteHeaderHeight();
-(globalThis as any).__stickyHeaderInternals = { syncSiteHeaderHeight, watchSiteHeaderHeight, syncStickyStackTop, watchStickyStackTop, syncStickyTheadHeights, theadShift, syncTableTitleStacks };
+(globalThis as any).__stickyHeaderInternals = { syncSiteHeaderHeight, watchSiteHeaderHeight, syncStickyStackTop, watchStickyStackTop, syncStickyTheadHeights, theadShift, stickyTableMode, markStickyTables };
 (globalThis as any).__sectionNavInternals ={ sectionLabel, pageSections, sectionAnchorId, buildSectionNav, markCurrentSection, renderSectionNav, sectionsContainer };
 (globalThis as any).__activityViewInternals = { resolveActivityViewForRequest };
 
