@@ -206,14 +206,14 @@
 								</td>
 								<td class="whitespace-nowrap text-right tabular-nums">
 									@if(change.yearChangePct() != null)
-										<div class="font-semibold ${StockFormatUtil.amountTone(change.yearChangePct())}">${StockFormatUtil.signedPct(change.yearChangePct().doubleValue(), 1)}</div>
+										<div class="font-semibold ${StockFormatUtil.rateTone(change.yearChangePct(), 1)}">${StockFormatUtil.signedPct(change.yearChangePct().doubleValue(), 1)}</div>
 										<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.perShare", StockFormatUtil.wonFormat().format(change.previousYear()), StockFormatUtil.wonFormat().format(change.lastYear()))}</div>
 									@else
 										-
 									@endif
 								</td>
 								<td class="whitespace-nowrap text-right tabular-nums">
-									<div class="font-semibold ${StockFormatUtil.amountTone(change.recentChangePct())}">${StockFormatUtil.signedPct(change.recentChangePct().doubleValue(), 1)}</div>
+									<div class="font-semibold ${StockFormatUtil.rateTone(change.recentChangePct(), 1)}">${StockFormatUtil.signedPct(change.recentChangePct().doubleValue(), 1)}</div>
 									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.perShare", StockFormatUtil.wonFormat().format(change.baseAverage()), StockFormatUtil.wonFormat().format(change.recentAverage()))}</div>
 								</td>
 							</tr>
