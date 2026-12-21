@@ -175,7 +175,8 @@ public class IndexComparisonService {
           payouts.stream().map(IndexComparisonService::net).toList();
       NavigableMap<LocalDate, Double> series =
           IndexComparisonCalculator.totalReturn(itemPrices, payoutPoints);
-      if (series.isEmpty()) {
+      // 지수 시세가 늦으면 막 상장한 종목은 견줄 지수가 하루도 없다
+      if (series.isEmpty() || series.firstKey().isAfter(asOf)) {
         continue;
       }
       LocalDate start = series.firstKey();

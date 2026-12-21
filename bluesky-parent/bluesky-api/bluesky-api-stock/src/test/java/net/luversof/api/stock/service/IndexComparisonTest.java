@@ -207,6 +207,28 @@ class IndexComparisonTest {
   }
 
   @Test
+  void 첫_배당보다_앞에서_시작하는_기간은_시세와_배당도_비운다() {
+    var prices = prices("2024-01-02", 1000, "2025-01-02", 1100, "2025-06-02", 1200);
+    var payouts = List.of(payout("2025-01-03", 50));
+    var item = IndexComparisonCalculator.totalReturn(prices, payouts);
+    var index = series("2024-01-02", 1.0, "2025-06-02", 1.5);
+
+    assertThat(
+            IndexComparisonCalculator.periods(
+                item,
+                index,
+                LocalDate.parse("2025-06-02"),
+                List.of(12),
+                (from, to) -> IndexComparisonCalculator.split(prices, payouts, from, to)))
+        .singleElement()
+        .satisfies(period -> {
+          assertThat(period.returnPct()).isNull();
+          assertThat(period.split()).isNull();
+          assertThat(period.indexReturnPct()).isEqualByComparingTo("50");
+        });
+  }
+
+  @Test
   void 오른_주와_내린_주를_따로_센다() {
     // 지수: 한 주 +20%, 다음 주 -20%. 종목은 오를 때 그대로, 내릴 때는 지수만큼.
     var index = series("2025-01-03", 1.0, "2025-01-10", 1.2, "2025-01-17", 0.96);

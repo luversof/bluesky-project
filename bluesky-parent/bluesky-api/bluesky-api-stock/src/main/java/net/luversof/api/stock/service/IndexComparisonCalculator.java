@@ -225,12 +225,16 @@ final class IndexComparisonCalculator {
       List<Integer> months,
       BiFunction<LocalDate, LocalDate, Split> splitOf) {
     return months.stream()
-        .map(count ->
-            new PeriodReturn(
-                count,
-                returnPct(series, today.minusMonths(count), today),
-                returnPct(index, today.minusMonths(count), today),
-                splitOf.apply(today.minusMonths(count), today)))
+        .map(count -> {
+          LocalDate from = today.minusMonths(count);
+          BigDecimal returnPct = returnPct(series, from, today);
+          return new PeriodReturn(
+              count,
+              returnPct,
+              returnPct(index, from, today),
+              // 시세는 첫 배당보다 앞에서도 있다 - 총수익률 없이 나눈 값만 실으면 화면이 재투자 몫을 빼다 멈춘다
+              returnPct == null ? null : splitOf.apply(from, today));
+        })
         .filter(period -> period.returnPct() != null || period.indexReturnPct() != null)
         .toList();
   }
