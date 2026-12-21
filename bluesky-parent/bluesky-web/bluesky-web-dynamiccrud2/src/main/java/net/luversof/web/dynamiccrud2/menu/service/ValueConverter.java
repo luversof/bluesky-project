@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAccessor;
 import java.util.HexFormat;
 import java.util.Set;
@@ -104,23 +103,22 @@ public final class ValueConverter {
     return raw;
   }
 
-  /** DB 값 → 화면 문자열(목록 표시 · 폼 초기값 · 행 키 전달). 날짜시간은 초 단위 로컬 시각(datetime-local 입력과 같은 모양) */
+  /**
+   * DB 값 → 화면 문자열(목록 표시 · 폼 초기값 · 행 키 전달). 날짜시간은 로컬 시각, 초 아래 자릿수도 그대로(초로 자르면 수정 · 망간 복사가 밀리초를 잘라 다시
+   * 저장했다 - 2026-12-21 감사). 표시 모양은 필드 표시 형식({@link #formatDate})이 정한다
+   */
   public static String toText(Object value) {
     if (value == null) {
       return "";
     }
     if (value instanceof Timestamp timestamp) {
-      return timestamp.toLocalDateTime().truncatedTo(ChronoUnit.SECONDS).toString();
+      return timestamp.toLocalDateTime().toString();
     }
     if (value instanceof OffsetDateTime offsetDateTime) {
-      return offsetDateTime
-          .atZoneSameInstant(ZoneId.systemDefault())
-          .toLocalDateTime()
-          .truncatedTo(ChronoUnit.SECONDS)
-          .toString();
+      return offsetDateTime.atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime().toString();
     }
     if (value instanceof LocalDateTime localDateTime) {
-      return localDateTime.truncatedTo(ChronoUnit.SECONDS).toString();
+      return localDateTime.toString();
     }
     if (value instanceof TemporalAccessor || value instanceof java.util.Date) {
       return value.toString();

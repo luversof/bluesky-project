@@ -62,6 +62,17 @@ class ValueConverterTest {
     assertThat(ValueConverter.toBindValue(text, field)).as("문자 컬럼은 글자 그대로").isEqualTo(text);
   }
 
+  /** 초 아래 자릿수를 자르면 수정 폼 · 망간 복사가 잘린 값을 다시 저장하고, 밀리초가 든 키는 행을 못 찾았다 */
+  @Test
+  void dateTimeKeepsFractionOfSecond() {
+    var time = java.time.LocalDateTime.of(2026, 12, 21, 10, 50, 0, 123_456_000);
+    assertThat(ValueConverter.toText(time)).isEqualTo("2026-12-21T10:50:00.123456");
+    assertThat(ValueConverter.toText(java.sql.Timestamp.valueOf(time)))
+        .isEqualTo("2026-12-21T10:50:00.123456");
+    assertThat(ValueConverter.formatDate("2026-12-21T10:50:00.123456", "yyyy.MM.dd HH:mm:ss"))
+        .isEqualTo("2026.12.21 10:50:00");
+  }
+
   @Test
   void dateFormatAppliesOrKeepsRaw() {
     assertThat(ValueConverter.formatDate("2026-11-22T13:05:09", "yyyy.MM.dd HH:mm"))

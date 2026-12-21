@@ -40,6 +40,9 @@
 		<option value="true" selected="${"true".equals(value)}">true</option>
 		<option value="false" selected="${"false".equals(value)}">false</option>
 	</select>
+@elseif(inputType == InputType.DATETIME && value != null && value.contains("."))
+	<%-- 초 아래 자릿수가 있는 값: datetime-local 은 밀리초(3자리)까지만 받고 그보다 길면 값을 비워 버린다 - 글자칸으로 값 그대로 --%>
+	<input id="${id}" class="input ${small ? "input-sm" : "w-full"}" name="${name}" value="${value}" required="${required && !readonly}" readonly="${readonly}" placeholder="${placeholder}" type="text" />
 @else
 	<input id="${id}" class="input ${small ? "input-sm" : "w-full"}" name="${name}" value="${value}" required="${required && !readonly}" maxlength="${maxLength}" readonly="${readonly}" placeholder="${placeholder}"
 		type="${inputType == InputType.NUMBER ? "number" : inputType == InputType.DATE ? "date" : inputType == InputType.DATETIME ? "datetime-local" : "text"}"

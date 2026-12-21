@@ -535,8 +535,20 @@ public class JdbcDatabaseAdapter implements DatabaseAdapter {
                 ? (dialect == SqlDialect.POSTGRESQL
                     ? new SqlParameterValue(Types.OTHER, text.value())
                     : text.value())
-                : value));
+                : mysqlFraction(value)));
     return result;
+  }
+
+  /**
+   * MariaDB 는 버전을 5.5.5-10.x 로 알려 MySQL Connector/J 가 5.6.4 미만으로 보고 날짜시간의 초 아래 자릿수를 버린다. 글자로 보내면
+   * 서버가 자릿수 그대로 받는다.
+   */
+  private Object mysqlFraction(Object value) {
+    return dialect == SqlDialect.MYSQL
+            && value instanceof java.time.LocalDateTime time
+            && time.getNano() != 0
+        ? time.toString()
+        : value;
   }
 
   /** 타임아웃 · 최대 행 수를 건 템플릿. maxRows 0 = 제한 없음 */
