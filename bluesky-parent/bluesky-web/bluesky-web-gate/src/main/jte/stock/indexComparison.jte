@@ -172,7 +172,7 @@
 				@endif
 				@if(!livingFromPeak.isEmpty())
 					<div>
-						@template.stock.fragments.indexLivingTable(title = StockViewSupport.msg("stock.indexComparison.living.peakTitle", livingFromPeak.get(0).startDate().toString()), help = MessageUtil.getMessage("stock.indexComparison.living.help"), rows = livingFromPeak)
+						@template.stock.fragments.indexLivingTable(title = MessageUtil.getMessage("stock.indexComparison.living.peakTitle"), help = MessageUtil.getMessage("stock.indexComparison.living.help"), rows = livingFromPeak)
 						<p class="mt-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.indexComparison.living.peakNote")}</p>
 					</div>
 				@endif
