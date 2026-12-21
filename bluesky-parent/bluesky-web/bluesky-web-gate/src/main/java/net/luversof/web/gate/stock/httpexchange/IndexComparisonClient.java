@@ -62,6 +62,8 @@ public interface IndexComparisonClient {
     }
   }
 
+  record HoldResult(int starts, int wins, BigDecimal medianGapPct) {}
+
   record Item(
       String symbol,
       String name,
@@ -74,6 +76,9 @@ public interface IndexComparisonClient {
       BigDecimal indexMaxDrawdownPct,
       BigDecimal upCapturePct,
       BigDecimal downCapturePct,
+      BigDecimal currentDrawdownPct,
+      BigDecimal indexCurrentDrawdownPct,
+      HoldResult holdYear,
       BigDecimal taxableRatioPct,
       LocalDate latestPayoutDate,
       List<YearReturn> years,

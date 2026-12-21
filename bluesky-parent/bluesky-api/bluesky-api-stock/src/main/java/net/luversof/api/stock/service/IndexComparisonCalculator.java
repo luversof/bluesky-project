@@ -16,6 +16,7 @@ import java.util.function.BiFunction;
 
 import net.luversof.api.stock.domain.StockDailyClosePrice;
 import net.luversof.api.stock.service.PeriodReturnCalculator.PayoutPoint;
+import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.HoldResult;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.PeriodReturn;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Point;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Split;
@@ -165,6 +166,34 @@ final class IndexComparisonCalculator {
       worst = Math.min(worst, value / peak - 1);
     }
     return pct(worst);
+  }
+
+  /** 고점에서 지금까지 내린 폭(%, 0 이하). */
+  static BigDecimal currentDrawdownPct(NavigableMap<LocalDate, Double> series) {
+    double peak = series.values().stream().mapToDouble(Double::doubleValue).max().orElseThrow();
+    return pct(series.lastEntry().getValue() / peak - 1);
+  }
+
+  /** 주마다 사서 months 개월씩 들고 있었을 때 지수를 이긴 횟수. 시작이 13 번(석 달)에 못 미치면 우연이 커서 null. */
+  static HoldResult holdResult(
+      NavigableMap<LocalDate, Double> series, NavigableMap<LocalDate, Double> index, int months) {
+    List<Double> gaps = new ArrayList<>();
+    for (LocalDate from : weekEnds(series)) {
+      LocalDate to = from.plusMonths(months);
+      if (to.isAfter(series.lastKey()) || index.floorKey(from) == null) {
+        continue;
+      }
+      gaps.add(
+          series.floorEntry(to).getValue() / series.get(from)
+              - index.floorEntry(to).getValue() / index.floorEntry(from).getValue());
+    }
+    if (gaps.size() < 13) {
+      return null;
+    }
+    gaps.sort(null);
+    int wins = (int) gaps.stream().filter(gap -> gap > 0).count();
+    double median = (gaps.get((gaps.size() - 1) / 2) + gaps.get(gaps.size() / 2)) / 2;
+    return new HoldResult(gaps.size(), wins, pct(median));
   }
 
   /** 지수가 오른(up) 또는 내린 주에 종목이 따라간 비율(%). 그런 주가 없으면 null. */

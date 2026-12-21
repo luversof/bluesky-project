@@ -148,6 +148,36 @@ class IndexComparisonTest {
   }
 
   @Test
+  void 지금_고점에서_얼마나_내려와_있는지_낸다() {
+    var series = series("2024-01-05", 1.0, "2024-01-12", 2.0, "2024-01-19", 1.0, "2024-01-26", 1.5);
+
+    assertThat(IndexComparisonCalculator.currentDrawdownPct(series)).isEqualByComparingTo("-25");
+  }
+
+  @Test
+  void 매주_사서_1년씩_들고_있었을_때_지수를_이긴_횟수를_센다() {
+    NavigableMap<LocalDate, Double> item = new TreeMap<>();
+    NavigableMap<LocalDate, Double> index = new TreeMap<>();
+    LocalDate first = LocalDate.of(2023, 1, 6);
+    for (int week = 0; week < 72; week++) {
+      index.put(first.plusWeeks(week), 1.0);
+      // 앞의 5 주에 산 것만 1 년 뒤 10% 오른다
+      item.put(first.plusWeeks(week), week >= 52 && week < 57 ? 1.1 : 1.0);
+    }
+
+    var result = IndexComparisonCalculator.holdResult(item, index, 12);
+
+    assertThat(result.starts()).isEqualTo(19);
+    assertThat(result.wins()).isEqualTo(5);
+    assertThat(result.medianGapPct()).isEqualByComparingTo("0");
+    assertThat(
+            IndexComparisonCalculator.holdResult(
+                item.headMap(first.plusWeeks(60), true), index, 12))
+        .as("시작이 석 달 치도 안 되면 내지 않는다")
+        .isNull();
+  }
+
+  @Test
   void 같은_날_같은_돈으로_지수를_샀다면_지금_얼마인지_낸다() {
     UUID account = UUID.randomUUID();
     Trade buy = trade(account, TradeType.BUY, "2025-01-02T03:00:00Z");

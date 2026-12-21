@@ -187,6 +187,9 @@ public class IndexComparisonService {
               IndexComparisonCalculator.maxDrawdownPct(indexSeries.tailMap(start, true)),
               IndexComparisonCalculator.capturePct(series, indexSeries, true),
               IndexComparisonCalculator.capturePct(series, indexSeries, false),
+              IndexComparisonCalculator.currentDrawdownPct(series),
+              IndexComparisonCalculator.currentDrawdownPct(indexSeries.tailMap(start, true)),
+              IndexComparisonCalculator.holdResult(series, indexSeries, 12),
               taxableRatioPct(payouts, asOf.minusYears(1)),
               payouts.stream()
                   .map(MonthlyDividendPayout::getRecordDate)

@@ -153,6 +153,8 @@
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.up")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.down")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.drawdown")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.current")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.hold")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.taxable")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.latestPayout")}</th>
 				`, rows = @`
@@ -164,6 +166,18 @@
 							<td class="whitespace-nowrap text-right tabular-nums">
 								<div>${StockFormatUtil.signedPct(item.maxDrawdownPct().doubleValue(), 1)}</div>
 								<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.cell.index", StockFormatUtil.signedPct(item.indexMaxDrawdownPct().doubleValue(), 1))}</div>
+							</td>
+							<td class="whitespace-nowrap text-right tabular-nums">
+								<div>${item.currentDrawdownPct() != null ? StockFormatUtil.signedPct(item.currentDrawdownPct().doubleValue(), 1) : "-"}</div>
+								@if(item.indexCurrentDrawdownPct() != null)<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.cell.index", StockFormatUtil.signedPct(item.indexCurrentDrawdownPct().doubleValue(), 1))}</div>@endif
+							</td>
+							<td class="whitespace-nowrap text-right tabular-nums">
+								@if(item.holdYear() != null)
+									<div>${StockFormatUtil.pct(100.0 * item.holdYear().wins() / item.holdYear().starts(), 0)}</div>
+									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.follow.holdDetail", String.valueOf(item.holdYear().starts()), String.valueOf(item.holdYear().wins()), StockFormatUtil.signedPct(item.holdYear().medianGapPct().doubleValue(), 1))}</div>
+								@else
+									-
+								@endif
 							</td>
 							<td class="text-right tabular-nums">${plainPct.apply(item.taxableRatioPct())}</td>
 							<td class="whitespace-nowrap text-right tabular-nums">${item.latestPayoutDate() != null ? item.latestPayoutDate().toString() : "-"}</td>

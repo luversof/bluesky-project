@@ -32,6 +32,14 @@ public record IndexComparisonResponse(
   public record PeriodReturn(
       int months, BigDecimal returnPct, BigDecimal indexReturnPct, Split split) {}
 
+  /**
+   * 매주 한 번씩 사서 같은 기간 들고 있었을 때 지수와의 비교.
+   *
+   * @param starts 시작한 횟수, wins 는 그중 지수를 이긴 횟수
+   * @param medianGapPct 지수와의 수익률 차이의 가운데값(%p)
+   */
+  public record HoldResult(int starts, int wins, BigDecimal medianGapPct) {}
+
   /** 총수익 지수 한 점(주 마지막 거래일). 값은 시작일 = 100. */
   public record Point(LocalDate date, BigDecimal value) {}
 
@@ -55,6 +63,8 @@ public record IndexComparisonResponse(
    * @param kind COVERED_CALL · REIT · OTHER
    * @param startDate 비교를 시작한 날(상장일, 지급 이력이 늦게 시작하면 그 첫 기준일)
    * @param upCapturePct 지수가 오른 주에 따라 오른 비율, downCapturePct 는 내린 주에 따라 내린 비율
+   * @param currentDrawdownPct 고점에서 지금까지 내린 폭
+   * @param holdYear 12 개월씩 들고 있었을 때 지수와의 비교. 이력이 짧으면 null
    * @param taxableRatioPct 최근 1 년 분배금 중 과세표준 비율
    * @param latestPayoutDate 반영한 마지막 분배금의 지급기준일
    */
@@ -70,6 +80,9 @@ public record IndexComparisonResponse(
       BigDecimal indexMaxDrawdownPct,
       BigDecimal upCapturePct,
       BigDecimal downCapturePct,
+      BigDecimal currentDrawdownPct,
+      BigDecimal indexCurrentDrawdownPct,
+      HoldResult holdYear,
       BigDecimal taxableRatioPct,
       LocalDate latestPayoutDate,
       List<YearReturn> years,
