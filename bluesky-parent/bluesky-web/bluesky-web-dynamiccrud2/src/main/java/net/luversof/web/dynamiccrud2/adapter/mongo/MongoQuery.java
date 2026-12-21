@@ -339,9 +339,10 @@ record MongoQuery(
     if (value instanceof SqlParameterValue parameter) {
       return toBson(parameter.getValue());
     }
-    // 표준 문자 타입이 아닌 필드(ValueConverter) - Mongo 는 글자 그대로
+    // 표준 문자 타입이 아닌 필드(ValueConverter). 목록이 JSON 글자로 보인 문서 · 배열(fromBson)은 되돌린다 - 글자 그대로 넣으면 다른 필드만
+    // 고쳐도 문서 · 배열이 문자열로 바뀌었다(2026-12-21 감사)
     if (value instanceof net.luversof.web.dynamiccrud2.adapter.UntypedText text) {
-      return text.value();
+      return documentOrText(text.value());
     }
     if (value instanceof BigDecimal number) {
       var stripped = number.stripTrailingZeros();
@@ -368,6 +369,22 @@ record MongoQuery(
       return Date.from(instant);
     }
     return value;
+  }
+
+  /** fromBson 이 JSON 글자로 만든 문서 · 배열이면 문서 · 리스트로, 아니면 글자 그대로 */
+  private static Object documentOrText(String text) {
+    var json = text.strip();
+    try {
+      if (json.startsWith("{")) {
+        return Document.parse(json);
+      }
+      if (json.startsWith("[")) {
+        return Document.parse("{\"v\": " + json + "}").get("v");
+      }
+    } catch (RuntimeException e) {
+      // JSON 이 아니다 - 글자 그대로
+    }
+    return text;
   }
 
   /** BSON 값 → 목록 값(ValueConverter.toText 가 읽는 모양). 문서 · 배열은 JSON 글자 */

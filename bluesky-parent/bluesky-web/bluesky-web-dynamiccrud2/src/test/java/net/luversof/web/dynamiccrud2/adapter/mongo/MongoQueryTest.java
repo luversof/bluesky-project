@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import io.github.luversof.boot.exception.BlueskyException;
 import net.luversof.web.dynamiccrud2.adapter.Filter;
+import net.luversof.web.dynamiccrud2.adapter.UntypedText;
 import net.luversof.web.dynamiccrud2.domain.SearchOperator;
 
 class MongoQueryTest {
@@ -52,6 +53,22 @@ class MongoQueryTest {
     assertThat(MongoQuery.toBson(new BigDecimal("10000000000"))).isEqualTo(10_000_000_000L);
     assertThat(MongoQuery.toBson(new BigDecimal("1.5"))).isEqualTo(1.5);
     assertThat(MongoQuery.toBson(LocalDateTime.of(2026, 11, 25, 10, 0))).isInstanceOf(Date.class);
+  }
+
+  /** 목록이 JSON 글자로 보인 문서 · 배열은 문서 · 리스트로 되돌아간다 - 예전엔 문자열로 저장돼 필드 모양이 바뀌었다 */
+  @Test
+  void untypedDocumentAndArrayTextBecomeBsonAgain() {
+    var doc = new Document("lv", 3).append("tags", List.of("x", "y"));
+    var array = List.of("x", new Document("k", 1));
+    assertThat(MongoQuery.toBson(new UntypedText(MongoQuery.fromBson(doc).toString())))
+        .isEqualTo(doc);
+    assertThat(MongoQuery.toBson(new UntypedText(MongoQuery.fromBson(array).toString())))
+        .isEqualTo(array);
+    assertThat(MongoQuery.toBson(new UntypedText("[1, 2]"))).isEqualTo(List.of(1, 2));
+    assertThat(MongoQuery.toBson(new UntypedText("plain"))).isEqualTo("plain");
+    assertThat(MongoQuery.toBson(new UntypedText("{not json")))
+        .as("JSON 이 아니면 글자 그대로")
+        .isEqualTo("{not json");
   }
 
   @Test
