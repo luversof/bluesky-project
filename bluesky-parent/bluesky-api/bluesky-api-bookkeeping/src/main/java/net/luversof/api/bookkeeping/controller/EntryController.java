@@ -95,7 +95,9 @@ public class EntryController {
   public record LastDate(LocalDate date) {}
 
   /**
-   * 오늘까지의 내역 중 가장 늦은 날짜(이체 포함, 앞날로 적은 내역은 빼고)
+   * 가장 늦은 내역 날짜
+   *
+   * <p>이체를 포함하고, 앞날로 적은 내역은 뺀다.
    *
    * @param bookId 가계부 id
    * @param userId 요청한 사용자
