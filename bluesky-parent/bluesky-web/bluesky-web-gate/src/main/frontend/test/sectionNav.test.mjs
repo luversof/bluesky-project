@@ -107,6 +107,7 @@ test("내부 함수가 노출돼 있다", () => {
 test("표식 값이 있으면 그 값이, 없으면 글자가 이름이 된다", () => {
 	assert.equal(mod.sectionLabel(section("월별 배당금")), "월별 배당금");
 	assert.equal(mod.sectionLabel(section("아무 글자", { value: "상세 목록" })), "상세 목록");
+	assert.equal(mod.sectionLabel(section("Covered call: yearly return")), "Covered call: yearly re…", "잘린 이름은 줄임표로 알린다");
 });
 
 test("구역이 3개면 막대를 만들고 링크를 그만큼 단다", () => {

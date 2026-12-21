@@ -2508,7 +2508,7 @@ function sectionLabel(element: Element): string {
 	const given = element.getAttribute("data-page-section");
 	if (given && given.trim()) return given.trim();
 	const text = (element.textContent || "").replace(/\s+/g, " ").trim();
-	return text.slice(0, 24);
+	return text.length > 24 ? text.slice(0, 23).trim() + "…" : text;
 }
 
 /** 화면이 알려 준 구역들. 보이는 것만, 문서 순서대로. */
