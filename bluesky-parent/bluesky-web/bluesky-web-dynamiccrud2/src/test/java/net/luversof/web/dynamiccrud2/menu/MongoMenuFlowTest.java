@@ -221,6 +221,134 @@ class MongoMenuFlowTest implements GeneralWebTest {
     }
   }
 
+  /**
+   * 수정은 보내지 않은 필드를 지우지 않는다(목록에 없는 필드 · API 로 빠진 값 · 여러 행의 빈 칸), 문서 · 배열 필드는 문서 · 배열로 남는다. 예전엔 빠진 값이
+   * null 로, 배열이 JSON 문자열로 저장됐다(2026-12-21 감사).
+   */
+  @Test
+  void updateKeepsFieldsTheUserDidNotSend() throws Exception {
+    var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+    try (var client = MongoClients.create(container.getConnectionString())) {
+      client
+          .getDatabase("dmt")
+          .getCollection("people")
+          .insertMany(
+              List.of(
+                  new Document("name", "p1")
+                      .append("age", 1)
+                      .append("memo", "m1")
+                      .append("tags", List.of("x", "y"))
+                      .append("profile", new Document("lv", 3)),
+                  new Document("name", "p2")
+                      .append("age", 2)
+                      .append("memo", "m2")
+                      .append("tags", List.of("z"))
+                      .append("profile", new Document("lv", 4))));
+    }
+    var id1 = person("name", "p1").getObjectId("_id").toHexString();
+    var id2 = person("name", "p2").getObjectId("_id").toHexString();
+    var owner =
+        menuService.saveProject(
+            null,
+            "t" + UUID.randomUUID().toString().substring(0, 8),
+            "mongo-keep-" + UUID.randomUUID());
+    var mainMenu = menuService.saveMainMenu(null, owner.getId(), "main", "main");
+    UUID menuId = null;
+    UUID dbTableId = null;
+    try {
+      var menu =
+          menuService.createMenu(
+              mainMenu.getId(), "people", "사람", CONNECTION, new TableRef(null, null, "people"));
+      menuId = menu.getId();
+      dbTableId = menu.getDbTableId();
+      queryService.save(
+          menuId,
+          null,
+          QueryKind.READ,
+          null,
+          "{\"collection\": \"people\", \"operation\": \"find\", \"filter\": {\"name\": :name}}",
+          Map.of("name", new ParamSetting(Role.SEARCH, false, null)),
+          null);
+      queryService.save(
+          menuId,
+          null,
+          QueryKind.UPDATE,
+          "UPDATE",
+          queryService.draft(menuService.getMenu(menuId), QueryKind.UPDATE).queryText(),
+          null,
+          null);
+      var update =
+          "/"
+              + owner.getCode()
+              + "/main/people/action/"
+              + idOf(menuService.getMenu(menuId), QueryKind.UPDATE)
+              + "/run";
+
+      // 한 행: 목록 행에 memo · profile 이 없고, 이름만 보낸다(나이는 빠짐 - API 처럼)
+      var row1 =
+          rowSigner.sign(
+              menuId,
+              "{\"_id\":\""
+                  + id1
+                  + "\",\"name\":\"p1\",\"age\":\"1\",\"tags\":\"[\\\"x\\\", \\\"y\\\"]\"}");
+      mvc.perform(post(update).param("rows", row1).param("v.name", "p1b").with(normalUser()))
+          .andExpect(header().string("HX-Refresh", "true"));
+      var p1 = person("_id", new org.bson.types.ObjectId(id1));
+      assertThat(p1.get("name")).isEqualTo("p1b");
+      assertThat(p1.get("age")).isEqualTo(1);
+      assertThat(p1.get("memo")).as("목록에 없던 필드").isEqualTo("m1");
+      assertThat(p1.get("tags")).as("배열은 배열로").isEqualTo(List.of("x", "y"));
+      assertThat(p1.get("profile")).as("문서는 문서로").isEqualTo(new Document("lv", 3));
+
+      // 여러 행: 화면은 빈 칸으로 보인다 - 비운 채 보내면 행마다 원래 값, 값을 적은 칸만 모든 행에
+      var rows =
+          List.of(
+              rowSigner.sign(menuId, "{\"_id\":\"" + id1 + "\",\"name\":\"p1b\",\"age\":\"1\"}"),
+              rowSigner.sign(menuId, "{\"_id\":\"" + id2 + "\",\"name\":\"p2\",\"age\":\"2\"}"));
+      mvc.perform(
+              post(update)
+                  .param("rows", rows.toArray(String[]::new))
+                  .param("v.name", "")
+                  .param("v.age", "")
+                  .param("v.memo", "same")
+                  .param("v.tags", "")
+                  .param("v.profile", "")
+                  .with(normalUser()))
+          .andExpect(header().string("HX-Refresh", "true"));
+      var after1 = person("_id", new org.bson.types.ObjectId(id1));
+      var after2 = person("_id", new org.bson.types.ObjectId(id2));
+      assertThat(after1.get("name")).isEqualTo("p1b");
+      assertThat(after2.get("name")).isEqualTo("p2");
+      assertThat(after2.get("age")).isEqualTo(2);
+      assertThat(after1.get("memo")).isEqualTo("same");
+      assertThat(after2.get("memo")).isEqualTo("same");
+      assertThat(after2.get("tags")).isEqualTo(List.of("z"));
+      assertThat(after2.get("profile")).isEqualTo(new Document("lv", 4));
+    } finally {
+      if (menuId != null) {
+        changeLogRepository.deleteAll(
+            changeLogRepository.findByMenuIdOrderByCreatedDateDesc(menuId));
+        menuService.deleteMenu(menuId);
+      }
+      if (dbTableId != null) {
+        dbTableRepository.deleteById(dbTableId);
+      }
+      menuService.deleteMainMenu(mainMenu.getId());
+      menuService.deleteProject(owner.getId());
+      TestSettingLogs.purge(settingLogRepository, owner.getId());
+    }
+  }
+
+  private static Document person(String field, Object value) {
+    try (var client = MongoClients.create(container.getConnectionString())) {
+      return client
+          .getDatabase("dmt")
+          .getCollection("people")
+          .find(new Document(field, value))
+          .first();
+    }
+  }
+
   private static Document findOne(String name) {
     try (var client = MongoClients.create(container.getConnectionString())) {
       return client

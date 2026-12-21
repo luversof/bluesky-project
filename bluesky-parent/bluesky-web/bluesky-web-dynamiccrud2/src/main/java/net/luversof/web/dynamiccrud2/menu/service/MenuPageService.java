@@ -668,9 +668,14 @@ public class MenuPageService {
     var before = new ArrayList<Map<String, String>>();
     var beforeRows = new ArrayList<Map<String, String>>();
     for (var row : rows) {
+      // 목록에 없는 메뉴 테이블 컬럼의 지금 값 - 보내지 않은 칸을 NULL 로 덮지 않고, 이력의 "이전 값"도 비지 않게
+      var unseen = needsRow ? unseenValues(ctx, settings, names, row) : Map.<String, String>of();
       if (needsRow) {
         var previous = new LinkedHashMap<String, String>();
-        names.forEach(name -> previous.put(name, row.get(labelOfParam(ctx, name))));
+        names.forEach(name -> {
+          var label = labelOfParam(ctx, name);
+          previous.put(name, row.containsKey(label) ? row.get(label) : unseen.get(name));
+        });
         before.add(previous);
         beforeRows.add(new LinkedHashMap<>(row));
       }
@@ -692,6 +697,13 @@ public class MenuPageService {
             throw new IllegalArgumentException(
                 Msg.t("menu.action.lockedMissing", headerOf(field, name)));
           }
+        } else if (needsRow
+            && untouched(inputs, name, rows.size() > 1 || !row.containsKey(labelOfParam(ctx, name)))
+            && (row.containsKey(labelOfParam(ctx, name)) || unseen.containsKey(name))) {
+          // 보내지 않았거나(API) 화면이 빈 칸으로 보인 값을 그대로 보냈다(여러 행 · 목록에 없는 컬럼) - 비우는 게 아니라 행의 원래 값을 둔다.
+          // 예전엔 null 로 묶여 화면에 안 보이던 컬럼이 고칠 때마다 지워졌다(2026-12-21 감사)
+          var label = labelOfParam(ctx, name);
+          raw = row.containsKey(label) ? row.get(label) : unseen.get(name);
         } else {
           raw = inputValue(setting, field, name, inputs);
         }
@@ -731,6 +743,58 @@ public class MenuPageService {
           e);
     }
     return affected;
+  }
+
+  /** 사용자가 손대지 않은 칸인가: 값이 오지 않았거나, 화면이 빈 칸으로 보인 칸(blankShown)을 비운 채 보냈다 */
+  private static boolean untouched(Map<String, String> inputs, String name, boolean blankShown) {
+    var raw = inputs == null ? null : inputs.get(name);
+    return raw == null || (blankShown && raw.isEmpty());
+  }
+
+  /**
+   * 고른 행에서 목록에 없는(행 JSON 에 없는) 메뉴 테이블 컬럼 파라미터의 지금 DB 값(글자, NULL 은 null). 행 키가 메뉴 테이블 컬럼이 아니면 읽을 수
+   * 없어 빈 맵.
+   */
+  private Map<String, String> unseenValues(
+      Context ctx,
+      Map<String, ParamSetting> settings,
+      List<String> names,
+      Map<String, String> row) {
+    var keyColumns =
+        names.stream().filter(n -> settingOf(settings, n).role() == Role.ROW_KEY).toList();
+    var unseen =
+        names.stream()
+            .filter(n -> settingOf(settings, n).role() != Role.ROW_KEY)
+            .filter(n -> ctx.baseFields().get(n) != null)
+            .filter(n -> !row.containsKey(labelOfParam(ctx, n)))
+            .toList();
+    if (unseen.isEmpty() || !ctx.baseFields().keySet().containsAll(keyColumns)) {
+      return Map.of();
+    }
+    var keys = new LinkedHashMap<String, Object>();
+    for (var key : keyColumns) {
+      keys.put(
+          key,
+          ValueConverter.toBindValue(row.get(labelOfParam(ctx, key)), ctx.baseFields().get(key)));
+    }
+    var table =
+        new TableRef(
+            ctx.base().getCatalogName(), ctx.base().getSchemaName(), ctx.base().getTableName());
+    var current =
+        ctx.adapter()
+            .currentRow(
+                table,
+                unseen.stream().map(n -> ctx.baseFields().get(n).getColumnName()).toList(),
+                keys);
+    if (current == null) {
+      throw new IllegalArgumentException(Msg.t("menu.action.rowGone"));
+    }
+    var values = new HashMap<String, String>();
+    for (int i = 0; i < unseen.size(); i++) {
+      values.put(
+          unseen.get(i), current.get(i) == null ? null : ValueConverter.toText(current.get(i)));
+    }
+    return values;
   }
 
   /** 입력칸 값: 비었으면 기본값, 그래도 비었고 필수면 거부 */
