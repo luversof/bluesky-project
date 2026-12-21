@@ -180,12 +180,12 @@
 									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.living.since", item.startDate().toString())}</div>
 								</th>
 								<td class="whitespace-nowrap text-right tabular-nums">
-									<div>${StockFormatUtil.fullKrw(living.spent())}</div>
+									<div>&#8361;${StockFormatUtil.wonFormat().format(living.spent())}</div>
 									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.living.monthly", StockFormatUtil.compactKrw(living.monthly()))}</div>
 								</td>
-								<td class="whitespace-nowrap text-right tabular-nums">${StockFormatUtil.fullKrw(living.left())}</td>
-								<td class="whitespace-nowrap text-right tabular-nums">${StockFormatUtil.fullKrw(living.indexLeft())}</td>
-								<td class="whitespace-nowrap text-right font-semibold tabular-nums ${StockFormatUtil.amountTone(living.left() - living.indexLeft())}">${StockFormatUtil.signedWon(living.left() - living.indexLeft())}</td>
+								@template._components.ui.amountCell(value = BigDecimal.valueOf(living.left()), tdClass = "whitespace-nowrap text-right tabular-nums", zeroAsDash = false)
+								@template._components.ui.amountCell(value = BigDecimal.valueOf(living.indexLeft()), tdClass = "whitespace-nowrap text-right tabular-nums", zeroAsDash = false)
+								@template._components.ui.amountCell(value = BigDecimal.valueOf(living.left() - living.indexLeft()), tdClass = "whitespace-nowrap text-right tabular-nums", zeroAsDash = false, signed = true, bold = true)
 							</tr>
 						@endif
 					@endfor
