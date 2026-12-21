@@ -14,6 +14,7 @@ import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Point;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Split;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.YearReturn;
 
 /** 지수 비교 화면 자료. 값은 모두 지어낸 것이다. */
@@ -35,6 +36,19 @@ class IndexComparisonViewSupportTest {
     assertThat(chart.get("labels")).isEqualTo(List.of("2024"));
     assertThat(values(chart, 0)).containsExactly(new BigDecimal("20"));
     assertThat(values(chart, 1)).containsExactly(new BigDecimal("10"));
+  }
+
+  @Test
+  void 총수익률_칸은_시세와_배당과_재투자로_나뉜다() {
+    var item = item("견본A", "REIT", List.of(year(2024, false, "10", "20")));
+
+    var cells = IndexComparisonViewSupport.yearCells(item, List.of(2025, 2024));
+
+    assertThat(cells.get(0)).isNull();
+    // 시세 1 + 배당 2 + 재투자 7 = 총수익률 10, 지수 20 보다 10 낮다.
+    assertThat(cells.get(1).reinvest()).isEqualByComparingTo("7");
+    assertThat(cells.get(1).gap()).isEqualByComparingTo("-10");
+    assertThat(cells.get(1).from()).isNull();
   }
 
   @Test
@@ -92,7 +106,12 @@ class IndexComparisonViewSupportTest {
 
   private static YearReturn year(int year, boolean partial, String pct, String indexPct) {
     return new YearReturn(
-        year, LocalDate.of(year, 1, 2), partial, new BigDecimal(pct), new BigDecimal(indexPct));
+        year,
+        LocalDate.of(year, 1, 2),
+        partial,
+        new BigDecimal(pct),
+        new BigDecimal(indexPct),
+        new Split(new BigDecimal("1"), new BigDecimal("2")));
   }
 
   private static Point point(String date, String value) {
@@ -112,6 +131,7 @@ class IndexComparisonViewSupportTest {
         "A00001",
         name,
         kind,
+        null,
         null,
         null,
         null,

@@ -15,6 +15,7 @@ import java.util.NavigableMap;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -139,17 +140,19 @@ public class IndexComparisonService {
         continue;
       }
       List<MonthlyDividendPayout> payouts = payoutsByItem.getOrDefault(id, List.of());
+      List<PayoutPoint> payoutPoints =
+          payouts.stream()
+              .map(payout ->
+                  new PayoutPoint(payout.getRecordDate(), payout.getDividendAmountPerShare()))
+              .toList();
       NavigableMap<LocalDate, Double> series =
-          IndexComparisonCalculator.totalReturn(
-              itemPrices,
-              payouts.stream()
-                  .map(payout ->
-                      new PayoutPoint(payout.getRecordDate(), payout.getDividendAmountPerShare()))
-                  .toList());
+          IndexComparisonCalculator.totalReturn(itemPrices, payoutPoints);
       if (series.isEmpty()) {
         continue;
       }
       LocalDate start = series.firstKey();
+      BiFunction<LocalDate, LocalDate, IndexComparisonResponse.Split> splitOf =
+          (from, to) -> IndexComparisonCalculator.split(itemPrices, payoutPoints, from, to);
       items.add(
           new IndexComparisonResponse.Item(
               stockItem.getSymbol(),
@@ -158,6 +161,7 @@ public class IndexComparisonService {
               start,
               IndexComparisonCalculator.returnPct(series, start, asOf),
               IndexComparisonCalculator.returnPct(indexSeries, start, asOf),
+              splitOf.apply(start, asOf),
               IndexComparisonCalculator.maxDrawdownPct(series),
               IndexComparisonCalculator.maxDrawdownPct(indexSeries.tailMap(start, true)),
               IndexComparisonCalculator.capturePct(series, indexSeries, true),
@@ -167,8 +171,8 @@ public class IndexComparisonService {
                   .map(MonthlyDividendPayout::getRecordDate)
                   .max(LocalDate::compareTo)
                   .orElse(null),
-              IndexComparisonCalculator.years(series, indexSeries),
-              IndexComparisonCalculator.periods(series, indexSeries, asOf, PERIOD_MONTHS),
+              IndexComparisonCalculator.years(series, indexSeries, splitOf),
+              IndexComparisonCalculator.periods(series, indexSeries, asOf, PERIOD_MONTHS, splitOf),
               IndexComparisonCalculator.weeklyPoints(series),
               money(
                   tradesByItem.get(id),
@@ -182,7 +186,7 @@ public class IndexComparisonService {
             .thenComparing(item -> item.money().value(), Comparator.reverseOrder()));
     return new IndexComparisonResponse(
         asOf,
-        IndexComparisonCalculator.years(indexSeries, indexSeries),
+        IndexComparisonCalculator.years(indexSeries, indexSeries, (from, to) -> null),
         IndexComparisonCalculator.weeklyPoints(indexSeries),
         items);
   }

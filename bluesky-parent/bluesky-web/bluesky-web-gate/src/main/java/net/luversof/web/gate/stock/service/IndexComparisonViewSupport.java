@@ -17,8 +17,8 @@ import org.springframework.stereotype.Component;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
-import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Point;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Split;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.YearReturn;
 
 /** 지수 비교 화면의 묶음 · 차트 자료. */
@@ -35,6 +35,32 @@ public class IndexComparisonViewSupport {
 
   /** 흐름 차트. excluded 는 고른 기간보다 늦게 상장해 뺀 종목. */
   public record TrendChart(Map<String, Object> data, List<String> excluded) {}
+
+  /**
+   * 수익률 표의 한 칸: 시세 + 배당 + 재투자 = 총수익률. 보이는 값끼리 더해도 맞게 재투자는 뺄셈으로 낸다.
+   *
+   * @param from 상장한 해처럼 구간이 짧으면 세기 시작한 날, 아니면 null
+   */
+  public record ReturnCell(
+      BigDecimal price,
+      BigDecimal payout,
+      BigDecimal reinvest,
+      BigDecimal total,
+      BigDecimal index,
+      BigDecimal gap,
+      LocalDate from) {
+
+    static ReturnCell of(Split split, BigDecimal total, BigDecimal index, LocalDate from) {
+      return new ReturnCell(
+          split == null ? null : split.pricePct(),
+          split == null ? null : split.payoutPct(),
+          split == null ? null : total.subtract(split.pricePct()).subtract(split.payoutPct()),
+          total,
+          index,
+          index == null ? null : total.subtract(index),
+          from);
+    }
+  }
 
   public int resolveMonths(Integer months) {
     return months != null && CHART_MONTHS.contains(months) ? months : DEFAULT_CHART_MONTHS;
@@ -64,12 +90,45 @@ public class IndexComparisonViewSupport {
         .toList();
   }
 
-  public static YearReturn yearOf(Item item, int year) {
+  private static YearReturn yearOf(Item item, int year) {
     return item.years().stream().filter(row -> row.year() == year).findFirst().orElse(null);
   }
 
-  public static PeriodReturn periodOf(Item item, int months) {
-    return item.periods().stream().filter(row -> row.months() == months).findFirst().orElse(null);
+  /** 연도별 표의 한 종목. years 와 같은 순서이고, 이력이 없는 해는 null. */
+  public static List<ReturnCell> yearCells(Item item, List<Integer> years) {
+    List<ReturnCell> cells = new ArrayList<>();
+    for (int year : years) {
+      YearReturn row = yearOf(item, year);
+      cells.add(
+          row == null
+              ? null
+              : ReturnCell.of(
+                  row.split(),
+                  row.returnPct(),
+                  row.indexReturnPct(),
+                  row.partial() ? row.from() : null));
+    }
+    return cells;
+  }
+
+  /** 기간별 표의 한 종목. 마지막 칸은 상장 후. */
+  public static List<ReturnCell> periodCells(Item item, List<Integer> months) {
+    List<ReturnCell> cells = new ArrayList<>();
+    for (int count : months) {
+      cells.add(
+          item.periods().stream()
+              .filter(row -> row.months() == count)
+              .findFirst()
+              .map(row -> ReturnCell.of(row.split(), row.returnPct(), row.indexReturnPct(), null))
+              .orElse(null));
+    }
+    cells.add(
+        ReturnCell.of(
+            item.totalSplit(),
+            item.totalReturnPct(),
+            item.indexTotalReturnPct(),
+            item.startDate()));
+    return cells;
   }
 
   static Money total(List<Item> items) {

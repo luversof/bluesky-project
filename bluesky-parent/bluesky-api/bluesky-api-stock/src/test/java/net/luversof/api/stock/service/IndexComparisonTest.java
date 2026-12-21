@@ -39,6 +39,25 @@ class IndexComparisonTest {
   }
 
   @Test
+  void 총수익률을_시세와_배당으로_나눈다() {
+    // 1,000 원 -> 배당 100 원 뒤 900 원 -> 990 원. 시세 -1%, 배당 +10%, 총수익 +10%(재투자 몫 +1%).
+    var prices = prices("2025-01-08", 1000, "2025-01-09", 900, "2025-01-10", 990);
+    var payouts = List.of(payout("2025-01-10", 100));
+    LocalDate from = LocalDate.parse("2025-01-08");
+    LocalDate to = LocalDate.parse("2025-01-10");
+
+    var split = IndexComparisonCalculator.split(prices, payouts, from, to);
+
+    assertThat(split.pricePct()).isEqualByComparingTo("-1");
+    assertThat(split.payoutPct()).isEqualByComparingTo("10");
+    assertThat(
+            IndexComparisonCalculator.returnPct(
+                IndexComparisonCalculator.totalReturn(prices, payouts), from, to))
+        .isEqualByComparingTo("10");
+    assertThat(IndexComparisonCalculator.split(prices, payouts, from.minusDays(1), to)).isNull();
+  }
+
+  @Test
   void 지급_이력이_늦게_시작하면_그날부터_견준다() {
     var prices = prices("2024-01-02", 1000, "2024-07-01", 800, "2024-07-31", 880);
 
@@ -57,7 +76,7 @@ class IndexComparisonTest {
     var item = series("2024-07-01", 1.0, "2024-12-30", 1.2, "2025-12-30", 1.5);
     var index = series("2023-12-28", 1.0, "2024-07-01", 2.0, "2024-12-30", 2.2, "2025-12-30", 3.3);
 
-    var years = IndexComparisonCalculator.years(item, index);
+    var years = IndexComparisonCalculator.years(item, index, (from, to) -> null);
 
     assertThat(years.get(0).partial()).isTrue();
     assertThat(years.get(0).returnPct()).isEqualByComparingTo("20");
@@ -73,7 +92,7 @@ class IndexComparisonTest {
 
     assertThat(
             IndexComparisonCalculator.periods(
-                item, item, LocalDate.parse("2025-12-01"), List.of(3, 6)))
+                item, item, LocalDate.parse("2025-12-01"), List.of(3, 6), (from, to) -> null))
         .singleElement()
         .satisfies(period -> assertThat(period.months()).isEqualTo(3));
   }

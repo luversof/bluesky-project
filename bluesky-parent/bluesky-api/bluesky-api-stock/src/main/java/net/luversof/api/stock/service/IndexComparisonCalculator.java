@@ -12,11 +12,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.TreeMap;
+import java.util.function.BiFunction;
 
 import net.luversof.api.stock.domain.StockDailyClosePrice;
 import net.luversof.api.stock.service.PeriodReturnCalculator.PayoutPoint;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.PeriodReturn;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Point;
+import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Split;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.YearReturn;
 
 /**
@@ -74,9 +76,27 @@ final class IndexComparisonCalculator {
     return base == null || last == null ? null : pct(last.getValue() / base.getValue() - 1);
   }
 
+  /** 총수익률을 시세와 배당으로 나눈다. 이력이 from 을 덮지 못하면 null. */
+  static Split split(
+      List<StockDailyClosePrice> rawAsc, List<PayoutPoint> payouts, LocalDate from, LocalDate to) {
+    StockDailyClosePrice base = PeriodReturnCalculator.lastOnOrBefore(rawAsc, from);
+    StockDailyClosePrice last = PeriodReturnCalculator.lastOnOrBefore(rawAsc, to);
+    if (base == null || last == null) {
+      return null;
+    }
+    double basePrice = base.closePrice().doubleValue();
+    BigDecimal payout =
+        PeriodReturnCalculator.sumPayouts(payouts, base.tradeDate(), last.tradeDate());
+    return new Split(
+        pct(last.closePrice().doubleValue() / basePrice - 1),
+        pct(payout.doubleValue() / basePrice));
+  }
+
   /** 해마다의 수익률. 상장한 해는 첫날부터 세고 partial 로 표시한다. */
   static List<YearReturn> years(
-      NavigableMap<LocalDate, Double> series, NavigableMap<LocalDate, Double> index) {
+      NavigableMap<LocalDate, Double> series,
+      NavigableMap<LocalDate, Double> index,
+      BiFunction<LocalDate, LocalDate, Split> splitOf) {
     List<YearReturn> result = new ArrayList<>();
     if (series.isEmpty()) {
       return result;
@@ -94,7 +114,8 @@ final class IndexComparisonCalculator {
               from,
               partial,
               returnPct(series, from, yearEnd),
-              returnPct(index, from, yearEnd)));
+              returnPct(index, from, yearEnd),
+              splitOf.apply(from, yearEnd)));
     }
     return result;
   }
@@ -103,13 +124,15 @@ final class IndexComparisonCalculator {
       NavigableMap<LocalDate, Double> series,
       NavigableMap<LocalDate, Double> index,
       LocalDate today,
-      List<Integer> months) {
+      List<Integer> months,
+      BiFunction<LocalDate, LocalDate, Split> splitOf) {
     return months.stream()
         .map(count ->
             new PeriodReturn(
                 count,
                 returnPct(series, today.minusMonths(count), today),
-                returnPct(index, today.minusMonths(count), today)))
+                returnPct(index, today.minusMonths(count), today),
+                splitOf.apply(today.minusMonths(count), today)))
         .filter(period -> period.returnPct() != null)
         .toList();
   }

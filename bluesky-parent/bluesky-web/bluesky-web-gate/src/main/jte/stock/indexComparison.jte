@@ -103,18 +103,13 @@
 
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.year.title"), note = MessageUtil.getMessage("stock.indexComparison.table.note"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
+					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.row.head")}</th>
 					@for(Integer year : years)
 						<th scope="col" class="text-right">${String.valueOf(year)}</th>
 					@endfor
 				`, rows = @`
 					@for(var item : comparison.items())
-						<tr>
-							<td class="min-w-40">${item.name()}</td>
-							@for(Integer year : years)
-								!{var row = IndexComparisonViewSupport.yearOf(item, year);}
-								@template.stock.fragments.indexReturnCell(value = row != null ? row.returnPct() : null, index = row != null ? row.indexReturnPct() : null, from = row != null && row.partial() ? row.from() : null)
-							@endfor
-						</tr>
+						@template.stock.fragments.indexReturnRows(name = item.name(), cells = IndexComparisonViewSupport.yearCells(item, years))
 					@endfor
 				`)
 
@@ -136,20 +131,14 @@
 
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.period.title"), note = MessageUtil.getMessage("stock.indexComparison.table.note"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
+					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.row.head")}</th>
 					@for(Integer option : periodMonths)
 						<th scope="col" class="text-right">${StockViewSupport.msg("stock.indexComparison.months", String.valueOf(option))}</th>
 					@endfor
 					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.period.all")}</th>
 				`, rows = @`
 					@for(var item : comparison.items())
-						<tr>
-							<td class="min-w-40">${item.name()}</td>
-							@for(Integer option : periodMonths)
-								!{var row = IndexComparisonViewSupport.periodOf(item, option);}
-								@template.stock.fragments.indexReturnCell(value = row != null ? row.returnPct() : null, index = row != null ? row.indexReturnPct() : null)
-							@endfor
-							@template.stock.fragments.indexReturnCell(value = item.totalReturnPct(), index = item.indexTotalReturnPct(), from = item.startDate())
-						</tr>
+						@template.stock.fragments.indexReturnRows(name = item.name(), cells = IndexComparisonViewSupport.periodCells(item, periodMonths))
 					@endfor
 				`)
 
@@ -166,7 +155,10 @@
 							<td class="min-w-40">${item.name()}</td>
 							<td class="text-right tabular-nums">${plainPct.apply(item.upCapturePct())}</td>
 							<td class="text-right tabular-nums">${plainPct.apply(item.downCapturePct())}</td>
-							@template.stock.fragments.indexReturnCell(value = item.maxDrawdownPct(), index = item.indexMaxDrawdownPct())
+							<td class="whitespace-nowrap text-right tabular-nums">
+								<div>${StockFormatUtil.signedPct(item.maxDrawdownPct().doubleValue(), 1)}</div>
+								<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.cell.index", StockFormatUtil.signedPct(item.indexMaxDrawdownPct().doubleValue(), 1))}</div>
+							</td>
 							<td class="text-right tabular-nums">${plainPct.apply(item.taxableRatioPct())}</td>
 							<td class="whitespace-nowrap text-right tabular-nums">${item.latestPayoutDate() != null ? item.latestPayoutDate().toString() : "-"}</td>
 						</tr>

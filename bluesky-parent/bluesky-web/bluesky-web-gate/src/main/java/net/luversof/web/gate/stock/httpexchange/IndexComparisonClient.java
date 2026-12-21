@@ -22,9 +22,16 @@ public interface IndexComparisonClient {
       LocalDate asOf, List<YearReturn> indexYears, List<Point> indexPoints, List<Item> items) {}
 
   record YearReturn(
-      int year, LocalDate from, boolean partial, BigDecimal returnPct, BigDecimal indexReturnPct) {}
+      int year,
+      LocalDate from,
+      boolean partial,
+      BigDecimal returnPct,
+      BigDecimal indexReturnPct,
+      Split split) {}
 
-  record PeriodReturn(int months, BigDecimal returnPct, BigDecimal indexReturnPct) {}
+  record PeriodReturn(int months, BigDecimal returnPct, BigDecimal indexReturnPct, Split split) {}
+
+  record Split(BigDecimal pricePct, BigDecimal payoutPct) {}
 
   record Point(LocalDate date, BigDecimal value) {}
 
@@ -62,6 +69,7 @@ public interface IndexComparisonClient {
       LocalDate startDate,
       BigDecimal totalReturnPct,
       BigDecimal indexTotalReturnPct,
+      Split totalSplit,
       BigDecimal maxDrawdownPct,
       BigDecimal indexMaxDrawdownPct,
       BigDecimal upCapturePct,

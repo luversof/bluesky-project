@@ -12,11 +12,25 @@ import java.util.List;
 public record IndexComparisonResponse(
     LocalDate asOf, List<YearReturn> indexYears, List<Point> indexPoints, List<Item> items) {
 
-  /** 한 해. partial 이면 상장한 해라 from 부터 센 값이고, 지수도 같은 구간으로 센다. */
+  /** 한 해. partial 이면 상장한 해라 from 부터 센 값이고, 지수도 같은 구간으로 센다. 지수 자신의 해는 split 이 null. */
   public record YearReturn(
-      int year, LocalDate from, boolean partial, BigDecimal returnPct, BigDecimal indexReturnPct) {}
+      int year,
+      LocalDate from,
+      boolean partial,
+      BigDecimal returnPct,
+      BigDecimal indexReturnPct,
+      Split split) {}
 
-  public record PeriodReturn(int months, BigDecimal returnPct, BigDecimal indexReturnPct) {}
+  /**
+   * 총수익률을 나눈 것. 나머지(총수익률 - 시세 - 배당)가 배당을 다시 투자해 더 벌거나 잃은 몫이다.
+   *
+   * @param pricePct 시세만의 수익률
+   * @param payoutPct 그동안의 배당 합계 / 첫날 가격(세전)
+   */
+  public record Split(BigDecimal pricePct, BigDecimal payoutPct) {}
+
+  public record PeriodReturn(
+      int months, BigDecimal returnPct, BigDecimal indexReturnPct, Split split) {}
 
   /** 총수익 지수 한 점(주 마지막 거래일). 값은 시작일 = 100. */
   public record Point(LocalDate date, BigDecimal value) {}
@@ -51,6 +65,7 @@ public record IndexComparisonResponse(
       LocalDate startDate,
       BigDecimal totalReturnPct,
       BigDecimal indexTotalReturnPct,
+      Split totalSplit,
       BigDecimal maxDrawdownPct,
       BigDecimal indexMaxDrawdownPct,
       BigDecimal upCapturePct,
