@@ -519,7 +519,8 @@ class MenuPageControllerTest implements GeneralWebTest {
               post("/admin/menu/" + menuId + "/history/" + secondUpdate.getId() + "/revert")
                   .with(user("admin").roles("ADMIN")))
           .andExpect(flash().attribute("error", Matchers.notNullValue()));
-      // 삭제 되돌리기: 지운 행 중 목록에 있던 컬럼만 다시 넣는다 - 이 목록 행에는 code(NOT NULL)가 없어 DB 가 거부하고 사유가 보인다
+      // 삭제 되돌리기: 목록에 없던 컬럼(code 등)은 지운 값이 이력에 없어 거절하고 그 컬럼을 보인다 - 예전엔 있는 컬럼만 넣어 NULL 가능
+      // 컬럼은 비운 채 "되돌렸다"고 했다(2026-12-21 감사)
       var deleteLog =
           logs.stream()
               .filter(log -> log.getMenuQueryId().equals(delete))
@@ -528,7 +529,13 @@ class MenuPageControllerTest implements GeneralWebTest {
       mvc.perform(
               post("/admin/menu/" + menuId + "/history/" + deleteLog.getId() + "/revert")
                   .with(user("admin").roles("ADMIN")))
-          .andExpect(flash().attribute("error", Matchers.containsString("실행 실패")));
+          .andExpect(
+              flash()
+                  .attribute(
+                      "error",
+                      Matchers.allOf(
+                          Matchers.containsString("그대로 되살릴 수 없습니다"),
+                          Matchers.containsString("code"))));
       assertThat(projectRepository.findById(rowId)).isEmpty();
       // 변경 이력 화면(관리): 세 건, 넣은 값이 보이고, 작업 · 사용자로 거른다
       var admin = user("admin").roles("ADMIN");

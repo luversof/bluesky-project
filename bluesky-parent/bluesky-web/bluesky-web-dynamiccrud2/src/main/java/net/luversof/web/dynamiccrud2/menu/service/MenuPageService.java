@@ -1047,6 +1047,23 @@ public class MenuPageService {
       }
       case DELETE -> {
         var labels = baseColumnLabels(ctx);
+        var deletedRows = textMaps(values.get("beforeRows"));
+        // 행 키가 여러 행과 맞아 고른 행보다 많이 지웠으면 다 되살릴 수 없다 - 예전엔 고른 행만 넣고 성공이라 했다(2026-12-21 감사)
+        if (log.getAffectedRows() != deletedRows.size()) {
+          throw new IllegalArgumentException(
+              Msg.t("menu.revert.rowCount", log.getAffectedRows(), deletedRows.size()));
+        }
+        // 목록에 없던 컬럼은 지운 값이 이력에 없다 - 넣으면 NULL · 기본값으로 돌아와 다른 행이 된다
+        var missing =
+            ctx.base().getFields().stream()
+                .filter(f -> !f.isVirtual())
+                .map(DbField::getColumnName)
+                .filter(column -> !labels.containsKey(column))
+                .toList();
+        if (!missing.isEmpty()) {
+          throw new IllegalArgumentException(
+              Msg.t("menu.revert.incomplete", String.join(", ", missing)));
+        }
         var inserts = new ArrayList<Map<String, Object>>();
         var restored = new ArrayList<Map<String, String>>();
         for (int i = 0; i < before.size(); i++) {
@@ -1059,7 +1076,7 @@ public class MenuPageService {
             throw new IllegalArgumentException(Msg.t("menu.revert.rowExists"));
           }
         }
-        for (var row : textMaps(values.get("beforeRows"))) {
+        for (var row : deletedRows) {
           var insert = new LinkedHashMap<String, Object>();
           var shown = new LinkedHashMap<String, String>();
           labels.forEach((column, label) -> {

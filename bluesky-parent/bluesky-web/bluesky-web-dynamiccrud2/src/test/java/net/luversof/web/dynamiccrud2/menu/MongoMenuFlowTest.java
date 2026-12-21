@@ -206,6 +206,17 @@ class MongoMenuFlowTest implements GeneralWebTest {
           .andExpect(header().string("HX-Refresh", "true"));
       assertThat(findOne("delta2")).isNull();
       assertThat(changeLogRepository.findByMenuIdOrderByCreatedDateDesc(menuId)).hasSize(3);
+      // 삭제 되돌리기: 목록이 모든 필드를 보였고 한 행만 지웠으니 그대로 되살린다
+      var deleteLog = changeLogRepository.findByMenuIdOrderByCreatedDateDesc(menuId).get(0);
+      mvc.perform(
+              post("/admin/menu/" + menuId + "/history/" + deleteLog.getId() + "/revert")
+                  .with(user("admin").roles("ADMIN")))
+          .andExpect(
+              org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                  .attribute("notice", Matchers.containsString("1")));
+      var restored = findOne("delta2");
+      assertThat(restored.getObjectId("_id").toHexString()).isEqualTo(id);
+      assertThat(restored.get("age")).isEqualTo(51);
     } finally {
       if (menuId != null) {
         changeLogRepository.deleteAll(
