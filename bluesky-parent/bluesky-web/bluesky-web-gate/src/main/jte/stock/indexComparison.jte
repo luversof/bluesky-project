@@ -39,29 +39,32 @@
 							value = StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().gap())),
 							valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(group.total().gap())),
 							tone = StockFormatUtil.amountTone(group.total().gap()),
-							subBefore = MessageUtil.getMessage("stock.indexComparison.summary.before") + " ",
-							subAmount = StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().profit())) + " / " + StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().indexProfit())))
+							subAmount = StockViewSupport.msg("stock.indexComparison.summary.amounts", StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().profit())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().priceProfit())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().dividends())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().indexProfit()))))
 					@endfor
 				`)
 
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), help = MessageUtil.getMessage("stock.indexComparison.money.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.gap")}</th>
+					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.priceProfit")}</th>
+					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.dividends")}</th>
 					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.profit")}</th>
 					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.indexProfit")}</th>
+					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.gap")}</th>
 					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.paid")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.received")}</th>
+					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.sold")}</th>
 					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.value")}</th>
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.money.accounts")}</th>
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
 							<td class="min-w-40">${item.name()}</td>
-							@template._components.ui.amountCell(value = item.money().gap(), signed = true, bold = true)
-							@template._components.ui.amountCell(value = item.money().profit(), signed = true)
+							@template._components.ui.amountCell(value = item.money().priceProfit(), signed = true)
+							@template._components.ui.amountCell(value = item.money().dividends(), signed = true)
+							@template._components.ui.amountCell(value = item.money().profit(), signed = true, bold = true)
 							@template._components.ui.amountCell(value = item.money().indexProfit(), signed = true)
+							@template._components.ui.amountCell(value = item.money().gap(), signed = true, bold = true)
 							@template._components.ui.amountCell(value = item.money().paid())
-							@template._components.ui.amountCell(value = item.money().received())
+							@template._components.ui.amountCell(value = item.money().sold())
 							@template._components.ui.amountCell(value = item.money().value())
 							<td class="min-w-32 text-xs text-base-content/70">${String.join(", ", item.money().accountNames())}</td>
 						</tr>
@@ -70,11 +73,13 @@
 					@for(var group : groups)
 						<tr>
 							<th scope="row">${StockViewSupport.msg("stock.indexComparison.money.total", StockIndexComparisonLabelUtil.kind(group.kind()))}</th>
-							@template._components.ui.amountCell(value = group.total().gap(), signed = true, bold = true)
-							@template._components.ui.amountCell(value = group.total().profit(), signed = true)
+							@template._components.ui.amountCell(value = group.total().priceProfit(), signed = true)
+							@template._components.ui.amountCell(value = group.total().dividends(), signed = true)
+							@template._components.ui.amountCell(value = group.total().profit(), signed = true, bold = true)
 							@template._components.ui.amountCell(value = group.total().indexProfit(), signed = true)
+							@template._components.ui.amountCell(value = group.total().gap(), signed = true, bold = true)
 							@template._components.ui.amountCell(value = group.total().paid())
-							@template._components.ui.amountCell(value = group.total().received())
+							@template._components.ui.amountCell(value = group.total().sold())
 							@template._components.ui.amountCell(value = group.total().value())
 							<td></td>
 						</tr>
@@ -88,7 +93,7 @@
 					@endif
 				@endfor
 
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.year.title"), bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.year.title"), note = MessageUtil.getMessage("stock.indexComparison.table.note"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					@for(Integer year : years)
 						<th scope="col" class="text-right">${String.valueOf(year)}</th>
@@ -121,7 +126,7 @@
 					@endif
 				</div>
 
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.period.title"), bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.period.title"), note = MessageUtil.getMessage("stock.indexComparison.table.note"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					@for(Integer option : periodMonths)
 						<th scope="col" class="text-right">${StockViewSupport.msg("stock.indexComparison.months", String.valueOf(option))}</th>

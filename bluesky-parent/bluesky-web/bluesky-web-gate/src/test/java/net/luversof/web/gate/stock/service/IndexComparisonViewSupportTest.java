@@ -75,6 +75,8 @@ class IndexComparisonViewSupportTest {
 
     assertThat(groups).singleElement();
     // 한 종목: 1,000 원에 사서 100 원 받고 지금 950 원, 지수였다면 1,200 원.
+    assertThat(groups.get(0).total().priceProfit()).isEqualByComparingTo("-100");
+    assertThat(groups.get(0).total().dividends()).isEqualByComparingTo("200");
     assertThat(groups.get(0).total().profit()).isEqualByComparingTo("100");
     assertThat(groups.get(0).total().indexProfit()).isEqualByComparingTo("600");
     assertThat(groups.get(0).total().gap()).isEqualByComparingTo("-500");
@@ -102,6 +104,7 @@ class IndexComparisonViewSupportTest {
         new Money(
             List.of("견본 계좌"),
             new BigDecimal("1000"),
+            BigDecimal.ZERO,
             new BigDecimal("100"),
             new BigDecimal("950"),
             new BigDecimal("1200"));

@@ -74,16 +74,18 @@ public class IndexComparisonViewSupport {
 
   static Money total(List<Item> items) {
     BigDecimal paid = BigDecimal.ZERO;
-    BigDecimal received = BigDecimal.ZERO;
+    BigDecimal sold = BigDecimal.ZERO;
+    BigDecimal dividends = BigDecimal.ZERO;
     BigDecimal value = BigDecimal.ZERO;
     BigDecimal indexValue = BigDecimal.ZERO;
     for (Item item : items) {
       paid = paid.add(item.money().paid());
-      received = received.add(item.money().received());
+      sold = sold.add(item.money().sold());
+      dividends = dividends.add(item.money().dividends());
       value = value.add(item.money().value());
       indexValue = indexValue.add(item.money().indexValue());
     }
-    return new Money(List.of(), paid, received, value, indexValue);
+    return new Money(List.of(), paid, sold, dividends, value, indexValue);
   }
 
   /** 상장한 해는 지수 막대와 구간이 달라 막대를 비운다 - 그 해는 표에서 같은 구간끼리 견준다. */

@@ -25,13 +25,15 @@ public record IndexComparisonResponse(
    * 내 돈. 같은 날 같은 금액으로 지수를 사고팔고, 받은 배당만큼 지수를 팔았다면과 견준다.
    *
    * @param paid 산 금액(수수료 포함)
-   * @param received 판 금액 + 받은 배당(세금 · 수수료 뺀 값)
+   * @param sold 판 금액(세금 · 수수료 뺀 값)
+   * @param dividends 받은 배당(세금 · 수수료 뺀 값)
    * @param indexValue 지수였다면 지금 평가액
    */
   public record Money(
       List<String> accountNames,
       BigDecimal paid,
-      BigDecimal received,
+      BigDecimal sold,
+      BigDecimal dividends,
       BigDecimal value,
       BigDecimal indexValue) {}
 

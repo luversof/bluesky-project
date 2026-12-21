@@ -31,16 +31,23 @@ public interface IndexComparisonClient {
   record Money(
       List<String> accountNames,
       BigDecimal paid,
-      BigDecimal received,
+      BigDecimal sold,
+      BigDecimal dividends,
       BigDecimal value,
       BigDecimal indexValue) {
 
+    /** 배당을 뺀 매매 · 평가 손익. */
+    public BigDecimal priceProfit() {
+      return value.add(sold).subtract(paid);
+    }
+
+    /** 배당까지 더한 손익. */
     public BigDecimal profit() {
-      return value.add(received).subtract(paid);
+      return priceProfit().add(dividends);
     }
 
     public BigDecimal indexProfit() {
-      return indexValue.add(received).subtract(paid);
+      return indexValue.add(sold).add(dividends).subtract(paid);
     }
 
     public BigDecimal gap() {

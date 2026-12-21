@@ -206,7 +206,8 @@ public class IndexComparisonService {
                     Collectors.summingInt(IndexComparisonService::signedQuantity)));
     quantityByAccount.values().removeIf(quantity -> quantity <= 0);
     BigDecimal paid = BigDecimal.ZERO;
-    BigDecimal received = BigDecimal.ZERO;
+    BigDecimal sold = BigDecimal.ZERO;
+    BigDecimal dividendsNet = BigDecimal.ZERO;
     double indexUnits = 0;
     for (Trade trade : trades) {
       if (!quantityByAccount.containsKey(trade.getAccountId())) {
@@ -219,7 +220,7 @@ public class IndexComparisonService {
       if (buy) {
         paid = paid.add(amount);
       } else {
-        received = received.add(amount);
+        sold = sold.add(amount);
       }
       indexUnits += (buy ? 1 : -1) * amount.doubleValue() / at(index, trade.getTradeDate());
     }
@@ -231,7 +232,7 @@ public class IndexComparisonService {
           nz(dividend.getGrossAmount())
               .subtract(nz(dividend.getTax()))
               .subtract(nz(dividend.getFee()));
-      received = received.add(net);
+      dividendsNet = dividendsNet.add(net);
       indexUnits -= net.doubleValue() / at(index, dividend.getPayDate());
     }
     int quantity = quantityByAccount.values().stream().mapToInt(Integer::intValue).sum();
@@ -240,7 +241,8 @@ public class IndexComparisonService {
     return new IndexComparisonResponse.Money(
         List.copyOf(names),
         won(paid),
-        won(received),
+        won(sold),
+        won(dividendsNet),
         won(currentPrice.multiply(BigDecimal.valueOf(quantity))),
         won(BigDecimal.valueOf(indexUnits * index.lastEntry().getValue())));
   }

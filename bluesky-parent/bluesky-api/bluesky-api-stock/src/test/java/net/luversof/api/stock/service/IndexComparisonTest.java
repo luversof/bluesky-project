@@ -111,7 +111,8 @@ class IndexComparisonTest {
 
     // 지수 10,000 좌를 사서 배당 2,000 원만큼(1,000 좌) 팔았다 -> 9,000 좌 x 3.
     assertThat(money.paid()).isEqualByComparingTo("10000");
-    assertThat(money.received()).isEqualByComparingTo("2000");
+    assertThat(money.sold()).isZero();
+    assertThat(money.dividends()).isEqualByComparingTo("2000");
     assertThat(money.value()).isEqualByComparingTo("9000");
     assertThat(money.indexValue()).isEqualByComparingTo("27000");
     assertThat(money.accountNames()).containsExactly("견본 계좌");
