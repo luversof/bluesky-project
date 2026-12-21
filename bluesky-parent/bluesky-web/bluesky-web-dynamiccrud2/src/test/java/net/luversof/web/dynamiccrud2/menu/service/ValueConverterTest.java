@@ -43,6 +43,25 @@ class ValueConverterTest {
     assertThat(ValueConverter.isJson(null)).isFalse();
   }
 
+  /** 바이너리는 0x 헥스로 보이고 그 글자로 바이트가 되돌아온다 - 예전엔 "[B@해시" 라 망복사가 그 글자를 써 넣었다 */
+  @Test
+  void binaryRoundTripsAsHex() {
+    var bytes = new byte[] {0x00, 0x1f, (byte) 0xab, (byte) 0xff};
+    var text = ValueConverter.toText(bytes);
+    assertThat(text).isEqualTo("0x001fabff");
+    assertThat(ValueConverter.toText(new byte[] {0x00, 0x1f, (byte) 0xab, (byte) 0xff}))
+        .as("같은 값이면 같은 글자(행 비교)")
+        .isEqualTo(text);
+    var field = new DbField();
+    field.setInputType(InputType.TEXT);
+    for (var type : new String[] {"bytea", "VARBINARY", "binary", "longblob", "image"}) {
+      field.setDataType(type);
+      assertThat((byte[]) ValueConverter.toBindValue(text, field)).as(type).containsExactly(bytes);
+    }
+    field.setDataType("varchar");
+    assertThat(ValueConverter.toBindValue(text, field)).as("문자 컬럼은 글자 그대로").isEqualTo(text);
+  }
+
   @Test
   void dateFormatAppliesOrKeepsRaw() {
     assertThat(ValueConverter.formatDate("2026-11-22T13:05:09", "yyyy.MM.dd HH:mm"))

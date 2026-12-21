@@ -10,6 +10,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAccessor;
+import java.util.HexFormat;
 import java.util.Set;
 import java.util.UUID;
 
@@ -74,6 +75,10 @@ public final class ValueConverter {
           "longtext",
           "string");
 
+  /** 바이트로 보내는 바이너리 타입 이름(소문자). 화면 · 망복사에는 0x 헥스 글자로 오간다 */
+  private static final Set<String> BINARY_TYPES =
+      Set.of("bytea", "binary", "varbinary", "blob", "tinyblob", "mediumblob", "longblob", "image");
+
   /**
    * 글자 칸 값. uuid 는 UUID 로. 표준 문자 타입이 아닌 컬럼(jsonb · inet · enum · interval · 배열 등)은 {@link
    * UntypedText} - PostgreSQL 어댑터는 타입 없이 보내 서버가 컬럼 타입으로 바꾸게 하고, 다른 DB 는 글자 그대로 보낸다(2026-11-26, 예전엔
@@ -86,6 +91,12 @@ public final class ValueConverter {
     // Mongo _id 등(MongoDatabaseAdapter 가 붙인 타입 이름)
     if ("objectId".equals(dataType) && org.bson.types.ObjectId.isValid(raw.strip())) {
       return new org.bson.types.ObjectId(raw.strip());
+    }
+    // toText 가 0x 헥스로 보인 바이너리를 바이트로 되돌린다
+    if (dataType != null
+        && BINARY_TYPES.contains(dataType.toLowerCase(java.util.Locale.ROOT))
+        && raw.strip().startsWith("0x")) {
+      return HexFormat.of().parseHex(raw.strip().substring(2));
     }
     if (dataType != null && !STRING_TYPES.contains(dataType.toLowerCase(java.util.Locale.ROOT))) {
       return new UntypedText(raw);
@@ -113,6 +124,10 @@ public final class ValueConverter {
     }
     if (value instanceof TemporalAccessor || value instanceof java.util.Date) {
       return value.toString();
+    }
+    // String.valueOf(byte[]) 는 "[B@해시" 라 망복사가 그 글자를 써 넣고, 행 비교가 늘 달라 수정 · 삭제가 막혔다(2026-12-21 감사)
+    if (value instanceof byte[] bytes) {
+      return "0x" + HexFormat.of().formatHex(bytes);
     }
     return String.valueOf(value);
   }
