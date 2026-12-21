@@ -53,7 +53,7 @@ record MongoQuery(
   /** 자리 표시 문서의 키({"$dmtParam": "이름"}) */
   static final String PARAM_KEY = "$dmtParam";
 
-  private static final Pattern IDENTIFIER_START = Pattern.compile("[A-Za-z_]");
+  private static final Pattern IDENTIFIER_START = Pattern.compile("[\\p{L}_]");
 
   enum Operation {
     FIND("find", QueryKind.READ),

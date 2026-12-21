@@ -82,6 +82,11 @@ class ReadQueryRewriterTest {
         ReadQueryRewriter.pageQuery(
             "SELECT * FROM t WHERE a = :a", SqlDialect.MYSQL, Set.of("a"), null);
     assertThat(sql).isEqualTo("SELECT * FROM t LIMIT :_limit OFFSET :_offset");
+    // 한글 파라미터도 선택 조건으로 빠진다
+    assertThat(
+            ReadQueryRewriter.pageQuery(
+                "SELECT * FROM t WHERE \"이름\" = :이름", SqlDialect.MYSQL, Set.of("이름"), null))
+        .isEqualTo("SELECT * FROM t LIMIT :_limit OFFSET :_offset");
   }
 
   @Test

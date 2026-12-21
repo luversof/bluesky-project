@@ -35,6 +35,7 @@ class MongoQueryTest {
     // 문자열 안 · 키 뒤 구분자는 파라미터가 아니다
     assertThat(MongoQuery.parameterNames("{\"a\": \"x :y\", 'b': ':z', \"c\": [:p, :q]}"))
         .containsExactly("p", "q");
+    assertThat(MongoQuery.parameterNames("{\"이름\": :이름, \"주소\": :주소}")).containsExactly("이름", "주소");
   }
 
   @Test

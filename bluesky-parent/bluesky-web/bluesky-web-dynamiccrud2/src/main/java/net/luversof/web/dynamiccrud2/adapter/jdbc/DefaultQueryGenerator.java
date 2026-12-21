@@ -25,10 +25,10 @@ public final class DefaultQueryGenerator {
     };
   }
 
-  /** 파라미터 이름. 이름에 쓸 수 없는 글자는 _ 로 바꾼다. */
+  /** 파라미터 이름. 이름에 쓸 수 없는 글자(공백 · 기호)는 _ 로 바꾼다. 한글 등 글자는 그대로(\W 는 ASCII 만 봐서 한글 컬럼이 모두 :__ 로 겹쳤다) */
   // shortcut: 바꾼 결과가 다른 컬럼 이름과 겹치는 경우는 막지 않는다, 실제로 겹치면 번호를 붙일 것
   static String parameterName(String columnName) {
-    var name = columnName.replaceAll("\\W", "_");
+    var name = columnName.replaceAll("[^\\p{L}\\p{N}_]", "_");
     return Character.isDigit(name.charAt(0)) ? "_" + name : name;
   }
 

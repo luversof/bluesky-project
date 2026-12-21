@@ -197,7 +197,7 @@ public class MongoDatabaseAdapter implements DatabaseAdapter {
 
   /** 필드 이름 → 파라미터 이름(JDBC DefaultQueryGenerator 와 같은 규칙) */
   private static String parameterName(String field) {
-    var name = field.replaceAll("\\W", "_");
+    var name = field.replaceAll("[^\\p{L}\\p{N}_]", "_");
     return Character.isDigit(name.charAt(0)) ? "_" + name : name;
   }
 

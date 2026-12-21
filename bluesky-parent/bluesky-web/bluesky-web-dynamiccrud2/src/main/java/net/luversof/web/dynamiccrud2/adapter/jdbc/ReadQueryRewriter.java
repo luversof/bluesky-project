@@ -34,7 +34,8 @@ import net.sf.jsqlparser.statement.select.PlainSelect;
  */
 public final class ReadQueryRewriter {
 
-  private static final Pattern PARAMETER = Pattern.compile("(?<![:\\w]):([A-Za-z_]\\w*)");
+  private static final Pattern PARAMETER =
+      Pattern.compile("(?<![:\\p{L}\\p{N}_]):([\\p{L}_][\\p{L}\\p{N}_]*)");
   private static final Pattern SUBQUERY = Pattern.compile("(?i)\\bselect\\b");
   public static final String LIMIT_PARAM = "_limit";
   public static final String OFFSET_PARAM = "_offset";

@@ -112,6 +112,9 @@ class DefaultQueryGeneratorTest {
   void parameterNameReplacesInvalidCharacters() {
     assertThat(DefaultQueryGenerator.parameterName("my col")).isEqualTo("my_col");
     assertThat(DefaultQueryGenerator.parameterName("1st")).isEqualTo("_1st");
+    // 한글은 글자 그대로 - 예전엔 \W 가 ASCII 만 봐서 이름 · 주소가 모두 :__ 로 겹쳐 두 컬럼에 같은 값이 들어갔다
+    assertThat(DefaultQueryGenerator.parameterName("이름")).isEqualTo("이름");
+    assertThat(DefaultQueryGenerator.parameterName("주소 1")).isEqualTo("주소_1");
   }
 
   @Test
