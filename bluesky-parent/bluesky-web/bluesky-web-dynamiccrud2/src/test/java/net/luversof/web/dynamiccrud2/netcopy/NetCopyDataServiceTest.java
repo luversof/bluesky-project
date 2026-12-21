@@ -61,6 +61,9 @@ class NetCopyDataServiceTest implements GeneralWebTest {
       var added = new LinkedHashMap<>(row);
       added.put("id", copyId.toString());
       added.put("code", "nc" + copyId.toString().substring(0, 8));
+      // 키가 비면 col = NULL 이 늘 0건이라 새 행으로 보고 복사할 때마다 쌓였다 - 그 행만 실패
+      var noKey = new LinkedHashMap<>(added);
+      noKey.put("id", null);
       var bundle =
           new DataBundle(
               owner.getCode(),
@@ -68,15 +71,16 @@ class NetCopyDataServiceTest implements GeneralWebTest {
               "list",
               table,
               columns,
-              List.of(row, renamed, added),
+              List.of(row, renamed, added, noKey),
               DataBundle.UPSERT);
 
       var check = data.run(bundle, "tester (rc)", false);
       assertThat(check.items())
           .as(check.items().toString())
           .extracting(ItemResult::status)
-          .containsExactly(Status.SAME, Status.CHANGED, Status.NEW);
+          .containsExactly(Status.SAME, Status.CHANGED, Status.NEW, Status.FAIL);
       assertThat(check.items().get(1).changes()).containsExactly("name");
+      assertThat(check.items().get(3).reason()).contains("id");
       assertThat(projectRepository.findById(copyId)).isEmpty();
       assertThat(projectRepository.findById(owner.getId()).orElseThrow().getName())
           .isEqualTo("netcopy-data-test");

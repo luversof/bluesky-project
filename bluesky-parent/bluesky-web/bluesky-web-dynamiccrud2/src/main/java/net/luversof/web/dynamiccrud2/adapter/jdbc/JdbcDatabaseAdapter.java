@@ -28,6 +28,7 @@ import net.luversof.web.dynamiccrud2.adapter.TableMeta;
 import net.luversof.web.dynamiccrud2.adapter.TableRef;
 import net.luversof.web.dynamiccrud2.adapter.UntypedText;
 import net.luversof.web.dynamiccrud2.config.Dynamiccrud2Properties;
+import net.luversof.web.dynamiccrud2.config.Msg;
 import net.luversof.web.dynamiccrud2.domain.QueryKind;
 
 /** JDBC 3종(PostgreSQL · MySQL/MariaDB · MSSQL) 어댑터. 차이는 {@link SqlDialect} 에 둔다. */
@@ -261,7 +262,11 @@ public class JdbcDatabaseAdapter implements DatabaseAdapter {
             + " WHERE "
             + String.join(" AND ", where);
     var rows = readOnly(() -> template(2).query(sql, bindable(bind), extractor(-1))).rows();
-    return rows.size() == 1 ? rows.get(0) : null;
+    if (rows.size() > 1) {
+      throw new IllegalArgumentException(
+          Msg.t("menu.action.rowMany", String.join(", ", keys.keySet())));
+    }
+    return rows.isEmpty() ? null : rows.get(0);
   }
 
   /**

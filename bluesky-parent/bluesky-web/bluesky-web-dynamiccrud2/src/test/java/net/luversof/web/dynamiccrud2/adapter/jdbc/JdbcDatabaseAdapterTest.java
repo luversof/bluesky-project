@@ -145,6 +145,32 @@ class JdbcDatabaseAdapterTest implements GeneralWebTest {
               adapter.currentRow(
                   table("Project"), List.of("name"), Map.of("id", UUID.randomUUID())))
           .isNull();
+      // 두 행이 맞으면 없음(null)이 아니라 거부 - null 이면 망간 복사가 새 행으로 보고 중복을 넣는다
+      var twin = UUID.randomUUID();
+      adapter.modify(
+          insert,
+          List.of(
+              Map.of(
+                  "id",
+                  twin,
+                  "code",
+                  "t" + twin.toString().substring(0, 8),
+                  "name",
+                  name,
+                  "displayOrder",
+                  7,
+                  "enableDisplay",
+                  true,
+                  "createdDate",
+                  OffsetDateTime.now())));
+      try {
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> adapter.currentRow(table("Project"), List.of("id"), Map.of("name", name)))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("name");
+      } finally {
+        adapter.modify(delete, List.of(Map.of("id", twin)));
+      }
 
       // 검색 셀렉트 "DB 값 전체": 서로 다른 값(NULL 제외), 한도를 넘으면 한도 + 1 개까지
       assertThat(adapter.distinctValues(table("Project"), "name", 100_000)).contains(name);

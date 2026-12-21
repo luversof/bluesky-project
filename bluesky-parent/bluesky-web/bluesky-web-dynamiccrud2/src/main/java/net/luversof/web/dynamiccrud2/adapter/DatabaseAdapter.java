@@ -93,7 +93,8 @@ public interface DatabaseAdapter {
    *
    * @param columns 읽을 컬럼
    * @param keys 행 키 컬럼 → 값
-   * @return columns 순서의 값, 행이 없거나 하나가 아니면 null
+   * @return columns 순서의 값, 행이 없으면 null
+   * @throws IllegalArgumentException 두 행 이상이 맞을 때(null 로 돌려주면 부르는 쪽이 없는 행으로 보고 새로 넣는다)
    */
   List<Object> currentRow(TableRef table, List<String> columns, Map<String, Object> keys);
 

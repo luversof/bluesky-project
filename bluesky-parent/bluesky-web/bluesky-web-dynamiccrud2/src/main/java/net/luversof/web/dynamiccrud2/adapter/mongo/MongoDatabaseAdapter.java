@@ -366,7 +366,11 @@ public class MongoDatabaseAdapter implements DatabaseAdapter {
         filter.put(key, ID.equals(key) ? idValue(value) : MongoQuery.toBson(value)));
     var found = new ArrayList<Document>();
     collection(table.name()).find(filter).limit(2).into(found);
-    return found.size() == 1 ? values(found.getFirst(), columns) : null;
+    if (found.size() > 1) {
+      throw new IllegalArgumentException(
+          Msg.t("menu.action.rowMany", String.join(", ", keys.keySet())));
+    }
+    return found.isEmpty() ? null : values(found.getFirst(), columns);
   }
 
   @Override

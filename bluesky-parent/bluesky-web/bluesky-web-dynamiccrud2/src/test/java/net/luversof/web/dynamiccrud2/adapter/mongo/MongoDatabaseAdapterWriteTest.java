@@ -175,6 +175,20 @@ class MongoDatabaseAdapterWriteTest {
     assertThat(adapter.currentRow(meta.ref(), List.of("name"), Map.of("_id", id))).isNull();
   }
 
+  /** 키에 두 문서가 맞으면 없음(null)이 아니라 거부 - null 이면 망간 복사가 새 문서로 보고 중복을 넣는다 */
+  @Test
+  void currentRowRefusesTwoMatches() {
+    client
+        .getDatabase("dmt")
+        .getCollection("twins")
+        .insertMany(List.of(new Document("name", "same"), new Document("name", "same")));
+    org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+            adapter.currentRow(
+                new TableRef(null, null, "twins"), List.of("_id"), Map.of("name", "same")))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("name");
+  }
+
   /** 빈 값(null) 파라미터 filter 는 아무것도 고치거나 지우지 않는다 - 예전엔 {x: null} 로 필드 없는 문서까지 지웠다 */
   @Test
   void nullFilterParameterTouchesNothing() {

@@ -142,6 +142,12 @@ public class NetCopyDataService {
       try {
         var keys = new LinkedHashMap<String, Object>();
         key.forEach(k -> keys.put(k, bind(row.get(k), fields.get(k))));
+        // 키가 NULL 이면 col = NULL 이 늘 0건이라 복사할 때마다 새 행이 쌓인다
+        var nullKeys = key.stream().filter(k -> keys.get(k) == null).toList();
+        if (!nullKeys.isEmpty()) {
+          throw new IllegalArgumentException(
+              Msg.t("netcopy.reason.nullKey", String.join(", ", nullKeys)));
+        }
         var read = new ArrayList<String>(key);
         read.addAll(columns);
         var current = bundle.insertOnly() ? null : adapter.currentRow(table, read, keys);
