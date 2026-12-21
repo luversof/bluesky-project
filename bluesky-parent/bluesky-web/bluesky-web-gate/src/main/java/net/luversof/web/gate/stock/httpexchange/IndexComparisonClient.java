@@ -33,6 +33,9 @@ public interface IndexComparisonClient {
 
   record Split(BigDecimal pricePct, BigDecimal payoutPct) {}
 
+  record Living(
+      LocalDate startDate, BigDecimal spentPct, BigDecimal leftPct, BigDecimal indexLeftPct) {}
+
   record Point(LocalDate date, BigDecimal value) {}
 
   record Money(
@@ -72,7 +75,8 @@ public interface IndexComparisonClient {
       BigDecimal totalReturnPct,
       BigDecimal indexTotalReturnPct,
       Split totalSplit,
-      BigDecimal indexLeftPct,
+      Living living,
+      Living livingFromPeak,
       BigDecimal maxDrawdownPct,
       BigDecimal indexMaxDrawdownPct,
       BigDecimal upCapturePct,

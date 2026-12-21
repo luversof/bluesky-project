@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Living;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Point;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Split;
@@ -54,41 +55,25 @@ class IndexComparisonViewSupportTest {
 
   @Test
   void 일억을_넣고_배당을_모두_썼을_때_남는_돈을_낸다() {
-    // 시세 -20%, 배당 12%, 1년. 1억 -> 8,000만 남고 1,200만(한 달 100만)을 썼다.
-    var item =
-        new Item(
-            "A00001",
-            "견본A",
-            "REIT",
+    // 배당 12%, 1년. 1억 -> 8,000만 남고 1,200만(한 달 100만)을 썼다. 자료가 없는 종목은 빠진다.
+    var living =
+        new Living(
             LocalDate.parse("2023-01-01"),
-            null,
-            null,
-            new Split(new BigDecimal("-20"), new BigDecimal("12")),
-            new BigDecimal("130.5"),
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            List.of(),
-            List.of(),
-            List.of(),
-            null);
+            new BigDecimal("12"),
+            new BigDecimal("80"),
+            new BigDecimal("130.5"));
 
-    var living = IndexComparisonViewSupport.living(item, LocalDate.parse("2024-01-01"));
+    var rows =
+        IndexComparisonViewSupport.livingRows(
+            List.of(item("견본A", "REIT", List.of()), item("견본B", "REIT", List.of())),
+            item -> item.name().equals("견본A") ? living : null,
+            LocalDate.parse("2024-01-01"));
 
-    assertThat(living.spent()).isEqualTo(12_000_000);
-    assertThat(living.monthly()).isBetween(1_000_000L, 1_001_000L);
-    assertThat(living.left()).isEqualTo(80_000_000);
-    assertThat(living.indexLeft()).isEqualTo(130_500_000);
-    assertThat(
-            IndexComparisonViewSupport.living(
-                item("견본B", "REIT", List.of()), LocalDate.parse("2024-01-01")))
-        .isNull();
+    assertThat(rows).singleElement();
+    assertThat(rows.get(0).spent()).isEqualTo(12_000_000);
+    assertThat(rows.get(0).monthly()).isBetween(1_000_000L, 1_001_000L);
+    assertThat(rows.get(0).left()).isEqualTo(80_000_000);
+    assertThat(rows.get(0).indexLeft()).isEqualTo(130_500_000);
   }
 
   @Test
@@ -182,6 +167,7 @@ class IndexComparisonViewSupportTest {
         "A00001",
         name,
         kind,
+        null,
         null,
         null,
         null,

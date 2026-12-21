@@ -163,34 +163,19 @@
 				`)
 				</div>
 
-				<div id="indexLiving" data-page-section="${MessageUtil.getMessage("stock.indexComparison.living.nav")}">
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.living.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.living.help"), bodyClass = "p-4", cssClass = "", head = @`
-					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.spent")}</th>
-					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.left")}</th>
-					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.indexLeft")}</th>
-					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.gap")}</th>
-				`, rows = @`
-					@for(var item : comparison.items())
-						!{var living = IndexComparisonViewSupport.living(item, comparison.asOf());}
-						@if(living != null)
-							<tr>
-								<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">
-									<div>${item.name()}</div>
-									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.living.since", item.startDate().toString())}</div>
-								</th>
-								<td class="whitespace-nowrap text-right tabular-nums">
-									<div>&#8361;${StockFormatUtil.wonFormat().format(living.spent())}</div>
-									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.living.monthly", StockFormatUtil.compactKrw(living.monthly()))}</div>
-								</td>
-								@template._components.ui.amountCell(value = BigDecimal.valueOf(living.left()), tdClass = "whitespace-nowrap text-right tabular-nums", zeroAsDash = false)
-								@template._components.ui.amountCell(value = BigDecimal.valueOf(living.indexLeft()), tdClass = "whitespace-nowrap text-right tabular-nums", zeroAsDash = false)
-								@template._components.ui.amountCell(value = BigDecimal.valueOf(living.left() - living.indexLeft()), tdClass = "whitespace-nowrap text-right tabular-nums", zeroAsDash = false, signed = true, bold = true)
-							</tr>
-						@endif
-					@endfor
-				`)
-				</div>
+				!{var living = IndexComparisonViewSupport.livingRows(comparison.items(), IndexComparisonClient.Item::living, comparison.asOf());}
+				!{var livingFromPeak = IndexComparisonViewSupport.livingRows(comparison.items(), IndexComparisonClient.Item::livingFromPeak, comparison.asOf());}
+				@if(!living.isEmpty())
+					<div id="indexLiving" data-page-section="${MessageUtil.getMessage("stock.indexComparison.living.nav")}">
+						@template.stock.fragments.indexLivingTable(title = MessageUtil.getMessage("stock.indexComparison.living.title"), help = MessageUtil.getMessage("stock.indexComparison.living.help") + " " + MessageUtil.getMessage("stock.indexComparison.living.helpStart"), rows = living)
+					</div>
+				@endif
+				@if(!livingFromPeak.isEmpty())
+					<div>
+						@template.stock.fragments.indexLivingTable(title = StockViewSupport.msg("stock.indexComparison.living.peakTitle", livingFromPeak.get(0).startDate().toString()), help = MessageUtil.getMessage("stock.indexComparison.living.help"), rows = livingFromPeak)
+						<p class="mt-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.indexComparison.living.peakNote")}</p>
+					</div>
+				@endif
 
 				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.follow.help"), bodyClass = "p-4", cssClass = "", head = @`

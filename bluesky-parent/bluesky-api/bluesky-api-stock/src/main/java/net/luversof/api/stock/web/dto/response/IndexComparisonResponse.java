@@ -29,6 +29,14 @@ public record IndexComparisonResponse(
    */
   public record Split(BigDecimal pricePct, BigDecimal payoutPct) {}
 
+  /**
+   * 배당을 모두 썼을 때 남는 돈. 지수 쪽은 종목이 배당을 줄 때마다 같은 금액을 팔아 쓴다. 비율은 모두 첫 돈 = 100.
+   *
+   * @param spentPct 쓴 배당(세전), leftPct 는 종목에 남은 돈, indexLeftPct 는 지수에 남은 돈
+   */
+  public record Living(
+      LocalDate startDate, BigDecimal spentPct, BigDecimal leftPct, BigDecimal indexLeftPct) {}
+
   public record PeriodReturn(
       int months, BigDecimal returnPct, BigDecimal indexReturnPct, Split split) {}
 
@@ -62,7 +70,8 @@ public record IndexComparisonResponse(
   /**
    * @param kind COVERED_CALL · REIT · OTHER
    * @param startDate 비교를 시작한 날(상장일, 지급 이력이 늦게 시작하면 그 첫 기준일)
-   * @param indexLeftPct 지수에 같은 돈을 넣고 종목이 배당을 줄 때마다 같은 금액을 팔아 썼다면 남는 돈(첫 돈 = 100)
+   * @param living 배당을 모두 썼을 때 남는 돈. livingFromPeak 는 지수가 가장 높던 날부터 센 것(그날보다 늦게 상장했거나 그날이 한 달 안이면
+   *     null)
    * @param upCapturePct 지수가 오른 주에 따라 오른 비율, downCapturePct 는 내린 주에 따라 내린 비율
    * @param currentDrawdownPct 고점에서 지금까지 내린 폭
    * @param holdYear 12 개월씩 들고 있었을 때 지수와의 비교. 이력이 짧으면 null
@@ -77,7 +86,8 @@ public record IndexComparisonResponse(
       BigDecimal totalReturnPct,
       BigDecimal indexTotalReturnPct,
       Split totalSplit,
-      BigDecimal indexLeftPct,
+      Living living,
+      Living livingFromPeak,
       BigDecimal maxDrawdownPct,
       BigDecimal indexMaxDrawdownPct,
       BigDecimal upCapturePct,

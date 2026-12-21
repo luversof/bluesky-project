@@ -148,6 +148,7 @@ public class IndexComparisonService {
                     Collectors.mapping(StockItemTag::getTag, Collectors.toSet())));
 
     LocalDate asOf = indexSeries.lastKey();
+    LocalDate indexPeak = IndexComparisonCalculator.peakDate(indexSeries);
     NavigableMap<LocalDate, Double> longIndexSeries =
         IndexComparisonCalculator.withHistory(
             indexSeries,
@@ -183,8 +184,12 @@ public class IndexComparisonService {
               IndexComparisonCalculator.returnPct(series, start, asOf),
               IndexComparisonCalculator.returnPct(indexSeries, start, asOf),
               splitOf.apply(start, asOf),
-              IndexComparisonCalculator.indexLeftPct(
-                  itemPrices, payoutPoints, indexSeries, start, asOf),
+              IndexComparisonCalculator.living(itemPrices, payoutPoints, indexSeries, start, asOf),
+              // 최고점이 한 달이 안 됐으면 견줄 내림이 없다
+              start.isAfter(indexPeak) || indexPeak.isAfter(asOf.minusMonths(1))
+                  ? null
+                  : IndexComparisonCalculator.living(
+                      itemPrices, payoutPoints, indexSeries, indexPeak, asOf),
               IndexComparisonCalculator.maxDrawdownPct(series),
               IndexComparisonCalculator.maxDrawdownPct(indexSeries.tailMap(start, true)),
               IndexComparisonCalculator.capturePct(series, indexSeries, true),

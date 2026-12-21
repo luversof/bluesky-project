@@ -65,17 +65,24 @@ class IndexComparisonTest {
     LocalDate from = LocalDate.parse("2025-01-08");
     LocalDate to = LocalDate.parse("2025-01-10");
 
+    var living =
+        IndexComparisonCalculator.living(
+            prices, List.of(payout("2025-01-10", 100)), index, from, to);
+
+    assertThat(living.spentPct()).isEqualByComparingTo("10");
+    assertThat(living.leftPct()).isEqualByComparingTo("99");
+    assertThat(living.indexLeftPct()).isEqualByComparingTo("380");
     assertThat(
-            IndexComparisonCalculator.indexLeftPct(
-                prices, List.of(payout("2025-01-10", 100)), index, from, to))
-        .isEqualByComparingTo("380");
-    assertThat(
-            IndexComparisonCalculator.indexLeftPct(
-                prices, List.of(payout("2025-01-10", 3000)), index, from, to))
+            IndexComparisonCalculator.living(
+                    prices, List.of(payout("2025-01-10", 3000)), index, from, to)
+                .indexLeftPct())
         .isEqualByComparingTo("0");
-    assertThat(
-            IndexComparisonCalculator.indexLeftPct(prices, List.of(), index, from.minusDays(1), to))
+    assertThat(IndexComparisonCalculator.living(prices, List.of(), index, from.minusDays(1), to))
         .isNull();
+    assertThat(
+            IndexComparisonCalculator.peakDate(
+                series("2025-01-08", 1.0, "2025-01-09", 2.0, "2025-01-10", 1.5)))
+        .isEqualTo("2025-01-09");
   }
 
   @Test

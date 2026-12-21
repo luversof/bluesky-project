@@ -7,6 +7,7 @@ import java.time.temporal.ChronoUnit;
 import java.time.temporal.IsoFields;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,7 @@ import java.util.function.BiFunction;
 import net.luversof.api.stock.domain.StockDailyClosePrice;
 import net.luversof.api.stock.service.PeriodReturnCalculator.PayoutPoint;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.HoldResult;
+import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Living;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.PeriodReturn;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Point;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Split;
@@ -111,21 +113,23 @@ final class IndexComparisonCalculator {
         pct(payout.doubleValue() / basePrice));
   }
 
-  /**
-   * 지수에 같은 돈을 넣고 종목이 배당을 줄 때마다 같은 금액을 팔아 썼다면 남는 돈(첫 돈 = 100). 바닥나면 0, 이력이 from 을 덮지 못하면 null.
-   *
-   * <p>종목에 남는 돈은 시세 수익률({@link #split})이 그대로 답이다.
-   */
-  static BigDecimal indexLeftPct(
+  /** 가장 높던 날. */
+  static LocalDate peakDate(NavigableMap<LocalDate, Double> series) {
+    return Collections.max(series.entrySet(), Map.Entry.comparingByValue()).getKey();
+  }
+
+  /** 배당을 모두 썼을 때 남는 돈. 지수가 바닥나면 0, 이력이 from 을 덮지 못하면 null. */
+  static Living living(
       List<StockDailyClosePrice> rawAsc,
       List<PayoutPoint> payouts,
       NavigableMap<LocalDate, Double> index,
       LocalDate from,
       LocalDate to) {
     StockDailyClosePrice base = PeriodReturnCalculator.lastOnOrBefore(rawAsc, from);
+    Split split = split(rawAsc, payouts, from, to);
     var indexBase = index.floorEntry(from);
     var indexLast = index.floorEntry(to);
-    if (base == null || indexBase == null || indexLast == null) {
+    if (split == null || indexBase == null || indexLast == null) {
       return null;
     }
     double basePrice = base.closePrice().doubleValue();
@@ -140,7 +144,11 @@ final class IndexComparisonCalculator {
             payout.amountPerShare().doubleValue() / basePrice / index.floorEntry(exDate).getValue();
       }
     }
-    return pct(Math.max(units, 0) * indexLast.getValue());
+    return new Living(
+        from,
+        split.payoutPct(),
+        split.pricePct().add(BigDecimal.valueOf(100)),
+        pct(Math.max(units, 0) * indexLast.getValue()));
   }
 
   /** 해마다의 수익률. 상장한 해는 첫날부터 세고 partial 로 표시한다. */
