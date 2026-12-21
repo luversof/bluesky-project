@@ -28,6 +28,26 @@ test("항목 색은 묶은 나머지의 회색을 건너뛰고, 열아홉 개까
 	assert.equal(C.style.paletteColor(9), C.style.othersColor, "서버(StatsView)가 9번을 회색으로 쓴다");
 });
 
+test("선만 있으면 점에 닿지 않아도 가장 가까운 선의 이름과 값이 뜬다", () => {
+	const lines = seriesChart({ series: [line, { ...line, label: "c" }], percent: true });
+	assert.deepEqual(lines.options.interaction, { mode: "nearest", intersect: false });
+	const label = lines.options.plugins.tooltip.callbacks.label;
+	assert.equal(label({ dataset: { label: "c" }, parsed: { y: 12.3 } }), "c: 12.3%");
+	assert.equal(seriesChart({ series: [bar, line] }).options.interaction, undefined, "막대가 있으면 그대로");
+});
+
+test("올린 선만 또렷하고 나머지는 흐리며, 벗어나면 모두 또렷하다", () => {
+	const plugin = seriesChart({ series: [line, { ...line, label: "c" }] }).plugins[0];
+	const alpha = (active, index) => {
+		const chart = { ctx: {}, getActiveElements: () => active };
+		plugin.beforeDatasetDraw(chart, { index });
+		return chart.ctx.globalAlpha;
+	};
+	assert.equal(alpha([{ datasetIndex: 1 }], 1), 1);
+	assert.ok(alpha([{ datasetIndex: 1 }], 0) < 1);
+	assert.equal(alpha([], 0), 1);
+});
+
 // Chart.js 는 stack 없는 축의 stackWeight 도 높이에 곱한다 - 배포 화면에서 그래프 아래가 잘렸다(2026-12-17).
 test("한 축 그래프에는 stackWeight 가 없고, 두 칸이면 계열 하나가 아래 축으로 간다", () => {
 	const one = seriesChart({ series: [bar, line] });
