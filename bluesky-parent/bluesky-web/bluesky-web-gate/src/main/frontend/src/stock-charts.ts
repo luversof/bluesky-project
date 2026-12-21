@@ -991,7 +991,8 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 					backgroundColor: x.colors ? x.colors.map(paletteColor) : color,
 					borderColor: color,
 					borderDash: x.dashed ? [6, 4] : undefined,
-					pointRadius: line ? 2 : undefined,
+					// 점이 촘촘하면 선을 덮는다(주간 1 년 = 52 점)
+					pointRadius: line ? (data.labels.length > 40 ? 0 : 2) : undefined,
 					// 곡선 보정(tension)은 점 사이를 부풀려 실제로 없는 마이너스 구간을 그렸다 - 직선으로
 					tension: 0,
 					order: line ? 0 : 1,

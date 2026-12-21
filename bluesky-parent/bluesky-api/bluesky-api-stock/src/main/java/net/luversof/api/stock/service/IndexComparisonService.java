@@ -8,7 +8,6 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -188,18 +187,31 @@ public class IndexComparisonService {
         items);
   }
 
-  /** 같은 날 같은 돈으로 지수를 사고팔았다면(받은 배당은 지수를 그만큼 판 것으로 센다) 지금 얼마인가. */
+  /**
+   * 같은 날 같은 돈으로 지수를 사고팔았다면(받은 배당은 지수를 그만큼 판 것으로 센다) 지금 얼마인가.
+   *
+   * <p>지금 보유한 계좌만 센다 - 다 판 계좌를 넣으면 판 뒤에도 가상의 지수가 계속 불어 차이가 부푼다.
+   */
   static IndexComparisonResponse.Money money(
       Collection<Trade> trades,
       Collection<Dividend> dividends,
       BigDecimal currentPrice,
       NavigableMap<LocalDate, Double> index,
       Map<UUID, String> accountNames) {
+    Map<UUID, Integer> quantityByAccount =
+        trades.stream()
+            .collect(
+                Collectors.groupingBy(
+                    Trade::getAccountId,
+                    Collectors.summingInt(IndexComparisonService::signedQuantity)));
+    quantityByAccount.values().removeIf(quantity -> quantity <= 0);
     BigDecimal paid = BigDecimal.ZERO;
     BigDecimal received = BigDecimal.ZERO;
     double indexUnits = 0;
-    Map<UUID, Integer> quantityByAccount = new HashMap<>();
     for (Trade trade : trades) {
+      if (!quantityByAccount.containsKey(trade.getAccountId())) {
+        continue;
+      }
       BigDecimal gross = trade.getPrice().multiply(BigDecimal.valueOf(trade.getQuantity()));
       BigDecimal cost = nz(trade.getFee()).add(nz(trade.getTax()));
       boolean buy = trade.getType() == TradeType.BUY;
@@ -210,10 +222,11 @@ public class IndexComparisonService {
         received = received.add(amount);
       }
       indexUnits += (buy ? 1 : -1) * amount.doubleValue() / at(index, trade.getTradeDate());
-      quantityByAccount.merge(
-          trade.getAccountId(), buy ? trade.getQuantity() : -trade.getQuantity(), Integer::sum);
     }
     for (Dividend dividend : dividends) {
+      if (!quantityByAccount.containsKey(dividend.getAccountId())) {
+        continue;
+      }
       BigDecimal net =
           nz(dividend.getGrossAmount())
               .subtract(nz(dividend.getTax()))
@@ -223,11 +236,7 @@ public class IndexComparisonService {
     }
     int quantity = quantityByAccount.values().stream().mapToInt(Integer::intValue).sum();
     Set<String> names = new TreeSet<>();
-    quantityByAccount.forEach((accountId, held) -> {
-      if (held > 0) {
-        names.add(accountNames.getOrDefault(accountId, ""));
-      }
-    });
+    quantityByAccount.keySet().forEach(id -> names.add(accountNames.getOrDefault(id, "")));
     return new IndexComparisonResponse.Money(
         List.copyOf(names),
         won(paid),
@@ -266,9 +275,11 @@ public class IndexComparisonService {
   }
 
   private static int heldQuantity(List<Trade> trades) {
-    return trades.stream()
-        .mapToInt(t -> t.getType() == TradeType.BUY ? t.getQuantity() : -t.getQuantity())
-        .sum();
+    return trades.stream().mapToInt(IndexComparisonService::signedQuantity).sum();
+  }
+
+  private static int signedQuantity(Trade trade) {
+    return trade.getType() == TradeType.BUY ? trade.getQuantity() : -trade.getQuantity();
   }
 
   private static BigDecimal nz(BigDecimal value) {

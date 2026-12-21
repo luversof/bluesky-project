@@ -1,0 +1,182 @@
+package net.luversof.web.gate.stock.service;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Component;
+
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Point;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.YearReturn;
+
+/** 지수 비교 화면의 묶음 · 차트 자료. */
+@Component
+public class IndexComparisonViewSupport {
+
+  /** 흐름 차트에서 고를 수 있는 기간(개월). */
+  public static final List<Integer> CHART_MONTHS = List.of(6, 12, 24, 36);
+
+  static final int DEFAULT_CHART_MONTHS = 12;
+
+  /** 한 갈래(커버드콜 · 리츠)의 합계와 연도별 차트. yearChart 는 온전한 해가 없으면 null. */
+  public record Group(String kind, List<Item> items, Money total, Map<String, Object> yearChart) {}
+
+  /** 흐름 차트. excluded 는 고른 기간보다 늦게 상장해 뺀 종목. */
+  public record TrendChart(Map<String, Object> data, List<String> excluded) {}
+
+  public int resolveMonths(Integer months) {
+    return months != null && CHART_MONTHS.contains(months) ? months : DEFAULT_CHART_MONTHS;
+  }
+
+  public List<Group> groups(Comparison comparison, String indexLabel) {
+    Map<String, List<Item>> byKind =
+        comparison.items().stream()
+            .collect(Collectors.groupingBy(Item::kind, LinkedHashMap::new, Collectors.toList()));
+    return byKind.entrySet().stream()
+        .map(entry ->
+            new Group(
+                entry.getKey(),
+                entry.getValue(),
+                total(entry.getValue()),
+                yearChart(entry.getValue(), comparison.indexYears(), indexLabel)))
+        .toList();
+  }
+
+  /** 표의 연도 열. */
+  public List<Integer> years(Comparison comparison) {
+    return List.copyOf(
+        comparison.items().stream()
+            .flatMap(item -> item.years().stream())
+            .map(YearReturn::year)
+            .collect(Collectors.toCollection(TreeSet::new)));
+  }
+
+  public static YearReturn yearOf(Item item, int year) {
+    return item.years().stream().filter(row -> row.year() == year).findFirst().orElse(null);
+  }
+
+  public static PeriodReturn periodOf(Item item, int months) {
+    return item.periods().stream().filter(row -> row.months() == months).findFirst().orElse(null);
+  }
+
+  static Money total(List<Item> items) {
+    BigDecimal paid = BigDecimal.ZERO;
+    BigDecimal received = BigDecimal.ZERO;
+    BigDecimal value = BigDecimal.ZERO;
+    BigDecimal indexValue = BigDecimal.ZERO;
+    for (Item item : items) {
+      paid = paid.add(item.money().paid());
+      received = received.add(item.money().received());
+      value = value.add(item.money().value());
+      indexValue = indexValue.add(item.money().indexValue());
+    }
+    return new Money(List.of(), paid, received, value, indexValue);
+  }
+
+  /** 상장한 해는 지수 막대와 구간이 달라 막대를 비운다 - 그 해는 표에서 같은 구간끼리 견준다. */
+  static Map<String, Object> yearChart(
+      List<Item> items, List<YearReturn> indexYears, String indexLabel) {
+    List<Integer> years =
+        items.stream()
+            .flatMap(item -> item.years().stream())
+            .filter(row -> !row.partial())
+            .map(YearReturn::year)
+            .distinct()
+            .sorted()
+            .toList();
+    if (years.isEmpty()) {
+      return null;
+    }
+    List<Map<String, Object>> series = new ArrayList<>();
+    series.add(
+        series(
+            indexLabel,
+            "bar",
+            years.stream()
+                .map(year ->
+                    indexYears.stream()
+                        .filter(row -> row.year() == year)
+                        .findFirst()
+                        .map(YearReturn::returnPct)
+                        .orElse(null))
+                .toList()));
+    for (Item item : items) {
+      series.add(
+          series(
+              item.name(),
+              "bar",
+              years.stream()
+                  .map(year -> {
+                    YearReturn row = yearOf(item, year);
+                    return row == null || row.partial() ? null : row.returnPct();
+                  })
+                  .toList()));
+    }
+    return chart(years.stream().map(String::valueOf).toList(), series);
+  }
+
+  /** 첫날을 0% 로 맞춘 누적 수익률. 지수 자료가 그 기간을 덮지 못하면 null. */
+  public TrendChart trendChart(Comparison comparison, int months, String indexLabel) {
+    NavigableMap<LocalDate, BigDecimal> index = byDate(comparison.indexPoints());
+    LocalDate base = index.floorKey(comparison.asOf().minusMonths(months));
+    if (base == null) {
+      return null;
+    }
+    List<LocalDate> dates = List.copyOf(index.tailMap(base, true).keySet());
+    List<Map<String, Object>> series = new ArrayList<>();
+    series.add(series(indexLabel, "line", rebased(index, dates)));
+    List<String> excluded = new ArrayList<>();
+    for (Item item : comparison.items()) {
+      NavigableMap<LocalDate, BigDecimal> points = byDate(item.points());
+      if (points.floorKey(base) == null) {
+        excluded.add(item.name());
+      } else {
+        series.add(series(item.name(), "line", rebased(points, dates)));
+      }
+    }
+    return new TrendChart(
+        chart(dates.stream().map(LocalDate::toString).toList(), series), excluded);
+  }
+
+  private static List<BigDecimal> rebased(
+      NavigableMap<LocalDate, BigDecimal> points, List<LocalDate> dates) {
+    BigDecimal hundred = BigDecimal.valueOf(100);
+    BigDecimal first = points.floorEntry(dates.get(0)).getValue();
+    return dates.stream()
+        .map(date ->
+            points
+                .floorEntry(date)
+                .getValue()
+                .multiply(hundred)
+                .divide(first, 1, RoundingMode.HALF_UP)
+                .subtract(hundred))
+        .toList();
+  }
+
+  private static NavigableMap<LocalDate, BigDecimal> byDate(List<Point> points) {
+    NavigableMap<LocalDate, BigDecimal> result = new TreeMap<>();
+    points.forEach(point -> result.put(point.date(), point.value()));
+    return result;
+  }
+
+  private static Map<String, Object> series(String label, String type, List<BigDecimal> values) {
+    return Map.of("label", label, "type", type, "values", values);
+  }
+
+  /** stock-charts.ts 의 SeriesChartData. */
+  private static Map<String, Object> chart(List<String> labels, List<Map<String, Object>> series) {
+    return Map.of("labels", labels, "series", series, "percent", true);
+  }
+}

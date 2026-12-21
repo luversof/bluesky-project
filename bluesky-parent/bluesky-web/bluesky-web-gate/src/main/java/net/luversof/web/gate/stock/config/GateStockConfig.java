@@ -18,6 +18,7 @@ import net.luversof.web.gate.stock.httpexchange.DataStatusClient;
 import net.luversof.web.gate.stock.httpexchange.DividendClient;
 import net.luversof.web.gate.stock.httpexchange.DividendTaxReportClient;
 import net.luversof.web.gate.stock.httpexchange.HighDividendDesignationClient;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient;
 import net.luversof.web.gate.stock.httpexchange.LedgerIntegrityClient;
 import net.luversof.web.gate.stock.httpexchange.MonthlyDividendCatalogClient;
 import net.luversof.web.gate.stock.httpexchange.MonthlyDividendPayoutClient;
@@ -155,6 +156,13 @@ public class GateStockConfig {
       @Qualifier("stockHttpServiceProxyFactory")
           HttpServiceProxyFactory stockHttpServiceProxyFactory) {
     return stockHttpServiceProxyFactory.createClient(DividendTaxReportClient.class);
+  }
+
+  @Bean
+  IndexComparisonClient indexComparisonClient(
+      @Qualifier("stockHttpServiceProxyFactory")
+          HttpServiceProxyFactory stockHttpServiceProxyFactory) {
+    return stockHttpServiceProxyFactory.createClient(IndexComparisonClient.class);
   }
 
   @Bean

@@ -1,0 +1,68 @@
+package net.luversof.web.gate.stock.httpexchange;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.service.annotation.GetExchange;
+import org.springframework.web.service.annotation.HttpExchange;
+
+/** 보유 월배당 ETF 와 KOSPI200 총수익의 비교. 값의 뜻은 api-stock 의 IndexComparisonResponse 참고. */
+@HttpExchange(url = "/api/indexComparison", accept = MediaType.APPLICATION_JSON_VALUE)
+public interface IndexComparisonClient {
+
+  /** 지수 시세가 아직 없으면 asOf 가 null 이다. */
+  @GetExchange
+  Comparison compare(@RequestParam UUID userId);
+
+  record Comparison(
+      LocalDate asOf, List<YearReturn> indexYears, List<Point> indexPoints, List<Item> items) {}
+
+  record YearReturn(
+      int year, LocalDate from, boolean partial, BigDecimal returnPct, BigDecimal indexReturnPct) {}
+
+  record PeriodReturn(int months, BigDecimal returnPct, BigDecimal indexReturnPct) {}
+
+  record Point(LocalDate date, BigDecimal value) {}
+
+  record Money(
+      List<String> accountNames,
+      BigDecimal paid,
+      BigDecimal received,
+      BigDecimal value,
+      BigDecimal indexValue) {
+
+    public BigDecimal profit() {
+      return value.add(received).subtract(paid);
+    }
+
+    public BigDecimal indexProfit() {
+      return indexValue.add(received).subtract(paid);
+    }
+
+    public BigDecimal gap() {
+      return value.subtract(indexValue);
+    }
+  }
+
+  record Item(
+      String symbol,
+      String name,
+      String kind,
+      LocalDate startDate,
+      BigDecimal totalReturnPct,
+      BigDecimal indexTotalReturnPct,
+      BigDecimal maxDrawdownPct,
+      BigDecimal indexMaxDrawdownPct,
+      BigDecimal upCapturePct,
+      BigDecimal downCapturePct,
+      BigDecimal taxableRatioPct,
+      LocalDate latestPayoutDate,
+      List<YearReturn> years,
+      List<PeriodReturn> periods,
+      List<Point> points,
+      Money money) {}
+}

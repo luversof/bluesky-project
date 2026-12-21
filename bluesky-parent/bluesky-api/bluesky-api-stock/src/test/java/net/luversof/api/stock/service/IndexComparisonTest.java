@@ -93,13 +93,9 @@ class IndexComparisonTest {
   @Test
   void 같은_날_같은_돈으로_지수를_샀다면_지금_얼마인지_낸다() {
     UUID account = UUID.randomUUID();
-    Trade buy = new Trade();
-    buy.setAccountId(account);
-    buy.setType(TradeType.BUY);
-    buy.setQuantity(10);
-    buy.setPrice(new BigDecimal("1000"));
-    buy.setTradeDate(Instant.parse("2025-01-02T03:00:00Z"));
+    Trade buy = trade(account, TradeType.BUY, "2025-01-02T03:00:00Z");
     Dividend dividend = new Dividend();
+    dividend.setAccountId(account);
     dividend.setGrossAmount(new BigDecimal("2200"));
     dividend.setTax(new BigDecimal("200"));
     dividend.setPayDate(Instant.parse("2025-06-02T03:00:00Z"));
@@ -122,6 +118,26 @@ class IndexComparisonTest {
   }
 
   @Test
+  void 다_판_계좌는_세지_않는다() {
+    UUID account = UUID.randomUUID();
+    var index = series("2025-01-02", 1.0, "2025-06-02", 2.0, "2025-12-01", 3.0);
+
+    var money =
+        IndexComparisonService.money(
+            List.of(
+                trade(account, TradeType.BUY, "2025-01-02T03:00:00Z"),
+                trade(account, TradeType.SELL, "2025-06-02T03:00:00Z")),
+            List.of(),
+            new BigDecimal("900"),
+            index,
+            Map.of(account, "견본 계좌"));
+
+    assertThat(money.paid()).isZero();
+    assertThat(money.indexValue()).isZero();
+    assertThat(money.accountNames()).isEmpty();
+  }
+
+  @Test
   void 리츠와_커버드콜을_나눈다() {
     assertThat(IndexComparisonService.kind("견본 부동산인프라", Set.of("리츠"))).isEqualTo("REIT");
     assertThat(IndexComparisonService.kind("견본위클리커버드콜", Set.of())).isEqualTo("COVERED_CALL");
@@ -130,6 +146,16 @@ class IndexComparisonTest {
 
   private static org.assertj.core.data.Offset<Double> within() {
     return org.assertj.core.data.Offset.offset(1e-9);
+  }
+
+  private static Trade trade(UUID account, TradeType type, String at) {
+    Trade trade = new Trade();
+    trade.setAccountId(account);
+    trade.setType(type);
+    trade.setQuantity(10);
+    trade.setPrice(new BigDecimal("1000"));
+    trade.setTradeDate(Instant.parse(at));
+    return trade;
   }
 
   private static PayoutPoint payout(String date, int amount) {
