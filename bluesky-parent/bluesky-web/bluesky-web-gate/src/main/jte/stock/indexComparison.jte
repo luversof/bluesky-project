@@ -16,6 +16,8 @@
 @param int months = 12
 @param tools.jackson.databind.json.JsonMapper jsonMapper = null
 
+<%-- 판 적이 없으면 "-" 만 늘어서는 열이라 뺀다 --%>
+!{boolean anySold = groups.stream().anyMatch(group -> group.total().sold().signum() != 0);}
 !{List<Integer> periodMonths = List.of(1, 3, 6, 12, 24, 36);}
 !{java.util.function.Function<BigDecimal, String> plainPct = v -> v == null ? "-" : StockFormatUtil.pct(v.doubleValue(), 0);}
 
@@ -45,26 +47,30 @@
 
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), help = MessageUtil.getMessage("stock.indexComparison.money.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.priceProfit")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.dividends")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.profit")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.indexProfit")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.gap")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.paid")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.sold")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.value")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.priceProfit")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.dividends")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.profit")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.indexProfit")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.gap")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.paid")}</th>
+					@if(anySold)
+						<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.sold")}</th>
+					@endif
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.value")}</th>
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.money.accounts")}</th>
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
-							<td class="min-w-40">${item.name()}</td>
+							<td class="min-w-32">${item.name()}</td>
 							@template._components.ui.amountCell(value = item.money().priceProfit(), signed = true)
 							@template._components.ui.amountCell(value = item.money().dividends(), signed = true)
 							@template._components.ui.amountCell(value = item.money().profit(), signed = true, bold = true)
 							@template._components.ui.amountCell(value = item.money().indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = item.money().gap(), signed = true, bold = true)
 							@template._components.ui.amountCell(value = item.money().paid())
-							@template._components.ui.amountCell(value = item.money().sold())
+							@if(anySold)
+								@template._components.ui.amountCell(value = item.money().sold())
+							@endif
 							@template._components.ui.amountCell(value = item.money().value())
 							<td class="min-w-32 text-xs text-base-content/70">${String.join(", ", item.money().accountNames())}</td>
 						</tr>
@@ -79,7 +85,9 @@
 							@template._components.ui.amountCell(value = group.total().indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = group.total().gap(), signed = true, bold = true)
 							@template._components.ui.amountCell(value = group.total().paid())
-							@template._components.ui.amountCell(value = group.total().sold())
+							@if(anySold)
+								@template._components.ui.amountCell(value = group.total().sold())
+							@endif
 							@template._components.ui.amountCell(value = group.total().value())
 							<td></td>
 						</tr>
@@ -147,11 +155,11 @@
 
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), help = MessageUtil.getMessage("stock.indexComparison.follow.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.follow.up")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.follow.down")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.follow.drawdown")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.follow.taxable")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.follow.latestPayout")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.up")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.down")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.drawdown")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.taxable")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.latestPayout")}</th>
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
