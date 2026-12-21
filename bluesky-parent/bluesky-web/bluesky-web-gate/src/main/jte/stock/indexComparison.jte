@@ -44,7 +44,8 @@
 					@endfor
 				`)
 
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), help = MessageUtil.getMessage("stock.indexComparison.money.help"), bodyClass = "p-4", cssClass = "", head = @`
+				<div id="indexMoney" data-page-section="${MessageUtil.getMessage("stock.indexComparison.money.nav")}">
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.money.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.priceProfit")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.dividends")}</th>
@@ -56,11 +57,13 @@
 						<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.sold")}</th>
 					@endif
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.money.value")}</th>
-					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.money.accounts")}</th>
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
-							<td class="min-w-32">${item.name()}</td>
+							<td class="min-w-40">
+								<div>${item.name()}</div>
+								<div class="text-xs text-base-content/60">${String.join(", ", item.money().accountNames())}</div>
+							</td>
 							@template._components.ui.amountCell(value = item.money().priceProfit(), signed = true)
 							@template._components.ui.amountCell(value = item.money().dividends(), signed = true)
 							@template._components.ui.amountCell(value = item.money().profit(), signed = true, bold = true)
@@ -71,7 +74,6 @@
 								@template._components.ui.amountCell(value = item.money().sold())
 							@endif
 							@template._components.ui.amountCell(value = item.money().value())
-							<td class="min-w-32 text-xs text-base-content/70">${String.join(", ", item.money().accountNames())}</td>
 						</tr>
 					@endfor
 				`, foot = @`
@@ -88,10 +90,10 @@
 								@template._components.ui.amountCell(value = group.total().sold())
 							@endif
 							@template._components.ui.amountCell(value = group.total().value())
-							<td></td>
 						</tr>
 					@endfor
 				`)
+				</div>
 
 				@for(var group : groups)
 					@if(group.yearChart() != null)
@@ -100,7 +102,8 @@
 					@endif
 				@endfor
 
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.year.title"), note = MessageUtil.getMessage("stock.indexComparison.table.note"), bodyClass = "p-4", cssClass = "", head = @`
+				<div id="indexYearTable" data-page-section="${MessageUtil.getMessage("stock.indexComparison.year.nav")}">
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.year.title"), note = MessageUtil.getMessage("stock.indexComparison.table.note"), actions = @`@template.stock.fragments.returnDetailToggle()`, bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.row.head")}</th>
 					@for(Integer year : years)
@@ -111,6 +114,7 @@
 						@template.stock.fragments.indexReturnRows(name = item.name(), cells = IndexComparisonViewSupport.yearCells(item, years))
 					@endfor
 				`)
+				</div>
 
 				<div>
 					@if(trend != null)
@@ -128,7 +132,8 @@
 					@endif
 				</div>
 
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.period.title"), note = MessageUtil.getMessage("stock.indexComparison.period.note"), bodyClass = "p-4", cssClass = "", head = @`
+				<div id="indexPeriod" data-page-section="${MessageUtil.getMessage("stock.indexComparison.period.nav")}">
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.period.title"), note = MessageUtil.getMessage("stock.indexComparison.period.note"), actions = @`@template.stock.fragments.returnDetailToggle()`, bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.row.head")}</th>
 					@for(Integer option : IndexComparisonViewSupport.PERIOD_MONTHS)
@@ -140,8 +145,10 @@
 						@template.stock.fragments.indexReturnRows(name = item.name(), cells = IndexComparisonViewSupport.periodCells(item, IndexComparisonViewSupport.PERIOD_MONTHS))
 					@endfor
 				`)
+				</div>
 
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), help = MessageUtil.getMessage("stock.indexComparison.follow.help"), bodyClass = "p-4", cssClass = "", head = @`
+				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.follow.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.up")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.down")}</th>
@@ -163,6 +170,7 @@
 						</tr>
 					@endfor
 				`)
+				</div>
 
 				<p class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.note", comparison.asOf().toString())}</p>
 				@template.bookkeeping.fragments.charts()

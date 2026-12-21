@@ -2532,6 +2532,13 @@ function sectionAnchorId(element: Element, index: number): string {
 	return id;
 }
 
+/** 화면 위에 붙는 제목(.sticky-card-title)으로 뛰면 이미 보인다고 여겨 움직이지 않는다. 그 제목만 거느린 상자로 뛴다. */
+function sectionJumpTarget(element: Element): Element {
+	const parent = element.parentElement;
+	if (!parent || !element.matches || !element.matches("h2, h3") || parent.id === "mainContent") return element;
+	return parent.querySelectorAll("h2, h3").length === 1 && parent.querySelector("table") ? parent : element;
+}
+
 function buildSectionNav(sections: Element[], label: string): HTMLElement | null {
 	if (sections.length < SECTION_NAV_MIN) return null;
 	const nav = document.createElement("nav");
@@ -2542,7 +2549,7 @@ function buildSectionNav(sections: Element[], label: string): HTMLElement | null
 	for (let i = 0; i < sections.length; i++) {
 		const item = document.createElement("li");
 		const link = document.createElement("a");
-		link.href = "#" + sectionAnchorId(sections[i], i);
+		link.href = "#" + sectionAnchorId(sectionJumpTarget(sections[i]), i);
 		link.textContent = sectionLabel(sections[i]);
 		item.appendChild(link);
 		list.appendChild(item);
@@ -2710,6 +2717,34 @@ function verticalClip(el: Element): { clips: boolean; scrolls: boolean } {
 	return { clips, scrolls: clips && overflow !== "hidden" && el.scrollHeight > el.clientHeight + 2 };
 }
 
+/** 표 바로 앞의 제목 줄. 제목 하나가 여러 내용을 거느리면 그 표만의 제목이 아니므로 null. */
+function tableTitleRow(box: Element, main: Element): HTMLElement | null {
+	for (let el: Element | null = box; el && el !== main; el = el.parentElement) {
+		for (let row = el.previousElementSibling; row; row = row.previousElementSibling) {
+			const heads = row.matches("h2, h3") ? 1 : row.querySelectorAll("h2, h3").length;
+			if (heads > 0) {
+				const alone = heads === 1 && row.parentElement!.querySelectorAll("h2, h3").length === 1;
+				return alone || row.querySelector(":scope > .card-title") ? (row as HTMLElement) : null;
+			}
+			if (row.querySelector("table, canvas")) return null;
+		}
+	}
+	return null;
+}
+
+/** 붙은 제목 줄의 높이. 위아래 8px 을 안쪽 여백으로 옮기므로(.sticky-card-title) 처음 볼 때 원래 여백을 적어 둔다 - 자리가 밀리지 않게. */
+function stickyTitleHeight(title: HTMLElement): number {
+	if (title.classList.contains("sticky-card-title")) return title.offsetHeight;
+	const style = getComputedStyle(title);
+	const top = parseFloat(style.marginTop) || 0;
+	const bottom = parseFloat(style.marginBottom) || 0;
+	const pad = Math.min(8, Math.max(0, bottom));
+	title.style.setProperty("--sticky-title-mt", top - 8 + "px");
+	title.style.setProperty("--sticky-title-mb", bottom - pad + "px");
+	title.style.setProperty("--sticky-title-pb", pad + "px");
+	return title.offsetHeight + 8 + pad;
+}
+
 /**
  * 긴 표를 찾아 카드 제목과 열 이름을 붙인다. 표가 50 여 화면에 흩어져 있어 화면마다 표식을 달지 않는다.
  * 이미 스스로 붙는 표(.table-head-sticky · -xl 이 켜진 폭)는 건드리지 않는다.
@@ -2717,6 +2752,9 @@ function verticalClip(el: Element): { clips: boolean; scrolls: boolean } {
 function markStickyTables(): void {
 	const main = document.getElementById("mainContent");
 	if (!main) return;
+	// 구역 막대는 칩이 넘치면 가로 막대가 생겨 11px 커진다(2026-12-21 배당 내역). 고정값으로 두면 그만큼 열 이름이 가린다.
+	const nav = main.querySelector<HTMLElement>("[data-page-section-nav]");
+	if (nav) document.documentElement.style.setProperty("--section-nav-height", nav.offsetHeight + "px");
 	// 구역 안에서 따로 붙는 줄(가계부 통계의 칸 고르기) 아래에 붙인다.
 	main.querySelectorAll<HTMLElement>(".sticky-below-nav").forEach((bar) => {
 		if (bar.parentElement) {
@@ -2730,7 +2768,8 @@ function markStickyTables(): void {
 		if (!box || !head || !head.rows.length || table.closest("dialog")) return;
 		const own = verticalClip(box);
 		if (!box.classList.contains("table-title-sticky") && !own.clips && box.matches(".table-head-sticky, .table-head-sticky-xl")) return;
-		const card = box.closest(".card-body");
+		const title = tableTitleRow(box, main);
+		const titleParent = title ? title.parentElement : null;
 		let scrolls = own.scrolls;
 		let clipped = false;
 		let titleClipped = false;
@@ -2738,7 +2777,7 @@ function markStickyTables(): void {
 			const clip = verticalClip(el);
 			scrolls = scrolls || clip.scrolls;
 			clipped = clipped || clip.clips;
-			if (card && el !== card && el.contains(card)) titleClipped = titleClipped || clip.clips;
+			if (titleParent && el.contains(titleParent)) titleClipped = titleClipped || clip.clips;
 		}
 		const mode = stickyTableMode({
 			height: table.offsetHeight,
@@ -2755,9 +2794,8 @@ function markStickyTables(): void {
 			return;
 		}
 		// 단추가 여러 줄로 접힌 제목 줄은 화면을 너무 가려 붙이지 않는다.
-		const title = card && !titleClipped ? Array.from(card.children).find((el) => el.querySelector(":scope > .card-title")) : null;
-		const titleHeight = title ? (title as HTMLElement).offsetHeight + (title.classList.contains("sticky-card-title") ? 0 : 16) : 0;
-		const stickTitle = title != null && titleHeight <= 88;
+		const titleHeight = title && !titleClipped ? stickyTitleHeight(title) : 0;
+		const stickTitle = titleHeight > 0 && titleHeight <= 88;
 		if (stickTitle) titles.add(title!);
 		box.style.setProperty("--sticky-title-height", (stickTitle ? titleHeight : 0) + "px");
 		box.style.setProperty("--sticky-thead-height", head.offsetHeight + "px");
@@ -4397,3 +4435,52 @@ document.addEventListener("click", (event) => {
 		setTimeout(() => (msg.textContent = ""), 4000);
 	}
 });
+
+// ---- 표의 자세한 줄 보이기 · 숨기기 ----
+
+const ROW_DETAIL_KEY = "table-row-detail";
+
+/** 묶음마다 이름 칸이 놓일 첫 줄과 줄 수. 이름 칸이 숨긴 줄에 있으면 이름까지 사라진다. */
+function rowGroupSpans(rows: { start: boolean; detail: boolean }[], show: boolean): { start: number; first: number; span: number }[] {
+	const groups: { start: number; first: number; span: number }[] = [];
+	rows.forEach((row, index) => {
+		if (row.start) groups.push({ start: index, first: -1, span: 0 });
+		const group = groups[groups.length - 1];
+		if (!group || (row.detail && !show)) return;
+		if (group.first < 0) group.first = index;
+		group.span++;
+	});
+	return groups;
+}
+
+function applyRowDetail(show: boolean): void {
+	document.querySelectorAll<HTMLInputElement>("[data-row-detail-toggle]").forEach((box) => { box.checked = show; });
+	document.querySelectorAll<HTMLTableSectionElement>("tbody:has(> tr[data-row-group])").forEach((body) => {
+		const rows = Array.from(body.rows);
+		const heads = rows.map((row) => row.querySelector<HTMLTableCellElement>(':scope > th[scope="rowgroup"]'));
+		rowGroupSpans(rows.map((row) => ({ start: row.hasAttribute("data-row-group"), detail: row.hasAttribute("data-row-detail") })), show).forEach((group, i, all) => {
+			const end = i + 1 < all.length ? all[i + 1].start : rows.length;
+			const head = heads.slice(group.start, end).find((cell) => cell != null);
+			if (!head || group.first < 0) return;
+			head.rowSpan = group.span;
+			rows[group.first].prepend(head);
+		});
+		rows.forEach((row) => { row.hidden = !show && row.hasAttribute("data-row-detail"); });
+	});
+}
+
+document.addEventListener("change", (event) => {
+	const box = event.target as HTMLInputElement | null;
+	if (!box || !box.matches || !box.matches("[data-row-detail-toggle]")) return;
+	// 위쪽 표도 함께 줄어들므로, 누른 스위치가 화면에서 제자리에 남게 굴린다.
+	const before = box.getBoundingClientRect().top;
+	applyRowDetail(box.checked);
+	window.scrollBy(0, box.getBoundingClientRect().top - before);
+	try { localStorage.setItem(ROW_DETAIL_KEY, box.checked ? "1" : "0"); } catch (e) { /* 저장이 막혀도 동작은 한다 */ }
+});
+
+function restoreRowDetail(): void {
+	try { if (localStorage.getItem(ROW_DETAIL_KEY) === "0") applyRowDetail(false); } catch (e) { /* 저장이 막히면 기본(모두 보기) */ }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", restoreRowDetail, { once: true });
+else restoreRowDetail();

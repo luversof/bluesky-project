@@ -30,11 +30,13 @@ class IndexComparisonViewSupportTest {
     Map<String, Object> chart =
         IndexComparisonViewSupport.yearChart(
             List.of(item),
+            List.of(item),
             List.of(year(2023, false, "30", "30"), year(2024, false, "20", "20")),
             "지수");
 
     assertThat(chart.get("labels")).isEqualTo(List.of("2024"));
     assertThat(values(chart, 0)).containsExactly(new BigDecimal("20"));
+    assertThat(((List<?>) chart.get("series")).get(1)).extracting("color").isEqualTo(1);
     assertThat(values(chart, 1)).containsExactly(new BigDecimal("10"));
   }
 
@@ -64,7 +66,8 @@ class IndexComparisonViewSupportTest {
   void 온전한_해가_없으면_차트를_내지_않는다() {
     var item = item("견본A", "REIT", List.of(year(2024, true, "5", "9")));
 
-    assertThat(IndexComparisonViewSupport.yearChart(List.of(item), List.of(), "지수")).isNull();
+    assertThat(IndexComparisonViewSupport.yearChart(List.of(item), List.of(item), List.of(), "지수"))
+        .isNull();
   }
 
   @Test

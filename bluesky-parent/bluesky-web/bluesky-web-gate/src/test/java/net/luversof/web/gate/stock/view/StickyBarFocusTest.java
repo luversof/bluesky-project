@@ -119,7 +119,7 @@ class StickyBarFocusTest {
     assertThat(cssSource())
         .as("변수가 오기 전에는 한 줄 높이(71px), 막대는 41px")
         .contains(
-            ":root { --sticky-top-stack: calc(var(--site-header-height, 4.4375rem) + 2.5625rem); }")
+            ":root { --sticky-top-stack: calc(var(--site-header-height, 4.4375rem) + var(--section-nav-height, 2.5625rem)); }")
         .contains("position: sticky; top: var(--site-header-height, 4.4375rem);");
 
     assertThat(TsSource.n(tsSquashed()))
@@ -141,7 +141,8 @@ class StickyBarFocusTest {
         .contains(
             "document.readyState===\"loading\"?document.addEventListener(\"DOMContentLoaded\",watchSiteHeaderHeight,{once:!0}):watchSiteHeaderHeight()");
     assertThat(cssBuilt())
-        .contains(":root{--sticky-top-stack:calc(var(--site-header-height,4.4375rem) + 2.5625rem)}")
+        .contains(
+            ":root{--sticky-top-stack:calc(var(--site-header-height,4.4375rem) + var(--section-nav-height,2.5625rem))}")
         .contains("top:var(--site-header-height,4.4375rem)");
   }
 

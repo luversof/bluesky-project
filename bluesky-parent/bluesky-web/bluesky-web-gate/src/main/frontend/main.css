@@ -663,7 +663,7 @@ html.poe-theme [data-theme-toggle] { display: none; }
    고정 상단바(4rem)·독(lg 미만)만큼 scroll-padding 을 둔다. 1280px 에선 독이 없어 0.
    위쪽은 상단바 + 구역 막대(2.5625rem = 41px) 합이다. 상단바는 줄이 접히면 높이가 바뀌므로(실측 2026-09-17: 320px 112px, 글꼴 200% 최대 320px)
    common.js 가 실제 높이를 --site-header-height 로 알려 준다. 값이 오기 전에는 한 줄 높이(4.4375rem = 71px)로 둔다. */
-:root { --sticky-top-stack: calc(var(--site-header-height, 4.4375rem) + 2.5625rem); }
+:root { --sticky-top-stack: calc(var(--site-header-height, 4.4375rem) + var(--section-nav-height, 2.5625rem)); }
 html { scroll-padding-top: var(--sticky-top-stack); }
 /* 화면 안 구역 막대. common.js 가 data-page-section 을 모아 본문 맨 앞에 만들어 넣는다
    (실측 2026-09-10: 배당 화면은 마지막 구역이 3,185px 아래라 굴리는 것 말고는 닿을 길이 없었다).
@@ -823,8 +823,8 @@ html { scroll-padding-top: var(--sticky-top-stack); }
 	top: var(--table-head-sticky-top, var(--site-header-height, 4.4375rem));
 	z-index: 15;
 	/* 여백을 안쪽 여백으로 바꿔 자리는 그대로 두고, 제목과 열 이름 사이로 본문이 비치지 않게 한다. */
-	margin-block: -0.5rem 0;
-	padding-block: 0.5rem;
+	margin-block: var(--sticky-title-mt, -0.5rem) var(--sticky-title-mb, 0);
+	padding-block: 0.5rem var(--sticky-title-pb, 0.5rem);
 	background-color: var(--color-base-100);
 }
 /* 열 이름이 멈추는 자리. 스크립트가 px 로 읽는다. 1px 은 소수점 높이 때문에 생기는 틈을 덮는다. */

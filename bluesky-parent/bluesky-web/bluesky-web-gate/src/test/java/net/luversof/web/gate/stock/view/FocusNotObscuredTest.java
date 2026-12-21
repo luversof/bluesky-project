@@ -30,7 +30,7 @@ class FocusNotObscuredTest {
     // 값이 오기 전에는 한 줄 높이 그대로 둔다(StickyBarFocusTest).
     assertThat(css)
         .contains(
-            ":root { --sticky-top-stack: calc(var(--site-header-height, 4.4375rem) + 2.5625rem); }")
+            ":root { --sticky-top-stack: calc(var(--site-header-height, 4.4375rem) + var(--section-nav-height, 2.5625rem)); }")
         .contains("html { scroll-padding-top: var(--sticky-top-stack); }");
     assertThat(css)
         .as("구역 막대가 헤더 아래에 붙지 않으면 헤더를 파고든다(3.5rem 일 때 15px 겹쳤다)")

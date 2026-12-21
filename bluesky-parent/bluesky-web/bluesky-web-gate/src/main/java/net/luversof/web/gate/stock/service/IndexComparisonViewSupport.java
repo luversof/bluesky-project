@@ -79,7 +79,8 @@ public class IndexComparisonViewSupport {
                 entry.getKey(),
                 entry.getValue(),
                 total(entry.getValue()),
-                yearChart(entry.getValue(), comparison.indexYears(), indexLabel)))
+                yearChart(
+                    entry.getValue(), comparison.items(), comparison.indexYears(), indexLabel)))
         .toList();
   }
 
@@ -150,9 +151,12 @@ public class IndexComparisonViewSupport {
     return new Money(List.of(), paid, sold, dividends, value, indexValue);
   }
 
-  /** 상장한 해는 지수 막대와 구간이 달라 막대를 비운다 - 그 해는 표에서 같은 구간끼리 견준다. */
+  /**
+   * all 은 화면의 모든 종목 - 종목 색이 그래프마다 바뀌지 않게 그 순서로 색을 정한다. 상장한 해는 지수 막대와 구간이 달라 막대를 비운다 - 그 해는 표에서 같은
+   * 구간끼리 견준다.
+   */
   static Map<String, Object> yearChart(
-      List<Item> items, List<YearReturn> indexYears, String indexLabel) {
+      List<Item> items, List<Item> all, List<YearReturn> indexYears, String indexLabel) {
     List<Integer> years =
         items.stream()
             .flatMap(item -> item.years().stream())
@@ -169,6 +173,7 @@ public class IndexComparisonViewSupport {
         series(
             indexLabel,
             "bar",
+            0,
             years.stream()
                 .map(year ->
                     indexYears.stream()
@@ -182,6 +187,7 @@ public class IndexComparisonViewSupport {
           series(
               item.name(),
               "bar",
+              all.indexOf(item) + 1,
               years.stream()
                   .map(year -> {
                     YearReturn row = yearOf(item, year);
@@ -201,14 +207,16 @@ public class IndexComparisonViewSupport {
     }
     List<LocalDate> dates = List.copyOf(index.tailMap(base, true).keySet());
     List<Map<String, Object>> series = new ArrayList<>();
-    series.add(series(indexLabel, "line", rebased(index, dates)));
+    series.add(series(indexLabel, "line", 0, rebased(index, dates)));
     List<String> excluded = new ArrayList<>();
     for (Item item : comparison.items()) {
       NavigableMap<LocalDate, BigDecimal> points = byDate(item.points());
       if (points.floorKey(base) == null) {
         excluded.add(item.name());
       } else {
-        series.add(series(item.name(), "line", rebased(points, dates)));
+        series.add(
+            series(
+                item.name(), "line", comparison.items().indexOf(item) + 1, rebased(points, dates)));
       }
     }
     return new TrendChart(
@@ -236,8 +244,9 @@ public class IndexComparisonViewSupport {
     return result;
   }
 
-  private static Map<String, Object> series(String label, String type, List<BigDecimal> values) {
-    return Map.of("label", label, "type", type, "values", values);
+  private static Map<String, Object> series(
+      String label, String type, int color, List<BigDecimal> values) {
+    return Map.of("color", color, "label", label, "type", type, "values", values);
   }
 
   /** stock-charts.ts 의 SeriesChartData. */
