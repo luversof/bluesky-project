@@ -27,6 +27,13 @@ class StockIndexComparisonLabelUtilTest {
   }
 
   @Test
+  void 일_년이_넘는_기간은_해로_적는다() {
+    assertThat(StockIndexComparisonLabelUtil.period(12)).startsWith("12");
+    assertThat(StockIndexComparisonLabelUtil.period(60)).startsWith("5");
+    assertThat(StockIndexComparisonLabelUtil.period(120)).startsWith("10");
+  }
+
+  @Test
   void 갈래마다_이름이_있고_모르는_코드는_그대로_둔다() {
     for (String kind : new String[] {"COVERED_CALL", "REIT", "OTHER"}) {
       assertThat(StockIndexComparisonLabelUtil.kind(kind)).isNotBlank().doesNotContain("stock.");

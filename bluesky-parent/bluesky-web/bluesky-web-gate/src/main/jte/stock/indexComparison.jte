@@ -18,7 +18,6 @@
 
 <%-- 판 적이 없으면 "-" 만 늘어서는 열이라 뺀다 --%>
 !{boolean anySold = groups.stream().anyMatch(group -> group.total().sold().signum() != 0);}
-!{List<Integer> periodMonths = List.of(1, 3, 6, 12, 24, 36);}
 !{java.util.function.Function<BigDecimal, String> plainPct = v -> v == null ? "-" : StockFormatUtil.pct(v.doubleValue(), 0);}
 
 @template._layout.stockLayout(
@@ -115,11 +114,11 @@
 
 				<div>
 					@if(trend != null)
-						!{String trendTitle = StockViewSupport.msg("stock.indexComparison.trend.title", String.valueOf(months));}
+						!{String trendTitle = StockViewSupport.msg("stock.indexComparison.trend.title", StockIndexComparisonLabelUtil.period(months));}
 						@template._components.ui.chartCard(id = "indexTrend", title = trendTitle, tip = MessageUtil.getMessage("stock.indexComparison.trend.tip"), controls = @`
 					<nav class="flex flex-wrap items-center gap-2" aria-label="${MessageUtil.getMessage("stock.indexComparison.trend.period")}">
 						@for(Integer option : IndexComparisonViewSupport.CHART_MONTHS)
-							<a href="/stock/index-comparison?months=${String.valueOf(option)}#indexTrend" class="btn btn-sm ${option == months ? "btn-primary" : "btn-outline"}" aria-current="${option == months ? "true" : null}">${StockViewSupport.msg("stock.indexComparison.months", String.valueOf(option))}</a>
+							<a href="/stock/index-comparison?months=${String.valueOf(option)}#indexTrend" class="btn btn-sm ${option == months ? "btn-primary" : "btn-outline"}" aria-current="${option == months ? "true" : null}">${StockIndexComparisonLabelUtil.period(option)}</a>
 						@endfor
 					</nav>
 						`, chart = @`<canvas class="amount-chart" data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(trend.data())}" role="img" aria-label="${trendTitle}"></canvas>`)
@@ -129,16 +128,16 @@
 					@endif
 				</div>
 
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.period.title"), note = MessageUtil.getMessage("stock.indexComparison.table.note"), bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.period.title"), note = MessageUtil.getMessage("stock.indexComparison.period.note"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.row.head")}</th>
-					@for(Integer option : periodMonths)
-						<th scope="col" class="text-right">${StockViewSupport.msg("stock.indexComparison.months", String.valueOf(option))}</th>
+					@for(Integer option : IndexComparisonViewSupport.PERIOD_MONTHS)
+						<th scope="col" class="text-right">${StockIndexComparisonLabelUtil.period(option)}</th>
 					@endfor
 					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.period.all")}</th>
 				`, rows = @`
 					@for(var item : comparison.items())
-						@template.stock.fragments.indexReturnRows(name = item.name(), cells = IndexComparisonViewSupport.periodCells(item, periodMonths))
+						@template.stock.fragments.indexReturnRows(name = item.name(), cells = IndexComparisonViewSupport.periodCells(item, IndexComparisonViewSupport.PERIOD_MONTHS))
 					@endfor
 				`)
 

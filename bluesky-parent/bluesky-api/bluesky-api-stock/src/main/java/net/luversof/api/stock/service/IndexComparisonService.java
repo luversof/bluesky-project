@@ -1,7 +1,10 @@
 package net.luversof.api.stock.service;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -59,7 +62,10 @@ public class IndexComparisonService {
   static final String KIND_REIT = "REIT";
   static final String KIND_OTHER = "OTHER";
 
-  private static final List<Integer> PERIOD_MONTHS = List.of(1, 3, 6, 12, 24, 36);
+  private static final List<Integer> PERIOD_MONTHS = List.of(1, 3, 6, 12, 24, 36, 60, 120);
+
+  /** KODEX 200TR 상장 전 1 년. 10 년 수익률에만 쓰며 2027-11-21 부터는 필요 없다. */
+  private static final List<String> INDEX_HISTORY = readIndexHistory();
 
   private static final ZoneId MARKET_ZONE_ID = ZoneId.of("Asia/Seoul");
 
@@ -78,6 +84,16 @@ public class IndexComparisonService {
   @Autowired private StockItemTagRepository stockItemTagRepository;
 
   @Autowired private StockPriceService stockPriceService;
+
+  static List<String> readIndexHistory() {
+    try (var in =
+        IndexComparisonService.class.getResourceAsStream(
+            "/index/kospi200-total-return-before-listing.csv")) {
+      return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
 
   public IndexComparisonResponse compare(UUID userId) {
     Map<UUID, String> accountNames =
@@ -132,6 +148,11 @@ public class IndexComparisonService {
                     Collectors.mapping(StockItemTag::getTag, Collectors.toSet())));
 
     LocalDate asOf = indexSeries.lastKey();
+    NavigableMap<LocalDate, Double> longIndexSeries =
+        IndexComparisonCalculator.withHistory(
+            indexSeries,
+            prices.get(index.getId()).get(0).closePrice().doubleValue(),
+            INDEX_HISTORY);
     List<IndexComparisonResponse.Item> items = new ArrayList<>();
     for (StockItem stockItem : stockItemRepository.findAllById(heldIds)) {
       UUID id = stockItem.getId();
@@ -172,7 +193,8 @@ public class IndexComparisonService {
                   .max(LocalDate::compareTo)
                   .orElse(null),
               IndexComparisonCalculator.years(series, indexSeries, splitOf),
-              IndexComparisonCalculator.periods(series, indexSeries, asOf, PERIOD_MONTHS, splitOf),
+              IndexComparisonCalculator.periods(
+                  series, longIndexSeries, asOf, PERIOD_MONTHS, splitOf),
               IndexComparisonCalculator.weeklyPoints(series),
               money(
                   tradesByItem.get(id),

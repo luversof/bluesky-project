@@ -52,6 +52,15 @@ class IndexComparisonViewSupportTest {
   }
 
   @Test
+  void 종목_이력이_없는_기간은_지수만_남는다() {
+    var cell = IndexComparisonViewSupport.ReturnCell.of(null, null, new BigDecimal("50"), null);
+
+    assertThat(cell.index()).isEqualByComparingTo("50");
+    assertThat(cell.total()).isNull();
+    assertThat(cell.gap()).isNull();
+  }
+
+  @Test
   void 온전한_해가_없으면_차트를_내지_않는다() {
     var item = item("견본A", "REIT", List.of(year(2024, true, "5", "9")));
 

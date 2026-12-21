@@ -87,6 +87,44 @@ class IndexComparisonTest {
   }
 
   @Test
+  void 종목이_늦게_상장했으면_지수만_싣는다() {
+    var item = series("2025-09-01", 1.0, "2025-12-01", 1.1);
+    var index = series("2025-06-01", 1.0, "2025-12-01", 1.5);
+
+    var periods =
+        IndexComparisonCalculator.periods(
+            item, index, LocalDate.parse("2025-12-01"), List.of(6), (from, to) -> null);
+
+    assertThat(periods.get(0).returnPct()).isNull();
+    assertThat(periods.get(0).indexReturnPct()).isEqualByComparingTo("50");
+  }
+
+  @Test
+  void 지수_앞에_상장_전_구간을_같은_눈금으로_잇는다() {
+    var index = series("2017-11-21", 1.0, "2017-11-22", 1.1);
+
+    var joined =
+        IndexComparisonCalculator.withHistory(index, 200, List.of("# 설명", "2017-11-20,100"));
+
+    assertThat(
+            IndexComparisonCalculator.returnPct(
+                joined, LocalDate.parse("2017-11-20"), LocalDate.parse("2017-11-22")))
+        .isEqualByComparingTo("120");
+  }
+
+  @Test
+  void 실려_있는_상장_전_자료는_상장일_바로_앞까지_이어진다() {
+    var history =
+        IndexComparisonCalculator.withHistory(
+            new java.util.TreeMap<>(), 10045, IndexComparisonService.readIndexHistory());
+
+    assertThat(history.firstKey()).isBefore("2016-12-21");
+    assertThat(history.lastKey()).isEqualTo("2017-11-20");
+    assertThat(history.size()).isGreaterThan(230);
+    assertThat(history.values()).allMatch(value -> value > 0.5 && value < 1.2);
+  }
+
+  @Test
   void 이력이_기간을_덮지_못하면_그_기간을_빼고_낸다() {
     var item = series("2025-09-01", 1.0, "2025-12-01", 1.1);
 

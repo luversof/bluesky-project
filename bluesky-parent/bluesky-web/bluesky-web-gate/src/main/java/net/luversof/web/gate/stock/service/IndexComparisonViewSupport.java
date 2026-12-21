@@ -26,7 +26,10 @@ import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.YearReturn
 public class IndexComparisonViewSupport {
 
   /** 흐름 차트에서 고를 수 있는 기간(개월). */
-  public static final List<Integer> CHART_MONTHS = List.of(6, 12, 24, 36);
+  public static final List<Integer> CHART_MONTHS = List.of(6, 12, 24, 36, 60);
+
+  /** 기간별 표의 열. API 의 PERIOD_MONTHS 와 같다. */
+  public static final List<Integer> PERIOD_MONTHS = List.of(1, 3, 6, 12, 24, 36, 60, 120);
 
   static final int DEFAULT_CHART_MONTHS = 12;
 
@@ -57,7 +60,7 @@ public class IndexComparisonViewSupport {
           split == null ? null : total.subtract(split.pricePct()).subtract(split.payoutPct()),
           total,
           index,
-          index == null ? null : total.subtract(index),
+          index == null || total == null ? null : total.subtract(index),
           from);
     }
   }

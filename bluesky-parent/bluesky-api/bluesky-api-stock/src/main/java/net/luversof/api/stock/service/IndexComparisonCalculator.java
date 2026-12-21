@@ -60,6 +60,24 @@ final class IndexComparisonCalculator {
     return result;
   }
 
+  /**
+   * 지수 앞에 상장 전 구간을 잇는다.
+   *
+   * @param lines "날짜,값" 줄. 값은 지수 첫날 종가(firstPrice)와 같은 눈금이고, # 줄은 설명
+   */
+  static NavigableMap<LocalDate, Double> withHistory(
+      NavigableMap<LocalDate, Double> index, double firstPrice, List<String> lines) {
+    NavigableMap<LocalDate, Double> result = new TreeMap<>();
+    for (String line : lines) {
+      if (!line.isBlank() && !line.startsWith("#")) {
+        String[] cells = line.trim().split(",");
+        result.put(LocalDate.parse(cells[0]), Double.parseDouble(cells[1]) / firstPrice);
+      }
+    }
+    result.putAll(index);
+    return result;
+  }
+
   private static LocalDate startDate(LocalDate firstPrice, Collection<PayoutPoint> payouts) {
     return payouts.stream()
         .map(PayoutPoint::recordDate)
@@ -120,6 +138,7 @@ final class IndexComparisonCalculator {
     return result;
   }
 
+  /** 종목 이력이 기간을 덮지 못하면 지수만 싣는다. 둘 다 없으면 그 기간을 뺀다. */
   static List<PeriodReturn> periods(
       NavigableMap<LocalDate, Double> series,
       NavigableMap<LocalDate, Double> index,
@@ -133,7 +152,7 @@ final class IndexComparisonCalculator {
                 returnPct(series, today.minusMonths(count), today),
                 returnPct(index, today.minusMonths(count), today),
                 splitOf.apply(today.minusMonths(count), today)))
-        .filter(period -> period.returnPct() != null)
+        .filter(period -> period.returnPct() != null || period.indexReturnPct() != null)
         .toList();
   }
 
