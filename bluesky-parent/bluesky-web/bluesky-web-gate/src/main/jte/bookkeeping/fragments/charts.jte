@@ -22,8 +22,8 @@
 		};
 		function draw(canvas) {
 			var data = JSON.parse(canvas.getAttribute("data-bk-data"));
-			// 금액 숨김(html.hide-amounts)일 때 주식 차트처럼 흐리게 가린다
-			canvas.classList.add("amount-chart");
+			// 금액 숨김(html.hide-amounts)일 때 주식 차트처럼 흐리게 가린다. data-rate-only: 내 금액이 없는 공개 수익률 차트라 둔다
+			if (!canvas.hasAttribute("data-rate-only")) canvas.classList.add("amount-chart");
 			var links = canvas.hasAttribute("data-bk-links") ? JSON.parse(canvas.getAttribute("data-bk-links")) : null;
 			if (canvas.getAttribute("data-bk-chart") === "doughnut") {
 				// data-bk-legend: 범례 대신 그 표의 줄(tbody tr, 조각과 같은 순서) 앞에 같은 색 표시를 단다
