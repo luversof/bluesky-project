@@ -19,6 +19,7 @@ import net.luversof.api.stock.domain.StockDailyClosePrice;
 import net.luversof.api.stock.service.PeriodReturnCalculator.PayoutPoint;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.HoldResult;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Living;
+import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.PayoutChange;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.PeriodReturn;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Point;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Split;
@@ -116,6 +117,43 @@ final class IndexComparisonCalculator {
   /** 가장 높던 날. */
   static LocalDate peakDate(NavigableMap<LocalDate, Double> series) {
     return Collections.max(series.entrySet(), Map.Entry.comparingByValue()).getKey();
+  }
+
+  /** 주당 배당이 1 년 전 · 최근 1 년 평균과 견줘 얼마나 바뀌었는지. 이력이 모자라면 null. */
+  static PayoutChange payoutChange(List<PayoutPoint> payouts, BigDecimal price) {
+    List<BigDecimal> amounts =
+        payouts.stream()
+            .filter(payout -> payout.recordDate() != null && payout.amountPerShare() != null)
+            .sorted(Comparator.comparing(PayoutPoint::recordDate).reversed())
+            .map(PayoutPoint::amountPerShare)
+            .toList();
+    PayoutTrendCalculator.PayoutTrend trend = PayoutTrendCalculator.compute(amounts);
+    if (trend == null || price.signum() <= 0) {
+      return null;
+    }
+    int year = PayoutTrendCalculator.BASE_COUNT;
+    BigDecimal last = null;
+    BigDecimal previous = null;
+    BigDecimal change = null;
+    if (amounts.size() >= 2 * year) {
+      last = sum(amounts.subList(0, year));
+      previous = sum(amounts.subList(year, 2 * year));
+      change = previous.signum() > 0 ? pct(last.doubleValue() / previous.doubleValue() - 1) : null;
+    }
+    return new PayoutChange(
+        BigDecimal.valueOf(100)
+            .multiply(trend.recentAveragePerShare())
+            .divide(price, 4, RoundingMode.HALF_UP),
+        last,
+        previous,
+        change,
+        trend.recentAveragePerShare(),
+        trend.baseAveragePerShare(),
+        trend.changePct());
+  }
+
+  private static BigDecimal sum(List<BigDecimal> amounts) {
+    return amounts.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
   }
 
   /** 배당을 모두 썼을 때 남는 돈. 지수가 바닥나면 0, 이력이 from 을 덮지 못하면 null. */

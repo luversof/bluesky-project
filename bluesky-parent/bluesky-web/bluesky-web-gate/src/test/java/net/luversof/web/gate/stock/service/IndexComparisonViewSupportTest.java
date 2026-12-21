@@ -182,6 +182,7 @@ class IndexComparisonViewSupportTest {
         null,
         null,
         null,
+        null,
         years,
         List.of(),
         Arrays.asList(points),

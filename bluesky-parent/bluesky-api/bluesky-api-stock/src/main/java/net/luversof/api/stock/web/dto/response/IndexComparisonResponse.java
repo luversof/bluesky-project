@@ -76,6 +76,7 @@ public record IndexComparisonResponse(
    * @param currentDrawdownPct 고점에서 지금까지 내린 폭
    * @param holdYear 12 개월씩 들고 있었을 때 지수와의 비교. 이력이 짧으면 null
    * @param taxableRatioPct 최근 1 년 분배금 중 과세표준 비율
+   * @param payoutChange 주당 배당의 변화(6 회보다 적게 줬으면 null)
    * @param latestPayoutDate 반영한 마지막 분배금의 지급기준일
    */
   public record Item(
@@ -96,9 +97,28 @@ public record IndexComparisonResponse(
       BigDecimal indexCurrentDrawdownPct,
       HoldResult holdYear,
       BigDecimal taxableRatioPct,
+      PayoutChange payoutChange,
       LocalDate latestPayoutDate,
       List<YearReturn> years,
       List<PeriodReturn> periods,
       List<Point> points,
       Money money) {}
+
+  /**
+   * 주당 배당의 변화. 대상이 모두 월 1 회 지급이라 회 수로 센다.
+   *
+   * @param monthlyYieldPct 최근 3 회 평균이 지금 시세의 몇 % 인지(한 달치)
+   * @param lastYear 최근 12 회 합(24 회보다 적게 줬으면 앞 해가 없어 lastYear · previousYear · yearChangePct 는 null)
+   * @param previousYear 그 앞 12 회 합
+   * @param recentAverage 최근 3 회 평균
+   * @param baseAverage 최근 12 회 평균
+   */
+  public record PayoutChange(
+      BigDecimal monthlyYieldPct,
+      BigDecimal lastYear,
+      BigDecimal previousYear,
+      BigDecimal yearChangePct,
+      BigDecimal recentAverage,
+      BigDecimal baseAverage,
+      BigDecimal recentChangePct) {}
 }

@@ -65,6 +65,15 @@ public interface IndexComparisonClient {
     }
   }
 
+  record PayoutChange(
+      BigDecimal monthlyYieldPct,
+      BigDecimal lastYear,
+      BigDecimal previousYear,
+      BigDecimal yearChangePct,
+      BigDecimal recentAverage,
+      BigDecimal baseAverage,
+      BigDecimal recentChangePct) {}
+
   record HoldResult(int starts, int wins, BigDecimal medianGapPct) {}
 
   record Item(
@@ -85,6 +94,7 @@ public interface IndexComparisonClient {
       BigDecimal indexCurrentDrawdownPct,
       HoldResult holdYear,
       BigDecimal taxableRatioPct,
+      PayoutChange payoutChange,
       LocalDate latestPayoutDate,
       List<YearReturn> years,
       List<PeriodReturn> periods,

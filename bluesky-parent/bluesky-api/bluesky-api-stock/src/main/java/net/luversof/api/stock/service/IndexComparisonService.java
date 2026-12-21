@@ -198,6 +198,8 @@ public class IndexComparisonService {
               IndexComparisonCalculator.currentDrawdownPct(indexSeries.tailMap(start, true)),
               IndexComparisonCalculator.holdResult(series, indexSeries, 12),
               taxableRatioPct(payouts, asOf.minusYears(1)),
+              IndexComparisonCalculator.payoutChange(
+                  payoutPoints, itemPrices.get(itemPrices.size() - 1).closePrice()),
               payouts.stream()
                   .map(MonthlyDividendPayout::getRecordDate)
                   .max(LocalDate::compareTo)

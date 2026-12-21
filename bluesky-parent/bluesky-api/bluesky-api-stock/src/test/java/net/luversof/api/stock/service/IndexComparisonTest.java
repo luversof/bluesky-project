@@ -86,6 +86,38 @@ class IndexComparisonTest {
   }
 
   @Test
+  void 주당_배당을_앞_해와_최근_석_달로_견준다() {
+    // 앞 해 12 회는 100 씩, 최근 해는 9 회 200 뒤 3 회 100. 자료 순서는 뒤섞여 온다.
+    var payouts = new java.util.ArrayList<PayoutPoint>();
+    for (int i = 0; i < 24; i++) {
+      payouts.add(
+          payout(
+              LocalDate.parse("2024-01-15").plusMonths(i).toString(),
+              i >= 12 && i < 21 ? 200 : 100));
+    }
+    java.util.Collections.shuffle(payouts, new java.util.Random(1));
+
+    var change = IndexComparisonCalculator.payoutChange(payouts, new BigDecimal("10000"));
+
+    assertThat(change.monthlyYieldPct()).isEqualByComparingTo("1");
+    assertThat(change.lastYear()).isEqualByComparingTo("2100");
+    assertThat(change.previousYear()).isEqualByComparingTo("1200");
+    assertThat(change.yearChangePct()).isEqualByComparingTo("75");
+    assertThat(change.recentAverage()).isEqualByComparingTo("100");
+    assertThat(change.baseAverage()).isEqualByComparingTo("175");
+    assertThat(change.recentChangePct()).isEqualByComparingTo("-42.86");
+
+    payouts.sort(java.util.Comparator.comparing(PayoutPoint::recordDate));
+    var shorter =
+        IndexComparisonCalculator.payoutChange(payouts.subList(1, 24), new BigDecimal("10000"));
+    assertThat(shorter.yearChangePct()).isNull();
+    assertThat(shorter.recentChangePct()).isNotNull();
+    assertThat(
+            IndexComparisonCalculator.payoutChange(payouts.subList(0, 5), new BigDecimal("10000")))
+        .isNull();
+  }
+
+  @Test
   void 지급_이력이_늦게_시작하면_그날부터_견준다() {
     var prices = prices("2024-01-02", 1000, "2024-07-01", 800, "2024-07-31", 880);
 

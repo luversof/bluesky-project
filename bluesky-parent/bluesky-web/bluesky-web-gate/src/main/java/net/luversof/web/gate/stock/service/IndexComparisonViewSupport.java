@@ -20,6 +20,7 @@ import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Living;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PayoutChange;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Point;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Split;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.YearReturn;
@@ -244,6 +245,11 @@ public class IndexComparisonViewSupport {
   /** 1억 원을 넣고 배당을 모두 썼을 때의 한 줄(원). 지수 쪽은 같은 날 같은 금액을 팔아 쓴다. */
   public record LivingRow(
       String name, LocalDate startDate, long spent, long monthly, long left, long indexLeft) {}
+
+  /** 지금 1억 원을 넣으면 최근 석 달 수준으로 한 달에 받는 배당. */
+  public static long monthlyOfHundredMillion(PayoutChange change) {
+    return wonOfHundredMillion(change.monthlyYieldPct());
+  }
 
   /** 자료가 없는 종목은 뺀다. */
   public static List<LivingRow> livingRows(

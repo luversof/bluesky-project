@@ -177,6 +177,41 @@
 					</div>
 				@endif
 
+				!{var paying = comparison.items().stream().filter(item -> item.payoutChange() != null).toList();}
+				@if(!paying.isEmpty())
+					<div id="indexPayout" data-page-section="${MessageUtil.getMessage("stock.indexComparison.payout.nav")}">
+					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.payout.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.payout.help"), bodyClass = "p-4", cssClass = "", head = @`
+						<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
+						<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.payout.monthly")}</th>
+						<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.payout.year")}</th>
+						<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.payout.recent")}</th>
+					`, rows = @`
+						@for(var item : paying)
+							!{var change = item.payoutChange();}
+							<tr>
+								<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">${item.name()}</th>
+								<td class="whitespace-nowrap text-right tabular-nums">
+									<div>&#8361;${StockFormatUtil.wonFormat().format(IndexComparisonViewSupport.monthlyOfHundredMillion(change))}</div>
+									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.annual", StockFormatUtil.pct(change.monthlyYieldPct().doubleValue() * 12, 1))}</div>
+								</td>
+								<td class="whitespace-nowrap text-right tabular-nums">
+									@if(change.yearChangePct() != null)
+										<div class="font-semibold ${StockFormatUtil.amountTone(change.yearChangePct())}">${StockFormatUtil.signedPct(change.yearChangePct().doubleValue(), 1)}</div>
+										<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.perShare", StockFormatUtil.wonFormat().format(change.previousYear()), StockFormatUtil.wonFormat().format(change.lastYear()))}</div>
+									@else
+										-
+									@endif
+								</td>
+								<td class="whitespace-nowrap text-right tabular-nums">
+									<div class="font-semibold ${StockFormatUtil.amountTone(change.recentChangePct())}">${StockFormatUtil.signedPct(change.recentChangePct().doubleValue(), 1)}</div>
+									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.perShare", StockFormatUtil.wonFormat().format(change.baseAverage()), StockFormatUtil.wonFormat().format(change.recentAverage()))}</div>
+								</td>
+							</tr>
+						@endfor
+					`)
+					</div>
+				@endif
+
 				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.follow.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
