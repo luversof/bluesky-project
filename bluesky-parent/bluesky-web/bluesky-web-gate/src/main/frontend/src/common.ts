@@ -2572,6 +2572,12 @@ function markCurrentSection(nav: HTMLElement, sections: Element[]): void {
 		const top = sections[i].getBoundingClientRect().top;
 		if (top <= line) current = i;
 	}
+	// 페이지 끝의 짧은 구역은 막대 밑까지 올라오지 못한다. 끝에 닿으면 방금 고른 구역, 없으면 마지막 구역이 지금 구역이다.
+	if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+		let chosen = -1;
+		for (let i = current + 1; i < links.length; i++) if (location.hash && links[i].href.endsWith(location.hash)) chosen = i;
+		current = chosen > 0 ? chosen : links.length - 1;
+	}
 	for (let i = 0; i < links.length; i++) {
 		const link = links[i];
 		const on = i === current;
@@ -2628,6 +2634,7 @@ function renderSectionNav(): boolean {
 	if (old) old.remove();
 	if (sectionScrollHandler) {
 		window.removeEventListener("scroll", sectionScrollHandler);
+		window.removeEventListener("hashchange", sectionScrollHandler);
 		sectionScrollHandler = null;
 	}
 	const sections = pageSections(main);
@@ -2639,6 +2646,8 @@ function renderSectionNav(): boolean {
 	markCurrentSection(nav, sections);
 	sectionScrollHandler = () => markCurrentSection(nav, sections);
 	window.addEventListener("scroll", sectionScrollHandler, { passive: true });
+	// 이미 페이지 끝이면 다른 칩을 눌러도 스크롤이 일어나지 않는다
+	window.addEventListener("hashchange", sectionScrollHandler);
 	return true;
 }
 

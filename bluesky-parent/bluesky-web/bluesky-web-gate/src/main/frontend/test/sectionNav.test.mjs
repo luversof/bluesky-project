@@ -155,6 +155,31 @@ test("구역을 모두 담는 가장 가까운 조상에 넣는다 - 본문 열�
 	assert.equal(column.firstChild, nav, "본문 열 맨 앞에 두지 않았다");
 });
 
+test("페이지 끝에서는 방금 고른 구역, 없으면 마지막 구역을 표시한다", () => {
+	const all = [section("가", { top: -400 }), section("나", { top: 300 }), section("다", { top: 500 })];
+	scene(all);
+	mod.renderSectionNav();
+	const nav = main.querySelector("[data-page-section-nav]");
+	const links = nav.querySelectorAll("a");
+	const current = () => links.findIndex((l) => l.getAttribute("aria-current") === "true");
+	document.documentElement.scrollHeight = 4000;
+	try {
+		globalThis.scrollY = 1000;
+		mod.markCurrentSection(nav, all);
+		assert.equal(current(), 0, "페이지 중간에서는 막대 밑의 구역이다");
+		globalThis.scrollY = 3200;
+		mod.markCurrentSection(nav, all);
+		assert.equal(current(), 2, "끝에서는 마지막 구역이다");
+		location.hash = links[1].href;
+		mod.markCurrentSection(nav, all);
+		assert.equal(current(), 1, "끝에서 고른 구역을 표시한다");
+	} finally {
+		delete globalThis.scrollY;
+		delete location.hash;
+		delete document.documentElement.scrollHeight;
+	}
+});
+
 test("칩이 화면보다 넓으면 지금 보는 칩이 보이도록 막대만 옆으로 굴린다", () => {
 	const a = section("가", { top: -400 }), b = section("나", { top: -100 }), c = section("다", { top: 600 });
 	scene([a, b, c]);

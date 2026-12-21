@@ -40,7 +40,9 @@
 							value = StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().gap())),
 							valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(group.total().gap())),
 							tone = StockFormatUtil.amountTone(group.total().gap()),
-							subAmount = StockViewSupport.msg("stock.indexComparison.summary.amounts", StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().profit())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().priceProfit())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().dividends())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().indexProfit())), String.valueOf(group.items().size()), String.valueOf(group.ahead())))
+							sub = StockViewSupport.msg("stock.indexComparison.summary.ahead", String.valueOf(group.items().size()), String.valueOf(group.ahead())),
+							subAmountTone = "text-base-content/70",
+							subAmount = StockViewSupport.msg("stock.indexComparison.summary.amounts", StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().profit())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().priceProfit())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().dividends())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().indexProfit()))))
 					@endfor
 				`)
 
