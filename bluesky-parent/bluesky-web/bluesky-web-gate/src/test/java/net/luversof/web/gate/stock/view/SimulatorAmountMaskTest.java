@@ -38,7 +38,8 @@ class SimulatorAmountMaskTest {
         Matcher m = CANVAS.matcher(Files.readString(p, StandardCharsets.UTF_8));
         while (m.find()) {
           canvases++;
-          if (!m.group().contains("amount-chart"))
+          // data-rate-only: 공개된 수익률(%)만 그리는 차트. 내 금액이 없어 가릴 것이 없다(지수 비교)
+          if (!m.group().contains("amount-chart") && !m.group().contains("data-rate-only"))
             offenders.add(JTE.relativize(p) + ": " + m.group());
         }
       }

@@ -34,7 +34,13 @@ public class IndexComparisonViewSupport {
   static final int DEFAULT_CHART_MONTHS = 12;
 
   /** 한 갈래(커버드콜 · 리츠)의 합계와 연도별 차트. yearChart 는 온전한 해가 없으면 null. */
-  public record Group(String kind, List<Item> items, Money total, Map<String, Object> yearChart) {}
+  public record Group(String kind, List<Item> items, Money total, Map<String, Object> yearChart) {
+
+    /** 지수에 투자한 것보다 많이 번 종목 수. */
+    public long ahead() {
+      return items.stream().filter(item -> item.money().gap().signum() > 0).count();
+    }
+  }
 
   /** 흐름 차트. excluded 는 고른 기간보다 늦게 상장해 뺀 종목. */
   public record TrendChart(Map<String, Object> data, List<String> excluded) {}
@@ -118,7 +124,7 @@ public class IndexComparisonViewSupport {
     return cells;
   }
 
-  static Money total(List<Item> items) {
+  public static Money total(List<Item> items) {
     BigDecimal paid = BigDecimal.ZERO;
     BigDecimal sold = BigDecimal.ZERO;
     BigDecimal dividends = BigDecimal.ZERO;

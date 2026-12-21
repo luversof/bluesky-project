@@ -105,6 +105,7 @@ class IndexComparisonViewSupportTest {
     assertThat(groups.get(0).total().profit()).isEqualByComparingTo("100");
     assertThat(groups.get(0).total().indexProfit()).isEqualByComparingTo("600");
     assertThat(groups.get(0).total().gap()).isEqualByComparingTo("-500");
+    assertThat(groups.get(0).ahead()).isZero();
     assertThat(support.resolveMonths(7)).isEqualTo(12);
     assertThat(support.resolveMonths(24)).isEqualTo(24);
   }

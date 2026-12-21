@@ -2566,9 +2566,11 @@ function buildSectionNav(sections: Element[], label: string): HTMLElement | null
 function markCurrentSection(nav: HTMLElement, sections: Element[]): void {
 	const links = nav.querySelectorAll("a");
 	let current = 0;
+	// 막대 밑에 붙은 제목(.sticky-card-title)도 지금 구역이다. 막대는 칩이 넘치면 11px 커져 고정값 120 을 넘는다.
+	const line = Math.max(120, nav.getBoundingClientRect().bottom + 8);
 	for (let i = 0; i < sections.length; i++) {
 		const top = sections[i].getBoundingClientRect().top;
-		if (top - 120 <= 0) current = i;
+		if (top <= line) current = i;
 	}
 	for (let i = 0; i < links.length; i++) {
 		const link = links[i];

@@ -40,7 +40,7 @@
 							value = StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().gap())),
 							valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(group.total().gap())),
 							tone = StockFormatUtil.amountTone(group.total().gap()),
-							subAmount = StockViewSupport.msg("stock.indexComparison.summary.amounts", StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().profit())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().priceProfit())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().dividends())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().indexProfit()))))
+							subAmount = StockViewSupport.msg("stock.indexComparison.summary.amounts", StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().profit())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().priceProfit())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().dividends())), StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(group.total().indexProfit())), String.valueOf(group.items().size()), String.valueOf(group.ahead())))
 					@endfor
 				`)
 
@@ -60,7 +60,7 @@
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
-							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-48">
+							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">
 								<div>${item.name()}</div>
 								<div class="text-xs text-base-content/60 max-sm:hidden">${String.join(", ", item.money().accountNames())}</div>
 							</th>
@@ -92,13 +92,29 @@
 							@template._components.ui.amountCell(value = group.total().value())
 						</tr>
 					@endfor
+					@if(groups.size() > 1)
+						!{var all = IndexComparisonViewSupport.total(comparison.items());}
+						<tr>
+							<th scope="row" class="sticky left-0 z-1 bg-base-100">${MessageUtil.getMessage("stock.indexComparison.money.totalAll")}</th>
+							@template._components.ui.amountCell(value = all.priceProfit(), signed = true)
+							@template._components.ui.amountCell(value = all.dividends(), signed = true)
+							@template._components.ui.amountCell(value = all.profit(), signed = true, bold = true)
+							@template._components.ui.amountCell(value = all.indexProfit(), signed = true)
+							@template._components.ui.amountCell(value = all.gap(), signed = true, bold = true)
+							@template._components.ui.amountCell(value = all.paid())
+							@if(anySold)
+								@template._components.ui.amountCell(value = all.sold())
+							@endif
+							@template._components.ui.amountCell(value = all.value())
+						</tr>
+					@endif
 				`)
 				</div>
 
 				@for(var group : groups)
 					@if(group.yearChart() != null)
 						!{String chartTitle = StockViewSupport.msg("stock.indexComparison.year.chart", StockIndexComparisonLabelUtil.kind(group.kind()));}
-						@template._components.ui.chartCard(id = "indexYear" + group.kind(), title = chartTitle, tip = MessageUtil.getMessage("stock.indexComparison.year.tip"), chart = @`<canvas class="amount-chart" data-bk-chart="bar" data-bk-data="${jsonMapper.writeValueAsString(group.yearChart())}" role="img" aria-label="${chartTitle}"></canvas>`)
+						@template._components.ui.chartCard(id = "indexYear" + group.kind(), title = chartTitle, tip = MessageUtil.getMessage("stock.indexComparison.year.tip"), chart = @`<canvas data-rate-only data-bk-chart="bar" data-bk-data="${jsonMapper.writeValueAsString(group.yearChart())}" role="img" aria-label="${chartTitle}"></canvas>`)
 					@endif
 				@endfor
 
@@ -124,7 +140,7 @@
 							<a href="/stock/index-comparison?months=${String.valueOf(option)}#indexTrend" class="btn btn-sm ${option == months ? "btn-primary" : "btn-outline"}" aria-current="${option == months ? "true" : null}">${StockIndexComparisonLabelUtil.period(option)}</a>
 						@endfor
 					</nav>
-						`, chart = @`<canvas class="amount-chart" data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(trend.data())}" role="img" aria-label="${trendTitle}"></canvas>`)
+						`, chart = @`<canvas data-rate-only data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(trend.data())}" role="img" aria-label="${trendTitle}"></canvas>`)
 						@if(!trend.excluded().isEmpty())
 							<p class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.trend.excluded", String.join(", ", trend.excluded()))}</p>
 						@endif
