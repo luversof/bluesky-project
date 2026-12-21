@@ -45,6 +45,7 @@ import net.luversof.api.stock.repository.MonthlyDividendProfileRepository;
 import net.luversof.api.stock.repository.StockItemRepository;
 import net.luversof.api.stock.repository.StockPriceHistoryRepository;
 import net.luversof.api.stock.repository.TradeRepository;
+import net.luversof.api.stock.service.IndexComparisonService;
 import net.luversof.api.stock.service.kis.dto.KisDailyPriceItem;
 import net.luversof.api.stock.service.kis.dto.KisDailyPriceResponse;
 import net.luversof.api.stock.util.StockIds;
@@ -206,11 +207,16 @@ public class KisStockPriceUpdateService {
     // 한다 - 실측 2026-09-21: 등록 12 종목 중 미보유 4 종목이 시세 없음 2 · 171 일 전 1 · 173 일 전 1 이었다(사용자 결정).
     // 활성 여부로 거르지 않는다 - 목록 화면은 비활성 프로필도 함께 보여 준다.
     Set<UUID> monthlyDividendStockItemIds = new HashSet<>();
+    // 지수 비교가 상장 때부터의 총수익을 쓴다 - 2 년 창보다 앞이면 상장일부터 받는다.
+    Map<UUID, LocalDate> listingDateByStockItemId = new HashMap<>();
     monthlyDividendProfileRepository
         .findAllByOrderByDisplayOrderAscUpdatedDateDesc()
         .forEach(profile -> {
           if (profile.getStockItemId() != null) {
             monthlyDividendStockItemIds.add(profile.getStockItemId());
+            if (profile.getListingDate() != null) {
+              listingDateByStockItemId.put(profile.getStockItemId(), profile.getListingDate());
+            }
           }
         });
 
@@ -218,6 +224,10 @@ public class KisStockPriceUpdateService {
     stockItemTagRepository
         .findByTag(net.luversof.api.stock.service.analysis.StockAnalysisService.ANALYSIS_TAG)
         .forEach(tag -> monthlyDividendStockItemIds.add(tag.getStockItemId()));
+
+    UUID indexId = ensureComparisonIndex();
+    monthlyDividendStockItemIds.add(indexId);
+    listingDateByStockItemId.put(indexId, IndexComparisonService.INDEX_LISTING_DATE);
 
     // Trade · Dividend 이력이 있거나, 보유 중이거나, 월배당 프로필 · 분석 대상인 종목이 갱신 대상
     Set<UUID> targetStockItemIds = new HashSet<>();
@@ -270,7 +280,7 @@ public class KisStockPriceUpdateService {
               stockItemMaxDateMap.get(stockItemId),
               currentlyHeldStockItemIds.contains(stockItemId),
               monthlyDividendStockItemIds.contains(stockItemId));
-      LocalDate minDate = window.start();
+      LocalDate minDate = getMin(listingDateByStockItemId.get(stockItemId), window.start());
       LocalDate maxDate = window.end();
       List<LocalDate> refreshTargetDates = historyRefreshTargetDatesByStockItemId.get(stockItemId);
 
@@ -534,6 +544,19 @@ public class KisStockPriceUpdateService {
     if (maxDate != null) {
       maxMap.compute(stockItemId, (k, v) -> (v == null || maxDate.isAfter(v)) ? maxDate : v);
     }
+  }
+
+  /** 지수 비교용 종목. 매매 원장 시트에 없는 종목이라 처음 한 번 만든다. */
+  private UUID ensureComparisonIndex() {
+    StockItem index = stockItemRepository.findBySymbol(IndexComparisonService.INDEX_SYMBOL);
+    if (index == null) {
+      index = new StockItem();
+      index.setMarket("KRX");
+      index.setSymbol(IndexComparisonService.INDEX_SYMBOL);
+      index.setName(IndexComparisonService.INDEX_NAME);
+      index = stockItemRepository.save(index);
+    }
+    return index.getId();
   }
 
   private LocalDate getMin(LocalDate d1, LocalDate d2) {

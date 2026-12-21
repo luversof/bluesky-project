@@ -86,6 +86,9 @@ class KisBackfillSkipTest {
     when(stockPriceHistoryRepository.findRefreshTargetTradeDates()).thenReturn(List.of());
     when(monthlyDividendProfileRepository.findAllByOrderByDisplayOrderAscUpdatedDateDesc())
         .thenReturn(List.of(profile));
+    StockItem comparisonIndex = new StockItem();
+    comparisonIndex.setId(UUID.randomUUID());
+    when(stockItemRepository.findBySymbol(any())).thenReturn(comparisonIndex);
     when(stockItemRepository.findAllById(any())).thenReturn(List.of(item));
     StockPriceHistory first = new StockPriceHistory();
     first.setTradeDate(LISTED);

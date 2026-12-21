@@ -1,0 +1,158 @@
+package net.luversof.api.stock.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+
+import net.luversof.api.stock.constant.TradeType;
+import net.luversof.api.stock.domain.Dividend;
+import net.luversof.api.stock.domain.StockDailyClosePrice;
+import net.luversof.api.stock.domain.Trade;
+import net.luversof.api.stock.service.PeriodReturnCalculator.PayoutPoint;
+
+/** 지수 비교 계산. 값은 모두 지어낸 것이다. */
+class IndexComparisonTest {
+
+  private static final UUID ID = UUID.randomUUID();
+
+  @Test
+  void 분배금은_배당락일에_다시_투자한다() {
+    // 2025-01-10(금) 기준일 -> 배당락 01-09(목). 가격이 분배금만큼 떨어져도 총수익은 그대로다.
+    var series =
+        IndexComparisonCalculator.totalReturn(
+            prices("2025-01-08", 1000, "2025-01-09", 900, "2025-01-10", 990),
+            List.of(payout("2025-01-10", 100)));
+
+    assertThat(series.get(LocalDate.parse("2025-01-09"))).isEqualTo(1.0);
+    assertThat(series.lastEntry().getValue()).isCloseTo(1.1, within());
+  }
+
+  @Test
+  void 지급_이력이_늦게_시작하면_그날부터_견준다() {
+    var prices = prices("2024-01-02", 1000, "2024-07-01", 800, "2024-07-31", 880);
+
+    assertThat(
+            IndexComparisonCalculator.totalReturn(prices, List.of(payout("2024-07-01", 10)))
+                .firstKey())
+        .isEqualTo("2024-07-01");
+    assertThat(
+            IndexComparisonCalculator.totalReturn(prices, List.of(payout("2024-02-01", 10)))
+                .firstKey())
+        .isEqualTo("2024-01-02");
+  }
+
+  @Test
+  void 상장한_해는_상장일부터_지수도_같은_구간으로_센다() {
+    var item = series("2024-07-01", 1.0, "2024-12-30", 1.2, "2025-12-30", 1.5);
+    var index = series("2023-12-28", 1.0, "2024-07-01", 2.0, "2024-12-30", 2.2, "2025-12-30", 3.3);
+
+    var years = IndexComparisonCalculator.years(item, index);
+
+    assertThat(years.get(0).partial()).isTrue();
+    assertThat(years.get(0).returnPct()).isEqualByComparingTo("20");
+    assertThat(years.get(0).indexReturnPct()).isEqualByComparingTo("10");
+    assertThat(years.get(1).partial()).isFalse();
+    assertThat(years.get(1).returnPct()).isEqualByComparingTo("25");
+    assertThat(years.get(1).indexReturnPct()).isEqualByComparingTo("50");
+  }
+
+  @Test
+  void 이력이_기간을_덮지_못하면_그_기간을_빼고_낸다() {
+    var item = series("2025-09-01", 1.0, "2025-12-01", 1.1);
+
+    assertThat(
+            IndexComparisonCalculator.periods(
+                item, item, LocalDate.parse("2025-12-01"), List.of(3, 6)))
+        .singleElement()
+        .satisfies(period -> assertThat(period.months()).isEqualTo(3));
+  }
+
+  @Test
+  void 오른_주와_내린_주를_따로_센다() {
+    // 지수: 한 주 +20%, 다음 주 -20%. 종목은 오를 때 그대로, 내릴 때는 지수만큼.
+    var index = series("2025-01-03", 1.0, "2025-01-10", 1.2, "2025-01-17", 0.96);
+    var item = series("2025-01-03", 1.0, "2025-01-10", 1.0, "2025-01-17", 0.8);
+
+    assertThat(IndexComparisonCalculator.capturePct(item, index, true)).isEqualByComparingTo("0");
+    assertThat(IndexComparisonCalculator.capturePct(item, index, false))
+        .isEqualByComparingTo("100");
+    assertThat(IndexComparisonCalculator.maxDrawdownPct(index)).isEqualByComparingTo("-20");
+  }
+
+  @Test
+  void 같은_날_같은_돈으로_지수를_샀다면_지금_얼마인지_낸다() {
+    UUID account = UUID.randomUUID();
+    Trade buy = new Trade();
+    buy.setAccountId(account);
+    buy.setType(TradeType.BUY);
+    buy.setQuantity(10);
+    buy.setPrice(new BigDecimal("1000"));
+    buy.setTradeDate(Instant.parse("2025-01-02T03:00:00Z"));
+    Dividend dividend = new Dividend();
+    dividend.setGrossAmount(new BigDecimal("2200"));
+    dividend.setTax(new BigDecimal("200"));
+    dividend.setPayDate(Instant.parse("2025-06-02T03:00:00Z"));
+    var index = series("2025-01-02", 1.0, "2025-06-02", 2.0, "2025-12-01", 3.0);
+
+    var money =
+        IndexComparisonService.money(
+            List.of(buy),
+            List.of(dividend),
+            new BigDecimal("900"),
+            index,
+            Map.of(account, "견본 계좌"));
+
+    // 지수 10,000 좌를 사서 배당 2,000 원만큼(1,000 좌) 팔았다 -> 9,000 좌 x 3.
+    assertThat(money.paid()).isEqualByComparingTo("10000");
+    assertThat(money.received()).isEqualByComparingTo("2000");
+    assertThat(money.value()).isEqualByComparingTo("9000");
+    assertThat(money.indexValue()).isEqualByComparingTo("27000");
+    assertThat(money.accountNames()).containsExactly("견본 계좌");
+  }
+
+  @Test
+  void 리츠와_커버드콜을_나눈다() {
+    assertThat(IndexComparisonService.kind("견본 부동산인프라", Set.of("리츠"))).isEqualTo("REIT");
+    assertThat(IndexComparisonService.kind("견본위클리커버드콜", Set.of())).isEqualTo("COVERED_CALL");
+    assertThat(IndexComparisonService.kind("견본 고배당", Set.of())).isEqualTo("OTHER");
+  }
+
+  private static org.assertj.core.data.Offset<Double> within() {
+    return org.assertj.core.data.Offset.offset(1e-9);
+  }
+
+  private static PayoutPoint payout(String date, int amount) {
+    return new PayoutPoint(LocalDate.parse(date), BigDecimal.valueOf(amount));
+  }
+
+  private static List<StockDailyClosePrice> prices(Object... dateAndPrice) {
+    List<StockDailyClosePrice> result = new ArrayList<>();
+    for (int i = 0; i < dateAndPrice.length; i += 2) {
+      result.add(
+          new StockDailyClosePrice(
+              ID,
+              LocalDate.parse((String) dateAndPrice[i]),
+              BigDecimal.valueOf((Integer) dateAndPrice[i + 1])));
+    }
+    return result;
+  }
+
+  private static NavigableMap<LocalDate, Double> series(Object... dateAndValue) {
+    NavigableMap<LocalDate, Double> result = new TreeMap<>();
+    for (int i = 0; i < dateAndValue.length; i += 2) {
+      result.put(LocalDate.parse((String) dateAndValue[i]), (Double) dateAndValue[i + 1]);
+    }
+    return result;
+  }
+}

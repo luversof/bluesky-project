@@ -77,6 +77,9 @@ class KisRunFailureHandlingTest {
     when(stockPriceHistoryRepository.findRefreshTargetTradeDates()).thenReturn(List.of());
     when(monthlyDividendProfileRepository.findAllByOrderByDisplayOrderAscUpdatedDateDesc())
         .thenReturn(List.of());
+    StockItem comparisonIndex = new StockItem();
+    comparisonIndex.setId(UUID.randomUUID());
+    when(stockItemRepository.findBySymbol(any())).thenReturn(comparisonIndex);
     when(stockItemRepository.findAllById(any())).thenReturn(items);
     when(stockPriceHistoryRepository.findTopByStockItemIdOrderByTradeDateAsc(any()))
         .thenReturn(Optional.empty());

@@ -1,0 +1,62 @@
+package net.luversof.api.stock.web.dto.response;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * 보유 월배당 ETF 와 KOSPI200 총수익 지수의 비교.
+ *
+ * @param asOf 지수의 마지막 시세일. 지수 시세가 아직 없으면 null
+ */
+public record IndexComparisonResponse(
+    LocalDate asOf, List<YearReturn> indexYears, List<Point> indexPoints, List<Item> items) {
+
+  /** 한 해. partial 이면 상장한 해라 from 부터 센 값이고, 지수도 같은 구간으로 센다. */
+  public record YearReturn(
+      int year, LocalDate from, boolean partial, BigDecimal returnPct, BigDecimal indexReturnPct) {}
+
+  public record PeriodReturn(int months, BigDecimal returnPct, BigDecimal indexReturnPct) {}
+
+  /** 총수익 지수 한 점(주 마지막 거래일). 값은 시작일 = 100. */
+  public record Point(LocalDate date, BigDecimal value) {}
+
+  /**
+   * 내 돈. 같은 날 같은 금액으로 지수를 사고팔고, 받은 배당만큼 지수를 팔았다면과 견준다.
+   *
+   * @param paid 산 금액(수수료 포함)
+   * @param received 판 금액 + 받은 배당(세금 · 수수료 뺀 값)
+   * @param indexValue 지수였다면 지금 평가액
+   */
+  public record Money(
+      List<String> accountNames,
+      BigDecimal paid,
+      BigDecimal received,
+      BigDecimal value,
+      BigDecimal indexValue) {}
+
+  /**
+   * @param kind COVERED_CALL · REIT · OTHER
+   * @param startDate 비교를 시작한 날(상장일, 지급 이력이 늦게 시작하면 그 첫 기준일)
+   * @param upCapturePct 지수가 오른 주에 따라 오른 비율, downCapturePct 는 내린 주에 따라 내린 비율
+   * @param taxableRatioPct 최근 1 년 분배금 중 과세표준 비율
+   * @param latestPayoutDate 반영한 마지막 분배금의 지급기준일
+   */
+  public record Item(
+      String symbol,
+      String name,
+      String kind,
+      LocalDate startDate,
+      BigDecimal totalReturnPct,
+      BigDecimal indexTotalReturnPct,
+      BigDecimal maxDrawdownPct,
+      BigDecimal indexMaxDrawdownPct,
+      BigDecimal upCapturePct,
+      BigDecimal downCapturePct,
+      BigDecimal taxableRatioPct,
+      LocalDate latestPayoutDate,
+      List<YearReturn> years,
+      List<PeriodReturn> periods,
+      List<Point> points,
+      Money money) {}
+}

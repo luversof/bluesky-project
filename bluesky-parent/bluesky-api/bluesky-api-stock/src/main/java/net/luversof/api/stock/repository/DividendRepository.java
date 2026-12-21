@@ -151,4 +151,7 @@ public interface DividendRepository extends CrudRepository<Dividend, UUID> {
   List<StockItemDateRange> findDividendDateRanges();
 
   long deleteByAccountId(UUID accountId);
+
+  List<Dividend> findByAccountIdInAndStockItemIdIn(
+      List<UUID> accountIdList, List<UUID> stockItemIdList);
 }

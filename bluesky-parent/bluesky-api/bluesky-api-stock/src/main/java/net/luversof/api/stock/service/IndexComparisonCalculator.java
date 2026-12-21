@@ -1,0 +1,170 @@
+package net.luversof.api.stock.service;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.IsoFields;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
+
+import net.luversof.api.stock.domain.StockDailyClosePrice;
+import net.luversof.api.stock.service.PeriodReturnCalculator.PayoutPoint;
+import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.PeriodReturn;
+import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Point;
+import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.YearReturn;
+
+/**
+ * 총수익 지수(분배금을 배당락일 종가로 다시 투자)와 그 비교.
+ *
+ * <p>{@link PeriodReturnCalculator} 는 분배금을 더하기만 한다. 여기서 견주는 지수(TR ETF)는 분배금을 다시 투자하므로 종목도 같은 방식으로
+ * 센다.
+ */
+final class IndexComparisonCalculator {
+
+  /** 상장 뒤 첫 분배금까지 이보다 길면 앞 이력이 빠진 것으로 보고 첫 기준일부터 견준다. */
+  static final int FIRST_PAYOUT_GAP_DAYS = 100;
+
+  private IndexComparisonCalculator() {}
+
+  /** 날짜 -> 총수익 배수(첫날 1). 원주가를 넣는다 - 수정 종가에는 분배금이 이미 들어 있어 두 번 센다. */
+  static NavigableMap<LocalDate, Double> totalReturn(
+      List<StockDailyClosePrice> rawAsc, List<PayoutPoint> payouts) {
+    NavigableMap<LocalDate, Double> result = new TreeMap<>();
+    if (rawAsc.isEmpty()) {
+      return result;
+    }
+    LocalDate start = startDate(rawAsc.get(0).tradeDate(), payouts);
+    StockDailyClosePrice previous = null;
+    double factor = 1;
+    for (StockDailyClosePrice price : rawAsc) {
+      if (price.tradeDate().isBefore(start)) {
+        continue;
+      }
+      if (previous != null) {
+        BigDecimal payout =
+            PeriodReturnCalculator.sumPayouts(payouts, previous.tradeDate(), price.tradeDate());
+        factor *=
+            price.closePrice().add(payout).doubleValue() / previous.closePrice().doubleValue();
+      }
+      result.put(price.tradeDate(), factor);
+      previous = price;
+    }
+    return result;
+  }
+
+  private static LocalDate startDate(LocalDate firstPrice, Collection<PayoutPoint> payouts) {
+    return payouts.stream()
+        .map(PayoutPoint::recordDate)
+        .min(Comparator.naturalOrder())
+        .filter(first -> ChronoUnit.DAYS.between(firstPrice, first) > FIRST_PAYOUT_GAP_DAYS)
+        .orElse(firstPrice);
+  }
+
+  /** from 부터 to 까지의 수익률(%). 휴장이면 그 전 거래일로. 이력이 from 을 덮지 못하면 null. */
+  static BigDecimal returnPct(
+      NavigableMap<LocalDate, Double> series, LocalDate from, LocalDate to) {
+    Map.Entry<LocalDate, Double> base = series.floorEntry(from);
+    Map.Entry<LocalDate, Double> last = series.floorEntry(to);
+    return base == null || last == null ? null : pct(last.getValue() / base.getValue() - 1);
+  }
+
+  /** 해마다의 수익률. 상장한 해는 첫날부터 세고 partial 로 표시한다. */
+  static List<YearReturn> years(
+      NavigableMap<LocalDate, Double> series, NavigableMap<LocalDate, Double> index) {
+    List<YearReturn> result = new ArrayList<>();
+    if (series.isEmpty()) {
+      return result;
+    }
+    for (int year = series.firstKey().getYear(); year <= series.lastKey().getYear(); year++) {
+      LocalDate yearEnd = LocalDate.of(year, 12, 31);
+      LocalDate from = yearEnd.minusYears(1);
+      boolean partial = series.floorKey(from) == null;
+      if (partial) {
+        from = series.firstKey();
+      }
+      result.add(
+          new YearReturn(
+              year,
+              from,
+              partial,
+              returnPct(series, from, yearEnd),
+              returnPct(index, from, yearEnd)));
+    }
+    return result;
+  }
+
+  static List<PeriodReturn> periods(
+      NavigableMap<LocalDate, Double> series,
+      NavigableMap<LocalDate, Double> index,
+      LocalDate today,
+      List<Integer> months) {
+    return months.stream()
+        .map(count ->
+            new PeriodReturn(
+                count,
+                returnPct(series, today.minusMonths(count), today),
+                returnPct(index, today.minusMonths(count), today)))
+        .filter(period -> period.returnPct() != null)
+        .toList();
+  }
+
+  /** 고점에서 가장 많이 내린 폭(%, 0 이하). */
+  static BigDecimal maxDrawdownPct(NavigableMap<LocalDate, Double> series) {
+    double peak = 0;
+    double worst = 0;
+    for (double value : series.values()) {
+      peak = Math.max(peak, value);
+      worst = Math.min(worst, value / peak - 1);
+    }
+    return pct(worst);
+  }
+
+  /** 지수가 오른(up) 또는 내린 주에 종목이 따라간 비율(%). 그런 주가 없으면 null. */
+  static BigDecimal capturePct(
+      NavigableMap<LocalDate, Double> series, NavigableMap<LocalDate, Double> index, boolean up) {
+    double itemSum = 0;
+    double indexSum = 0;
+    LocalDate previous = null;
+    for (LocalDate date : weekEnds(series)) {
+      if (previous != null && index.floorEntry(previous) != null) {
+        double indexMove =
+            Math.log(index.floorEntry(date).getValue() / index.floorEntry(previous).getValue());
+        if (up ? indexMove > 0 : indexMove < 0) {
+          indexSum += indexMove;
+          itemSum += Math.log(series.get(date) / series.get(previous));
+        }
+      }
+      previous = date;
+    }
+    return indexSum == 0 ? null : pct(itemSum / indexSum);
+  }
+
+  static List<Point> weeklyPoints(NavigableMap<LocalDate, Double> series) {
+    return weekEnds(series).stream()
+        .map(date ->
+            new Point(
+                date, BigDecimal.valueOf(series.get(date) * 100).setScale(2, RoundingMode.HALF_UP)))
+        .toList();
+  }
+
+  /** 주마다 마지막 거래일. */
+  private static Collection<LocalDate> weekEnds(NavigableMap<LocalDate, Double> series) {
+    Map<Integer, LocalDate> byWeek = new TreeMap<>();
+    for (LocalDate date : series.keySet()) {
+      byWeek.put(
+          date.get(IsoFields.WEEK_BASED_YEAR) * 100 + date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR),
+          date);
+    }
+    return byWeek.values();
+  }
+
+  private static BigDecimal pct(double ratio) {
+    return BigDecimal.valueOf(ratio * 100).setScale(1, RoundingMode.HALF_UP);
+  }
+}

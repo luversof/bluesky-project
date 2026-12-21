@@ -1,0 +1,35 @@
+package net.luversof.api.stock.web.controller;
+
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import net.luversof.api.stock.service.IndexComparisonService;
+import net.luversof.api.stock.web.dto.response.IndexComparisonResponse;
+
+/**
+ * 지수 비교
+ *
+ * <p>보유 월배당 ETF(커버드콜 · 리츠)를 KOSPI200 총수익과 견준다.
+ */
+@RestController
+@RequestMapping("/api/indexComparison")
+public class IndexComparisonController {
+
+  @Autowired private IndexComparisonService indexComparisonService;
+
+  /**
+   * 보유 ETF 와 KOSPI200 비교
+   *
+   * @param userId 사용자
+   * @return 연도별 · 기간별 총수익과 같은 돈으로 지수를 샀을 때의 결과. 지수 시세가 없으면 asOf 가 null
+   */
+  @GetMapping
+  public IndexComparisonResponse compare(@RequestParam UUID userId) {
+    return indexComparisonService.compare(userId);
+  }
+}
