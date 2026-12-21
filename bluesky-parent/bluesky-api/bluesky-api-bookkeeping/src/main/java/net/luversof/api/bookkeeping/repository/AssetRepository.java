@@ -11,5 +11,7 @@ public interface AssetRepository extends CrudRepository<Asset, UUID> {
 
   List<Asset> findByBookIdOrderByDisplayOrder(UUID bookId);
 
+  boolean existsByLinkedAssetId(UUID linkedAssetId);
+
   long deleteByBookId(UUID bookId);
 }

@@ -226,6 +226,28 @@ class MmbakImportDbTest {
   }
 
   @Test
+  void sameNameInAnotherCurrencyIsNotLinked() {
+    var owner = UUID.randomUUID();
+    var book = newBook(owner);
+    var dollars =
+        assetService.create(
+            book.id(), owner, BookkeepingDbTest.command(AssetKind.BANK, "시험 은행", "USD", "10"));
+
+    mmbakImportService.importFile(book.id(), owner, source("5.mmbak").file(), false);
+
+    var banks =
+        assetService.list(book.id(), owner).stream()
+            .filter(a -> a.asset().kind() == AssetKind.BANK)
+            .toList();
+    assertThat(banks).hasSize(2);
+    assertThat(banks)
+        .filteredOn(a -> a.asset().id().equals(dollars.id()))
+        .singleElement()
+        .satisfies(a -> assertThat(a.balance()).isEqualByComparingTo("10"));
+    bookService.delete(book.id(), owner);
+  }
+
+  @Test
   void onlyOwnerCanImport() {
     var owner = UUID.randomUUID();
     var book = newBook(owner);

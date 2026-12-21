@@ -514,6 +514,62 @@ class BookkeepingDbTest {
     bookService.delete(book.id(), owner);
   }
 
+  /** 외래 키가 없어 지우면 반복 거래 · 카드가 없는 자산을 가리킨다. */
+  @Test
+  void referencedByRecurringOrCardIsHiddenNotDeleted() {
+    var owner = UUID.randomUUID();
+    var book = newBook(owner, 1);
+    var from = asset(book, owner, AssetKind.BANK, "from", "USD", "0");
+    var to = asset(book, owner, AssetKind.BANK, "to", "USD", "0");
+    var food = category(book, owner, "식비");
+    recurring(book, owner, EntryType.EXPENSE, from.id(), null, food.id());
+    recurring(book, owner, EntryType.TRANSFER, from.id(), to.id(), null);
+    for (var used : List.of(from, to)) {
+      assertError(
+          () ->
+              assetService.update(
+                  book.id(), owner, used.id(), command(AssetKind.BANK, "x", "KRW", "0")),
+          BookkeepingErrorCode.ASSET_CURRENCY_LOCKED);
+      assertThat(assetService.delete(book.id(), owner, used.id())).isFalse();
+    }
+    assertThat(categoryService.delete(book.id(), owner, food.id())).isFalse();
+    assertThat(byId(categoryService.list(book.id(), owner)).get(food.id()).hidden()).isTrue();
+
+    var linked = asset(book, owner, AssetKind.BANK, "linked", "KRW", "0");
+    var card =
+        assetService.create(
+            book.id(),
+            owner,
+            new AssetCommand(
+                AssetKind.DEBIT_CARD, "card", "KRW", BigDecimal.ZERO, null, linked.id(), null));
+    assertThat(assetService.delete(book.id(), owner, linked.id())).isFalse();
+    assertThat(assetService.delete(book.id(), owner, card.id())).isTrue();
+    assertThat(assetService.delete(book.id(), owner, linked.id())).isTrue();
+    bookService.delete(book.id(), owner);
+  }
+
+  private void recurring(
+      Book book, UUID owner, EntryType type, UUID assetId, UUID toAssetId, UUID categoryId) {
+    recurringService.create(
+        book.id(),
+        owner,
+        new RecurringCommand(
+            type,
+            BigDecimal.ONE,
+            toAssetId == null ? null : BigDecimal.ONE,
+            assetId,
+            toAssetId,
+            categoryId,
+            "반복",
+            null,
+            RecurringCycle.MONTHLY,
+            1,
+            null,
+            null,
+            LocalDate.of(2026, 11, 1),
+            null));
+  }
+
   @Test
   void assetMoveWithinKind() {
     var owner = UUID.randomUUID();
@@ -954,6 +1010,10 @@ class BookkeepingDbTest {
         .singleElement()
         .satisfies(t -> assertThat(t.amount()).isEqualByComparingTo("700"));
     assertThat(statsService.categories(book.id(), owner, oct, oct, null, "없는말")).isEmpty();
+    // 은행이 아닌 종류로 바꾸면 옛 연결이 남아 있어도 카드 사용을 쌓지 않는다
+    assetService.update(
+        book.id(), owner, bank.id(), command(AssetKind.INVESTMENT, "은행", "KRW", "0"));
+    assertThat(balances(book, owner).get(bank.id())).isEqualByComparingTo("0");
     assertError(
         () ->
             statsService.categories(

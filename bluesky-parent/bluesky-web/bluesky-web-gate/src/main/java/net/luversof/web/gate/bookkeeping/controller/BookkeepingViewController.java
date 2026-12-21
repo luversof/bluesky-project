@@ -833,11 +833,19 @@ public class BookkeepingViewController {
 
   /** 자산 필터: 은행을 고르면 그 계좌에 연결된 체크카드의 내역도 함께(체크카드 사용은 그 계좌에서 나간 돈이라). */
   static List<UUID> withLinkedDebitCards(List<UUID> ids, List<AssetBalance> assets) {
+    var banks =
+        assets.stream()
+            .map(AssetBalance::asset)
+            .filter(a -> a.kind() == AssetKind.BANK && ids.contains(a.id()))
+            .map(AssetClient.Asset::id)
+            .toList();
     return assets.stream()
         .map(AssetBalance::asset)
         .filter(a ->
             ids.contains(a.id())
-                || (a.kind() == AssetKind.DEBIT_CARD && ids.contains(a.linkedAssetId())))
+                || (a.kind() == AssetKind.DEBIT_CARD
+                    && a.linkedAssetId() != null
+                    && banks.contains(a.linkedAssetId())))
         .map(AssetClient.Asset::id)
         .toList();
   }

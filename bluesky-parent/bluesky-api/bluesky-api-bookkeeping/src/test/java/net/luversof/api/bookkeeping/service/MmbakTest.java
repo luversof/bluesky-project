@@ -179,6 +179,28 @@ class MmbakTest {
   }
 
   @Test
+  void viewInPlaceOfTableAndSlowReadAreRejected() {
+    var endless =
+        MmbakFixture.create(dir.resolve("view.mmbak"))
+            .sql(
+                "DROP TABLE ZASSETGROUP",
+                "CREATE VIEW ZAssetGroup AS WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1"
+                    + " FROM n) SELECT i AS ZUID, '현금' AS ZASSETGROUPNAME FROM n")
+            .file();
+    assertError(() -> Mmbak.read(endless), BookkeepingErrorCode.MMBAK_FILE_INVALID);
+
+    var many =
+        MmbakFixture.create(dir.resolve("many.mmbak"))
+            .sql(
+                "INSERT INTO ZASSETGROUP (ZUID, ZASSETGROUPNAME) WITH RECURSIVE n(i) AS (SELECT 1"
+                    + " UNION ALL SELECT i + 1 FROM n WHERE i < 5000) SELECT i, '현금' FROM n")
+            .file();
+    assertThat(Mmbak.read(many).assets()).isEmpty();
+    assertError(
+        () -> Mmbak.read(many, java.time.Duration.ZERO), BookkeepingErrorCode.MMBAK_FILE_INVALID);
+  }
+
+  @Test
   void monthStartDayFromSettings() {
     var etc =
         "CREATE TABLE ZETC (Z_PK INTEGER PRIMARY KEY, ZDATAYTYPEKEY VARCHAR, ZDATA VARCHAR,"

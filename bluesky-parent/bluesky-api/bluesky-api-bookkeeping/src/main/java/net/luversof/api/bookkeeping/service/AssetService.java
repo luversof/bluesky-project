@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.data.jdbc.core.JdbcAggregateOperations;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ import net.luversof.api.bookkeeping.constant.AssetKind;
 import net.luversof.api.bookkeeping.constant.BookkeepingErrorCode;
 import net.luversof.api.bookkeeping.domain.Asset;
 import net.luversof.api.bookkeeping.repository.AssetRepository;
+import net.luversof.api.bookkeeping.repository.BookRecurringRepository;
 import net.luversof.api.bookkeeping.repository.EntryQuery;
 import net.luversof.api.bookkeeping.repository.EntryQuery.CardExpense;
 
@@ -41,6 +43,7 @@ public class AssetService {
       Boolean hidden) {}
 
   private final AssetRepository assetRepository;
+  private final BookRecurringRepository bookRecurringRepository;
   private final EntryQuery entryQuery;
   private final JdbcAggregateOperations jdbcAggregateOperations;
   private final UuidGenerator uuidGenerator;
@@ -48,11 +51,13 @@ public class AssetService {
 
   public AssetService(
       AssetRepository assetRepository,
+      BookRecurringRepository bookRecurringRepository,
       EntryQuery entryQuery,
       JdbcAggregateOperations jdbcAggregateOperations,
       UuidGenerator uuidGenerator,
       BookAccess bookAccess) {
     this.assetRepository = assetRepository;
+    this.bookRecurringRepository = bookRecurringRepository;
     this.entryQuery = entryQuery;
     this.jdbcAggregateOperations = jdbcAggregateOperations;
     this.uuidGenerator = uuidGenerator;
@@ -114,10 +119,14 @@ public class AssetService {
   static Map<UUID, List<UUID>> balanceSources(List<Asset> assets) {
     var result = new LinkedHashMap<UUID, List<UUID>>();
     assets.forEach(a -> result.put(a.id(), new ArrayList<>(List.of(a.id()))));
+    // 연결한 뒤 은행이 아닌 종류로 바꾼 자산에는 쌓지 않는다
+    var banks =
+        assets.stream()
+            .filter(a -> a.kind() == AssetKind.BANK)
+            .map(Asset::id)
+            .collect(Collectors.toSet());
     for (var a : assets) {
-      if (a.kind() == AssetKind.DEBIT_CARD
-          && a.linkedAssetId() != null
-          && result.containsKey(a.linkedAssetId())) {
+      if (a.kind() == AssetKind.DEBIT_CARD && banks.contains(a.linkedAssetId())) {
         result.get(a.linkedAssetId()).add(a.id());
       }
     }
@@ -147,7 +156,7 @@ public class AssetService {
             Boolean.TRUE.equals(command.hidden())));
   }
 
-  /** 내역이 있으면 통화를 바꿀 수 없다. */
+  /** 내역 · 반복 거래가 있으면 통화를 바꿀 수 없다(금액이 옛 통화 기준이다). */
   @Transactional(transactionManager = "bookkeepingTransactionManager")
   public Asset update(UUID bookId, UUID userId, UUID assetId, AssetCommand command) {
     bookAccess.requireMember(bookId, userId);
@@ -156,7 +165,7 @@ public class AssetService {
       throw BookkeepingErrorCode.INVALID_REQUEST.exception();
     }
     var currency = Money.currency(command.currency());
-    if (!currency.equals(asset.currency()) && entryQuery.existsByAssetId(assetId)) {
+    if (!currency.equals(asset.currency()) && usedByEntryOrRecurring(assetId)) {
       throw BookkeepingErrorCode.ASSET_CURRENCY_LOCKED.exception();
     }
     return assetRepository.save(
@@ -173,17 +182,22 @@ public class AssetService {
             command.hidden() == null ? asset.hidden() : command.hidden()));
   }
 
-  /** 내역이 없으면 지우고 true, 있으면 숨기고 false. */
+  /** 쓰는 곳(내역 · 반복 거래 · 연결된 체크카드)이 없으면 지우고 true, 있으면 숨기고 false. */
   @Transactional(transactionManager = "bookkeepingTransactionManager")
   public boolean delete(UUID bookId, UUID userId, UUID assetId) {
     bookAccess.requireMember(bookId, userId);
     var asset = find(bookId, assetId);
-    if (entryQuery.existsByAssetId(assetId)) {
+    if (usedByEntryOrRecurring(assetId) || assetRepository.existsByLinkedAssetId(assetId)) {
       assetRepository.save(withOrder(asset, asset.displayOrder(), true));
       return false;
     }
     assetRepository.delete(asset);
     return true;
+  }
+
+  private boolean usedByEntryOrRecurring(UUID assetId) {
+    return entryQuery.existsByAssetId(assetId)
+        || bookRecurringRepository.existsByAssetIdOrToAssetId(assetId, assetId);
   }
 
   /** 같은 kind 안에서 한 칸 위(up) / 아래로. 끝이면 그대로. */

@@ -11,5 +11,9 @@ public interface BookRecurringRepository extends CrudRepository<BookRecurring, U
 
   List<BookRecurring> findByBookIdOrderByCreatedDate(UUID bookId);
 
+  boolean existsByAssetIdOrToAssetId(UUID assetId, UUID toAssetId);
+
+  boolean existsByCategoryId(UUID categoryId);
+
   long deleteByBookId(UUID bookId);
 }

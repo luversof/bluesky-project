@@ -13,6 +13,7 @@ import io.github.luversof.boot.uuid.UuidGenerator;
 import net.luversof.api.bookkeeping.constant.BookkeepingErrorCode;
 import net.luversof.api.bookkeeping.constant.CategoryKind;
 import net.luversof.api.bookkeeping.domain.Category;
+import net.luversof.api.bookkeeping.repository.BookRecurringRepository;
 import net.luversof.api.bookkeeping.repository.BudgetRepository;
 import net.luversof.api.bookkeeping.repository.CategoryRepository;
 import net.luversof.api.bookkeeping.repository.EntryQuery;
@@ -29,6 +30,7 @@ public class CategoryService {
 
   private final CategoryRepository categoryRepository;
   private final BudgetRepository budgetRepository;
+  private final BookRecurringRepository bookRecurringRepository;
   private final EntryQuery entryQuery;
   private final JdbcAggregateOperations jdbcAggregateOperations;
   private final UuidGenerator uuidGenerator;
@@ -37,12 +39,14 @@ public class CategoryService {
   public CategoryService(
       CategoryRepository categoryRepository,
       BudgetRepository budgetRepository,
+      BookRecurringRepository bookRecurringRepository,
       EntryQuery entryQuery,
       JdbcAggregateOperations jdbcAggregateOperations,
       UuidGenerator uuidGenerator,
       BookAccess bookAccess) {
     this.categoryRepository = categoryRepository;
     this.budgetRepository = budgetRepository;
+    this.bookRecurringRepository = bookRecurringRepository;
     this.entryQuery = entryQuery;
     this.jdbcAggregateOperations = jdbcAggregateOperations;
     this.uuidGenerator = uuidGenerator;
@@ -109,7 +113,7 @@ public class CategoryService {
             command.statsExcluded() == null ? c.statsExcluded() : command.statsExcluded()));
   }
 
-  /** 내역이 없고 소분류도 없으면 지우고 true. 아니면 자신과 소분류를 숨기고 false. */
+  /** 내역 · 반복 거래가 없고 소분류도 없으면 지우고 true. 아니면 자신과 소분류를 숨기고 false. */
   @Transactional(transactionManager = "bookkeepingTransactionManager")
   public boolean delete(UUID bookId, UUID userId, UUID categoryId) {
     bookAccess.requireMember(bookId, userId);
@@ -119,7 +123,9 @@ public class CategoryService {
     categoryRepository.findByBookIdOrderByDisplayOrder(bookId).stream()
         .filter(child -> categoryId.equals(child.parentId()))
         .forEach(targets::add);
-    if (targets.size() == 1 && !entryQuery.existsByCategoryIdIn(List.of(categoryId))) {
+    if (targets.size() == 1
+        && !entryQuery.existsByCategoryIdIn(List.of(categoryId))
+        && !bookRecurringRepository.existsByCategoryId(categoryId)) {
       budgetRepository.deleteByCategoryId(categoryId);
       categoryRepository.delete(c);
       return true;

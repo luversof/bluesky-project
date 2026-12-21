@@ -15,12 +15,13 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.jdbc.core.JdbcAggregateOperations;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import io.github.luversof.boot.exception.BlueskyException;
 import io.github.luversof.boot.uuid.UuidGenerator;
@@ -64,6 +65,7 @@ public class MmbakImportService {
   private final UuidGenerator uuidGenerator;
   private final BookAccess bookAccess;
   private final MessageSource messageSource;
+  private final TransactionTemplate transactionTemplate;
 
   public MmbakImportService(
       AssetRepository assetRepository,
@@ -72,7 +74,8 @@ public class MmbakImportService {
       JdbcAggregateOperations jdbcAggregateOperations,
       UuidGenerator uuidGenerator,
       BookAccess bookAccess,
-      MessageSource messageSource) {
+      MessageSource messageSource,
+      @Qualifier("bookkeepingTransactionManager") PlatformTransactionManager transactionManager) {
     this.assetRepository = assetRepository;
     this.categoryRepository = categoryRepository;
     this.externalIdQuery = externalIdQuery;
@@ -80,14 +83,23 @@ public class MmbakImportService {
     this.uuidGenerator = uuidGenerator;
     this.bookAccess = bookAccess;
     this.messageSource = messageSource;
+    this.transactionTemplate = new TransactionTemplate(transactionManager);
   }
 
-  /** dryRun 이면 같은 계산을 하고 롤백한다. */
-  @Transactional(transactionManager = "bookkeepingTransactionManager")
+  /** dryRun 이면 같은 계산을 하고 롤백한다. 올린 파일은 트랜잭션 밖에서 읽는다 - 읽기가 오래 걸려도 DB 연결을 잡지 않는다. */
   public MmbakImportResult importFile(UUID bookId, UUID userId, Path file, boolean dryRun) {
     bookAccess.requireOwner(bookId, userId);
     var data = Mmbak.read(file);
+    return transactionTemplate.execute(status -> {
+      var result = sync(bookId, userId, data, dryRun);
+      if (dryRun) {
+        status.setRollbackOnly();
+      }
+      return result;
+    });
+  }
 
+  private MmbakImportResult sync(UUID bookId, UUID userId, Mmbak.Data data, boolean dryRun) {
     var assetCounts = new Tally();
     var assets = syncAssets(bookId, data.assets(), assetCounts);
     var categoryCounts = new Tally();
@@ -96,9 +108,6 @@ public class MmbakImportService {
     syncEntries(bookId, userId, data.entries(), assets, categories, entryCounts);
     var dayChange = syncMonthStartDay(bookId, data.monthStartDay());
 
-    if (dryRun) {
-      TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-    }
     return new MmbakImportResult(
         dryRun, assetCounts.counts(), categoryCounts.counts(), entryCounts.counts(), dayChange);
   }
@@ -139,7 +148,9 @@ public class MmbakImportService {
     for (var s : sources) {
       var current = byExternalId.get(s.externalId());
       if (current == null) {
-        current = takeSameName(linkable, a -> a.name().equals(s.name()));
+        // 가져오는 금액은 늘 CURRENCY 다 - 이름이 같아도 외화 자산에는 잇지 않는다
+        current =
+            takeSameName(linkable, a -> a.name().equals(s.name()) && a.currency().equals(CURRENCY));
         if (current != null) {
           externalIdQuery.setExternalId(Table.ASSET, current.id(), s.externalId());
           tally.linked++;

@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -16,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.sqlite.ProgressHandler;
 import org.sqlite.SQLiteConfig;
 
 import net.luversof.api.bookkeeping.constant.AssetKind;
@@ -100,19 +102,51 @@ final class Mmbak {
       List<SourceEntry> entries,
       Integer monthStartDay) {}
 
+  /** 올린 파일을 읽는 시간의 상한. */
+  private static final Duration READ_LIMIT = Duration.ofSeconds(30);
+
   private Mmbak() {}
 
-  /** 파일을 읽기 전용으로 연다. SQLite 가 아니거나 테이블 · 칼럼이 없으면 MMBAK_FILE_INVALID. */
+  /** 파일을 읽기 전용으로 연다. SQLite 가 아니거나 테이블 · 칼럼이 없거나 너무 오래 걸리면 MMBAK_FILE_INVALID. */
   static Data read(Path file) {
+    return read(file, READ_LIMIT);
+  }
+
+  static Data read(Path file, Duration limit) {
     var config = new SQLiteConfig();
     config.setReadOnly(true);
     try (var connection =
         DriverManager.getConnection(
             "jdbc:sqlite:" + file.toAbsolutePath(), config.toProperties())) {
+      // Statement.setQueryTimeout 은 이 드라이버에서 잠금 대기 시간일 뿐이라 도는 조회를 끊지 못한다
+      long deadline = System.nanoTime() + limit.toNanos();
+      ProgressHandler.setHandler(
+          connection,
+          1000,
+          new ProgressHandler() {
+            @Override
+            protected int progress() {
+              return System.nanoTime() - deadline > 0 ? 1 : 0;
+            }
+          });
+      requireNoView(connection);
       return read(connection);
     } catch (SQLException e) {
       throw BookkeepingErrorCode.MMBAK_FILE_INVALID.exception();
     }
+  }
+
+  /** 읽는 테이블 이름을 단 뷰는 행을 끝없이 만들 수 있어 읽기 전에 거른다. */
+  private static void requireNoView(Connection connection) throws SQLException {
+    query(
+        connection,
+        """
+        SELECT 1 FROM sqlite_master WHERE type = 'view'
+           AND UPPER(name) IN ('ZASSETGROUP', 'ZINOUTCOME', 'ZASSET', 'ZCATEGORY', 'ZETC')
+        """,
+        rs -> {
+          throw BookkeepingErrorCode.MMBAK_FILE_INVALID.exception();
+        });
   }
 
   private static Data read(Connection connection) throws SQLException {
