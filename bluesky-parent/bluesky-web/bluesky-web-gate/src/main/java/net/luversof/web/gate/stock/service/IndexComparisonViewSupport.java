@@ -4,12 +4,12 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
@@ -54,13 +54,14 @@ public class IndexComparisonViewSupport {
         .toList();
   }
 
-  /** 표의 연도 열. */
+  /** 표의 연도 열. 좁은 화면에서도 최근 해가 먼저 보이게 거꾸로. */
   public List<Integer> years(Comparison comparison) {
-    return List.copyOf(
-        comparison.items().stream()
-            .flatMap(item -> item.years().stream())
-            .map(YearReturn::year)
-            .collect(Collectors.toCollection(TreeSet::new)));
+    return comparison.items().stream()
+        .flatMap(item -> item.years().stream())
+        .map(YearReturn::year)
+        .distinct()
+        .sorted(Comparator.reverseOrder())
+        .toList();
   }
 
   public static YearReturn yearOf(Item item, int year) {

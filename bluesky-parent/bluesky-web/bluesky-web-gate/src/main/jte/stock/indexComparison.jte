@@ -46,36 +46,37 @@
 
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), help = MessageUtil.getMessage("stock.indexComparison.money.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.money.accounts")}</th>
+					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.gap")}</th>
+					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.profit")}</th>
+					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.indexProfit")}</th>
 					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.paid")}</th>
 					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.received")}</th>
 					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.value")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.profit")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.indexProfit")}</th>
-					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.indexComparison.money.gap")}</th>
+					<th scope="col">${MessageUtil.getMessage("stock.indexComparison.money.accounts")}</th>
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
 							<td class="min-w-40">${item.name()}</td>
-							<td class="min-w-32 text-xs text-base-content/70">${String.join(", ", item.money().accountNames())}</td>
+							@template._components.ui.amountCell(value = item.money().gap(), signed = true, bold = true)
+							@template._components.ui.amountCell(value = item.money().profit(), signed = true)
+							@template._components.ui.amountCell(value = item.money().indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = item.money().paid())
 							@template._components.ui.amountCell(value = item.money().received())
 							@template._components.ui.amountCell(value = item.money().value())
-							@template._components.ui.amountCell(value = item.money().profit(), signed = true)
-							@template._components.ui.amountCell(value = item.money().indexProfit(), signed = true)
-							@template._components.ui.amountCell(value = item.money().gap(), signed = true, bold = true)
+							<td class="min-w-32 text-xs text-base-content/70">${String.join(", ", item.money().accountNames())}</td>
 						</tr>
 					@endfor
 				`, foot = @`
 					@for(var group : groups)
 						<tr>
-							<th scope="row" colspan="2">${StockViewSupport.msg("stock.indexComparison.money.total", StockIndexComparisonLabelUtil.kind(group.kind()))}</th>
+							<th scope="row">${StockViewSupport.msg("stock.indexComparison.money.total", StockIndexComparisonLabelUtil.kind(group.kind()))}</th>
+							@template._components.ui.amountCell(value = group.total().gap(), signed = true, bold = true)
+							@template._components.ui.amountCell(value = group.total().profit(), signed = true)
+							@template._components.ui.amountCell(value = group.total().indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = group.total().paid())
 							@template._components.ui.amountCell(value = group.total().received())
 							@template._components.ui.amountCell(value = group.total().value())
-							@template._components.ui.amountCell(value = group.total().profit(), signed = true)
-							@template._components.ui.amountCell(value = group.total().indexProfit(), signed = true)
-							@template._components.ui.amountCell(value = group.total().gap(), signed = true, bold = true)
+							<td></td>
 						</tr>
 					@endfor
 				`)
@@ -104,16 +105,16 @@
 					@endfor
 				`)
 
-				<div id="trend" class="space-y-3">
-					<%-- 기간 단추는 그래프 바로 위: 고른 결과가 아래에 보인다 --%>
-					<nav class="flex flex-wrap items-center gap-2" aria-label="${MessageUtil.getMessage("stock.indexComparison.trend.period")}">
-						@for(Integer option : IndexComparisonViewSupport.CHART_MONTHS)
-							<a href="/stock/index-comparison?months=${String.valueOf(option)}#trend" class="btn btn-sm ${option == months ? "btn-primary" : "btn-outline"}" aria-current="${option == months ? "true" : null}">${StockViewSupport.msg("stock.indexComparison.months", String.valueOf(option))}</a>
-						@endfor
-					</nav>
+				<div>
 					@if(trend != null)
 						!{String trendTitle = StockViewSupport.msg("stock.indexComparison.trend.title", String.valueOf(months));}
-						@template._components.ui.chartCard(id = "indexTrend", title = trendTitle, tip = MessageUtil.getMessage("stock.indexComparison.trend.tip"), chart = @`<canvas class="amount-chart" data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(trend.data())}" role="img" aria-label="${trendTitle}"></canvas>`)
+						@template._components.ui.chartCard(id = "indexTrend", title = trendTitle, tip = MessageUtil.getMessage("stock.indexComparison.trend.tip"), controls = @`
+					<nav class="flex flex-wrap items-center gap-2" aria-label="${MessageUtil.getMessage("stock.indexComparison.trend.period")}">
+						@for(Integer option : IndexComparisonViewSupport.CHART_MONTHS)
+							<a href="/stock/index-comparison?months=${String.valueOf(option)}#indexTrend" class="btn btn-sm ${option == months ? "btn-primary" : "btn-outline"}" aria-current="${option == months ? "true" : null}">${StockViewSupport.msg("stock.indexComparison.months", String.valueOf(option))}</a>
+						@endfor
+					</nav>
+						`, chart = @`<canvas class="amount-chart" data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(trend.data())}" role="img" aria-label="${trendTitle}"></canvas>`)
 						@if(!trend.excluded().isEmpty())
 							<p class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.trend.excluded", String.join(", ", trend.excluded()))}</p>
 						@endif
