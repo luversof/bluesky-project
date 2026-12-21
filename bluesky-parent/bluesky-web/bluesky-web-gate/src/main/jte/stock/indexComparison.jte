@@ -60,7 +60,7 @@
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
-							<td class="min-w-40">
+							<td class="min-w-48">
 								<div>${item.name()}</div>
 								<div class="text-xs text-base-content/60">${String.join(", ", item.money().accountNames())}</div>
 							</td>

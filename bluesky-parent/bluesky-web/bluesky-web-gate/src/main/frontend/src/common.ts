@@ -2532,11 +2532,15 @@ function sectionAnchorId(element: Element, index: number): string {
 	return id;
 }
 
-/** 화면 위에 붙는 제목(.sticky-card-title)으로 뛰면 이미 보인다고 여겨 움직이지 않는다. 그 제목만 거느린 상자로 뛴다. */
+/** 화면 위에 붙는 제목(.sticky-card-title)으로 뛰면 이미 보인다고 여겨 움직이지 않는다. 그 제목의 표를 담은 상자로 뛴다. */
 function sectionJumpTarget(element: Element): Element {
-	const parent = element.parentElement;
-	if (!parent || !element.matches || !element.matches("h2, h3") || parent.id === "mainContent") return element;
-	return parent.querySelectorAll("h2, h3").length === 1 && parent.querySelector("table") ? parent : element;
+	if (!element.matches || !element.matches("h2, h3")) return element;
+	for (let scope = element.parentElement; scope && scope.id !== "mainContent"; scope = scope.parentElement) {
+		const table = scope.querySelector("table");
+		if (scope.querySelector("h2, h3") !== element || scope.querySelector("canvas")) return element;
+		if (table) return holdsOnlyTable(scope, table) ? scope : element;
+	}
+	return element;
 }
 
 function buildSectionNav(sections: Element[], label: string): HTMLElement | null {
@@ -2717,17 +2721,22 @@ function verticalClip(el: Element): { clips: boolean; scrolls: boolean } {
 	return { clips, scrolls: clips && overflow !== "hidden" && el.scrollHeight > el.clientHeight + 2 };
 }
 
-/** 표 바로 앞의 제목 줄. 제목 하나가 여러 내용을 거느리면 그 표만의 제목이 아니므로 null. */
+/** 이 상자에 내용이 표 하나뿐인지. 다른 표나 그래프도 있으면 제목이 그 표만의 것이 아니다. */
+function holdsOnlyTable(scope: Element, table: Element): boolean {
+	return Array.from(scope.querySelectorAll("table, canvas")).every((el) => table.contains(el));
+}
+
+/**
+ * 표의 제목 줄: 그 표만 담은 가장 가까운 상자의 첫 제목. 제목과 표 사이에는 검색 줄이나 숨은 선택 요약이 끼기도 하고
+ * 거기에도 제목이 있어(자산 현황 · 매매 내역) 표 바로 앞 제목을 집으면 엉뚱한 줄이 붙는다.
+ */
 function tableTitleRow(box: Element, main: Element): HTMLElement | null {
-	for (let el: Element | null = box; el && el !== main; el = el.parentElement) {
-		for (let row = el.previousElementSibling; row; row = row.previousElementSibling) {
-			const heads = row.matches("h2, h3") ? 1 : row.querySelectorAll("h2, h3").length;
-			if (heads > 0) {
-				const alone = heads === 1 && row.parentElement!.querySelectorAll("h2, h3").length === 1;
-				return alone || row.querySelector(":scope > .card-title") ? (row as HTMLElement) : null;
-			}
-			if (row.querySelector("table, canvas")) return null;
-		}
+	const table = box.querySelector(":scope > table");
+	for (let scope: Element | null = box.parentElement; table && scope && scope !== main; scope = scope.parentElement) {
+		const head = scope.querySelector("h2, h3");
+		if (!head) continue;
+		if (box.contains(head) || !holdsOnlyTable(scope, table) || !(head.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING)) return null;
+		return (Array.from(scope.children).find((el) => el.contains(head)) as HTMLElement) || null;
 	}
 	return null;
 }

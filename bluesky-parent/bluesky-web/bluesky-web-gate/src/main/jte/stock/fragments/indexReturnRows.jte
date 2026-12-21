@@ -34,7 +34,7 @@
 	@for(ReturnCell cell : cells)
 		<td class="whitespace-nowrap py-1 text-right font-semibold tabular-nums">
 			${cell == null ? "-" : pct.apply(cell.total())}
-			@if(cell != null && cell.from() != null)<div class="text-xs font-normal text-base-content/60">${StockViewSupport.msg("stock.indexComparison.cell.from", cell.from().toString())}</div>@endif
+			@if(cell != null && cell.from() != null)<div class="text-2xs font-normal text-base-content/60">${StockViewSupport.msg("stock.indexComparison.cell.from", cell.from().toString())}</div>@endif
 		</td>
 	@endfor
 </tr>
