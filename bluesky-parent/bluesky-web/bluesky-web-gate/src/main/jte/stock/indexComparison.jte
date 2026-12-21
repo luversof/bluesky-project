@@ -18,6 +18,8 @@
 
 <%-- 판 적이 없으면 "-" 만 늘어서는 열이라 뺀다 --%>
 !{boolean anySold = groups.stream().anyMatch(group -> group.total().sold().signum() != 0);}
+<%-- 투자 규모가 다른 종목끼리 견줄 수 있게 산 금액 대비 비율을 붙인다 --%>
+!{java.util.function.BiFunction<BigDecimal, BigDecimal, String> ofPaid = (amount, paid) -> paid.signum() <= 0 ? null : StockViewSupport.msg("stock.indexComparison.money.ofPaid", StockFormatUtil.signedPct(100 * amount.doubleValue() / paid.doubleValue(), 1));}
 !{java.util.function.Function<BigDecimal, String> plainPct = v -> v == null ? "-" : StockFormatUtil.pct(v.doubleValue(), 0);}
 
 @template._layout.stockLayout(
@@ -68,9 +70,9 @@
 							</th>
 							@template._components.ui.amountCell(value = item.money().priceProfit(), signed = true)
 							@template._components.ui.amountCell(value = item.money().dividends(), signed = true)
-							@template._components.ui.amountCell(value = item.money().profit(), signed = true, bold = true)
+							@template._components.ui.amountCell(value = item.money().profit(), signed = true, bold = true, note = ofPaid.apply(item.money().profit(), item.money().paid()))
 							@template._components.ui.amountCell(value = item.money().indexProfit(), signed = true)
-							@template._components.ui.amountCell(value = item.money().gap(), signed = true, bold = true)
+							@template._components.ui.amountCell(value = item.money().gap(), signed = true, bold = true, note = ofPaid.apply(item.money().gap(), item.money().paid()))
 							@template._components.ui.amountCell(value = item.money().paid())
 							@if(anySold)
 								@template._components.ui.amountCell(value = item.money().sold())
@@ -84,9 +86,9 @@
 							<th scope="row" class="sticky left-0 z-1 bg-base-100">${StockViewSupport.msg("stock.indexComparison.money.total", StockIndexComparisonLabelUtil.kind(group.kind()))}</th>
 							@template._components.ui.amountCell(value = group.total().priceProfit(), signed = true)
 							@template._components.ui.amountCell(value = group.total().dividends(), signed = true)
-							@template._components.ui.amountCell(value = group.total().profit(), signed = true, bold = true)
+							@template._components.ui.amountCell(value = group.total().profit(), signed = true, bold = true, note = ofPaid.apply(group.total().profit(), group.total().paid()))
 							@template._components.ui.amountCell(value = group.total().indexProfit(), signed = true)
-							@template._components.ui.amountCell(value = group.total().gap(), signed = true, bold = true)
+							@template._components.ui.amountCell(value = group.total().gap(), signed = true, bold = true, note = ofPaid.apply(group.total().gap(), group.total().paid()))
 							@template._components.ui.amountCell(value = group.total().paid())
 							@if(anySold)
 								@template._components.ui.amountCell(value = group.total().sold())
@@ -100,9 +102,9 @@
 							<th scope="row" class="sticky left-0 z-1 bg-base-100">${MessageUtil.getMessage("stock.indexComparison.money.totalAll")}</th>
 							@template._components.ui.amountCell(value = all.priceProfit(), signed = true)
 							@template._components.ui.amountCell(value = all.dividends(), signed = true)
-							@template._components.ui.amountCell(value = all.profit(), signed = true, bold = true)
+							@template._components.ui.amountCell(value = all.profit(), signed = true, bold = true, note = ofPaid.apply(all.profit(), all.paid()))
 							@template._components.ui.amountCell(value = all.indexProfit(), signed = true)
-							@template._components.ui.amountCell(value = all.gap(), signed = true, bold = true)
+							@template._components.ui.amountCell(value = all.gap(), signed = true, bold = true, note = ofPaid.apply(all.gap(), all.paid()))
 							@template._components.ui.amountCell(value = all.paid())
 							@if(anySold)
 								@template._components.ui.amountCell(value = all.sold())

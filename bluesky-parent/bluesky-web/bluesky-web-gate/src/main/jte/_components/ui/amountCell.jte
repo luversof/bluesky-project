@@ -7,6 +7,7 @@
 @param String tdClass = "text-right tabular-nums"
 @param boolean zeroAsDash = true
 @param boolean bold = false
+@param String note = null
 
 <%--
     표의 금액 칸 하나.
@@ -22,6 +23,7 @@
     25곳 모두 셀 안에 이 표시 하나뿐이라 안 보이면 빈 칸으로 읽힌다). /60 으로 올려 라이트 4.94 · 다크 6.00.
     axe 는 이걸 잡지 못했다 - 대비 검사는 캔버스로 색을 해석하는 프로브로 따로 돌린다.
       signed        부호가 뜻을 바꾸는 값(손익)에만 붙인다. 나간 돈에 + 를 붙이면 번 돈처럼 읽힌다
+      note          금액 아래 작은 글자로 붙일 보조 설명(예: 산 금액 대비 비율). 표 정렬은 첫 줄만 읽는다
       zeroAsDash    합계처럼 0 자체가 답인 자리에서는 꺼서 ₩0 을 적을 수 있다
 --%>
 !{
@@ -42,5 +44,8 @@
         <%-- 0 에는 부호를 붙이지 않는다 - 방향이 없는 값에 "+" 를 달면 "0 원 벌었다" 처럼 읽힌다
              (실측 2026-09-11: 자산 성장에 "+₩0" 한 곳). StockFormatUtil.signedWon 과 같은 규칙. --%>
         <span class="amount-value ${bold ? "font-semibold " : ""}${amountCellClass}">${signed && amountCellValue.signum() != 0 ? (amountCellUp ? "+" : "-") : ""}&#8361;${amountCellFormat.format(signed ? amountCellValue.abs() : amountCellValue)}</span>
+    @endif
+    @if(note != null)
+        <div class="whitespace-nowrap text-xs text-base-content/60">${note}</div>
     @endif
 </td>
