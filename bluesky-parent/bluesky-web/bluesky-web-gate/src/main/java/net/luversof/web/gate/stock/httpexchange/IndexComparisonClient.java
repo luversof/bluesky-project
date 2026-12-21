@@ -72,6 +72,7 @@ public interface IndexComparisonClient {
       BigDecimal totalReturnPct,
       BigDecimal indexTotalReturnPct,
       Split totalSplit,
+      BigDecimal indexLeftPct,
       BigDecimal maxDrawdownPct,
       BigDecimal indexMaxDrawdownPct,
       BigDecimal upCapturePct,

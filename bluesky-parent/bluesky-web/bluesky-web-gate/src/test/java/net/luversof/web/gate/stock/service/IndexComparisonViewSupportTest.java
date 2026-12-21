@@ -53,6 +53,45 @@ class IndexComparisonViewSupportTest {
   }
 
   @Test
+  void 일억을_넣고_배당을_모두_썼을_때_남는_돈을_낸다() {
+    // 시세 -20%, 배당 12%, 1년. 1억 -> 8,000만 남고 1,200만(한 달 100만)을 썼다.
+    var item =
+        new Item(
+            "A00001",
+            "견본A",
+            "REIT",
+            LocalDate.parse("2023-01-01"),
+            null,
+            null,
+            new Split(new BigDecimal("-20"), new BigDecimal("12")),
+            new BigDecimal("130.5"),
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            List.of(),
+            List.of(),
+            List.of(),
+            null);
+
+    var living = IndexComparisonViewSupport.living(item, LocalDate.parse("2024-01-01"));
+
+    assertThat(living.spent()).isEqualTo(12_000_000);
+    assertThat(living.monthly()).isBetween(1_000_000L, 1_001_000L);
+    assertThat(living.left()).isEqualTo(80_000_000);
+    assertThat(living.indexLeft()).isEqualTo(130_500_000);
+    assertThat(
+            IndexComparisonViewSupport.living(
+                item("견본B", "REIT", List.of()), LocalDate.parse("2024-01-01")))
+        .isNull();
+  }
+
+  @Test
   void 종목_이력이_없는_기간은_지수만_남는다() {
     var cell = IndexComparisonViewSupport.ReturnCell.of(null, null, new BigDecimal("50"));
 
@@ -143,6 +182,7 @@ class IndexComparisonViewSupportTest {
         "A00001",
         name,
         kind,
+        null,
         null,
         null,
         null,

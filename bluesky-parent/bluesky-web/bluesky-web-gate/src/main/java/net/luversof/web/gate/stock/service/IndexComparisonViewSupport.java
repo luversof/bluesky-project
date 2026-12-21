@@ -3,6 +3,7 @@ package net.luversof.web.gate.stock.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -236,6 +237,27 @@ public class IndexComparisonViewSupport {
   private static Map<String, Object> series(
       String label, String type, int color, List<BigDecimal> values) {
     return Map.of("color", color, "label", label, "type", type, "values", values);
+  }
+
+  /** 1억 원을 넣고 배당을 모두 썼을 때(원). 지수 쪽은 같은 날 같은 금액을 팔아 쓴다. */
+  public record Living(long spent, long monthly, long left, long indexLeft) {}
+
+  /** 자료가 모자라면 null. */
+  public static Living living(Item item, LocalDate asOf) {
+    if (item.totalSplit() == null || item.indexLeftPct() == null || item.startDate() == null) {
+      return null;
+    }
+    long spent = wonOfHundredMillion(item.totalSplit().payoutPct());
+    double months = ChronoUnit.DAYS.between(item.startDate(), asOf) * 12 / 365.25;
+    return new Living(
+        spent,
+        Math.round(spent / Math.max(months, 1)),
+        wonOfHundredMillion(item.totalSplit().pricePct().add(BigDecimal.valueOf(100))),
+        wonOfHundredMillion(item.indexLeftPct()));
+  }
+
+  private static long wonOfHundredMillion(BigDecimal pct) {
+    return pct.movePointRight(6).setScale(0, RoundingMode.HALF_UP).longValueExact();
   }
 
   /** stock-charts.ts 의 SeriesChartData. */

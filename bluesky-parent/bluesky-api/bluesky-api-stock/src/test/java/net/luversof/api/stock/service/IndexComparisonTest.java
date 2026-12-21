@@ -58,6 +58,27 @@ class IndexComparisonTest {
   }
 
   @Test
+  void 배당만큼_지수를_팔아_썼다면_남는_돈을_낸다() {
+    // 배당락일 1/9 에 지수는 2 배다. 첫 돈의 10% 를 팔면 0.05 좌가 줄고, 남은 0.95 좌가 4 배가 되어 380.
+    var prices = prices("2025-01-08", 1000, "2025-01-09", 900, "2025-01-10", 990);
+    var index = series("2025-01-08", 1.0, "2025-01-09", 2.0, "2025-01-10", 4.0);
+    LocalDate from = LocalDate.parse("2025-01-08");
+    LocalDate to = LocalDate.parse("2025-01-10");
+
+    assertThat(
+            IndexComparisonCalculator.indexLeftPct(
+                prices, List.of(payout("2025-01-10", 100)), index, from, to))
+        .isEqualByComparingTo("380");
+    assertThat(
+            IndexComparisonCalculator.indexLeftPct(
+                prices, List.of(payout("2025-01-10", 3000)), index, from, to))
+        .isEqualByComparingTo("0");
+    assertThat(
+            IndexComparisonCalculator.indexLeftPct(prices, List.of(), index, from.minusDays(1), to))
+        .isNull();
+  }
+
+  @Test
   void 지급_이력이_늦게_시작하면_그날부터_견준다() {
     var prices = prices("2024-01-02", 1000, "2024-07-01", 800, "2024-07-31", 880);
 

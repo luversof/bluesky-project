@@ -163,6 +163,35 @@
 				`)
 				</div>
 
+				<div id="indexLiving" data-page-section="${MessageUtil.getMessage("stock.indexComparison.living.nav")}">
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.living.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.living.help"), bodyClass = "p-4", cssClass = "", head = @`
+					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.spent")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.left")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.indexLeft")}</th>
+					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.gap")}</th>
+				`, rows = @`
+					@for(var item : comparison.items())
+						!{var living = IndexComparisonViewSupport.living(item, comparison.asOf());}
+						@if(living != null)
+							<tr>
+								<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">
+									<div>${item.name()}</div>
+									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.living.since", item.startDate().toString())}</div>
+								</th>
+								<td class="whitespace-nowrap text-right tabular-nums">
+									<div>${StockFormatUtil.fullKrw(living.spent())}</div>
+									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.living.monthly", StockFormatUtil.compactKrw(living.monthly()))}</div>
+								</td>
+								<td class="whitespace-nowrap text-right tabular-nums">${StockFormatUtil.fullKrw(living.left())}</td>
+								<td class="whitespace-nowrap text-right tabular-nums">${StockFormatUtil.fullKrw(living.indexLeft())}</td>
+								<td class="whitespace-nowrap text-right font-semibold tabular-nums ${StockFormatUtil.amountTone(living.left() - living.indexLeft())}">${StockFormatUtil.signedWon(living.left() - living.indexLeft())}</td>
+							</tr>
+						@endif
+					@endfor
+				`)
+				</div>
+
 				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.follow.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>

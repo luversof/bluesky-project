@@ -111,6 +111,38 @@ final class IndexComparisonCalculator {
         pct(payout.doubleValue() / basePrice));
   }
 
+  /**
+   * 지수에 같은 돈을 넣고 종목이 배당을 줄 때마다 같은 금액을 팔아 썼다면 남는 돈(첫 돈 = 100). 바닥나면 0, 이력이 from 을 덮지 못하면 null.
+   *
+   * <p>종목에 남는 돈은 시세 수익률({@link #split})이 그대로 답이다.
+   */
+  static BigDecimal indexLeftPct(
+      List<StockDailyClosePrice> rawAsc,
+      List<PayoutPoint> payouts,
+      NavigableMap<LocalDate, Double> index,
+      LocalDate from,
+      LocalDate to) {
+    StockDailyClosePrice base = PeriodReturnCalculator.lastOnOrBefore(rawAsc, from);
+    var indexBase = index.floorEntry(from);
+    var indexLast = index.floorEntry(to);
+    if (base == null || indexBase == null || indexLast == null) {
+      return null;
+    }
+    double basePrice = base.closePrice().doubleValue();
+    double units = 1 / indexBase.getValue();
+    for (PayoutPoint payout : payouts) {
+      if (payout.recordDate() == null || payout.amountPerShare() == null) {
+        continue;
+      }
+      LocalDate exDate = PeriodReturnCalculator.exDividendDate(payout.recordDate());
+      if (exDate.isAfter(base.tradeDate()) && !exDate.isAfter(to)) {
+        units -=
+            payout.amountPerShare().doubleValue() / basePrice / index.floorEntry(exDate).getValue();
+      }
+    }
+    return pct(Math.max(units, 0) * indexLast.getValue());
+  }
+
   /** 해마다의 수익률. 상장한 해는 첫날부터 세고 partial 로 표시한다. */
   static List<YearReturn> years(
       NavigableMap<LocalDate, Double> series,

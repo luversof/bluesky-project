@@ -183,6 +183,8 @@ public class IndexComparisonService {
               IndexComparisonCalculator.returnPct(series, start, asOf),
               IndexComparisonCalculator.returnPct(indexSeries, start, asOf),
               splitOf.apply(start, asOf),
+              IndexComparisonCalculator.indexLeftPct(
+                  itemPrices, payoutPoints, indexSeries, start, asOf),
               IndexComparisonCalculator.maxDrawdownPct(series),
               IndexComparisonCalculator.maxDrawdownPct(indexSeries.tailMap(start, true)),
               IndexComparisonCalculator.capturePct(series, indexSeries, true),

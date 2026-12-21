@@ -62,6 +62,7 @@ public record IndexComparisonResponse(
   /**
    * @param kind COVERED_CALL · REIT · OTHER
    * @param startDate 비교를 시작한 날(상장일, 지급 이력이 늦게 시작하면 그 첫 기준일)
+   * @param indexLeftPct 지수에 같은 돈을 넣고 종목이 배당을 줄 때마다 같은 금액을 팔아 썼다면 남는 돈(첫 돈 = 100)
    * @param upCapturePct 지수가 오른 주에 따라 오른 비율, downCapturePct 는 내린 주에 따라 내린 비율
    * @param currentDrawdownPct 고점에서 지금까지 내린 폭
    * @param holdYear 12 개월씩 들고 있었을 때 지수와의 비교. 이력이 짧으면 null
@@ -76,6 +77,7 @@ public record IndexComparisonResponse(
       BigDecimal totalReturnPct,
       BigDecimal indexTotalReturnPct,
       Split totalSplit,
+      BigDecimal indexLeftPct,
       BigDecimal maxDrawdownPct,
       BigDecimal indexMaxDrawdownPct,
       BigDecimal upCapturePct,
