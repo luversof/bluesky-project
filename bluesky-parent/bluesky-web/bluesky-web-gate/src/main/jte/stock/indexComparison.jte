@@ -191,7 +191,10 @@
 							!{var change = item.payoutChange();}
 							!{Long net = IndexComparisonViewSupport.netMonthlyOfHundredMillion(item);}
 							<tr>
-								<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">${item.name()}</th>
+								<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">
+									<div>${item.name()}</div>
+									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.latest", item.latestPayoutDate().toString())}</div>
+								</th>
 								<td class="whitespace-nowrap text-right tabular-nums">
 									<div>&#8361;${StockFormatUtil.wonFormat().format(IndexComparisonViewSupport.monthlyOfHundredMillion(change))}</div>
 									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.annual", StockFormatUtil.pct(change.monthlyYieldPct().doubleValue() * 12, 1))}</div>
@@ -230,8 +233,6 @@
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.drawdown")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.current")}</th>
 					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.hold")}</th>
-					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.taxable")}</th>
-					<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.follow.latestPayout")}</th>
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
@@ -254,8 +255,6 @@
 									-
 								@endif
 							</td>
-							<td class="text-right tabular-nums">${plainPct.apply(item.taxableRatioPct())}</td>
-							<td class="whitespace-nowrap text-right tabular-nums">${item.latestPayoutDate() != null ? item.latestPayoutDate().toString() : "-"}</td>
 						</tr>
 					@endfor
 				`)
