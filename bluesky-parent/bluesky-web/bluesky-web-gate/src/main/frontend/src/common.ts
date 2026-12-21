@@ -4449,33 +4449,9 @@ document.addEventListener("click", (event) => {
 
 const ROW_DETAIL_KEY = "table-row-detail";
 
-/** 묶음마다 이름 칸이 놓일 첫 줄과 줄 수. 이름 칸이 숨긴 줄에 있으면 이름까지 사라진다. */
-function rowGroupSpans(rows: { start: boolean; detail: boolean }[], show: boolean): { start: number; first: number; span: number }[] {
-	const groups: { start: number; first: number; span: number }[] = [];
-	rows.forEach((row, index) => {
-		if (row.start) groups.push({ start: index, first: -1, span: 0 });
-		const group = groups[groups.length - 1];
-		if (!group || (row.detail && !show)) return;
-		if (group.first < 0) group.first = index;
-		group.span++;
-	});
-	return groups;
-}
-
 function applyRowDetail(show: boolean): void {
 	document.querySelectorAll<HTMLInputElement>("[data-row-detail-toggle]").forEach((box) => { box.checked = show; });
-	document.querySelectorAll<HTMLTableSectionElement>("tbody:has(> tr[data-row-group])").forEach((body) => {
-		const rows = Array.from(body.rows);
-		const heads = rows.map((row) => row.querySelector<HTMLTableCellElement>(':scope > th[scope="rowgroup"]'));
-		rowGroupSpans(rows.map((row) => ({ start: row.hasAttribute("data-row-group"), detail: row.hasAttribute("data-row-detail") })), show).forEach((group, i, all) => {
-			const end = i + 1 < all.length ? all[i + 1].start : rows.length;
-			const head = heads.slice(group.start, end).find((cell) => cell != null);
-			if (!head || group.first < 0) return;
-			head.rowSpan = group.span;
-			rows[group.first].prepend(head);
-		});
-		rows.forEach((row) => { row.hidden = !show && row.hasAttribute("data-row-detail"); });
-	});
+	document.querySelectorAll<HTMLElement>("tr[data-row-detail]").forEach((row) => { row.hidden = !show; });
 }
 
 document.addEventListener("change", (event) => {

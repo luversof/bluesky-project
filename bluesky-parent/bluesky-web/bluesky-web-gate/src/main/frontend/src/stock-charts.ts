@@ -947,6 +947,41 @@ const focusLinePlugin = {
 	},
 };
 
+/**
+ * 계열이 많은 차트의 범례를 그림 밖에 단추로 둔다. 그림 안 범례는 좁은 화면에서 네 개만 남기고 잘려(COMPACT_LEGEND_ITEMS)
+ * 어느 선이 무엇인지 알 수 없고, 넓은 화면에서도 그래프 자리를 먹는다. 누르면 켜고 끄고, 올리면 그 계열을 또렷하게 한다.
+ */
+function appendSeriesLegend(box: Element, chart: any): void {
+	const old = box.nextElementSibling;
+	if (old && old.classList.contains("series-legend")) old.remove();
+	const legend = document.createElement("div");
+	legend.className = "series-legend";
+	chart.data.datasets.forEach((ds: any, i: number) => {
+		const button = document.createElement("button");
+		button.type = "button";
+		button.setAttribute("aria-pressed", "true");
+		const swatch = document.createElement("span");
+		swatch.className = ds.type === "line" ? "series-legend-line" : "series-legend-box";
+		swatch.style.backgroundColor = ds.borderColor;
+		button.append(swatch, ds.label);
+		button.addEventListener("click", () => {
+			const show = !chart.isDatasetVisible(i);
+			chart.setDatasetVisibility(i, show);
+			button.setAttribute("aria-pressed", String(show));
+			chart.setActiveElements([]);
+			chart.update();
+		});
+		const focus = (on: boolean) => {
+			chart.setActiveElements(on && chart.isDatasetVisible(i) ? [{ datasetIndex: i, index: ds.data.length - 1 }] : []);
+			chart.draw();
+		};
+		button.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") focus(true); });
+		button.addEventListener("pointerleave", () => focus(false));
+		legend.appendChild(button);
+	});
+	box.after(legend);
+}
+
 /** 칸마다 막대 · 선 계열. 색은 팔레트 번호(없으면 계열 순서). 값 null 은 칸을 비운다. 선 계열은 막대 위에 겹친다. */
 function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, links?: (string | null)[] | null) {
 	// 세로축은 짧게(1.2억 · 3,500만) - 전체 금액은 칸에 올리면 툴팁으로 본다. compactNumber 는 10억부터 소수를 버려
@@ -964,6 +999,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 	}
 	const split = data.lower !== undefined;
 	const onlyLines = data.series.every((x) => x.type === "line");
+	const legendBox = data.series.length > COMPACT_LEGEND_ITEMS ? canvas.closest(".chart-box") : null;
 	const scales: Record<string, any> = {
 		// Chart.js 는 먼저 적은 축을 아래 칸에 놓는다 - lower 가 y 보다 앞이어야 한다(2026-12-17 순서를 바꿨다가 위아래가 뒤집혔다)
 		...(split && {
@@ -989,7 +1025,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 			ticks: { callback: (v: number) => (data.percent ? v + "%" : compact.format(v)) },
 		}),
 	};
-	return new Chart(canvas, {
+	const chart = new Chart(canvas, {
 		type: "bar",
 		data: {
 			labels: data.labels,
@@ -1024,7 +1060,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 			...linkOptions(links),
 			plugins: {
 				a11ySummary: { unit: data.percent ? "%" : "" },
-				legend: legendStyle({ display: data.series.length > 1 }),
+				legend: legendStyle({ display: data.series.length > 1 && !legendBox }),
 				tooltip: {
 					callbacks: {
 						label: (c: any) => {
@@ -1038,6 +1074,8 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 		},
 		plugins: onlyLines && data.series.length > 1 ? [focusLinePlugin] : [],
 	});
+	if (legendBox) appendSeriesLegend(legendBox, chart);
+	return chart;
 }
 StockCharts.createSeriesChart = createSeriesChart;
 

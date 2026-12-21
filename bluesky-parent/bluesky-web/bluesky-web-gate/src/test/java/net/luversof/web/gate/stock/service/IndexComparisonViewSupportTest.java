@@ -50,12 +50,11 @@ class IndexComparisonViewSupportTest {
     // 시세 1 + 배당 2 + 재투자 7 = 총수익률 10, 지수 20 보다 10 낮다.
     assertThat(cells.get(1).reinvest()).isEqualByComparingTo("7");
     assertThat(cells.get(1).gap()).isEqualByComparingTo("-10");
-    assertThat(cells.get(1).from()).isNull();
   }
 
   @Test
   void 종목_이력이_없는_기간은_지수만_남는다() {
-    var cell = IndexComparisonViewSupport.ReturnCell.of(null, null, new BigDecimal("50"), null);
+    var cell = IndexComparisonViewSupport.ReturnCell.of(null, null, new BigDecimal("50"));
 
     assertThat(cell.index()).isEqualByComparingTo("50");
     assertThat(cell.total()).isNull();

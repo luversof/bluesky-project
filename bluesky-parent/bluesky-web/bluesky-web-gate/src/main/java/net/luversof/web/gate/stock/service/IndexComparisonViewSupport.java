@@ -39,29 +39,23 @@ public class IndexComparisonViewSupport {
   /** 흐름 차트. excluded 는 고른 기간보다 늦게 상장해 뺀 종목. */
   public record TrendChart(Map<String, Object> data, List<String> excluded) {}
 
-  /**
-   * 수익률 표의 한 칸: 시세 + 배당 + 재투자 = 총수익률. 보이는 값끼리 더해도 맞게 재투자는 뺄셈으로 낸다.
-   *
-   * @param from 상장한 해처럼 구간이 짧으면 세기 시작한 날, 아니면 null
-   */
+  /** 수익률 표의 한 칸: 시세 + 배당 + 재투자 = 총수익률. 보이는 값끼리 더해도 맞게 재투자는 뺄셈으로 낸다. */
   public record ReturnCell(
       BigDecimal price,
       BigDecimal payout,
       BigDecimal reinvest,
       BigDecimal total,
       BigDecimal index,
-      BigDecimal gap,
-      LocalDate from) {
+      BigDecimal gap) {
 
-    static ReturnCell of(Split split, BigDecimal total, BigDecimal index, LocalDate from) {
+    static ReturnCell of(Split split, BigDecimal total, BigDecimal index) {
       return new ReturnCell(
           split == null ? null : split.pricePct(),
           split == null ? null : split.payoutPct(),
           split == null ? null : total.subtract(split.pricePct()).subtract(split.payoutPct()),
           total,
           index,
-          index == null || total == null ? null : total.subtract(index),
-          from);
+          index == null || total == null ? null : total.subtract(index));
     }
   }
 
@@ -104,13 +98,7 @@ public class IndexComparisonViewSupport {
     for (int year : years) {
       YearReturn row = yearOf(item, year);
       cells.add(
-          row == null
-              ? null
-              : ReturnCell.of(
-                  row.split(),
-                  row.returnPct(),
-                  row.indexReturnPct(),
-                  row.partial() ? row.from() : null));
+          row == null ? null : ReturnCell.of(row.split(), row.returnPct(), row.indexReturnPct()));
     }
     return cells;
   }
@@ -123,15 +111,10 @@ public class IndexComparisonViewSupport {
           item.periods().stream()
               .filter(row -> row.months() == count)
               .findFirst()
-              .map(row -> ReturnCell.of(row.split(), row.returnPct(), row.indexReturnPct(), null))
+              .map(row -> ReturnCell.of(row.split(), row.returnPct(), row.indexReturnPct()))
               .orElse(null));
     }
-    cells.add(
-        ReturnCell.of(
-            item.totalSplit(),
-            item.totalReturnPct(),
-            item.indexTotalReturnPct(),
-            item.startDate()));
+    cells.add(ReturnCell.of(item.totalSplit(), item.totalReturnPct(), item.indexTotalReturnPct()));
     return cells;
   }
 
