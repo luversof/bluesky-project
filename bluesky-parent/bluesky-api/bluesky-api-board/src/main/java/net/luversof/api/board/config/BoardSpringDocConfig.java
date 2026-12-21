@@ -12,10 +12,10 @@ import io.swagger.v3.oas.models.OpenAPI;
 @OpenAPIDefinition(
     info =
         @Info(
-            title = "Blog API",
+            title = "Board API",
             description =
                 """
-                	Blog Client API 목록
+                	Board Client API 목록
                 """,
             version = "0.0.1-SNAPSHOT"))
 public class BoardSpringDocConfig {}

@@ -172,9 +172,9 @@ class ControllerJavadocGuardTest {
 
   @Test
   void 형제_모듈의_컨트롤러를_실제로_읽는다() throws IOException {
-    try (Stream<Path> files = Files.walk(API_ROOT.resolve("bluesky-api-blog/src/main/java"))) {
+    try (Stream<Path> files = Files.walk(API_ROOT.resolve("bluesky-api-board/src/main/java"))) {
       assertThat(files.filter(p -> p.toString().endsWith("Controller.java")).count())
-          .as("blog 컨트롤러가 보이지 않으면 작업 디렉터리가 바뀐 것")
+          .as("board 컨트롤러가 보이지 않으면 작업 디렉터리가 바뀐 것")
           .isPositive();
     }
   }

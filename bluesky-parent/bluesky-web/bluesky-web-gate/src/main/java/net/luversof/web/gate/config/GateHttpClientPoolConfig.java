@@ -29,7 +29,7 @@ import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
  * 사용자의 호출은 첫 번째가 끝날 때까지 큐에서 기다린다. 목적지별 상한을 올려 그 직렬화를 없앤다.
  *
  * <p>상한을 20 으로 둔 이유: api-stock 의 DB 커넥션 풀이 20 이라 그보다 더 보내도 거기서 대기하게 된다. 전체 40 은 게이트가 부르는 다른 백엔드
- * (user/blog/board/bookkeeping)까지 합친 여유값이다.
+ * (user/board/bookkeeping)까지 합친 여유값이다.
  */
 @Configuration
 public class GateHttpClientPoolConfig {

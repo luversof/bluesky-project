@@ -5,11 +5,11 @@ Spring Boot 멀티 모듈 프로젝트. 모듈은 모두 `bluesky-parent` 아래
 ## 모듈 구조
 
 - **bluesky-web-\***: 밖에서 접속하는 웹 앱
-  - `bluesky-web-gate`: 주식 · 가계부 · 게시판 · 블로그 · PoE 화면
+  - `bluesky-web-gate`: 주식 · 가계부 · 게시판 · PoE 화면
   - `bluesky-web-user`: 소셜 로그인(OAuth2)
   - `bluesky-web-dynamiccrud2`: 설정으로 만드는 CRUD 화면
   - `bluesky-web-apidocs`: API 문서 모음
-- **bluesky-api-\***: 다른 앱만 부르는 안쪽 서비스(user · stock · bookkeeping · blog · board · poe). 인증을 하지 않고, 부르는 웹 앱이 `userId` 를 넘긴다. 밖에 열지 않는다
+- **bluesky-api-\***: 다른 앱만 부르는 안쪽 서비스(user · stock · bookkeeping · board · poe). 인증을 하지 않고, 부르는 웹 앱이 `userId` 를 넘긴다. 밖에 열지 않는다
 - **bluesky-client-\***, `bluesky-web-common`, `bluesky-api-common`, `bluesky-core`: 여러 앱이 함께 쓰는 코드
 
 세션은 `bluesky-api-user` 만 Redis 에 저장한다. 웹 앱은 `bluesky-client-user` 의 `ApiSessionRepository` 로 그 API 를 불러 세션을 함께 쓴다.

@@ -39,7 +39,7 @@ class ApiDocsSourcesTest {
             application("BLUESKY-WEB-GATE-SERVICE", InstanceStatus.UP, true),
             application("BLUESKY-API-USER-SERVICE", InstanceStatus.UP, true),
             application("BLUESKY-WEB-USER-SERVICE", InstanceStatus.UP, false),
-            application("BLUESKY-API-BLOG-SERVICE", InstanceStatus.DOWN, true));
+            application("BLUESKY-API-BOARD-SERVICE", InstanceStatus.DOWN, true));
 
     assertThat(ApiDocsSources.docs(applications))
         .extracting(Doc::name)

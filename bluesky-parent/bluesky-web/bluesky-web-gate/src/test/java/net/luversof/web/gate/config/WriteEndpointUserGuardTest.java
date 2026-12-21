@@ -25,10 +25,7 @@ class WriteEndpointUserGuardTest {
   private static final Path GATE = Path.of("src/main/java/net/luversof/web/gate");
 
   private static final List<Path> CONTROLLER_DIRS =
-      List.of(
-          GATE.resolve("blog/controller"),
-          GATE.resolve("board/controller"),
-          GATE.resolve("bookkeeping/controller"));
+      List.of(GATE.resolve("board/controller"), GATE.resolve("bookkeeping/controller"));
 
   /** null 을 직접 다루는 화면(작성자 여부 표시)과 개발 점검용. */
   private static final Set<String> ALLOWED = Set.of("BoardViewController.java");
