@@ -58,6 +58,17 @@ class SellCostOfGoodsSoldTest {
         0, BigDecimal.ZERO.compareTo(TradeProfitService.costOfGoodsSold(null, null, null)));
   }
 
+  /** 10주를 1,000 에 사고 5주를 판 매도에 실현손익이 비면 원가는 매도금액(750)이 아니라 절반인 500 이다. */
+  @Test
+  void 실현손익이_비면_평균단가로_뺀다() {
+    assertEquals(
+        0,
+        new BigDecimal("500")
+            .compareTo(TradeProfitService.averageCost(new BigDecimal("1000"), 10, 5)));
+    assertEquals(
+        0, BigDecimal.ZERO.compareTo(TradeProfitService.averageCost(BigDecimal.ZERO, 0, 5)));
+  }
+
   /** 손실 매도(기록손익 음수)면 원가가 매도금액보다 크다. */
   @Test
   void 손실_매도는_원가가_매도금액보다_크다() {

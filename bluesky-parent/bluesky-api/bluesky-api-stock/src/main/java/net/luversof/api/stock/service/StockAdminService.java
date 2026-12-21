@@ -1,5 +1,7 @@
 package net.luversof.api.stock.service;
 
+import static net.luversof.api.stock.util.StockMath.nz;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -75,12 +77,21 @@ public class StockAdminService {
 
   @Autowired private JdbcTemplate jdbcTemplate;
 
+  // 이름은 모든 사용자가 함께 쓰고 매매 · 배당 가져오기가 이름으로 종목을 맞춘다. 다른 사용자가 원장에 가진 종목의 이름을
+  // 바꾸면 그 사용자의 다음 가져오기에서 행이 빠지므로, 부르는 사용자만 쓰는 종목일 때만 바꾼다(ETF 개명은 그대로 따라간다).
   private static final String INSERT_STOCK_ITEM_SQL =
       """
       INSERT INTO "StockItem" (id, symbol, name, market)
       VALUES (?, ?, ?, ?)
       ON CONFLICT (symbol)
       DO UPDATE SET name = EXCLUDED.name
+      WHERE NOT EXISTS (
+        SELECT 1 FROM "Account" a
+         WHERE a.user_id <> ?
+           AND (EXISTS (SELECT 1 FROM "Trade" t
+                         WHERE t.account_id = a.id AND t."stockItem_id" = "StockItem".id)
+             OR EXISTS (SELECT 1 FROM "Dividend" d
+                         WHERE d.account_id = a.id AND d."stockItem_id" = "StockItem".id)))
       """;
 
   private static final ZoneId KST = ZoneId.of("Asia/Seoul");
@@ -119,6 +130,7 @@ public class StockAdminService {
           ps.setString(2, item.getSymbol());
           ps.setString(3, item.getName());
           ps.setString(4, item.getMarket());
+          ps.setObject(5, userId);
         });
 
     var savedStockItemList =
@@ -391,8 +403,6 @@ public class StockAdminService {
         sheetTags.add(tag);
       }
     }
-    stockItemTagRepository.deleteAll(sheetTags);
-
     Map<String, StockItem> stockItemBySymbol =
         savedStockItemList.stream()
             .filter(stockItem -> StringUtils.hasText(stockItem.getSymbol()))
@@ -434,6 +444,15 @@ public class StockAdminService {
       }
     }
 
+    // 지우기 전에 본다. 던지면 종목 저장까지 되돌아간다. 지울 태그가 없으면 잃을 것도 없다.
+    if (!sheetTags.isEmpty()) {
+      requireUsableImport(
+          "stock item tag",
+          sheetTags.size(),
+          googleSheetStockItemList.size(),
+          stockItemTags.size());
+      stockItemTagRepository.deleteAll(sheetTags);
+    }
     if (!stockItemTags.isEmpty()) {
       stockItemTagRepository.saveAll(stockItemTags);
     }
@@ -502,6 +521,12 @@ public class StockAdminService {
     TradeType type = tradeType(googleSheetTrade.get구분());
     if (type == null) {
       log.warn("Skip trade row with unknown type: {}", googleSheetTrade.get구분());
+      return null;
+    }
+
+    // 날짜도 NOT NULL 이다 - 빈 칸 · 못 읽은 날짜 한 행이 saveAll 전체를 막지 않게 그 행만 버린다.
+    if (googleSheetTrade.get날짜() == null) {
+      log.warn("Skip trade row without a readable date: stock={}", googleSheetTrade.get종목());
       return null;
     }
 
@@ -635,8 +660,8 @@ public class StockAdminService {
     dividend.setStockItemId(stockItemId);
     dividend.setType("DIVIDEND");
     dividend.setQuantity(googleSheetsDividend.get주식수());
-    dividend.setAmountPerShare(googleSheetsDividend.get분배금액()); // 주당 분배금 (per-share)
-    dividend.setTaxPerShare(googleSheetsDividend.get주당과세표준액());
+    dividend.setAmountPerShare(nz(googleSheetsDividend.get분배금액())); // 주당 분배금 (per-share)
+    dividend.setTaxPerShare(nz(googleSheetsDividend.get주당과세표준액()));
     dividend.setGrossAmount(
         googleSheetsDividend.get배당금() == null
             ? BigDecimal.ZERO

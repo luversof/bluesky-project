@@ -1,6 +1,9 @@
 package net.luversof.api.stock.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -13,6 +16,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.server.ResponseStatusException;
 
 import net.luversof.api.stock.domain.StockItem;
 import net.luversof.api.stock.domain.StockItemTag;
@@ -56,6 +60,24 @@ class StockItemTagSyncKeepsAnalysisTest {
     ArgumentCaptor<Iterable<StockItemTag>> saved = ArgumentCaptor.forClass(Iterable.class);
     verify(stockItemTagRepository).saveAll(saved.capture());
     assertThat(saved.getValue()).extracting(StockItemTag::getTag).containsExactly("ETF");
+  }
+
+  /** 빈 시트 · 이름이 바뀐 "태그" 머리글(모든 행의 태그가 null)로는 있던 태그를 지우지 않는다. */
+  @Test
+  void keepsTagsWhenSheetHasNone() {
+    StockItem item = new StockItem();
+    item.setId(UUID.randomUUID());
+    item.setSymbol("069500");
+    item.setName("KODEX 200");
+    when(stockItemTagRepository.findAll()).thenReturn(List.of(tag(item.getId(), "ETF")));
+    GoogleSheetStockItem untagged = new GoogleSheetStockItem();
+    untagged.set종목코드("069500");
+
+    for (var rows : List.of(List.<GoogleSheetStockItem>of(), List.of(untagged))) {
+      assertThatThrownBy(() -> service.syncStockItemTags(rows, List.of(item)))
+          .isInstanceOf(ResponseStatusException.class);
+    }
+    verify(stockItemTagRepository, never()).deleteAll(any());
   }
 
   private static StockItemTag tag(UUID stockItemId, String name) {

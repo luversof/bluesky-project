@@ -124,6 +124,25 @@ class LedgerImportDroppedRowsTest {
 
   @Test
   @SuppressWarnings("unchecked")
+  void 날짜를_못_읽은_매매_행은_그_행만_버린다() {
+    when(stockItemRepository.findAll()).thenReturn(List.of(samsung()));
+    when(accountService.findByUserId(USER)).thenReturn(List.of(account()));
+    GoogleSheetTrade undated = trade("KB증권 위탁");
+    undated.set날짜(null);
+    when(stockGoogleSheetService.getGoogleSheetTradeList(USER))
+        .thenReturn(new ArrayList<>(List.of(trade("KB증권 위탁"), undated)));
+
+    LedgerImportResult result = service().tradeBulkInsert(USER);
+
+    ArgumentCaptor<Iterable<Trade>> saved = ArgumentCaptor.forClass(Iterable.class);
+    verify(tradeRepository).saveAll(saved.capture());
+    assertThat(saved.getValue()).hasSize(1);
+    assertThat(result.droppedCount()).isEqualTo(1);
+    assertThat(result.unknownStockNames()).isEmpty();
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
   void 구분_칸은_다듬어_매수_매도만_받고_나머지는_버린다() {
     when(stockItemRepository.findAll()).thenReturn(List.of(samsung()));
     when(accountService.findByUserId(USER)).thenReturn(List.of(account()));
@@ -165,7 +184,9 @@ class LedgerImportDroppedRowsTest {
     verify(stockItemRepository, never()).save(any(StockItem.class));
     ArgumentCaptor<Iterable<Dividend>> saved = ArgumentCaptor.forClass(Iterable.class);
     verify(dividendRepository).saveAll(saved.capture());
-    assertThat(saved.getValue()).hasSize(1);
+    assertThat(saved.getValue())
+        .singleElement()
+        .satisfies(d -> assertThat(d.getTaxPerShare()).as("빈 칸은 NOT NULL 열에 0 으로").isZero());
     assertThat(result.unknownStockNames()).containsExactly("삼성전자우(오타)");
   }
 }

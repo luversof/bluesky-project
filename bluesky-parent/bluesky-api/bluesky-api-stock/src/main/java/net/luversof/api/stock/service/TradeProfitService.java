@@ -1061,7 +1061,10 @@ public class TradeProfitService {
           BigDecimal realProfit = nz(trade.getRealizedProfit());
           BigDecimal tradeSellAmount = tradePrice.multiply(BigDecimal.valueOf(q));
 
-          BigDecimal cogs = costOfGoodsSold(tradeSellAmount, tax, realProfit);
+          BigDecimal cogs =
+              trade.getRealizedProfit() == null
+                  ? averageCost(state.getTotalCost(), state.getRawQuantity(), q)
+                  : costOfGoodsSold(tradeSellAmount, tax, realProfit);
 
           if (state.getQuantity().compareTo(BigDecimal.ZERO) > 0) {
             // 평가액에 들어 있던 주식을 판 것만 현금으로 센다(보유 없이 들어온 매도는 평가액에도 없었다).
@@ -1486,6 +1489,15 @@ public class TradeProfitService {
   static BigDecimal costOfGoodsSold(
       BigDecimal sellAmount, BigDecimal tax, BigDecimal recordedProfit) {
     return nz(sellAmount).subtract(nz(tax)).subtract(nz(recordedProfit));
+  }
+
+  /** 실현손익 기록이 없어 역산할 수 없는 매도의 원가: 평균단가 x 수량(AverageCostProfitCalculator 와 같다). */
+  static BigDecimal averageCost(BigDecimal totalCost, long heldQuantity, int soldQuantity) {
+    return heldQuantity <= 0
+        ? BigDecimal.ZERO
+        : totalCost
+            .multiply(BigDecimal.valueOf(soldQuantity))
+            .divide(BigDecimal.valueOf(heldQuantity), 10, RoundingMode.HALF_UP);
   }
 
   /** 타임존 ID 문자열을 해석한다. 비었으면 서버 기본 타임존, 알 수 없으면 400. */
