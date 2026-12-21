@@ -251,6 +251,15 @@ public class IndexComparisonViewSupport {
     return wonOfHundredMillion(change.monthlyYieldPct());
   }
 
+  /** 위 금액에서 배당소득세(최근 1 년 과세 비율 x 15.4%)를 뺀 값. 과세 비율을 모르면 null. */
+  public static Long netMonthlyOfHundredMillion(Item item) {
+    if (item.taxableRatioPct() == null) {
+      return null;
+    }
+    double taxable = item.taxableRatioPct().doubleValue() / 100;
+    return Math.round(monthlyOfHundredMillion(item.payoutChange()) * (1 - taxable * 0.154));
+  }
+
   /** 자료가 없는 종목은 뺀다. */
   public static List<LivingRow> livingRows(
       List<Item> items, Function<Item, Living> livingOf, LocalDate asOf) {

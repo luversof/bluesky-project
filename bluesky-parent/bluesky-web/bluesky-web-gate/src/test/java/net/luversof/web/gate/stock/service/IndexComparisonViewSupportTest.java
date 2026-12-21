@@ -14,6 +14,7 @@ import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Living;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PayoutChange;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Point;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Split;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.YearReturn;
@@ -74,6 +75,46 @@ class IndexComparisonViewSupportTest {
     assertThat(rows.get(0).monthly()).isBetween(1_000_000L, 1_001_000L);
     assertThat(rows.get(0).left()).isEqualTo(80_000_000);
     assertThat(rows.get(0).indexLeft()).isEqualTo(130_500_000);
+  }
+
+  @Test
+  void 한_달_배당에서_과세되는_몫의_세금만_뺀다() {
+    var change =
+        new PayoutChange(new BigDecimal("1"), null, null, null, null, null, BigDecimal.ZERO);
+
+    assertThat(IndexComparisonViewSupport.netMonthlyOfHundredMillion(paying(change, "50")))
+        .isEqualTo(923_000L);
+    assertThat(IndexComparisonViewSupport.netMonthlyOfHundredMillion(paying(change, "0")))
+        .isEqualTo(1_000_000L);
+    assertThat(IndexComparisonViewSupport.netMonthlyOfHundredMillion(paying(change, null)))
+        .isNull();
+  }
+
+  private static Item paying(PayoutChange change, String taxableRatioPct) {
+    return new Item(
+        "A00001",
+        "견본A",
+        "REIT",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        taxableRatioPct == null ? null : new BigDecimal(taxableRatioPct),
+        change,
+        null,
+        List.of(),
+        List.of(),
+        List.of(),
+        null);
   }
 
   @Test

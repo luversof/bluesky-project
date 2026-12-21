@@ -183,16 +183,26 @@
 					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.payout.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.payout.help"), bodyClass = "p-4", cssClass = "", head = @`
 						<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 						<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.payout.monthly")}</th>
+						<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.payout.net")}</th>
 						<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.payout.year")}</th>
 						<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.payout.recent")}</th>
 					`, rows = @`
 						@for(var item : paying)
 							!{var change = item.payoutChange();}
+							!{Long net = IndexComparisonViewSupport.netMonthlyOfHundredMillion(item);}
 							<tr>
 								<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">${item.name()}</th>
 								<td class="whitespace-nowrap text-right tabular-nums">
 									<div>&#8361;${StockFormatUtil.wonFormat().format(IndexComparisonViewSupport.monthlyOfHundredMillion(change))}</div>
 									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.annual", StockFormatUtil.pct(change.monthlyYieldPct().doubleValue() * 12, 1))}</div>
+								</td>
+								<td class="whitespace-nowrap text-right tabular-nums">
+									@if(net != null)
+										<div>&#8361;${StockFormatUtil.wonFormat().format(net)}</div>
+										<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.taxed", StockFormatUtil.pct(item.taxableRatioPct().doubleValue(), 0))}</div>
+									@else
+										-
+									@endif
 								</td>
 								<td class="whitespace-nowrap text-right tabular-nums">
 									@if(change.yearChangePct() != null)
