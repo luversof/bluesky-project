@@ -58,6 +58,9 @@ public class IndexComparisonService {
 
   public static final LocalDate INDEX_LISTING_DATE = LocalDate.of(2017, 11, 21);
 
+  /** 배당소득세(지방세 포함). */
+  private static final BigDecimal DIVIDEND_TAX_RATE = new BigDecimal("0.154");
+
   static final String KIND_COVERED_CALL = "COVERED_CALL";
   static final String KIND_REIT = "REIT";
   static final String KIND_OTHER = "OTHER";
@@ -167,6 +170,9 @@ public class IndexComparisonService {
               .map(payout ->
                   new PayoutPoint(payout.getRecordDate(), payout.getDividendAmountPerShare()))
               .toList();
+      // 생활비로 쓸 수 있는 것은 세금을 뺀 배당이다. 과세 비율이 종목마다 4~100% 로 달라 세전으로 견주면 리츠가 유리해 보인다.
+      List<PayoutPoint> netPayoutPoints =
+          payouts.stream().map(IndexComparisonService::net).toList();
       NavigableMap<LocalDate, Double> series =
           IndexComparisonCalculator.totalReturn(itemPrices, payoutPoints);
       if (series.isEmpty()) {
@@ -184,12 +190,13 @@ public class IndexComparisonService {
               IndexComparisonCalculator.returnPct(series, start, asOf),
               IndexComparisonCalculator.returnPct(indexSeries, start, asOf),
               splitOf.apply(start, asOf),
-              IndexComparisonCalculator.living(itemPrices, payoutPoints, indexSeries, start, asOf),
+              IndexComparisonCalculator.living(
+                  itemPrices, netPayoutPoints, indexSeries, start, asOf),
               // 최고점이 한 달이 안 됐으면 견줄 내림이 없다
               start.isAfter(indexPeak) || indexPeak.isAfter(asOf.minusMonths(1))
                   ? null
                   : IndexComparisonCalculator.living(
-                      itemPrices, payoutPoints, indexSeries, indexPeak, asOf),
+                      itemPrices, netPayoutPoints, indexSeries, indexPeak, asOf),
               IndexComparisonCalculator.maxDrawdownPct(series),
               IndexComparisonCalculator.maxDrawdownPct(indexSeries.tailMap(start, true)),
               IndexComparisonCalculator.capturePct(series, indexSeries, true),
@@ -298,6 +305,16 @@ public class IndexComparisonService {
     return tags.contains("커버드콜") || (name != null && name.contains("커버드콜"))
         ? KIND_COVERED_CALL
         : KIND_OTHER;
+  }
+
+  /** 배당소득세를 뺀 주당 분배금. 과세표준을 모르면 그대로 둔다. */
+  static PayoutPoint net(MonthlyDividendPayout payout) {
+    BigDecimal amount = payout.getDividendAmountPerShare();
+    return new PayoutPoint(
+        payout.getRecordDate(),
+        amount == null
+            ? null
+            : amount.subtract(nz(payout.getTaxableBasePerShare()).multiply(DIVIDEND_TAX_RATE)));
   }
 
   private static BigDecimal taxableRatioPct(List<MonthlyDividendPayout> payouts, LocalDate after) {

@@ -86,6 +86,17 @@ class IndexComparisonTest {
   }
 
   @Test
+  void 과세표준만큼만_세금을_뺀다() {
+    var payout = new net.luversof.api.stock.domain.MonthlyDividendPayout();
+    payout.setRecordDate(LocalDate.parse("2025-01-10"));
+    payout.setDividendAmountPerShare(new BigDecimal("100"));
+    assertThat(IndexComparisonService.net(payout).amountPerShare()).isEqualByComparingTo("100");
+
+    payout.setTaxableBasePerShare(new BigDecimal("50"));
+    assertThat(IndexComparisonService.net(payout).amountPerShare()).isEqualByComparingTo("92.3");
+  }
+
+  @Test
   void 주당_배당을_앞_해와_최근_석_달로_견준다() {
     // 앞 해 12 회는 100 씩, 최근 해는 9 회 200 뒤 3 회 100. 자료 순서는 뒤섞여 온다.
     var payouts = new java.util.ArrayList<PayoutPoint>();
