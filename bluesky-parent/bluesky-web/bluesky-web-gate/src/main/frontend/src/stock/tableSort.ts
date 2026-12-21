@@ -19,6 +19,11 @@
 	// 표시 언어와 무관하게 종목명 자체가 한국어이므로, 이미 배포된 다수(2/3)와 같은 'ko' 로 맞춘다.
 	var TEXT_COLLATION_LOCALE = "ko";
 
+	/** 칸의 대표 값: 첫 줄. 둘째 줄 보조 설명까지 이어 읽으면 숫자로 안 보여 글자 순으로 섞였다(2026-12-22 지수 비교). */
+	function firstLine(cell: Element | undefined): string {
+		return ((cell ? cell.textContent : "") || "").trim().split("\n")[0].trim();
+	}
+
 	function leadingNumericText(text: string): string {
 		var head = text.split("(")[0];
 		return head.replace(/[,\s%₩원주]/g, "");
@@ -29,7 +34,7 @@
 		for (var i = 0; i < rows.length; i++) {
 			var cell = rows[i].children[idx] as HTMLElement | undefined;
 			if (!cell) continue;
-			var text = (cell.textContent || "").trim();
+			var text = firstLine(cell);
 			if (!text || text === "-") continue;
 			if (/^\d{4}-\d{2}-\d{2}/.test(text)) return "date";
 			var stripped = leadingNumericText(text);
@@ -41,7 +46,7 @@
 
 	// 값 없는 칸("-" · 빈 칸)은 null - 0 으로 읽으면 매수 줄의 "-" 실현 손익이 손실과 이익 사이에 끼었다(검토 지적 2026-10-29).
 	function cellNum(cell: Element | undefined): number | null {
-		var raw = ((cell ? cell.textContent : "") || "").trim();
+		var raw = firstLine(cell);
 		if (!raw || raw === "-") return null;
 		var t = leadingNumericText(raw);
 		var n = parseFloat(t.replace(/[^0-9.\-]/g, ""));

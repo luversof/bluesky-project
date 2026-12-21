@@ -56,6 +56,12 @@ test("괄호 열이 실제로 부호 순서대로 정렬된다", () => {
 	]);
 });
 
+test("둘째 줄의 보조 설명은 정렬에 넣지 않는다", () => {
+	const cells = ["\n\t₩1,071,700\n\t연 12.9%\n", "\n\t₩896,700\n\t연 10.8%\n", "\n\t-\n\t코스피200 -44.2%\n"];
+	assert.equal(t.columnType(fakeTbody(cells), 0), "num");
+	assert.deepEqual(cells.map((c) => t.cellNum({ textContent: c })), [1071700, 896700, null]);
+});
+
 test("통화·단위·백분율 기호가 붙어도 숫자다", () => {
 	assert.equal(t.columnType(fakeTbody(["1,234 주"]), 0), "num");
 	assert.equal(t.columnType(fakeTbody(["₩71,887"]), 0), "num");

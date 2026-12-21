@@ -40,7 +40,7 @@
 	"src/stock/selectionStorage.ts": "08b605904e318a17c0c02a508b5706ab8e4f3657953196cc633fc1d61d5a5d45",
 	"src/stock/stockSimulator.ts": "abda9266a556d2b839629a777c9a563da78d8caf5a9390f766c09a1f1e66578f",
 	"src/stock/submitOverlay.ts": "35e9bd1317e976a85ae9101a45f27893033b5d7dcb627cb5fd96087c67e93384",
-	"src/stock/tableSort.ts": "fb3b712b47c5ecb5614467f706ef5a6875569f49715921bef0b5ffd63b84f6c3",
+	"src/stock/tableSort.ts": "ed9a897938d4b612b61c26c1222b4b136a64a1f8e1ae27da742913707878e5db",
 	"src/stock/tagFilterChips.ts": "00f70501a0b5c0a757502d4c5758d6a419857159485c59626ca4099199ef5462",
 	"tailwind.config.js": "d0dc7af88f846426d1f9e6ded036cb6a31087ab8ab7871c8131a895a644bcdbf",
 	"tsconfig.json": "a0f76662325278524d7d6796fde2eb36ffdf7201bb0b654c67d3e19676c9bc4c"
