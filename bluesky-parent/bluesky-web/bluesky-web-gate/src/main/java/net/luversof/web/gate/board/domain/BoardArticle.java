@@ -3,6 +3,10 @@ package net.luversof.web.gate.board.domain;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.safety.Safelist;
+
 /** 게시글 정보를 나타내는 domain 클래스 (bluesky-api-board와 매핑) */
 public record BoardArticle(
     UUID id,
@@ -14,6 +18,14 @@ public record BoardArticle(
     Instant createdDate,
     Instant lastModifiedDate,
     Long commentCount) {
+
+  /** 화면에 HTML 로 그릴 본문. 누구나 쓴 글이라 스크립트 · 이벤트 속성을 걷어내고 기본 서식 · 링크 · 그림만 남긴다. */
+  public String safeContent() {
+    return content == null
+        ? ""
+        : Jsoup.clean(
+            content, "", Safelist.relaxed(), new Document.OutputSettings().prettyPrint(false));
+  }
 
   public static Builder builder() {
     return new Builder();

@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,9 +26,9 @@ public class PoeRegexPresetService {
   private static final Logger logger = LoggerFactory.getLogger(PoeRegexPresetService.class);
   private static final int PRESET_LIMIT = 200; // 폭주 방지 상한 — 초과 시 저장 거부
 
-  /** 프리셋 한 건. data 는 화면 상태 전체(선택 키·임계값·옵션)를 클라이언트 정의 그대로 보관. */
+  /** 프리셋 한 건. data 는 화면 상태 전체(선택 키·임계값·옵션)를 클라이언트 정의 그대로 보관. userId 는 만든 사람. */
   public record RegexPreset(
-      long id, String name, long updatedMs, String regex, Map<String, Object> data) {}
+      long id, String name, long updatedMs, String regex, Map<String, Object> data, UUID userId) {}
 
   /** 목록용 요약 */
   public record RegexPresetEntry(long id, String name, long updatedMs, String regex) {}
@@ -66,6 +67,19 @@ public class PoeRegexPresetService {
     }
   }
 
+  private boolean isOwner(long id, UUID userId) {
+    RegexPreset preset = get(id);
+    return preset != null && userId.equals(preset.userId());
+  }
+
+  private long newId() {
+    long id = System.currentTimeMillis();
+    while (Files.exists(presetDir.resolve(id + ".json"))) {
+      id++;
+    }
+    return id;
+  }
+
   /** 한 건 전체 조회 — 없거나 깨졌으면 null. */
   public RegexPreset get(long id) {
     Path file = presetDir.resolve(id + ".json");
@@ -80,20 +94,24 @@ public class PoeRegexPresetService {
     }
   }
 
-  /** 저장(id 있으면 같은 파일 덮어쓰기 = 편집, 없으면 신규). 저장된 프리셋 반환, 실패 시 null. */
+  /**
+   * 저장(id 가 자기 프리셋이면 같은 파일 덮어쓰기 = 편집, 없거나 남의 것이면 신규). 저장된 프리셋 반환, 실패 시 null. 목록은 모두가 함께 보므로 남의 프리셋을
+   * 불러와 고치면 자기 것으로 따로 남는다.
+   */
   public synchronized RegexPreset save(
-      Long id, String name, String regex, Map<String, Object> data) {
+      UUID userId, Long id, String name, String regex, Map<String, Object> data) {
     if (name == null || name.isBlank()) {
       return null;
     }
-    long presetId = id != null && id > 0 ? id : System.currentTimeMillis();
+    long presetId = id != null && id > 0 && isOwner(id, userId) ? id : newId();
     RegexPreset preset =
         new RegexPreset(
             presetId,
             name.trim(),
             System.currentTimeMillis(),
             regex == null ? "" : regex,
-            data == null ? Map.of() : data);
+            data == null ? Map.of() : data,
+            userId);
     try {
       Files.createDirectories(presetDir);
       boolean isNew = !Files.exists(presetDir.resolve(presetId + ".json"));
@@ -112,7 +130,11 @@ public class PoeRegexPresetService {
     }
   }
 
-  public boolean delete(long id) {
+  /** 만든 사람만 지운다. 없거나 남의 것이면 false. */
+  public synchronized boolean delete(UUID userId, long id) {
+    if (!isOwner(id, userId)) {
+      return false;
+    }
     try {
       return Files.deleteIfExists(presetDir.resolve(id + ".json"));
     } catch (Exception e) {

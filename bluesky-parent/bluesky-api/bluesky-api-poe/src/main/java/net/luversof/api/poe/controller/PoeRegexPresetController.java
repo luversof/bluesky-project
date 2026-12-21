@@ -2,6 +2,7 @@ package net.luversof.api.poe.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import net.luversof.api.poe.service.PoeRegexPresetService;
@@ -54,22 +56,26 @@ public class PoeRegexPresetController {
   /**
    * 지도 정규식 프리셋 저장
    *
-   * <p>id 가 있으면 편집(같은 id 유지), 없으면 새로 만든다. 실패하면 null.
+   * <p>id 가 자기 프리셋이면 편집(같은 id 유지), 없거나 남의 것이면 새로 만든다. 실패하면 null.
+   *
+   * @param userId 저장하는 사용자
    */
   @PostMapping
-  public PoeRegexPresetService.RegexPreset save(@RequestBody SaveRequest request) {
+  public PoeRegexPresetService.RegexPreset save(
+      @RequestParam UUID userId, @RequestBody SaveRequest request) {
     return poeRegexPresetService.save(
-        request.id(), request.name(), request.regex(), request.data());
+        userId, request.id(), request.name(), request.regex(), request.data());
   }
 
   /**
    * 지도 정규식 프리셋 삭제
    *
    * @param id 프리셋 id
+   * @param userId 지우는 사용자. 만든 사람이 아니면 지우지 않는다
    * @return 지웠으면 true
    */
   @DeleteMapping("/{id}")
-  public boolean delete(@PathVariable long id) {
-    return poeRegexPresetService.delete(id);
+  public boolean delete(@PathVariable long id, @RequestParam UUID userId) {
+    return poeRegexPresetService.delete(userId, id);
   }
 }

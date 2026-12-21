@@ -88,7 +88,15 @@ const boardComment = (() => {
 			const header = document.createElement("div");
 			header.className = "flex justify-between items-start";
 			const author = document.createElement("div");
-			author.innerHTML = `<b>${c.username || c.user?.username || ""}</b> <small class=\"text-gray-500\">${(window as any).dayjs ? (window as any).dayjs(c.createdDate).fromNow() : c.createdDate}</small>`;
+			// 이름은 가입자가 정한 값이라 HTML 로 넣지 않는다
+			const username = document.createElement("b");
+			username.textContent = c.username || c.user?.username || "";
+			const created = document.createElement("small");
+			created.className = "text-gray-500";
+			created.textContent = (window as any).dayjs
+				? (window as any).dayjs(c.createdDate).fromNow()
+				: c.createdDate;
+			author.append(username, " ", created);
 			header.appendChild(author);
 			const actions = document.createElement("div");
 			if (

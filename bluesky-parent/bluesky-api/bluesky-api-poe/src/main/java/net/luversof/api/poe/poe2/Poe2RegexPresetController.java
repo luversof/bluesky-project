@@ -1,6 +1,7 @@
 package net.luversof.api.poe.poe2;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import net.luversof.api.poe.controller.PoeRegexPresetController;
@@ -56,25 +58,28 @@ public class Poe2RegexPresetController {
   /**
    * 경로석 정규식 프리셋 저장
    *
-   * <p>id 가 있으면 고친다.
+   * <p>id 가 자기 프리셋이면 고치고, 없거나 남의 것이면 새로 만든다.
    *
+   * @param userId 저장하는 사용자
    * @param request id(선택) · 이름 · 정규식 · 화면 데이터
    * @return 저장한 프리셋
    */
   @PostMapping
   public PoeRegexPresetService.RegexPreset save(
-      @RequestBody PoeRegexPresetController.SaveRequest request) {
-    return presetService.save(request.id(), request.name(), request.regex(), request.data());
+      @RequestParam UUID userId, @RequestBody PoeRegexPresetController.SaveRequest request) {
+    return presetService.save(
+        userId, request.id(), request.name(), request.regex(), request.data());
   }
 
   /**
    * 경로석 정규식 프리셋 삭제
    *
    * @param id 프리셋 id
+   * @param userId 지우는 사용자. 만든 사람이 아니면 지우지 않는다
    * @return 지웠으면 true
    */
   @DeleteMapping("/{id}")
-  public boolean delete(@PathVariable long id) {
-    return presetService.delete(id);
+  public boolean delete(@PathVariable long id, @RequestParam UUID userId) {
+    return presetService.delete(userId, id);
   }
 }

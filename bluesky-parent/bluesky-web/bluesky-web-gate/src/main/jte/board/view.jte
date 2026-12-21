@@ -55,7 +55,7 @@
 				<!-- 게시글 내용 -->
 				@template._components.card(cssClass = "mb-4", bodyClass = "p-6 block", body = @`
 					<article class="prose max-w-none">
-						<div>$unsafe{boardArticle.content()}</div>
+						<div>$unsafe{boardArticle.safeContent()}</div>
 					</article>
 				`)
 				

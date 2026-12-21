@@ -110,10 +110,9 @@ public class PoeHtmxController {
         // 선택 스킬 **전부**의 젬 이름을 풀어 조합 벤치 요청 — RF+화염덫이면 두 스킬 모두 쓰는 캐릭터만 집계
         //   (사용자 요구). 단일 스킬이면 기존 아키타입 경로와 동일.
         java.util.List<String> names = new java.util.ArrayList<>();
-        for (String slug : skills) {
-          if (slug == null || slug.isBlank()) {
-            continue;
-          }
+        // 젬마다 api-poe 를 한 번씩 부르고 로그인도 없는 주소라 개수를 자른다 - 실빌드가 함께 쓰는 젬 수보다 넉넉하다
+        for (String slug :
+            skills.stream().filter(s -> s != null && !s.isBlank()).distinct().limit(20).toList()) {
           net.luversof.web.gate.poe.dto.PoeGem gem = poeDataClient.gem(slug);
           if (gem != null && gem.name() != null && !gem.name().isBlank()) {
             names.add(gem.name());

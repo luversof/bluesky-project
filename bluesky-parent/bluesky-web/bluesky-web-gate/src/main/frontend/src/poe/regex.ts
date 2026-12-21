@@ -1055,6 +1055,10 @@
 					if (!confirm(uiKo ? '"' + p.name + '" 프리셋을 삭제할까요?' : "Delete preset?")) return;
 					const r = await fetch(presetsUrl + "/" + p.id, { method: "DELETE" });
 					if (r.status === 401) return loginWarn();
+					if (!r.ok || !(await r.json())) {
+						alert(uiKo ? "만든 사람만 삭제할 수 있습니다." : "Only the owner can delete this preset.");
+						return;
+					}
 					if (editingId === p.id) clearEditing();
 					refreshPresets();
 				});

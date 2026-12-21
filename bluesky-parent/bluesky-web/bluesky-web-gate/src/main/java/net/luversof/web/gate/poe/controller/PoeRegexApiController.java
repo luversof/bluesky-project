@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletResponse;
+import net.luversof.client.user.util.UserUtil;
 import net.luversof.web.gate.poe.dto.PoeRegexPreset;
 import net.luversof.web.gate.poe.httpexchange.PoeRegexClient;
 
@@ -49,7 +50,7 @@ public class PoeRegexApiController {
       response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
       return null;
     }
-    return poeRegexClient.save(request);
+    return poeRegexClient.save(UserUtil.requireUserId(), request);
   }
 
   @DeleteMapping("/{id}")
@@ -58,6 +59,6 @@ public class PoeRegexApiController {
       response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
       return null;
     }
-    return poeRegexClient.delete(id);
+    return poeRegexClient.delete(id, UserUtil.requireUserId());
   }
 }
