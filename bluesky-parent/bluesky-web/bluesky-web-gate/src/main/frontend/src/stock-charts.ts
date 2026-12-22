@@ -1239,7 +1239,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 						footer: (items: any[]) => {
 							if (!data.gap || items.length !== 2) return "";
 							const [mine, other] = [0, 1].map((i) => items.find((x) => x.datasetIndex === i).parsed.y);
-							return data.gap + ": " + full.format(mine - other) + (data.percent ? "%p" : "");
+							return data.gap + ": " + new Intl.NumberFormat(locale, { maximumFractionDigits: 2, signDisplay: "exceptZero" } as any).format(mine - other) + (data.percent ? "%p" : "");
 						},
 					},
 				},

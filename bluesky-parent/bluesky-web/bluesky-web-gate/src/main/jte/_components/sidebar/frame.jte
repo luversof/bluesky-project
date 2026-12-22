@@ -47,7 +47,7 @@
 			});
 		})();
 	</script>
-	<div class="flex-1 min-w-0 p-4 pb-20 lg:pb-4 relative" data-tooltip-bounds="${tooltipBounds ? "" : null}">
+	<div class="flex-1 min-w-0 p-4 pb-20 lg:pb-4 print:pb-0 relative" data-tooltip-bounds="${tooltipBounds ? "" : null}">
 		${content}
 	</div>
 </div>

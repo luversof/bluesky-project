@@ -70,6 +70,8 @@ class PrintStyleTest {
     String block = printBlock();
     assertThat(block).contains("position: static !important;");
     assertThat(block).contains("break-inside: avoid;");
+    assertThat(block).as("그래프와 범례는 한 쪽에").contains("section:has(> .chart-box)");
+    assertThat(block).as("범례 색은 종이에도 찍힌다").contains(".series-legend-line, .series-legend-box");
   }
 
   /**

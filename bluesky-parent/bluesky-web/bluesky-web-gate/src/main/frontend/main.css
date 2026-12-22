@@ -512,6 +512,8 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	.row-select-box,
 	/* 그래프 세로 눈금 단추(일반 | 로그, 2026-10-28)도 종이에서는 누를 수 없다 - 그래프는 고른 눈금 그대로 찍힌다. */
 	[data-chart-scale-for],
+	/* 흐름 그래프의 산 날 단추(6개월 · 12개월 ...)도 같다 - 고른 날은 제목에 적힌다. */
+	[data-range-start],
 	#app-toast,
 	#app-progress {
 		display: none !important;
@@ -628,12 +630,12 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	   (print-color-adjust: economy) 점이 통째로 사라지고, 캔버스(차트 본체)는 이미지라 색이 그대로 찍힌다
 	   - 범례를 차트에 맞출 수 없게 된다. 실측 2026-09-11(816px, print): 대시보드 5개·배당 16개·매매 11개.
 	   점만 색을 강제로 찍는다(그 밖의 배경은 지금처럼 안 찍는다). */
-	.chart-legend-swatch {
+	.series-legend-line, .series-legend-box, .chart-legend-swatch {
 		print-color-adjust: exact;
 		-webkit-print-color-adjust: exact;
 	}
-	/* 한 줄·한 카드가 쪽 경계에서 잘리지 않게. */
-	tr, .card, .rounded-box, .rounded-2xl {
+	/* 한 줄·한 카드가 쪽 경계에서 잘리지 않게. 그래프는 아래 범례와 한 쪽에 둔다(2026-12-22 지수 비교 가로: 범례만 다음 쪽으로 갔다). */
+	tr, section:has(> .chart-box), .card, .rounded-box, .rounded-2xl {
 		break-inside: avoid;
 	}
 	/* 다만 표를 담은 카드는 나눈다. 한 쪽보다 긴 카드는 통째로 다음 쪽으로 밀린 뒤 어차피 잘려, 첫 쪽이 제목만 찍힌 채 비었다

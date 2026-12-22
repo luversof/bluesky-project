@@ -137,5 +137,6 @@ test("차이를 읽는 두 선은 한 칸의 두 값과 차이를 함께 보여 
 	const mine = { datasetIndex: 0, parsed: { y: 100 } };
 	const other = { datasetIndex: 1, parsed: { y: 1500 } };
 	assert.equal(footer([other, mine]), "지수보다: -1,400");
+	assert.equal(footer([{ ...mine, parsed: { y: 1600 } }, other]), "지수보다: +100");
 	assert.equal(footer([mine]), "", "하나를 꺼 두면 뺄 짝이 없다");
 });

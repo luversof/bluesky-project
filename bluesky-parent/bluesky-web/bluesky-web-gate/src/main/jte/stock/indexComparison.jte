@@ -28,7 +28,7 @@
 	ctx = ctx,
 	contentStock = @`
 		<div class="space-y-6">
-			@template._components.pageHeader(title = MessageUtil.getMessage("stock.indexComparison.title"), description = MessageUtil.getMessage("stock.indexComparison.description"))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.indexComparison.title"), description = MessageUtil.getMessage("stock.indexComparison.description") + (comparison == null || comparison.asOf() == null ? "" : " " + StockViewSupport.msg("stock.indexComparison.note", comparison.asOf().toString())))
 
 			@if(loadError || comparison == null)
 				@template._components.alert(message = MessageUtil.getMessage("stock.indexComparison.loadError"), tone = "warning", cssClass = "")
@@ -65,8 +65,8 @@
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.money.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.profit"), tip = MessageUtil.getMessage("stock.indexComparison.money.profit.tip"))
-					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.indexProfit"), tip = MessageUtil.getMessage("stock.indexComparison.money.indexProfit.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.gap"), tip = MessageUtil.getMessage("stock.indexComparison.money.gap.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.indexProfit"), tip = MessageUtil.getMessage("stock.indexComparison.money.indexProfit.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.priceProfit"), tip = MessageUtil.getMessage("stock.indexComparison.money.priceProfit.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.dividends"), tip = MessageUtil.getMessage("stock.indexComparison.money.dividends.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.paid"), tip = MessageUtil.getMessage("stock.indexComparison.money.paid.tip"))
@@ -77,13 +77,13 @@
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
-							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">
+							<th scope="row" class="sticky left-0 z-1 min-w-26 bg-base-100 font-normal sm:min-w-40">
 								<div>${item.name()}</div>
 								<div class="text-xs text-base-content/60 max-sm:hidden">${String.join(", ", item.money().accountNames())}</div>
 							</th>
 							@template._components.ui.amountCell(value = item.money().profit(), signed = true, bold = true, note = ofPaid.apply(item.money().profit(), item.money().paid()))
-							@template._components.ui.amountCell(value = item.money().indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = item.money().gap(), signed = true, bold = true, note = ofPaid.apply(item.money().gap(), item.money().paid()))
+							@template._components.ui.amountCell(value = item.money().indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = item.money().priceProfit(), signed = true)
 							@template._components.ui.amountCell(value = item.money().dividends(), signed = true)
 							@template._components.ui.amountCell(value = item.money().paid())
@@ -98,8 +98,8 @@
 						<tr>
 							<th scope="row" class="sticky left-0 z-1 bg-base-100">${StockViewSupport.msg("stock.indexComparison.money.total", StockIndexComparisonLabelUtil.kind(group.kind()))}</th>
 							@template._components.ui.amountCell(value = group.total().profit(), signed = true, bold = true, note = ofPaid.apply(group.total().profit(), group.total().paid()))
-							@template._components.ui.amountCell(value = group.total().indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = group.total().gap(), signed = true, bold = true, note = ofPaid.apply(group.total().gap(), group.total().paid()))
+							@template._components.ui.amountCell(value = group.total().indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = group.total().priceProfit(), signed = true)
 							@template._components.ui.amountCell(value = group.total().dividends(), signed = true)
 							@template._components.ui.amountCell(value = group.total().paid())
@@ -113,8 +113,8 @@
 						<tr>
 							<th scope="row" class="sticky left-0 z-1 bg-base-100">${MessageUtil.getMessage("stock.indexComparison.money.totalAll")}</th>
 							@template._components.ui.amountCell(value = all.profit(), signed = true, bold = true, note = ofPaid.apply(all.profit(), all.paid()))
-							@template._components.ui.amountCell(value = all.indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = all.gap(), signed = true, bold = true, note = ofPaid.apply(all.gap(), all.paid()))
+							@template._components.ui.amountCell(value = all.indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = all.priceProfit(), signed = true)
 							@template._components.ui.amountCell(value = all.dividends(), signed = true)
 							@template._components.ui.amountCell(value = all.paid())
@@ -259,7 +259,6 @@
 					</div>
 				@endif
 
-				<p class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.note", comparison.asOf().toString())}</p>
 				@template.bookkeeping.fragments.charts()
 			@endif
 		</div>
