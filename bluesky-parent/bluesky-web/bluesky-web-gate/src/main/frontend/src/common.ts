@@ -1435,32 +1435,45 @@ function tooltipBubbleHeight(el: Element): number {
 	const h = parseFloat(getComputedStyle(el, "::before").height || "0");
 	return Number.isFinite(h) ? h : 0;
 }
-function alignTooltip(el: Element, viewportWidth: number): string {
-	if (!tooltipAlignable(el)) return "skip";
+// 맞춤은 세 단계다: 풀기(쓰기) → 재기(읽기) → 적용(쓰기). 여러 개를 맞출 때 단계를 섞으면 하나마다 배치를 다시 계산해
+// 매매 화면(툴팁 286개)이 열릴 때 1.1초 멈췄다(2026-12-23). alignTooltips 는 단계마다 모두 돌고 다음 단계로 간다.
+function resetTooltip(el: Element): void {
 	el.classList.remove(TOOLTIP_ALIGN_START, TOOLTIP_ALIGN_END);
-	const rect = el.getBoundingClientRect();
-	if (!(rect.width > 0)) return "hidden";
 	// 마크업이 고른 방향은 처음 잴 때 적어 두고, 뒤집기는 그 방향을 기준으로 다시 판단한다.
 	const data = (el as HTMLElement).dataset;
 	if (data && !data.tooltipPlacement) data.tooltipPlacement = el.classList.contains("tooltip-bottom") ? "bottom" : "top";
+}
+function measureTooltip(el: Element, viewportWidth: number): { align: string; bottom: boolean | null } {
+	const rect = el.getBoundingClientRect();
+	if (!(rect.width > 0)) return { align: "hidden", bottom: null };
+	const data = (el as HTMLElement).dataset;
+	let bottom: boolean | null = null;
 	if (data) {
 		const clip = tooltipClipBox(el);
-		el.classList.toggle("tooltip-bottom",
-			tooltipFlipToBottom(rect.top, rect.bottom, tooltipBubbleHeight(el), clip.top, clip.bottom, data.tooltipPlacement === "bottom"));
+		bottom = tooltipFlipToBottom(rect.top, rect.bottom, tooltipBubbleHeight(el), clip.top, clip.bottom, data.tooltipPlacement === "bottom");
 	}
 	const bounds = tooltipBounds(el, viewportWidth);
-	const align = tooltipAlign(rect.left - bounds.left, rect.right - bounds.left, tooltipBubbleWidth(el), bounds.width);
-	if (align === "start") el.classList.add(TOOLTIP_ALIGN_START);
-	else if (align === "end") el.classList.add(TOOLTIP_ALIGN_END);
-	return align;
+	return { align: tooltipAlign(rect.left - bounds.left, rect.right - bounds.left, tooltipBubbleWidth(el), bounds.width), bottom };
+}
+function applyTooltip(el: Element, measured: { align: string; bottom: boolean | null }): void {
+	if (measured.bottom !== null) el.classList.toggle("tooltip-bottom", measured.bottom);
+	if (measured.align === "start") el.classList.add(TOOLTIP_ALIGN_START);
+	else if (measured.align === "end") el.classList.add(TOOLTIP_ALIGN_END);
+}
+function alignTooltip(el: Element, viewportWidth: number): string {
+	if (!tooltipAlignable(el)) return "skip";
+	resetTooltip(el);
+	const measured = measureTooltip(el, viewportWidth);
+	applyTooltip(el, measured);
+	return measured.align;
 }
 function alignTooltips(root: ParentNode = document): number {
 	const vw = document.documentElement ? document.documentElement.clientWidth : 0;
-	let n = 0;
-	root.querySelectorAll(".tooltip").forEach((el) => {
-		if (alignTooltip(el, vw) !== "skip") n++;
-	});
-	return n;
+	const targets = Array.from(root.querySelectorAll(".tooltip")).filter(tooltipAlignable);
+	targets.forEach(resetTooltip);
+	const measured = targets.map((el) => measureTooltip(el, vw));
+	targets.forEach((el, i) => applyTooltip(el, measured[i]));
+	return targets.length;
 }
 let tooltipAlignTimer: any = null;
 function scheduleTooltipAlign(): void {

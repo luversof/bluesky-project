@@ -125,3 +125,23 @@ test("양쪽 다 모자라면 넓은 쪽, 높이를 모르면 원래 방향", ()
 	assert.equal(mod.tooltipFlipToBottom(130, 150, 300, 100, 260, false), true);
 	assert.equal(mod.tooltipFlipToBottom(140, 160, 0, 100, 600, false), false);
 });
+
+test("여러 툴팁은 모두 잰 뒤에 적용한다 - 하나마다 섞으면 배치를 개수만큼 다시 계산한다", () => {
+	const log = [];
+	const tooltip = (left) => {
+		const classes = new Set();
+		return Object.assign(stubEl(), {
+			classList: {
+				contains: (c) => classes.has(c), add: (c) => (log.push("쓰기"), classes.add(c)),
+				remove: noop, toggle: noop,
+			},
+			dataset: {}, classes,
+			querySelector() { return { parentElement: this, getBoundingClientRect: () => ({ width: 176, height: 40 }) }; },
+			getBoundingClientRect: () => (log.push("재기"), { left, right: left + 26, width: 26, top: 300, bottom: 320 }),
+		});
+	};
+	const [first, second] = [tooltip(309), tooltip(10)];
+	assert.equal(mod.alignTooltips({ querySelectorAll: () => [first, second] }), 2);
+	assert.deepEqual(log, ["재기", "재기", "쓰기", "쓰기"]);
+	assert.ok(first.classes.has(mod.TOOLTIP_ALIGN_END) && second.classes.has(mod.TOOLTIP_ALIGN_START));
+});
