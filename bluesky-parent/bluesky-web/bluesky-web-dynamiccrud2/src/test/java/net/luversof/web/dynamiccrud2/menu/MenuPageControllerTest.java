@@ -105,7 +105,7 @@ class MenuPageControllerTest implements GeneralWebTest {
           menuId,
           null,
           QueryKind.INSERT,
-          "등록",
+          "행 등록",
           queryService.draft(menuService.getMenu(menuId), QueryKind.INSERT).queryText(),
           null,
           null);
@@ -642,7 +642,14 @@ class MenuPageControllerTest implements GeneralWebTest {
           .andExpect(status().isOk())
           .andExpect(
               header()
-                  .string("Content-Type", Matchers.startsWith("application/vnd.openxmlformats")));
+                  .string("Content-Type", Matchers.startsWith("application/vnd.openxmlformats")))
+          // 작업 이름의 공백은 %20 (+ 로 보내면 파일 이름에 + 가 그대로 남는다)
+          .andExpect(
+              header()
+                  .string(
+                      "Content-Disposition",
+                      Matchers.endsWith(
+                          "filename*=UTF-8''list-%ED%96%89%20%EB%93%B1%EB%A1%9D-template.xlsx")));
       mvc.perform(post(base + "/action/" + insert + "/bulk-form").with(normalUser()))
           .andExpect(status().isOk())
           .andExpect(content().string(Matchers.containsString("양식 내려받기")));

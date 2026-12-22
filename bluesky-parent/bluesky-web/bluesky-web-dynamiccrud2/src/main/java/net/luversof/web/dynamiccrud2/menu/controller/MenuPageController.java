@@ -14,6 +14,7 @@ import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.ContentDisposition;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.MultiValueMap;
@@ -255,10 +256,12 @@ public class MenuPageController {
       response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
       response.setHeader(
           "Content-Disposition",
-          "attachment; filename*=UTF-8''"
-              + URLEncoder.encode(
+          ContentDisposition.attachment()
+              .filename(
                   path.menu().getCode() + "-" + form.query().getName() + "-template.xlsx",
-                  StandardCharsets.UTF_8));
+                  StandardCharsets.UTF_8)
+              .build()
+              .toString());
       workbook.write(response.getOutputStream());
     }
   }
