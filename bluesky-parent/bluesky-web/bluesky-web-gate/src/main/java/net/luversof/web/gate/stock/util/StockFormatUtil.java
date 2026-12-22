@@ -3,6 +3,7 @@ package net.luversof.web.gate.stock.util;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -121,31 +122,21 @@ public final class StockFormatUtil {
     String[] suffixes = {"K", "M", "B"};
     double[] scales = {1_000.0, 1_000_000.0, 1_000_000_000.0};
     int unit = abs >= 1_000_000_000L ? 2 : abs >= 1_000_000L ? 1 : 0;
-    double rounded = roundToTenth(abs / scales[unit]);
+    double rounded = round(abs / scales[unit], unit);
     // 반올림이 1,000 에 닿으면 다음 단위로 올린다(B 위는 없으므로 그대로 둔다).
     if (rounded >= 1_000.0 && unit < suffixes.length - 1) {
       unit++;
-      rounded = roundToTenth(abs / scales[unit]);
+      rounded = round(abs / scales[unit], unit);
     }
-    return sign + trimZero(rounded, locale) + suffixes[unit];
+    var format = NumberFormat.getNumberInstance(locale);
+    format.setMaximumFractionDigits(3);
+    return sign + format.format(rounded) + suffixes[unit];
   }
 
-  private static double roundToTenth(double value) {
-    return Math.round(value * 10.0) / 10.0;
-  }
-
-  /**
-   * 소수 첫째 자리까지, 끝자리가 0 이면 정수로 표기(1.0B -> 1B).
-   *
-   * <p>예전에는 포맷한 <b>문자열</b>이 ".0" 으로 끝나는지 봤다. 소수점 기호가 쉼표인 로케일(fr 등)에서는 "1,0" 이라 그 검사가 절대 맞지 않아
-   * "1,0B" 가 그대로 나갔다. 문자열이 아니라 수로 판단한다.
-   */
-  private static String trimZero(double v, Locale locale) {
-    double rounded = roundToTenth(v);
-    if (rounded == Math.rint(rounded)) {
-      return String.format(locale, "%,d", (long) rounded);
-    }
-    return String.format(locale, "%.1f", rounded);
+  /** K · M 은 소수 첫째 자리, B 는 셋째 자리(백만)까지. B 도 첫째 자리면 1,049M 이 1B 로 뭉개진다. */
+  private static double round(double value, int unit) {
+    double factor = unit == 2 ? 1_000.0 : 10.0;
+    return Math.round(value * factor) / factor;
   }
 
   /**

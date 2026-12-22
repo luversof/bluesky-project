@@ -2,7 +2,7 @@
 //
 // 같은 규칙이 두 곳에 있다 - 서버는 StockFormatUtil.compactKrw, 화면 차트 축은 stock-charts.ts 의
 // compactNumber. 한국어 표기는 서로 다른 목적이라(서버는 "1억 2,345만" 절삭, 축은 "1.2억" 반올림)
-// 비교 대상이 아니지만, 영어 K/M/B 는 둘 다 소수 1자리라 같아야 한다.
+// 비교 대상이 아니지만, 영어 K/M/B 는 둘 다 소수 1자리(B 는 3자리)라 같아야 한다.
 //
 // 실측 2026-08-23: 화면 쪽에는 "반올림이 자릿수를 넘기면 단위를 올린다" 처리가 이미 있었는데 서버 쪽에는
 // 없어서 999,999 가 화면 "1M" / 서버 "1,000K" 로 갈렸다. 서버를 맞춘 뒤 16개 값이 전부 일치한다.
@@ -25,13 +25,10 @@ function compactEn(numeric) {
 			abs = next;
 		}
 	};
-	const trim = (v) => {
-		const t = v.toFixed(1);
-		return t.endsWith(".0") ? t.slice(0, -2) : t;
-	};
+	const trim = (v, digits = 1) => String(Number(v.toFixed(digits)));
 	promote(1000, 1000000, 1);
 	promote(1000000, 1000000000, 1);
-	if (abs >= 1000000000) return sign + trim(abs / 1000000000) + "B";
+	if (abs >= 1000000000) return sign + trim(abs / 1000000000, 3) + "B";
 	if (abs >= 1000000) return sign + trim(abs / 1000000) + "M";
 	if (abs >= 1000) return sign + trim(abs / 1000) + "K";
 	return sign + new Intl.NumberFormat("en-US").format(abs);
@@ -60,5 +57,5 @@ test("여기 옮겨 적은 규칙이 화면 소스와 같다", () => {
 		source.includes("promote(1000, 1000000, 1)") && source.includes("promote(1000000, 1000000000, 1)"),
 		"단위 승급 처리가 화면 소스에서 사라졌다",
 	);
-	assert.ok(source.includes('t.endsWith(".0")'), "소수 끝자리 정리 규칙이 바뀌었다");
+	assert.ok(source.includes("String(Number(v.toFixed(digits)))") && source.includes("1000000000, 3)"), "소수 끝자리 정리 규칙이 바뀌었다");
 });

@@ -416,13 +416,11 @@ function compactNumber(value: any): string {
 	// 한국어가 아니면 국제 표기(B/M/K). 예전에는 로케일과 무관하게 억/만 을 붙여
 	// 영어 화면 차트 축에도 "25억" 이 그대로 나왔다(실측).
 	if (!locale.toLowerCase().startsWith("ko")) {
-		const trim = (v: number) => {
-			const t = v.toFixed(1);
-			return t.endsWith(".0") ? t.slice(0, -2) : t;
-		};
+		// K · M 은 소수 첫째 자리, B 는 셋째 자리(백만)까지, 끝의 0 은 뗀다(서버 StockFormatUtil.compactWestern 과 같게)
+		const trim = (v: number, digits = 1) => String(Number(v.toFixed(digits)));
 		promote(1000, 1000000, 1);
 		promote(1000000, 1000000000, 1);
-		if (abs >= 1000000000) return sign + trim(abs / 1000000000) + "B";
+		if (abs >= 1000000000) return sign + trim(abs / 1000000000, 3) + "B";
 		if (abs >= 1000000) return sign + trim(abs / 1000000) + "M";
 		if (abs >= 1000) return sign + trim(abs / 1000) + "K";
 		return sign + new Intl.NumberFormat(locale).format(abs);

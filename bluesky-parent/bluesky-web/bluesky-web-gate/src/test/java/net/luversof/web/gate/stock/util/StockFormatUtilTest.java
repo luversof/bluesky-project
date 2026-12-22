@@ -48,6 +48,8 @@ class StockFormatUtilTest {
     assertThat(StockFormatUtil.compactKrw(5_300, EN)).isEqualTo("5.3K");
     assertThat(StockFormatUtil.compactKrw(23_100_000, EN)).isEqualTo("23.1M");
     assertThat(StockFormatUtil.compactKrw(1_200_000_000, EN)).isEqualTo("1.2B");
+    // B 는 백만 단위까지 - 첫째 자리면 1B 로 뭉개진다
+    assertThat(StockFormatUtil.compactKrw(1_034_567_000, EN)).isEqualTo("1.035B");
     assertThat(StockFormatUtil.compactKrw(-2_310_000, EN)).isEqualTo("-2.3M");
   }
 
