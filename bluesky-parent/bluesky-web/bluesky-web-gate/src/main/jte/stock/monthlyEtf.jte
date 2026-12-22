@@ -453,7 +453,7 @@
 											@endif
 										</th>
 										<td class="align-top" data-keep-line>${windowLabel}</td>
-										<td class="align-top text-right">
+										<td class="align-top text-right max-lg:min-w-28">
 											<div class="space-y-1 tabular-nums">
 												<div><span class="mr-1 text-2xs text-base-content/60">${averageLabel}</span><span class="amount-value">${StockFormatUtil.fullKrw(row.averageDividendPerShare1y(), 2)}</span></div>
 												<div class="text-sm text-base-content/80"><span class="mr-1 text-2xs text-base-content/60">${latestLabel}</span><span class="amount-value">${StockFormatUtil.fullKrw(row.latestDividendPerShare(), 2)}</span></div>
@@ -474,7 +474,7 @@
 												</div>
 											</div>
 										</td>
-										<td class="align-top text-right">
+										<td class="align-top text-right max-lg:min-w-24">
 											<div class="space-y-1 tabular-nums">
 												@if(row.averageTaxableBaseRatio1y() == null)<div><span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span></div>@else<div>${percentFormat.format(row.averageTaxableBaseRatio1y())}%</div>@endif
 												<div class="text-sm text-base-content/60"><span class="mr-1 text-2xs">${MessageUtil.getMessage("stock.monthly.etf.table.cell.taxable.per.share")}</span>@if(row.averageTaxableBasePerShare1y() == null)<span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span>@else<span class="amount-value">${StockFormatUtil.fullKrw(row.averageTaxableBasePerShare1y(), 2)}</span>@endif</div>
@@ -529,7 +529,7 @@
 												<div class="text-base-content/60">-</div>
 											@endif
 										</td>
-										<td class="align-top text-right">
+										<td class="align-top text-right max-lg:min-w-22">
 											<div class="space-y-1 tabular-nums">
 												@if(priceKnown)
 													<div class="font-semibold" data-annual-yield>${percentFormat.format(row.annualYieldPct() != null ? row.annualYieldPct() : BigDecimal.ZERO)}%</div>
@@ -543,7 +543,7 @@
 										<%-- 점수 = 연배당 - 분배금 감소. 두 수를 따로 반올림해 빼므로 적힌 뺄셈이 그대로 맞는다.
 										     못 내면 0 이 아니라 까닭(시세 없음 · 지급 6 회 미만)을 적는다 - 빈 칸이 "가장 낮은 점수" 로 읽히면 안 된다. --%>
 										!{BigDecimal rowScore = MonthlyEtfViewSupport.scoreOf(row);}
-										<td class="align-top text-right" data-score-cell>
+										<td class="align-top text-right break-keep" data-score-cell>
 											@if(rowScore != null)
 												!{BigDecimal rowCut = MonthlyContributionPickSupport.cutOf(row.payoutTrendPct());}
 												!{String rowYield = percentFormat.format(row.annualYieldPct().setScale(2, RoundingMode.HALF_UP));}

@@ -153,8 +153,8 @@
 					<span class="text-xs text-base-content/60">${buyLabel}</span>
 				</div>
 				<div class="flex gap-4 text-xs text-base-content/60">
-					<span>${buyLabel} <span class="font-medium text-base-content/70" data-activity-kind="buy-count">${countMessage.apply(buyCount)}</span></span>
-					<span>${sellLabel} <span class="font-medium amount-value" data-activity-kind="sell-amount">₩${df.format(safeSell)}</span> · <span class="text-base-content/70" data-activity-kind="sell-count">${countMessage.apply(sellCount)}</span></span>
+					<span class="whitespace-nowrap">${buyLabel} <span class="font-medium text-base-content/70" data-activity-kind="buy-count">${countMessage.apply(buyCount)}</span></span>
+					<span>${sellLabel} <span class="font-medium amount-value" data-activity-kind="sell-amount">₩${df.format(safeSell)}</span> <span class="whitespace-nowrap">· <span class="text-base-content/70" data-activity-kind="sell-count">${countMessage.apply(sellCount)}</span></span></span>
 				</div>
 		`)
 
