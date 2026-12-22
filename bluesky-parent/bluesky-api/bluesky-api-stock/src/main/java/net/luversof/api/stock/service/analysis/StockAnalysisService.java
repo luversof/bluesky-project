@@ -21,6 +21,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -59,6 +61,8 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @Service
 public class StockAnalysisService {
+
+  private static final Logger log = LoggerFactory.getLogger(StockAnalysisService.class);
 
   /** 보유 종목 말고도 분석하고 싶은 종목에 붙이는 태그. */
   public static final String ANALYSIS_TAG = "analysis";
@@ -464,6 +468,8 @@ public class StockAnalysisService {
     try {
       config = kisAuthService.getValidConfig(userId);
     } catch (RuntimeException e) {
+      // 예측 입력에서 수급이 통째로 빠진다 - 적지 않으면 그날 입력이 왜 얇은지 알 수 없다.
+      log.warn("analysis input: investor flows skipped, KIS auth unavailable: {}", e.getMessage());
       return Map.of();
     }
     Map<String, InvestorFlowService.InvestorFlow> flows = new LinkedHashMap<>();
