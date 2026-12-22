@@ -50,7 +50,7 @@
 							<td class="text-right amount-value ${stockNameById != null ? "hidden sm:table-cell" : ""}">${String.format("%,d", StockFormatUtil.displayWon(trade.price()))}</td>
 							<td class="text-right amount-value">${String.format("%,d", StockFormatUtil.displayWon(trade.amount()))}</td>
 							<td class="text-right amount-value hidden sm:table-cell opacity-60">${String.format("%,d", fees)}</td>
-							<td class="text-right amount-value ${!isBuy && trade.realizedProfit() != null ? StockFormatUtil.amountTone(trade.realizedProfit()) : "opacity-40"} tooltip" data-tip="${!isBuy && trade.realizedProfit() != null ? null : MessageUtil.getMessage("stock.trade.realized.none.buy")}" aria-label="${!isBuy && trade.realizedProfit() != null ? null : MessageUtil.getMessage("stock.trade.realized.none.buy")}">${!isBuy && trade.realizedProfit() != null ? StockFormatUtil.signedWon(StockFormatUtil.displayWon(trade.realizedProfit())) : "-"}</td>
+							<td class="text-right amount-value ${!isBuy && trade.realizedProfit() != null ? StockFormatUtil.amountTone(trade.realizedProfit()) : "text-base-content/60"} tooltip" data-tip="${!isBuy && trade.realizedProfit() != null ? null : MessageUtil.getMessage("stock.trade.realized.none.buy")}" aria-label="${!isBuy && trade.realizedProfit() != null ? null : MessageUtil.getMessage("stock.trade.realized.none.buy")}">${!isBuy && trade.realizedProfit() != null ? StockFormatUtil.signedWon(StockFormatUtil.displayWon(trade.realizedProfit())) : "-"}</td>
 						</tr>
 					@endfor
 		`)

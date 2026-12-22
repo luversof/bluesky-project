@@ -74,7 +74,7 @@
 								boolean rateUp = rate != null && rate >= 0.0d;
 							}
 							<tr>
-								<th scope="row" class="font-medium">
+								<th scope="row" class="min-w-24 break-keep font-medium">
 									${row.label()}
 									@if(!row.complete() && row.fromDate() != null && row.toDate() != null)
 										<%-- 조회 기간에 잘린 구간. 밝히지 않으면 그 달/해 전체 성과로 오해한다. --%>

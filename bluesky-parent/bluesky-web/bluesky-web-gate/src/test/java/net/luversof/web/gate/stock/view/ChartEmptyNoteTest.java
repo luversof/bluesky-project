@@ -111,7 +111,7 @@ class ChartEmptyNoteTest {
     String component = read(java.nio.file.Path.of("src/main/jte/_components/emptyState.jte"));
     assertThat(component)
         .contains("text-center text-base-content/60")
-        .contains("<div class=\"text-sm\" data-empty-text>")
+        .contains("<div class=\"break-keep text-sm\" data-empty-text>")
         .contains(
             "class=\"h-8 w-8 opacity-40\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" aria-hidden=\"true\"");
   }
