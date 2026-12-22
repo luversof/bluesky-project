@@ -3,7 +3,7 @@
 @param Integer status = 500
 @param String path = null
 
-!{var message = status == 404 ? t("error.404") : status == 403 ? t("error.403") : status == 401 ? t("error.401") : t("error.other");}
+!{var message = status == 400 ? t("error.400") : status == 404 ? t("error.404") : status == 403 ? t("error.403") : status == 401 ? t("error.401") : t("error.other");}
 
 <%-- 오류 화면 요청에는 세션이 안 붙어 로그인해 있어도 "로그인" 이 보이므로 사용자 영역을 숨긴다 --%>
 @template._layout.layout(title = t("error.title", String.valueOf(status)), showUser = false, content = @`
