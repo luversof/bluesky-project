@@ -29,7 +29,7 @@
 				@for(var r : rows)
 					<%-- 표본이 적으면 흐리게: 적중률이 우연에 크게 흔들린다. --%>
 					<tr class="${r.graded() < 20 ? "opacity-60" : null}">
-						<td>${r.group()}</td>
+						<td class="whitespace-nowrap">${r.group()}</td>
 						<td>D+${r.horizonDays()}</td>
 						<td class="text-right whitespace-nowrap">${r.graded()}
 							@if(r.reanalysisGraded() != null && r.reanalysisGraded() > 0)

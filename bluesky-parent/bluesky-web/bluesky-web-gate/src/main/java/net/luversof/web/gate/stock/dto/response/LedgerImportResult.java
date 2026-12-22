@@ -1,6 +1,7 @@
 package net.luversof.web.gate.stock.dto.response;
 
 import java.util.List;
+import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
@@ -12,4 +13,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record LedgerImportResult(
-    int sourceRowCount, int importedCount, List<String> unknownStockNames) {}
+    int sourceRowCount,
+    int importedCount,
+    List<String> unknownStockNames,
+    Map<String, Integer> dropReasons) {}

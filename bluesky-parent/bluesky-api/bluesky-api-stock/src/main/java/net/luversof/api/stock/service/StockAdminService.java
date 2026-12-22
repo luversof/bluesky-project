@@ -9,6 +9,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -46,6 +47,7 @@ import net.luversof.api.stock.repository.StockItemTagRepository;
 import net.luversof.api.stock.repository.TradeRepository;
 import net.luversof.api.stock.service.analysis.StockAnalysisService;
 import net.luversof.api.stock.web.dto.response.LedgerImportResult;
+import net.luversof.api.stock.web.dto.response.LedgerImportResult.DropReason;
 import net.luversof.app.google.stock.domain.GoogleSheetDividend;
 import net.luversof.app.google.stock.domain.GoogleSheetStockItem;
 import net.luversof.app.google.stock.domain.GoogleSheetTrade;
@@ -155,8 +157,6 @@ public class StockAdminService {
     var stockItemList =
         StreamSupport.stream(stockItemRepository.findAll().spliterator(), false).toList();
     var googleSheetsTradeList = stockGoogleSheetService.getGoogleSheetTradeList(userId);
-    var importableGoogleSheetsTradeList =
-        googleSheetsTradeList.stream().filter(this::hasTradePriceAndQuantity).toList();
 
     var accountMap = new HashMap<String, UUID>();
     var existingAccounts = accountService.findByUserId(userId);
@@ -165,7 +165,8 @@ public class StockAdminService {
 
     // 계좌 이름은 앞뒤 공백을 다듬어 맞춘다 - 배당 가져오기(prepareAccountMap)와 같은 규칙. 예전엔 거래 쪽만 그대로 써서
     // 시트 한 칸에 공백이 붙으면 같은 계좌가 하나 더 만들어질 수 있었다(2026-10-21 정리, 지금 계좌 6 개는 공백 없음 확인).
-    importableGoogleSheetsTradeList.stream()
+    googleSheetsTradeList.stream()
+        .filter(StockAdminService::hasTradePriceAndQuantity)
         .map(GoogleSheetTrade::get계좌)
         .filter(accountName -> accountName != null && !accountName.isBlank())
         .map(String::trim)
@@ -183,24 +184,18 @@ public class StockAdminService {
     // 종목을 못 찾아 버린 이름을 모은다. 이름이 바뀌기만 해도 그 종목 거래가 전부 사라지므로,
     // 몇 행이 어떤 이름 때문에 빠졌는지가 이 작업의 가장 중요한 결과다.
     var unknownStockNames = new LinkedHashSet<String>();
-    var tradeList =
-        importableGoogleSheetsTradeList.stream()
-            .map(t -> {
-              Trade trade = toTrade(t, accountMap, stockItemList);
-              // 계좌 때문에 버린 행은 종목 이름 탓이 아니다 - 종목을 정말 못 찾았을 때만 모르는 이름에 담는다.
-              if (trade == null
-                  && t.get종목() != null
-                  && stockItemList.stream().noneMatch(s -> sameStockName(s.getName(), t.get종목()))) {
-                unknownStockNames.add(t.get종목());
-              }
-              return trade;
-            })
-            .filter(Objects::nonNull)
-            .toList();
-
-    int skippedTradeCount = googleSheetsTradeList.size() - importableGoogleSheetsTradeList.size();
-    if (skippedTradeCount > 0) {
-      log.debug("Skipped {} trade rows without price or quantity", skippedTradeCount);
+    var dropReasons = new EnumMap<DropReason, Integer>(DropReason.class);
+    var tradeList = new ArrayList<Trade>();
+    for (var row : googleSheetsTradeList) {
+      DropReason reason = tradeDropReason(row, accountMap, stockItemList);
+      if (reason == null) {
+        tradeList.add(toTrade(row, accountMap, stockItemList));
+        continue;
+      }
+      dropReasons.merge(reason, 1, Integer::sum);
+      if (reason == DropReason.STOCK && StringUtils.hasText(row.get종목())) {
+        unknownStockNames.add(row.get종목());
+      }
     }
 
     requireUsableImport("trade", existingCount, googleSheetsTradeList.size(), tradeList.size());
@@ -211,7 +206,10 @@ public class StockAdminService {
     tradeRepository.saveAll(tradeList);
     var result =
         new LedgerImportResult(
-            googleSheetsTradeList.size(), tradeList.size(), List.copyOf(unknownStockNames));
+            googleSheetsTradeList.size(),
+            tradeList.size(),
+            List.copyOf(unknownStockNames),
+            dropReasons);
     logImport("trade", result);
     return result;
   }
@@ -269,10 +267,11 @@ public class StockAdminService {
       return;
     }
     log.warn(
-        "{} import dropped rows: {}/{} not imported, unknown stock names = {}",
+        "{} import dropped rows: {}/{} not imported, reasons = {}, unknown stock names = {}",
         kind,
         result.droppedCount(),
         result.sourceRowCount(),
+        result.dropReasons(),
         result.unknownStockNames());
   }
 
@@ -287,17 +286,19 @@ public class StockAdminService {
     var stockItemMap = prepareStockItemMap();
 
     var unknownStockNames = new LinkedHashSet<String>();
-    var dividends =
-        googleSheetsDividendList.stream()
-            .map(googleSheetsDividend -> {
-              Dividend dividend = toDividend(googleSheetsDividend, accountMap, stockItemMap);
-              if (dividend == null && googleSheetsDividend.get종목() != null) {
-                unknownStockNames.add(googleSheetsDividend.get종목());
-              }
-              return dividend;
-            })
-            .filter(Objects::nonNull)
-            .toList();
+    var dropReasons = new EnumMap<DropReason, Integer>(DropReason.class);
+    var dividends = new ArrayList<Dividend>();
+    for (var row : googleSheetsDividendList) {
+      DropReason reason = dividendDropReason(row, accountMap, stockItemMap);
+      if (reason == null) {
+        dividends.add(toDividend(row, accountMap, stockItemMap));
+        continue;
+      }
+      dropReasons.merge(reason, 1, Integer::sum);
+      if (reason == DropReason.STOCK && StringUtils.hasText(row.get종목())) {
+        unknownStockNames.add(row.get종목());
+      }
+    }
 
     requireUsableImport(
         "dividend", existingCount, googleSheetsDividendList.size(), dividends.size());
@@ -308,7 +309,10 @@ public class StockAdminService {
     dividendRepository.saveAll(dividends);
     var result =
         new LedgerImportResult(
-            googleSheetsDividendList.size(), dividends.size(), List.copyOf(unknownStockNames));
+            googleSheetsDividendList.size(),
+            dividends.size(),
+            List.copyOf(unknownStockNames),
+            dropReasons);
     logImport("dividend", result);
     return result;
   }
@@ -511,27 +515,37 @@ public class StockAdminService {
     };
   }
 
+  /**
+   * 이 거래 행을 버릴 까닭. 담을 수 있으면 null.
+   *
+   * <p>날짜와 계좌는 NOT NULL 이다 - 빈 칸 · 못 읽은 값이 있는 한 행이 saveAll 전체를 막지 않게 그 행만 버린다(2026-10-27 감사).
+   */
+  private static DropReason tradeDropReason(
+      GoogleSheetTrade row, Map<String, UUID> accountMap, List<StockItem> stockItemList) {
+    if (!hasTradePriceAndQuantity(row)) {
+      return DropReason.AMOUNT;
+    }
+    if (tradeType(row.get구분()) == null) {
+      return DropReason.TYPE;
+    }
+    if (row.get날짜() == null) {
+      return DropReason.DATE;
+    }
+    if (!StringUtils.hasText(row.get계좌()) || accountMap.get(row.get계좌().trim()) == null) {
+      return DropReason.ACCOUNT;
+    }
+    return stockItemList.stream().noneMatch(s -> sameStockName(s.getName(), row.get종목()))
+        ? DropReason.STOCK
+        : null;
+  }
+
+  /** {@link #tradeDropReason} 이 null 인 행만 받는다. */
   private Trade toTrade(
       GoogleSheetTrade googleSheetTrade,
-      HashMap<String, UUID> accountMap,
+      Map<String, UUID> accountMap,
       List<StockItem> stockItemList) {
-    if (!hasTradePriceAndQuantity(googleSheetTrade)) {
-      return null;
-    }
-    TradeType type = tradeType(googleSheetTrade.get구분());
-    if (type == null) {
-      log.warn("Skip trade row with unknown type: {}", googleSheetTrade.get구분());
-      return null;
-    }
-
-    // 날짜도 NOT NULL 이다 - 빈 칸 · 못 읽은 날짜 한 행이 saveAll 전체를 막지 않게 그 행만 버린다.
-    if (googleSheetTrade.get날짜() == null) {
-      log.warn("Skip trade row without a readable date: stock={}", googleSheetTrade.get종목());
-      return null;
-    }
-
     Trade trade = new Trade();
-    trade.setType(type);
+    trade.setType(tradeType(googleSheetTrade.get구분()));
     trade.setQuantity(googleSheetTrade.get매매_수량());
     trade.setPrice(googleSheetTrade.get매매가());
     trade.setFee(googleSheetTrade.get수수료() == null ? BigDecimal.ZERO : googleSheetTrade.get수수료());
@@ -539,48 +553,18 @@ public class StockAdminService {
     trade.setTradeDate(googleSheetTrade.get날짜());
     trade.setRealizedProfit(googleSheetTrade.get매도_실현_손익());
 
-    // 계좌는 NOT NULL 이다 - 빈 칸 · 모르는 계좌 행을 계좌 없이 담으면 saveAll 이 그 한 행 때문에 통째로 실패했다(2026-10-27 감사).
-    // 배당 가져오기(toDividend)처럼 그 행만 버린다.
-    String accountName = googleSheetTrade.get계좌();
-    UUID accountId =
-        accountName != null && !accountName.isBlank() ? accountMap.get(accountName.trim()) : null;
-    if (accountId == null) {
-      log.warn("Skip trade row without a known account: {}", accountName);
-      return null;
-    }
-    trade.setAccountId(accountId);
-
-    var stockItem =
+    trade.setAccountId(accountMap.get(googleSheetTrade.get계좌().trim()));
+    trade.setStockItemId(
         stockItemList.stream()
             .filter(s -> sameStockName(s.getName(), googleSheetTrade.get종목()))
             .findFirst()
-            .orElse(null);
-
-    if (stockItem == null) {
-      log.debug("stockItem not found : {}", googleSheetTrade.get종목());
-      return null;
-    }
-
-    trade.setStockItemId(stockItem.getId());
+            .orElseThrow()
+            .getId());
     return trade;
   }
 
-  private boolean hasTradePriceAndQuantity(GoogleSheetTrade googleSheetTrade) {
-    if (googleSheetTrade == null) {
-      return false;
-    }
-
-    if (googleSheetTrade.get매매가() != null && googleSheetTrade.get매매_수량() != null) {
-      return true;
-    }
-
-    log.debug(
-        "Skipping trade row without price or quantity: date={}, stock={}, type={}, account={}",
-        googleSheetTrade.get날짜(),
-        googleSheetTrade.get종목(),
-        googleSheetTrade.get구분(),
-        googleSheetTrade.get계좌());
-    return false;
+  private static boolean hasTradePriceAndQuantity(GoogleSheetTrade row) {
+    return row != null && row.get매매가() != null && row.get매매_수량() != null;
   }
 
   private Map<String, UUID> prepareAccountMap(UUID userId, List<GoogleSheetDividend> records) {
@@ -621,39 +605,31 @@ public class StockAdminService {
                 StockItem::getName, StockItem::getId, (left, right) -> left, LinkedHashMap::new));
   }
 
+  /** 이 배당 행을 버릴 까닭. 담을 수 있으면 null. 주식 수가 빈 행은 구글 시트의 빈 행 · 요약 행이다. */
+  private DropReason dividendDropReason(
+      GoogleSheetDividend row, Map<String, UUID> accountMap, Map<String, UUID> stockItemMap) {
+    if (row.get주식수() == null) {
+      return DropReason.AMOUNT;
+    }
+    if (parsePayDate(row.get지급일()) == null) {
+      return DropReason.DATE;
+    }
+    if (!StringUtils.hasText(row.get계좌()) || accountMap.get(row.get계좌().trim()) == null) {
+      return DropReason.ACCOUNT;
+    }
+    return !StringUtils.hasText(row.get종목()) || stockItemMap.get(row.get종목().trim()) == null
+        ? DropReason.STOCK
+        : null;
+  }
+
+  /** {@link #dividendDropReason} 이 null 인 행만 받는다. */
   private Dividend toDividend(
       GoogleSheetDividend googleSheetsDividend,
       Map<String, UUID> accountMap,
       Map<String, UUID> stockItemMap) {
-    var accountName = googleSheetsDividend.get계좌();
-    var stockName = googleSheetsDividend.get종목();
-
-    if (!StringUtils.hasText(accountName) || !StringUtils.hasText(stockName)) {
-      return null;
-    }
-
-    var accountId = accountMap.get(accountName.trim());
-    var stockItemId = stockItemMap.get(stockName.trim());
+    var accountId = accountMap.get(googleSheetsDividend.get계좌().trim());
+    var stockItemId = stockItemMap.get(googleSheetsDividend.get종목().trim());
     var payDate = parsePayDate(googleSheetsDividend.get지급일());
-
-    if (accountId == null || stockItemId == null || payDate == null) {
-      log.warn(
-          "Skip dividend row. accountId: {}, stockItemId: {}, payDate: {}",
-          accountId,
-          stockItemId,
-          payDate);
-      return null;
-    }
-
-    // 주식 수가 비어 있는 행(구글 시트의 빈/요약 행 등)은 적재하지 않는다.
-    if (googleSheetsDividend.get주식수() == null) {
-      log.warn(
-          "Skip dividend row with empty share count. account: {}, stock: {}, payDate: {}",
-          accountName,
-          stockName,
-          payDate);
-      return null;
-    }
 
     var dividend = new Dividend();
     dividend.setAccountId(accountId);

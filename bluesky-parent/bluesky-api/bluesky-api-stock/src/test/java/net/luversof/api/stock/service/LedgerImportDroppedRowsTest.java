@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,7 @@ import net.luversof.api.stock.repository.DividendRepository;
 import net.luversof.api.stock.repository.StockItemRepository;
 import net.luversof.api.stock.repository.TradeRepository;
 import net.luversof.api.stock.web.dto.response.LedgerImportResult;
+import net.luversof.api.stock.web.dto.response.LedgerImportResult.DropReason;
 import net.luversof.app.google.stock.domain.GoogleSheetDividend;
 import net.luversof.app.google.stock.domain.GoogleSheetTrade;
 import net.luversof.app.google.stock.service.StockGoogleSheetService;
@@ -119,6 +121,7 @@ class LedgerImportDroppedRowsTest {
         .hasSize(1)
         .allSatisfy(t -> assertThat(t.getAccountId()).isEqualTo(ACCOUNT));
     assertThat(result.droppedCount()).isEqualTo(2);
+    assertThat(result.dropReasons()).isEqualTo(Map.of(DropReason.ACCOUNT, 2));
     assertThat(result.unknownStockNames()).as("계좌 탓에 버린 행은 종목 이름 탓이 아니다").isEmpty();
   }
 
@@ -165,7 +168,7 @@ class LedgerImportDroppedRowsTest {
         .extracting(Trade::getType)
         .as("예전엔 '매수 ' · 빈칸 · 오타가 전부 매도로 들어갔다")
         .containsExactly(TradeType.BUY, TradeType.SELL);
-    assertThat(result.droppedCount()).isEqualTo(2);
+    assertThat(result.dropReasons()).isEqualTo(Map.of(DropReason.TYPE, 2));
   }
 
   @Test
@@ -188,5 +191,23 @@ class LedgerImportDroppedRowsTest {
         .singleElement()
         .satisfies(d -> assertThat(d.getTaxPerShare()).as("빈 칸은 NOT NULL 열에 0 으로").isZero());
     assertThat(result.unknownStockNames()).containsExactly("삼성전자우(오타)");
+  }
+
+  @Test
+  void 버린_배당은_까닭별로_세고_아는_종목을_모르는_이름에_담지_않는다() {
+    when(stockItemRepository.findAll()).thenReturn(List.of(samsung()));
+    when(accountService.findByUserId(USER)).thenReturn(List.of(account()));
+    GoogleSheetDividend undated = dividend("삼성전자");
+    undated.set지급일("미정");
+    GoogleSheetDividend noShares = dividend("삼성전자");
+    noShares.set주식수(null);
+    when(stockGoogleSheetService.getGoogleSheetDividendList(USER))
+        .thenReturn(List.of(dividend("삼성전자"), undated, noShares, dividend("없는 종목")));
+
+    LedgerImportResult result = service().dividendBulkInsert(USER);
+
+    assertThat(result.dropReasons())
+        .isEqualTo(Map.of(DropReason.DATE, 1, DropReason.AMOUNT, 1, DropReason.STOCK, 1));
+    assertThat(result.unknownStockNames()).containsExactly("없는 종목");
   }
 }

@@ -164,6 +164,11 @@
 			 data-import-ok-template="${importOkTemplate}"
 			 data-import-dropped-template="${importDroppedTemplate}"
 			 data-import-stopped-template="${importStoppedTemplate}"
+			 data-drop-reason-amount="${MessageUtil.getMessage("stock.admin.import.drop.amount")}"
+			 data-drop-reason-type="${MessageUtil.getMessage("stock.admin.import.drop.type")}"
+			 data-drop-reason-date="${MessageUtil.getMessage("stock.admin.import.drop.date")}"
+			 data-drop-reason-account="${MessageUtil.getMessage("stock.admin.import.drop.account")}"
+			 data-drop-reason-stock="${MessageUtil.getMessage("stock.admin.import.drop.stock")}"
 			 data-price-failed-template="${priceFailedTemplate}"></div>
 
 		<%-- 전체 갱신 진행 상황(사용자 결정 2026-09-22). 53 종목에 18~22 초라 게이트 읽기 제한(10 초)을 넘겨,
@@ -477,6 +482,15 @@
 		<%-- 화면을 열 때 한 번 본다 - 돌고 있으면 이어 보고, 이미 끝난 지난 실행이면 잠자코 둔다. --%>
 		if (progressBox) pollPriceHistoryJob();
 
+		<%-- 까닭별 버린 행 수를 문구로 잇는다. 예전엔 까닭과 상관없이 "이름이 맞지 않는 종목" 이라 적어, 날짜가 빈 행은 빈칸으로 나왔다(2026-12-22). --%>
+		function dropReasonText(reasons, names) {
+			var box = document.getElementById('admin-import-result');
+			return Object.keys(reasons).map(function(key) {
+				var text = format(box.getAttribute('data-drop-reason-' + key.toLowerCase()) || key, [reasons[key]]);
+				return key === 'STOCK' && names.length ? text + '(' + names.join(', ') + ')' : text;
+			}).join(' · ');
+		}
+
 		<%-- 응답에서 "사용자가 알아야 할 것"만 뽑는다. 알릴 게 없으면 null. --%>
 		function summarize(action, body) {
 			if (!body || typeof body !== 'object') return null;
@@ -490,7 +504,7 @@
 				if (typeof source !== 'number' || typeof imported !== 'number') return null;
 				var dropped = source - imported;
 				if (dropped <= 0) return { level: 'success', args: [source], kind: 'ok' };
-				return { level: 'warning', args: [source, imported, (body.unknownStockNames || []).join(', ')], kind: 'dropped' };
+				return { level: 'warning', args: [source, imported, dropReasonText(body.dropReasons || {}, body.unknownStockNames || [])], kind: 'dropped' };
 			}
 			return null;
 		}

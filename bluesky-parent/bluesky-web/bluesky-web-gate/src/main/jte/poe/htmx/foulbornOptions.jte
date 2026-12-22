@@ -9,7 +9,7 @@
        · 원본 모드 = 일반 모드 파랑 #8888ff — 대체돼 사라지는 쪽이라 취소선으로 죽인다
      "무엇이 무엇으로 바뀌는가" 가 한눈에 보여야 해서 원본을 위, 삿된을 아래 두고 화살표로 잇는다. --%>
 !{ boolean ko = PoeText.isKorean(); }
-<div id="poeFoulbornList" class="space-y-1.5">
+<div class="space-y-1.5">
 	@for(PoeFoulbornGroup.FoulbornMod mod : mods)
 		<div class="rounded-lg bg-base-200/40 px-2 py-1.5">
 			@if(showOriginal && (ko ? mod.origKo() : mod.origEn()) != null && !(ko ? mod.origKo() : mod.origEn()).isEmpty())

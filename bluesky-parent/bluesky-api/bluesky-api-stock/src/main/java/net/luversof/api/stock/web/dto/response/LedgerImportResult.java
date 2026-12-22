@@ -1,6 +1,7 @@
 package net.luversof.api.stock.web.dto.response;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 원장(거래/배당) 일괄 가져오기 한 번의 결과.
@@ -12,9 +13,27 @@ import java.util.List;
  * @param sourceRowCount 시트에서 읽은 행 수
  * @param importedCount 실제로 저장한 행 수
  * @param unknownStockNames 종목을 찾지 못해 버린 이름(중복 제거)
+ * @param dropReasons 까닭별로 버린 행 수(버린 행이 없으면 빈 맵). 합은 {@link #droppedCount()} 와 같다
  */
 public record LedgerImportResult(
-    int sourceRowCount, int importedCount, List<String> unknownStockNames) {
+    int sourceRowCount,
+    int importedCount,
+    List<String> unknownStockNames,
+    Map<DropReason, Integer> dropReasons) {
+
+  /** 시트 한 행을 버리는 까닭. 여럿이면 앞의 것 하나로 센다. */
+  public enum DropReason {
+    /** 매매가 · 수량(배당은 주식수)이 비었거나 못 읽었다. */
+    AMOUNT,
+    /** 구분 칸이 매수 · 매도가 아니다. */
+    TYPE,
+    /** 날짜가 비었거나 못 읽었다. */
+    DATE,
+    /** 계좌 칸이 비었다. */
+    ACCOUNT,
+    /** 종목 이름이 비었거나 등록된 종목과 맞지 않는다. */
+    STOCK
+  }
 
   /** 시트에 있었지만 저장되지 않은 행 수. */
   public int droppedCount() {
