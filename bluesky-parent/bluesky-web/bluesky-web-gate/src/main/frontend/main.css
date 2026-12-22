@@ -289,6 +289,10 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	   카드 머리가 넘쳤고 320px 에서는 페이지를 36px 밀었다. 기본 글꼴에서 가장 좁은 카드 안쪽은 6.25rem(320px) 이라 5rem 은
 	   기본 글꼴 화면을 바꾸지 않는다. 글꼴 200% 768px 은 8.31rem 이라 칩이 남는다.
 	   칩 · 화살표 기본 규칙(display: inline-flex 등) 뒤에 둬야 한다 - 앞에 뒀더니 같은 우선순위라 칩이 그대로 남았다(화살표만 사라짐). */
+	/* 휴대폰 두 장짜리 카드(안쪽 128px)에서는 눌러야 할 자리가 없는 호버 화살표가 23px 을 비워 둬 "원금 대비 손익" 이 세 줄로 꺾였다. */
+	@container (max-width: 10rem) {
+		.stat-card-go { display: none; }
+	}
 	@container (max-width: 5rem) {
 		.stat-chip, .stat-card-go { display: none; }
 	}
@@ -347,6 +351,11 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	   1536px 영어: 자산 현황 종목별 1305 → 1263px = 상자 폭, 낱말 중간에서 끊긴 머리글 8 → 2곳). */
 	@media (max-width: 99.99rem) {
 		.data-table :is(th, td) { padding-inline: 0.5rem; }
+	}
+	/* 휴대폰에서는 여백을 더 줄이고 그 폭을 종목명 칸에 준다. 배당 상세 목록 375px 에서 네 글자 종목명도 "세 글자/한 글자" 로 끊겼다. */
+	@media (max-width: 39.99rem) {
+		.data-table :is(th, td) { padding-inline: 0.375rem; }
+		.data-table td:has(> a.link-hover) { min-width: 4.5rem; word-break: keep-all; overflow-wrap: anywhere; }
 	}
 	/* 선택 가능한 표의 행 앞머리 체크박스를 감싸는 라벨. 24px 목표 크기(WCAG 2.5.8)는 이 라벨이 만든다.
 	   체크박스는 common.js 가 만들어 넣으므로(표마다 마크업을 고치지 않는다) 여기가 유일한 모양 정의다. */
