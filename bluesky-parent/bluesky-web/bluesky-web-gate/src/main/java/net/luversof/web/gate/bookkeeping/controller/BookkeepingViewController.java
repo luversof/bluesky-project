@@ -881,8 +881,10 @@ public class BookkeepingViewController {
    */
   static List<Integer> years(
       EntryClient entryClient, UUID bookId, UUID userId, int monthStartDay, YearMonth shown) {
-    var last = Math.max(YearMonth.now().getYear(), shown.getYear());
-    var first = Math.min(YearMonth.now().getYear(), shown.getYear());
+    // 한 달이 25 일에 시작하면 12-25 부터 이미 새해다 - 달력의 해로 세면 연말 일주일 동안 새해를 못 고른다
+    var thisYear = Period.currentMonth(monthStartDay).getYear();
+    var last = Math.max(thisYear, shown.getYear());
+    var first = Math.min(thisYear, shown.getYear());
     try {
       var date = entryClient.firstDate(bookId, userId).date();
       if (date != null) {
