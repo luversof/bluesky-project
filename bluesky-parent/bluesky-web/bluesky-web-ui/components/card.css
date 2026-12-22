@@ -13,6 +13,8 @@
 	.surface-inset { border-radius: var(--radius-box); border: 1px solid var(--color-base-300); background-color: var(--color-base-100); }
 
 	.card-body { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.5rem; flex: 1 1 auto; }
+	/* 휴대폰에서는 안쪽 여백을 화면 여백(16px)과 같게 줄여 표와 차트에 폭을 준다. */
+	@media (max-width: 39.99rem) { .card-body { padding: 1rem; } }
 	/* 크기는 위 .card-title(16px, 사용자 선택 CT1 2026-11-10) 하나 - 여기에도 1.125rem 이 있어 뒤에 적힌 이쪽이 이겨 카드 제목이 18px 로 나왔다(2026-12-02). */
 	.card-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
 	/* 구역 제목(두 앱 공통, 2026-12-22 gate 에서 옮김). 굵은 글자 한 줄만으로는 본문 소제목과 구분이 안 돼 앞에 짧은 강조 막대를 둔다.
