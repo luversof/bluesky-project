@@ -10,7 +10,14 @@ import java.util.List;
  * @param asOf 지수의 마지막 시세일. 지수 시세가 아직 없으면 null
  */
 public record IndexComparisonResponse(
-    LocalDate asOf, List<YearReturn> indexYears, List<Point> indexPoints, List<Item> items) {
+    LocalDate asOf,
+    List<YearReturn> indexYears,
+    List<Point> indexPoints,
+    List<MoneyPoint> moneyPoints,
+    List<Item> items) {
+
+  /** 그 주까지의 내 손익과 지수를 샀다면 냈을 손익(원, 받은 배당 포함). items 의 money 를 모두 더한 것이고 마지막 점은 그 합과 같다. */
+  public record MoneyPoint(LocalDate date, BigDecimal profit, BigDecimal indexProfit) {}
 
   /** 한 해. partial 이면 상장한 해라 from 부터 센 값이고, 지수도 같은 구간으로 센다. 지수 자신의 해는 split 이 null. */
   public record YearReturn(

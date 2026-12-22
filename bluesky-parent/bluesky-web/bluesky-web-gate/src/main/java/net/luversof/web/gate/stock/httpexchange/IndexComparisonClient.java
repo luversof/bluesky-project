@@ -19,7 +19,13 @@ public interface IndexComparisonClient {
   Comparison compare(@RequestParam UUID userId);
 
   record Comparison(
-      LocalDate asOf, List<YearReturn> indexYears, List<Point> indexPoints, List<Item> items) {}
+      LocalDate asOf,
+      List<YearReturn> indexYears,
+      List<Point> indexPoints,
+      List<MoneyPoint> moneyPoints,
+      List<Item> items) {}
+
+  record MoneyPoint(LocalDate date, BigDecimal profit, BigDecimal indexProfit) {}
 
   record YearReturn(
       int year,

@@ -282,12 +282,9 @@ class IndexComparisonTest {
     var index = series("2025-01-02", 1.0, "2025-06-02", 2.0, "2025-12-01", 3.0);
 
     var money =
-        IndexComparisonService.money(
-            List.of(buy),
-            List.of(dividend),
-            new BigDecimal("900"),
-            index,
-            Map.of(account, "견본 계좌"));
+        IndexComparisonService.Position.of(
+                List.of(buy), List.of(dividend), List.of(close("2025-12-01", "900")))
+            .money(index, LocalDate.MAX, Map.of(account, "견본 계좌"));
 
     // 지수 10,000 좌를 사서 배당 2,000 원만큼(1,000 좌) 팔았다 -> 9,000 좌 x 3.
     assertThat(money.paid()).isEqualByComparingTo("10000");
@@ -304,18 +301,49 @@ class IndexComparisonTest {
     var index = series("2025-01-02", 1.0, "2025-06-02", 2.0, "2025-12-01", 3.0);
 
     var money =
-        IndexComparisonService.money(
-            List.of(
-                trade(account, TradeType.BUY, "2025-01-02T03:00:00Z"),
-                trade(account, TradeType.SELL, "2025-06-02T03:00:00Z")),
-            List.of(),
-            new BigDecimal("900"),
-            index,
-            Map.of(account, "견본 계좌"));
+        IndexComparisonService.Position.of(
+                List.of(
+                    trade(account, TradeType.BUY, "2025-01-02T03:00:00Z"),
+                    trade(account, TradeType.SELL, "2025-06-02T03:00:00Z")),
+                List.of(),
+                List.of(close("2025-12-01", "900")))
+            .money(index, LocalDate.MAX, Map.of(account, "견본 계좌"));
 
     assertThat(money.paid()).isZero();
     assertThat(money.indexValue()).isZero();
     assertThat(money.accountNames()).isEmpty();
+  }
+
+  @Test
+  void 손익_흐름은_처음_산_주부터_그때까지의_거래만_세고_마지막은_표와_같다() {
+    UUID account = UUID.randomUUID();
+    Dividend dividend = new Dividend();
+    dividend.setAccountId(account);
+    dividend.setGrossAmount(new BigDecimal("2000"));
+    dividend.setPayDate(Instant.parse("2025-06-02T03:00:00Z"));
+    var index = series("2024-12-02", 1.0, "2025-01-02", 1.0, "2025-06-02", 2.0, "2025-12-01", 3.0);
+    var position =
+        IndexComparisonService.Position.of(
+            List.of(trade(account, TradeType.BUY, "2025-01-02T03:00:00Z")),
+            List.of(dividend),
+            List.of(
+                close("2025-01-02", "1000"),
+                close("2025-06-02", "1100"),
+                // 지수 시세가 하루 늦어도 마지막 점은 표처럼 가장 새 종가를 쓴다
+                close("2025-12-02", "900")));
+
+    var points = IndexComparisonService.moneyPoints(List.of(position), index);
+
+    assertThat(points)
+        .extracting(point -> point.date().toString())
+        .containsExactly("2025-01-02", "2025-06-02", "2025-12-01");
+    assertThat(points.get(0).profit()).isZero();
+    assertThat(points.get(0).indexProfit()).isZero();
+    // 10 주: 11,000 + 배당 2,000 - 10,000. 지수: 9,000 좌 x 2 + 2,000 - 10,000.
+    assertThat(points.get(1).profit()).isEqualByComparingTo("3000");
+    assertThat(points.get(1).indexProfit()).isEqualByComparingTo("10000");
+    assertThat(points.get(2).profit()).isEqualByComparingTo("1000");
+    assertThat(points.get(2).indexProfit()).isEqualByComparingTo("19000");
   }
 
   @Test
@@ -361,5 +389,10 @@ class IndexComparisonTest {
       result.put(LocalDate.parse((String) dateAndValue[i]), (Double) dateAndValue[i + 1]);
     }
     return result;
+  }
+
+  private static StockDailyClosePrice close(String date, String price) {
+    return new StockDailyClosePrice(
+        UUID.randomUUID(), LocalDate.parse(date), new BigDecimal(price), null);
   }
 }

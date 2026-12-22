@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.MoneyPoint;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PayoutChange;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Point;
@@ -49,6 +50,7 @@ class IndexComparisonViewSupportTest {
         new Comparison(
             LocalDate.parse("2024-12-31"),
             List.of(year(2023, false, "30", "30"), year(2024, false, "20", "20")),
+            List.of(),
             List.of(),
             List.of(item));
 
@@ -129,6 +131,7 @@ class IndexComparisonViewSupportTest {
             LocalDate.parse("2024-12-31"),
             List.of(),
             List.of(point("2024-06-28", "100"), point("2024-12-27", "150")),
+            List.of(),
             List.of(old, late));
 
     var trend = support.trendChart(comparison, "지수");
@@ -145,8 +148,33 @@ class IndexComparisonViewSupportTest {
 
     var tooNew =
         new Comparison(
-            comparison.asOf(), List.of(), List.of(point("2024-12-27", "150")), List.of());
+            comparison.asOf(),
+            List.of(),
+            List.of(point("2024-12-27", "150")),
+            List.of(),
+            List.of());
     assertThat(support.trendChart(tooNew, "지수")).isNull();
+  }
+
+  @Test
+  void 손익_흐름은_내_손익과_지수를_두_선으로_주고_한_주뿐이면_없다() {
+    var first =
+        new MoneyPoint(LocalDate.parse("2024-12-20"), new BigDecimal("10"), new BigDecimal("30"));
+    var last =
+        new MoneyPoint(LocalDate.parse("2024-12-27"), new BigDecimal("-5"), new BigDecimal("40"));
+
+    var flow = IndexComparisonViewSupport.moneyFlow(money(first, last), "내 ETF", "지수", "지수보다");
+
+    assertThat(flow).containsEntry("labels", List.of("2024-12-20", "2024-12-27"));
+    assertThat(flow).containsEntry("gap", "지수보다");
+    assertThat(values(flow, 0)).containsExactly(new BigDecimal("10"), new BigDecimal("-5"));
+    assertThat(values(flow, 1)).containsExactly(new BigDecimal("30"), new BigDecimal("40"));
+    assertThat(IndexComparisonViewSupport.moneyFlow(money(last), "내 ETF", "지수", "지수보다")).isNull();
+  }
+
+  private static Comparison money(MoneyPoint... points) {
+    return new Comparison(
+        LocalDate.parse("2024-12-31"), List.of(), List.of(), List.of(points), List.of());
   }
 
   @Test
@@ -155,7 +183,8 @@ class IndexComparisonViewSupportTest {
     var b = item("견본B", "COVERED_CALL", List.of());
     var groups =
         support.groups(
-            new Comparison(LocalDate.parse("2024-12-31"), List.of(), List.of(), List.of(a, b)));
+            new Comparison(
+                LocalDate.parse("2024-12-31"), List.of(), List.of(), List.of(), List.of(a, b)));
 
     assertThat(groups).singleElement();
     // 한 종목: 1,000 원에 사서 100 원 받고 지금 950 원, 지수였다면 1,200 원.

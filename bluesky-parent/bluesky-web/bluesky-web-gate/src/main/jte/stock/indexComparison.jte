@@ -64,11 +64,11 @@
 				@template._components.ui.chartCard(id = "indexMoneyChart", title = moneyChartTitle, nav = MessageUtil.getMessage("stock.indexComparison.money.nav"), tip = MessageUtil.getMessage("stock.indexComparison.money.chart.tip"), boxClass = "chart-box-full h-96", chart = @`<canvas data-rate-only data-bk-chart="bar" data-bk-data="${jsonMapper.writeValueAsString(IndexComparisonViewSupport.moneyChart(comparison.items(), MessageUtil.getMessage("stock.indexComparison.money.totalAll"), MessageUtil.getMessage("stock.indexComparison.money.mine"), MessageUtil.getMessage("stock.indexComparison.index")))}" role="img" aria-label="${moneyChartTitle}"></canvas>`)
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.money.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.priceProfit"), tip = MessageUtil.getMessage("stock.indexComparison.money.priceProfit.tip"))
-					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.dividends"), tip = MessageUtil.getMessage("stock.indexComparison.money.dividends.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.profit"), tip = MessageUtil.getMessage("stock.indexComparison.money.profit.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.indexProfit"), tip = MessageUtil.getMessage("stock.indexComparison.money.indexProfit.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.gap"), tip = MessageUtil.getMessage("stock.indexComparison.money.gap.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.priceProfit"), tip = MessageUtil.getMessage("stock.indexComparison.money.priceProfit.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.dividends"), tip = MessageUtil.getMessage("stock.indexComparison.money.dividends.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.paid"), tip = MessageUtil.getMessage("stock.indexComparison.money.paid.tip"))
 					@if(anySold)
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.sold"), tip = MessageUtil.getMessage("stock.indexComparison.money.sold.tip"))
@@ -81,11 +81,11 @@
 								<div>${item.name()}</div>
 								<div class="text-xs text-base-content/60 max-sm:hidden">${String.join(", ", item.money().accountNames())}</div>
 							</th>
-							@template._components.ui.amountCell(value = item.money().priceProfit(), signed = true)
-							@template._components.ui.amountCell(value = item.money().dividends(), signed = true)
 							@template._components.ui.amountCell(value = item.money().profit(), signed = true, bold = true, note = ofPaid.apply(item.money().profit(), item.money().paid()))
 							@template._components.ui.amountCell(value = item.money().indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = item.money().gap(), signed = true, bold = true, note = ofPaid.apply(item.money().gap(), item.money().paid()))
+							@template._components.ui.amountCell(value = item.money().priceProfit(), signed = true)
+							@template._components.ui.amountCell(value = item.money().dividends(), signed = true)
 							@template._components.ui.amountCell(value = item.money().paid())
 							@if(anySold)
 								@template._components.ui.amountCell(value = item.money().sold())
@@ -97,11 +97,11 @@
 					@for(var group : groups)
 						<tr>
 							<th scope="row" class="sticky left-0 z-1 bg-base-100">${StockViewSupport.msg("stock.indexComparison.money.total", StockIndexComparisonLabelUtil.kind(group.kind()))}</th>
-							@template._components.ui.amountCell(value = group.total().priceProfit(), signed = true)
-							@template._components.ui.amountCell(value = group.total().dividends(), signed = true)
 							@template._components.ui.amountCell(value = group.total().profit(), signed = true, bold = true, note = ofPaid.apply(group.total().profit(), group.total().paid()))
 							@template._components.ui.amountCell(value = group.total().indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = group.total().gap(), signed = true, bold = true, note = ofPaid.apply(group.total().gap(), group.total().paid()))
+							@template._components.ui.amountCell(value = group.total().priceProfit(), signed = true)
+							@template._components.ui.amountCell(value = group.total().dividends(), signed = true)
 							@template._components.ui.amountCell(value = group.total().paid())
 							@if(anySold)
 								@template._components.ui.amountCell(value = group.total().sold())
@@ -112,11 +112,11 @@
 					@if(groups.size() > 1)
 						<tr>
 							<th scope="row" class="sticky left-0 z-1 bg-base-100">${MessageUtil.getMessage("stock.indexComparison.money.totalAll")}</th>
-							@template._components.ui.amountCell(value = all.priceProfit(), signed = true)
-							@template._components.ui.amountCell(value = all.dividends(), signed = true)
 							@template._components.ui.amountCell(value = all.profit(), signed = true, bold = true, note = ofPaid.apply(all.profit(), all.paid()))
 							@template._components.ui.amountCell(value = all.indexProfit(), signed = true)
 							@template._components.ui.amountCell(value = all.gap(), signed = true, bold = true, note = ofPaid.apply(all.gap(), all.paid()))
+							@template._components.ui.amountCell(value = all.priceProfit(), signed = true)
+							@template._components.ui.amountCell(value = all.dividends(), signed = true)
 							@template._components.ui.amountCell(value = all.paid())
 							@if(anySold)
 								@template._components.ui.amountCell(value = all.sold())
@@ -127,6 +127,14 @@
 				`)
 				</div>
 
+				!{var moneyFlow = IndexComparisonViewSupport.moneyFlow(comparison, MessageUtil.getMessage("stock.indexComparison.money.mine"), MessageUtil.getMessage("stock.indexComparison.index"), MessageUtil.getMessage("stock.indexComparison.money.gap"));}
+				@if(moneyFlow != null)
+					<div>
+						!{String moneyFlowTitle = MessageUtil.getMessage("stock.indexComparison.moneyFlow.title");}
+						@template._components.ui.chartCard(id = "indexMoneyFlow", title = moneyFlowTitle, nav = MessageUtil.getMessage("stock.indexComparison.moneyFlow.nav"), tip = MessageUtil.getMessage("stock.indexComparison.moneyFlow.tip"), chart = @`<canvas class="amount-chart" data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(moneyFlow)}" role="img" aria-label="${moneyFlowTitle}"></canvas>`)
+					</div>
+				@endif
+
 				<div>
 					@if(trend != null)
 						!{String trendTitle = StockViewSupport.msg("stock.indexComparison.trend.title", trend.start().toString());}
@@ -136,7 +144,7 @@
 							<button type="button" class="btn btn-sm ${entry.getValue().equals(trend.start()) ? "btn-primary" : "btn-outline"}" aria-pressed="${entry.getValue().equals(trend.start()) ? "true" : "false"}" data-range-start="${entry.getValue().toString()}">${StockIndexComparisonLabelUtil.period(entry.getKey())}</button>
 						@endfor
 					</div>
-						`, chart = @`<canvas data-rate-only data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(trend.data())}" data-range-title="${MessageUtil.getMessage("stock.indexComparison.trend.title")}" data-range-from="${MessageUtil.getMessage("stock.indexComparison.trend.from")}" data-range-to="${MessageUtil.getMessage("stock.indexComparison.trend.to")}" data-range-missing="${MessageUtil.getMessage("stock.indexComparison.trend.missing")}" role="img" aria-label="${trendTitle}"></canvas>`)
+						`, chart = @`<canvas data-rate-only data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(trend.data())}" data-legend-none="${MessageUtil.getMessage("stock.indexComparison.trend.none")}" data-legend-all="${MessageUtil.getMessage("stock.indexComparison.trend.all")}" data-range-title="${MessageUtil.getMessage("stock.indexComparison.trend.title")}" data-range-from="${MessageUtil.getMessage("stock.indexComparison.trend.from")}" data-range-to="${MessageUtil.getMessage("stock.indexComparison.trend.to")}" data-range-missing="${MessageUtil.getMessage("stock.indexComparison.trend.missing")}" role="img" aria-label="${trendTitle}"></canvas>`)
 					@endif
 				</div>
 

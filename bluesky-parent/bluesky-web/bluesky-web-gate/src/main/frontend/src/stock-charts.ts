@@ -964,6 +964,8 @@ interface SeriesChartData {
 	 * 확대만 하면 0% 가 화면 밖 옛날에 남아 같은 기간인데도 순서가 달라 보인다(사용자 2026-12-22: 12개월에서 맨 위인 선이 6개월에서 맨 아래).
 	 */
 	rebase?: string;
+	/** 두 선의 차이(첫째 - 둘째)를 읽는 그래프 - 어디에 올려도 그 칸의 두 값과 이 이름의 차이를 함께 보여 준다. */
+	gap?: string;
 }
 
 /** 기간 막대의 두 손잡이가 이보다 가까워지지 않는다(칸). 겹치면 선이 점 하나가 된다. */
@@ -988,7 +990,7 @@ function appendRangeBar(box: Element, canvas: HTMLCanvasElement, chart: any, dat
 	const section = canvas.closest("section");
 	const heading = section?.querySelector("h2");
 	const shortcuts = Array.from(section?.querySelectorAll<HTMLElement>("[data-range-start]") ?? []);
-	const names = Array.from(box.nextElementSibling?.querySelectorAll("button") ?? []);
+	const names = Array.from(box.nextElementSibling?.querySelectorAll<HTMLButtonElement>("button:not(.series-legend-all)") ?? []);
 	const percent = new Intl.NumberFormat(resolveLocale().replace("_", "-"), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 	const bar = document.createElement("div");
@@ -1071,11 +1073,24 @@ const focusLinePlugin = {
 /**
  * 계열이 많은 차트의 범례를 그림 밖에 단추로 둔다. 그림 안 범례는 좁은 화면에서 네 개만 남기고 잘려(COMPACT_LEGEND_ITEMS)
  * 어느 선이 무엇인지 알 수 없고, 넓은 화면에서도 그래프 자리를 먹는다. 누르면 켜고 끄고, 올리면 그 계열을 또렷하게 한다.
+ * canvas 에 data-legend-none · data-legend-all 을 주면 한 번에 끄고 켜는 단추가 붙는다 - 첫 계열(기준)은 남겨, 아홉 중 하나만 견줄 때 일곱 번 끄지 않는다.
  */
-function appendSeriesLegend(box: Element, chart: any): void {
+function appendSeriesLegend(box: Element, chart: any, text: DOMStringMap): void {
 	while (box.nextElementSibling?.matches(".series-legend, .range-bar")) box.nextElementSibling.remove();
 	const legend = document.createElement("div");
 	legend.className = "series-legend";
+	const all = document.createElement("button");
+	const items: HTMLButtonElement[] = [];
+	const show = (i: number, on: boolean) => {
+		chart.setDatasetVisibility(i, on);
+		items[i].setAttribute("aria-pressed", String(on));
+	};
+	const othersShown = () => items.some((_, i) => i > 0 && chart.isDatasetVisible(i));
+	const redraw = () => {
+		all.textContent = (othersShown() ? text.legendNone : text.legendAll) ?? "";
+		chart.setActiveElements([]);
+		chart.update();
+	};
 	chart.data.datasets.forEach((ds: any, i: number) => {
 		const button = document.createElement("button");
 		button.type = "button";
@@ -1085,11 +1100,8 @@ function appendSeriesLegend(box: Element, chart: any): void {
 		swatch.style.backgroundColor = ds.borderColor;
 		button.append(swatch, ds.label);
 		button.addEventListener("click", () => {
-			const show = !chart.isDatasetVisible(i);
-			chart.setDatasetVisibility(i, show);
-			button.setAttribute("aria-pressed", String(show));
-			chart.setActiveElements([]);
-			chart.update();
+			show(i, !chart.isDatasetVisible(i));
+			redraw();
 		});
 		const focus = (on: boolean) => {
 			chart.setActiveElements(on && chart.isDatasetVisible(i) ? [{ datasetIndex: i, index: ds.data.length - 1 }] : []);
@@ -1097,8 +1109,20 @@ function appendSeriesLegend(box: Element, chart: any): void {
 		};
 		button.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") focus(true); });
 		button.addEventListener("pointerleave", () => focus(false));
+		items.push(button);
 		legend.appendChild(button);
 	});
+	if (text.legendNone) {
+		all.type = "button";
+		all.className = "series-legend-all";
+		all.textContent = text.legendNone;
+		all.addEventListener("click", () => {
+			const on = !othersShown();
+			items.forEach((_, i) => i > 0 && show(i, on));
+			redraw();
+		});
+		legend.prepend(all);
+	}
 	box.after(legend);
 }
 
@@ -1199,7 +1223,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 		options: {
 			maintainAspectRatio: false,
 			// 선만 있으면 가장 가까운 선의 말풍선을 띄운다 - 점을 안 그리는 촘촘한 선은 점에 닿을 수 없어 아무것도 안 떴다
-			...(onlyLines ? { interaction: { mode: "nearest", intersect: false } } : {}),
+			...(onlyLines ? { interaction: { mode: data.gap ? "index" : "nearest", intersect: false } } : {}),
 			...(data.horizontal ? { indexAxis: "y", interaction: { mode: "index", axis: "y", intersect: false } } : {}),
 			...linkOptions(links),
 			plugins: {
@@ -1211,14 +1235,20 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 							const v = data.floating ? c.raw[1] - c.raw[0] : data.horizontal ? c.parsed.x : c.parsed.y;
 							return (data.series.length > 1 ? c.dataset.label + ": " : "") + full.format(v) + (data.percent ? "%" : "");
 						},
+						// 선을 하나 꺼 두면 뺄 짝이 없다
+						footer: (items: any[]) => {
+							if (!data.gap || items.length !== 2) return "";
+							const [mine, other] = [0, 1].map((i) => items.find((x) => x.datasetIndex === i).parsed.y);
+							return data.gap + ": " + full.format(mine - other) + (data.percent ? "%p" : "");
+						},
 					},
 				},
 			},
 			scales,
 		},
-		plugins: onlyLines && data.series.length > 1 ? [focusLinePlugin] : [],
+		plugins: onlyLines && !data.gap && data.series.length > 1 ? [focusLinePlugin] : [],
 	});
-	if (legendBox) appendSeriesLegend(legendBox, chart);
+	if (legendBox) appendSeriesLegend(legendBox, chart, canvas.dataset);
 	if (legendBox && data.rebase) appendRangeBar(legendBox, canvas, chart, data);
 	return chart;
 }

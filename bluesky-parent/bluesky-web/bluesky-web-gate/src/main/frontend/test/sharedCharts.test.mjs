@@ -128,3 +128,14 @@ test("도넛을 직접 만드는 곳은 공통 파일뿐이다", () => {
 		.filter((f) => /type:\s*["']doughnut["']/.test(readFileSync(new URL(f, root), "utf8")));
 	assert.deepEqual(found, ["frontend/src/stock-charts.ts"]);
 });
+
+test("차이를 읽는 두 선은 한 칸의 두 값과 차이를 함께 보여 준다", () => {
+	const o = seriesChart({ series: [line, { ...line, label: "c" }], gap: "지수보다" });
+	assert.equal(o.options.interaction.mode, "index");
+	assert.equal(o.plugins.length, 0, "둘 다 읽으므로 한 선을 흐리게 하지 않는다");
+	const footer = o.options.plugins.tooltip.callbacks.footer;
+	const mine = { datasetIndex: 0, parsed: { y: 100 } };
+	const other = { datasetIndex: 1, parsed: { y: 1500 } };
+	assert.equal(footer([other, mine]), "지수보다: -1,400");
+	assert.equal(footer([mine]), "", "하나를 꺼 두면 뺄 짝이 없다");
+});

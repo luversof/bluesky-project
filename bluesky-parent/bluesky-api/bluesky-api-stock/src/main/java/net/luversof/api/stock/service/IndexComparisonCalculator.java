@@ -308,7 +308,7 @@ final class IndexComparisonCalculator {
   }
 
   /** 주마다 마지막 거래일. */
-  private static Collection<LocalDate> weekEnds(NavigableMap<LocalDate, Double> series) {
+  static Collection<LocalDate> weekEnds(NavigableMap<LocalDate, Double> series) {
     Map<Integer, LocalDate> byWeek = new TreeMap<>();
     for (LocalDate date : series.keySet()) {
       byWeek.put(

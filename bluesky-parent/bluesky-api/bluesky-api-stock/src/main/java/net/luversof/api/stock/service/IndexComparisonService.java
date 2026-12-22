@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -109,7 +110,7 @@ public class IndexComparisonService {
     profileIds.remove(null);
     StockItem index = stockItemRepository.findBySymbol(INDEX_SYMBOL);
     if (index == null || accountNames.isEmpty() || profileIds.isEmpty()) {
-      return new IndexComparisonResponse(null, List.of(), List.of(), List.of());
+      return new IndexComparisonResponse(null, List.of(), List.of(), List.of(), List.of());
     }
 
     List<UUID> accountIds = List.copyOf(accountNames.keySet());
@@ -130,7 +131,7 @@ public class IndexComparisonService {
         IndexComparisonCalculator.totalReturn(
             prices.getOrDefault(index.getId(), List.of()), List.of());
     if (indexSeries.isEmpty() || heldIds.isEmpty()) {
-      return new IndexComparisonResponse(null, List.of(), List.of(), List.of());
+      return new IndexComparisonResponse(null, List.of(), List.of(), List.of(), List.of());
     }
 
     Map<UUID, List<Dividend>> dividendsByItem =
@@ -158,6 +159,7 @@ public class IndexComparisonService {
             prices.get(index.getId()).get(0).closePrice().doubleValue(),
             INDEX_HISTORY);
     List<IndexComparisonResponse.Item> items = new ArrayList<>();
+    List<Position> positions = new ArrayList<>();
     for (StockItem stockItem : stockItemRepository.findAllById(heldIds)) {
       UUID id = stockItem.getId();
       List<StockDailyClosePrice> itemPrices = prices.getOrDefault(id, List.of());
@@ -179,6 +181,10 @@ public class IndexComparisonService {
       if (series.isEmpty() || series.firstKey().isAfter(asOf)) {
         continue;
       }
+      Position position =
+          Position.of(
+              tradesByItem.get(id), dividendsByItem.getOrDefault(id, List.of()), itemPrices);
+      positions.add(position);
       LocalDate start = series.firstKey();
       BiFunction<LocalDate, LocalDate, IndexComparisonResponse.Split> splitOf =
           (from, to) -> IndexComparisonCalculator.split(itemPrices, payoutPoints, from, to);
@@ -216,12 +222,7 @@ public class IndexComparisonService {
               IndexComparisonCalculator.periods(
                   series, longIndexSeries, asOf, PERIOD_MONTHS, splitOf),
               IndexComparisonCalculator.weeklyPoints(series),
-              money(
-                  tradesByItem.get(id),
-                  dividendsByItem.getOrDefault(id, List.of()),
-                  itemPrices.get(itemPrices.size() - 1).closePrice(),
-                  indexSeries,
-                  accountNames)));
+              position.money(indexSeries, LocalDate.MAX, accountNames)));
     }
     items.sort(
         Comparator.comparing(IndexComparisonResponse.Item::kind)
@@ -230,72 +231,129 @@ public class IndexComparisonService {
         asOf,
         IndexComparisonCalculator.years(indexSeries, indexSeries, (from, to) -> null),
         IndexComparisonCalculator.weeklyPoints(indexSeries),
+        moneyPoints(positions, indexSeries),
         items);
   }
 
+  /** 처음 산 주부터 주마다, 그때까지의 내 손익과 지수를 샀다면 냈을 손익. */
+  static List<IndexComparisonResponse.MoneyPoint> moneyPoints(
+      List<Position> positions, NavigableMap<LocalDate, Double> index) {
+    LocalDate first =
+        positions.stream()
+            .flatMap(position -> position.trades().stream())
+            .map(trade -> dateOf(trade.getTradeDate()))
+            .min(LocalDate::compareTo)
+            .orElse(null);
+    if (first == null) {
+      return List.of();
+    }
+    List<IndexComparisonResponse.MoneyPoint> points = new ArrayList<>();
+    for (LocalDate date : IndexComparisonCalculator.weekEnds(index)) {
+      if (date.isBefore(first)) {
+        continue;
+      }
+      // 마지막 점은 표와 같아야 한다 - 지수 시세가 늦은 날의 거래 · 시세까지 표처럼 센다
+      LocalDate until = date.equals(index.lastKey()) ? LocalDate.MAX : date;
+      BigDecimal profit = BigDecimal.ZERO;
+      BigDecimal indexProfit = BigDecimal.ZERO;
+      for (Position position : positions) {
+        IndexComparisonResponse.Money money = position.money(index, until, Map.of());
+        BigDecimal cash = money.sold().add(money.dividends()).subtract(money.paid());
+        profit = profit.add(money.value()).add(cash);
+        indexProfit = indexProfit.add(money.indexValue()).add(cash);
+      }
+      points.add(new IndexComparisonResponse.MoneyPoint(date, profit, indexProfit));
+    }
+    return points;
+  }
+
   /**
-   * 같은 날 같은 돈으로 지수를 사고팔았다면(받은 배당은 지수를 그만큼 판 것으로 센다) 지금 얼마인가.
+   * 한 종목을 지금 보유한 계좌의 거래 · 배당 · 종가.
    *
-   * <p>지금 보유한 계좌만 센다 - 다 판 계좌를 넣으면 판 뒤에도 가상의 지수가 계속 불어 차이가 부푼다.
+   * <p>다 판 계좌를 넣으면 판 뒤에도 가상의 지수가 계속 불어 차이가 부푼다.
    */
-  static IndexComparisonResponse.Money money(
-      Collection<Trade> trades,
-      Collection<Dividend> dividends,
-      BigDecimal currentPrice,
-      NavigableMap<LocalDate, Double> index,
-      Map<UUID, String> accountNames) {
-    Map<UUID, Integer> quantityByAccount =
-        trades.stream()
-            .collect(
-                Collectors.groupingBy(
-                    Trade::getAccountId,
-                    Collectors.summingInt(IndexComparisonService::signedQuantity)));
-    quantityByAccount.values().removeIf(quantity -> quantity <= 0);
-    BigDecimal paid = BigDecimal.ZERO;
-    BigDecimal sold = BigDecimal.ZERO;
-    BigDecimal dividendsNet = BigDecimal.ZERO;
-    double indexUnits = 0;
-    for (Trade trade : trades) {
-      if (!quantityByAccount.containsKey(trade.getAccountId())) {
-        continue;
-      }
-      BigDecimal gross = trade.getPrice().multiply(BigDecimal.valueOf(trade.getQuantity()));
-      BigDecimal cost = nz(trade.getFee()).add(nz(trade.getTax()));
-      boolean buy = trade.getType() == TradeType.BUY;
-      BigDecimal amount = buy ? gross.add(cost) : gross.subtract(cost);
-      if (buy) {
-        paid = paid.add(amount);
-      } else {
-        sold = sold.add(amount);
-      }
-      indexUnits += (buy ? 1 : -1) * amount.doubleValue() / at(index, trade.getTradeDate());
+  record Position(
+      List<Trade> trades, List<Dividend> dividends, NavigableMap<LocalDate, BigDecimal> prices) {
+
+    static Position of(
+        Collection<Trade> trades,
+        Collection<Dividend> dividends,
+        List<StockDailyClosePrice> closePrices) {
+      Map<UUID, Integer> quantityByAccount =
+          trades.stream()
+              .collect(
+                  Collectors.groupingBy(
+                      Trade::getAccountId,
+                      Collectors.summingInt(IndexComparisonService::signedQuantity)));
+      quantityByAccount.values().removeIf(quantity -> quantity <= 0);
+      NavigableMap<LocalDate, BigDecimal> prices = new TreeMap<>();
+      closePrices.forEach(price -> prices.put(price.tradeDate(), price.closePrice()));
+      return new Position(
+          trades.stream().filter(x -> quantityByAccount.containsKey(x.getAccountId())).toList(),
+          dividends.stream().filter(x -> quantityByAccount.containsKey(x.getAccountId())).toList(),
+          prices);
     }
-    for (Dividend dividend : dividends) {
-      if (!quantityByAccount.containsKey(dividend.getAccountId())) {
-        continue;
+
+    /** until 까지 같은 날 같은 돈으로 지수를 사고팔았다면(받은 배당은 지수를 그만큼 판 것으로 센다) 그날 얼마인가. */
+    IndexComparisonResponse.Money money(
+        NavigableMap<LocalDate, Double> index, LocalDate until, Map<UUID, String> accountNames) {
+      BigDecimal paid = BigDecimal.ZERO;
+      BigDecimal sold = BigDecimal.ZERO;
+      BigDecimal dividendsNet = BigDecimal.ZERO;
+      double indexUnits = 0;
+      int quantity = 0;
+      Set<String> names = new TreeSet<>();
+      for (Trade trade : trades) {
+        if (dateOf(trade.getTradeDate()).isAfter(until)) {
+          continue;
+        }
+        BigDecimal gross = trade.getPrice().multiply(BigDecimal.valueOf(trade.getQuantity()));
+        BigDecimal cost = nz(trade.getFee()).add(nz(trade.getTax()));
+        boolean buy = trade.getType() == TradeType.BUY;
+        BigDecimal amount = buy ? gross.add(cost) : gross.subtract(cost);
+        if (buy) {
+          paid = paid.add(amount);
+        } else {
+          sold = sold.add(amount);
+        }
+        quantity += signedQuantity(trade);
+        indexUnits += (buy ? 1 : -1) * amount.doubleValue() / at(index, trade.getTradeDate());
+        names.add(accountNames.getOrDefault(trade.getAccountId(), ""));
       }
-      BigDecimal net =
-          nz(dividend.getGrossAmount())
-              .subtract(nz(dividend.getTax()))
-              .subtract(nz(dividend.getFee()));
-      dividendsNet = dividendsNet.add(net);
-      indexUnits -= net.doubleValue() / at(index, dividend.getPayDate());
+      for (Dividend dividend : dividends) {
+        if (dateOf(dividend.getPayDate()).isAfter(until)) {
+          continue;
+        }
+        BigDecimal net =
+            nz(dividend.getGrossAmount())
+                .subtract(nz(dividend.getTax()))
+                .subtract(nz(dividend.getFee()));
+        dividendsNet = dividendsNet.add(net);
+        indexUnits -= net.doubleValue() / at(index, dividend.getPayDate());
+      }
+      Map.Entry<LocalDate, BigDecimal> price = prices.floorEntry(until);
+      Map.Entry<LocalDate, Double> indexPrice = index.floorEntry(until);
+      return new IndexComparisonResponse.Money(
+          List.copyOf(names),
+          won(paid),
+          won(sold),
+          won(dividendsNet),
+          won(
+              (price != null ? price : prices.firstEntry())
+                  .getValue()
+                  .multiply(BigDecimal.valueOf(quantity))),
+          won(
+              BigDecimal.valueOf(
+                  indexUnits * (indexPrice != null ? indexPrice : index.firstEntry()).getValue())));
     }
-    int quantity = quantityByAccount.values().stream().mapToInt(Integer::intValue).sum();
-    Set<String> names = new TreeSet<>();
-    quantityByAccount.keySet().forEach(id -> names.add(accountNames.getOrDefault(id, "")));
-    return new IndexComparisonResponse.Money(
-        List.copyOf(names),
-        won(paid),
-        won(sold),
-        won(dividendsNet),
-        won(currentPrice.multiply(BigDecimal.valueOf(quantity))),
-        won(BigDecimal.valueOf(indexUnits * index.lastEntry().getValue())));
+  }
+
+  private static LocalDate dateOf(Instant instant) {
+    return instant.atZone(MARKET_ZONE_ID).toLocalDate();
   }
 
   private static double at(NavigableMap<LocalDate, Double> index, Instant instant) {
-    Map.Entry<LocalDate, Double> entry =
-        index.floorEntry(instant.atZone(MARKET_ZONE_ID).toLocalDate());
+    Map.Entry<LocalDate, Double> entry = index.floorEntry(dateOf(instant));
     return (entry != null ? entry : index.firstEntry()).getValue();
   }
 

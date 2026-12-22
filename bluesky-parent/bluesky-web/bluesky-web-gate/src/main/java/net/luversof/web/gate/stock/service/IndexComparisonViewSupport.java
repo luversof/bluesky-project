@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.MoneyPoint;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PayoutChange;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Point;
@@ -196,6 +197,24 @@ public class IndexComparisonViewSupport {
         true,
         "horizontal",
         true);
+  }
+
+  /** 내 손익과 지수를 샀을 때의 손익을 주마다. 한 주뿐이면 선이 안 되어 null. */
+  public static Map<String, Object> moneyFlow(
+      Comparison comparison, String mineLabel, String indexLabel, String gapLabel) {
+    List<MoneyPoint> points = comparison.moneyPoints();
+    if (points == null || points.size() < 2) {
+      return null;
+    }
+    return Map.of(
+        "labels",
+        points.stream().map(point -> point.date().toString()).toList(),
+        "series",
+        List.of(
+            series(mineLabel, "line", 1, points.stream().map(MoneyPoint::profit).toList()),
+            series(indexLabel, "line", 0, points.stream().map(MoneyPoint::indexProfit).toList())),
+        "gap",
+        gapLabel);
   }
 
   private static List<BigDecimal> ofPaid(List<Money> rows, Function<Money, BigDecimal> amount) {
