@@ -514,6 +514,9 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	[data-chart-scale-for],
 	/* 흐름 그래프의 산 날 단추(6개월 · 12개월 ...)도 같다 - 고른 날은 제목에 적힌다. */
 	[data-range-start],
+	/* 기간 줄은 고른 기간만, 상세 조회 상자는 조건이 걸렸을 때만 찍는다 - 자산 성장 첫 쪽의 절반을 빈 입력칸이 차지했다(2026-12-22). */
+	.date-range-bar .btn:not([aria-pressed="true"]),
+	[data-detail-filter][data-filter-active="false"],
 	#app-toast,
 	#app-progress {
 		display: none !important;
@@ -575,6 +578,10 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	   같은 화면 '계좌별 현황' 은 다 살려도 679px 라 손대지 않는다 - 필요한 표에만 붙인다. */
 	table.print-dense :is(th, td) {
 		font-size: 0.70rem;
+	}
+	/* 이름 칸(종목 · 계좌)은 숫자 칸에 밀려 한 글자 폭까지 줄었다 - 배당 상세가 한 줄 170px, 전체 52쪽이 됐다(2026-12-22, A4 세로 718px). */
+	table td:has(> a.link) {
+		min-width: 4.5rem;
 	}
 	/* 지속가능성 시뮬레이터의 연도별 표는 열이 12 개다. 화면에서는 가로 스크롤 래퍼가 감싸지만(문서 넘침 0),
 	   종이에서는 위의 .overflow-x-auto 해제로 그 래퍼가 풀려 표가 그대로 지면 밖으로 나간다 -

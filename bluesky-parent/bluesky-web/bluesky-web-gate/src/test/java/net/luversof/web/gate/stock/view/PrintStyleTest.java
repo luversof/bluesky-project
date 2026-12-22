@@ -57,6 +57,16 @@ class PrintStyleTest {
     assertThat(block).as("토스트 층을 인쇄에서 숨기지 않는다").contains("#app-toast,");
   }
 
+  /** 배당 상세 이름 칸이 한 글자 폭으로 무너져 52쪽이 됐고, 빈 조회 상자가 첫 쪽 절반을 차지했다(2026-12-22). */
+  @Test
+  void 이름_칸은_무너지지_않고_빈_조회_상자는_찍지_않는다() throws IOException {
+    String block = printBlock().replaceAll("\\s+", " ");
+    assertThat(block).contains("table td:has(> a.link) { min-width: 4.5rem; }");
+    assertThat(block)
+        .contains(".date-range-bar .btn:not([aria-pressed=\"true\"]),")
+        .contains("[data-detail-filter][data-filter-active=\"false\"],");
+  }
+
   @Test
   void 가로_스크롤_표는_인쇄에서_펼쳐_잘리지_않는다() throws IOException {
     String block = printBlock();
