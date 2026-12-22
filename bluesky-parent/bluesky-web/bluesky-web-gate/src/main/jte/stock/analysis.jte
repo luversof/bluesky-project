@@ -51,35 +51,43 @@
 			@else
 				<%-- 종목 · 기간 고르기(사용자 요청 2026-11-20): 화면 전체가 고른 한 종목 기준이다. 기본은 한 종목 · 3 개월. --%>
 				<form method="get" action="/stock/analysis" class="flex flex-wrap items-center gap-2">
-					<label class="text-sm" for="analysis-symbol">${MessageUtil.getMessage("stock.analysis.history.symbol")}</label>
-					<select id="analysis-symbol" name="symbol" class="select select-bordered select-sm">
-						@if(symbolOptions != null)
-							@for(var o : symbolOptions)
-								<option value="${o.symbol()}" selected="${o.symbol().equals(symbol)}">${o.name()} (${o.symbol()})</option>
+					<div class="flex max-w-full items-center gap-2">
+						<label class="shrink-0 text-sm" for="analysis-symbol">${MessageUtil.getMessage("stock.analysis.history.symbol")}</label>
+						<select id="analysis-symbol" name="symbol" class="min-w-0 select select-bordered select-sm">
+							@if(symbolOptions != null)
+								@for(var o : symbolOptions)
+									<option value="${o.symbol()}" selected="${o.symbol().equals(symbol)}">${o.name()} (${o.symbol()})</option>
+								@endfor
+							@endif
+						</select>
+					</div>
+					<div class="flex max-w-full items-center gap-2">
+						<label class="shrink-0 text-sm" for="analysis-period">${MessageUtil.getMessage("stock.analysis.period")}</label>
+						<select id="analysis-period" name="period" class="min-w-0 select select-bordered select-sm">
+							@for(var p : periods.entrySet())
+								<option value="${p.getKey()}" selected="${p.getKey().equals(period)}">${MessageUtil.getMessage(p.getValue())}</option>
 							@endfor
-						@endif
-					</select>
-					<label class="text-sm" for="analysis-period">${MessageUtil.getMessage("stock.analysis.period")}</label>
-					<select id="analysis-period" name="period" class="select select-bordered select-sm">
-						@for(var p : periods.entrySet())
-							<option value="${p.getKey()}" selected="${p.getKey().equals(period)}">${MessageUtil.getMessage(p.getValue())}</option>
-						@endfor
-					</select>
+						</select>
+					</div>
 					<%-- 일자별 적중 버전(사용자 요청 2026-11-22): 기본은 가장 최근 채택 버전. "운영 회차 우선"은 그날 실제로 돈 회차(버전 섞임). --%>
-					<label class="text-sm" for="analysis-version">${MessageUtil.getMessage("stock.analysis.version")}</label>
-					<select id="analysis-version" name="version" class="select select-bordered select-sm">
-						@for(var v : dailyVersions)
-							<option value="${v}" selected="${v.equals(dailyVersion)}">${v.equals(adoptedVersion) ? StockViewSupport.msg("stock.analysis.version.adopted", v) : v}</option>
-						@endfor
-						<option value="live" selected="${"live".equals(dailyVersion)}">${MessageUtil.getMessage("stock.analysis.version.live")}</option>
-					</select>
+					<div class="flex max-w-full items-center gap-2">
+						<label class="shrink-0 text-sm" for="analysis-version">${MessageUtil.getMessage("stock.analysis.version")}</label>
+						<select id="analysis-version" name="version" class="min-w-0 select select-bordered select-sm">
+							@for(var v : dailyVersions)
+								<option value="${v}" selected="${v.equals(dailyVersion)}">${v.equals(adoptedVersion) ? StockViewSupport.msg("stock.analysis.version.adopted", v) : v}</option>
+							@endfor
+							<option value="live" selected="${"live".equals(dailyVersion)}">${MessageUtil.getMessage("stock.analysis.version.live")}</option>
+						</select>
+					</div>
 					<%-- 분석 시점(2026-11-27): 버전은 같은 (기준일, 시점) 에서만 비교한다. 기본은 08:30 장전가 뒤. --%>
-					<label class="text-sm" for="analysis-slot">${MessageUtil.getMessage("stock.analysis.slot")}</label>
-					<select id="analysis-slot" name="slot" class="select select-bordered select-sm">
-						@for(var sl : slots)
-							<option value="${sl}" selected="${sl.equals(dailySlot)}">${StockAnalysisLabelUtil.slot(sl)}</option>
-						@endfor
-					</select>
+					<div class="flex max-w-full items-center gap-2">
+						<label class="shrink-0 text-sm" for="analysis-slot">${MessageUtil.getMessage("stock.analysis.slot")}</label>
+						<select id="analysis-slot" name="slot" class="min-w-0 select select-bordered select-sm">
+							@for(var sl : slots)
+								<option value="${sl}" selected="${sl.equals(dailySlot)}">${StockAnalysisLabelUtil.slot(sl)}</option>
+							@endfor
+						</select>
+					</div>
 					<button type="submit" class="btn btn-sm btn-primary">${MessageUtil.getMessage("stock.analysis.runs.show")}</button>
 				</form>
 				@if(focus != null)
@@ -385,12 +393,14 @@
 								<input type="hidden" name="symbol" value="${symbol}" />
 							@endif
 							<input type="hidden" name="period" value="${period}" />
-							<label class="text-sm" for="analysis-run-date">${MessageUtil.getMessage("stock.analysis.runs.date")}</label>
-							<select id="analysis-run-date" name="runDate" class="select select-bordered select-sm">
-								@for(var d : runs.dates())
-									<option value="${d.toString()}" selected="${d.equals(runs.date())}">${d.toString()}</option>
-								@endfor
-							</select>
+							<div class="flex max-w-full items-center gap-2">
+								<label class="shrink-0 text-sm" for="analysis-run-date">${MessageUtil.getMessage("stock.analysis.runs.date")}</label>
+								<select id="analysis-run-date" name="runDate" class="min-w-0 select select-bordered select-sm">
+									@for(var d : runs.dates())
+										<option value="${d.toString()}" selected="${d.equals(runs.date())}">${d.toString()}</option>
+									@endfor
+								</select>
+							</div>
 							<label class="label cursor-pointer gap-2 text-sm">
 								<input type="checkbox" name="onlyDisagree" value="true" class="checkbox checkbox-sm" checked="${onlyDisagree}" />
 								${MessageUtil.getMessage("stock.analysis.runs.onlyDisagree")}

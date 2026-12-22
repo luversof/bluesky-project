@@ -1536,9 +1536,9 @@ html.poe-alt .poe-kw-hint,
 .poe-chip {
 	display: inline-flex;
 	align-items: center;
-	padding: 0.2rem 0.6rem;
+	padding: 0.125rem 0.6rem;
 	font-size: 0.75rem;
-	line-height: 1;
+	line-height: 1.2; /* 두 줄 칩의 글자가 맞닿지 않게. 한 줄 칩 높이는 여백을 줄여 그대로(18.4px) */
 	border-radius: 9999px;
 	border: 1px solid var(--color-base-300, rgba(128,128,128,0.3));
 	cursor: pointer;

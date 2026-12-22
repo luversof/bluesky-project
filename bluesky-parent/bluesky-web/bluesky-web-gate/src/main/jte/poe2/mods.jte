@@ -62,7 +62,7 @@
 							siblings.sort(java.util.Comparator.comparing(p -> p.variant() == null));
 						}
 						@for(Poe2.ModPoolSummary p : siblings)
-							<a class="poe-chip ${p.key().equals(activeKey) ? "poe-chip-active" : ""}" href="/poe2/mods?key=${java.net.URLEncoder.encode(p.key(), java.nio.charset.StandardCharsets.UTF_8)}" data-pool-variant="${p.variant() == null ? "" : p.variant()}" data-mods-chip>${p.variant() == null ? MessageUtil.getMessage("poe2.mods.variant.other") : PoeText.name(p.variantKo(), p.variant())} <span class="opacity-80">(${java.text.MessageFormat.format(MessageUtil.getMessage("poe2.mods.bases"), p.baseCount())})</span></a>
+							<a class="poe-chip ${p.key().equals(activeKey) ? "poe-chip-active" : ""}" href="/poe2/mods?key=${java.net.URLEncoder.encode(p.key(), java.nio.charset.StandardCharsets.UTF_8)}" data-pool-variant="${p.variant() == null ? "" : p.variant()}" data-mods-chip>${p.variant() == null ? MessageUtil.getMessage("poe2.mods.variant.other") : PoeText.name(p.variantKo(), p.variant())} <span class="ml-1 shrink-0 whitespace-nowrap opacity-80">(${java.text.MessageFormat.format(MessageUtil.getMessage("poe2.mods.bases"), p.baseCount())})</span></a>
 						@endfor
 					</div>
 				@endif
