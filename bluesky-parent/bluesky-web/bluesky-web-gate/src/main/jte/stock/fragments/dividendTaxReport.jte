@@ -179,11 +179,11 @@
 							<tbody>
 								@for(DividendTaxReport.StockTotal st : stocks)
 									<tr data-tax-calc-stock-grossup="${st.grossUpEligible()}">
-										<td>${st.stockItemName() != null ? st.stockItemName() : "-"}</td>
+										<td class="min-w-24 break-keep wrap-anywhere">${st.stockItemName() != null ? st.stockItemName() : "-"}</td>
 										<td class="whitespace-nowrap">${MessageUtil.getMessage(stockCategoryKey.apply(st))}</td>
 										<td class="text-right tabular-nums amount-value">${won.apply(st.taxableAmount())}</td>
 										<td class="text-center">${MessageUtil.getMessage(st.grossUpEligible() ? "stock.dividend.tax.yes" : "stock.dividend.tax.no")}</td>
-										<td class="text-xs text-base-content/70">${MessageUtil.getMessage(st.grossUpEligible() ? "stock.dividend.tax.calc.stocks.reason.eligible" : "stock.dividend.tax.calc.stocks.reason.ineligible")}</td>
+										<td class="min-w-48 break-keep text-xs text-base-content/70">${MessageUtil.getMessage(st.grossUpEligible() ? "stock.dividend.tax.calc.stocks.reason.eligible" : "stock.dividend.tax.calc.stocks.reason.ineligible")}</td>
 									</tr>
 								@endfor
 							</tbody>

@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 class KoreanWordWrapBaseRuleTest {
 
   private static final String SELECTOR_SOURCE =
-      ":where(p, h1, h2, h3, h4, h5, h6, li, label, .label-text, .btn, .badge):not(:where(table *))";
+      ":where(p, h1, h2, h3, h4, h5, h6, li, label, .label-text, .btn, .badge, .alert, .whitespace-pre-line, .leading-5, .leading-relaxed):not(:where(table *))";
 
   private static String read(String path) throws IOException {
     return Files.readString(Path.of(path), StandardCharsets.UTF_8);
@@ -33,19 +33,14 @@ class KoreanWordWrapBaseRuleTest {
   @Test
   void 원본_규칙이_base_층_안에_있고_표를_뺀다() throws IOException {
     String css =
-        read("src/main/frontend/main.css")
+        read("../bluesky-web-ui/components/text.css")
             .replaceAll("(?s)/\\*.*?\\*/", "")
             .replaceAll("\\s+", " ");
     int base = css.indexOf("@layer base {");
-    int components = css.indexOf("@layer components {");
     int rule = css.indexOf(SELECTOR_SOURCE + " { word-break: keep-all; overflow-wrap: anywhere; }");
-    assertThat(base).as("base 층을 못 찾았다 - 검사 전제").isGreaterThan(0);
-    assertThat(components).as("components 층을 못 찾았다 - 검사 전제").isGreaterThan(base);
+    assertThat(base).as("base 층을 못 찾았다 - 검사 전제").isGreaterThanOrEqualTo(0);
     assertThat(rule).as("설명문 · 제목 · 단추 · 배지 단어 단위 줄바꿈 규칙이 없다(표 제외 포함)").isGreaterThan(0);
-    assertThat(rule)
-        .as("base 층 안이어야 컴포넌트 · 유틸리티 규칙이 이긴다")
-        .isGreaterThan(base)
-        .isLessThan(components);
+    assertThat(rule).as("base 층 안이어야 컴포넌트 · 유틸리티 규칙이 이긴다").isGreaterThan(base);
   }
 
   @Test
@@ -55,7 +50,7 @@ class KoreanWordWrapBaseRuleTest {
     int components = built.indexOf("@layer components{");
     int rule =
         built.indexOf(
-            ":where(p,h1,h2,h3,h4,h5,h6,li,label,.label-text,.btn,.badge):not(:where(table *)){word-break:keep-all;overflow-wrap:anywhere}");
+            ":where(p,h1,h2,h3,h4,h5,h6,li,label,.label-text,.btn,.badge,.alert,.whitespace-pre-line,.leading-5,.leading-relaxed):not(:where(table *)){word-break:keep-all;overflow-wrap:anywhere}");
     assertThat(rule).as("메이븐은 프론트엔드를 빌드하지 않는다 - npm run build 산출물이 배포본이다").isGreaterThan(0);
     assertThat(base).isGreaterThan(0);
     assertThat(rule).isGreaterThan(base).isLessThan(components);

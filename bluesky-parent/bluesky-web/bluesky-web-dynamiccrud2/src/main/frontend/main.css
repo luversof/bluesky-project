@@ -14,7 +14,6 @@
 	html[data-theme="dark"] { color-scheme: dark; }
 	body { background-color: var(--color-base-100); color: var(--color-base-content); }
 	:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
-	:where(p, h1, h2, h3, li, label, .btn, .badge):not(:where(table *)) { word-break: keep-all; overflow-wrap: anywhere; }
 }
 
 /* 컴포넌트 - daisyUI 이름의 컴포넌트는 전부 공통(bluesky-web-ui/components.css)을 쓴다(2026-12-04 사용자: 전부 공통으로).

@@ -1,5 +1,5 @@
 {
-	"../../../../bluesky-web-ui/components.css": "48f40a2589498d812fd8ef05e71f872349f90782fb3f72aac57be7e209fc66b8",
+	"../../../../bluesky-web-ui/components.css": "8a63fa01b6257bc2e3038b290b5b23e6f748c73429f7ccf1d1dea06d9f48b44f",
 	"../../../../bluesky-web-ui/components/alert.css": "2d27526adbbe0671cc5c1558bfd6f4fbbf2944c2f222e9af7ae3168e8fb866be",
 	"../../../../bluesky-web-ui/components/badge.css": "4ed9797f1d3945a3dfc1969ab1f48ec2572af5429bbbf8f9941f44ca2267a0a0",
 	"../../../../bluesky-web-ui/components/button.css": "59a5aa8a181e1513beed1703792ae22f43790f170c894a8ca15fc0c0d5d4748a",
@@ -10,8 +10,9 @@
 	"../../../../bluesky-web-ui/components/label.css": "7f7e96875bc9eca2549181059f64f205728fce61dca618a3e391be80f8e08751",
 	"../../../../bluesky-web-ui/components/misc.css": "4f6bd154e6a29a16c4ad4ce9b3b34fe110102cdf5eb796cdba65229cf0640068",
 	"../../../../bluesky-web-ui/components/table.css": "f458d7ae177e2ce52c55143fb22ad132d8c7b006766bb9fa3dc6b9d5f4511a80",
+	"../../../../bluesky-web-ui/components/text.css": "cbeb488f0654f069deb0570178a0d1e2964729f5c4b2cdedc8e5bfb66e27d15c",
 	"../../../../bluesky-web-ui/tokens.css": "c9d32df201cf8c5765a491f4dab195b67a33a1722c31c7b1cf8e1093a4536d4f",
-	"main.css": "d89a480d71d0c471794d539256463cf0d625eb6a5cd1ee577bebcb576fbd9487",
+	"main.css": "43b9c9b6cd953230101634ff9474b69e673aab0c11ff6d844d6dce1c66898aad",
 	"package.json": "f7b041b93be3f9706302fd0fccc2c9a6e3eaeba85598edd5df870336e5d8f53f",
 	"src/board/board.ts": "5ceb7e5b5de3ec1b33582f0436630dc735236d8d7b5be3d6c2c532025524eb6e",
 	"src/common.ts": "62a121ad8847ba8b821b78c4615576a12e0bf6b64251f9edcf4cfafb8f400ea9",
