@@ -167,6 +167,19 @@ test("화면 제목이 같은 자리에 있으면 제목 아래에 넣는다", (
 	assert.equal(main.children[1], main.querySelector("[data-page-section-nav]"));
 });
 
+test("제목 아래에 화면 탭이 있으면 탭 아래에 넣는다 - 탭마다 탭 줄 높이가 달라지지 않게", () => {
+	scene([section("가"), section("나"), section("다")]);
+	const title = new FakeElement("div");
+	title.appendChild(new FakeElement("h1"));
+	const tabs = new FakeElement("div");
+	tabs.querySelector = (sel) => (sel.includes(".tab") ? {} : null);
+	main.insertBefore(tabs, main.firstChild);
+	main.insertBefore(title, tabs);
+	mod.renderSectionNav();
+	assert.equal(main.children[1], tabs);
+	assert.equal(main.children[2], main.querySelector("[data-page-section-nav]"));
+});
+
 test("페이지 끝에서는 방금 고른 구역, 없으면 마지막 구역을 표시한다", () => {
 	const all = [section("가", { top: -400 }), section("나", { top: 300 }), section("다", { top: 500 })];
 	scene(all);

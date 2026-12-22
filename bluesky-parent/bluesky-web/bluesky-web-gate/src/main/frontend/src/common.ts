@@ -2643,8 +2643,12 @@ function renderSectionNav(): boolean {
 	if (!nav) return false;
 	const host = sectionsContainer(sections, main);
 	// 배당 화면은 구역의 공통 조상이 화면 제목까지 담아 막대가 제목 위에 놓였다(2026-12-22)
-	const title = Array.from(host.children).find((c) => c.querySelector("h1"));
-	host.insertBefore(nav, title ? title.nextSibling : host.firstChild);
+	const children = Array.from(host.children);
+	const titleAt = children.findIndex((c) => c.querySelector("h1"));
+	// 제목 바로 아래가 화면 탭이면 탭 아래에 둔다. 막대가 있는 탭에서만 탭 줄이 48px 내려가, 같은 자리를 눌러도 다음 탭이 안 눌렸다(2026-12-22)
+	const tabs = titleAt < 0 ? undefined : children[titleAt + 1];
+	const lead = tabs && tabs.querySelector(".tabs a, a.tab") ? tabs : children[titleAt];
+	host.insertBefore(nav, lead ? lead.nextSibling : host.firstChild);
 	markCurrentSection(nav, sections);
 	sectionScrollHandler = () => markCurrentSection(nav, sections);
 	window.addEventListener("scroll", sectionScrollHandler, { passive: true });
