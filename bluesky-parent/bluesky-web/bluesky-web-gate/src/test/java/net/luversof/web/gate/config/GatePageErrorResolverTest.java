@@ -12,7 +12,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-/** 브라우저로 연 페이지의 4xx 만 화면으로 바꾸고, 나머지 오류 규격은 건드리지 않는다. */
+/** 브라우저로 연 페이지의 실패만 화면으로 바꾸고, 나머지 오류 규격은 건드리지 않는다. */
 class GatePageErrorResolverTest {
 
   private final MockHttpServletResponse response = new MockHttpServletResponse();
@@ -52,13 +52,22 @@ class GatePageErrorResolverTest {
   }
 
   @Test
-  void 조각_API_주식_인가_서버_오류는_손대지_않는다() {
+  void 백엔드_장애는_500_화면이고_다시_시도할_주소를_준다() {
+    ModelAndView view =
+        resolve("/bookkeeping", "text/html", false, new IllegalStateException("backend down"));
+    assertThat(response.getStatus()).isEqualTo(500);
+    assertThat(view.getModel())
+        .containsEntry("titleKey", "stock.error.fragment.title")
+        .containsEntry("retryUrl", "/bookkeeping");
+  }
+
+  @Test
+  void 조각_API_주식_인가_오류는_손대지_않는다() {
     assertThat(resolve("/poe/nope", "text/html", true, notFound())).isNull();
     assertThat(resolve("/poe/nope", "application/json", false, notFound())).isNull();
     assertThat(resolve("/board/api/nope", "text/html", false, notFound())).isNull();
     assertThat(resolve("/stock/nope", "text/html", false, notFound())).isNull();
     assertThat(resolve("/bookkeeping", "text/html", false, new AccessDeniedException("x")))
         .isNull();
-    assertThat(resolve("/poe", "text/html", false, new IllegalStateException("x"))).isNull();
   }
 }
