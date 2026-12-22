@@ -36,4 +36,16 @@ class LivePremarketBaseTest {
         .isNull();
     assertThat(MarketContextService.livePremarketBase(List.of(), MONDAY)).isNull();
   }
+
+  @Test
+  void 장전가는_여덟시부터_받고_굳은_뒤에는_기억한다() {
+    LocalDate t = LocalDate.of(2026, 12, 21);
+    assertThat(MarketContextService.premarketOpened(t, t.atTime(7, 59))).isFalse();
+    assertThat(MarketContextService.premarketOpened(t, t.atTime(8, 0))).isTrue();
+    // 아침 작업(08:30)이 받은 값은 아직 굳지 않았다
+    assertThat(MarketContextService.premarketSettled(t, t.atTime(8, 30))).isFalse();
+    assertThat(MarketContextService.premarketSettled(t, t.atTime(8, 35))).isTrue();
+    // 지난 기준일의 리플레이
+    assertThat(MarketContextService.premarketSettled(t, t.plusDays(3).atStartOfDay())).isTrue();
+  }
 }

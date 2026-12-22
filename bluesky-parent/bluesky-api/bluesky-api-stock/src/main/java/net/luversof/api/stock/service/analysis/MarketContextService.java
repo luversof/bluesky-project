@@ -112,6 +112,10 @@ public class MarketContextService {
   private final java.util.Map<String, MarketContext> pastCache =
       new java.util.concurrent.ConcurrentHashMap<>();
 
+  /** 굳은 장전가(종목@날짜). 시황 분석 화면이 열 때마다 KIS 를 종목 수만큼 불러 0.4 초가 더 걸렸다. */
+  private final java.util.Map<String, BigDecimal> settledPremarket =
+      new java.util.concurrent.ConcurrentHashMap<>();
+
   /** 마지막으로 돌려준 시장 입력과 그 (기준일, 시점). */
   private record Served(LocalDate asOf, AnalysisSlot slot, MarketContext context) {}
 
@@ -233,14 +237,25 @@ public class MarketContextService {
                 .map(net.luversof.api.stock.domain.StockPriceHistory::getTradeDate)
                 .findFirst()
                 .orElse(KrxTradingDays.plusTradingDays(asOf, 1));
-    OpenApiConfig config = kisAuthService.getValidConfig(userId);
-    BigDecimal price =
-        MarketDailyCollectService.premarketPriceBefore(
-            marketDailyCollectService.fetchPremarketBars(config, symbol, t),
-            t,
-            PREMARKET_INPUT_CUTOFF);
-    if (price == null) {
+    java.time.LocalDateTime now = java.time.LocalDateTime.now(PredictionMath.MARKET_ZONE_ID);
+    if (!premarketOpened(t, now)) {
       return null;
+    }
+    String key = symbol + "@" + t;
+    BigDecimal price = settledPremarket.get(key);
+    if (price == null) {
+      OpenApiConfig config = kisAuthService.getValidConfig(userId);
+      price =
+          MarketDailyCollectService.premarketPriceBefore(
+              marketDailyCollectService.fetchPremarketBars(config, symbol, t),
+              t,
+              PREMARKET_INPUT_CUTOFF);
+      if (price == null) {
+        return null;
+      }
+      if (premarketSettled(t, now)) {
+        settledPremarket.put(key, price);
+      }
     }
     return new MarketLine(
         PREMARKET_KEY_PREFIX + symbol,
@@ -249,6 +264,16 @@ public class MarketContextService {
         price,
         PredictionMath.changePct(baseRow.getClosePrice(), price),
         null);
+  }
+
+  /** T 의 NXT 장전 거래(08:00 시작)가 열렸는지 - 그 전에는 값이 없으니 KIS 를 부르지 않는다. */
+  static boolean premarketOpened(LocalDate t, java.time.LocalDateTime now) {
+    return !now.isBefore(t.atTime(8, 0));
+  }
+
+  /** 장전가(PREMARKET_INPUT_CUTOFF 전 마지막 1 분봉)가 굳었는지 - 늦게 오는 봉을 위해 5 분을 더 둔다. */
+  static boolean premarketSettled(LocalDate t, java.time.LocalDateTime now) {
+    return !now.isBefore(t.atTime(8, 35));
   }
 
   private MarketContext fetchCached(UUID userId, LocalDate asOf, AnalysisSlot slot) {
