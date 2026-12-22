@@ -86,7 +86,7 @@
 										<span class="shrink-0 text-2xs font-semibold px-1 rounded bg-[#d20000]/15 text-[#d20000] border border-[#d20000]/40" title="${korean ? "바알 스킬(타락) — 보기 전용, 시뮬레이터 최적화에서 제외" : "Vaal skill (corrupted) — browse only, excluded from optimizer"}">${korean ? "바알" : "Vaal"}</span>
 									@endif
 									@if(korean)
-										<span class="text-2xs text-base-content/60 truncate">${gem.name()}</span>
+										<span class="text-2xs text-base-content/60 shrink-[99999] truncate">${gem.name()}</span>
 									@endif
 									<span class="ml-auto shrink-0 text-2xs text-base-content/60">${MessageUtil.getMessage("poe.gems.label.drop.level")} ${gem.listLevel()}</span>
 								</div>

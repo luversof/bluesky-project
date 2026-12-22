@@ -64,7 +64,7 @@
 							<div class="flex items-baseline gap-2 min-w-0">
 								<a class="font-semibold poe-name-unique truncate link-hover" href="/poe2/uniques/${u.slug()}" title="${u.name()}">${PoeText.name(u.nameKo(), u.name())}</a>
 								@if(korean)
-									<span class="text-xs text-base-content/60 truncate">${u.name()}</span>
+									<span class="text-xs text-base-content/60 shrink-[99999] truncate">${u.name()}</span>
 								@endif
 							</div>
 							<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs text-base-content/60">

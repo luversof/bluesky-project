@@ -62,7 +62,7 @@
 						<%-- 이름 클릭 → 상세 페이지 --%>
 						<a class="font-semibold poe-name-unique truncate link-hover" href="/poe/uniques/${item.slug()}" title="${item.name()}">${displayName}</a>
 						@if(PoeText.isKorean())
-							<span class="text-xs text-base-content/60 truncate">${item.name()}</span>
+							<span class="text-xs text-base-content/60 shrink-[99999] truncate">${item.name()}</span>
 						@endif
 					</div>
 					<%-- 베이스 + 요구조건(레벨·힘·민첩·지능, 0 은 생략) --%>

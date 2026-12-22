@@ -275,8 +275,8 @@
 										};
 									}
 									<tr data-tax-row-category="${row.category()}">
-										<td>${view.accountNames().getOrDefault(row.accountId(), "-")}</td>
-										<td>${row.stockItemName() != null ? row.stockItemName() : "-"}</td>
+										<td class="min-w-24 break-keep wrap-anywhere">${view.accountNames().getOrDefault(row.accountId(), "-")}</td>
+										<td class="min-w-24 break-keep wrap-anywhere">${row.stockItemName() != null ? row.stockItemName() : "-"}</td>
 										<td class="whitespace-nowrap">${MessageUtil.getMessage(categoryKey)}</td>
 										<td class="text-right tabular-nums">${row.count()}</td>
 										<td class="text-right tabular-nums amount-value">${won.apply(row.grossAmount())}</td>

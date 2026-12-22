@@ -77,7 +77,7 @@
 						<%-- 이름 클릭 → 상세 페이지 --%>
 						<a class="font-semibold text-base truncate link-hover" href="/poe/items/${item.slug()}" title="${item.name()}">${displayName}</a>
 						@if(net.luversof.web.gate.poe.PoeText.isKorean())
-							<span class="text-xs text-base-content/60 truncate">${item.name()}</span>
+							<span class="text-xs text-base-content/60 shrink-[99999] truncate">${item.name()}</span>
 						@endif
 						<span class="badge badge-xs badge-ghost ml-auto shrink-0">${displayClass}</span>
 					</div>

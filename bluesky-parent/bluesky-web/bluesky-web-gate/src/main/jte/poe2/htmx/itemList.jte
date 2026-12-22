@@ -68,7 +68,7 @@
 											<div class="flex items-baseline gap-2 flex-wrap">
 												<a class="font-semibold text-base truncate link-hover" href="/poe2/items/${b.slug()}" title="${b.name()}">${PoeText.name(b.nameKo(), b.name())}</a>
 												@if(korean)
-													<span class="text-xs text-base-content/60 truncate">${b.name()}</span>
+													<span class="text-xs text-base-content/60 shrink-[99999] truncate">${b.name()}</span>
 												@endif
 											</div>
 											!{ String summary = net.luversof.web.gate.poe2.Poe2View.cardSummary(b); List<String> impl = net.luversof.web.gate.poe2.Poe2View.implicitLines(b); }
