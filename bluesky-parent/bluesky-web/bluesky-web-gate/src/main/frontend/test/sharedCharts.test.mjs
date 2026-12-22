@@ -140,3 +140,9 @@ test("차이를 읽는 두 선은 한 칸의 두 값과 차이를 함께 보여 
 	assert.equal(footer([{ ...mine, parsed: { y: 1600 } }, other]), "지수보다: +100");
 	assert.equal(footer([mine]), "", "하나를 꺼 두면 뺄 짝이 없다");
 });
+
+test("선 끝 이름표는 순위를 지키며 겹치지 않고 그림 안에 머문다", () => {
+	assert.deepEqual(C.spreadLabels([50, 10, 90], 14, 0, 100), [50, 10, 90], "떨어져 있으면 선 끝 그대로");
+	assert.deepEqual(C.spreadLabels([21, 20, 22], 14, 0, 100), [34, 20, 48]);
+	assert.deepEqual(C.spreadLabels([99, 98, 100], 14, 0, 100), [86, 72, 100], "바닥에 몰리면 위로 민다");
+});

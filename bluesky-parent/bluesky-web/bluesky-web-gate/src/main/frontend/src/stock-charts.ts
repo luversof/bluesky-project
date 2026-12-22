@@ -4,6 +4,8 @@ declare const Chart: any;
 interface StockChartsAPI {
 	/** 지수(원값)를 고른 칸 = 0% 로 맞춘 등락률(검증용). */
 	rebasedValues?: (values: (number | null)[], from: number, to: number) => number[];
+	/** 선 끝 이름표를 겹치지 않게 벌린 세로 자리(검증용). */
+	spreadLabels?: (ys: number[], gap: number, top: number, bottom: number) => number[];
 	/** Chart.js 전역 애니메이션 기본값을 다시 적용한다(검증·재초기화용). */
 	applyChartAnimationDefaults?: (chartLib?: any) => number | null;
 	applyChartLocaleDefault?: (chartLib?: any) => string | null;
@@ -1126,6 +1128,82 @@ function appendSeriesLegend(box: Element, chart: any, text: DOMStringMap): void 
 	box.after(legend);
 }
 
+/** 이름표의 세로 자리: 높은 순서를 지키며 서로 gap 이상 떨어뜨리고 top ~ bottom 안에 둔다. */
+function spreadLabels(ys: number[], gap: number, top: number, bottom: number): number[] {
+	const order = ys.map((_, i) => i).sort((a, b) => ys[a] - ys[b]);
+	const placed = ys.slice();
+	order.forEach((i, rank) => {
+		placed[i] = Math.max(ys[i], rank ? placed[order[rank - 1]] + gap : top);
+	});
+	let limit = bottom;
+	order.reverse().forEach((i) => {
+		placed[i] = Math.min(placed[i], limit);
+		limit = placed[i] - gap;
+	});
+	return placed;
+}
+StockCharts.spreadLabels = spreadLabels;
+
+const END_LABEL_GAP = 14;
+
+/**
+ * 선 오른쪽 끝에 이름과 끝 값을 적는다. 선이 아홉이면 범례 색만으로는 어느 종목인지 되짚어야 하고, 기간을 옮길 때 순위가 바뀌는 것이
+ * 안 보인다(사용자 2026-12-22). 좁은 그래프는 이름의 첫 낱말(운용사)을 빼고, 그래도 길면 뒤를 줄인다.
+ */
+const endLabelPlugin = {
+	id: "endLabel",
+	font(chart: any, bold = false) {
+		chart.ctx.font = `${bold ? "bold " : ""}11px ${(window as any).Chart?.defaults?.font?.family ?? "sans-serif"}`;
+	},
+	name(chart: any, label: string) {
+		return isCompactChart(chart) ? label.slice(label.indexOf(" ") + 1) : label;
+	},
+	beforeLayout(chart: any) {
+		chart.ctx.save();
+		this.font(chart, true);
+		const longest = Math.max(...chart.data.datasets.map((ds: any) => chart.ctx.measureText(this.name(chart, ds.label) + " +000.0%").width));
+		chart.ctx.restore();
+		// 값 자릿수가 바뀌어도 그림 폭이 흔들리지 않게 가장 넓은 값으로 자리를 잡는다
+		chart.options.layout.padding = { right: Math.min(Math.ceil(longest) + 22, Math.round(chart.width * 0.38)) };
+	},
+	afterDatasetsDraw(chart: any) {
+		const { ctx, chartArea } = chart;
+		const active = chart.getActiveElements();
+		const percent = new Intl.NumberFormat(resolveLocale().replace("_", "-"), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+		const ends = chart.data.datasets
+			.map((ds: any, i: number) => ({ ds, i, point: chart.getDatasetMeta(i).data[ds.data.length - 1] }))
+			.filter((x: any) => x.point && chart.isDatasetVisible(x.i));
+		const ys = spreadLabels(ends.map((x: any) => x.point.y), END_LABEL_GAP, chartArea.top, chartArea.bottom);
+		ctx.save();
+		ctx.textBaseline = "middle";
+		ends.forEach(({ ds, i, point }: any, k: number) => {
+			const focused = active.some((x: any) => x.datasetIndex === i);
+			ctx.globalAlpha = active.length && !focused ? 0.3 : 1;
+			const value = ds.data[ds.data.length - 1];
+			const text = ` ${value > 0 ? "+" : ""}${percent.format(Number(value.toFixed(1)))}%`;
+			const x = point.x + 18;
+			ctx.strokeStyle = ds.borderColor;
+			ctx.lineWidth = 2;
+			ctx.beginPath();
+			ctx.moveTo(point.x + 2, point.y);
+			ctx.lineTo(point.x + 9, ys[k]);
+			ctx.lineTo(x - 3, ys[k]);
+			ctx.stroke();
+			// 첫 계열은 견주는 기준이다
+			this.font(chart, i === 0 || focused);
+			const room = chart.width - x - ctx.measureText(text).width;
+			let name = this.name(chart, ds.label);
+			if (ctx.measureText(name).width > room) {
+				while (name && ctx.measureText(name + "\u2026").width > room) name = name.slice(0, -1);
+				name += "\u2026";
+			}
+			ctx.fillStyle = chart.options.color;
+			ctx.fillText(name + text, x, ys[k]);
+		});
+		ctx.restore();
+	},
+};
+
 /** 칸마다 막대 · 선 계열. 색은 팔레트 번호(없으면 계열 순서). 값 null 은 칸을 비운다. 선 계열은 막대 위에 겹친다. */
 function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, links?: (string | null)[] | null) {
 	// 세로축은 짧게(1.2억 · 3,500만) - 전체 금액은 칸에 올리면 툴팁으로 본다.
@@ -1246,7 +1324,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 			},
 			scales,
 		},
-		plugins: onlyLines && !data.gap && data.series.length > 1 ? [focusLinePlugin] : [],
+		plugins: [...(onlyLines && !data.gap && data.series.length > 1 ? [focusLinePlugin] : []), ...(data.rebase ? [endLabelPlugin] : [])],
 	});
 	if (legendBox) appendSeriesLegend(legendBox, chart, canvas.dataset);
 	if (legendBox && data.rebase) appendRangeBar(legendBox, canvas, chart, data);
