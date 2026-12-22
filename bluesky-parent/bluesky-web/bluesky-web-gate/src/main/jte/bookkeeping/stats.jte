@@ -41,7 +41,7 @@
 	content = @`
 		@template._components.pageHeader(title = title, description = !yearly && period.contains(current) ? BookkeepingView.msg("bookkeeping.stats.inProgress", label) : label)
 
-		<div class="flex flex-wrap items-center gap-3 mb-4">
+		<div class="flex flex-wrap items-center gap-3 mb-4 print:hidden">
 			@template.bookkeeping.fragments.statsTabs(active = yearly ? "year" : "month", monthHref = page.href(false, page.month()), yearHref = page.href(true, page.month()), balanceHref = page.balanceHref())
 			@if(!yearly)
 				@template.bookkeeping.fragments.monthNav(action = base, years = page.years(), year = page.month().getYear(), prevHref = page.shiftHref(-1), nextHref = page.shiftHref(1), todayHref = page.month().getYear() == current.getYear() ? null : page.href(false, current), todayLabel = BookkeepingView.msg("bookkeeping.nav.thisYear"), keep = page.navKeep(), yearName = "year")

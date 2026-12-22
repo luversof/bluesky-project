@@ -67,6 +67,24 @@ class PrintStyleTest {
         .contains("[data-detail-filter][data-filter-active=\"false\"],");
   }
 
+  /** 2026-12-04 화면을 다시 짤 때 표식이 빠져, 기간 이동 · 입력 · 검색 줄이 다시 종이에 찍혔다(2026-12-22). */
+  @Test
+  void 가계부의_누르는_줄은_종이에_찍지_않는다() throws IOException {
+    Path root = Path.of("src/main/jte/bookkeeping");
+    for (String file :
+        new String[] {
+          "month.jte",
+          "stats.jte",
+          "statsBalance.jte",
+          "fragments/quickEntry.jte",
+          "fragments/entrySearch.jte"
+        }) {
+      assertThat(Files.readString(root.resolve(file), StandardCharsets.UTF_8))
+          .as(file)
+          .contains("print:hidden");
+    }
+  }
+
   @Test
   void 가로_스크롤_표는_인쇄에서_펼쳐_잘리지_않는다() throws IOException {
     String block = printBlock();

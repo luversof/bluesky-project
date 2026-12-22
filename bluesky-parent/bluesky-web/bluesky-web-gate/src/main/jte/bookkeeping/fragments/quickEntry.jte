@@ -10,7 +10,7 @@
      즐겨찾기 · 반복은 "자세히"(입력 모달). 좁은 화면(lg 미만)은 "내역 추가" 한 줄로 접어 두고 눌러서 펼친다. --%>
 !{ var book = page.book(); }
 !{ var q = page.quick(); }
-<section aria-labelledby="bk-quick-title" class="mb-4">
+<section aria-labelledby="bk-quick-title" class="mb-4 print:hidden">
 	<h2 id="bk-quick-title" class="sr-only">${BookkeepingView.msg("bookkeeping.entry.add")}</h2>
 	<input type="checkbox" id="bk-quick-open" class="peer sr-only" />
 	<label for="bk-quick-open" class="btn btn-sm btn-primary w-full lg:hidden peer-checked:hidden">${BookkeepingView.msg("bookkeeping.entry.add")}</label>

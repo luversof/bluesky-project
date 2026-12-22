@@ -29,7 +29,7 @@
 			@template._components.alert(message = error)
 		@endif
 
-		<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+		<div class="flex flex-wrap items-center justify-between gap-3 mb-3 print:hidden">
 			@if(page.search())
 				<a href="${page.without("q", null)}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.backToMonth")}</a>
 			@elseif(page.spanned())

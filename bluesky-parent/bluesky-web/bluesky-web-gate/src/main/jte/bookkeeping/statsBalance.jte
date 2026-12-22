@@ -28,7 +28,7 @@
 	content = @`
 		@template._components.pageHeader(title = title, description = label)
 
-		<div class="flex flex-wrap items-center gap-3 mb-4">
+		<div class="flex flex-wrap items-center gap-3 mb-4 print:hidden">
 			@template.bookkeeping.fragments.statsTabs(active = "balance", monthHref = page.flowHref(false), yearHref = page.flowHref(true), balanceHref = page.href(yearUnit, page.year()))
 			<nav class="join" aria-label="${BookkeepingView.msg("bookkeeping.stats.balance.unit")}">
 				<a class="join-item btn btn-sm ${yearUnit ? "btn-outline" : "btn-primary"}" aria-current="${yearUnit ? null : "page"}" href="${page.href(false, page.year())}">${BookkeepingView.msg("bookkeeping.stats.balance.month")}</a>

@@ -12,7 +12,7 @@
      같은 종류끼리 "또는", 다른 종류끼리 "그리고". 걸린 조건은 칩으로 보이고 ✕ 로 하나씩 푼다. 자산 현황은 자산 필터만(searchable · categorizable 끔). --%>
 !{ boolean filtered = !f.assetIds().isEmpty() || (f.categorizable() && !f.categoryIds().isEmpty()); }
 <section aria-label="${BookkeepingView.msg("bookkeeping.search.title")}" class="mb-3">
-	<div class="flex flex-wrap items-start gap-2">
+	<div class="flex flex-wrap items-start gap-2 print:hidden">
 		@if(f.searchable())
 			<form method="get" action="${f.action()}" role="search" class="join min-w-0 flex-1 sm:flex-none sm:w-80">
 				@for(int i = 0; i + 1 < f.keep().length; i += 2)
