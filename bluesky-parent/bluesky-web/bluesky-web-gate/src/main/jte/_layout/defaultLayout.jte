@@ -56,6 +56,11 @@
 	     자체 호스팅은 정적 파일이 3.2MB 늘고, Google Fonts 는 외부 두 곳을 열어야 했다.
 	     Pretendard 가 같은 동적 서브셋을 CDN 으로 제공해 그것을 쓴다(사용자 결정) - 정적 0MB, 외부 한 곳.
 	     CSS 와 폰트 파일이 모두 cdn.jsdelivr.net 에서 오므로 CSP 의 style-src·font-src 에 그 한 곳만 있다. --%>
+	@if(htmlClass.contains("poe-theme"))
+		<%-- PoE 글꼴이 늦게 오면 글자 폭이 바뀌어 위 메뉴가 밀린다 - 스타일시트보다 먼저 받는다 --%>
+		<link rel="preload" href="/fonts/Fontin-Regular-Hinted.ttf" as="font" type="font/ttf" crossorigin />
+		<link rel="preload" href="/fonts/Fontin-Bold-Hinted.ttf" as="font" type="font/ttf" crossorigin />
+	@endif
 	<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 	<%-- media="print" 로 받아 렌더를 막지 않는다. 다 받으면 아래 nonce 스크립트가 media 를 all 로 바꾼다.
 	     실측 2026-09-11(로그인 상태, /stock): 이 링크가 렌더 차단이라 CDN 이 5초 지연되면 본문 글자가

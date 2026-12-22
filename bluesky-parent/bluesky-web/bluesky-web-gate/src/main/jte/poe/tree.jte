@@ -76,7 +76,7 @@
 					<button id="poeTreeToSim" type="button" class="btn btn-sm btn-outline">${MessageUtil.getMessage("poe.tree.tosim")}</button>
 					<button id="poeTreeFullscreen" type="button" class="btn btn-sm btn-ghost">${MessageUtil.getMessage("poe.tree.tool.fullscreen")}</button>
 						</div>
-					</details>
+					</details>@template.poe.toolsOpen()
 					<span id="poeTreePoints" class="flex flex-wrap min-w-0 items-center gap-2 text-sm text-base-content/70"></span>
 				</div>
 				<div class="relative">

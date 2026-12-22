@@ -46,7 +46,7 @@
 					<button id="poe2TreeFullscreen" type="button" class="btn btn-sm btn-ghost">${MessageUtil.getMessage("poe.tree.tool.fullscreen")}</button>
 				</div>
 				</div>
-			</details>
+			</details>@template.poe.toolsOpen()
 				<span id="poe2TreePoints" class="min-w-0 self-center text-sm text-base-content/70" aria-live="polite"></span>
 			`)
 			<div class="relative">

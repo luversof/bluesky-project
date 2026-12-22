@@ -77,7 +77,7 @@
 					<button id="poe2TreeToSim" type="button" class="btn btn-sm btn-outline">${MessageUtil.getMessage("poe.tree.tosim")}</button>
 				</form>
 				</div>
-			</details>
+			</details>@template.poe.toolsOpen()
 				<span id="poe2TreePoints" class="min-w-0 self-center text-sm text-base-content/70" aria-live="polite"></span>
 			`)
 			<%-- 주얼 칸에 꽂을 고유 주얼(10-03 C73) — tree2.js 가 주얼 칸 우클릭 메뉴에서 쓴다. 옵션 줄은 연결 없이 찍기 규칙(From Nothing · 고리)에 쓴다 --%>
