@@ -28,7 +28,8 @@
 	/* badge-warning 은 템플릿 29 곳(주식 "갱신 확인" · PoE 경고 칩)이 쓰는데 정의가 없어 맨 배지로 그려졌다(2026-10-20 확인). */
 	.badge-warning { --badge-color: var(--color-warning); }
 	:is(.badge-primary, .badge-info, .badge-success, .badge-error, .badge-warning) {
-		color: var(--badge-color);
+		/* 옅은 바탕 위에서 AA(4.5)를 넘기려고 글자색을 조금 섞는다 - 라이트에서 primary 4.4 · success 4.1 이었다(2026-12-22 실측) */
+		color: color-mix(in oklch, var(--badge-color) 85%, var(--color-base-content));
 		background-color: color-mix(in oklch, var(--badge-color) 6%, transparent);
 		border-color: color-mix(in oklch, var(--badge-color) 28%, transparent);
 	}

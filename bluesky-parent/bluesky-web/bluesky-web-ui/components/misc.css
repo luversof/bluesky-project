@@ -1,3 +1,8 @@
+/* 열을 정하지 않은 격자(grid gap-6 lg:grid-cols-2 의 좁은 화면)는 열이 내용 너비만큼 벌어져, 안의 넓은 표가 화면을 옆으로 민다
+   (2026-12-22 시황 분석: 390px 창에 598px). 정해진 열(grid-cols-N)과 같은 minmax(0, 1fr) 로 맞춘다 - auto-cols-* 유틸은 그대로 이긴다. */
+@layer base {
+	.grid { grid-auto-columns: minmax(0, 1fr); }
+}
 /* 그 밖의 daisyUI 대체 클래스: loading · stats · join · tabs · menu · navbar · dock · dropdown · tooltip · collapse · divider · link · toast · footer · skeleton · mockup-code · 색 변형 */
 @layer components {
 	/* ---- loading spinner ---- */

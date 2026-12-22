@@ -35,6 +35,7 @@ import net.luversof.core.calendar.KrxTradingDays;
 import net.luversof.web.common.menu.domain.Pagination;
 import net.luversof.web.gate.stock.httpexchange.StockAnalysisClient;
 import net.luversof.web.gate.stock.httpexchange.StockAnalysisClient.RecentPrediction;
+import net.luversof.web.gate.stock.support.StockAsyncSupport;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 
 /**
@@ -69,6 +70,8 @@ public class StockAnalysisViewController {
   private static final ZoneId KST = ZoneId.of("Asia/Seoul");
 
   @Autowired private StockAnalysisClient stockAnalysisClient;
+
+  @Autowired private StockAsyncSupport stockAsyncSupport;
 
   /** 한 기준일의 예측: 그날 고른 회차(운영 회차 우선)의 D+1 · D+5. 없는 기간은 null. */
   public record DailyRow(LocalDate baseDate, RecentPrediction d1, RecentPrediction d5) {
@@ -120,16 +123,20 @@ public class StockAnalysisViewController {
     model.addAttribute("period", p);
     model.addAttribute("periods", PERIODS);
     model.addAttribute("onlyDisagree", onlyDisagree);
+    // 서로 기다릴 필요가 없는 호출은 동시에 던진다(2026-12-22: 차례로 부르면 0.5초).
+    var userId = UserUtil.getUserId();
+    var releasesFuture = stockAsyncSupport.supply(() -> stockAnalysisClient.releases());
+    var inputFuture = stockAsyncSupport.supply(() -> stockAnalysisClient.input(userId));
     StockAnalysisClient.ReleaseNotes releases = null;
     try {
       // 버전 기록(사용자 요청 2026-11-21): 따로 받는다 - 못 받아도 나머지 화면은 그린다.
-      releases = stockAnalysisClient.releases();
+      releases = StockAsyncSupport.join(releasesFuture);
       model.addAttribute("releases", releases);
     } catch (RuntimeException e) {
       log.warn("market analysis releases load failed", e);
     }
     try {
-      StockAnalysisClient.AnalysisInput input = stockAnalysisClient.input(UserUtil.getUserId());
+      StockAnalysisClient.AnalysisInput input = StockAsyncSupport.join(inputFuture);
       List<StockAnalysisClient.AnalysisItem> items = input == null ? List.of() : input.items();
       // 종목 고르기: symbol, 없으면 검색어(예전 링크 ?keyword=)가 가리키는 한 종목, 그것도 없으면 한 종목.
       StockAnalysisClient.AnalysisItem byKeyword = focusOf(keyword, items);
@@ -141,9 +148,11 @@ public class StockAnalysisViewController {
       model.addAttribute(
           "focus",
           items.stream().filter(i -> i.symbol().equals(selected)).findFirst().orElse(null));
-      model.addAttribute("summary", stockAnalysisClient.summary(selected));
+      var summaryFuture = stockAsyncSupport.supply(() -> stockAnalysisClient.summary(selected));
+      var runsFuture = stockAsyncSupport.supply(() -> stockAnalysisClient.runs(runDate, selected));
       StockAnalysisClient.SymbolHistory history =
           selected == null ? null : stockAnalysisClient.history(selected);
+      model.addAttribute("summary", StockAsyncSupport.join(summaryFuture));
       // 일자별 표 버전(사용자 요청 2026-11-22): 기본은 가장 최근 채택 버전 - 재분석으로 모든 날짜에 있다. 운영 우선은 고를 때만.
       List<String> versions = history == null ? List.of() : versionKeys(history.predictions());
       String adopted = latestAdopted(releases, versions);
@@ -186,7 +195,7 @@ public class StockAnalysisViewController {
       }
 
       // 회차 비교: 그날의 회차들을 기간별로 나란히(사용자 요청 2026-11-10), 고른 종목만.
-      StockAnalysisClient.RunComparison runs = stockAnalysisClient.runs(runDate, selected);
+      StockAnalysisClient.RunComparison runs = StockAsyncSupport.join(runsFuture);
       if (runs != null) {
         Page<StockAnalysisClient.RunRow> runRows =
             pageOf(

@@ -49,10 +49,21 @@ class HealthInsuranceRuleTest {
   }
 
   @Test
-  void 요율이_아직_없는_해는_최근_요율로_어림하고_분리과세분이_없으면_한_경우만_낸다() {
-    var h = HealthInsuranceRule.compute(2026, new BigDecimal("1000"), null, null);
+  void 부과가_2027년에_시작되면_건강보험료율은_그대로고_장기요양만_오른다() {
+    var h = HealthInsuranceRule.compute(2026, new BigDecimal("32000000"), null, null);
 
     assertThat(h.chargeFromYear()).isEqualTo(2027);
+    assertThat(h.rateEstimated()).isFalse();
+    // 12,000,000 x 0.0719 / 12 = 71,900 · 71,900 x 0.1390 = 9,994.1 -> 9,994
+    assertThat(h.withHigh().monthlyPremium()).isEqualByComparingTo("71900");
+    assertThat(h.withHigh().monthlyLongTermCare()).isEqualByComparingTo("9994");
+  }
+
+  @Test
+  void 요율이_아직_없는_해는_최근_요율로_어림하고_분리과세분이_없으면_한_경우만_낸다() {
+    var h = HealthInsuranceRule.compute(2027, new BigDecimal("1000"), null, null);
+
+    assertThat(h.chargeFromYear()).isEqualTo(2028);
     assertThat(h.rateEstimated()).isTrue();
     assertThat(h.rate()).isEqualByComparingTo("0.0719");
     assertThat(h.withoutHigh()).isNull();

@@ -35,7 +35,8 @@ public final class HealthInsuranceRule {
               2023, new BigDecimal[] {new BigDecimal("0.0709"), new BigDecimal("0.1281")},
               2024, new BigDecimal[] {new BigDecimal("0.0709"), new BigDecimal("0.1295")},
               2025, new BigDecimal[] {new BigDecimal("0.0709"), new BigDecimal("0.1295")},
-              2026, new BigDecimal[] {new BigDecimal("0.0719"), new BigDecimal("0.1314")}));
+              2026, new BigDecimal[] {new BigDecimal("0.0719"), new BigDecimal("0.1314")},
+              2027, new BigDecimal[] {new BigDecimal("0.0719"), new BigDecimal("0.1390")}));
 
   private HealthInsuranceRule() {}
 
