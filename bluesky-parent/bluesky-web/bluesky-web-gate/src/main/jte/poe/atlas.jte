@@ -46,7 +46,7 @@
 							<summary class="btn btn-sm btn-outline sm:hidden">${MessageUtil.getMessage("poe.tree.tool.toggle")}</summary>
 							<div class="flex flex-wrap items-center gap-2 pt-2 sm:pt-0">
 						<input id="poeTreeSearch" type="text" class="input input-sm input-bordered w-full sm:w-52" placeholder="${MessageUtil.getMessage("poe.tree.search")}" aria-label="${MessageUtil.getMessage("poe.tree.search")}">
-					<span id="poeTreeSearchCount" class="text-xs font-mono text-base-content/60" aria-live="polite"></span>
+					<span id="poeTreeSearchCount" class="empty:hidden text-xs font-mono text-base-content/60" aria-live="polite"></span>
 					<span id="poeTreeNotice" class="text-xs font-mono text-warning"></span>
 						<button id="poeTreeUndo" type="button" class="btn btn-sm btn-ghost" disabled title="Ctrl+Z">${MessageUtil.getMessage("poe.tree.tool.undo")}</button>
 					<button id="poeTreeRedo" type="button" class="btn btn-sm btn-ghost" disabled title="Ctrl+Shift+Z">${MessageUtil.getMessage("poe.tree.tool.redo")}</button>

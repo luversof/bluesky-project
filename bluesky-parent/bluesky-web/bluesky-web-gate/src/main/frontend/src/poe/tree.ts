@@ -2379,16 +2379,19 @@
 		const visible = (sx: number, sy: number, r: number) => sx > -r - pad && sy > -r - pad && sx < width + r + pad && sy < height + r + pad;
 
 		// 0-b') 아틀라스 벽화 — 공홈은 트리 전체 뒤에 거대한 벽화(AtlasPassiveBackground)를 깐다(대조로 발견).
-		// 트리 경계(x -5.8k~5.9k, y -10.8k~0)에 여백을 더해 한 장으로 늘려 그린다.
-		if (isAtlas && scale > 0.015) {
+		// 트리 경계에 여백을 더해 한 장으로 늘려 그린다. 경계는 시즌마다 달라 데이터에서 읽는다.
+		if (isAtlas && scale > 0.015 && treeBounds) {
 			const sp = sprites.atlasBackground;
 			const coord = sp?.coords.AtlasPassiveBackground;
 			const img = coord ? getSheet(sp!.file) : null;
-			if (coord && img) {
-				const worldLeft = -7300;
-				const worldTop = -11600;
-				const worldW = 14600;
-				const worldH = worldW * (coord.h / coord.w); // 원본 비율 유지
+			// 좌표가 그림보다 크면 옛 시즌 시트다 - 한쪽 구석에 조각만 그려지므로 아예 그리지 않는다
+			if (coord && img && coord.x + coord.w <= img.naturalWidth && coord.y + coord.h <= img.naturalHeight) {
+				const { minX, minY, maxX, maxY } = treeBounds;
+				const ratio = coord.h / coord.w; // 원본 비율 유지
+				const worldW = Math.max(maxX - minX, (maxY - minY) / ratio) * 1.1;
+				const worldH = worldW * ratio;
+				const worldLeft = (minX + maxX - worldW) / 2;
+				const worldTop = (minY + maxY - worldH) / 2;
 				context.globalAlpha = 0.5; // 노드 가독성 우선
 				context.drawImage(
 					img,

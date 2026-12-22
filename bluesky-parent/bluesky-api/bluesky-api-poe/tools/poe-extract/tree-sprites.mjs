@@ -32,10 +32,12 @@ function maxZoomEntry(spriteZooms) {
 }
 
 // url 시트를 outDir 에 저장(필요 시 PNG 로 변환). 반환: 최종 파일명(png 변환 여부 반영).
-async function download(url, outDir, srcBase) {
+// 새 시즌에도 파일 이름은 같고 주소 끝 값(?5908a933)만 바뀐다. 이름만 보고 건너뛰면 새 좌표에 옛 그림이 붙어
+// 아이콘이 밀리므로(3.30 에서 실제로 그랬다) 받은 주소를 saved 에 적어 두고 같은 주소일 때만 건너뛴다.
+async function download(url, outDir, srcBase, saved) {
 	const dstBase = pngName(srcBase);
 	const dest = path.join(outDir, dstBase);
-	if (fs.existsSync(dest)) return dstBase; // 이미 있으면 스킵
+	if (saved[dstBase] === url && fs.existsSync(dest)) return dstBase;
 	const res = await fetch(url);
 	if (!res.ok) throw new Error(`시트 다운로드 실패 ${res.status}: ${url}`);
 	const buf = Buffer.from(await res.arrayBuffer());
@@ -45,6 +47,7 @@ async function download(url, outDir, srcBase) {
 	} else {
 		fs.writeFileSync(dest, buf);
 	}
+	saved[dstBase] = url;
 	return dstBase;
 }
 
@@ -76,8 +79,11 @@ async function processTree(rawFile, subdir, manifestName) {
 	// 유니크 시트만 다운로드(필요 시 PNG 변환) → url→최종파일명
 	let n = 0;
 	const finalName = new Map();
+	const savedPath = path.join(outDir, "saved-urls.json");
+	const saved = fs.existsSync(savedPath) ? JSON.parse(fs.readFileSync(savedPath, "utf8")) : {};
 	for (const [url, srcBase] of sheets) {
-		finalName.set(url, await download(url, outDir, srcBase));
+		finalName.set(url, await download(url, outDir, srcBase, saved));
+		fs.writeFileSync(savedPath, JSON.stringify(saved, null, "\t"));
 		n++;
 	}
 	// 매니페스트는 최종 파일명 + 캐시버스터로 기록

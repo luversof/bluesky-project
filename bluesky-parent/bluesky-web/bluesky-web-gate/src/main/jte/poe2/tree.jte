@@ -37,7 +37,7 @@
 				<select id="poe2TreeClass" class="select select-sm select-bordered" aria-label="${MessageUtil.getMessage("poe2.tree.class")}"></select>
 				<select id="poe2TreeAsc" class="select select-sm select-bordered" aria-label="${MessageUtil.getMessage("poe2.tree.ascendancy")}" disabled></select>
 				<input id="poe2TreeSearch" type="search" title="${MessageUtil.getMessage("poe.tree.search.title")}" class="input input-sm input-bordered w-full sm:w-56" placeholder="${MessageUtil.getMessage("poe.tree.search")}" aria-label="${MessageUtil.getMessage("poe.tree.search")}" autocomplete="off">
-				<span id="poe2TreeSearchCount" class="text-xs font-mono text-base-content/60" aria-live="polite"></span>
+				<span id="poe2TreeSearchCount" class="empty:hidden text-xs font-mono text-base-content/60" aria-live="polite"></span>
 				<div class="flex flex-wrap items-center gap-1">
 					<button id="poe2TreeClear" type="button" class="btn btn-sm btn-ghost">${MessageUtil.getMessage("poe.tree.tool.reset")}</button>
 				</div>
