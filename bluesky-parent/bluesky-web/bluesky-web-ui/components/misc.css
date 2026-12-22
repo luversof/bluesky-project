@@ -21,7 +21,7 @@
 	.stat-figure { grid-column-start: 2; grid-row: 1 / span 3; place-self: center; justify-self: end; }
 	.stat-title { font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
 	.stat-value { font-size: 1.5rem; font-weight: 600; }
-	.stat-desc { font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 55%, transparent); }
+	.stat-desc { font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 65%, transparent); }
 
 	/* ---- join (merged controls) ---- */
 	.join { display: inline-flex; align-items: stretch; }
@@ -160,7 +160,7 @@
 	.collapse:has(> input:checked) > .collapse-content { visibility: visible; padding-bottom: 0.75rem; }
 
 	/* ---- divider ---- */
-	.divider { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0; color: color-mix(in oklab, var(--color-base-content) 50%, transparent); font-size: 0.75rem; }
+	.divider { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0; color: color-mix(in oklab, var(--color-base-content) 65%, transparent); font-size: 0.75rem; }
 	.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--color-base-300); }
 
 	/* ---- link ---- */
