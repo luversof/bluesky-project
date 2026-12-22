@@ -8,6 +8,7 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import net.luversof.web.gate.poe.config.PoeDataVersion;
 
@@ -45,7 +46,7 @@ class PoeDataVersionIconCellsTest {
   @Test
   void 그림이_바뀌면_다시_읽는다() throws Exception {
     Path file = png("belt.png", 106, 54);
-    new PoeDataVersion(dir.toString());
+    var version = new PoeDataVersion(dir.toString());
     assertThat(PoeDataVersion.iconCells("/poe-data/poe2/icons/uniques/belt.png"))
         .containsExactly(2, 1);
     png("belt.png", 54, 158);
@@ -53,6 +54,10 @@ class PoeDataVersionIconCellsTest {
         file,
         java.nio.file.attribute.FileTime.fromMillis(
             Files.getLastModifiedTime(file).toMillis() + 5_000));
+    assertThat(PoeDataVersion.iconCells("/poe-data/poe2/icons/uniques/belt.png"))
+        .as("확인 간격 안에는 파일을 다시 보지 않는다")
+        .containsExactly(2, 1);
+    ReflectionTestUtils.setField(version, "recheckMillis", 0L);
     assertThat(PoeDataVersion.iconCells("/poe-data/poe2/icons/uniques/belt.png"))
         .containsExactly(1, 3);
   }

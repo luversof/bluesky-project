@@ -21,7 +21,10 @@ public class PoeDataVersion {
 
   private final Path dataDir;
 
-  /** 아이콘 칸 수 캐시 — 파일 경로 → {수정 시각, 가로 칸, 세로 칸}. */
+  /** 아이콘 칸 수를 다시 확인하는 간격 - 목록 한 번에 파일 90개를 확인하느라 0.5초가 들었다(파드 밖 볼륨). */
+  private long recheckMillis = java.time.Duration.ofMinutes(10).toMillis();
+
+  /** 아이콘 칸 수 캐시 — 파일 경로 → {수정 시각, 가로 칸, 세로 칸, 확인한 시각}. */
   private final java.util.Map<Path, long[]> iconCellCache =
       new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -52,12 +55,19 @@ public class PoeDataVersion {
     }
     try {
       Path file = dataDir.resolve(url.substring(PREFIX.length())).normalize();
+      long now = System.currentTimeMillis();
+      long[] hit = iconCellCache.get(file);
+      if (hit != null && now - hit[3] < recheckMillis) {
+        return new int[] {(int) hit[1], (int) hit[2]};
+      }
       if (!file.startsWith(dataDir) || !Files.isRegularFile(file)) {
         return null;
       }
       long modified = Files.getLastModifiedTime(file).toMillis();
-      long[] hit = iconCellCache.get(file);
-      if (hit == null || hit[0] != modified) {
+      if (hit != null && hit[0] == modified) {
+        hit = new long[] {modified, hit[1], hit[2], now};
+        iconCellCache.put(file, hit);
+      } else {
         byte[] head = new byte[24];
         try (java.io.InputStream in = Files.newInputStream(file)) {
           if (in.readNBytes(head, 0, 24) < 24
@@ -69,7 +79,7 @@ public class PoeDataVersion {
           }
         }
         java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(head);
-        hit = new long[] {modified, toCells(b.getInt(16)), toCells(b.getInt(20))};
+        hit = new long[] {modified, toCells(b.getInt(16)), toCells(b.getInt(20)), now};
         iconCellCache.put(file, hit);
       }
       return new int[] {(int) hit[1], (int) hit[2]};

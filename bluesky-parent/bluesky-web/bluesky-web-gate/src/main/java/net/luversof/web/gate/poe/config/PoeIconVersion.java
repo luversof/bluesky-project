@@ -14,7 +14,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class PoeIconVersion {
 
+  /** 다시 읽는 간격 - 데이터 폴더는 파드 밖 볼륨이라 한 번 읽는 데 약 10ms 다. 목록은 아이콘마다(90번) 부른다. */
+  private static final long RECHECK_NANOS = java.time.Duration.ofSeconds(5).toNanos();
+
   private final Path versionFile;
+
+  private record Read(String value, long at) {}
+
+  private volatile Read last;
 
   // 템플릿(JTE)에서 모델 주입 없이 캐시버스터를 쓰도록 정적 접근 제공(고유 아이콘 등 여러 표면 공용).
   private static volatile PoeIconVersion instance;
@@ -31,6 +38,15 @@ public class PoeIconVersion {
 
   /** 아이콘 세트 버전 문자열. 파일이 없으면 "0"(초기/미생성 상태)을 돌려준다. */
   public String value() {
+    Read read = last;
+    if (read == null || System.nanoTime() - read.at() > RECHECK_NANOS) {
+      read = new Read(read(), System.nanoTime());
+      last = read;
+    }
+    return read.value();
+  }
+
+  private String read() {
     try {
       if (Files.exists(versionFile)) {
         return Files.readString(versionFile).trim();
