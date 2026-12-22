@@ -25,6 +25,8 @@
 	.toggle-xs::before { width: 0.75rem; height: 0.75rem; }
 	.toggle:checked { background-color: var(--color-primary); }
 	.toggle:checked::before { background: var(--color-primary-content); }
+	/* 라디오 - 모양은 브라우저 것 그대로, 고른 색만 테마 기본색(PoE 에서 파란색으로 떴다) */
+	input[type="radio"] { accent-color: var(--color-primary); }
 	:is(.checkbox, .toggle):disabled { opacity: .45; cursor: not-allowed; }
 	.toggle:checked::before { translate: 1.5rem 0; }
 	.toggle-xs:checked::before { translate: 1rem 0; }
