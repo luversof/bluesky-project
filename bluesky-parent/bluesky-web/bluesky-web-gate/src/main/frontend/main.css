@@ -1309,13 +1309,12 @@ html:has([data-craft2-page]) {
    결과를 보려면 다시 스크롤해야 했다(journey-touch ⑥ 이 여기서 막혔다).
    → 펼친 툴바를 절대 배치 오버레이로 띄워 흐름에서 빼고, 길면 툴바 안에서만 스크롤시킨다. */
 @media (max-width: 639px) {
-	.poe-tools { position: relative; }
+	/* 기준은 도구 줄 전체다. details 를 기준으로 하면 옆 포인트 칸을 뺀 폭(약 158px)에 갇힌다. */
+	:has(> .poe-tools) { position: relative; }
 	.poe-tools[open] > *:not(summary) {
 		position: absolute;
 		left: 0;
 		right: 0;
-		/* 부모의 flex 자식이라 auto 폭이면 내용 폭으로 쪼그라들어 라벨이 잘린다 — 화면 폭을 다 쓴다. */
-		width: 100%;
 		z-index: 30;
 		max-height: 60vh;
 		overflow-y: auto;
