@@ -15,9 +15,9 @@
 			@if(showOriginal && (ko ? mod.origKo() : mod.origEn()) != null && !(ko ? mod.origKo() : mod.origEn()).isEmpty())
 				!{ java.util.List<String> oMax = ko ? mod.origKo() : mod.origEn(); java.util.List<String> oMin = ko ? mod.origKoMin() : mod.origEnMin(); }
 				@for(int oi = 0; oi < oMax.size(); oi++)
-					<div class="whitespace-pre-line text-xs leading-5 text-[#8888ff]/60 line-through decoration-base-content/40">$unsafe{PoeText.highlightValues(net.luversof.web.gate.poe.PoeModRange.rangeAscending(oMin != null && oMin.size() == oMax.size() ? oMin.get(oi) : null, oMax.get(oi)))}</div>
+					<div class="whitespace-pre-line text-xs leading-5 text-[#8888ff]/80 line-through decoration-base-content/40">$unsafe{PoeText.highlightValues(net.luversof.web.gate.poe.PoeModRange.rangeAscending(oMin != null && oMin.size() == oMax.size() ? oMin.get(oi) : null, oMax.get(oi)))}</div>
 				@endfor
-				<div class="my-0.5 text-2xs leading-none text-[#CD2285]/80">↓ ${ko ? "삿된 고유 속성" : "Foulborn Unique Modifier"}</div>
+				<div class="my-0.5 text-2xs leading-none text-[#e0479c]">↓ ${ko ? "삿된 고유 속성" : "Foulborn Unique Modifier"}</div>
 			@elseif(showOriginal)
 				<%-- 지도 밖 신규 모드 — 어느 모드를 밀어내는지 확인되지 않았다. 추측해서 짝지어 주지 않는다. --%>
 				<div class="mb-0.5 text-2xs leading-none text-base-content/60">${ko ? "대체 대상 미확인" : "replaced mod unknown"}</div>

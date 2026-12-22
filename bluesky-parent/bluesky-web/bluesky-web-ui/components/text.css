@@ -6,9 +6,14 @@
 	   실측(13 화면, 브라우저 기본 글꼴 설정) 표 밖 단어 안 끊김 - 기본 글꼴: 320px 52 -> 7 · 375px 45 -> 4 · 414px 39 -> 5 · 768px 14 -> 0 ·
 	   1440px 15 -> 1, 글꼴 200%: 320px 180 -> 103 · 375px 119 -> 37 · 414px 97 -> 25 · 768px 34 -> 3 · 1440px 11 -> 0.
 	   표 안 끊김 · 세로 글자 · 문서 넘침은 모든 조합에서 그대로, 글자 상자 넘침은 줄거나 그대로(200% 320px 25 -> 19).
-	   남은 것은 대상 밖(div · span)과 한 단어가 줄보다 긴 자리다. */
-	/* 안내 상자 · 여러 줄 설명(div · span)도 같은 규칙이다. 375px 안내 상자가 "끝납/니다" 로, PoE2 증강물 화면은 154 곳이 낱말 중간에서 끊겼다. */
-	:where(p, h1, h2, h3, h4, h5, h6, li, label, .label-text, .btn, .badge, .alert, .whitespace-pre-line, .leading-5, .leading-relaxed):not(:where(table *)) {
+	   남은 것은 한 단어가 줄보다 긴 자리다. */
+	/* div · span 글도 낱말 단위다. 좁은 flex 칸에서 숫자가 글자 단위로 쪼개지지 않도록 anywhere 대신 break-word 를 쓴다(최소 폭을 줄이지 않는다).
+	   실측(320 · 375px, 15 화면) 낱말 중간 끊김 41 -> 1, 글자 상자 넘침 · 문서 넘침은 그대로. */
+	:where(div, span, dt, dd, summary, a):not(:where(table *)) {
+		word-break: keep-all;
+		overflow-wrap: break-word;
+	}
+	:where(p, h1, h2, h3, h4, h5, h6, li, label, .label-text, .btn, .badge, .alert):not(:where(table *)) {
 		word-break: keep-all;
 		overflow-wrap: anywhere;
 	}

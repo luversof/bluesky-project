@@ -49,7 +49,7 @@
 									Poe2.ModPoolSummary first = e.getValue().stream().max(java.util.Comparator.comparingInt(Poe2.ModPoolSummary::baseCount)).orElse(e.getValue().get(0));
 									boolean on = active != null && active.itemClass().equals(e.getKey());
 								}
-								<a class="poe-chip ${on ? "poe-chip-active" : ""}" href="/poe2/mods?key=${java.net.URLEncoder.encode(first.key(), java.nio.charset.StandardCharsets.UTF_8)}" aria-current="${on ? "page" : null}" data-mods-chip>${net.luversof.web.gate.poe.PoeClassNames.poe2(first.itemClassKo(), first.itemClass())}<span class="ml-1 text-2xs opacity-60">${first.groupCount()}</span></a>
+								<a class="poe-chip ${on ? "poe-chip-active" : ""}" href="/poe2/mods?key=${java.net.URLEncoder.encode(first.key(), java.nio.charset.StandardCharsets.UTF_8)}" aria-current="${on ? "page" : null}" data-mods-chip>${net.luversof.web.gate.poe.PoeClassNames.poe2(first.itemClassKo(), first.itemClass())}<span class="ml-1 text-2xs opacity-80">${first.groupCount()}</span></a>
 							@endfor
 						</div>
 					@endif
@@ -62,7 +62,7 @@
 							siblings.sort(java.util.Comparator.comparing(p -> p.variant() == null));
 						}
 						@for(Poe2.ModPoolSummary p : siblings)
-							<a class="poe-chip ${p.key().equals(activeKey) ? "poe-chip-active" : ""}" href="/poe2/mods?key=${java.net.URLEncoder.encode(p.key(), java.nio.charset.StandardCharsets.UTF_8)}" data-pool-variant="${p.variant() == null ? "" : p.variant()}" data-mods-chip>${p.variant() == null ? MessageUtil.getMessage("poe2.mods.variant.other") : PoeText.name(p.variantKo(), p.variant())} <span class="opacity-60">(${java.text.MessageFormat.format(MessageUtil.getMessage("poe2.mods.bases"), p.baseCount())})</span></a>
+							<a class="poe-chip ${p.key().equals(activeKey) ? "poe-chip-active" : ""}" href="/poe2/mods?key=${java.net.URLEncoder.encode(p.key(), java.nio.charset.StandardCharsets.UTF_8)}" data-pool-variant="${p.variant() == null ? "" : p.variant()}" data-mods-chip>${p.variant() == null ? MessageUtil.getMessage("poe2.mods.variant.other") : PoeText.name(p.variantKo(), p.variant())} <span class="opacity-80">(${java.text.MessageFormat.format(MessageUtil.getMessage("poe2.mods.bases"), p.baseCount())})</span></a>
 						@endfor
 					</div>
 				@endif

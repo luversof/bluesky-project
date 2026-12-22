@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 class KoreanWordWrapBaseRuleTest {
 
   private static final String SELECTOR_SOURCE =
-      ":where(p, h1, h2, h3, h4, h5, h6, li, label, .label-text, .btn, .badge, .alert, .whitespace-pre-line, .leading-5, .leading-relaxed):not(:where(table *))";
+      ":where(p, h1, h2, h3, h4, h5, h6, li, label, .label-text, .btn, .badge, .alert):not(:where(table *))";
 
   private static String read(String path) throws IOException {
     return Files.readString(Path.of(path), StandardCharsets.UTF_8);
@@ -50,7 +50,7 @@ class KoreanWordWrapBaseRuleTest {
     int components = built.indexOf("@layer components{");
     int rule =
         built.indexOf(
-            ":where(p,h1,h2,h3,h4,h5,h6,li,label,.label-text,.btn,.badge,.alert,.whitespace-pre-line,.leading-5,.leading-relaxed):not(:where(table *)){word-break:keep-all;overflow-wrap:anywhere}");
+            ":where(p,h1,h2,h3,h4,h5,h6,li,label,.label-text,.btn,.badge,.alert):not(:where(table *)){word-break:keep-all;overflow-wrap:anywhere}");
     assertThat(rule).as("메이븐은 프론트엔드를 빌드하지 않는다 - npm run build 산출물이 배포본이다").isGreaterThan(0);
     assertThat(base).isGreaterThan(0);
     assertThat(rule).isGreaterThan(base).isLessThan(components);
