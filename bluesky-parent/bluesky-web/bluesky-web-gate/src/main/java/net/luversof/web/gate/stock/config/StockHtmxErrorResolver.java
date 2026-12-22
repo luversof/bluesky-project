@@ -199,7 +199,7 @@ public class StockHtmxErrorResolver implements HandlerExceptionResolver, Environ
    * 요청 쪽 잘못인가. Spring 이 400 계열로 매기는 예외(ErrorResponse 4xx, 형 변환 실패)와 백엔드가 4xx 로 거절한 호출 ({@code
    * BlueskyException.status})을 묶는다. 5xx 를 달고 온 BlueskyException 은 원격 장애이므로 여기 들지 않는다.
    */
-  static boolean isClientError(Exception ex) {
+  public static boolean isClientError(Exception ex) {
     if (ex instanceof ErrorResponse errorResponse) {
       return errorResponse.getStatusCode().is4xxClientError();
     }
