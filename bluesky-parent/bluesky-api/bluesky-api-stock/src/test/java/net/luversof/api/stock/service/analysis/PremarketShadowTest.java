@@ -13,6 +13,7 @@ import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 import net.luversof.api.stock.service.analysis.StockAnalysisService.ShadowRow;
+import net.luversof.core.calendar.KrxTradingDays;
 
 /** 장전가 그림자 집계: NXT 08:49 가격 수집과 채점. */
 class PremarketShadowTest {
@@ -39,7 +40,7 @@ class PremarketShadowTest {
     // 아침 분석(v10)은 08:30 전 마지막 봉
     assertThat(MarketDailyCollectService.premarketPriceBefore(bars, d("2026-11-20"), "083000"))
         .isEqualByComparingTo("190800");
-    assertThat(MarketContextService.nextWeekday(d("2026-11-20"))).isEqualTo(d("2026-11-23"));
+    assertThat(KrxTradingDays.plusTradingDays(d("2026-11-20"), 1)).isEqualTo(d("2026-11-23"));
   }
 
   @Test

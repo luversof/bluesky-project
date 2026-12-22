@@ -24,6 +24,7 @@ import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.PeriodRet
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Point;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.Split;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse.YearReturn;
+import net.luversof.core.calendar.KrxTradingDays;
 
 /**
  * 총수익 지수(분배금을 배당락일 종가로 다시 투자)와 그 비교.
@@ -176,7 +177,7 @@ final class IndexComparisonCalculator {
       if (payout.recordDate() == null || payout.amountPerShare() == null) {
         continue;
       }
-      LocalDate exDate = PeriodReturnCalculator.exDividendDate(payout.recordDate());
+      LocalDate exDate = KrxTradingDays.exDividendDate(payout.recordDate());
       if (exDate.isAfter(base.tradeDate()) && !exDate.isAfter(to)) {
         units -=
             payout.amountPerShare().doubleValue() / basePrice / index.floorEntry(exDate).getValue();

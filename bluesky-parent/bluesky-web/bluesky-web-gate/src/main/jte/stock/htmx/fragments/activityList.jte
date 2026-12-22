@@ -332,7 +332,7 @@
 									}
 									boolean isToday = inMonth && cellDate.equals(today);
 									boolean isWeekend = cellIndex % 7 == 0 || cellIndex % 7 == 6;
-									String holidayName = inMonth ? net.luversof.web.gate.util.KoreanHolidays.holidayName(cellDate) : null;
+									String holidayName = inMonth ? net.luversof.core.calendar.KoreanHolidays.holidayName(cellDate) : null;
 									boolean isRedDay = isWeekend || holidayName != null;
 								}
 								<%-- 칸 하나에 유틸리티 80자가 실려 전체 기간(N칸)에서 210KB 였다. 모양은 main.css 의 .cal-day / .cal-day-act 가 같은 토큰으로 낸다.

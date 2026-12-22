@@ -31,6 +31,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import io.github.luversof.boot.security.access.prepost.BlueskyPreAuthorize;
 import jakarta.servlet.http.HttpServletRequest;
 import net.luversof.client.user.util.UserUtil;
+import net.luversof.core.calendar.KrxTradingDays;
 import net.luversof.web.common.menu.domain.Pagination;
 import net.luversof.web.gate.stock.httpexchange.StockAnalysisClient;
 import net.luversof.web.gate.stock.httpexchange.StockAnalysisClient.RecentPrediction;
@@ -320,21 +321,14 @@ public class StockAnalysisViewController {
       RecentPrediction d5) {}
 
   public record Upcoming(LocalDate baseDate, List<UpcomingRun> runs) {
-    /** 예측 대상일(D+1): 채점됐으면 그 날, 아니면 기준일 다음 평일. */
+    /** 예측 대상일(D+1): 채점됐으면 그 날, 아니면 기준일 다음 거래일. */
     public LocalDate targetDate() {
       return runs.stream()
           .map(UpcomingRun::d1)
           .filter(p -> p != null && p.targetDate() != null)
           .map(RecentPrediction::targetDate)
           .findFirst()
-          .orElseGet(() -> {
-            // shortcut: 휴장일은 모른다 - 채점 전에는 평일만 건너뛴다
-            LocalDate d = baseDate.plusDays(1);
-            while (d.getDayOfWeek().getValue() > 5) {
-              d = d.plusDays(1);
-            }
-            return d;
-          });
+          .orElseGet(() -> KrxTradingDays.plusTradingDays(baseDate, 1));
     }
   }
 

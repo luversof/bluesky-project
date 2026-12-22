@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import net.luversof.core.calendar.KrxTradingDays;
 import net.luversof.web.gate.stock.dto.response.MonthlyDividendPayoutResponse;
 
 /**
@@ -164,7 +165,7 @@ public final class MonthlyDividendPayDayUtil {
    * 10 월 19 일(월)로 잡혀 있었다. 달을 넘기지 않는 까닭: 다음 달로 넘기면 같은 종목이 다음 달 일정에 두 번 들어간다. 발표된 지급일(그 달 지급이력)은 옮기지
    * 않는다.
    *
-   * <p>공휴일은 {@link net.luversof.web.gate.util.KoreanHolidays} 표(대체공휴일 포함)를 쓴다. 표가 없는 해는 주말만 본다.
+   * <p>공휴일은 {@link net.luversof.core.calendar.KoreanHolidays} 표(대체공휴일 포함)를 쓴다. 표가 없는 해는 주말만 본다.
    */
   public static LocalDate businessDayInMonth(LocalDate date) {
     if (date == null) {
@@ -190,7 +191,7 @@ public final class MonthlyDividendPayDayUtil {
     DayOfWeek weekday = date.getDayOfWeek();
     return weekday != DayOfWeek.SATURDAY
         && weekday != DayOfWeek.SUNDAY
-        && net.luversof.web.gate.util.KoreanHolidays.holidayName(date, Locale.KOREAN) == null;
+        && net.luversof.core.calendar.KoreanHolidays.holidayName(date, Locale.KOREAN) == null;
   }
 
   /** 기준일과 지급일이 둘 다 있는 한 건(2026-10-20). */
@@ -283,7 +284,7 @@ public final class MonthlyDividendPayDayUtil {
       Map<Integer, Integer> lagCount = new HashMap<>();
       Map<Integer, LocalDate> lagLatest = new HashMap<>();
       for (RecordedPayout payout : list) {
-        int lag = KrxRecordDateUtil.tradingDaysBetween(payout.recordDate(), payout.payDate());
+        int lag = KrxTradingDays.tradingDaysBetween(payout.recordDate(), payout.payDate());
         lagCount.merge(lag, 1, Integer::sum);
         lagLatest.merge(
             lag, payout.recordDate(), (left, right) -> left.isAfter(right) ? left : right);
@@ -316,7 +317,7 @@ public final class MonthlyDividendPayDayUtil {
     if (record == null) {
       return null;
     }
-    LocalDate pay = KrxRecordDateUtil.plusTradingDays(record, rule.lagTradingDays());
+    LocalDate pay = KrxTradingDays.plusTradingDays(record, rule.lagTradingDays());
     return YearMonth.from(pay).equals(payMonth) ? pay : null;
   }
 }

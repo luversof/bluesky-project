@@ -18,9 +18,9 @@ import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import io.github.luversof.boot.context.support.MessageUtil;
+import net.luversof.core.calendar.KoreanHolidays;
 import net.luversof.web.gate.stock.dto.view.DividendCalendarView;
 import net.luversof.web.gate.stock.util.DividendCalendarGridUtil;
-import net.luversof.web.gate.util.KoreanHolidays;
 
 /**
  * 배당 캘린더의 공휴일 표시.

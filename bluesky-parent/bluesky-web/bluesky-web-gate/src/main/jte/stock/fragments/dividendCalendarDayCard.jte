@@ -26,7 +26,7 @@
 	String dayTitlePattern = MessageUtil.getMessage("stock.dividend.calendar.day.title");
 	String taxableShortLabel = MessageUtil.getMessage("stock.dividend.calendar.taxable.short");
 	String taxableUnregisteredPattern = MessageUtil.getMessage("stock.dividend.calendar.taxable.unregistered");
-	String dayHoliday = net.luversof.web.gate.util.KoreanHolidays.holidayName(day.date());
+	String dayHoliday = net.luversof.core.calendar.KoreanHolidays.holidayName(day.date());
 	String monthName = day.date().getMonth().getDisplayName(TextStyle.SHORT, locale);
 	String dayTitle = (showMonth ? monthName + " " : "") + MessageFormat.format(dayTitlePattern, String.valueOf(day.date().getDayOfMonth()), day.date().getDayOfWeek().getDisplayName(TextStyle.SHORT, locale));
 	boolean dayRed = day.date().getDayOfWeek() == DayOfWeek.SUNDAY || day.date().getDayOfWeek() == DayOfWeek.SATURDAY || dayHoliday != null;

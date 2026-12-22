@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import net.luversof.api.stock.domain.MonthlyDividendPayout;
 import net.luversof.api.stock.service.analysis.PredictionMath.Bar;
 import net.luversof.api.stock.service.analysis.PredictionMath.BaseRates;
+import net.luversof.core.calendar.KrxTradingDays;
 
 /** v3 입력: 종목별 기준 비율 · 분배 기준일 / 배당락일 추정. */
 class PredictionMathInputTest {
@@ -23,7 +24,7 @@ class PredictionMathInputTest {
         PredictionMath.estimateNextRecordDate(
             LocalDate.of(2026, 10, 15), LocalDate.of(2026, 11, 11));
     assertThat(next).isEqualTo(LocalDate.of(2026, 11, 13));
-    assertThat(PredictionMath.exDateOf(next)).isEqualTo(LocalDate.of(2026, 11, 12));
+    assertThat(KrxTradingDays.exDividendDate(next)).isEqualTo(LocalDate.of(2026, 11, 12));
   }
 
   @Test
@@ -34,7 +35,17 @@ class PredictionMathInputTest {
             LocalDate.of(2026, 9, 30), LocalDate.of(2026, 11, 11));
     assertThat(next).isEqualTo(LocalDate.of(2026, 11, 30));
     // 월요일 기준일의 배당락일은 앞 금요일.
-    assertThat(PredictionMath.exDateOf(next)).isEqualTo(LocalDate.of(2026, 11, 27));
+    assertThat(KrxTradingDays.exDividendDate(next)).isEqualTo(LocalDate.of(2026, 11, 27));
+  }
+
+  @Test
+  void 십이월_말_기준일은_연말_휴장_앞_거래일이다() {
+    // 2026-12-31(목)은 연말 휴장 -> 기준일 12-30, 배당락일 12-29.
+    LocalDate next =
+        PredictionMath.estimateNextRecordDate(
+            LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 23));
+    assertThat(next).isEqualTo(LocalDate.of(2026, 12, 30));
+    assertThat(KrxTradingDays.exDividendDate(next)).isEqualTo(LocalDate.of(2026, 12, 29));
   }
 
   @Test

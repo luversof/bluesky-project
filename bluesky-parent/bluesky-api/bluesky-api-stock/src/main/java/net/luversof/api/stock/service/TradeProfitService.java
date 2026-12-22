@@ -60,6 +60,7 @@ import net.luversof.api.stock.web.dto.response.TradeProfitTimeSeriesSummary;
 import net.luversof.api.stock.web.dto.response.TradeProfitYearlySummary;
 import net.luversof.api.stock.web.dto.response.TradeResponse;
 import net.luversof.api.stock.web.support.RequestZoneUtil;
+import net.luversof.core.calendar.KrxTradingDays;
 
 /** 통합 주식 손익 계산 서비스 실현손익(매매손익)과 미실현손익(보유손익)을 하나의 객체로 제공 */
 @Service
@@ -1546,7 +1547,7 @@ public class TradeProfitService {
   }
 
   /**
-   * 시계열에서 배당을 세는 날 - 기준일이 있으면 배당락일(기준일 하루 전 평일), 없으면 지급일.
+   * 시계열에서 배당을 세는 날 - 기준일이 있으면 배당락일(기준일의 앞 거래일), 없으면 지급일.
    *
    * <p>기준일이 지급일과 같으면 모르는 것으로 본다 - 원장 가져오기는 기준일 칸에 지급일을 넣는다(실측 2026-11-02: 228 건 전부 같음). 그 값으로 배당락일을
    * 내면 "지급일 하루 전 평일" 이라는 실제와 다른 날이 된다.
@@ -1554,7 +1555,7 @@ public class TradeProfitService {
   static LocalDate dividendDay(Dividend dividend, ZoneId zoneId) {
     Instant recordDate = dividend.getRecordDate();
     return recordDate != null && !recordDate.equals(dividend.getPayDate())
-        ? PeriodReturnCalculator.exDividendDate(toRecordedDate(recordDate, zoneId))
+        ? KrxTradingDays.exDividendDate(toRecordedDate(recordDate, zoneId))
         : toRecordedDate(dividend.getPayDate(), zoneId);
   }
 

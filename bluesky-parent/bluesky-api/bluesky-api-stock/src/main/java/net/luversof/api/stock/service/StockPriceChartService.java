@@ -2,7 +2,6 @@ package net.luversof.api.stock.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,6 +20,7 @@ import net.luversof.api.stock.repository.MonthlyDividendPayoutQuery;
 import net.luversof.api.stock.web.dto.request.TradeProfitRequest;
 import net.luversof.api.stock.web.dto.response.StockPriceChartPoint;
 import net.luversof.api.stock.web.dto.response.TradeProfitTimeSeriesPoint;
+import net.luversof.core.calendar.KrxTradingDays;
 
 /**
  * 종목 상세 주가 차트(사용자 요청 2026-10-02: "일반적인 주식 막대 그래프(시가 · 종가 · 고가 · 저가)" + "각 날짜에 그 시점의 평균 단가").
@@ -127,10 +127,10 @@ public class StockPriceChartService {
       }
       LocalDate exDate = days.lower(payout.getRecordDate());
       // 기준일이 시세 끝보다 뒤면(미리 공시된 지급 · 시세를 아직 안 받은 날) "기준일 전 마지막 시세 날" 이 분배락일이 아니다 - 그 사이에
-      // 평일이 하나라도 있으면 싣지 않는다(2026-10-03 S49: 안 그러면 오늘 봉에 ◆ 가 찍힌다). 시세 안쪽의 빈 평일은 휴장일이라 그대로 둔다.
+      // 거래일이 하나라도 있으면 싣지 않는다(2026-10-03 S49: 안 그러면 오늘 봉에 ◆ 가 찍힌다). 시세 안쪽의 빈 평일은 휴장일이라 그대로 둔다.
       if (exDate != null
           && payout.getRecordDate().isAfter(days.last())
-          && weekdaysBetween(exDate, payout.getRecordDate()) > 0) {
+          && KrxTradingDays.tradingDaysBetween(exDate, payout.getRecordDate().minusDays(1)) > 0) {
         continue;
       }
       if (exDate != null) {
@@ -138,17 +138,6 @@ public class StockPriceChartService {
       }
     }
     return byExDate;
-  }
-
-  /** from 과 to 사이(둘 다 빼고)의 평일 수. */
-  static int weekdaysBetween(LocalDate from, LocalDate to) {
-    int count = 0;
-    for (LocalDate d = from.plusDays(1); d.isBefore(to); d = d.plusDays(1)) {
-      if (d.getDayOfWeek() != DayOfWeek.SATURDAY && d.getDayOfWeek() != DayOfWeek.SUNDAY) {
-        count++;
-      }
-    }
-    return count;
   }
 
   /** 주당 분배금(실제 주식 기준)을 차트 단위로 - 그 날 (차트 종가 / 원주가) 배율. 원주가가 없으면 그대로. */

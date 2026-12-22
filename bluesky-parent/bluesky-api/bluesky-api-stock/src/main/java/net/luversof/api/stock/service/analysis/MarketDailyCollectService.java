@@ -34,6 +34,7 @@ import net.luversof.api.stock.domain.OpenApiConfig;
 import net.luversof.api.stock.domain.StockMarketDaily;
 import net.luversof.api.stock.repository.StockMarketDailyRepository;
 import net.luversof.api.stock.service.kis.KisAuthService;
+import net.luversof.core.calendar.KrxTradingDays;
 
 /**
  * 시장 일별 시세 수집(2026-11-13): KOSPI200 선물 최근월물의 주간 종가와 야간 종가(KIS 국내선물옵션 기간별시세, FHKIF03020100 - 시장 F 주간
@@ -138,7 +139,7 @@ public class MarketDailyCollectService {
     return rows.size();
   }
 
-  /** from ~ to 의 평일 중 장전 거래가 끝난 날. */
+  /** from ~ to 의 거래일 중 장전 거래가 끝난 날. */
   static List<LocalDate> premarketDates(LocalDate from, LocalDate to, ZonedDateTime now) {
     LocalDate last =
         now.toLocalTime().isBefore(PREMARKET_CLOSED_AT)
@@ -146,7 +147,7 @@ public class MarketDailyCollectService {
             : now.toLocalDate();
     List<LocalDate> out = new ArrayList<>();
     for (LocalDate d = from; !d.isAfter(to) && !d.isAfter(last); d = d.plusDays(1)) {
-      if (d.getDayOfWeek() != DayOfWeek.SATURDAY && d.getDayOfWeek() != DayOfWeek.SUNDAY) {
+      if (KrxTradingDays.isTradingDay(d)) {
         out.add(d);
       }
     }

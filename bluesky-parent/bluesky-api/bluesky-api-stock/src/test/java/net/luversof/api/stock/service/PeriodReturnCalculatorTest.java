@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import net.luversof.api.stock.domain.StockDailyClosePrice;
 import net.luversof.api.stock.service.PeriodReturnCalculator.PayoutPoint;
 import net.luversof.api.stock.service.PeriodReturnCalculator.PeriodReturn;
+import net.luversof.core.calendar.KrxTradingDays;
 
 /** 기간 수익률(사용자 결정 2026-09-21: 가격 · 합산을 1 · 3 · 6 · 12 개월로). */
 class PeriodReturnCalculatorTest {
@@ -109,9 +110,9 @@ class PeriodReturnCalculatorTest {
 
   @Test
   void 배당락일은_기준일_하루_전_평일이다() {
-    assertThat(PeriodReturnCalculator.exDividendDate(LocalDate.of(2026, 10, 20)))
+    assertThat(KrxTradingDays.exDividendDate(LocalDate.of(2026, 10, 20)))
         .isEqualTo(LocalDate.of(2026, 10, 19));
-    assertThat(PeriodReturnCalculator.exDividendDate(LocalDate.of(2026, 10, 19)))
+    assertThat(KrxTradingDays.exDividendDate(LocalDate.of(2026, 10, 19)))
         .as("월요일 기준일은 금요일")
         .isEqualTo(LocalDate.of(2026, 10, 16));
   }

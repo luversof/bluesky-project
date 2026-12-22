@@ -24,6 +24,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import net.luversof.api.stock.domain.OpenApiConfig;
 import net.luversof.api.stock.service.kis.KisAuthService;
+import net.luversof.core.calendar.KrxTradingDays;
 
 /**
  * 시황 분석의 시장 상황 블록: 간밤 미국 시장 · 변동성 · 금리 · 환율 · 국내 지수의 1 · 5 거래일 변화율.
@@ -231,7 +232,7 @@ public class MarketContextService {
                 .stream()
                 .map(net.luversof.api.stock.domain.StockPriceHistory::getTradeDate)
                 .findFirst()
-                .orElse(nextWeekday(asOf));
+                .orElse(KrxTradingDays.plusTradingDays(asOf, 1));
     OpenApiConfig config = kisAuthService.getValidConfig(userId);
     BigDecimal price =
         MarketDailyCollectService.premarketPriceBefore(
@@ -248,16 +249,6 @@ public class MarketContextService {
         price,
         PredictionMath.changePct(baseRow.getClosePrice(), price),
         null);
-  }
-
-  /** 시세가 아직 없는 다음 거래일(오늘 아침의 빠진 날 채움)은 다음 평일로 친다. 휴장이면 장전 봉이 없어 null 이 된다. */
-  static LocalDate nextWeekday(LocalDate d) {
-    LocalDate next = d.plusDays(1);
-    while (next.getDayOfWeek() == java.time.DayOfWeek.SATURDAY
-        || next.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
-      next = next.plusDays(1);
-    }
-    return next;
   }
 
   private MarketContext fetchCached(UUID userId, LocalDate asOf, AnalysisSlot slot) {

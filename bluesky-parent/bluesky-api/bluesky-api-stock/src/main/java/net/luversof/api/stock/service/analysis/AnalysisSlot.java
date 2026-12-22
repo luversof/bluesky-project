@@ -1,9 +1,10 @@
 package net.luversof.api.stock.service.analysis;
 
-import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+
+import net.luversof.core.calendar.KrxTradingDays;
 
 /**
  * 분석 시점(사용자 결정 2026-11-27): 예측은 아무 때나 돌리고, 그 시각까지 있던 자료로 다음 종가(D+1) · 5 거래일 뒤(D+5)를 판단한다. 과거 기준일도 새
@@ -82,7 +83,10 @@ public enum AnalysisSlot {
    */
   public static AnalysisSlot current(LocalDate baseDate, Instant now) {
     if (!now.isBefore(
-        nextWeekday(baseDate).atTime(9, 0).atZone(PredictionMath.MARKET_ZONE_ID).toInstant())) {
+        KrxTradingDays.plusTradingDays(baseDate, 1)
+            .atTime(9, 0)
+            .atZone(PredictionMath.MARKET_ZONE_ID)
+            .toInstant())) {
       return INTRADAY;
     }
     AnalysisSlot out = CLOSE;
@@ -95,8 +99,8 @@ public enum AnalysisSlot {
   }
 
   /**
-   * 저장된 예측의 시점: 만든 시각으로 정한다(DB 열 없이 - 2026-11-27 전에 만든 예측도 같은 규칙). late 가 있으면(채점됨) 그것으로, 없으면 다음 평일
-   * 09:00 으로 장중을 가른다(휴장일은 채점 뒤에 바로잡힌다).
+   * 저장된 예측의 시점: 만든 시각으로 정한다(DB 열 없이 - 2026-11-27 전에 만든 예측도 같은 규칙). late 가 있으면(채점됨) 그것으로, 없으면 다음 거래일
+   * 09:00 으로 장중을 가른다.
    */
   public static AnalysisSlot of(LocalDate baseDate, Instant created, Boolean late) {
     if (Boolean.TRUE.equals(late)) {
@@ -104,13 +108,5 @@ public enum AnalysisSlot {
     }
     AnalysisSlot s = current(baseDate, created);
     return s == INTRADAY && late == null ? INTRADAY : s == INTRADAY ? PREMARKET : s;
-  }
-
-  static LocalDate nextWeekday(LocalDate d) {
-    LocalDate next = d.plusDays(1);
-    while (next.getDayOfWeek() == DayOfWeek.SATURDAY || next.getDayOfWeek() == DayOfWeek.SUNDAY) {
-      next = next.plusDays(1);
-    }
-    return next;
   }
 }

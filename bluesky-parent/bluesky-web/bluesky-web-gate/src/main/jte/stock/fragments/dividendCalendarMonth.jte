@@ -41,7 +41,7 @@
 	String undatedLabel = MessageUtil.getMessage("stock.dividend.calendar.undated");
 	// 공휴일 표는 손으로 채운 것이라 수록 범위가 있다. 범위 밖이면 이름이 전부 null 이라
 	// '그 해엔 공휴일이 없다' 처럼 보인다 - 자료가 없는 것과 공휴일이 없는 것은 다르다.
-	boolean holidayDataMissing = !net.luversof.web.gate.util.KoreanHolidays.covered(calendar.month().getYear());
+	boolean holidayDataMissing = !net.luversof.core.calendar.KoreanHolidays.covered(calendar.month().getYear());
 	String holidayMissingNote = holidayDataMissing
 		? StockViewSupport.msg("stock.dividend.calendar.holiday.unavailable", String.valueOf(calendar.month().getYear()))
 		: "";
@@ -80,7 +80,7 @@
 						@for(DividendCalendarView.Day day : week.days())
 							<%-- 공휴일은 표시만 하고 종목은 옮기지 않는다. 지급일을 영업일로 보정해 봤더니 최빈일 그대로 두는 것보다
 							     오히려 빗나갔다(기록: 다가올 배당). 달력은 '그 날이 쉬는 날' 이라는 사실만 말한다. --%>
-							!{String holidayName = day.inMonth() ? net.luversof.web.gate.util.KoreanHolidays.holidayName(day.date()) : null;}
+							!{String holidayName = day.inMonth() ? net.luversof.core.calendar.KoreanHolidays.holidayName(day.date()) : null;}
 							!{boolean weekend = day.date().getDayOfWeek() == DayOfWeek.SUNDAY || day.date().getDayOfWeek() == DayOfWeek.SATURDAY;}
 							!{boolean redDay = day.inMonth() && (weekend || holidayName != null);}
 							<td class="h-12 border border-base-200 align-top ${day.inMonth() ? "" : "bg-base-200/40"} ${day.today() ? "ring-2 ring-primary ring-inset" : ""}" data-calendar-day="${day.date().toString()}" data-in-month="${String.valueOf(day.inMonth())}" data-holiday="${holidayName}" >

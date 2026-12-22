@@ -77,4 +77,13 @@ class AnalysisSlotTest {
             new SlotDate(wed, AnalysisSlot.EVENING),
             new SlotDate(wed, AnalysisSlot.NIGHT));
   }
+
+  @Test
+  void 휴장일_뒤_첫_거래일_아침은_장중이_아니라_장전이다() {
+    // 2026-12-24(목) 다음 거래일은 성탄절 · 주말을 건너뛴 12-28(월).
+    LocalDate eve = LocalDate.of(2026, 12, 24);
+    assertThat(AnalysisSlot.current(eve, kst("2026-12-28T08:40")))
+        .isEqualTo(AnalysisSlot.PREMARKET);
+    assertThat(AnalysisSlot.current(eve, kst("2026-12-28T09:00"))).isEqualTo(AnalysisSlot.INTRADAY);
+  }
 }

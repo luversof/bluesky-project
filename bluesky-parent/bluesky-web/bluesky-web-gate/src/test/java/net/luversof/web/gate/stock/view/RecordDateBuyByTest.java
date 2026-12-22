@@ -21,6 +21,7 @@ import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import io.github.luversof.boot.context.support.MessageUtil;
+import net.luversof.core.calendar.KrxTradingDays;
 import net.luversof.web.gate.stock.dto.view.RecordDateBuyByView;
 import net.luversof.web.gate.stock.util.KrxRecordDateUtil;
 
@@ -87,20 +88,20 @@ class RecordDateBuyByTest {
   @Test
   void 마감은_기준일의_2거래일_전이고_휴일을_건너뛴다() {
     // 10-30(금) 기준 -> 10-28(수). 10-15(목) 기준 -> 10-13(화).
-    assertThat(KrxRecordDateUtil.minusTradingDays(LocalDate.parse("2026-10-30"), 2))
+    assertThat(KrxTradingDays.minusTradingDays(LocalDate.parse("2026-10-30"), 2))
         .isEqualTo(LocalDate.parse("2026-10-28"));
     // 10-13(화) 기준 -> 10-12(월) 하루, 10-09(금, 한글날) · 주말 건너 10-08(목).
-    assertThat(KrxRecordDateUtil.minusTradingDays(LocalDate.parse("2026-10-13"), 2))
+    assertThat(KrxTradingDays.minusTradingDays(LocalDate.parse("2026-10-13"), 2))
         .isEqualTo(LocalDate.parse("2026-10-08"));
-    assertThat(KrxRecordDateUtil.isTradingDay(LocalDate.parse("2026-05-01")))
+    assertThat(KrxTradingDays.isTradingDay(LocalDate.parse("2026-05-01")))
         .as("근로자의 날 휴장")
         .isFalse();
-    assertThat(KrxRecordDateUtil.isTradingDay(LocalDate.parse("2026-12-31"))).as("연말 휴장").isFalse();
-    assertThat(KrxRecordDateUtil.isTradingDay(LocalDate.parse("2026-10-20"))).isTrue();
+    assertThat(KrxTradingDays.isTradingDay(LocalDate.parse("2026-12-31"))).as("연말 휴장").isFalse();
+    assertThat(KrxTradingDays.isTradingDay(LocalDate.parse("2026-10-20"))).isTrue();
     // 연말 휴장 = 12 월 마지막 평일(2026-10-20 검토): 31 일이 주말이면 앞 금요일. 시세 행으로 확인한 날들.
-    assertThat(KrxRecordDateUtil.isTradingDay(LocalDate.parse("2022-12-30"))).isFalse();
-    assertThat(KrxRecordDateUtil.isTradingDay(LocalDate.parse("2022-12-29"))).isTrue();
-    assertThat(KrxRecordDateUtil.isTradingDay(LocalDate.parse("2023-12-29"))).isFalse();
+    assertThat(KrxTradingDays.isTradingDay(LocalDate.parse("2022-12-30"))).isFalse();
+    assertThat(KrxTradingDays.isTradingDay(LocalDate.parse("2022-12-29"))).isTrue();
+    assertThat(KrxTradingDays.isTradingDay(LocalDate.parse("2023-12-29"))).isFalse();
     assertThat(KrxRecordDateUtil.recordDate(YearMonth.parse("2028-12"), "MONTH_END"))
         .as("2028-12-31 일요일 -> 29 일(금) 휴장 -> 기준일 28 일")
         .isEqualTo(LocalDate.parse("2028-12-28"));
@@ -236,5 +237,31 @@ class RecordDateBuyByTest {
     assertThat(before.daysLeft()).isZero();
     assertThat(after.recordDate()).isEqualTo(LocalDate.parse("2026-11-30"));
     assertThat(after.buyByDate()).isAfter(LocalDate.parse("2026-10-28"));
+  }
+
+  @Test
+  void 지난_가장_최근_기준일() {
+    assertThat(
+            KrxRecordDateUtil.latestRecordDateOnOrBefore(
+                LocalDate.parse("2026-10-14"), "MID_MONTH"))
+        .as("이번 달 기준일(10-15) 전이면 앞 달 것")
+        .isEqualTo(LocalDate.parse("2026-09-15"));
+    assertThat(
+            KrxRecordDateUtil.latestRecordDateOnOrBefore(
+                LocalDate.parse("2026-10-15"), "MID_MONTH"))
+        .as("기준일 당일은 포함")
+        .isEqualTo(LocalDate.parse("2026-10-15"));
+    assertThat(
+            KrxRecordDateUtil.latestRecordDateOnOrBefore(
+                LocalDate.parse("2026-08-20"), "MID_MONTH"))
+        .as("08-15 는 토요일 · 광복절 - 앞 거래일로 당긴다")
+        .isEqualTo(LocalDate.parse("2026-08-14"));
+    assertThat(
+            KrxRecordDateUtil.latestRecordDateOnOrBefore(
+                LocalDate.parse("2026-10-22"), "MONTH_END"))
+        .isEqualTo(LocalDate.parse("2026-09-30"));
+    assertThat(KrxRecordDateUtil.latestRecordDateOnOrBefore(LocalDate.parse("2026-10-22"), "OTHER"))
+        .isNull();
+    assertThat(KrxRecordDateUtil.latestRecordDateOnOrBefore(null, "MID_MONTH")).isNull();
   }
 }

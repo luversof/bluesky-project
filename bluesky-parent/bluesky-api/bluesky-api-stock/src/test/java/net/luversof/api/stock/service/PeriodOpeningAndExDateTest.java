@@ -27,10 +27,10 @@ class PeriodOpeningAndExDateTest {
   }
 
   @Test
-  void 배당은_기준일_하루_전_평일에_세고_기준일이_없으면_지급일() {
-    // 월말 기준일(10-31 토) 종목: 배당락 10-30(금), 지급 11-04.
+  void 배당은_기준일의_앞_거래일에_세고_기준일이_없으면_지급일() {
+    // 월말 기준일(10-31 토) 종목: 명부는 10-30(금) 것이라 배당락 10-29(목), 지급 11-04.
     assertThat(TradeProfitService.dividendDay(dividend("2026-10-31", "2026-11-04"), KST))
-        .isEqualTo(LocalDate.parse("2026-10-30"));
+        .isEqualTo(LocalDate.parse("2026-10-29"));
     // 기준일 월요일이면 앞 금요일.
     assertThat(TradeProfitService.dividendDay(dividend("2026-11-02", "2026-11-04"), KST))
         .isEqualTo(LocalDate.parse("2026-10-30"));

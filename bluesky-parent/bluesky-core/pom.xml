@@ -24,5 +24,9 @@
       구간의 로그까지 남는다.
     -->
     <!-- (e) observability -->
+    <dependency>
+      <groupId>net.luversof</groupId>
+      <artifactId>bluesky-test</artifactId>
+    </dependency>
   </dependencies>
 </project>

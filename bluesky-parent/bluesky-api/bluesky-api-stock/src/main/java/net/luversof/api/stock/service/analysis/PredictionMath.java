@@ -3,12 +3,13 @@ package net.luversof.api.stock.service.analysis;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
-import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
+
+import net.luversof.core.calendar.KrxTradingDays;
 
 /** 시황 분석의 지표 계산과 채점 규칙. 상태 없는 순수 함수만 둔다. */
 public final class PredictionMath {
@@ -150,8 +151,7 @@ public final class PredictionMath {
     return out;
   }
 
-  /** 다음 분배 기준일 추정: 최근 기준일이 월말(25 일 이후)이면 그 다음 달들의 마지막 영업일, 아니면 같은 날짜(주말이면 앞 금요일). from 이후 첫 날짜. */
-  // shortcut: 공휴일은 모른다 - 주말만 피한다, 휴장일 달력이 생기면 그걸 쓴다.
+  /** 다음 분배 기준일 추정: 최근 기준일이 월말(25 일 이후)이면 그 다음 달들의 마지막 거래일, 아니면 같은 날짜(휴장일이면 앞 거래일). from 이후 첫 날짜. */
   public static LocalDate estimateNextRecordDate(LocalDate lastRecordDate, LocalDate from) {
     if (lastRecordDate == null) {
       return null;
@@ -164,25 +164,12 @@ public final class PredictionMath {
               ? month.withDayOfMonth(month.lengthOfMonth())
               : month.withDayOfMonth(
                   Math.min(lastRecordDate.getDayOfMonth(), month.lengthOfMonth()));
-      candidate = previousOrSameBusinessDay(candidate);
+      candidate = KrxTradingDays.previousOrSameTradingDay(candidate);
       if (!candidate.isBefore(from)) {
         return candidate;
       }
     }
     return null;
-  }
-
-  /** 배당락일: 기준일의 앞 영업일(국내 T+2 결제). 공휴일은 모른다. */
-  public static LocalDate exDateOf(LocalDate recordDate) {
-    return recordDate == null ? null : previousOrSameBusinessDay(recordDate.minusDays(1));
-  }
-
-  private static LocalDate previousOrSameBusinessDay(LocalDate date) {
-    LocalDate d = date;
-    while (d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY) {
-      d = d.minusDays(1);
-    }
-    return d;
   }
 
   private static BigDecimal changeOver(List<Bar> bars, int days) {

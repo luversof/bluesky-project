@@ -48,6 +48,7 @@ import net.luversof.api.stock.service.analysis.PredictionMath.Direction;
 import net.luversof.api.stock.service.analysis.PredictionMath.Indicators;
 import net.luversof.api.stock.service.kis.KisAuthService;
 import net.luversof.api.stock.service.kis.KisStockPriceUpdateService;
+import net.luversof.core.calendar.KrxTradingDays;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -315,7 +316,7 @@ public class StockAnalysisService {
       for (AnalysisSlot s : AnalysisSlot.REPLAYABLE) {
         Instant ready =
             s == AnalysisSlot.PREMARKET
-                ? AnalysisSlot.nextWeekday(d)
+                ? KrxTradingDays.plusTradingDays(d, 1)
                     .atTime(8, 30)
                     .atZone(PredictionMath.MARKET_ZONE_ID)
                     .toInstant()
@@ -699,7 +700,7 @@ public class StockAnalysisService {
                 .multiply(BigDecimal.valueOf(100))
                 .divide(last.close(), 2, RoundingMode.HALF_UP),
         next,
-        PredictionMath.exDateOf(next));
+        next == null ? null : KrxTradingDays.exDividendDate(next));
   }
 
   @Transactional
