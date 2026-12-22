@@ -246,6 +246,11 @@ class DividendTaxReportCalculatorTest {
     // 한글 운용사 접두어도 단어 경계로 걸린다(2026-11-29 전에는 \b 가 한글을 못 봐 Gross-up 대상이 됐다)
     assertThat(DividendTaxReportCalculator.grossUpEligible("마이티 가상")).isFalse();
     assertThat(DividendTaxReportCalculator.grossUpEligible("파워 가상")).isFalse();
+    // KOSEF 가 KIWOOM 으로 이름을 바꿨는데 목록에 없어 일반 기업 배당으로 셌다(2026-12-22)
+    assertThat(DividendTaxReportCalculator.grossUpEligible("KIWOOM 가상")).isFalse();
+    assertThat(DividendTaxReportCalculator.grossUpEligible("DAISHIN343 가상")).isFalse();
+    // 붙여 쓴 회사 이름은 상표가 아니다
+    assertThat(DividendTaxReportCalculator.grossUpEligible("IBK가상은행")).isTrue();
     // 접두어로 시작하는 회사 이름은 그대로 대상이다
     assertThat(DividendTaxReportCalculator.grossUpEligible("파워가상전자")).isTrue();
     assertThat(DividendTaxReportCalculator.grossUpEligible(null)).isFalse();

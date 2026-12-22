@@ -46,6 +46,7 @@ public final class DividendTaxReportCalculator {
   static final Pattern NOT_GROSS_UP =
       Pattern.compile(
           "(?U)^(KODEX|TIGER|RISE|KBSTAR|PLUS|ACE|SOL|KoAct|TIMEFOLIO|HANARO|ARIRANG|KOSEF|"
+              + "KIWOOM|KINDEX|SMART|WOORI|IBK|ITF|DAISHIN|DAISHIN343|KCGI|FOCUS|TREX|"
               + "1Q|WON|BNK|TRUSTON|UNICORN|마이티|히어로즈|에셋플러스|파워)\\b.*|.*리츠.*");
 
   /** 계산에 쓰는 배당 한 건. 날짜는 서버 존(Asia/Seoul) 기준 지급일. */

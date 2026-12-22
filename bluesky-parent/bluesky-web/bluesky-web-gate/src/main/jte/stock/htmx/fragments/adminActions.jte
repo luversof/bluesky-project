@@ -188,17 +188,23 @@
 				<%-- 개수만 적으면 무엇을 고쳐야 할지 알 수 없다. 같은 화면의 다른 이상 항목(거래량 0 인데 종가가
 					 바뀐 행, 제한폭을 넘은 행)은 이미 종목·날짜까지 적는다 - 이것만 숫자였다. --%>
 				@if(dataStatus.priceHistoryNoHistoryItemRows() != null && !dataStatus.priceHistoryNoHistoryItemRows().isEmpty())
-					<div class="text-2xs text-base-content/60 mb-2 font-mono" data-no-history-items="${dataStatus.priceHistoryNoHistoryItemRows().size()}">
+					<%-- 접어 둔다 - 31 종목이 제목도 없이 512px 을 차지해 아래 점검 결과가 화면 밖으로 밀렸다(2026-12-22). --%>
+					<details class="text-xs text-base-content/60 mb-2" data-no-history-items="${dataStatus.priceHistoryNoHistoryItemRows().size()}">
+						<summary class="cursor-pointer select-none">
+							${StockViewSupport.msg("stock.admin.price.no.history.summary", String.format("%,d", dataStatus.priceHistoryNoHistoryItemCount()))}
+						</summary>
+						<div class="mt-1 grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
 						@for(DataStatusResponse.NoHistoryItemRow row : dataStatus.priceHistoryNoHistoryItemRows())
 							<div>${row.symbol()} ${row.stockItemName()}</div>
 						@endfor
+						</div>
 						@if(dataStatus.priceHistoryNoHistoryItemCount() > dataStatus.priceHistoryNoHistoryItemRows().size())
 							<div data-list-truncated="no-history">
 								${StockViewSupport.msg("stock.admin.list.truncated", String.valueOf(dataStatus.priceHistoryNoHistoryItemRows().size()),
 									String.valueOf(dataStatus.priceHistoryNoHistoryItemCount() - dataStatus.priceHistoryNoHistoryItemRows().size()))}
 							</div>
 						@endif
-					</div>
+					</details>
 				@endif
 			@endif
 			<%-- 마지막 시세 일자가 '거래가 없던 날'이면 그 날짜에는 확정 종가가 없다. 화면 곳곳이 그 날짜를

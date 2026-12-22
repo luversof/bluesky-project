@@ -148,7 +148,7 @@
 				</div>
 				<div class="flex items-baseline gap-2 mb-1">
 					<%-- 변화가 0 이면 오르내림 화살표도 손익 색도 붙이지 않는다(전기 0·이번 0 인데 "▲ ∞%" 가 나왔다). --%>
-					<span class="text-xl font-semibold ${diffZero ? "text-base-content/60" : (diffPositive ? "text-profit" : "text-loss")}">@if(diffZero)-@else<span aria-hidden="true">${diffPositive ? "▲" : "▼"}</span>@endif ${diffPct}%</span>
+					<span class="text-xl font-semibold ${diffZero ? "text-base-content/60" : (diffPositive ? "text-profit" : "text-loss")}">@if(!diffZero)<span aria-hidden="true">${diffPositive ? "▲" : "▼"}</span> @endif${diffPct}%</span>
 					<span class="text-xs amount-value ${diffZero ? "text-base-content/60" : (diffPositive ? "text-profit" : "text-loss")}">${diffZero ? "" : (diffPositive ? "+" : "-")}₩${decimalFormat.format(diffAmount.abs())}</span>
 				</div>
 				<div class="text-xs text-base-content/60">${previousPeriodLabel} <span class="amount-value">₩${decimalFormat.format(safePrevNet)}</span></div>
