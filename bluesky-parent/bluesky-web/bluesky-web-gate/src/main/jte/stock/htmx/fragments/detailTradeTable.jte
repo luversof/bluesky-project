@@ -35,7 +35,7 @@
 						<th scope="col" class="text-right ${stockNameById != null ? "hidden sm:table-cell" : ""}">${MessageUtil.getMessage("stock.item.detail.col.price")}</th>
 						<th scope="col" class="text-right">${MessageUtil.getMessage("stock.item.detail.col.amount")}</th>
 						<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.item.detail.col.fees")}</th>
-						@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.profit.realized"), tip = MessageUtil.getMessage("stock.summary.tip.realized"))
+						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.profit.realized"), tip = MessageUtil.getMessage("stock.summary.tip.realized"))
 		`, rows = @`
 					@for(TradeResponse trade : trades)
 						!{boolean isBuy = trade.type() == TradeType.BUY;}

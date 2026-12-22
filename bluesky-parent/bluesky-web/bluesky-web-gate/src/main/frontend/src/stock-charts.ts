@@ -2,6 +2,8 @@
 declare const Chart: any;
 
 interface StockChartsAPI {
+	/** 지수(원값)를 고른 칸 = 0% 로 맞춘 등락률(검증용). */
+	rebasedValues?: (values: (number | null)[], from: number, to: number) => number[];
 	/** Chart.js 전역 애니메이션 기본값을 다시 적용한다(검증·재초기화용). */
 	applyChartAnimationDefaults?: (chartLib?: any) => number | null;
 	applyChartLocaleDefault?: (chartLib?: any) => string | null;
@@ -957,6 +959,101 @@ interface SeriesChartData {
 	horizontal?: boolean;
 	/** 이 번호의 계열만 아래 칸에 따로 - 축도 따로. 크기대가 다른 두 계열이 한 축이면 작은 쪽이 안 보인다(2026-12-17). */
 	lower?: number;
+	/**
+	 * 값이 지수(원값)인 선 그래프 - 보이는 첫 칸을 0% 로 맞춰 그리고, 아래 기간 막대로 그 칸을 옮긴다. 처음에 맞출 칸 이름을 준다.
+	 * 확대만 하면 0% 가 화면 밖 옛날에 남아 같은 기간인데도 순서가 달라 보인다(사용자 2026-12-22: 12개월에서 맨 위인 선이 6개월에서 맨 아래).
+	 */
+	rebase?: string;
+}
+
+/** 기간 막대의 두 손잡이가 이보다 가까워지지 않는다(칸). 겹치면 선이 점 하나가 된다. */
+const RANGE_MIN_STEPS = 4;
+
+/** from 칸을 0% 로 맞춘 from ~ to 의 등락률. 그때 값이 없던(늦게 상장한) 계열은 빈다. */
+function rebasedValues(values: (number | null)[], from: number, to: number): number[] {
+	const base = values[from];
+	// + 0: 반올림한 -0 이 "-0%" 로 적히지 않게
+	return base ? values.slice(from, to + 1).map((v) => Math.round((Number(v) / base - 1) * 1000) / 10 + 0) : [];
+}
+StockCharts.rebasedValues = rebasedValues;
+
+/**
+ * 그래프 아래 기간 막대: 왼쪽 손잡이 = 0% 로 맞출 날, 오른쪽 = 끝 날. 끌면 모든 선이 그날 0% 에서 다시 출발하고, 범례에 끝 값이 붙는다.
+ * 글자는 canvas 의 data-range-from · -to(손잡이 이름) · -title(제목, {0} = 고른 날) · -missing(빠진 계열 안내, {0} = 이름들)로 받는다.
+ * 같은 구역(section)의 [data-range-start="칸 이름"] 단추는 그 칸 ~ 끝으로 옮기는 지름길이다.
+ */
+function appendRangeBar(box: Element, canvas: HTMLCanvasElement, chart: any, data: SeriesChartData): void {
+	const text = canvas.dataset;
+	const last = data.labels.length - 1;
+	const section = canvas.closest("section");
+	const heading = section?.querySelector("h2");
+	const shortcuts = Array.from(section?.querySelectorAll<HTMLElement>("[data-range-start]") ?? []);
+	const names = Array.from(box.nextElementSibling?.querySelectorAll("button") ?? []);
+	const percent = new Intl.NumberFormat(resolveLocale().replace("_", "-"), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+	const bar = document.createElement("div");
+	bar.className = "range-bar";
+	const track = document.createElement("div");
+	track.className = "range-bar-track";
+	const dates = document.createElement("div");
+	dates.className = "range-bar-dates";
+	const missing = document.createElement("p");
+	missing.className = "range-bar-note";
+	bar.append(track, dates, missing);
+	const [from, to] = [text.rangeFrom, text.rangeTo].map((name) => {
+		const input = document.createElement("input");
+		input.type = "range";
+		input.max = String(last);
+		input.setAttribute("aria-label", name || "");
+		track.append(input);
+		const date = document.createElement("span");
+		dates.append(date);
+		return { input, show: (day: string) => { input.setAttribute("aria-valuetext", day); date.textContent = `${name} ${day}`; } };
+	});
+	const values = names.map((button) => button.appendChild(document.createElement("span")));
+
+	const show = (start: number, end: number) => {
+		from.input.value = String(start);
+		to.input.value = String(end);
+		from.show(data.labels[start]);
+		to.show(data.labels[end]);
+		track.style.setProperty("--from", String(start / last));
+		track.style.setProperty("--to", String(end / last));
+		// 둘이 오른쪽 끝에 모이면 위에 놓인 끝 손잡이가 시작 손잡이를 덮어 되돌릴 수 없다
+		from.input.style.zIndex = start > last / 2 ? "1" : "";
+		chart.data.labels = data.labels.slice(start, end + 1);
+		const absent: string[] = [];
+		data.series.forEach((x, i) => {
+			const points = rebasedValues(x.values, start, end);
+			chart.data.datasets[i].data = points;
+			names[i].hidden = !points.length;
+			if (!points.length) absent.push(x.label);
+			const change = points[points.length - 1];
+			values[i].textContent = (change > 0 ? "+" : "") + percent.format(change ?? 0) + "%";
+		});
+		missing.hidden = !absent.length;
+		missing.textContent = (text.rangeMissing || "").replace("{0}", absent.join(", "));
+		const title = (text.rangeTitle || "").replace("{0}", data.labels[start]);
+		if (heading && title) heading.textContent = title;
+		if (title) canvas.setAttribute("aria-label", title);
+		shortcuts.forEach((button) => {
+			const on = end === last && button.dataset.rangeStart === data.labels[start];
+			button.setAttribute("aria-pressed", String(on));
+			button.classList.toggle("btn-primary", on);
+			button.classList.toggle("btn-outline", !on);
+		});
+	};
+	const move = (start: number, end: number) => {
+		show(start, end);
+		// 첫 등장 애니메이션이 도는 중이면 옛 값으로 끝난다
+		chart.stop();
+		chart.update("none");
+	};
+	from.input.addEventListener("input", () => move(Math.min(Number(from.input.value), Number(to.input.value) - RANGE_MIN_STEPS), Number(to.input.value)));
+	to.input.addEventListener("input", () => move(Number(from.input.value), Math.max(Number(to.input.value), Number(from.input.value) + RANGE_MIN_STEPS)));
+	shortcuts.forEach((button) => button.addEventListener("click", () => move(data.labels.indexOf(button.dataset.rangeStart!), last)));
+	box.after(bar);
+	show(data.labels.indexOf(data.rebase!), last);
 }
 
 /** 선에 올리면 그 선만 또렷하게 두고 나머지를 흐리게 그린다 - 선이 여럿이면 색만으로는 어느 종목인지 가리기 어렵다. */
@@ -976,8 +1073,7 @@ const focusLinePlugin = {
  * 어느 선이 무엇인지 알 수 없고, 넓은 화면에서도 그래프 자리를 먹는다. 누르면 켜고 끄고, 올리면 그 계열을 또렷하게 한다.
  */
 function appendSeriesLegend(box: Element, chart: any): void {
-	const old = box.nextElementSibling;
-	if (old && old.classList.contains("series-legend")) old.remove();
+	while (box.nextElementSibling?.matches(".series-legend, .range-bar")) box.nextElementSibling.remove();
 	const legend = document.createElement("div");
 	legend.className = "series-legend";
 	chart.data.datasets.forEach((ds: any, i: number) => {
@@ -1020,8 +1116,9 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 		floorMin = lo > 0 ? Math.max(0, lo - (hi - lo) * 0.3) : undefined;
 	}
 	const split = data.lower !== undefined;
+	const start = data.rebase ? data.labels.indexOf(data.rebase) : 0;
 	const onlyLines = data.series.every((x) => x.type === "line");
-	const legendBox = data.series.length > COMPACT_LEGEND_ITEMS ? canvas.closest(".chart-box") : null;
+	const legendBox = data.rebase || data.series.length > COMPACT_LEGEND_ITEMS ? canvas.closest(".chart-box") : null;
 	const valueTicks = { callback: (v: number, _i: number, ticks: { value: number }[]) => (data.percent ? v + "%" : moneyTick(v, _i, ticks)) };
 	const scales: Record<string, any> = data.horizontal ? {
 		x: yAxisStyle({
@@ -1074,19 +1171,19 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 	const chart = new Chart(canvas, {
 		type: "bar",
 		data: {
-			labels: data.labels,
+			labels: data.labels.slice(start),
 			datasets: data.series.map((x, i) => {
 				const color = paletteColor(x.color ?? i);
 				const line = x.type === "line";
 				return Object.assign(line ? {} : barStyle(color), {
 					type: line ? "line" : "bar",
 					label: x.label,
-					data: x.values,
+					data: data.rebase ? rebasedValues(x.values, start, data.labels.length - 1) : x.values,
 					backgroundColor: x.colors ? x.colors.map(paletteColor) : color,
 					borderColor: color,
 					borderDash: x.dashed ? [6, 4] : undefined,
 					// 점이 촘촘하면 선을 덮는다(주간 1 년 = 52 점)
-					pointRadius: line ? (data.labels.length > 40 ? 0 : 2) : undefined,
+					pointRadius: line ? (c: any) => (c.chart.data.labels.length > 40 ? 0 : 2) : undefined,
 					pointHoverRadius: line ? 4 : undefined,
 					// 곡선 보정(tension)은 점 사이를 부풀려 실제로 없는 마이너스 구간을 그렸다 - 직선으로
 					tension: 0,
@@ -1122,6 +1219,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 		plugins: onlyLines && data.series.length > 1 ? [focusLinePlugin] : [],
 	});
 	if (legendBox) appendSeriesLegend(legendBox, chart);
+	if (legendBox && data.rebase) appendRangeBar(legendBox, canvas, chart, data);
 	return chart;
 }
 StockCharts.createSeriesChart = createSeriesChart;

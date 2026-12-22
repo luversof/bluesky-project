@@ -40,12 +40,12 @@
 					<thead>
 						<tr>
 							<th scope="col">${yearLabel}</th>
-							@template.stock.htmx.fragments.components.numberHeader(label = realizedLabel, tip = MessageUtil.getMessage("stock.summary.tip.realized"))
+							@template._components.ui.numberHeader(label = realizedLabel, tip = MessageUtil.getMessage("stock.summary.tip.realized"))
 							<th scope="col" class="text-right">${feeLabel}</th>
-							@template.stock.htmx.fragments.components.numberHeader(label = tradeTaxLabel, tip = MessageUtil.getMessage("stock.asset.growth.cost.tip.trade.tax"))
+							@template._components.ui.numberHeader(label = tradeTaxLabel, tip = MessageUtil.getMessage("stock.asset.growth.cost.tip.trade.tax"))
 							<th scope="col" class="text-right">${grossLabel}</th>
-							@template.stock.htmx.fragments.components.numberHeader(label = taxableLabel, tip = MessageUtil.getMessage("stock.dividend.yield.term.taxable.amount.desc"))
-							@template.stock.htmx.fragments.components.numberHeader(label = withholdingLabel, tip = MessageUtil.getMessage("stock.asset.growth.cost.tip.dividend.tax"))
+							@template._components.ui.numberHeader(label = taxableLabel, tip = MessageUtil.getMessage("stock.dividend.yield.term.taxable.amount.desc"))
+							@template._components.ui.numberHeader(label = withholdingLabel, tip = MessageUtil.getMessage("stock.asset.growth.cost.tip.dividend.tax"))
 							<th scope="col" class="text-right">${netLabel}</th>
 						</tr>
 					</thead>

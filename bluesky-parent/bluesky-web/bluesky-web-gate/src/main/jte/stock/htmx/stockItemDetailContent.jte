@@ -433,8 +433,8 @@
 							<%-- 현재가는 계좌마다 같지만 평균 단가는 다르다 - 평가 손익이 계좌마다 다른 까닭이 이 열이다(2026-10-28 12차 자율). --%>
 							<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.column.average.cost")}</th>
 							<th scope="col" class="text-right">${MessageUtil.getMessage("stock.profit.evaluation.amount")}</th>
-							@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.profit.unrealized"), tip = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"))
-							@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.analytics.account.holdings.weight"), tip = MessageUtil.getMessage("stock.item.detail.weight.tip"))
+							@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.profit.unrealized"), tip = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"))
+							@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.analytics.account.holdings.weight"), tip = MessageUtil.getMessage("stock.item.detail.weight.tip"))
 						</tr>
 					</thead>
 					<tbody>

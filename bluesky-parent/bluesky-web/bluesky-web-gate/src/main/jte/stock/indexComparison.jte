@@ -14,7 +14,6 @@
 @param List<IndexComparisonViewSupport.Group> groups = List.of()
 @param List<Integer> years = List.of()
 @param IndexComparisonViewSupport.TrendChart trend = null
-@param int months = 12
 @param tools.jackson.databind.json.JsonMapper jsonMapper = null
 
 <%-- 판 적이 없으면 "-" 만 늘어서는 열이라 뺀다 --%>
@@ -65,16 +64,16 @@
 				@template._components.ui.chartCard(id = "indexMoneyChart", title = moneyChartTitle, nav = MessageUtil.getMessage("stock.indexComparison.money.nav"), tip = MessageUtil.getMessage("stock.indexComparison.money.chart.tip"), boxClass = "chart-box-full h-96", chart = @`<canvas data-rate-only data-bk-chart="bar" data-bk-data="${jsonMapper.writeValueAsString(IndexComparisonViewSupport.moneyChart(comparison.items(), MessageUtil.getMessage("stock.indexComparison.money.totalAll"), MessageUtil.getMessage("stock.indexComparison.money.mine"), MessageUtil.getMessage("stock.indexComparison.index")))}" role="img" aria-label="${moneyChartTitle}"></canvas>`)
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.money.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.priceProfit"), tip = MessageUtil.getMessage("stock.indexComparison.money.priceProfit.tip"))
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.dividends"), tip = MessageUtil.getMessage("stock.indexComparison.money.dividends.tip"))
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.profit"), tip = MessageUtil.getMessage("stock.indexComparison.money.profit.tip"))
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.indexProfit"), tip = MessageUtil.getMessage("stock.indexComparison.money.indexProfit.tip"))
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.gap"), tip = MessageUtil.getMessage("stock.indexComparison.money.gap.tip"))
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.paid"), tip = MessageUtil.getMessage("stock.indexComparison.money.paid.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.priceProfit"), tip = MessageUtil.getMessage("stock.indexComparison.money.priceProfit.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.dividends"), tip = MessageUtil.getMessage("stock.indexComparison.money.dividends.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.profit"), tip = MessageUtil.getMessage("stock.indexComparison.money.profit.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.indexProfit"), tip = MessageUtil.getMessage("stock.indexComparison.money.indexProfit.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.gap"), tip = MessageUtil.getMessage("stock.indexComparison.money.gap.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.paid"), tip = MessageUtil.getMessage("stock.indexComparison.money.paid.tip"))
 					@if(anySold)
-						@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.sold"), tip = MessageUtil.getMessage("stock.indexComparison.money.sold.tip"))
+						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.sold"), tip = MessageUtil.getMessage("stock.indexComparison.money.sold.tip"))
 					@endif
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.value"), tip = MessageUtil.getMessage("stock.indexComparison.money.value.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.value"), tip = MessageUtil.getMessage("stock.indexComparison.money.value.tip"))
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
@@ -130,17 +129,14 @@
 
 				<div>
 					@if(trend != null)
-						!{String trendTitle = StockViewSupport.msg("stock.indexComparison.trend.title", StockIndexComparisonLabelUtil.period(months));}
+						!{String trendTitle = StockViewSupport.msg("stock.indexComparison.trend.title", trend.start().toString());}
 						@template._components.ui.chartCard(id = "indexTrend", title = trendTitle, nav = MessageUtil.getMessage("stock.indexComparison.trend.nav"), tip = MessageUtil.getMessage("stock.indexComparison.trend.tip"), controls = @`
-					<nav class="flex flex-wrap items-center gap-2" aria-label="${MessageUtil.getMessage("stock.indexComparison.trend.period")}">
-						@for(Integer option : IndexComparisonViewSupport.CHART_MONTHS)
-							<a href="/stock/index-comparison?months=${String.valueOf(option)}#indexTrend" class="btn btn-sm ${option == months ? "btn-primary" : "btn-outline"}" aria-current="${option == months ? "true" : null}">${StockIndexComparisonLabelUtil.period(option)}</a>
+					<div class="flex flex-wrap items-center gap-2" role="group" aria-label="${MessageUtil.getMessage("stock.indexComparison.trend.period")}">
+						@for(var entry : trend.starts().entrySet())
+							<button type="button" class="btn btn-sm ${entry.getValue().equals(trend.start()) ? "btn-primary" : "btn-outline"}" aria-pressed="${entry.getValue().equals(trend.start()) ? "true" : "false"}" data-range-start="${entry.getValue().toString()}">${StockIndexComparisonLabelUtil.period(entry.getKey())}</button>
 						@endfor
-					</nav>
-						`, chart = @`<canvas data-rate-only data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(trend.data())}" role="img" aria-label="${trendTitle}"></canvas>`)
-						@if(!trend.excluded().isEmpty())
-							<p class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.trend.excluded", String.join(", ", trend.excluded()))}</p>
-						@endif
+					</div>
+						`, chart = @`<canvas data-rate-only data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(trend.data())}" data-range-title="${MessageUtil.getMessage("stock.indexComparison.trend.title")}" data-range-from="${MessageUtil.getMessage("stock.indexComparison.trend.from")}" data-range-to="${MessageUtil.getMessage("stock.indexComparison.trend.to")}" data-range-missing="${MessageUtil.getMessage("stock.indexComparison.trend.missing")}" role="img" aria-label="${trendTitle}"></canvas>`)
 					@endif
 				</div>
 
@@ -174,11 +170,11 @@
 				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.follow.help"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.up"), tip = MessageUtil.getMessage("stock.indexComparison.follow.up.tip"))
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.down"), tip = MessageUtil.getMessage("stock.indexComparison.follow.down.tip"))
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.drawdown"), tip = MessageUtil.getMessage("stock.indexComparison.follow.drawdown.tip"))
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.current"), tip = MessageUtil.getMessage("stock.indexComparison.follow.current.tip"))
-					@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.hold"), tip = MessageUtil.getMessage("stock.indexComparison.follow.hold.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.up"), tip = MessageUtil.getMessage("stock.indexComparison.follow.up.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.down"), tip = MessageUtil.getMessage("stock.indexComparison.follow.down.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.drawdown"), tip = MessageUtil.getMessage("stock.indexComparison.follow.drawdown.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.current"), tip = MessageUtil.getMessage("stock.indexComparison.follow.current.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.hold"), tip = MessageUtil.getMessage("stock.indexComparison.follow.hold.tip"))
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
@@ -211,10 +207,10 @@
 					<div id="indexPayout" data-page-section="${MessageUtil.getMessage("stock.indexComparison.payout.nav")}">
 					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.payout.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.payout.help"), bodyClass = "p-4", cssClass = "", head = @`
 						<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-						@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.monthly"), tip = MessageUtil.getMessage("stock.indexComparison.payout.monthly.tip"))
-						@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.net"), tip = MessageUtil.getMessage("stock.indexComparison.payout.net.tip"))
-						@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.year"), tip = MessageUtil.getMessage("stock.indexComparison.payout.year.tip"))
-						@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.recent"), tip = MessageUtil.getMessage("stock.indexComparison.payout.recent.tip"))
+						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.monthly"), tip = MessageUtil.getMessage("stock.indexComparison.payout.monthly.tip"))
+						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.net"), tip = MessageUtil.getMessage("stock.indexComparison.payout.net.tip"))
+						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.year"), tip = MessageUtil.getMessage("stock.indexComparison.payout.year.tip"))
+						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.recent"), tip = MessageUtil.getMessage("stock.indexComparison.payout.recent.tip"))
 					`, rows = @`
 						@for(var item : paying)
 							!{var change = item.payoutChange();}

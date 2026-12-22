@@ -319,8 +319,8 @@
 							<%-- 평가 금액 = 수량 x 현재가 - 현재가가 없으면 평균 단가와 견줄 값을 나눗셈으로 구해야 했다(2026-10-28 12차 자율). --%>
 							<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.column.current.price")}</th>
 							<th scope="col" class="text-right">${MessageUtil.getMessage("stock.profit.evaluation.amount")}</th>
-							@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.profit.unrealized"), tip = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"))
-							@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.analytics.account.holdings.weight"), tip = MessageUtil.getMessage("stock.account.detail.weight.tip"))
+							@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.profit.unrealized"), tip = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"))
+							@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.analytics.account.holdings.weight"), tip = MessageUtil.getMessage("stock.account.detail.weight.tip"))
 						</tr>
 					</thead>
 					<tbody>

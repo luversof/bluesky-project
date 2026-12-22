@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,7 +35,7 @@ public class IndexComparisonViewSupport {
   /** 기간별 표의 열. API 의 PERIOD_MONTHS 와 같다. */
   public static final List<Integer> PERIOD_MONTHS = List.of(1, 3, 6, 12, 24, 36, 60, 120);
 
-  static final int DEFAULT_CHART_MONTHS = 12;
+  private static final int DEFAULT_CHART_MONTHS = 12;
 
   /** 한 갈래(커버드콜 · 리츠)의 합계. */
   public record Group(String kind, List<Item> items, Money total) {
@@ -45,8 +46,9 @@ public class IndexComparisonViewSupport {
     }
   }
 
-  /** 흐름 차트. excluded 는 고른 기간보다 늦게 상장해 뺀 종목. */
-  public record TrendChart(Map<String, Object> data, List<String> excluded) {}
+  /** 흐름 차트. data 는 지수로 된 원값이고 산 날은 화면에서 옮긴다. starts 는 기간(개월) 단추가 옮겨 갈 산 날 - 자료가 모자란 기간은 뺀다. */
+  public record TrendChart(
+      Map<String, Object> data, LocalDate start, Map<Integer, LocalDate> starts) {}
 
   /**
    * 수익률 표의 한 칸: 시세 + 배당 + 재투자 = 총수익률. 보이는 값끼리 더해도 맞게 재투자는 뺄셈으로 낸다. partial 은 상장한 해라 그해 전체가 아닌 칸.
@@ -70,10 +72,6 @@ public class IndexComparisonViewSupport {
           index == null || total == null ? null : total.subtract(index),
           partial);
     }
-  }
-
-  public int resolveMonths(Integer months) {
-    return months != null && CHART_MONTHS.contains(months) ? months : DEFAULT_CHART_MONTHS;
   }
 
   public List<Group> groups(Comparison comparison) {
@@ -209,43 +207,47 @@ public class IndexComparisonViewSupport {
         .toList();
   }
 
-  /** 첫날을 0% 로 맞춘 누적 수익률. 지수 자료가 그 기간을 덮지 못하면 null. */
-  public TrendChart trendChart(Comparison comparison, int months, String indexLabel) {
+  /** 가장 긴 기간만큼의 지수와 종목 값(상장 전은 null). 가장 짧은 기간도 덮지 못하면 null. */
+  public TrendChart trendChart(Comparison comparison, String indexLabel) {
     NavigableMap<LocalDate, BigDecimal> index = byDate(comparison.indexPoints());
-    LocalDate base = index.floorKey(comparison.asOf().minusMonths(months));
-    if (base == null) {
-      return null;
-    }
-    List<LocalDate> dates = List.copyOf(index.tailMap(base, true).keySet());
-    List<Map<String, Object>> series = new ArrayList<>();
-    series.add(series(indexLabel, "line", 0, rebased(index, dates)));
-    List<String> excluded = new ArrayList<>();
-    for (Item item : comparison.items()) {
-      NavigableMap<LocalDate, BigDecimal> points = byDate(item.points());
-      if (points.floorKey(base) == null) {
-        excluded.add(item.name());
-      } else {
-        series.add(
-            series(
-                item.name(), "line", comparison.items().indexOf(item) + 1, rebased(points, dates)));
+    Map<Integer, LocalDate> starts = new LinkedHashMap<>();
+    for (int months : CHART_MONTHS) {
+      LocalDate start = index.floorKey(comparison.asOf().minusMonths(months));
+      if (start != null) {
+        starts.put(months, start);
       }
     }
+    if (starts.isEmpty()) {
+      return null;
+    }
+    List<LocalDate> dates =
+        List.copyOf(index.tailMap(Collections.min(starts.values()), true).keySet());
+    List<Map<String, Object>> series = new ArrayList<>();
+    series.add(series(indexLabel, "line", 0, valuesOn(index, dates)));
+    for (Item item : comparison.items()) {
+      series.add(
+          series(item.name(), "line", series.size(), valuesOn(byDate(item.points()), dates)));
+    }
+    LocalDate start = starts.getOrDefault(DEFAULT_CHART_MONTHS, dates.get(0));
     return new TrendChart(
-        chart(dates.stream().map(LocalDate::toString).toList(), series), excluded);
+        Map.of(
+            "labels",
+            dates.stream().map(LocalDate::toString).toList(),
+            "series",
+            series,
+            "percent",
+            true,
+            "rebase",
+            start.toString()),
+        start,
+        starts);
   }
 
-  private static List<BigDecimal> rebased(
+  private static List<BigDecimal> valuesOn(
       NavigableMap<LocalDate, BigDecimal> points, List<LocalDate> dates) {
-    BigDecimal hundred = BigDecimal.valueOf(100);
-    BigDecimal first = points.floorEntry(dates.get(0)).getValue();
     return dates.stream()
-        .map(date ->
-            points
-                .floorEntry(date)
-                .getValue()
-                .multiply(hundred)
-                .divide(first, 1, RoundingMode.HALF_UP)
-                .subtract(hundred))
+        .map(points::floorEntry)
+        .map(entry -> entry == null ? null : entry.getValue())
         .toList();
   }
 
@@ -276,10 +278,5 @@ public class IndexComparisonViewSupport {
 
   private static long wonOfHundredMillion(BigDecimal pct) {
     return pct.movePointRight(6).setScale(0, RoundingMode.HALF_UP).longValueExact();
-  }
-
-  /** stock-charts.ts 의 SeriesChartData. */
-  private static Map<String, Object> chart(List<String> labels, List<Map<String, Object>> series) {
-    return Map.of("labels", labels, "series", series, "percent", true);
   }
 }

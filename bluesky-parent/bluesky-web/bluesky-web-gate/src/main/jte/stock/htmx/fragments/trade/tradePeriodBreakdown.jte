@@ -55,7 +55,7 @@
 							<th scope="col" class="text-right">${sellLabel}</th>
 							<th scope="col" class="text-right">${feeLabel}</th>
 							<th scope="col" class="text-right">${tradingTaxLabel}</th>
-							@template.stock.htmx.fragments.components.numberHeader(label = realizedProfitLabel, tip = MessageUtil.getMessage("stock.realized.basis.note"))
+							@template._components.ui.numberHeader(label = realizedProfitLabel, tip = MessageUtil.getMessage("stock.realized.basis.note"))
 						</tr>
 					</thead>
 					<tbody>

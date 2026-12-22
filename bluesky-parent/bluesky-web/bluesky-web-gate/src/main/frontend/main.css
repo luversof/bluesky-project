@@ -314,20 +314,6 @@ html.poe-theme [data-theme-toggle] { display: none; }
 		background-clip: padding-box;
 	}
 
-	/* 구역 제목. 14px 굵은 글자 한 줄이라 본문 소제목과 구분이 안 됐다 - 앞에 짧은 강조 막대를 둔다.
-	   구역 표식(data-page-section)이 이미 붙어 있어 마크업을 더 고치지 않는다(details 에는 붙이지 않는다). */
-	/* 상세 화면처럼 구역 이동 막대(data-page-section)는 두지 않는 곳도 같은 모양을 쓴다 - .section-title(2026-12-02). */
-	/* 카드의 h2 제목도 구역 제목이다(2026-12-22) - 지수 비교에서 그래프 제목에만 막대가 있고 바로 옆 표 카드에는 없었다.
-	   링크가 든 제목(가계부 목록의 책 이름)은 구역이 아니라 뺀다. 카드 안 h3 는 구역일 때만 .section-title 을 붙인다. */
-	:is(h2, h3):is([data-page-section], .section-title), h2.card-title:not(:has(a)) {
-		display: flex; align-items: center; gap: 0.5rem;
-		font-size: 0.9375rem; font-weight: 600;
-	}
-	:is(h2, h3):is([data-page-section], .section-title)::before, h2.card-title:not(:has(a))::before {
-		content: ""; flex: none; width: 3px; height: 1.05em; border-radius: 999px;
-		background-color: var(--color-primary);
-	}
-
 	/* 카드 머리: 제목과 내용이 붙어 있어 카드 안이 한 덩어리로 보였다 - 제목 줄 아래에 엷은 선을 둔다.
 	   제목 줄은 화면마다 따로 짜여 있어 공통 클래스가 없다 - .card-title 을 품은 줄을 :has 로 집는다. */
 	.card-body > div:has(> .card-title) {
@@ -1006,9 +992,35 @@ html.hide-amounts .amount-chart { filter: blur(15px); opacity: 0.3; user-select:
 }
 .series-legend button:hover { background-color: var(--color-base-200); }
 .series-legend button[aria-pressed="false"] { color: color-mix(in oklab, var(--color-base-content) 60%, transparent); text-decoration: line-through; }
-.series-legend button[aria-pressed="false"] > span { opacity: 0.35; }
+.series-legend button[aria-pressed="false"] > span:first-child { opacity: 0.35; }
 .series-legend-line { width: 1rem; height: 0.1875rem; border-radius: 1px; forced-color-adjust: none; }
 .series-legend-box { width: 0.625rem; height: 0.625rem; border-radius: 2px; forced-color-adjust: none; }
+
+/* 그래프 아래 기간 막대(stock-charts.ts appendRangeBar). range 입력 두 개를 겹쳐 두고 손잡이만 눌린다 - 화살표 키로도 한 칸씩 움직인다.
+   손잡이는 누르는 자리 24px(2.5.8) 안에 16px 로 그린다. 고른 구간만 진한 줄이다. */
+.range-bar { margin-top: 0.5rem; font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 70%, transparent); }
+.range-bar-track { position: relative; height: 1.5rem; --thumb: 1.5rem; }
+.range-bar-track::before, .range-bar-track::after { content: ""; position: absolute; top: calc(50% - 0.125rem); height: 0.25rem; border-radius: 999px; forced-color-adjust: none; }
+.range-bar-track::before { inset-inline: 0; background-color: var(--color-base-300); }
+.range-bar-track::after {
+	inset-inline-start: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--from));
+	inset-inline-end: calc(var(--thumb) / 2 + (100% - var(--thumb)) * (1 - var(--to)));
+	background-color: var(--color-primary);
+}
+.range-bar-track input { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; pointer-events: none; }
+.range-bar-track input::-webkit-slider-thumb {
+	appearance: none; pointer-events: auto; cursor: ew-resize; box-sizing: border-box; width: var(--thumb); height: var(--thumb);
+	border: 0.25rem solid transparent; border-radius: 999px; background: var(--color-primary) padding-box;
+}
+.range-bar-track input::-moz-range-thumb {
+	pointer-events: auto; cursor: ew-resize; box-sizing: border-box; width: var(--thumb); height: var(--thumb);
+	border: 0.25rem solid transparent; border-radius: 999px; background: var(--color-primary) padding-box;
+}
+.range-bar-track input:focus-visible { outline: none; }
+.range-bar-track input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-primary); }
+.range-bar-track input:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-primary); }
+.range-bar-dates { display: flex; justify-content: space-between; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+@media print { .range-bar-track { display: none; } }
 
 /* 클라이언트 정렬 테이블 */
 table[data-sortable] thead th { cursor: pointer; user-select: none; }

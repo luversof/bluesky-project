@@ -158,9 +158,9 @@
 								<th scope="col" data-keep-words>${yearHeader}</th>
 								<th scope="col" class="text-right">${contributionHeader}</th>
 								<th scope="col" class="text-right">${principalHeader}</th>
-								@template.stock.htmx.fragments.components.numberHeader(label = interestHeader, tip = MessageUtil.getMessage("stock.simulator.compound.table.interest.tip"))
+								@template._components.ui.numberHeader(label = interestHeader, tip = MessageUtil.getMessage("stock.simulator.compound.table.interest.tip"))
 								<th scope="col" class="text-right">${balanceHeader}</th>
-								@template.stock.htmx.fragments.components.numberHeader(label = ratioHeader, tip = MessageUtil.getMessage("stock.simulator.compound.table.ratio.tip"))
+								@template._components.ui.numberHeader(label = ratioHeader, tip = MessageUtil.getMessage("stock.simulator.compound.table.ratio.tip"))
 							</tr>
 						</thead>
 						<tbody id="stockCompoundYearlyTableBody"></tbody>

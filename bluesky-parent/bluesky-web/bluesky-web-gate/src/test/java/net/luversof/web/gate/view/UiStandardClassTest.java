@@ -159,9 +159,9 @@ class UiStandardClassTest {
   }
 
   /**
-   * 구역 제목(data-page-section · section-title)은 main.css 한 규칙(15px · 굵게 · 앞 막대)으로 그린다. 2026-12-02 까지
-   * 화면마다 text-sm · text-base · text-lg · 회색(/70)을 덧붙여 utilities 층이 그 규칙을 덮었다 - 같은 "구역 제목" 이 14 · 16
-   * · 18px, 검정 · 회색으로 갈렸다.
+   * 구역 제목(data-page-section · section-title)은 공통 card.css 한 규칙(15px · 굵게 · 앞 막대)으로 그린다. 2026-12-02
+   * 까지 화면마다 text-sm · text-base · text-lg · 회색(/70)을 덧붙여 utilities 층이 그 규칙을 덮었다 - 같은 "구역 제목" 이 14 ·
+   * 16 · 18px, 검정 · 회색으로 갈렸다.
    */
   @Test
   void 구역_제목은_크기와_색을_따로_고르지_않는다() throws IOException {

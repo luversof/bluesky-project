@@ -101,10 +101,10 @@
 		</div></div>
 		@template._components.ui.tableCard(label = byAccountSectionLabel, cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", scrollClass = "", tableClass = "table data-table w-full", head = @`
 						<th scope="col">${accountLabel}</th>
-						@template.stock.htmx.fragments.components.numberHeader(label = soldCostLabel, tip = MessageUtil.getMessage("stock.realized.column.sold.cost.tip"))
+						@template._components.ui.numberHeader(label = soldCostLabel, tip = MessageUtil.getMessage("stock.realized.column.sold.cost.tip"))
 						<th scope="col" class="text-right">${sellAmountLabel}</th>
-						@template.stock.htmx.fragments.components.numberHeader(label = realizedProfitLabel, tip = realizedBasisNote)
-						@template.stock.htmx.fragments.components.numberHeader(label = returnRateLabel, tip = MessageUtil.getMessage("stock.realized.rate.tip"))
+						@template._components.ui.numberHeader(label = realizedProfitLabel, tip = realizedBasisNote)
+						@template._components.ui.numberHeader(label = returnRateLabel, tip = MessageUtil.getMessage("stock.realized.rate.tip"))
 		`, rows = @`
 				@for(AccountRealizedRow row : accountRealizedList)
 					!{BigDecimal rowNet = row.realizedNet() != null ? row.realizedNet() : BigDecimal.ZERO;}
@@ -213,10 +213,10 @@
 		</div></div>
 		@template._components.ui.tableCard(label = byStockSectionLabel, cssClass = "overflow-x-auto table-head-sticky-xl", bodyClass = "p-0 gap-0", scrollClass = "", tableClass = "table data-table w-full", head = @`
 						<th scope="col">${stockLabel}</th>
-						@template.stock.htmx.fragments.components.numberHeader(label = soldCostLabel, tip = MessageUtil.getMessage("stock.realized.column.sold.cost.tip"))
+						@template._components.ui.numberHeader(label = soldCostLabel, tip = MessageUtil.getMessage("stock.realized.column.sold.cost.tip"))
 						<th scope="col" class="text-right">${sellAmountLabel}</th>
-						@template.stock.htmx.fragments.components.numberHeader(label = realizedProfitLabel, tip = realizedBasisNote)
-						@template.stock.htmx.fragments.components.numberHeader(label = returnRateLabel, tip = MessageUtil.getMessage("stock.realized.rate.tip"))
+						@template._components.ui.numberHeader(label = realizedProfitLabel, tip = realizedBasisNote)
+						@template._components.ui.numberHeader(label = returnRateLabel, tip = MessageUtil.getMessage("stock.realized.rate.tip"))
 		`, rows = @`
 				@for(TradeProfit item : stockRealizedList)
 					<%-- 실현손익은 거래에 기록된 값(증권사 기준)으로 통일한다. 계좌별 표·헤드라인·거래목록과 같은 기준이라야 합이 맞는다. --%>

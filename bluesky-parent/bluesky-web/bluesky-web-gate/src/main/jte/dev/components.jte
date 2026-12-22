@@ -105,6 +105,15 @@
 						<p class="px-3 py-2 text-xs text-base-content/60"><code>${v}</code></p>
 					</div>
 				@endfor
+				<%-- _components/ui/numberHeader: 정렬하지 않는 .data-table 표의 숫자 열 제목 + ⓘ. 칸이 좁아도 아이콘이 마지막 낱말에 붙어 있다 --%>
+				<div class="card overflow-x-auto max-w-md">
+					<table class="table data-table">
+						<caption class="sr-only">numberHeader 견본</caption>
+						<thead><tr><th scope="col">이름</th>@template._components.ui.numberHeader(label = "금액")@template._components.ui.numberHeader(label = "코스피200보다 더 번 돈", tip = "열의 뜻과 읽는 법을 제목 옆에 둡니다.")@template._components.ui.numberHeader(label = "연평균 수익률", tip = "제목이 두 줄이어도 아이콘은 글자 끝에 붙습니다.")</tr></thead>
+						<tbody><tr><td>견본 항목 하나</td><td class="text-right tabular-nums">12,000</td><td class="text-right tabular-nums">+3,400</td><td class="text-right tabular-nums">+6.0%</td></tr></tbody>
+					</table>
+					<p class="px-3 py-2 text-xs text-base-content/60"><code>_components/ui/numberHeader</code></p>
+				</div>
 				<%-- _components/ui/tableCard: 카드 + 스크롤 래퍼 + 표 이름 + 빈 상태 + 아래 설명. 화면은 이것을 부른다 --%>
 				<div class="grid gap-4 md:grid-cols-2">
 					@template._components.ui.tableCard(title = "_components/ui/tableCard", note = "head 는 th 칸, rows 는 tr 줄만 넘깁니다. 표 이름은 카드 제목입니다.", cssClass = "", head = @`
@@ -224,6 +233,10 @@
 						id = "cmp-chart-horizontal",
 						title = "chartCard - 가로 막대(horizontal, 칸 이름이 길 때)",
 						chart = @`<canvas data-bk-chart="bar" data-bk-data='{"horizontal":true,"percent":true,"labels":["전체","견본 커버드콜","견본 리츠"],"series":[{"label":"내 ETF","type":"bar","dashed":false,"color":1,"values":[-12,-22,8]},{"label":"지수","type":"bar","dashed":false,"color":0,"values":[12,-28,24]}]}' role="img" aria-label="가로 막대 견본"></canvas>`)
+					@template._components.ui.chartCard(
+						id = "cmp-chart-rebase",
+						title = "chartCard - 기간 막대(rebase, 왼쪽 손잡이 = 0% 로 맞출 날)",
+						chart = @`<canvas data-bk-chart="line" data-bk-data='{"rebase":"1월","percent":true,"labels":["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월"],"series":[{"label":"먼저 오른 것","type":"line","values":[100,130,170,210,190,170,150,140,130,125]},{"label":"천천히 오른 것","type":"line","values":[100,101,103,104,106,108,109,111,112,114]},{"label":"늦게 상장","type":"line","values":[null,null,null,50,52,51,53,55,54,56]}]}' data-range-from="산 날" data-range-to="끝 날" data-range-missing="그래프에 없는 것: {0}" role="img" aria-label="기간 막대 견본"></canvas>`)
 					@template._components.ui.chartCard(
 						id = "cmp-chart-empty",
 						title = "chartCard - empty",

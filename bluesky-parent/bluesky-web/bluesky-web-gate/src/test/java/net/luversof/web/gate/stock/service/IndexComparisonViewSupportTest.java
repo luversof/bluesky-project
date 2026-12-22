@@ -120,7 +120,7 @@ class IndexComparisonViewSupportTest {
   }
 
   @Test
-  void 흐름은_첫날을_0으로_맞추고_늦게_상장한_종목은_뺀다() {
+  void 흐름은_원값을_보내고_상장_전은_비우며_자료가_있는_기간만_고른다() {
     var old =
         item("견본A", "REIT", List.of(), point("2024-06-28", "200"), point("2024-12-27", "220"));
     var late = item("견본B", "REIT", List.of(), point("2024-12-27", "100"));
@@ -131,16 +131,26 @@ class IndexComparisonViewSupportTest {
             List.of(point("2024-06-28", "100"), point("2024-12-27", "150")),
             List.of(old, late));
 
-    var trend = support.trendChart(comparison, 6, "지수");
+    var trend = support.trendChart(comparison, "지수");
 
-    assertThat(trend.excluded()).containsExactly("견본B");
-    assertThat(values(trend.data(), 0).get(1)).isEqualByComparingTo("50");
-    assertThat(values(trend.data(), 1).get(1)).isEqualByComparingTo("10");
-    assertThat(support.trendChart(comparison, 24, "지수")).isNull();
+    assertThat(values(trend.data(), 0))
+        .containsExactly(new BigDecimal("100"), new BigDecimal("150"));
+    assertThat(values(trend.data(), 1))
+        .containsExactly(new BigDecimal("200"), new BigDecimal("220"));
+    assertThat(values(trend.data(), 2)).containsExactly(null, new BigDecimal("100"));
+    // 1 년 전 자료가 없으면 6 개월만 고를 수 있고 거기서 시작한다
+    assertThat(trend.starts()).containsExactly(Map.entry(6, LocalDate.parse("2024-06-28")));
+    assertThat(trend.start()).isEqualTo("2024-06-28");
+    assertThat(trend.data()).containsEntry("rebase", "2024-06-28");
+
+    var tooNew =
+        new Comparison(
+            comparison.asOf(), List.of(), List.of(point("2024-12-27", "150")), List.of());
+    assertThat(support.trendChart(tooNew, "지수")).isNull();
   }
 
   @Test
-  void 갈래마다_돈을_더하고_모르는_기간은_기본값으로_본다() {
+  void 갈래마다_돈을_더한다() {
     var a = item("견본A", "COVERED_CALL", List.of());
     var b = item("견본B", "COVERED_CALL", List.of());
     var groups =
@@ -155,8 +165,6 @@ class IndexComparisonViewSupportTest {
     assertThat(groups.get(0).total().indexProfit()).isEqualByComparingTo("600");
     assertThat(groups.get(0).total().gap()).isEqualByComparingTo("-500");
     assertThat(groups.get(0).ahead()).isZero();
-    assertThat(support.resolveMonths(7)).isEqualTo(12);
-    assertThat(support.resolveMonths(24)).isEqualTo(24);
   }
 
   @SuppressWarnings("unchecked")

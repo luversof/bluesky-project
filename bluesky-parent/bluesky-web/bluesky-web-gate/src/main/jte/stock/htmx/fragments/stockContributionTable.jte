@@ -54,11 +54,11 @@
 					<thead>
 						<tr>
 							<th scope="col">${stockLabel}</th>
-							@template.stock.htmx.fragments.components.numberHeader(label = unrealizedDeltaLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.unrealized.delta"), cssClass = "hidden md:table-cell")
-							@template.stock.htmx.fragments.components.numberHeader(label = realizedProfitLabel, tip = MessageUtil.getMessage("stock.summary.tip.realized"), cssClass = "hidden lg:table-cell print:table-cell")
-							@template.stock.htmx.fragments.components.numberHeader(label = dividendLabel, tip = MessageUtil.getMessage("stock.summary.tip.dividend"), cssClass = "hidden lg:table-cell print:table-cell")
-							@template.stock.htmx.fragments.components.numberHeader(label = contributionLabel, tip = MessageUtil.getMessage("stock.asset.growth.contribution.tip.contribution"))
-							@template.stock.htmx.fragments.components.numberHeader(label = shareLabel, tip = MessageUtil.getMessage("stock.asset.growth.contribution.tip.share"))
+							@template._components.ui.numberHeader(label = unrealizedDeltaLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.unrealized.delta"), cssClass = "hidden md:table-cell")
+							@template._components.ui.numberHeader(label = realizedProfitLabel, tip = MessageUtil.getMessage("stock.summary.tip.realized"), cssClass = "hidden lg:table-cell print:table-cell")
+							@template._components.ui.numberHeader(label = dividendLabel, tip = MessageUtil.getMessage("stock.summary.tip.dividend"), cssClass = "hidden lg:table-cell print:table-cell")
+							@template._components.ui.numberHeader(label = contributionLabel, tip = MessageUtil.getMessage("stock.asset.growth.contribution.tip.contribution"))
+							@template._components.ui.numberHeader(label = shareLabel, tip = MessageUtil.getMessage("stock.asset.growth.contribution.tip.share"))
 						</tr>
 					</thead>
 					<tbody>

@@ -8,7 +8,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import io.github.luversof.boot.security.access.prepost.BlueskyPreAuthorize;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,13 +34,10 @@ public class StockIndexComparisonViewController {
 
   @BlueskyPreAuthorize
   @GetMapping("/index-comparison")
-  public String indexComparison(
-      HttpServletRequest request, Model model, @RequestParam(required = false) Integer months) {
+  public String indexComparison(HttpServletRequest request, Model model) {
     if (StockViewSupport.isNotAuthenticated()) {
       return StockViewSupport.loginRedirectView(request);
     }
-    int chartMonths = indexComparisonViewSupport.resolveMonths(months);
-    model.addAttribute("months", chartMonths);
     model.addAttribute("jsonMapper", jsonMapper);
     try {
       Comparison comparison = indexComparisonClient.compare(UserUtil.getUserId());
@@ -50,8 +46,7 @@ public class StockIndexComparisonViewController {
         String indexLabel = StockViewSupport.msg("stock.indexComparison.index");
         model.addAttribute("groups", indexComparisonViewSupport.groups(comparison));
         model.addAttribute("years", indexComparisonViewSupport.years(comparison));
-        model.addAttribute(
-            "trend", indexComparisonViewSupport.trendChart(comparison, chartMonths, indexLabel));
+        model.addAttribute("trend", indexComparisonViewSupport.trendChart(comparison, indexLabel));
       }
     } catch (RuntimeException e) {
       log.warn("index comparison load failed", e);

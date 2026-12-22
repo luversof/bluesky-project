@@ -49,10 +49,10 @@
 					<thead>
 						<tr>
 							<th scope="col">${periodLabel}</th>
-							@template.stock.htmx.fragments.components.numberHeader(label = unrealizedDeltaLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.unrealized.delta"))
-							@template.stock.htmx.fragments.components.numberHeader(label = realizedDividendLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.realized.dividend"))
-							@template.stock.htmx.fragments.components.numberHeader(label = profitLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.profit"))
-							@template.stock.htmx.fragments.components.numberHeader(label = returnLabel, tip = MessageUtil.getMessage("stock.asset.growth.summary.twr.desc"))
+							@template._components.ui.numberHeader(label = unrealizedDeltaLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.unrealized.delta"))
+							@template._components.ui.numberHeader(label = realizedDividendLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.realized.dividend"))
+							@template._components.ui.numberHeader(label = profitLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.profit"))
+							@template._components.ui.numberHeader(label = returnLabel, tip = MessageUtil.getMessage("stock.asset.growth.summary.twr.desc"))
 						</tr>
 					</thead>
 					<tbody>

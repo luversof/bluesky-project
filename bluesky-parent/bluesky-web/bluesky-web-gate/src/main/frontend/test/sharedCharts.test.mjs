@@ -90,6 +90,20 @@ test("가로 막대: 값은 가로축, 이름은 세로축이고 한 줄의 계�
 	assert.equal(options.scales.y.ticks.autoSkip, false, "종목 이름은 빠지지 않는다");
 });
 
+test("rebase: 고른 칸이 0% 가 되고, 그때 값이 없던 계열은 빈다", () => {
+	// 100 → 200 → 110: 처음부터 보면 +10%, 가운데부터 보면 -45%. 산 날에 따라 순서가 뒤집히는 까닭이다
+	assert.deepEqual(C.rebasedValues([100, 200, 110], 0, 2), [0, 100, 10]);
+	assert.deepEqual(C.rebasedValues([100, 200, 110], 1, 2), [0, -45]);
+	assert.deepEqual(C.rebasedValues([null, 50, 55], 0, 2), []);
+	assert.deepEqual(C.rebasedValues([null, 50, 55], 1, 2), [0, 10]);
+	assert.ok(Object.is(C.rebasedValues([10000, 9999], 0, 1)[1], 0), "-0 은 화면에 -0% 로 적힌다");
+
+	const canvas = { closest: () => null };
+	const { data } = C.createSeriesChart(canvas, { labels: ["1", "2", "3"], percent: true, rebase: "2", series: [{ ...line, values: [100, 200, 110] }] }).config;
+	assert.deepEqual(data.labels, ["2", "3"]);
+	assert.deepEqual(data.datasets[0].data, [0, -45]);
+});
+
 test("계열 색은 팔레트 번호, 없으면 순서", () => {
 	const { datasets } = seriesChart({ series: [bar, { ...bar, color: 9 }, { ...bar, colors: [2, 0] }] }).data;
 	assert.equal(datasets[0].backgroundColor, C.style.paletteColor(0));
