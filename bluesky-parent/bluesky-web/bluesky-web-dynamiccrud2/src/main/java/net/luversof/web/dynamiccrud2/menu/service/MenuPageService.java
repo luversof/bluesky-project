@@ -402,15 +402,12 @@ public class MenuPageService {
     if (recent == null) {
       return null;
     }
-    var time =
-        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-            .withZone(java.time.ZoneId.systemDefault());
     return Msg.t(
         "admin.menu.readTimeout",
         properties.listTimeoutSeconds(),
         recent.count(),
-        time.format(recent.first()),
-        time.format(recent.last()));
+        Msg.time(recent.first()),
+        Msg.time(recent.last()));
   }
 
   /** 메뉴 관리 위 경고: 마지막 느린 조회(저장된 조회 쿼리의 시험 실행 · 사용 화면 목록 조회)의 때와 경고(없으면 null) */
@@ -419,12 +416,9 @@ public class MenuPageService {
     if (slowRead == null) {
       return null;
     }
-    var time =
-        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-            .withZone(java.time.ZoneId.systemDefault());
     return Msg.t(
         "admin.menu.slowTrial",
-        time.format(slowRead.at()),
+        Msg.time(slowRead.at()),
         slowRead.slow().text(properties.listTimeoutSeconds()));
   }
 

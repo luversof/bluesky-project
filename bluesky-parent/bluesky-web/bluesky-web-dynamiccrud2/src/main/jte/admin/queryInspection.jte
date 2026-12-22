@@ -15,37 +15,39 @@
 
 @if(!inspection.params().isEmpty())
 	<h3 class="font-semibold mt-4 mb-2">${t("admin.inspect.params")}</h3>
-	<table class="table" aria-label="${t("admin.inspect.params")}">
-		<thead><tr><th>${t("field.name")}</th><th>${t("admin.inspect.col.role")}</th><th>${t("admin.table.col.required")}</th><th>${t("admin.inspect.col.default")}</th><th>${t("admin.inspect.col.condition")}</th></tr></thead>
-		<tbody>
-			@for(var param : inspection.params())
-				!{var prefix = "p." + param.name();}
-				!{var locked = kind == QueryKind.READ && !param.optionalCapable();}
-				<tr>
-					<td class="font-mono">${param.name()}</td>
-					<td>
-						<select class="select select-sm" name="${prefix}.role" aria-label="${t("admin.inspect.aria.role", param.name())}">
-							@for(var role : Role.values())
-								<option value="${role.name()}" selected="${param.setting().role() == role}">
-									${t("admin.inspect.role." + role.name())}
-								</option>
-							@endfor
-						</select>
-					</td>
-					<td>
-						@if(locked)
-							<input type="hidden" name="${prefix}.required" value="true" />
-							<input class="checkbox" type="checkbox" checked disabled aria-label="${t("admin.inspect.aria.requiredLocked", param.name())}" title="${t("admin.inspect.requiredLocked.title")}" />
-						@else
-							<input class="checkbox" type="checkbox" name="${prefix}.required" value="true" checked="${param.setting().required()}" aria-label="${t("admin.table.aria.required", param.name())}" />
-						@endif
-					</td>
-					<td><input class="input input-sm w-36" name="${prefix}.defaultValue" value="${param.setting().defaultValue()}" aria-label="${t("admin.inspect.aria.default", param.name())}" /></td>
-					<td class="font-mono text-xs">${param.expression()}</td>
-				</tr>
-			@endfor
-		</tbody>
-	</table>
+	<div class="relative overflow-x-auto">
+		<table class="table" aria-label="${t("admin.inspect.params")}">
+			<thead><tr><th>${t("field.name")}</th><th>${t("admin.inspect.col.role")}</th><th>${t("admin.table.col.required")}</th><th>${t("admin.inspect.col.default")}</th><th>${t("admin.inspect.col.condition")}</th></tr></thead>
+			<tbody>
+				@for(var param : inspection.params())
+					!{var prefix = "p." + param.name();}
+					!{var locked = kind == QueryKind.READ && !param.optionalCapable();}
+					<tr>
+						<td class="font-mono">${param.name()}</td>
+						<td>
+							<select class="select select-sm" name="${prefix}.role" aria-label="${t("admin.inspect.aria.role", param.name())}">
+								@for(var role : Role.values())
+									<option value="${role.name()}" selected="${param.setting().role() == role}">
+										${t("admin.inspect.role." + role.name())}
+									</option>
+								@endfor
+							</select>
+						</td>
+						<td>
+							@if(locked)
+								<input type="hidden" name="${prefix}.required" value="true" />
+								<input class="checkbox" type="checkbox" checked disabled aria-label="${t("admin.inspect.aria.requiredLocked", param.name())}" title="${t("admin.inspect.requiredLocked.title")}" />
+							@else
+								<input class="checkbox" type="checkbox" name="${prefix}.required" value="true" checked="${param.setting().required()}" aria-label="${t("admin.table.aria.required", param.name())}" />
+							@endif
+						</td>
+						<td><input class="input input-sm w-36" name="${prefix}.defaultValue" value="${param.setting().defaultValue()}" aria-label="${t("admin.inspect.aria.default", param.name())}" /></td>
+						<td class="font-mono text-xs">${param.expression()}</td>
+					</tr>
+				@endfor
+			</tbody>
+		</table>
+	</div>
 @endif
 
 @if(!inspection.columns().isEmpty())

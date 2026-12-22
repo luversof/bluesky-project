@@ -103,30 +103,32 @@
 		<%-- 쿼리 실행(DMT2 4211edc · a09a4a4): 저장하지 않고 조회를 실행해 보거나, 여러 줄 INSERT · UPDATE · DELETE 를 검사(롤백) 뒤 반영하는 레이어(같은 queryDialog) --%>
 		<button type="button" class="btn btn-sm" hx-get="/admin/menu/${menuId}/query/test" hx-target="#queryPanel">@template._components.btnIcon(name = "play")${t("admin.query.testRead")}</button>
 	`, body = @`
-		<table class="table" aria-label="${t("admin.menu.queries")}">
-			<thead><tr><th>${t("index.col.kind")}</th><th>${t("field.name")}</th><th>${t("field.authority")}</th><th>${t("admin.query.col.query")}</th><th></th></tr></thead>
-			<tbody>
-				@for(var query : queries)
-					<tr>
-						<td class="w-px"><span class="badge ${query.getKind() == QueryKind.READ ? "badge-primary" : ""}">${query.getKind().name()}</span></td>
-						!{var editUrl = "/admin/menu/" + menuId + "/query/" + query.getId();}
-						<td class="whitespace-nowrap"><a class="link link-hover" href="${editUrl}" hx-get="${editUrl}" hx-target="#queryPanel">${query.getName()}</a></td>
-						<td class="whitespace-nowrap">${query.getAuthority() == null ? t("admin.query.menuAuthority") : query.getAuthority()}</td>
-						<td class="font-mono text-xs max-w-0 w-full truncate" title="${query.getQueryText()}">${query.getQueryText()}</td>
-						<td class="w-px">
-							<div class="flex items-center justify-end gap-1">
-								<a class="btn btn-sm" href="${editUrl}" hx-get="${editUrl}" hx-target="#queryPanel" aria-label="${t("admin.query.editItem", query.getName())}">@template._components.btnIcon(name = "edit")${t("common.edit")}</a>
-								@if(query.getKind() != QueryKind.READ)
-									<form method="post" action="${editUrl}/delete">
-										<button class="btn btn-sm btn-error-outline" data-confirm="${t("admin.query.deleteConfirm")}" aria-label="${t("admin.deleteItem", query.getName())}">@template._components.btnIcon(name = "trash")${t("common.delete")}</button>
-									</form>
-								@endif
-							</div>
-						</td>
-					</tr>
-				@endfor
-			</tbody>
-		</table>
+		<div class="relative overflow-x-auto">
+			<table class="table min-w-2xl" aria-label="${t("admin.menu.queries")}">
+				<thead><tr><th>${t("index.col.kind")}</th><th>${t("field.name")}</th><th>${t("field.authority")}</th><th>${t("admin.query.col.query")}</th><th></th></tr></thead>
+				<tbody>
+					@for(var query : queries)
+						<tr>
+							<td class="w-px"><span class="badge ${query.getKind() == QueryKind.READ ? "badge-primary" : ""}">${query.getKind().name()}</span></td>
+							!{var editUrl = "/admin/menu/" + menuId + "/query/" + query.getId();}
+							<td class="whitespace-nowrap"><a class="link link-hover" href="${editUrl}" hx-get="${editUrl}" hx-target="#queryPanel">${query.getName()}</a></td>
+							<td class="whitespace-nowrap">${query.getAuthority() == null ? t("admin.query.menuAuthority") : query.getAuthority()}</td>
+							<td class="font-mono text-xs max-w-0 w-full truncate" title="${query.getQueryText()}">${query.getQueryText()}</td>
+							<td class="w-px">
+								<div class="flex items-center justify-end gap-1">
+									<a class="btn btn-sm" href="${editUrl}" hx-get="${editUrl}" hx-target="#queryPanel" aria-label="${t("admin.query.editItem", query.getName())}">@template._components.btnIcon(name = "edit")${t("common.edit")}</a>
+									@if(query.getKind() != QueryKind.READ)
+										<form method="post" action="${editUrl}/delete">
+											<button class="btn btn-sm btn-error-outline" data-confirm="${t("admin.query.deleteConfirm")}" aria-label="${t("admin.deleteItem", query.getName())}">@template._components.btnIcon(name = "trash")${t("common.delete")}</button>
+										</form>
+									@endif
+								</div>
+							</td>
+						</tr>
+					@endfor
+				</tbody>
+			</table>
+		</div>
 		@template._components.modal(id = "queryDialog", panelId = "queryPanel", label = t("admin.menu.queries"), wide = true)
 	`)
 

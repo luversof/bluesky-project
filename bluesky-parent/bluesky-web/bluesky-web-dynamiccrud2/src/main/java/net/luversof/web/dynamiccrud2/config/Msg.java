@@ -1,5 +1,8 @@
 package net.luversof.web.dynamiccrud2.config;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -16,6 +19,8 @@ import org.springframework.context.support.ResourceBundleMessageSource;
  */
 public final class Msg {
 
+  private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
   private static final ResourceBundleMessageSource SOURCE = new ResourceBundleMessageSource();
 
   static {
@@ -30,6 +35,11 @@ public final class Msg {
   /** 지금 요청 언어의 문구. 없는 key 면 NoSuchMessageException(문구 빠짐을 테스트 · 화면에서 바로 알게) */
   public static String t(String code, Object... args) {
     return SOURCE.getMessage(code, args, locale());
+  }
+
+  /** 화면에 보이는 때(서버 시간대, 분까지) */
+  public static String time(Instant instant) {
+    return TIME.format(instant.atZone(ZoneId.systemDefault()));
   }
 
   /** 지금 요청 언어(요청 밖이면 한국어) */
