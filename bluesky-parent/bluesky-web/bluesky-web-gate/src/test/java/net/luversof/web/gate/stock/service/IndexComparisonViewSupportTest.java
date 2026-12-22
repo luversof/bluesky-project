@@ -15,6 +15,7 @@ import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Living;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PayoutChange;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Point;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Split;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.YearReturn;
@@ -25,26 +26,43 @@ class IndexComparisonViewSupportTest {
   private final IndexComparisonViewSupport support = new IndexComparisonViewSupport();
 
   @Test
-  void 상장한_해는_막대에서_뺀다() {
-    var item =
-        item("견본A", "REIT", List.of(year(2023, true, "5", "9"), year(2024, false, "10", "20")));
-
-    Map<String, Object> chart =
-        IndexComparisonViewSupport.yearChart(
-            List.of(item),
-            List.of(item),
-            List.of(year(2023, false, "30", "30"), year(2024, false, "20", "20")),
+  void 내_손익과_지수를_샀을_때의_손익을_산_금액_대비로_견준다() {
+    var chart =
+        IndexComparisonViewSupport.moneyChart(
+            List.of(item("견본A", "REIT", List.of()), item("견본B", "REIT", List.of())),
+            "전체",
+            "내 ETF",
             "지수");
 
-    assertThat(chart.get("labels")).isEqualTo(List.of("2024"));
-    assertThat(values(chart, 0)).containsExactly(new BigDecimal("20"));
-    assertThat(((List<?>) chart.get("series")).get(1)).extracting("color").isEqualTo(1);
-    assertThat(values(chart, 1)).containsExactly(new BigDecimal("10"));
+    assertThat(chart.get("labels")).isEqualTo(List.of("전체", "견본A", "견본B"));
+    // 1,000 원에 사서 100 원 받고 지금 950 원 = +5%, 지수였다면 1,200 원 + 100 원 = +30%.
+    assertThat(values(chart, 0)).allSatisfy(v -> assertThat(v).isEqualByComparingTo("5"));
+    assertThat(values(chart, 1)).allSatisfy(v -> assertThat(v).isEqualByComparingTo("30"));
+  }
+
+  @Test
+  void 지수_줄은_표의_열_순서를_따르고_상장_후_칸은_비운다() {
+    var item =
+        withPeriods(
+            new PeriodReturn(1, new BigDecimal("2"), new BigDecimal("6"), null),
+            new PeriodReturn(36, null, new BigDecimal("144"), null));
+    var comparison =
+        new Comparison(
+            LocalDate.parse("2024-12-31"),
+            List.of(year(2023, false, "30", "30"), year(2024, false, "20", "20")),
+            List.of(),
+            List.of(item));
+
+    assertThat(IndexComparisonViewSupport.indexYearCells(comparison, List.of(2024, 2023, 2022)))
+        .containsExactly(new BigDecimal("20"), new BigDecimal("30"), null);
+    // 종목이 상장하기 전부터 세는 기간(36개월)도 지수 값은 있다.
+    assertThat(IndexComparisonViewSupport.indexPeriodCells(comparison, List.of(1, 3, 36)))
+        .containsExactly(new BigDecimal("6"), null, new BigDecimal("144"), null);
   }
 
   @Test
   void 총수익률_칸은_시세와_배당과_재투자로_나뉜다() {
-    var item = item("견본A", "REIT", List.of(year(2024, false, "10", "20")));
+    var item = item("견본A", "REIT", List.of(year(2024, true, "10", "20")));
 
     var cells = IndexComparisonViewSupport.yearCells(item, List.of(2025, 2024));
 
@@ -52,6 +70,7 @@ class IndexComparisonViewSupportTest {
     // 시세 1 + 배당 2 + 재투자 7 = 총수익률 10, 지수 20 보다 10 낮다.
     assertThat(cells.get(1).reinvest()).isEqualByComparingTo("7");
     assertThat(cells.get(1).gap()).isEqualByComparingTo("-10");
+    assertThat(cells.get(1).partial()).as("상장한 해").isTrue();
   }
 
   @Test
@@ -119,19 +138,11 @@ class IndexComparisonViewSupportTest {
 
   @Test
   void 종목_이력이_없는_기간은_지수만_남는다() {
-    var cell = IndexComparisonViewSupport.ReturnCell.of(null, null, new BigDecimal("50"));
+    var cell = IndexComparisonViewSupport.ReturnCell.of(null, null, new BigDecimal("50"), false);
 
     assertThat(cell.index()).isEqualByComparingTo("50");
     assertThat(cell.total()).isNull();
     assertThat(cell.gap()).isNull();
-  }
-
-  @Test
-  void 온전한_해가_없으면_차트를_내지_않는다() {
-    var item = item("견본A", "REIT", List.of(year(2024, true, "5", "9")));
-
-    assertThat(IndexComparisonViewSupport.yearChart(List.of(item), List.of(item), List.of(), "지수"))
-        .isNull();
   }
 
   @Test
@@ -160,8 +171,7 @@ class IndexComparisonViewSupportTest {
     var b = item("견본B", "COVERED_CALL", List.of());
     var groups =
         support.groups(
-            new Comparison(LocalDate.parse("2024-12-31"), List.of(), List.of(), List.of(a, b)),
-            "지수");
+            new Comparison(LocalDate.parse("2024-12-31"), List.of(), List.of(), List.of(a, b)));
 
     assertThat(groups).singleElement();
     // 한 종목: 1,000 원에 사서 100 원 받고 지금 950 원, 지수였다면 1,200 원.
@@ -195,7 +205,20 @@ class IndexComparisonViewSupportTest {
     return new Point(LocalDate.parse(date), new BigDecimal(value));
   }
 
+  private static Item withPeriods(PeriodReturn... periods) {
+    return item("견본A", "REIT", List.of(), Arrays.asList(periods));
+  }
+
   private static Item item(String name, String kind, List<YearReturn> years, Point... points) {
+    return item(name, kind, years, List.of(), points);
+  }
+
+  private static Item item(
+      String name,
+      String kind,
+      List<YearReturn> years,
+      List<PeriodReturn> periods,
+      Point... points) {
     var money =
         new Money(
             List.of("견본 계좌"),
@@ -225,7 +248,7 @@ class IndexComparisonViewSupportTest {
         null,
         null,
         years,
-        List.of(),
+        periods,
         Arrays.asList(points),
         money);
   }

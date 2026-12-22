@@ -21,6 +21,7 @@ import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Living;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PayoutChange;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Point;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Split;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.YearReturn;
@@ -37,8 +38,8 @@ public class IndexComparisonViewSupport {
 
   static final int DEFAULT_CHART_MONTHS = 12;
 
-  /** 한 갈래(커버드콜 · 리츠)의 합계와 연도별 차트. yearChart 는 온전한 해가 없으면 null. */
-  public record Group(String kind, List<Item> items, Money total, Map<String, Object> yearChart) {
+  /** 한 갈래(커버드콜 · 리츠)의 합계. */
+  public record Group(String kind, List<Item> items, Money total) {
 
     /** 지수에 투자한 것보다 많이 번 종목 수. */
     public long ahead() {
@@ -49,23 +50,27 @@ public class IndexComparisonViewSupport {
   /** 흐름 차트. excluded 는 고른 기간보다 늦게 상장해 뺀 종목. */
   public record TrendChart(Map<String, Object> data, List<String> excluded) {}
 
-  /** 수익률 표의 한 칸: 시세 + 배당 + 재투자 = 총수익률. 보이는 값끼리 더해도 맞게 재투자는 뺄셈으로 낸다. */
+  /**
+   * 수익률 표의 한 칸: 시세 + 배당 + 재투자 = 총수익률. 보이는 값끼리 더해도 맞게 재투자는 뺄셈으로 낸다. partial 은 상장한 해라 그해 전체가 아닌 칸.
+   */
   public record ReturnCell(
       BigDecimal price,
       BigDecimal payout,
       BigDecimal reinvest,
       BigDecimal total,
       BigDecimal index,
-      BigDecimal gap) {
+      BigDecimal gap,
+      boolean partial) {
 
-    static ReturnCell of(Split split, BigDecimal total, BigDecimal index) {
+    static ReturnCell of(Split split, BigDecimal total, BigDecimal index, boolean partial) {
       return new ReturnCell(
           split == null ? null : split.pricePct(),
           split == null ? null : split.payoutPct(),
           split == null ? null : total.subtract(split.pricePct()).subtract(split.payoutPct()),
           total,
           index,
-          index == null || total == null ? null : total.subtract(index));
+          index == null || total == null ? null : total.subtract(index),
+          partial);
     }
   }
 
@@ -73,18 +78,12 @@ public class IndexComparisonViewSupport {
     return months != null && CHART_MONTHS.contains(months) ? months : DEFAULT_CHART_MONTHS;
   }
 
-  public List<Group> groups(Comparison comparison, String indexLabel) {
+  public List<Group> groups(Comparison comparison) {
     Map<String, List<Item>> byKind =
         comparison.items().stream()
             .collect(Collectors.groupingBy(Item::kind, LinkedHashMap::new, Collectors.toList()));
     return byKind.entrySet().stream()
-        .map(entry ->
-            new Group(
-                entry.getKey(),
-                entry.getValue(),
-                total(entry.getValue()),
-                yearChart(
-                    entry.getValue(), comparison.items(), comparison.indexYears(), indexLabel)))
+        .map(entry -> new Group(entry.getKey(), entry.getValue(), total(entry.getValue())))
         .toList();
   }
 
@@ -108,7 +107,9 @@ public class IndexComparisonViewSupport {
     for (int year : years) {
       YearReturn row = yearOf(item, year);
       cells.add(
-          row == null ? null : ReturnCell.of(row.split(), row.returnPct(), row.indexReturnPct()));
+          row == null
+              ? null
+              : ReturnCell.of(row.split(), row.returnPct(), row.indexReturnPct(), row.partial()));
     }
     return cells;
   }
@@ -121,10 +122,41 @@ public class IndexComparisonViewSupport {
           item.periods().stream()
               .filter(row -> row.months() == count)
               .findFirst()
-              .map(row -> ReturnCell.of(row.split(), row.returnPct(), row.indexReturnPct()))
+              .map(row -> ReturnCell.of(row.split(), row.returnPct(), row.indexReturnPct(), false))
               .orElse(null));
     }
-    cells.add(ReturnCell.of(item.totalSplit(), item.totalReturnPct(), item.indexTotalReturnPct()));
+    cells.add(
+        ReturnCell.of(item.totalSplit(), item.totalReturnPct(), item.indexTotalReturnPct(), false));
+    return cells;
+  }
+
+  /** 연도별 표의 지수 줄. years 와 같은 순서. */
+  public static List<BigDecimal> indexYearCells(Comparison comparison, List<Integer> years) {
+    List<BigDecimal> cells = new ArrayList<>();
+    for (int year : years) {
+      cells.add(
+          comparison.indexYears().stream()
+              .filter(row -> row.year() == year)
+              .findFirst()
+              .map(YearReturn::returnPct)
+              .orElse(null));
+    }
+    return cells;
+  }
+
+  /** 기간별 표의 지수 줄. 지수의 기간 수익률은 종목마다 같은 값이 실려 온다. 상장 후 칸은 종목마다 시작일이 달라 하나로 적을 수 없다(null). */
+  public static List<BigDecimal> indexPeriodCells(Comparison comparison, List<Integer> months) {
+    List<BigDecimal> cells = new ArrayList<>();
+    for (int count : months) {
+      cells.add(
+          comparison.items().stream()
+              .flatMap(item -> item.periods().stream())
+              .filter(row -> row.months() == count && row.indexReturnPct() != null)
+              .findFirst()
+              .map(PeriodReturn::indexReturnPct)
+              .orElse(null));
+    }
+    cells.add(null);
     return cells;
   }
 
@@ -144,51 +176,39 @@ public class IndexComparisonViewSupport {
     return new Money(List.of(), paid, sold, dividends, value, indexValue);
   }
 
-  /**
-   * all 은 화면의 모든 종목 - 종목 색이 그래프마다 바뀌지 않게 그 순서로 색을 정한다. 상장한 해는 지수 막대와 구간이 달라 막대를 비운다 - 그 해는 표에서 같은
-   * 구간끼리 견준다.
-   */
-  static Map<String, Object> yearChart(
-      List<Item> items, List<Item> all, List<YearReturn> indexYears, String indexLabel) {
-    List<Integer> years =
-        items.stream()
-            .flatMap(item -> item.years().stream())
-            .filter(row -> !row.partial())
-            .map(YearReturn::year)
-            .distinct()
-            .sorted()
-            .toList();
-    if (years.isEmpty()) {
-      return null;
+  /** 종목마다 내 손익과 지수를 샀을 때의 손익을 가로 막대 둘로. 투자 규모가 다른 종목을 함께 보게 산 금액 대비 % 로 그린다. 맨 위는 전체. */
+  public static Map<String, Object> moneyChart(
+      List<Item> items, String totalLabel, String mineLabel, String indexLabel) {
+    List<String> labels = new ArrayList<>();
+    List<Money> rows = new ArrayList<>();
+    if (items.size() > 1) {
+      labels.add(totalLabel);
+      rows.add(total(items));
     }
-    List<Map<String, Object>> series = new ArrayList<>();
-    series.add(
-        series(
-            indexLabel,
-            "bar",
-            0,
-            years.stream()
-                .map(year ->
-                    indexYears.stream()
-                        .filter(row -> row.year() == year)
-                        .findFirst()
-                        .map(YearReturn::returnPct)
-                        .orElse(null))
-                .toList()));
     for (Item item : items) {
-      series.add(
-          series(
-              item.name(),
-              "bar",
-              all.indexOf(item) + 1,
-              years.stream()
-                  .map(year -> {
-                    YearReturn row = yearOf(item, year);
-                    return row == null || row.partial() ? null : row.returnPct();
-                  })
-                  .toList()));
+      labels.add(item.name());
+      rows.add(item.money());
     }
-    return chart(years.stream().map(String::valueOf).toList(), series);
+    return Map.of(
+        "labels",
+        labels,
+        "series",
+        List.of(
+            series(mineLabel, "bar", 1, ofPaid(rows, Money::profit)),
+            series(indexLabel, "bar", 0, ofPaid(rows, Money::indexProfit))),
+        "percent",
+        true,
+        "horizontal",
+        true);
+  }
+
+  private static List<BigDecimal> ofPaid(List<Money> rows, Function<Money, BigDecimal> amount) {
+    return rows.stream()
+        .map(row ->
+            row.paid().signum() <= 0
+                ? null
+                : amount.apply(row).movePointRight(2).divide(row.paid(), 1, RoundingMode.HALF_UP))
+        .toList();
   }
 
   /** 첫날을 0% 로 맞춘 누적 수익률. 지수 자료가 그 기간을 덮지 못하면 null. */

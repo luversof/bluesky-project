@@ -48,7 +48,7 @@ public class StockIndexComparisonViewController {
       model.addAttribute("comparison", comparison);
       if (comparison != null && comparison.asOf() != null) {
         String indexLabel = StockViewSupport.msg("stock.indexComparison.index");
-        model.addAttribute("groups", indexComparisonViewSupport.groups(comparison, indexLabel));
+        model.addAttribute("groups", indexComparisonViewSupport.groups(comparison));
         model.addAttribute("years", indexComparisonViewSupport.years(comparison));
         model.addAttribute(
             "trend", indexComparisonViewSupport.trendChart(comparison, chartMonths, indexLabel));

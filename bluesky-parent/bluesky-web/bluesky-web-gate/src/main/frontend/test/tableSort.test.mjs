@@ -27,6 +27,24 @@ function fakeTbody(values) {
 	return { rows: values.map((v) => ({ children: [{ textContent: v }] })) };
 }
 
+test("제목 칸의 ⓘ 설명을 눌러도 정렬하지 않는다", () => {
+	const click = listeners.find(([type]) => type === "click")[1];
+	let asked = 0;
+	const target = (inNote) => ({
+		closest: (selector) => {
+			if (selector === "th") {
+				asked++;
+				return null;
+			}
+			return inNote && selector.includes("[role=note]") ? {} : null;
+		},
+	});
+	click({ target: target(true) });
+	assert.equal(asked, 0, "ⓘ 를 누르면 제목 칸까지 가지 않는다");
+	click({ target: target(false) });
+	assert.equal(asked, 1, "제목 글자를 누르면 정렬로 간다");
+});
+
 test("내부 규칙이 노출돼 있다", () => {
 	assert.ok(t, "tableSort 가 __tableSortInternals 를 노출하지 않는다");
 	assert.equal(typeof t.columnType, "function");

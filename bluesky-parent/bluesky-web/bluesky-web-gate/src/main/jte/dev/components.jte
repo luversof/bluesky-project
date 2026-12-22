@@ -221,6 +221,10 @@
 						title = "chartCard - 폭포(floating, 막대마다 색)",
 						chart = @`<canvas data-bk-chart="bar" data-bk-data='{"floating":true,"labels":["시작","수입","지출","그 밖의 변화","끝"],"series":[{"label":"순자산 변화","type":"bar","dashed":false,"colors":[9,0,1,2,9],"values":[[0,1000],[1000,1300],[1300,1120],[1120,1170],[0,1170]]}]}' role="img" aria-label="폭포 견본"></canvas>`)
 					@template._components.ui.chartCard(
+						id = "cmp-chart-horizontal",
+						title = "chartCard - 가로 막대(horizontal, 칸 이름이 길 때)",
+						chart = @`<canvas data-bk-chart="bar" data-bk-data='{"horizontal":true,"percent":true,"labels":["전체","견본 커버드콜","견본 리츠"],"series":[{"label":"내 ETF","type":"bar","dashed":false,"color":1,"values":[-12,-22,8]},{"label":"지수","type":"bar","dashed":false,"color":0,"values":[12,-28,24]}]}' role="img" aria-label="가로 막대 견본"></canvas>`)
+					@template._components.ui.chartCard(
 						id = "cmp-chart-empty",
 						title = "chartCard - empty",
 						empty = @`@template._components.emptyState(message = "이 기간에는 내역이 없습니다.", boxed = true, padding = "py-6")`)

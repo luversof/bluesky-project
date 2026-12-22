@@ -135,12 +135,15 @@
 	}
 	document.addEventListener("htmx:afterSettle", enhanceHeaders);
 
+	/** 제목 칸 안에서 눌러도 정렬하지 않는 것: 링크 · 단추, 그리고 ⓘ 설명(role=note) - 도움말을 보려다 줄 순서가 바뀌었다(2026-12-22). */
+	var NOT_SORT = "a, button, input, label, select, textarea, [role=note]";
+
 	document.addEventListener("keydown", function (e) {
 		var ev = e as KeyboardEvent;
 		if (ev.key !== "Enter" && ev.key !== " ") return;
 		var target = ev.target as HTMLElement;
 		if (!target || typeof target.closest !== "function") return;
-		if (target.closest("a, button, input, label, select, textarea")) return;
+		if (target.closest(NOT_SORT)) return;
 		var th = target.closest("th") as HTMLElement | null;
 		if (!th) return;
 		var table = th.closest("table") as HTMLTableElement | null;
@@ -163,8 +166,7 @@
 	document.addEventListener("click", function (e) {
 		var target = e.target as HTMLElement;
 		if (!target || typeof target.closest !== "function") return;
-		// 셀 안의 링크/버튼 클릭은 정렬로 가로채지 않는다.
-		if (target.closest("a, button, input, label, select")) return;
+		if (target.closest(NOT_SORT)) return;
 		var th = target.closest("th") as HTMLElement | null;
 		if (!th) return;
 		var table = th.closest("table") as HTMLTableElement | null;

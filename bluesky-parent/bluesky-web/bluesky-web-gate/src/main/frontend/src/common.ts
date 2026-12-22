@@ -4476,7 +4476,7 @@ document.addEventListener("change", (event) => {
 });
 
 function restoreRowDetail(): void {
-	try { if (localStorage.getItem(ROW_DETAIL_KEY) === "0") applyRowDetail(false); } catch (e) { /* 저장이 막히면 기본(모두 보기) */ }
+	try { if (localStorage.getItem(ROW_DETAIL_KEY) === "1") applyRowDetail(true); } catch (e) { /* 저장이 막히면 기본(접힘) */ }
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", restoreRowDetail, { once: true });
 else restoreRowDetail();

@@ -931,6 +931,8 @@ interface SeriesChartData {
 	floating?: boolean;
 	/** 선만 있어도 축을 0 부터(누적). */
 	zero?: boolean;
+	/** 가로 막대 - 칸 이름이 긴 종목일 때. 칸에 올리면 그 줄의 계열을 모두 보여 준다. */
+	horizontal?: boolean;
 	/** 이 번호의 계열만 아래 칸에 따로 - 축도 따로. 크기대가 다른 두 계열이 한 축이면 작은 쪽이 안 보인다(2026-12-17). */
 	lower?: number;
 }
@@ -1000,7 +1002,29 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 	const split = data.lower !== undefined;
 	const onlyLines = data.series.every((x) => x.type === "line");
 	const legendBox = data.series.length > COMPACT_LEGEND_ITEMS ? canvas.closest(".chart-box") : null;
-	const scales: Record<string, any> = {
+	const valueTicks = { callback: (v: number) => (data.percent ? v + "%" : compact.format(v)) };
+	const scales: Record<string, any> = data.horizontal ? {
+		x: yAxisStyle({
+			beginAtZero: true,
+			ticks: valueTicks,
+			// 손실 막대는 왼쪽으로 뻗는다 - 0 이 어디인지 보이게 그 선만 진하게
+			grid: { color: (c: any) => (c.tick?.value === 0 ? withAlpha(chartGridColor(), 0.5) : chartGridColor()) },
+		}),
+		y: xAxisStyle({
+			ticks: {
+				autoSkip: false,
+				// 좁은 그래프는 긴 종목 이름을 첫 칸(운용사)에서 두 줄로 - 한 줄이면 이름이 그림 자리의 절반을 넘는다. 그래도 긴 이름은
+				// 앞 글자가 잘려서(375px, 16 자) 뒤를 줄인다. 말풍선 제목은 전체 이름이다
+				callback: function (this: any, i: number) {
+					const label = String(this.getLabelForValue(i));
+					const cut = label.indexOf(" ");
+					if (!isCompactChart(this.chart) || cut < 0) return label;
+					const rest = label.slice(cut + 1);
+					return [label.slice(0, cut), rest.length > 15 ? rest.slice(0, 14) + "\u2026" : rest];
+				},
+			},
+		}),
+	} : {
 		// Chart.js 는 먼저 적은 축을 아래 칸에 놓는다 - lower 가 y 보다 앞이어야 한다(2026-12-17 순서를 바꿨다가 위아래가 뒤집혔다)
 		...(split && {
 			lower: yAxisStyle({
@@ -1015,14 +1039,15 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 				},
 			}),
 		}),
-		x: xAxisStyle({ stacked: !!data.stacked }),
+		// 날짜 눈금이 서로 붙어 한 줄 글자로 읽혔다(주간 1 년, 2026-12-22) - 사이를 띄운다
+		x: xAxisStyle({ stacked: !!data.stacked, ticks: { autoSkipPadding: 16 } }),
 		y: yAxisStyle({
 			// stackWeight 는 칸을 나눌 때만 준다 - 한 축에 주면 Chart.js 가 축을 그 배수만큼 길게 잡아 그래프가 잘렸다(2026-12-17)
 			...(split ? { stack: "flow", stackWeight: 3 } : {}),
 			stacked: !!data.stacked,
 			min: floorMin,
 			beginAtZero: floorMin === undefined && (data.zero || !onlyLines),
-			ticks: { callback: (v: number) => (data.percent ? v + "%" : compact.format(v)) },
+			ticks: valueTicks,
 		}),
 	};
 	const chart = new Chart(canvas, {
@@ -1057,6 +1082,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 			maintainAspectRatio: false,
 			// 선만 있으면 가장 가까운 선의 말풍선을 띄운다 - 점을 안 그리는 촘촘한 선은 점에 닿을 수 없어 아무것도 안 떴다
 			...(onlyLines ? { interaction: { mode: "nearest", intersect: false } } : {}),
+			...(data.horizontal ? { indexAxis: "y", interaction: { mode: "index", axis: "y", intersect: false } } : {}),
 			...linkOptions(links),
 			plugins: {
 				a11ySummary: { unit: data.percent ? "%" : "" },
@@ -1064,7 +1090,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 				tooltip: {
 					callbacks: {
 						label: (c: any) => {
-							const v = data.floating ? c.raw[1] - c.raw[0] : c.parsed.y;
+							const v = data.floating ? c.raw[1] - c.raw[0] : data.horizontal ? c.parsed.x : c.parsed.y;
 							return (data.series.length > 1 ? c.dataset.label + ": " : "") + full.format(v) + (data.percent ? "%" : "");
 						},
 					},

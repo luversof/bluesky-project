@@ -63,6 +63,19 @@ test("한 축 그래프에는 stackWeight 가 없고, 두 칸이면 계열 하�
 	assert.notEqual(tick(100, 1, [0, 1, 2]), "");
 });
 
+test("가로 막대: 값은 가로축, 이름은 세로축이고 한 줄의 계열을 함께 보여 준다", () => {
+	const { options } = seriesChart({ series: [bar, { ...bar, label: "c" }], percent: true, horizontal: true });
+	assert.equal(options.indexAxis, "y");
+	assert.equal(options.interaction.mode, "index");
+	assert.equal(options.plugins.tooltip.callbacks.label({ dataset: { label: "c" }, parsed: { x: -3.5, y: 0 } }), "c: -3.5%");
+	assert.equal(options.scales.x.ticks.callback(20), "20%");
+	const name = (width, label = "RISE 견본 종목") => options.scales.y.ticks.callback.call({ chart: { width }, getLabelForValue: () => label }, 0);
+	assert.equal(name(1200), "RISE 견본 종목");
+	assert.deepEqual(name(340), ["RISE", "견본 종목"]);
+	assert.deepEqual(name(340, "TIGER 코리아배당다우존스위클리커버드콜"), ["TIGER", "코리아배당다우존스위클리커버…"]);
+	assert.equal(options.scales.y.ticks.autoSkip, false, "종목 이름은 빠지지 않는다");
+});
+
 test("계열 색은 팔레트 번호, 없으면 순서", () => {
 	const { datasets } = seriesChart({ series: [bar, { ...bar, color: 9 }, { ...bar, colors: [2, 0] }] }).data;
 	assert.equal(datasets[0].backgroundColor, C.style.paletteColor(0));

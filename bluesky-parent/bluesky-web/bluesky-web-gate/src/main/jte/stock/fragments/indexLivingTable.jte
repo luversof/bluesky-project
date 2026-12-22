@@ -12,10 +12,10 @@
 <%-- 1억 원을 넣고 배당을 모두 썼을 때 종목과 지수에 남는 돈(지수 비교). --%>
 @template._components.ui.tableCard(title = title, sortable = true, help = help, bodyClass = "p-4", cssClass = "", head = @`
 	<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-	<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.spent")}</th>
-	<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.left")}</th>
-	<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.indexLeft")}</th>
-	<th scope="col" class="break-keep text-right">${MessageUtil.getMessage("stock.indexComparison.living.gap")}</th>
+	@template.stock.fragments.indexHeadCell(label = MessageUtil.getMessage("stock.indexComparison.living.spent"), tip = MessageUtil.getMessage("stock.indexComparison.living.spent.tip"))
+	@template.stock.fragments.indexHeadCell(label = MessageUtil.getMessage("stock.indexComparison.living.left"), tip = MessageUtil.getMessage("stock.indexComparison.living.left.tip"))
+	@template.stock.fragments.indexHeadCell(label = MessageUtil.getMessage("stock.indexComparison.living.indexLeft"), tip = MessageUtil.getMessage("stock.indexComparison.living.indexLeft.tip"))
+	@template.stock.fragments.indexHeadCell(label = MessageUtil.getMessage("stock.indexComparison.living.gap"), tip = MessageUtil.getMessage("stock.indexComparison.living.gap.tip"))
 `, rows = @`
 	@for(var row : rows)
 			<tr>
