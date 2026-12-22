@@ -11,6 +11,7 @@ import org.springframework.web.method.HandlerMethod;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.tags.Tag;
 import net.luversof.api.common.config.ApiCommonSpringDocAutoConfiguration.JavadocDocsCustomizer;
 
@@ -97,5 +98,17 @@ class JavadocDocsCustomizerTest {
     Operation op = customize(UndocumentedController.class, "list");
 
     assertThat(op.getTags()).containsExactly("sample-controller");
+  }
+
+  @Test
+  void 제목을_정하지_않은_문서만_앱_이름을_제목으로_쓴다() {
+    var titles = new ApiCommonSpringDocAutoConfiguration().apiCommonTitleCustomizer("sample-app");
+    var untitled = new OpenAPI().info(new Info().title("OpenAPI definition"));
+    var titled = new OpenAPI().info(new Info().title("직접 정한 제목"));
+    titles.customise(untitled);
+    titles.customise(titled);
+
+    assertThat(untitled.getInfo().getTitle()).isEqualTo("sample-app");
+    assertThat(titled.getInfo().getTitle()).isEqualTo("직접 정한 제목");
   }
 }

@@ -9,7 +9,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
 import org.springdoc.core.customizers.GlobalOperationCustomizer;
 import org.springdoc.core.providers.JavadocProvider;
+import org.springdoc.core.utils.Constants;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
@@ -30,6 +32,17 @@ public class ApiCommonSpringDocAutoConfiguration {
   @Bean
   JavadocDocsCustomizer apiCommonJavadocDocsCustomizer(ObjectProvider<JavadocProvider> javadoc) {
     return new JavadocDocsCustomizer(javadoc.getIfAvailable());
+  }
+
+  /** 제목을 정하지 않은 앱은 앱 이름이 제목이다(기본 "OpenAPI definition" 으로는 어느 서비스 문서인지 모른다). */
+  @Bean
+  GlobalOpenApiCustomizer apiCommonTitleCustomizer(
+      @Value("${spring.application.name}") String applicationName) {
+    return openApi -> {
+      if (Constants.DEFAULT_TITLE.equals(openApi.getInfo().getTitle())) {
+        openApi.getInfo().setTitle(applicationName);
+      }
+    };
   }
 
   /**
