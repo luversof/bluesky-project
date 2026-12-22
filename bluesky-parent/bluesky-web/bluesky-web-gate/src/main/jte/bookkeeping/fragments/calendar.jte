@@ -28,18 +28,18 @@
 							@if(cell.date() == null)
 								<td class="p-1"></td>
 							@else
-								<td class="p-1 align-top">
-									<a href="${BookkeepingView.href(book.id(), month, net.luversof.web.gate.bookkeeping.support.Period.with(page.keepFilters(), "view", "calendar", "day", cell.date().toString()))}" class="block rounded-box p-1 min-h-14 hover:bg-base-200 ${cell.date().equals(page.day()) ? "bg-primary/10 ring-1 ring-primary" : ""}" aria-current="${cell.date().equals(page.day()) ? "date" : null}">
+								<td class="px-0 py-1 sm:px-1 align-top">
+									<a href="${BookkeepingView.href(book.id(), month, net.luversof.web.gate.bookkeeping.support.Period.with(page.keepFilters(), "view", "calendar", "day", cell.date().toString()))}" class="block rounded-box px-0.5 py-1 sm:px-1 min-h-14 hover:bg-base-200 ${cell.date().equals(page.day()) ? "bg-primary/10 ring-1 ring-primary" : ""}" aria-current="${cell.date().equals(page.day()) ? "date" : null}">
 										<span class="font-semibold ${cell.today() ? "text-primary" : ""}">${BookkeepingView.calendarDay(cell.date(), page.range())}</span>
 										@for(var t : cell.totals())
 											@if(t.income().signum() > 0)
 												!{ String income = "+" + BookkeepingView.amount(t.income(), t.currency(), book.baseCurrency()); }
 												<%-- 좁은 화면은 칸이 좁아 "+2,…" 로 잘렸다(2026-12-02) - sm 미만은 짧은 금액(221.8만) --%>
-												<span class="block truncate amount-value" title="${income}"><span class="sm:hidden">+${BookkeepingView.shortAmount(t.income())}</span><span class="hidden sm:inline">${income}</span></span>
+												<span class="block truncate max-sm:text-[0.65rem] amount-value" title="${income}"><span class="sm:hidden">+${BookkeepingView.shortAmount(t.income())}</span><span class="hidden sm:inline">${income}</span></span>
 											@endif
 											@if(t.expense().signum() > 0)
 												!{ String expense = "-" + BookkeepingView.amount(t.expense(), t.currency(), book.baseCurrency()); }
-												<span class="block truncate text-base-content/70 amount-value" title="${expense}"><span class="sm:hidden">-${BookkeepingView.shortAmount(t.expense())}</span><span class="hidden sm:inline">${expense}</span></span>
+												<span class="block truncate max-sm:text-[0.65rem] text-base-content/70 amount-value" title="${expense}"><span class="sm:hidden">-${BookkeepingView.shortAmount(t.expense())}</span><span class="hidden sm:inline">${expense}</span></span>
 											@endif
 										@endfor
 									</a>
