@@ -276,7 +276,7 @@
 					head = @`<tr><th scope="col">분류</th><th scope="col" class="text-right">금액</th></tr>`,
 					rows = @`<tr><td>급여</td><td class="text-right amount-value">80</td></tr><tr><td>부수입</td><td class="text-right amount-value">15</td></tr><tr><td>이자</td><td class="text-right amount-value">5</td></tr>`,
 					foot = @`<tr><th scope="row">합계</th><td class="text-right font-semibold amount-value">100</td></tr>`)
-				@template._components.ui.doughnutTable(id = "cmp-chart-empty", title = "doughnutTable - 데이터 없음(empty)", data = "", empty = @`@template._components.emptyState(message = "이 기간의 내역이 없습니다.", boxed = true, padding = "py-6")`)
+				@template._components.ui.doughnutTable(id = "cmp-doughnut-empty", title = "doughnutTable - 데이터 없음(empty)", data = "", empty = @`@template._components.emptyState(message = "이 기간의 내역이 없습니다.", boxed = true, padding = "py-6")`)
 			</section>
 		</div>
 		@template.bookkeeping.fragments.charts()

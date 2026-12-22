@@ -8,7 +8,7 @@
 @param java.util.UUID menuId = null
 
 @template._components.alert(message = inspection.error(), cssClass = "mb-3")
-@template._components.alert(message = inspection.passed() == null ? null : "✓ " + inspection.passed(), tone = "success", cssClass = "mb-3")
+@template._components.alert(message = inspection.passed(), tone = "success", cssClass = "mb-3")
 @for(var warning : inspection.warnings())
 	@template._components.alert(message = warning, tone = "warning", cssClass = "mb-2")
 @endfor

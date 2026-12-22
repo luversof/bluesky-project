@@ -28,6 +28,9 @@ class TooltipAndMenuTriggerA11yTest {
 
   @Test
   void 네비바_드롭다운_트리거는_이름과_역할이_있다() throws IOException {
+    assertThat(read("_components/body/navbar/navbar.jte"))
+        .contains(
+            "role=\"button\" aria-haspopup=\"menu\" aria-label=\"${MessageUtil.getMessage(\"common.label.menu\")}\"");
     assertThat(read("_components/body/navbar/end/locale.jte"))
         .contains(
             "role=\"button\" aria-haspopup=\"menu\" aria-label=\"${MessageUtil.getMessage(\"common.label.locale\")}\"");
