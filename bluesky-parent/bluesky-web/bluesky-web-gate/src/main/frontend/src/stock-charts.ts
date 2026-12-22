@@ -2985,6 +2985,32 @@ function chartElementEdgeColor(): string {
 /** 테두리를 얹을 차트 종류. 선 차트의 borderColor 는 선 자체 색이라 건드리면 안 된다. */
 const EDGE_TYPES = ["bar", "doughnut", "pie", "polarArea"];
 
+/**
+ * 4px 보다 가는 막대는 테두리를 뺀다. 양쪽 1px 이 막대를 다 덮어 채움색이 사라졌다
+ * (적립식 복리 100년: 폭 1.7px, 범례는 보라 · 빨강인데 막대는 모두 회색). 넓어지면 되살린다.
+ */
+const THIN_BAR_PX = 4;
+const thinBarEdgePlugin = {
+	id: "stockThinBarEdge",
+	beforeDatasetsDraw(chart: any) {
+		((chart.data && chart.data.datasets) || []).forEach((ds: any, i: number) => {
+			const meta = chart.getDatasetMeta(i);
+			if (!meta || meta.type !== "bar" || ds.keepEdge) return;
+			for (const el of meta.data) {
+				const thickness = el.horizontal ? el.height : el.width;
+				const o = el.options;
+				if (!o || !Number.isFinite(thickness)) continue;
+				// 막대들이 함께 쓰는 옵션은 얼어 있어(Object.freeze) 고치지 않고 새로 끼운다.
+				if (thickness < THIN_BAR_PX && o.borderWidth) {
+					el.options = { ...o, borderWidth: 0, thinEdge: o.borderWidth };
+				} else if (thickness >= THIN_BAR_PX && o.thinEdge) {
+					el.options = { ...o, borderWidth: o.thinEdge, thinEdge: 0 };
+				}
+			}
+		});
+	},
+};
+
 function applyChartTheme(chartLib: any = (globalThis as any).Chart): string | null {
 	if (!chartLib || !chartLib.defaults) return null;
 	const c = chartTextColor();
@@ -3048,6 +3074,7 @@ try {
 } catch (e) {}
 try {
 	(globalThis as any).Chart?.register?.(areaGradientPlugin);
+	(globalThis as any).Chart?.register?.(thinBarEdgePlugin);
 } catch (e) {}
 // 차트 텍스트 대안 플러그인(common.ts 정의). 이 파일은 chart.umd 뒤에 로드되므로 여기서 한 번 등록하면 이후 만드는 차트 전부에 적용된다.
 try {
@@ -3090,6 +3117,6 @@ try {
 		});
 	}
 } catch (e) {}
-(window as any).__chartThemeInternals = { resolveCssColor, chartTextColor, applyChartTheme , applyChartAnimationDefaults, applyChartLocaleDefault, CHART_ANIMATION_MS, areaGradientPlugin };
+(window as any).__chartThemeInternals = { resolveCssColor, chartTextColor, applyChartTheme , applyChartAnimationDefaults, applyChartLocaleDefault, CHART_ANIMATION_MS, areaGradientPlugin, thinBarEdgePlugin };
 // Attach to window so templates can use <script src="/js/stock-charts.js"></script>
 (window as any).StockCharts = StockCharts;

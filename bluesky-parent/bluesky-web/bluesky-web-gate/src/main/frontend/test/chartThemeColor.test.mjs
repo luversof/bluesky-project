@@ -77,3 +77,21 @@ test("색이 곧 뜻인 막대(keepEdge)는 테마 테두리로 덮지 않는다
 	assert.equal(plain.borderWidth, 1, "보통 막대에는 예전처럼 테두리를 얹는다");
 	assert.ok(plain.borderColor, "보통 막대에는 예전처럼 테두리색을 얹는다");
 });
+
+test("4px 보다 가는 막대는 테두리를 빼고, 넓어지면 되살린다", () => {
+	const shared = Object.freeze({ borderWidth: 1, backgroundColor: "red" });
+	const bars = [{ width: 1.7, options: shared }, { width: 12, options: shared }];
+	const candle = [{ width: 1.7, options: shared }];
+	const chart = {
+		data: { datasets: [{}, { keepEdge: true }] },
+		getDatasetMeta: (i) => ({ type: "bar", data: i === 0 ? bars : candle }),
+	};
+	mod.thinBarEdgePlugin.beforeDatasetsDraw(chart);
+	assert.equal(bars[0].options.borderWidth, 0, "양쪽 1px 테두리가 1.7px 막대를 다 덮는다");
+	assert.equal(bars[0].options.backgroundColor, "red");
+	assert.equal(bars[1].options.borderWidth, 1);
+	assert.equal(candle[0].options.borderWidth, 1, "색이 곧 뜻인 캔들은 그대로 둔다");
+	bars[0].width = 12;
+	mod.thinBarEdgePlugin.beforeDatasetsDraw(chart);
+	assert.equal(bars[0].options.borderWidth, 1);
+});
