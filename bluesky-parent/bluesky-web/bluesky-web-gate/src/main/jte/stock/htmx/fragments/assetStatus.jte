@@ -605,7 +605,7 @@
 									<%-- 계좌 표의 "보유 종목 보기" 와 같은 모양 · 같은 여닫기(assetStatus.ts). 이름에 종목을 넣는다 - 줄마다 같은 글자면 버튼끼리 갈리지 않는다. --%>
 									@if(!holdingAccounts.isEmpty())
 										<button type="button"
-												class="btn btn-xs h-auto min-h-6 px-1 mt-1 text-xs font-normal text-base-content/60 hover:text-base-content btn-outline"
+												class="btn btn-xs h-auto min-h-6 max-w-full whitespace-normal text-left px-1 mt-1 text-xs font-normal text-base-content/60 hover:text-base-content btn-outline"
 												data-stock-detail-toggle="${stockDetailRowId}"
 												aria-controls="${stockDetailRowId}"
 												aria-expanded="false"

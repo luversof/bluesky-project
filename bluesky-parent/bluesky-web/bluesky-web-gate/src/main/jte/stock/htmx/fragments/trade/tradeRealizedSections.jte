@@ -120,7 +120,7 @@
 						data-sell="${(row.sellAmount() != null ? row.sellAmount() : BigDecimal.ZERO).toPlainString()}"
 						data-net="${rowNet.toPlainString()}"
 						data-sold-cost="${rowSoldCost.toPlainString()}">
-						<th scope="row" class="font-semibold whitespace-nowrap">@if(row.accountId() != null)<a href="${StockDetailLinkUtil.account(row.accountId().toString())}" class="link link-hover">${row.name()}</a>@else${row.name()}@endif</th>
+						<th scope="row" class="font-semibold sm:whitespace-nowrap">@if(row.accountId() != null)<a href="${StockDetailLinkUtil.account(row.accountId().toString())}" class="link link-hover">${row.name()}</a>@else${row.name()}@endif</th>
 						<td class="text-right amount-value">${decimalFormat.format(rowSoldCost)}</td>
 						<td class="text-right amount-value">${decimalFormat.format(row.sellAmount() != null ? row.sellAmount() : BigDecimal.ZERO)}</td>
 						<td class="text-right font-semibold amount-value ${rowPositive ? "text-profit" : "text-loss"}">
@@ -237,7 +237,7 @@
 						data-sell="${(item.totalSellAmount() != null ? item.totalSellAmount() : BigDecimal.ZERO).toPlainString()}"
 						data-net="${itemNet.toPlainString()}"
 						data-sold-cost="${itemSoldCost.toPlainString()}">
-						<th scope="row" class="font-semibold whitespace-nowrap"><a href="${StockDetailLinkUtil.item(item.stockItemId() != null ? item.stockItemId().toString() : "")}" class="link link-hover">${item.stockItemName() != null ? item.stockItemName() : "-"}</a></th>
+						<th scope="row" class="font-semibold sm:whitespace-nowrap"><a href="${StockDetailLinkUtil.item(item.stockItemId() != null ? item.stockItemId().toString() : "")}" class="link link-hover">${item.stockItemName() != null ? item.stockItemName() : "-"}</a></th>
 						<td class="text-right amount-value">${decimalFormat.format(itemSoldCost)}</td>
 						<td class="text-right amount-value">${decimalFormat.format(item.totalSellAmount() != null ? item.totalSellAmount() : BigDecimal.ZERO)}</td>
 						<td class="text-right font-semibold amount-value ${itemPositive ? "text-profit" : "text-loss"}">
