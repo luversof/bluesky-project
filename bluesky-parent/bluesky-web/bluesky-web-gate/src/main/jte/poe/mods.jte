@@ -49,7 +49,7 @@
 								   hx-swap="innerHTML"
 								   hx-push-url="/poe/mods?itemClass=${java.net.URLEncoder.encode(c.itemClass(), java.nio.charset.StandardCharsets.UTF_8)}"
 								   aria-current="${on ? "page" : null}"
-								   data-chip-value="${c.itemClass()}">${net.luversof.web.gate.poe.PoeClassNames.poe1(c.nameKo(), c.itemClass())}<span class="ml-1 text-2xs opacity-60">${c.prefixes().size() + c.suffixes().size()}</span></a>
+								   data-chip-value="${c.itemClass()}">${net.luversof.web.gate.poe.PoeClassNames.poe1(c.nameKo(), c.itemClass())}<span class="ml-1 text-2xs opacity-80">${c.prefixes().size() + c.suffixes().size()}</span></a>
 							@endfor
 						</div>
 					@endif

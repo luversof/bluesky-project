@@ -55,7 +55,7 @@
 				@for(java.util.Map.Entry<String, Integer> entry : categories.entrySet())
 					<a class="badge ${entry.getKey().equals(activeCategory) ? "badge-primary" : "badge-ghost"} badge-sm"
 					   href="/poe/foulborn?category=${entry.getKey()}${query == null || query.isBlank() ? "" : "&q=" + query}">
-						${net.luversof.web.gate.poe.PoeFoulbornCategories.label(entry.getKey())}<span class="ml-1 opacity-60">${entry.getValue()}</span></a>
+						${net.luversof.web.gate.poe.PoeFoulbornCategories.label(entry.getKey())}<span class="ml-1 opacity-80">${entry.getValue()}</span></a>
 				@endfor
 			</div>
 

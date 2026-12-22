@@ -401,7 +401,7 @@
 															@endfor
 															@if(dayDetailActivity.accountIds().size() > 2)
 																!{List<String> detailAccountLabels = dayDetailActivity.accountIds().stream().map(id -> accountNames != null ? accountNames.getOrDefault(id, "") : "").filter(n -> n != null && !n.isBlank()).toList();}
-																@template._components.ui.tooltip(text = String.join(", ", detailAccountLabels), content = @`<span class="badge badge-outline h-auto whitespace-normal py-0.5 text-left opacity-70 badge-sm">+${dayDetailActivity.accountIds().size() - 2}</span>`)
+																@template._components.ui.tooltip(text = String.join(", ", detailAccountLabels), content = @`<span class="badge badge-outline h-auto whitespace-normal py-0.5 text-left text-base-content/70 badge-sm">+${dayDetailActivity.accountIds().size() - 2}</span>`)
 															@endif
 														</span>
 													@endif
@@ -507,7 +507,7 @@
 												@endfor
 												@if(tlRowActivity.accountIds().size() > 2)
 													!{List<String> tlAccountLabels = tlRowActivity.accountIds().stream().map(id -> accountNames != null ? accountNames.getOrDefault(id, "") : "").filter(n -> n != null && !n.isBlank()).toList();}
-													@template._components.ui.tooltip(text = String.join(", ", tlAccountLabels), content = @`<span class="badge badge-outline h-auto whitespace-normal py-0.5 text-left opacity-70 badge-sm">+${tlRowActivity.accountIds().size() - 2}</span>`)
+													@template._components.ui.tooltip(text = String.join(", ", tlAccountLabels), content = @`<span class="badge badge-outline h-auto whitespace-normal py-0.5 text-left text-base-content/70 badge-sm">+${tlRowActivity.accountIds().size() - 2}</span>`)
 												@endif
 											</span>
 										@endif
@@ -572,12 +572,12 @@
 											@if(activity.accountIds() != null && !activity.accountIds().isEmpty())
 												<span class="flex flex-wrap items-center gap-1 min-w-0">
 													@for(int i = 0; i < Math.min(2, activity.accountIds().size()); i++)
-														<a href="${StockDetailLinkUtil.account(activity.accountIds().get(i) != null ? activity.accountIds().get(i).toString() : "")}" class="badge badge-outline h-auto whitespace-normal py-0.5 text-left opacity-70 link link-hover badge-sm">${accountNames != null ? accountNames.getOrDefault(activity.accountIds().get(i), "") : ""}</a>
+														<a href="${StockDetailLinkUtil.account(activity.accountIds().get(i) != null ? activity.accountIds().get(i).toString() : "")}" class="badge badge-outline h-auto whitespace-normal py-0.5 text-left text-base-content/70 link link-hover badge-sm">${accountNames != null ? accountNames.getOrDefault(activity.accountIds().get(i), "") : ""}</a>
 													@endfor
 
 													@if(activity.accountIds().size() > 2)
 														!{List<String> allAccountLabels = activity.accountIds().stream().map(id -> accountNames != null ? accountNames.getOrDefault(id, "") : "").filter(n -> !n.isEmpty()).toList();}
-														@template._components.ui.tooltip(text = String.join(", ", allAccountLabels), content = @`<span class="badge badge-outline h-auto whitespace-normal py-0.5 text-left opacity-70 badge-sm">+${activity.accountIds().size() - 2}</span>`)
+														@template._components.ui.tooltip(text = String.join(", ", allAccountLabels), content = @`<span class="badge badge-outline h-auto whitespace-normal py-0.5 text-left text-base-content/70 badge-sm">+${activity.accountIds().size() - 2}</span>`)
 													@endif
 												</span>
 											@endif

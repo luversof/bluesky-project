@@ -36,7 +36,7 @@
 				   hx-get="/poe/htmx/mods?itemClass=${clsEnc}&variant=${v.key()}&influence=${mods.influence()}"
 				   hx-target="#poeModBody" hx-swap="innerHTML" hx-push-url="${url}">
 					${ko ? v.nameKo() : v.name()}
-					<span class="ml-1 text-2xs opacity-60">${v.prefixCount() + v.suffixCount()}</span>
+					<span class="ml-1 text-2xs opacity-80">${v.prefixCount() + v.suffixCount()}</span>
 				</a>
 			@endfor
 		</div>
@@ -54,7 +54,7 @@
 					<a class="poe-chip badge ${inf.key().equals(mods.influence()) ? "badge-accent" : "badge-ghost"} cursor-pointer"
 					   href="${influenceHref}influence=${inf.key()}">
 						${ko ? inf.nameKo() : inf.name()}
-						<span class="ml-1 text-2xs opacity-60">+${inf.extraCount()}</span>
+						<span class="ml-1 text-2xs opacity-80">+${inf.extraCount()}</span>
 					</a>
 				@endfor
 			@else
@@ -70,7 +70,7 @@
 					   hx-get="/poe/htmx/mods?itemClass=${clsEnc}&variant=${mods.variant()}&influence=${inf.key()}"
 					   hx-target="#poeModBody" hx-swap="innerHTML" hx-push-url="${url}">
 						${ko ? inf.nameKo() : inf.name()}
-						<span class="ml-1 text-2xs opacity-60">+${inf.extraCount()}</span>
+						<span class="ml-1 text-2xs opacity-80">+${inf.extraCount()}</span>
 					</a>
 				@endfor
 			@endif

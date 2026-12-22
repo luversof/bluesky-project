@@ -20,7 +20,7 @@
 			data-sort-key="${sortKey}"
 			data-sort-type="${sortType}">
 		<span>${label}</span>
-		<span data-sort-indicator aria-hidden="true" class="opacity-70">↕</span>
+		<span data-sort-indicator aria-hidden="true" class="opacity-85">↕</span>
 	</button>
 	@else
 		<div class="flex items-center gap-0.5 ${cellClass != null && cellClass.contains("text-right") ? "justify-end" : "justify-start"}">
@@ -29,7 +29,7 @@
 				data-sort-key="${sortKey}"
 				data-sort-type="${sortType}">
 			<span>${label}</span>
-			<span data-sort-indicator aria-hidden="true" class="opacity-70">↕</span>
+			<span data-sort-indicator aria-hidden="true" class="opacity-85">↕</span>
 		</button>
 			@template._components.ui.infoTip(desc = hint)
 		</div>

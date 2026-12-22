@@ -266,7 +266,7 @@
 										data-collapse-aria="${MessageFormat.format(accountHoldingsToggleAriaPattern, hideHoldingsLabel, entry.getValue().accountName() != null ? entry.getValue().accountName() : "")}">
 									<span data-label>${showHoldingsLabel}</span>
 									<span class="text-base-content/60">(${holdings.size()})</span>
-									<span data-icon class="opacity-60">▼</span>
+									<span data-icon class="opacity-85">▼</span>
 								</button>
 							@endif
 						</th>
@@ -513,7 +513,7 @@
 									data-sort-type="number">
 								<%-- 한국어는 음절 사이에서도 줄을 바꿔 좁은 화면 + 큰 글꼴에서 "보/유/기/간" 한 글자씩 쌓였다(2026-10-02) - 띄어쓰기에서만 바꾼다. --%>
 								<span class="break-keep">${holdingPeriodLabel}</span>
-								<span data-sort-indicator aria-hidden="true" class="opacity-70">↕</span>
+								<span data-sort-indicator aria-hidden="true" class="opacity-85">↕</span>
 							</button>
 						</th>
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "quantity", sortType = "number", label = stockTableQuantityLabel, cellClass = "text-right hidden lg:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
@@ -616,7 +616,7 @@
 												data-collapse-aria="${MessageFormat.format(accountHoldingsToggleAriaPattern, hideStockAccountsLabel, stockRowName)}">
 											<span data-label>${showStockAccountsLabel}</span>
 											<span class="text-base-content/60">(${holdingAccounts.size()})</span>
-											<span data-icon class="opacity-60">▼</span>
+											<span data-icon class="opacity-85">▼</span>
 										</button>
 									@endif
 									<%-- 최근 6개월 종가 추이(2026-12-02). 열을 늘리면 인쇄 지면 폭(782px)을 넘어 이름 칸 둘째 줄에 둔다 - 종이에는 찍지 않는다. --%>

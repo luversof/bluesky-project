@@ -349,7 +349,7 @@
 				@template._components.alert(tone = "info", cssClass = "mt-2", content = @`
 					<div class="font-medium" data-ledger-multi-rows="${ledgerIntegrity.multiReasonRows().size()}">${StockViewSupport.msg("stock.admin.ledger.multi.reason.rows", ledgerIntegrity.multiReasonRows().size())}</div>
 					@for(LedgerIntegrityResponse.RowFindingSummary row : ledgerIntegrity.multiReasonRows())
-						<div class="opacity-80" data-ledger-row-codes="${row.codes().size()}">
+						<div data-ledger-row-codes="${row.codes().size()}">
 							${row.date()} ${row.stockItemName()}@if(row.accountName() != null) [${row.accountName()}]@endif
 							&middot; ${String.join(", ", row.codes().stream().map(code -> StockLedgerRuleLabelUtil.label(code)).toList())}
 						</div>
@@ -367,7 +367,7 @@
 							!{int shownCount = Math.min(3, finding.examples().size());}
 							@for(int exampleIndex = 0; exampleIndex < shownCount; exampleIndex++)
 								!{var example = finding.examples().get(exampleIndex);}
-								<div class="opacity-80">${example.date()} ${example.stockItemName()} &middot; ${example.detail()}</div>
+								<div>${example.date()} ${example.stockItemName()} &middot; ${example.detail()}</div>
 							@endfor
 							@if(finding.examples().size() > shownCount)
 								<details class="mt-1" data-ledger-collapsed="${finding.examples().size() - shownCount}">
@@ -376,7 +376,7 @@
 									</summary>
 									@for(int exampleIndex = shownCount; exampleIndex < finding.examples().size(); exampleIndex++)
 										!{var example = finding.examples().get(exampleIndex);}
-										<div class="opacity-80">${example.date()} ${example.stockItemName()} &middot; ${example.detail()}</div>
+										<div>${example.date()} ${example.stockItemName()} &middot; ${example.detail()}</div>
 									@endfor
 								</details>
 							@endif

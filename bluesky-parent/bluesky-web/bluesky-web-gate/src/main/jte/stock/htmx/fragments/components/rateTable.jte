@@ -4,6 +4,7 @@
 @import java.util.function.Function
 @import net.luversof.web.gate.stock.httpexchange.StockAnalysisClient
 @import net.luversof.web.gate.stock.support.StockViewSupport
+@import net.luversof.web.gate.stock.util.StockFormatUtil
 
 <%-- 시황 분석 적중률 표(묶음 · 기간 · 채점 수 · 적중률 · 기준선 · edge). 분석 화면의 적중률 카드들과 종목별 예측 카드가 같이 쓴다. --%>
 @param List<StockAnalysisClient.RateRow> rows
@@ -28,19 +29,19 @@
 			<tbody>
 				@for(var r : rows)
 					<%-- 표본이 적으면 흐리게: 적중률이 우연에 크게 흔들린다. --%>
-					<tr class="${r.graded() < 20 ? "opacity-60" : null}">
+					<tr class="${r.graded() < 20 ? "text-base-content/60" : null}">
 						<td class="whitespace-nowrap">${r.group()}</td>
 						<td>D+${r.horizonDays()}</td>
 						<td class="text-right whitespace-nowrap">${r.graded()}
 							@if(r.reanalysisGraded() != null && r.reanalysisGraded() > 0)
-								<span class="text-xs opacity-60">${StockViewSupport.msg("stock.analysis.rate.reanalysis", String.valueOf(r.reanalysisGraded()))}</span>
+								<span class="text-xs text-base-content/60">${StockViewSupport.msg("stock.analysis.rate.reanalysis", String.valueOf(r.reanalysisGraded()))}</span>
 							@endif
 						</td>
 						<td class="text-right font-semibold">${rate.apply(r.hitRatePct())}</td>
 						<td class="text-right">${rate.apply(r.alwaysUpRatePct())}</td>
 						<td class="text-right">${rate.apply(r.trendRatePct())}</td>
 						<td class="text-right">${rate.apply(r.majorityRatePct())}</td>
-						<td class="text-right font-semibold ${r.edgePct() == null ? "" : (r.edgePct().signum() > 0 ? "text-profit" : "text-loss")}">${r.edgePct() == null ? "-" : (r.edgePct().signum() > 0 ? "+" : "") + r.edgePct().toPlainString() + "%p"}</td>
+						<td class="text-right font-semibold ${r.graded() < 20 ? "" : StockFormatUtil.rateTone(r.edgePct(), 1)}">${r.edgePct() == null ? "-" : (r.edgePct().signum() > 0 ? "+" : "") + r.edgePct().toPlainString() + "%p"}</td>
 					</tr>
 				@endfor
 			</tbody>
