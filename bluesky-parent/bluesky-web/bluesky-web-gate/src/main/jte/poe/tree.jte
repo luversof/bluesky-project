@@ -77,7 +77,7 @@
 					<button id="poeTreeFullscreen" type="button" class="btn btn-sm btn-ghost">${MessageUtil.getMessage("poe.tree.tool.fullscreen")}</button>
 						</div>
 					</details>@template.poe.toolsOpen()
-					<span id="poeTreePoints" class="flex flex-wrap min-w-0 items-center gap-2 text-sm text-base-content/70"></span>
+					<span id="poeTreePoints" class="flex flex-wrap min-w-0 sm:min-w-48 min-h-5 items-center gap-2 text-sm text-base-content/70"></span>
 				</div>
 				<div class="relative">
 					<canvas id="poeTreeCanvas" class="w-full h-[72vh] rounded-box shadow-sm cursor-grab" style="background:#0e1116" data-locale="${net.luversof.web.gate.poe.PoeText.isKorean() ? "ko" : "en"}" data-tree-src="${treeSrc}${net.luversof.web.gate.poe.config.PoeDataVersion.q(treeSrc)}" data-sprites-src="${spritesSrc}${net.luversof.web.gate.poe.config.PoeDataVersion.q(spritesSrc)}"></canvas>
