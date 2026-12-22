@@ -103,6 +103,14 @@ class TableConsistencyTest {
         offenders.add(t.file() + ":" + t.line());
       }
     }
+    // 표를 TS 가 그리는 화면(시뮬레이터)은 위 검사에 안 걸린다. 적립식 복리 표가 그렇게 남아 있었다(2026-12-22).
+    try (Stream<Path> scripts = Files.walk(Path.of("src/main/frontend/src/stock"))) {
+      for (Path script : scripts.filter(p -> p.toString().endsWith(".ts")).toList()) {
+        if (Files.readString(script).contains("font-mono")) {
+          offenders.add(script.toString());
+        }
+      }
+    }
     assertThat(offenders).isEmpty();
   }
 

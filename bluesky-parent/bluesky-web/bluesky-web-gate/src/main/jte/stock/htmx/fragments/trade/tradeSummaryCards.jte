@@ -73,8 +73,8 @@
 					<span>${realizedProfitLabel}</span>
 					@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.realized.tooltip.source"))
 				</div>
-				<div class="text-xl font-semibold ${rpPositive ? "text-profit" : "text-loss"} amount-value">
-					${StockFormatUtil.displayWon(safeRp) > 0 ? "+" : ""}&#8361;${decimalFormat.format(safeRp)}
+				<div class="text-xl font-semibold ${StockFormatUtil.amountTone(safeRp)} amount-value">
+					${safeRp.signum() == 0 ? "" : (rpPositive ? "+" : "-")}&#8361;${decimalFormat.format(safeRp.abs())}
 				</div>
 				!{
 					long sellCount = allTradeList != null ? allTradeList.stream()

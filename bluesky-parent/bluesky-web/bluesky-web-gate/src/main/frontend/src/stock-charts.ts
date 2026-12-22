@@ -46,6 +46,7 @@ interface StockChartsAPI {
 	formatNumber?: (value: any) => string;
 	formatCurrency?: (value: any) => string;
 	formatCompactNumber?: (value: any) => string;
+	moneyTick?: (value: any, index?: number, ticks?: { value: number }[]) => string;
 	extremeGapText?: (lastV: number, extreme: number) => string;
 	extremeLabelText?: (isMax: boolean, label: string, extreme: number, lastV: number, gapAmount: boolean) => string;
 	candleBuckets?: (series: any, maxCandles?: number) => any;
@@ -243,7 +244,7 @@ function xAxisStyle(extra?: any) {
 }
 
 /** 세로축: 가로 격자만 옅게, 축선 · 눈금 막대 없음. 눈금 수는 Chart.js 가 높이로 정한다 - 6 개로 묶었더니 간격이 2억 -> 5억으로 벌어져 위가 비었다(2026-12-02).
- * 좁은 그래프만 6 개로 묶고 축 제목(세로로 눕힌 글자)을 뺀다 - 300px 폭에서 제목이 그림 폭을 먹었다. */
+ * 낮은 그래프(240px 이하)는 8 개로, 좁은 그래프만 6 개로 묶고 축 제목(세로로 눕힌 글자)을 뺀다 - 300px 폭에서 제목이 그림 폭을 먹었다. */
 function yAxisStyle(extra?: any) {
 	const e = extra || {};
 	const title = e.title && e.title.display
@@ -253,7 +254,12 @@ function yAxisStyle(extra?: any) {
 		grid: Object.assign({ color: chartGridColor, drawTicks: false }, e.grid || {}),
 		border: Object.assign({ display: false }, e.border || {}),
 		ticks: Object.assign(
-			{ font: { size: 11 }, padding: 8, maxTicksLimit: (ctx: any) => (isCompactChart(ctx && ctx.chart) ? 6 : 11) },
+			{ font: { size: 11 }, padding: 8, maxTicksLimit: (ctx: any) => {
+				const chart = ctx && ctx.chart;
+				if (isCompactChart(chart)) return 6;
+				// 활동 내역 실현 손익(240px)에 눈금 11 줄이 붙어 빽빽했다. 6 개면 시뮬레이터 축이 ±6억 -> ±10억으로 벌어진다(2026-12-22)
+				return chart && chart.height <= 240 ? 8 : 11;
+			} },
 			e.ticks || {},
 		),
 	});
@@ -557,6 +563,21 @@ StockCharts.formatCompactNumber = function (value: any) {
 	return compactNumber(value);
 };
 
+/**
+ * 금액 축 눈금(Chart.js ticks.callback). 짧은 표기를 쓰되 이웃과 같은 글자가 되면 다 달라지는 자릿수까지 늘린다 -
+ * 기간을 좁힌 계좌 평가액 축이 "1.3억 · 1.3억 · 1.2억 · 1.2억" 이었다(2026-12-22).
+ */
+function moneyTick(value: any, _index?: number, ticks: { value: number }[] = []): string {
+	const locale = resolveLocale().replace("_", "-");
+	const finer = [1, 2, 3].map((digits) => {
+		const format = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: digits, useGrouping: true } as any);
+		return (v: any) => format.format(Number(v) || 0);
+	});
+	const text = [compactNumber, ...finer].find((f) => new Set(ticks.map((t) => f(t.value))).size === ticks.length) ?? finer[2];
+	return text(value);
+}
+StockCharts.moneyTick = moneyTick;
+
 // 거래가 없던 달을 빼면 시간축이 거짓말을 한다.
 //
 // Chart.js 는 labels 문자열 배열을 카테고리 축으로 그리므로 점 간격이 날짜와 무관하게 
@@ -575,7 +596,7 @@ const MONTHLY_BAR_LIMIT = 60;
 function realizedPanelTick(value: any, index: number, ticks: { value: number }[]): string {
 	const isTop = index === ticks.length - 1;
 	const otherPositive = ticks.some((t, i) => i !== index && t.value > 0);
-	return isTop && otherPositive ? "" : compactNumber(value);
+	return isTop && otherPositive ? "" : moneyTick(value, index, ticks);
 }
 
 function fillMonthGaps(sortedMonths: string[]): string[] {
@@ -669,6 +690,7 @@ function buildMonthlyData(tradeData: any[] = []) {
 	buildMonthlyData,
 	buildRealizedProfitDataset,
 	snapLine,
+	setSectionTitle,
 };
 
 function buildDonutData(
@@ -764,7 +786,7 @@ function logTickLabel(value: number, ticks?: { value: number }[]): string {
 	if (ticks && ticks.length > 1) {
 		const first = ticks[0].value;
 		const last = ticks[ticks.length - 1].value;
-		if (first > 0 && last / first < 10) return compactNumber(value);
+		if (first > 0 && last / first < 10) return moneyTick(value, undefined, ticks);
 	}
 	const exp = Math.floor(Math.log10(value));
 	const base = Math.pow(10, exp);
@@ -986,10 +1008,8 @@ function appendSeriesLegend(box: Element, chart: any): void {
 
 /** 칸마다 막대 · 선 계열. 색은 팔레트 번호(없으면 계열 순서). 값 null 은 칸을 비운다. 선 계열은 막대 위에 겹친다. */
 function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, links?: (string | null)[] | null) {
-	// 세로축은 짧게(1.2억 · 3,500만) - 전체 금액은 칸에 올리면 툴팁으로 본다. compactNumber 는 10억부터 소수를 버려
-	// 자산 눈금(13.5억 · 14억)이 같은 글자가 되므로 쓰지 않는다.
+	// 세로축은 짧게(1.2억 · 3,500만) - 전체 금액은 칸에 올리면 툴팁으로 본다.
 	const locale = resolveLocale().replace("_", "-");
-	const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 } as any);
 	const full = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
 	// 폭포: 시작 · 끝 막대(0 부터)가 축을 0 에 붙이면 수입 · 지출 계단이 납작하다 - 계단 끝값 둘레에서 축을 시작한다(시작 · 끝 막대는 아래가 잘린다)
 	let floorMin: number | undefined;
@@ -1002,7 +1022,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 	const split = data.lower !== undefined;
 	const onlyLines = data.series.every((x) => x.type === "line");
 	const legendBox = data.series.length > COMPACT_LEGEND_ITEMS ? canvas.closest(".chart-box") : null;
-	const valueTicks = { callback: (v: number) => (data.percent ? v + "%" : compact.format(v)) };
+	const valueTicks = { callback: (v: number, _i: number, ticks: { value: number }[]) => (data.percent ? v + "%" : moneyTick(v, _i, ticks)) };
 	const scales: Record<string, any> = data.horizontal ? {
 		x: yAxisStyle({
 			beginAtZero: true,
@@ -1035,12 +1055,13 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 				ticks: {
 					maxTicksLimit: 4,
 					// 아래 칸 맨 위 눈금은 위 칸의 0 과 겹쳐 적지 않는다
-					callback: (v: number, i: number, ticks: any[]) => (i > 0 && i === ticks.length - 1 ? "" : compact.format(v)),
+					callback: (v: number, i: number, ticks: any[]) => (i > 0 && i === ticks.length - 1 ? "" : moneyTick(v, i, ticks)),
 				},
 			}),
 		}),
-		// 날짜 눈금이 서로 붙어 한 줄 글자로 읽혔다(주간 1 년, 2026-12-22) - 사이를 띄운다
-		x: xAxisStyle({ stacked: !!data.stacked, ticks: { autoSkipPadding: 16 } }),
+		// 연-월(-일)이 서로 붙어 한 줄 글자로 읽혔다(주간 1 년, 2026-12-22) - 사이를 띄운다. 연도 · 날처럼 짧은 이름은 기본 간격이어도 읽히고,
+		// 띄우면 휴대폰에서 10 년 중 5 년만 적혔다
+		x: xAxisStyle({ stacked: !!data.stacked, ticks: data.labels.some((x) => x.length > 5) ? { autoSkipPadding: 16 } : {} }),
 		y: yAxisStyle({
 			// stackWeight 는 칸을 나눌 때만 준다 - 한 축에 주면 Chart.js 가 축을 그 배수만큼 길게 잡아 그래프가 잘렸다(2026-12-17)
 			...(split ? { stack: "flow", stackWeight: 3 } : {}),
@@ -1198,6 +1219,18 @@ function renderChartEmptyNote(
 }
 StockCharts.renderChartEmptyNote = renderChartEmptyNote;
 
+/**
+ * 구역 제목을 바꾸면 위 구역 막대(common.ts buildSectionNav)의 같은 칸도 따라 바꾼다.
+ * 막대는 조각이 들어올 때 한 번 만들어져, 그 뒤 바뀐 제목은 옛 이름으로 남았다(2026-12-22: 제목 "연도별", 막대 "월별").
+ */
+function setSectionTitle(heading: HTMLElement, text: string) {
+	heading.textContent = text;
+	const link = heading.id
+		? document.querySelector(`[data-page-section-nav] a[href="#${heading.id}"]`)
+		: null;
+	if (link) link.textContent = text;
+}
+
 // 해 단위로 묶였으면 제목도 그렇게 말해야 한다 - "월별 매매 금액" 아래에 연 합계가 서 있으면
 // 막대 하나가 한 달치로 읽힌다. 제목은 barShell 이 그려 둔 h2(data-page-section)와 캔버스의
 // 접근성 이름 둘 다 갈아 끼운다. 서버가 다시 그려 주는 경우를 위해 원래 문구는 남겨 둔다.
@@ -1221,7 +1254,7 @@ function applyMonthlyBucketTitle(
 	const next =
 		bucket === "year" ? yearly : heading.dataset.barTitleDefault || "";
 	if (!next) return;
-	heading.textContent = next;
+	setSectionTitle(heading, next);
 	canvas.setAttribute("aria-label", next);
 }
 
@@ -1441,8 +1474,8 @@ StockCharts.initMonthlyFromData = function (
 						// 위 칸의 0 은 아래 칸의 꼭대기 눈금과 나란히 서서 겹친다. 둘 중 이 0 을 비운다 -
 						// 막대가 어디서 시작하는지는 구분선이 말해 주고, 아래 칸은 눈금 하나를 잃으면
 						// 양수 쪽 배율이 통째로 사라진다(실측 2026-09-14 연 단위: 0 과 -1억 만 남았다).
-						callback: (v: any) =>
-							m.hasSell && Number(v) === 0 ? "" : compactNumber(v),
+						callback: (v: any, i: number, ticks: any[]) =>
+							m.hasSell && Number(v) === 0 ? "" : moneyTick(v, i, ticks),
 					},
 				}),
 			},
@@ -1511,9 +1544,12 @@ StockCharts.initDonutFromData = function (
 	const titleEl = opts.titleId ? document.getElementById(opts.titleId) : null;
 	if (titleEl)
 		// 레이아웃이 data-stock-chart-title-* 로 실어 보내는 제목을 쓴다(영어 화면 대응).
-		titleEl.textContent = isProfitMode
-			? appMessage("stockChartTitleProfitContribution", "Profit Contribution")
-			: appMessage("stockChartTitleBuyConcentration", "Buy Concentration");
+		setSectionTitle(
+			titleEl,
+			isProfitMode
+				? appMessage("stockChartTitleProfitContribution", "Profit Contribution")
+				: appMessage("stockChartTitleBuyConcentration", "Buy Concentration"),
+		);
 	if (legendEl) {
 		// 손익 부호 색은 표와 같은 테마 토큰(text-error/text-info)으로. 인라인 rgba(239,68,68,.9)+opacity .75 는
 		// 라이트에서 2.52:1 이었다(axe 실측 2026-09-09, 매매 화면 '실현손익' 도넛 범례 7개 전부).
@@ -1838,11 +1874,7 @@ StockCharts.holdingsChartConfig = function (series: any, texts: any, opts?: any)
 					position: "left",
 					beginAtZero: false,
 					title: { display: !!t.axisLabel, text: t.axisLabel || "" },
-					ticks: {
-						callback: function (value: any) {
-							return compactNumber(value);
-						},
-					},
+					ticks: { callback: moneyTick },
 				}),
 			},
 		},
@@ -1891,7 +1923,7 @@ function applyChartScale(chart: any, type: string) {
 			callback:
 				type === "logarithmic"
 					? (v: any, _i: number, ticks: { value: number }[]) => logTickLabel(Number(v), ticks)
-					: (v: any) => compactNumber(v),
+					: moneyTick,
 		}),
 	});
 	chart.update();
@@ -2471,7 +2503,7 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 						beginAtZero: false,
 						min: yRange ? yRange.min : undefined,
 						max: yRange ? yRange.max : undefined,
-						ticks: { callback: (v: any) => (StockCharts.formatCompactNumber ? StockCharts.formatCompactNumber(v) : v) },
+						ticks: { callback: moneyTick },
 					}),
 				},
 			},

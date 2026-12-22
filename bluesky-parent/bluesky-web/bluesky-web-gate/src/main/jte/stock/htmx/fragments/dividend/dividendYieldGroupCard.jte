@@ -114,7 +114,7 @@
 }
 		@template._components.card(cssClass = "min-w-0", bodyClass = "p-4", body = @`<div data-dividend-yield-selection-section data-yield-extra-scope>
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-					<h2 data-page-section>${sectionLabel}</h2>
+					<h2 data-page-section="${"stock".equals(kind) ? MessageUtil.getMessage("stock.dividend.yield.section.stock.nav") : MessageUtil.getMessage("stock.dividend.yield.section.account.nav")}">${sectionLabel}</h2>
 					<label class="label cursor-pointer gap-2 text-xs text-base-content/70 w-fit" data-yield-extra-toggle-label><input type="checkbox" class="toggle toggle-xs" data-yield-extra-toggle>${extraColumnsToggleLabel}</label>
 				</div>
 				@if(groupRows == null || groupRows.isEmpty())
@@ -220,7 +220,7 @@
 									@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "netAmount", sortType = "number", label = netAmountLabel, hint = annualizedTermDesc, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 w-full justify-end px-1 text-xs text-base-content/60 hover:text-base-content")
 								@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "combinedProfit", sortType = "number", label = combinedProfitLabel, hint = combinedProfitTermDesc, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 w-full justify-end px-1 text-xs text-base-content/60 hover:text-base-content")
 								@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "heldAverageDailyPrincipalCost", sortType = "number", label = heldAverageLabel, hint = heldTermDesc, cellClass = "text-right yield-extra-col", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 w-full justify-end px-1 text-xs text-base-content/60 hover:text-base-content")
-									@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "taxableAmount", sortType = "number", label = taxableAmountLabel, cellClass = "text-right yield-extra-col", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 w-full justify-end px-1 text-xs text-base-content/60 hover:text-base-content")
+									@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "taxableAmount", sortType = "number", label = taxableAmountLabel, hint = MessageUtil.getMessage("stock.dividend.yield.term.taxable.amount.desc"), cellClass = "text-right yield-extra-col", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 w-full justify-end px-1 text-xs text-base-content/60 hover:text-base-content")
 									@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "averageDailyPrincipalCost", sortType = "number", label = dailyAverageInvestedCapitalLabel, hint = dailyCapitalTermDesc, cellClass = "text-right yield-extra-col", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 w-full justify-end px-1 text-xs text-base-content/60 hover:text-base-content")
 								@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "yieldOnDailyAverageCost", sortType = "number", label = yieldOnDailyAverageCostLabel, cellClass = "text-right yield-extra-col", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 w-full justify-end px-1 text-xs text-base-content/60 hover:text-base-content")
 									@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "averagePrincipalCost", sortType = "number", label = basisAverageInvestedCapitalLabel, hint = basisCapitalTermDesc, cellClass = "text-right yield-extra-col", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 w-full justify-end px-1 text-xs text-base-content/60 hover:text-base-content")

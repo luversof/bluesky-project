@@ -88,6 +88,15 @@ class StockTradeHtmxControllerAccountRealizedTest {
   }
 
   @Test
+  void 판_적_없는_계좌는_뺀다() {
+    assertThat(
+            StockTradeHtmxController.accountRealizedRows(
+                List.of(sale(A, "ISA", "0", "0", "0", "0"), sale(B, "위탁", "100", "0", "10", "10"))))
+        .extracting(StockTradeHtmxController.AccountRealizedRow::name)
+        .containsExactly("위탁");
+  }
+
+  @Test
   void 손익_행이_없으면_줄도_없다() {
     assertThat(StockTradeHtmxController.accountRealizedRows(List.of())).isEmpty();
   }

@@ -53,6 +53,7 @@
 	<%-- 셋을 그대로 적어 화면에서 더해 볼 수 있게 한다. --%>
 	<p class="mt-1 text-2xs leading-4 flex flex-wrap items-baseline gap-x-1.5" data-combined-breakdown>
 		<span class="text-base-content/60">${MessageUtil.getMessage("stock.item.detail.combined.unrealized.delta")}</span>
+		@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.item.detail.combined.unrealized.delta.tip"))
 		<span class="amount-value ${deltaColor}">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(unrealizedDelta))}</span>
 		@if(componentRateAvailable)<span class="${deltaColor}" data-component-rate="unrealized">(${StockFormatUtil.signedPct(unrealizedDeltaRatePct, 2)})</span>@endif
 		<span class="text-base-content/60">+</span>

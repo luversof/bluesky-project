@@ -211,11 +211,11 @@
 				<thead>
 					<tr>
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "account", sortType = "text", label = accountLabel, buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "buyAmount", sortType = "number", label = buyAmountLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "buyAmount", sortType = "number", label = buyAmountLabel, cellClass = "text-right", hint = MessageUtil.getMessage("stock.asset.status.tip.buy.amount"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationAmount", sortType = "number", label = evaluationAmountLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationProfit", sortType = "number", label = evaluationProfitLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "principal", sortType = "number", label = principalLabel, cellClass = "text-right hidden min-[850px]:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "principalReturn", sortType = "number", label = principalReturnLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationProfit", sortType = "number", label = evaluationProfitLabel, cellClass = "text-right", hint = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "principal", sortType = "number", label = principalLabel, cellClass = "text-right hidden min-[850px]:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.principal"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "principalReturn", sortType = "number", label = principalReturnLabel, cellClass = "text-right", hint = MessageUtil.getMessage("stock.asset.status.tip.principal.return"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "weight", sortType = "number", label = weightLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 					</tr>
 				</thead>
@@ -290,8 +290,7 @@
 						<td class="text-right hidden min-[850px]:table-cell print:table-cell amount-value text-base-content/60">
 							${String.format("%,d", StockFormatUtil.displayWon(profitBasis))}
 							@if(manualPrincipal)
-								<span class="badge align-middle ml-1 tooltip badge-sm badge-outline"
-									  data-tip="${MessageUtil.getMessage("stock.asset.status.label.manual.principal")}">
+								<span class="badge align-middle ml-1 badge-sm badge-outline">
 									${MessageUtil.getMessage("stock.asset.status.label.manual.principal")}
 								</span>
 							@endif
@@ -514,18 +513,18 @@
 									data-sort-type="number">
 								<%-- 한국어는 음절 사이에서도 줄을 바꿔 좁은 화면 + 큰 글꼴에서 "보/유/기/간" 한 글자씩 쌓였다(2026-10-02) - 띄어쓰기에서만 바꾼다. --%>
 								<span class="break-keep">${holdingPeriodLabel}</span>
-								<span data-sort-indicator aria-hidden="true" class="opacity-60">↕</span>
+								<span data-sort-indicator aria-hidden="true" class="opacity-70">↕</span>
 							</button>
 						</th>
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "quantity", sortType = "number", label = stockTableQuantityLabel, cellClass = "text-right hidden lg:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "averageCost", sortType = "number", label = averageCostLabel, cellClass = "text-right hidden min-[1440px]:table-cell print:table-cell print:portrait:hidden", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "buyAmount", sortType = "number", label = buyAmountLabel, cellClass = "text-right hidden sm:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "buyAmount", sortType = "number", label = buyAmountLabel, cellClass = "text-right hidden sm:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.buy.amount"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "currentPrice", sortType = "number", label = currentPriceLabel, cellClass = "text-right hidden lg:table-cell print:table-cell print:portrait:hidden", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationAmount", sortType = "number", label = evaluationAmountLabel, cellClass = "text-right max-sm:px-1 max-sm:text-xs", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationProfit", sortType = "number", label = evaluationProfitLabel, cellClass = "text-right hidden sm:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "realizedProfit", sortType = "number", label = realizedProfitLabel, cellClass = "text-right hidden min-[1440px]:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "dividendTotal", sortType = "number", label = dividendTotalLabel, cellClass = "text-right hidden min-[1440px]:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "combinedProfit", sortType = "number", label = combinedProfitLabel, sub = MessageUtil.getMessage("stock.asset.status.col.combined.profit.sub"), cellClass = "text-right max-sm:px-1 max-sm:text-xs", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationProfit", sortType = "number", label = evaluationProfitLabel, cellClass = "text-right hidden sm:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "realizedProfit", sortType = "number", label = realizedProfitLabel, cellClass = "text-right hidden min-[1440px]:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.realized.basis.note"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "dividendTotal", sortType = "number", label = dividendTotalLabel, cellClass = "text-right hidden min-[1440px]:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.dividend.total"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "combinedProfit", sortType = "number", label = combinedProfitLabel, sub = MessageUtil.getMessage("stock.asset.status.col.combined.profit.sub"), cellClass = "text-right max-sm:px-1 max-sm:text-xs", hint = MessageUtil.getMessage("stock.asset.status.tip.combined.profit"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "weight", sortType = "number", label = weightLabel, cellClass = "text-right hidden xl:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 					</tr>
 				</thead>
@@ -597,6 +596,8 @@
 								data-holding-days="${holdingReturn.holdingDays()}"
 								data-detail-row-id="${stockDetailRowId}">
 								<th scope="row" class="font-semibold max-sm:px-1.5 max-sm:text-xs">
+									<%-- 한 덩어리로 감싸야 이름 · 단추 · 작은 그래프가 체크박스 옆 같은 자리에서 시작한다(.row-select-box + div). --%>
+									<div>
 									<div>@if(stockTagTooltip != null && !stockTagTooltip.isBlank())@template._components.ui.tooltip(text = stockTagTooltip, placement = "top", focusable = false, content = @`<a href="${StockDetailLinkUtil.item(item.stockItemId() != null ? item.stockItemId().toString() : "")}" class="link link-hover">${item.stockItemName() != null ? item.stockItemName() : "-"}</a>`)@else<a href="${StockDetailLinkUtil.item(item.stockItemId() != null ? item.stockItemId().toString() : "")}" class="link link-hover">${item.stockItemName() != null ? item.stockItemName() : "-"}</a>@endif</div>
 									@if(holdingReturn.hasPeriod())
 										<div class="text-xs font-normal text-base-content/60 break-keep clear-left xl:hidden" data-holding-period-folded>${holdingPeriodLabel} ${holdingPeriodText}</div>
@@ -621,6 +622,7 @@
 									<%-- 최근 6개월 종가 추이(2026-12-02). 열을 늘리면 인쇄 지면 폭(782px)을 넘어 이름 칸 둘째 줄에 둔다 - 종이에는 찍지 않는다. --%>
 									!{var sparkline = sparklineByStockItem == null ? null : sparklineByStockItem.get(item.stockItemId());}
 									@if(sparkline != null)@template._components.ui.sparkline(points = sparkline.points(), tone = sparkline.trend() > 0 ? "text-profit" : sparkline.trend() < 0 ? "text-loss" : "text-base-content/60", tip = java.text.MessageFormat.format(io.github.luversof.boot.context.support.MessageUtil.getMessage("stock.asset.status.sparkline.tip"), net.luversof.web.gate.stock.util.StockFormatUtil.signedPct(sparkline.changePct().doubleValue(), 1), sparkline.from().toString(), sparkline.to().toString()), cssClass = "mt-1 ml-1")@endif
+									</div>
 								</th>
 								<%-- "6년 6개월" 이 "6개 / 월" 로 갈리지 않게 띄어쓰기에서만 줄을 바꾼다(2026-10-02, 375px · 글꼴 200%). --%>
 								<td class="text-base-content/70 break-keep hidden xl:table-cell" data-holding-period>

@@ -10,6 +10,7 @@
 @import java.text.MessageFormat
 @import java.util.function.LongFunction
 @import net.luversof.web.gate.stock.util.StockAmountUtil
+@import net.luversof.web.gate.stock.support.StockViewSupport
 
 @param DecimalFormat decimalFormat
 @param BigDecimal safeAllNet
@@ -177,9 +178,9 @@
 	@if(hasComparison && dividendChangeContributors != null && !dividendChangeContributors.isEmpty())
 	@template._components.card(cssClass = "mb-4", id = "dividendChangeCard", bodyClass = "p-4", body = @`
 			<div class="flex items-baseline justify-between gap-2 mb-2">
-				<h2 data-page-section>${changeTitleLabel}</h2>
+				<h2 data-page-section="${MessageUtil.getMessage("stock.dividend.change.nav")}">${changeTitleLabel}</h2>
 				@if(prevStartDate != null && prevEndDate != null)
-				<span class="text-xs text-base-content/60">vs <span class="whitespace-nowrap date-whole">${prevStartDate.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${prevEndDate.toString()}</span></span>
+				<span class="text-xs text-base-content/60">${previousPeriodLabel} <span class="whitespace-nowrap date-whole">${prevStartDate.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${prevEndDate.toString()}</span></span>
 				@endif
 			</div>
 			<%-- 선택 합산 패널: 수익률 랭킹(data-dividend-yield-selection-summary)과 동일한 UX --%>
@@ -236,7 +237,7 @@
 						data-delta="${ch.delta().toPlainString()}">
 						<th scope="row" class="max-w-0"><span class="block tooltip" data-tip="${ch.stockName()}"><span class="block truncate">@if(ch.stockItemId() != null)<a href="${StockDetailLinkUtil.item(ch.stockItemId().toString())}" class="link link-hover">${ch.stockName()}</a>@else${ch.stockName()}@endif
 							@if(isNew)
-							<span class="badge badge-success badge-outline ml-1 badge-sm">${changeNewLabel}</span>
+							<span class="badge ml-1 badge-sm badge-outline">${changeNewLabel}</span>
 							@elseif(stopped)
 							<span class="badge ml-1 badge-sm badge-outline">${changeStoppedLabel}</span>
 							@endif
@@ -249,7 +250,7 @@
 			</table>
 			</div>
 			@if(dividendChangeContributors.size() > 8)
-			<div class="text-xs text-base-content/60 mt-2">+ ${dividendChangeContributors.size() - 8}</div>
+			<div class="text-xs text-base-content/60 mt-2">${StockViewSupport.msg("stock.asset.growth.contribution.others", String.valueOf(dividendChangeContributors.size() - 8))}</div>
 			@endif
 			<script nonce="${CspNonceHolder.getNonce()}">
 			(function() {

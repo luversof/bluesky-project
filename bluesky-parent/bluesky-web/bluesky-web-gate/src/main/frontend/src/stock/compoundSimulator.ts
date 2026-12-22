@@ -208,7 +208,7 @@ function formatPercent(value: number, scale = 1): string {
 		if (!element) {
 			return;
 		}
-		element.classList.toggle("text-profit", value >= 0);
+		element.classList.toggle("text-profit", Math.round(value) > 0);
 		element.classList.toggle("text-loss", value < 0);
 	}
 
@@ -292,7 +292,7 @@ function formatPercent(value: number, scale = 1): string {
 			totalPrincipalEl.textContent = formatCurrency(totalPrincipal);
 		}
 		if (totalProfitEl) {
-			totalProfitEl.textContent = formatCurrency(profit);
+			totalProfitEl.textContent = (Math.round(profit) > 0 ? "+" : "") + formatCurrency(profit);
 			applyProfitColor(totalProfitEl, profit);
 		}
 		if (totalReturnEl) {
@@ -384,7 +384,7 @@ function formatPercent(value: number, scale = 1): string {
 
 		const text = document.createElement("span");
 		text.className =
-			"font-mono tabular-nums text-xs text-base-content/60 whitespace-nowrap";
+			"tabular-nums text-xs text-base-content/60 whitespace-nowrap";
 		text.textContent =
 			`${formatPercent(shares.principalPct).replace("%", "")} / ${formatPercent(shares.profitPct)}`;
 
@@ -412,7 +412,7 @@ function formatPercent(value: number, scale = 1): string {
 				const td = document.createElement("td");
 				td.textContent = text;
 				if (index > 0) {
-					td.className = "text-right font-mono tabular-nums amount-value";
+					td.className = "text-right tabular-nums amount-value";
 				}
 				tr.appendChild(td);
 			});
@@ -483,10 +483,10 @@ function formatPercent(value: number, scale = 1): string {
 						stacked: true,
 						ticks: {
 							// 다른 그래프처럼 압축 표기("N만") - 원 단위 전체("N")는 이 그래프만이었다(2026-10-28). 공용 포맷터가 아직 없으면 전체 표기.
-							callback: (value: number) => {
+							callback: (value: number, index: number, ticks: any[]) => {
 								const charts = (window as any).StockCharts;
-								return charts && charts.formatCompactNumber
-									? charts.formatCompactNumber(value)
+								return charts && charts.moneyTick
+									? charts.moneyTick(value, index, ticks)
 									: currencyFormatter.format(value);
 							},
 						},

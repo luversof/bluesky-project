@@ -87,10 +87,9 @@ class MonthlyReferenceNarrowAndSortTest {
         .isGreaterThanOrEqualTo(7);
 
     assertThat(template())
-        .as("방향 글자(asc · desc)는 aria-sort 가 이미 전하는 상태다 - 접근성 이름에 섞이면 \"표시 순서 asc\" 로 읽힌다")
-        .doesNotContain(
-            "<span class=\"ml-1 text-xs uppercase text-base-content/60\">${profileDirectionValue}</span>")
+        .as("방향 화살표는 aria-sort 가 이미 전하는 상태다 - 접근성 이름에 섞이면 \"표시 순서 위쪽 화살표\" 로 읽힌다")
+        .doesNotContain("<span class=\"ml-1 text-xs text-base-content/60\">")
         .contains(
-            "<span class=\"ml-1 text-xs uppercase text-base-content/60\" aria-hidden=\"true\">${profileDirectionValue}</span>");
+            "<span class=\"ml-1 text-xs text-base-content/60\" aria-hidden=\"true\">${\"asc\".equals(profileDirectionValue) ? \"↑\" : \"↓\"}</span>");
   }
 }

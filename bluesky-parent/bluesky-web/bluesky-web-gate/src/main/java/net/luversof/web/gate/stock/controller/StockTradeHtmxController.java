@@ -567,6 +567,10 @@ public class StockTradeHtmxController extends StockBaseHtmxController {
           BigDecimal realized = s.realizedProfit() != null ? s.realizedProfit() : BigDecimal.ZERO;
           BigDecimal sellAmount =
               s.totalSellAmount() != null ? s.totalSellAmount() : BigDecimal.ZERO;
+          // 판 적 없는 계좌는 0 · 0 · 0 만 적힌 줄이 된다 - 종목별 표처럼 뺀다(2026-12-22).
+          if (sellAmount.signum() == 0 && realized.signum() == 0) {
+            return;
+          }
           // 매도 원가 = 매도금액 - 증권거래세 - 기록된 실현손익.
           // 기록된 실현손익은 증권사가 세금까지 뺀 뒤의 값이라, 세금을 빼지 않으면 원가가 그만큼
           // 부풀어 오른다. api-stock 의 costOfGoodsSold 와 배당 화면의 원가 계산이 이미 이 식을 쓴다.

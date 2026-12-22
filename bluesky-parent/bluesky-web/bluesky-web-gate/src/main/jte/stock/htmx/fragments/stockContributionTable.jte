@@ -45,7 +45,7 @@
 		&& stockContributions.size() + stockContributionOthersCount > 1)
 	@template._components.card(cssClass = "mb-4", bodyClass = "gap-3", body = @`
 			<div class="space-y-1">
-				<h3 class="card-title">${title}</h3>
+				<h3 class="card-title section-title">${title}</h3>
 				<p class="text-xs text-base-content/60">${description}</p>
 			</div>
 			<div class="overflow-x-auto">
@@ -54,11 +54,11 @@
 					<thead>
 						<tr>
 							<th scope="col">${stockLabel}</th>
-							<th scope="col" class="text-right hidden md:table-cell">${unrealizedDeltaLabel}</th>
-							<th scope="col" class="text-right hidden lg:table-cell print:table-cell">${realizedProfitLabel}</th>
-							<th scope="col" class="text-right hidden lg:table-cell print:table-cell">${dividendLabel}</th>
-							<th scope="col" class="text-right">${contributionLabel}</th>
-							<th scope="col" class="text-right">${shareLabel}</th>
+							@template.stock.htmx.fragments.components.numberHeader(label = unrealizedDeltaLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.unrealized.delta"), cssClass = "hidden md:table-cell")
+							@template.stock.htmx.fragments.components.numberHeader(label = realizedProfitLabel, tip = MessageUtil.getMessage("stock.summary.tip.realized"), cssClass = "hidden lg:table-cell print:table-cell")
+							@template.stock.htmx.fragments.components.numberHeader(label = dividendLabel, tip = MessageUtil.getMessage("stock.summary.tip.dividend"), cssClass = "hidden lg:table-cell print:table-cell")
+							@template.stock.htmx.fragments.components.numberHeader(label = contributionLabel, tip = MessageUtil.getMessage("stock.asset.growth.contribution.tip.contribution"))
+							@template.stock.htmx.fragments.components.numberHeader(label = shareLabel, tip = MessageUtil.getMessage("stock.asset.growth.contribution.tip.share"))
 						</tr>
 					</thead>
 					<tbody>

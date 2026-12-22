@@ -128,7 +128,7 @@
 
 		@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 				<div class="space-y-2">
-					<h3 class="card-title">${chartTitle}</h3>
+					<h2 class="card-title">${chartTitle}</h2>
 					<p class="text-sm leading-6 text-base-content/60">${chartDescription}</p>
 				</div>
 				<div id="stockCompoundRatio" class="space-y-1">
@@ -148,19 +148,19 @@
 
 		@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 				<div class="space-y-2">
-					<h3 class="card-title">${yearlyTitle}</h3>
+					<h2 class="card-title">${yearlyTitle}</h2>
 					<p class="text-sm leading-6 text-base-content/60">${yearlyDescription}</p>
 				</div>
 				<div class="overflow-x-auto">
 					<table class="table data-table" aria-label="${yearlyTitle}">
 						<thead>
 							<tr>
-								<th scope="col">${yearHeader}</th>
+								<th scope="col" data-keep-words>${yearHeader}</th>
 								<th scope="col" class="text-right">${contributionHeader}</th>
 								<th scope="col" class="text-right">${principalHeader}</th>
-								<th scope="col" class="text-right">${interestHeader}</th>
+								@template.stock.htmx.fragments.components.numberHeader(label = interestHeader, tip = MessageUtil.getMessage("stock.simulator.compound.table.interest.tip"))
 								<th scope="col" class="text-right">${balanceHeader}</th>
-								<th scope="col" class="text-right">${ratioHeader}</th>
+								@template.stock.htmx.fragments.components.numberHeader(label = ratioHeader, tip = MessageUtil.getMessage("stock.simulator.compound.table.ratio.tip"))
 							</tr>
 						</thead>
 						<tbody id="stockCompoundYearlyTableBody"></tbody>

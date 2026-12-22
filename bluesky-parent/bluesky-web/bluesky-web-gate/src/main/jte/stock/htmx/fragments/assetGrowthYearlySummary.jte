@@ -39,10 +39,10 @@
 					<thead>
 						<tr>
 							<th scope="col">${yearLabel}</th>
-							<th scope="col" class="text-right">${principalLabel}</th>
-							<th scope="col" class="text-right">${profitLabel}</th>
-							<th scope="col" class="text-right">${closingLabel}</th>
-							<th scope="col" class="text-right">${twrLabel}</th>
+							@template.stock.htmx.fragments.components.numberHeader(label = principalLabel, tip = MessageUtil.getMessage("stock.asset.growth.yearly.tip.principal"))
+							@template.stock.htmx.fragments.components.numberHeader(label = profitLabel, tip = MessageUtil.getMessage("stock.asset.growth.summary.period.profit.desc"))
+							@template.stock.htmx.fragments.components.numberHeader(label = closingLabel, tip = MessageUtil.getMessage("stock.asset.growth.yearly.tip.closing"))
+							@template.stock.htmx.fragments.components.numberHeader(label = twrLabel, tip = MessageUtil.getMessage("stock.asset.growth.summary.twr.desc"))
 						</tr>
 					</thead>
 					<tbody>

@@ -33,8 +33,8 @@
 
 @template._components.card(cssClass = "mt-4", bodyClass = "p-4", body = @`
 		<div class="flex items-center justify-between mb-3">
-			<h3 class="card-title">
-				&#128203; ${snapshotTitle}
+			<h3 class="card-title section-title">
+				${snapshotTitle}
 				@if(asOfLabel != null)
 					<span class="text-sm font-normal text-base-content/60 ml-2">${asOfLabel}</span>
 				@endif

@@ -28,6 +28,8 @@ class PageSectionNavTest {
           Path.of("src/main/jte/stock/htmx/fragments/dividend"),
           Path.of("src/main/jte/stock/htmx/fragments/trade"),
           Path.of("src/main/jte/stock/htmx/fragments/components"),
+          Path.of("src/main/jte/stock/htmx/accountDetailContent.jte"),
+          Path.of("src/main/jte/stock/htmx/stockItemDetailContent.jte"),
           Path.of("src/main/jte/stock/simulator.jte"));
 
   private static final Path DIVIDEND = Path.of("src/main/jte/stock/htmx/fragments/dividend");

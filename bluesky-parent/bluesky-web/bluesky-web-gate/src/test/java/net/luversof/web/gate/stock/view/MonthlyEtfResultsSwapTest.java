@@ -40,9 +40,6 @@ class MonthlyEtfResultsSwapTest {
         .contains("data-swap-announce=");
     assertThat(page.indexOf("table-filter-sticky")).isGreaterThan(region);
     assertThat(page.indexOf("<thead")).isGreaterThan(region);
-    assertThat(page.indexOf("stock.monthly.etf.criteria.title"))
-        .as("기준 설명 카드는 조건과 무관 - 구역 밖")
-        .isGreaterThan(page.indexOf("</div>", page.indexOf("</table>")));
   }
 
   @Test

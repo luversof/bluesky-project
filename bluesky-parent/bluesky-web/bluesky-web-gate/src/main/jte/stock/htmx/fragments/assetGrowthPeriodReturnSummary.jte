@@ -46,7 +46,6 @@
 	String recoveredLabel = MessageUtil.getMessage("stock.asset.growth.summary.profit.recovered");
 	String netNewLabel = MessageUtil.getMessage("stock.asset.growth.summary.profit.net.new");
 
-	boolean growthPositive = periodReturnRatePct != null && periodReturnRatePct >= 0.0d;
 	boolean twrAvailable = timeWeightedReturnPct != null;
 	boolean twrPositive = twrAvailable && timeWeightedReturnPct >= 0.0d;
 	boolean profitAvailable = periodProfit != null;
@@ -150,7 +149,7 @@
 		@if(profitAvailable)
 			<%-- 글자 크기는 금액이 한 줄에 들어가는 폭부터 키운다(2026-09-30 실측: 36px 에서 "+13 억" 금액이 289px 인데 390px 화면 자리는 274px 라
 			     부호만 윗줄에 남았다 - 360~390px 에서 2~3 줄). 30px 는 241px, 24px 는 193px. 한 자리 늘어날 몫까지 두고 480px 부터 36px. --%>
-			<span class="text-2xl min-[360px]:text-3xl min-[480px]:text-4xl font-semibold leading-none amount-value ${profitPositive ? "text-profit" : "text-loss"}">
+			<span class="text-2xl min-[360px]:text-3xl min-[480px]:text-4xl font-semibold leading-none amount-value ${StockFormatUtil.amountTone(periodProfit)}">
 				${periodProfit.signum() == 0 ? "" : (profitPositive ? "+" : "-")}₩${amountFormat.format(periodProfit.abs())}
 			</span>
 			@if(profitRateAvailable)
@@ -170,7 +169,7 @@
 			<span class="amount-value font-medium text-base-content/60">₩${amountFormat.format(recoveredAmount)}</span>
 			<span class="text-base-content/30 mx-0.5" aria-hidden="true">·</span>
 			<span class="text-base-content/60">${netNewLabel}</span>
-			<span class="amount-value font-semibold ${netNewPositive ? "text-profit" : "text-loss"}">${netNewProfit.signum() == 0 ? "" : (netNewPositive ? "+" : "-")}₩${amountFormat.format(netNewProfit.abs())}</span>
+			<span class="amount-value font-semibold ${StockFormatUtil.amountTone(netNewProfit)}">${netNewProfit.signum() == 0 ? "" : (netNewPositive ? "+" : "-")}₩${amountFormat.format(netNewProfit.abs())}</span>
 		</p>
 	@endif
 
@@ -207,7 +206,8 @@
 			<div class="min-w-0">
 				<div class="flex items-center gap-1 text-xs text-base-content/60 mb-0.5">${growthShowsAmount ? growthAmountTitle : growthTitle}@template._components.ui.infoTip(desc = growthDescription)</div>
 				@if(returnCalculable && periodReturnRatePct != null)
-					<div class="text-lg font-semibold leading-none ${growthPositive ? "text-profit" : "text-loss"}">
+					<%-- 입금도 들어간 값이라 손익 색을 쓰지 않는다(아래 금액 표시와 같다, 2026-12-22) --%>
+					<div class="text-lg font-semibold leading-none text-base-content/80">
 						${StockFormatUtil.signedPct(periodReturnRatePct, 2)}
 					</div>
 				@elseif(amountFallbackAvailable)
@@ -314,15 +314,15 @@
 	<div class="mt-3 pt-3 border-t border-base-200 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-2xs leading-4">
 		<span class="text-base-content/60">${unrealizedLabel}</span>@template._components.ui.infoTip(desc = unrealizedDescription)
 		@if(unrealizedAvailable)
-			<span class="amount-value font-semibold ${unrealizedEndPositive ? "text-profit" : "text-loss"}">${unrealizedEnd.signum() == 0 ? "" : (unrealizedEndPositive ? "+" : "-")}&#8361;${amountFormat.format(unrealizedEnd.abs())}</span>
+			<span class="amount-value font-semibold ${StockFormatUtil.amountTone(unrealizedEnd)}">${unrealizedEnd.signum() == 0 ? "" : (unrealizedEndPositive ? "+" : "-")}&#8361;${amountFormat.format(unrealizedEnd.abs())}</span>
 			@if(unrealizedEndPct != null)
 				<span class="font-semibold ${unrealizedEndPositive ? "text-profit" : "text-loss"}">${StockFormatUtil.signedPct(unrealizedEndPct, 2)}</span>
 			@endif
 			<span class="text-base-content/25" aria-hidden="true">|</span>
 			<span class="text-base-content/60">${unrealizedTrendLabel}</span>
-			<span class="amount-value ${unrealizedStartPositive ? "text-profit" : "text-loss"}">${unrealizedStart.signum() == 0 ? "" : (unrealizedStartPositive ? "+" : "-")}&#8361;${amountFormat.format(unrealizedStart.abs())}</span>
+			<span class="amount-value ${StockFormatUtil.amountTone(unrealizedStart)}">${unrealizedStart.signum() == 0 ? "" : (unrealizedStartPositive ? "+" : "-")}&#8361;${amountFormat.format(unrealizedStart.abs())}</span>
 			<span class="text-base-content/60" aria-hidden="true">&#8594;</span>
-			<span class="amount-value ${unrealizedEndPositive ? "text-profit" : "text-loss"}">${unrealizedEnd.signum() == 0 ? "" : (unrealizedEndPositive ? "+" : "-")}&#8361;${amountFormat.format(unrealizedEnd.abs())}</span>
+			<span class="amount-value ${StockFormatUtil.amountTone(unrealizedEnd)}">${unrealizedEnd.signum() == 0 ? "" : (unrealizedEndPositive ? "+" : "-")}&#8361;${amountFormat.format(unrealizedEnd.abs())}</span>
 		@else
 			<span class="font-semibold text-base-content/60">${unavailableLabel}</span>
 		@endif

@@ -17,8 +17,8 @@
 		String thresholdText = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.threshold()));
 	}
 	<section class="surface p-4" data-financial-income>
-		<h2 data-page-section>${MessageUtil.getMessage("stock.dividend.financial.income.title")}</h2>
-		<p class="mt-1 text-xs text-base-content/60">${StockViewSupport.msg("stock.dividend.financial.income.desc", String.valueOf(view.year()))}</p>
+		<h2 data-page-section="${MessageUtil.getMessage("stock.dividend.financial.income.nav")}">${MessageUtil.getMessage("stock.dividend.financial.income.title")}</h2>
+		<p class="mt-1 text-xs text-base-content/60">${StockViewSupport.msg("stock.dividend.financial.income.desc", String.valueOf(view.year()))} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.financial.income.note"))</p>
 
 		<dl class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
 			<div class="min-w-0 rounded-field bg-base-200/60 p-3">
@@ -68,7 +68,6 @@
 			@if(view.separationApplied())
 				<li data-financial-income-separation>${MessageUtil.getMessage("stock.dividend.financial.income.separation")}</li>
 			@endif
-			<li data-financial-income-note>${MessageUtil.getMessage("stock.dividend.financial.income.note")}</li>
 		</ul>
 	</section>
 @endif

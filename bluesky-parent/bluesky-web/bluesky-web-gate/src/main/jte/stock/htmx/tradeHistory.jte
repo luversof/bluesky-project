@@ -90,7 +90,7 @@ String sellCountPageLabel = sellCountIsPeriod
 
 @template._components.card(cssClass = "mt-4", id = "trade-history-panel", bodyClass = "p-4", body = @`
 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-<h3 class="card-title">
+<h3 class="card-title section-title">
 ${historyTitle}
 <span class="text-sm font-normal text-base-content/60 ml-2">${tradePeriod}</span>
 </h3>
@@ -121,8 +121,8 @@ ${historyTitle}
 `)
 @template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 <div class="text-xs text-base-content/60 mb-1">${realizedProfitLabel}</div>
-<div class="text-xl font-semibold ${rpPositive ? "text-profit" : "text-loss"} amount-value">
-${StockFormatUtil.displayWon(safeRp) > 0 ? "+" : ""}&#x20A9;${df.format(safeRp)}
+<div class="text-xl font-semibold ${StockFormatUtil.amountTone(safeRp)} amount-value">
+${safeRp.signum() == 0 ? "" : (rpPositive ? "+" : "-")}&#x20A9;${df.format(safeRp.abs())}
 </div>
 <div class="text-xs text-base-content/60 mt-1">${sellCountPageLabel}</div>
 `)

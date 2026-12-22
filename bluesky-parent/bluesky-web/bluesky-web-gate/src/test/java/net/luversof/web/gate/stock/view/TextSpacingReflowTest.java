@@ -40,12 +40,6 @@ class TextSpacingReflowTest {
   }
 
   @Test
-  void 시뮬레이터_도구_배지는_줄바꿈을_허용한다() throws IOException {
-    String tag = tagContaining(read("stock/simulator.jte"), "${toolTitle}");
-    assertThat(tag).contains("badge").contains("whitespace-normal").contains("h-auto");
-  }
-
-  @Test
   void 출처_가져오기_버튼은_줄바꿈을_허용한다() throws IOException {
     String html = read("stock/fragments/monthlyDividendReference.jte");
     int form = html.indexOf("/payout/import/source\"");

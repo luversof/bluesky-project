@@ -34,7 +34,7 @@
 			@template._components.emptyState(message = MessageUtil.getMessage("stock.dividend.calendar.empty"), boxed = true, action = @`<a href="/stock/admin?tab=monthly-reference" class="btn btn-sm btn-outline">${MessageUtil.getMessage("stock.page.dividend.tab.monthly.reference")}</a>`)
 		</div>
 	@else
-		<p class="mt-1 text-xs text-base-content/60" data-upcoming-desc>${MessageUtil.getMessage("stock.dividend.upcoming.desc")}</p>
+		<p class="mt-1 text-xs text-base-content/60" data-upcoming-desc>${MessageUtil.getMessage("stock.dividend.upcoming.desc")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.upcoming.desc.tip"))</p>
 		<%-- 스냅샷은 사람이 갱신해야 하고 종목마다 시점이 달라 실제로 뒤처진다(실측 2026-08-22: 최대 33 일). --%>
 		@if(asOfOldest != null)
 			<div class="mt-1 text-xs text-base-content/60">

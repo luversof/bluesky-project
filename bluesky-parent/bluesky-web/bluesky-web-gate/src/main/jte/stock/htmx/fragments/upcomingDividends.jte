@@ -46,6 +46,7 @@
 	<div class="flex flex-wrap justify-between items-center gap-2 mb-2">
 		<div class="flex flex-wrap items-center gap-2 min-w-0">
 			<h2 class="card-title m-0 shrink-0 max-sm:shrink max-sm:min-w-0 max-sm:break-keep">${titleLabel}</h2>
+			@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.summary.upcoming.tip"))
 			@if(hasWindow)
 			<%-- 아주 좁은 화면에서는 줄바꿈을 허용한다. nowrap + shrink-0 이면 이 배지가 카드의 최소 폭을
 				 라벨 길이만큼 밀어 화면 밖으로 나간다(실측: 영어 320px 에서 29px). --%>
@@ -85,8 +86,8 @@
 	     예정 N)으로 읽혔다(2026-10-01 자율 점검) - 어느 날 몫인지 적고 "/ 월" 은 뺀다. --%>
 	@if(hasSnapshots)
 	<div class="text-right leading-tight tabular-nums mb-2">
-		<div class="font-mono font-semibold text-dividend amount-value tooltip" data-window-latest-total data-tip="${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(windowLatestTotal))}"><span class="mr-1 text-2xs font-normal text-base-content/60" data-window-latest-label>${nextPayDateLabel != null && !nextPayDateLabel.isBlank() ? StockViewSupport.msg("stock.summary.upcoming.window.latest", nextPayDateLabel) : latestLabel}</span>${String.format("%,d", StockFormatUtil.displayWon(windowLatestTotal))}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(windowLatestTotal)), visible = String.format("%,d", StockFormatUtil.displayWon(windowLatestTotal)))</div>
-		<div class="font-mono text-2xs text-base-content/60 amount-value tooltip" data-window-average-total data-tip="${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(windowTotal))}">${avgLabel} ${String.format("%,d", StockFormatUtil.displayWon(windowTotal))}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(windowTotal)), visible = String.format("%,d", StockFormatUtil.displayWon(windowTotal)))</div>
+		<div class="font-mono font-semibold text-dividend amount-value tooltip" data-window-latest-total data-tip="${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(windowLatestTotal))}"><span class="mr-1 font-sans text-2xs font-normal text-base-content/60" data-window-latest-label>${nextPayDateLabel != null && !nextPayDateLabel.isBlank() ? StockViewSupport.msg("stock.summary.upcoming.window.latest", nextPayDateLabel) : latestLabel}</span>${String.format("%,d", StockFormatUtil.displayWon(windowLatestTotal))}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(windowLatestTotal)), visible = String.format("%,d", StockFormatUtil.displayWon(windowLatestTotal)))</div>
+		<div class="font-mono text-2xs text-base-content/60 amount-value tooltip" data-window-average-total data-tip="${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(windowTotal))}"><span class="font-sans">${avgLabel}</span> ${String.format("%,d", StockFormatUtil.displayWon(windowTotal))}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(windowTotal)), visible = String.format("%,d", StockFormatUtil.displayWon(windowTotal)))</div>
 	</div>
 	<div class="space-y-1">
 		!{int upcomingRank = 1;}

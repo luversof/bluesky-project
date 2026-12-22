@@ -167,6 +167,9 @@ class DividendYieldTermHintRenderTest {
     // 11 번: 연 수익률 머리글을 배당금(세후) 머리글로 합쳤다 - 그 밑줄이 연 수익률 뜻을 띄운다(시험 모델의 라벨은 키 이름 그대로).
     expected.put("netAmountLabel", annualized);
     expected.put(
+        "taxableAmountLabel",
+        htmlAttribute(message("stock.dividend.yield.term.taxable.amount.desc")));
+    expected.put(
         escapedText(message("stock.dividend.yield.column.realized.profit")),
         htmlAttribute(message("stock.dividend.yield.term.realized.profit.desc")));
     expected.put(
@@ -194,7 +197,8 @@ class DividendYieldTermHintRenderTest {
     // 같은 날 최고 효율 카드 둘의 평균 투입원금 밑줄은 현재 평가금액(설명이 필요 없는 말)으로 바뀌었다 - 23 - 2.
     // 10 번: 두 표의 평가 손익 · 합산 손익 머리글 밑줄 +4.
     // 12 번: 두 표의 실현 손익 머리글 +2.
-    assertThat(labels).as("밑줄 용어 수").hasSize(27);
+    // 2026-12-22: 과세 금액 머리글 셋(연도별 1 · 두 표 2) +3.
+    assertThat(labels).as("밑줄 용어 수").hasSize(30);
     assertThat(labels)
         .contains(
             escapedText(message("stock.dividend.yield.column.daily.average.invested.capital")),
@@ -219,7 +223,7 @@ class DividendYieldTermHintRenderTest {
           .isNotBlank()
           .isEqualTo(matcher.group(3));
     }
-    assertThat(count).isEqualTo(27);
+    assertThat(count).isEqualTo(30);
   }
 
   /** 공용 조각이 호출한 자리에 개행을 끼우면 "라벨 값" 사이 모양이 바뀐다(srExact 에서 실제로 있었다). */

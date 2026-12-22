@@ -97,7 +97,7 @@
 
 				<%-- 다음 거래일 예측(사용자 요청 2026-11-27): 가장 최근 기준일의 회차를 모두, 늦게 만든 것부터. 아무 때나 돌린 회차가 쌓인다. --%>
 				@if(upcoming != null && !upcoming.runs().isEmpty())
-					@template._components.ui.tableCard(title = StockViewSupport.msg("stock.analysis.upcoming.title", String.valueOf(upcoming.targetDate()), String.valueOf(upcoming.baseDate())), label = MessageUtil.getMessage("stock.analysis.upcoming.aria"), note = MessageUtil.getMessage("stock.analysis.upcoming.note"), bodyClass = "p-4", cssClass = "", head = @`
+					@template._components.ui.tableCard(title = StockViewSupport.msg("stock.analysis.upcoming.title", String.valueOf(upcoming.targetDate()), String.valueOf(upcoming.baseDate())), label = MessageUtil.getMessage("stock.analysis.upcoming.aria"), help = MessageUtil.getMessage("stock.analysis.upcoming.note"), bodyClass = "p-4", cssClass = "", head = @`
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.col.runTime")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.slot")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.version")}</th>
@@ -127,7 +127,7 @@
 
 				<%-- 시점별 적중(2026-11-27): 고른 버전 · 기간에서 언제 돌린 예측이 얼마나 맞나. 장중은 장이 열린 뒤 만든 늦은 예측. --%>
 				@if(slotHits != null && !slotHits.isEmpty())
-					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.slotHits.title"), note = MessageUtil.getMessage("stock.analysis.slotHits.note"), bodyClass = "p-4", cssClass = "", head = @`
+					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.slotHits.title"), help = MessageUtil.getMessage("stock.analysis.slotHits.note"), bodyClass = "p-4", cssClass = "", head = @`
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.slot")}</th>
 									<th scope="col" class="text-right">D+1</th>
 									<th scope="col" class="text-right">D+5</th>
@@ -144,7 +144,7 @@
 
 				<%-- 일자별 적중(사용자 요청 2026-11-20): 기준일마다 그날 회차(운영 회차 우선)의 D+1 · D+5 가 맞았는지. 위에 기간 안 적중 수를 센다. --%>
 				<div id="analysis-daily">
-				@template._components.card(title = "live".equals(dailyVersion) ? MessageUtil.getMessage("stock.analysis.daily.title.live") : StockViewSupport.msg("stock.analysis.daily.title.version", dailyVersion), bodyClass = "p-4", cssClass = "", body = @`
+				@template._components.card(title = "live".equals(dailyVersion) ? MessageUtil.getMessage("stock.analysis.daily.title.live") : StockViewSupport.msg("stock.analysis.daily.title.version", dailyVersion), help = MessageUtil.getMessage("stock.analysis.daily.note"), bodyClass = "p-4", cssClass = "", body = @`
 						@if(daily == null || daily.isEmpty())
 							<p class="text-sm opacity-70">${MessageUtil.getMessage("stock.analysis.empty")}</p>
 						@else
@@ -157,7 +157,7 @@
 							@if(dailyHits != null && confidenceCuts != null && confidenceCuts.size() > 1)
 								<div class="overflow-x-auto mb-4">
 									<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.cut.title")}">
-										<caption class="text-left text-sm font-semibold">${MessageUtil.getMessage("stock.analysis.cut.title")}</caption>
+										<caption class="text-left text-sm font-semibold">${MessageUtil.getMessage("stock.analysis.cut.title")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.analysis.cut.note"))</caption>
 										<thead><tr>
 											<th scope="col">${MessageUtil.getMessage("stock.analysis.cut.col.min")}</th>
 											<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.cut.col.d1")}</th>
@@ -176,7 +176,6 @@
 											@endfor
 										</tbody>
 									</table>
-									<p class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.analysis.cut.note")}</p>
 								</div>
 							@endif
 							<div class="overflow-x-auto">
@@ -225,15 +224,13 @@
 									targetSelector = "#analysis-daily",
 									pageParam = "dailyPage")
 							@endif
-							<p class="mt-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.analysis.daily.note")}</p>
 						@endif
 				`)
 				</div>
 
 				<%-- 같은 날짜 버전 비교(사용자 요청 2026-11-21): 새 버전으로 예전 날짜를 다시 분석한 재분석 회차와 그날의 예전 버전을 나란히 놓고, 같은 날짜끼리만 적중을 센다. 재분석은 아침 작업이 새 버전마다 지난 60 거래일을 하루 10일씩 돌린다. --%>
 				@if(versionCompare != null && !versionCompare.rows().isEmpty())
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.compare.title"), bodyClass = "p-4", cssClass = "", intro = @`
-						<p class="text-xs text-base-content/60 mb-3">${MessageUtil.getMessage("stock.analysis.compare.note")}</p>
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.compare.title"), help = MessageUtil.getMessage("stock.analysis.compare.note"), bodyClass = "p-4", cssClass = "", intro = @`
 						@if(!versionCompare.vsNewest().isEmpty())
 							<ul class="text-sm font-semibold mb-3 space-y-1">
 								@for(var h : versionCompare.vsNewest())
@@ -296,9 +293,7 @@
 
 				<%-- 장전가 그림자 집계(사용자 요청 2026-11-21): NXT 08:49 가격 방향으로 D+1 을 예측한 셈 치고 채점한다. 표본 밖(2026-11-24 ~)에서도 운영보다 나은지 본다. 예측을 저장하지 않는다. --%>
 				@if(summary.premarketShadow() != null && !summary.premarketShadow().isEmpty())
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.shadow.title"), bodyClass = "p-4", cssClass = "", intro = @`
-						<p class="text-xs text-base-content/60 mb-3">${MessageUtil.getMessage("stock.analysis.shadow.note")}</p>
-				`, head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.shadow.title"), help = MessageUtil.getMessage("stock.analysis.shadow.note"), bodyClass = "p-4", cssClass = "", head = @`
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.shadow.col.period")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.shadow.col.band")}</th>
 									<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.shadow.col.days")}</th>
@@ -320,8 +315,7 @@
 
 				<%-- 버전 기록(사용자 요청 2026-11-21): 버전마다 바꾼 것 · 리플레이 결과 · 판단, 그리고 다음 개선 후보. 내용은 api-stock resources/analysis/releases.json. --%>
 				@if(releases != null && releases.releases() != null && !releases.releases().isEmpty())
-				@template._components.card(title = MessageUtil.getMessage("stock.analysis.release.title"), bodyClass = "p-4", cssClass = "", body = @`
-						<p class="text-xs text-base-content/60 mb-3">${MessageUtil.getMessage("stock.analysis.release.note")}</p>
+				@template._components.card(title = MessageUtil.getMessage("stock.analysis.release.title"), help = MessageUtil.getMessage("stock.analysis.release.note"), bodyClass = "p-4", cssClass = "", body = @`
 							<div class="overflow-x-auto">
 								<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.release.title")}">
 									<thead><tr>

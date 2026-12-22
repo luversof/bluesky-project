@@ -19,7 +19,7 @@
      stockNameById: 주면 종목 열을 더한다(계좌 상세 - 여러 종목이 섞인다). 이때 좁은 화면에서는 단가를 숨겨 열 수를 맞춘다. --%>
 <%-- 매매 내역 --%>
 <div>
-	<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.page.trade.title")}</h2>
+	<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.page.trade.title")}</h2>
 	@if(trades == null || trades.isEmpty())
 		<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
 		     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
@@ -35,7 +35,7 @@
 						<th scope="col" class="text-right ${stockNameById != null ? "hidden sm:table-cell" : ""}">${MessageUtil.getMessage("stock.item.detail.col.price")}</th>
 						<th scope="col" class="text-right">${MessageUtil.getMessage("stock.item.detail.col.amount")}</th>
 						<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.item.detail.col.fees")}</th>
-						<th scope="col" class="text-right">${MessageUtil.getMessage("stock.profit.realized")}</th>
+						@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.profit.realized"), tip = MessageUtil.getMessage("stock.summary.tip.realized"))
 		`, rows = @`
 					@for(TradeResponse trade : trades)
 						!{boolean isBuy = trade.type() == TradeType.BUY;}

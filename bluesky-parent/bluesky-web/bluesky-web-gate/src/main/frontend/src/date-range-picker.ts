@@ -134,7 +134,7 @@ function restoredRangeAlreadyShown(
 	);
 }
 
-type PickerRange = { start?: string | null; end?: string | null; mode?: string | null };
+type PickerRange = { start?: string | null; end?: string | null; mode?: string | null; savedOn?: string | null };
 
 /**
  * 초기화 때 어느 기간을 쓸지. 조각(current)은 페이지가 hx-include 로 보낸 전역 기간, 또는 URL 쿼리가 덮어쓴 기간으로 이미
@@ -180,11 +180,17 @@ function firstVisitRange(current: PickerRange | null): InitialRange | null {
  * 저장된 '이번달(mtd)'·'올해(ytd)' 를 오늘 기준 날짜로 다시 맞춘다. 저장값의 날짜는 고른 날의 것이라,
  * 다음 날 열면 어제까지로 보였다(프리셋을 다시 눌러야 했다). 두 모드는 늘 '오늘까지' 다 - 이동하면 모드가 "1"·"12" 로 바뀐다.
  * '전체(all)' 는 날짜가 비어 있어 그대로 맞다.
+ * 개월 수(1 · 3 · 6 · 12 · 36)는 이동한 구간도 같은 모드라 저장한 날(savedOn)까지였던 것만 다시 맞춘다
+ * (실측 2026-12-22: 12-03 에 고른 '1년' 이 눌린 채 12-03 까지만 보였다). savedOn 이 없는 옛 저장값은 그대로 둔다.
  */
 function rollPresetRange<T extends PickerRange>(stored: T, todayStr: string): T {
 	if (!stored || !/^\d{4}-\d{2}-\d{2}$/.test(todayStr)) return stored;
 	if (stored.mode === "mtd") return { ...stored, start: todayStr.slice(0, 8) + "01", end: todayStr };
 	if (stored.mode === "ytd") return { ...stored, start: todayStr.slice(0, 5) + "01-01", end: todayStr };
+	if (/^[1-9]\d*$/.test(stored.mode || "") && stored.end && stored.end === stored.savedOn) {
+		const start = addDays(addMonthsClamped(parseLocalDate(todayStr), -Number(stored.mode)), 1);
+		return { ...stored, start: fmtDate(start), end: todayStr };
+	}
 	return stored;
 }
 
@@ -545,7 +551,7 @@ const activeClass = () => cfg.activeClass || "btn-primary";
 				if (cfg.globalKey && typeof localStorage !== "undefined") {
 					localStorage.setItem(
 						cfg.globalKey,
-						JSON.stringify({ start: startStr, end: endStr, mode: modeStr, timeZone: tz }),
+						JSON.stringify({ start: startStr, end: endStr, mode: modeStr, timeZone: tz, savedOn: fmtDate(new Date()) }),
 					);
 				}
 			} catch (e) {}
@@ -606,6 +612,7 @@ const activeClass = () => cfg.activeClass || "btn-primary";
 									end: endStr || "",
 									mode: modeStr || "",
 									timeZone: tz || "",
+									savedOn: fmtDate(new Date()),
 								}),
 							);
 						}
@@ -677,6 +684,7 @@ const activeClass = () => cfg.activeClass || "btn-primary";
 										end: endStr || "",
 										mode: modeStr || "",
 										timeZone: tz2 || "",
+										savedOn: fmtDate(new Date()),
 									}),
 								);
 							}

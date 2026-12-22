@@ -52,7 +52,9 @@ class RealizedBasisNoteTest {
     String template = read(TEMPLATE);
 
     assertThat(template).contains("MessageUtil.getMessage(\"stock.realized.basis.note\")");
-    assertThat(count(template, "${realizedBasisNote}")).as("계좌별·종목별 두 표에 각각 있어야 한다").isEqualTo(2);
+    assertThat(count(template, "tip = realizedBasisNote"))
+        .as("계좌별·종목별 두 표에 각각 있어야 한다")
+        .isEqualTo(2);
   }
 
   @Test

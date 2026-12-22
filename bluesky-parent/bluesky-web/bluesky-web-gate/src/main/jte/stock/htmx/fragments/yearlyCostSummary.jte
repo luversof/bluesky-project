@@ -32,7 +32,7 @@
 @if(yearlyCosts != null && !yearlyCosts.isEmpty())
 	@template._components.card(cssClass = "mb-4", bodyClass = "gap-3", body = @`
 			<div class="space-y-1">
-				<h3 class="card-title">${title}</h3>
+				<h3 class="card-title section-title">${title}</h3>
 				<p class="text-xs text-base-content/60">${description}</p>
 			</div>
 			<div class="overflow-x-auto">
@@ -40,12 +40,12 @@
 					<thead>
 						<tr>
 							<th scope="col">${yearLabel}</th>
-							<th scope="col" class="text-right">${realizedLabel}</th>
+							@template.stock.htmx.fragments.components.numberHeader(label = realizedLabel, tip = MessageUtil.getMessage("stock.summary.tip.realized"))
 							<th scope="col" class="text-right">${feeLabel}</th>
-							<th scope="col" class="text-right">${tradeTaxLabel}</th>
+							@template.stock.htmx.fragments.components.numberHeader(label = tradeTaxLabel, tip = MessageUtil.getMessage("stock.asset.growth.cost.tip.trade.tax"))
 							<th scope="col" class="text-right">${grossLabel}</th>
-							<th scope="col" class="text-right">${taxableLabel}</th>
-							<th scope="col" class="text-right">${withholdingLabel}</th>
+							@template.stock.htmx.fragments.components.numberHeader(label = taxableLabel, tip = MessageUtil.getMessage("stock.dividend.yield.term.taxable.amount.desc"))
+							@template.stock.htmx.fragments.components.numberHeader(label = withholdingLabel, tip = MessageUtil.getMessage("stock.asset.growth.cost.tip.dividend.tax"))
 							<th scope="col" class="text-right">${netLabel}</th>
 						</tr>
 					</thead>

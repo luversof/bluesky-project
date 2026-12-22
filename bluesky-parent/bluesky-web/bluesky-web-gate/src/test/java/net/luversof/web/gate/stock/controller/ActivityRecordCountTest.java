@@ -127,14 +127,13 @@ class ActivityRecordCountTest {
   }
 
   @Test
-  void 전체_활동_건수는_매매와_배당의_합이다() throws IOException {
+  void 화면은_묶인_줄_수를_건수로_쓰지_않는다() throws IOException {
     String template =
         Files.readString(
             Path.of("src/main/jte/stock/htmx/fragments/activityList.jte"), StandardCharsets.UTF_8);
 
     assertThat(template)
-        .as("묶인 줄 수(activities.size())를 쓰면 바로 아래 매매·배당 건수와도 어긋난다 (실측: 310 vs 258+202)")
-        .contains("countMessage.apply(buyCount + sellCount + dividendCount)")
+        .as("묶인 줄 수(activities.size())를 쓰면 매매·배당 화면의 건수와 어긋난다 (실측: 310 vs 258+202)")
         .doesNotContain("countMessage.apply(activities != null ? activities.size() : 0)");
   }
 }

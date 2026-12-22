@@ -90,9 +90,9 @@ class ActivityChartSplitTest {
     assertThat(source)
         .as("배당 차트는 부호 없이, 손익 차트는 부호와 함께 그린다")
         .contains("activityChartDividend,")
-        .contains("}, false);")
+        .contains("}, false, ")
         .contains("activityChartRealized,")
-        .contains("}, true);");
+        .contains("}, true, ");
   }
 
   /**

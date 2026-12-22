@@ -181,7 +181,7 @@
 	@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 		<div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
 			<div class="space-y-2">
-				<h2 class="text-lg font-semibold">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.title")}</h2>
+				<h2 class="section-title">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.title")}</h2>
 				<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.desc")}</p>
 				<p class="text-xs leading-5 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.selection.desc")}</p>
 			</div>
@@ -421,7 +421,7 @@
 											<a href="${referenceListBaseUrl}&profileSort=display-order&profileDirection=${displayOrderSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.display.order")}
 												@if("display-order".equals(profileSortValue))
-													<span class="ml-1 text-xs uppercase text-base-content/60" aria-hidden="true">${profileDirectionValue}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
 												@endif
 											</a>
 										</th>
@@ -429,15 +429,15 @@
 											<a href="${referenceListBaseUrl}&profileSort=symbol&profileDirection=${symbolSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.simulator.monthly.form.field.symbol")}
 												@if("symbol".equals(profileSortValue))
-													<span class="ml-1 text-xs uppercase text-base-content/60" aria-hidden="true">${profileDirectionValue}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
 												@endif
 											</a>
 										</th>
-										<th scope="col" aria-sort="${"payout-window".equals(profileSortValue) ? ("asc".equals(profileDirectionValue) ? "ascending" : "descending") : "none"}">
+										<th scope="col" data-keep-words aria-sort="${"payout-window".equals(profileSortValue) ? ("asc".equals(profileDirectionValue) ? "ascending" : "descending") : "none"}">
 											<a href="${referenceListBaseUrl}&profileSort=payout-window&profileDirection=${payoutWindowSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window")}
 												@if("payout-window".equals(profileSortValue))
-													<span class="ml-1 text-xs uppercase text-base-content/60" aria-hidden="true">${profileDirectionValue}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
 												@endif
 											</a>
 										</th>
@@ -445,15 +445,15 @@
 											<a href="${referenceListBaseUrl}&profileSort=source-url&profileDirection=${sourceUrlSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.source.url")}
 												@if("source-url".equals(profileSortValue))
-													<span class="ml-1 text-xs uppercase text-base-content/60" aria-hidden="true">${profileDirectionValue}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
 												@endif
 											</a>
 										</th>
-										<th scope="col" aria-sort="${"last-verified-date".equals(profileSortValue) ? ("asc".equals(profileDirectionValue) ? "ascending" : "descending") : "none"}">
+										<th scope="col" data-keep-words aria-sort="${"last-verified-date".equals(profileSortValue) ? ("asc".equals(profileDirectionValue) ? "ascending" : "descending") : "none"}">
 											<a href="${referenceListBaseUrl}&profileSort=last-verified-date&profileDirection=${lastVerifiedDateSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.last.verified.date")}
 												@if("last-verified-date".equals(profileSortValue))
-													<span class="ml-1 text-xs uppercase text-base-content/60" aria-hidden="true">${profileDirectionValue}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
 												@endif
 											</a>
 										</th>
@@ -461,16 +461,16 @@
 											<a href="${referenceListBaseUrl}&profileSort=latest-record-date&profileDirection=${latestRecordDateSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.latest.record.date")}
 												@if("latest-record-date".equals(profileSortValue))
-													<span class="ml-1 text-xs uppercase text-base-content/60" aria-hidden="true">${profileDirectionValue}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
 												@endif
 											</a>
 										</th>
 										<%-- 이 칸만 aria-sort 가 없었다(나머지 다섯은 있음) - 낭독기가 정렬 가능/현재 상태를 못 듣는다(실측 2026-09-21). --%>
-										<th scope="col" aria-sort="${"active".equals(profileSortValue) ? ("asc".equals(profileDirectionValue) ? "ascending" : "descending") : "none"}">
+										<th scope="col" data-keep-words aria-sort="${"active".equals(profileSortValue) ? ("asc".equals(profileDirectionValue) ? "ascending" : "descending") : "none"}">
 											<a href="${referenceListBaseUrl}&profileSort=active&profileDirection=${activeSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.active")}
 												@if("active".equals(profileSortValue))
-													<span class="ml-1 text-xs uppercase text-base-content/60" aria-hidden="true">${profileDirectionValue}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
 												@endif
 											</a>
 										</th>

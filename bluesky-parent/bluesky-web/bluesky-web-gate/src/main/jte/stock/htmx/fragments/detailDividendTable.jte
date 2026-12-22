@@ -20,7 +20,7 @@
 <%-- 계좌 · 종목 상세의 배당 내역 표(2026-12-13 하나로). stockNameById: 주면 종목 열을 더한다(계좌 상세). --%>
 <%-- 배당 내역 --%>
 <div>
-	<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.page.dividend.title")}</h2>
+	<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.page.dividend.title")}</h2>
 	@if(dividends == null || dividends.isEmpty())
 		<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
 		     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>

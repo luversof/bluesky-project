@@ -126,3 +126,24 @@ test("두께는 언제나 장치 픽셀 정수다", () => {
 		assert.ok(width * dpr >= 1);
 	}
 });
+
+// 실측 2026-12-22: 매매 화면 제목은 "연도별 매매 금액" 인데 위 구역 막대에는 "월별 매매 금액" 이 남아 있었다.
+test("제목을 바꾸면 구역 막대의 같은 칸도 바뀐다", () => {
+	const { setSectionTitle } = globalThis.window.__monthlyChartInternals;
+	const link = { textContent: "월별" };
+	const before = globalThis.document.querySelector;
+	globalThis.document.querySelector = (selector) =>
+		selector === '[data-page-section-nav] a[href="#page-section-2"]' ? link : null;
+	try {
+		const heading = { id: "page-section-2", textContent: "월별" };
+		setSectionTitle(heading, "연도별");
+		assert.equal(heading.textContent, "연도별");
+		assert.equal(link.textContent, "연도별");
+		// 막대가 없는 짧은 화면에서는 제목만 바뀐다.
+		const alone = { id: "", textContent: "월별" };
+		setSectionTitle(alone, "연도별");
+		assert.equal(alone.textContent, "연도별");
+	} finally {
+		globalThis.document.querySelector = before;
+	}
+});

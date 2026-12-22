@@ -40,7 +40,7 @@
 				</span>
 			@endfor
 		</div>
-		<p class="mt-1 text-xs text-base-content/60" data-record-buyby-note>${MessageUtil.getMessage("stock.monthly.etf.buyby.note")}@if(anyUncovered) ${MessageUtil.getMessage("stock.monthly.etf.buyby.uncovered")}@endif</p>
+		<p class="mt-1 text-xs text-base-content/60" data-record-buyby-note>${MessageUtil.getMessage("stock.monthly.etf.buyby.note")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.buyby.note.tip"))@if(anyUncovered) ${MessageUtil.getMessage("stock.monthly.etf.buyby.uncovered")}@endif</p>
 	</section>
 	@endif
 @endif

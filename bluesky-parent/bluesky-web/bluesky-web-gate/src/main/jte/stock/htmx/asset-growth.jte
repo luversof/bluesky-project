@@ -211,13 +211,9 @@
 			@else
 				<%-- 이 화면도 평가액을 보여 주므로 그 값이 어느 날 종가 기준인지 적는다
 				     (실측 2026-09-11: 평가값을 보여 주는 여섯 화면 중 여기와 월배당 탭만 빠져 있었다). --%>
-				<p class="min-w-0 text-xs text-base-content/60">
-					<span>📈 ${chartDescriptionLabel} &bull;</span>
-					@if(priceBasisDate != null)
-					!{String priceBasisMessage = StockPriceBasisUtil.basisMessage(priceBasisIntradayTime); int priceBasisAt = priceBasisMessage.indexOf("{0}");}<span>${priceBasisAt >= 0 ? priceBasisMessage.substring(0, priceBasisAt) : priceBasisMessage + " "}<span class="whitespace-nowrap date-whole">${priceBasisDate.toString()}</span>${priceBasisAt >= 0 ? priceBasisMessage.substring(priceBasisAt + 3) : ""} &bull;</span>
-					@endif
-					<span class="inline-block text-info">${clickDateHoldingsLabel}</span>
-				</p>
+				@if(priceBasisDate != null)
+				<p class="min-w-0 text-xs text-base-content/60">!{String priceBasisMessage = StockPriceBasisUtil.basisMessage(priceBasisIntradayTime); int priceBasisAt = priceBasisMessage.indexOf("{0}");}<span>${priceBasisAt >= 0 ? priceBasisMessage.substring(0, priceBasisAt) : priceBasisMessage + " "}<span class="whitespace-nowrap date-whole">${priceBasisDate.toString()}</span>${priceBasisAt >= 0 ? priceBasisMessage.substring(priceBasisAt + 3) : ""}</span></p>
+				@endif
 				<%-- 요약은 시리즈와 같은 호출에서 이미 계산돼 왔으므로 별도 요청 없이 바로 렌더한다. --%>
 				@template.stock.htmx.fragments.assetGrowthPeriodReturnSummary(
 					fromDate = startLocal != null ? startLocal.toString() : "",
@@ -245,11 +241,20 @@
 					troughValue = troughValue,
 					troughValueDate = troughValueDate
 				)
-				@template.stock.htmx.fragments.components.chartScaleToggle(canvasId = "assetGrowthChart")
+				<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+					<h2 class="section-title">${MessageUtil.getMessage("stock.asset.growth.chart.title")}</h2>
+					@template._components.ui.infoTip(desc = chartDescriptionLabel)
+					<span class="text-xs text-base-content/60">${clickDateHoldingsLabel}</span>
+					<div class="ml-auto">@template.stock.htmx.fragments.components.chartScaleToggle(canvasId = "assetGrowthChart")</div>
+				</div>
 				<div class="chart-box chart-box-full w-full relative h-[300px] sm:h-[450px]">
 					<canvas id="assetGrowthChart" role="img" aria-label="${MessageUtil.getMessage("stock.page.asset.growth.title")}" class="amount-chart"></canvas>
 				</div>
-				<p class="text-xs text-base-content/60 text-center py-1">💰 ${profitAnalysisLabel} &mdash; <span aria-hidden="true" style="color:${assetGrowthRealizedSwatch}">■</span> ${cumulativeRealizedDatasetLabel} + <span aria-hidden="true" style="color:${assetGrowthDividendSwatch}">■</span> ${cumulativeDividendLabel} = ${cumulativeTotalDatasetLabel}</p>
+				<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+					<h2 class="section-title">${profitAnalysisLabel}</h2>
+					@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.asset.growth.profit.analysis.tip"))
+					<span class="text-xs text-base-content/60"><span aria-hidden="true" style="color:${assetGrowthRealizedSwatch}">■</span> ${cumulativeRealizedDatasetLabel} + <span aria-hidden="true" style="color:${assetGrowthDividendSwatch}">■</span> ${cumulativeDividendLabel} = ${cumulativeTotalDatasetLabel}</span>
+				</div>
 				<div class="chart-box w-full h-[250px]">
 					<canvas id="dividendChart" role="img" aria-label="${profitAnalysisLabel}" class="amount-chart"></canvas>
 				</div>
@@ -292,7 +297,7 @@
 				<%-- 기간별 손익 - 달 단위로 쪼갠 성과. '연도별 성과' 는 해 단위라, 짧은 구간을 고르면
 					 한 줄로 끝나 아무것도 말해 주지 않는다(실측 2026-09-01 '올해': 연도별 1행 vs 월별 8행). --%>
 				<div id="assetGrowthPanel-breakdown" role="tabpanel" data-panel-group="assetGrowthTables" data-panel="breakdown">
-					@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = periodBreakdownNote)
+					@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = periodBreakdownNote, titleClass = "card-title")
 				</div>
 
 				<%-- 종목별 기여 - 같은 기간 손익을 시간이 아니라 종목으로 쪼갠 것이다.
@@ -379,6 +384,7 @@
 			rangeMin: '${rangeMinLabel}',
 			rangeMaxGap: '${rangeMaxGapLabel}',
 			rangeMinGap: '${rangeMinGapLabel}',
+			noHoldings: '${MessageUtil.getMessage("stock.message.no.holdings")}',
 			clickTradeHistory: '${clickTradeHistoryLabel}',
 			tradeCount: '${tradeCountLabel}',
 			dailyRealizedProfit: '${dailyRealizedProfitLabel}',

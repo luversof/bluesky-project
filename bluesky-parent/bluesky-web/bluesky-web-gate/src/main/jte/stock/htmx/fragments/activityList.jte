@@ -18,6 +18,7 @@
 @import java.util.ArrayList
 @import java.util.Arrays
 @import java.util.Map
+@import java.util.Objects
 @import java.util.TreeMap
 @import java.util.function.Function
 @import net.luversof.web.gate.stock.controller.StockTradeHtmxController
@@ -61,14 +62,12 @@
 	String stockLabel = MessageUtil.getMessage("common.label.stock");
 	String buyLabel = MessageUtil.getMessage("stock.trade.label.buy");
 	String sellLabel = MessageUtil.getMessage("stock.trade.label.sell");
-	String tradeLabel = MessageUtil.getMessage("stock.activity.label.trade");
 	String dividendLabel = MessageUtil.getMessage("stock.activity.label.dividend");
 	String realizedProfitLabel = MessageUtil.getMessage("stock.profit.realized");
 	String dividendChartTitle = MessageUtil.getMessage("stock.activity.chart.dividend.title");
 	String realizedChartTitle = MessageUtil.getMessage("stock.activity.chart.realized.title");
 	String tradeStatusLabel = MessageUtil.getMessage("stock.activity.card.trade.status");
 	String dividendReceivedLabel = MessageUtil.getMessage("stock.activity.card.dividend.received");
-	String totalActivityLabel = MessageUtil.getMessage("stock.activity.card.total.activity");
 	// 이 목록은 기간이 걸린다. 대시보드의 "최근 활동" 카드는 기간을 안 받으므로 그쪽 문구(no.data)는 그대로 둔다.
 		String noActivityDataLabel = MessageUtil.getMessage("stock.activity.message.no.period.data");
 	String dateLabel = MessageUtil.getMessage("common.label.date");
@@ -155,7 +154,7 @@
 				</div>
 				<div class="flex gap-4 text-xs text-base-content/60">
 					<span>${buyLabel} <span class="font-medium text-base-content/70" data-activity-kind="buy-count">${countMessage.apply(buyCount)}</span></span>
-					<span>${sellLabel} <span class="font-medium amount-value" data-activity-kind="sell-amount">₩${df.format(safeSell)}</span> <span class="text-base-content/70" data-activity-kind="sell-count">${countMessage.apply(sellCount)}</span></span>
+					<span>${sellLabel} <span class="font-medium amount-value" data-activity-kind="sell-amount">₩${df.format(safeSell)}</span> · <span class="text-base-content/70" data-activity-kind="sell-count">${countMessage.apply(sellCount)}</span></span>
 				</div>
 		`)
 
@@ -168,17 +167,17 @@
 				<div class="text-xs text-base-content/60" data-activity-kind="dividend-count">${countMessage.apply(dividendCount)}</div>
 		`)
 
-		<%-- Card 3: 전체 활동 --%>
+		<%-- Card 3: 실현 손익. 예전 "활동 합계"(건수)는 앞 두 카드의 건수를 더한 값뿐이었다(2026-12-22). 매매 화면의 실현 손익 카드와 같은 값이다. --%>
+		!{
+			BigDecimal realizedSum = activities == null ? BigDecimal.ZERO : activities.stream()
+				.map(Activity::realizedProfit).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+		}
 		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
-				<div class="text-xs text-base-content/60 mb-1">${totalActivityLabel}</div>
-				<%-- activities.size() 는 (날짜·유형·종목·매매구분) 으로 묶인 '줄' 수다. 그걸 "건" 으로 쓰면 바로 아래
-				     매매·배당 건수와도, 매매/배당 화면과도 어긋난다 - 실측 2026-09-10: 전체 310 인데 매매 258 + 배당 202 = 460.
-				     묶이기 전 원본 건수(recordCount)를 더한다. --%>
-				<div class="text-xl font-semibold" data-activity-kind="total-count">${countMessage.apply(buyCount + sellCount + dividendCount)}</div>
-				<div class="flex gap-4 text-xs text-base-content/60 mt-1">
-					<span>${tradeLabel} <span class="font-medium text-base-content/70" data-activity-kind="trade-count">${countMessage.apply(buyCount + sellCount)}</span></span>
-					<span>${dividendLabel} <span class="font-medium text-base-content/70" data-activity-kind="total-dividend-count">${countMessage.apply(dividendCount)}</span></span>
+				<div class="text-xs text-base-content/60 mb-1 flex items-center gap-1">
+					<span>${realizedProfitLabel}</span>
+					@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.realized.tooltip.source"))
 				</div>
+				<div class="text-xl font-semibold ${StockFormatUtil.amountTone(realizedSum)} amount-value" data-activity-kind="realized-amount">${realizedSum.signum() == 0 ? "" : (realizedSum.signum() > 0 ? "+" : "-")}₩${df.format(realizedSum.abs())}</div>
 		`)
 	</div>
 
@@ -223,7 +222,10 @@
 		}
 		// 빈 달도 칸을 두고 60 개월이 넘으면 해 단위(매매 화면 월별 막대와 같은 규칙, 2026-10-27) - ActivityChartBuckets.
 		String activityChartDataJs = ActivityChartBuckets.js(monthlyChartAmounts)
-			+ "var activityChartSeriesLabels=" + ChartSeriesJs.stringArray(Arrays.asList(dividendLabel, realizedProfitLabel)) + ";";
+			+ "var activityChartSeriesLabels=" + ChartSeriesJs.stringArray(Arrays.asList(dividendLabel, realizedProfitLabel)) + ";"
+			+ "var activityChartEmptyNotes=" + ChartSeriesJs.stringArray(Arrays.asList(
+				MessageUtil.getMessage("stock.dividend.message.no.period.history"),
+				MessageUtil.getMessage("stock.trade.chart.message.no.sell.data"))) + ";";
 	}
 
 	@if(!activityMonths.isEmpty())
@@ -353,7 +355,7 @@
 											@if(daySellCount > 0)<span class="text-loss tooltip" data-tip="${sellLabel}"><span aria-hidden="true">●</span>${daySellCount}<span class="sr-only"> ${sellLabel}</span></span>@endif
 											@if(dayDividendCount > 0)<span class="text-dividend tooltip" data-tip="${dividendLabel}"><span aria-hidden="true">●</span>${dayDividendCount}<span class="sr-only"> ${dividendLabel}</span></span>@endif
 										</div>
-										<div class="block tooltip" data-tip="${dayNetAmount.signum() < 0 ? "-" : ""}₩${df.format(dayNetAmount.abs())}"><div class="amount-value text-2xs text-base-content/60 truncate">${dayNetAmount.signum() < 0 ? "-" : ""}₩${df.format(dayNetAmount.abs())}</div></div>
+										<div class="block tooltip" data-tip="${MessageUtil.getMessage("stock.activity.timeline.cash")} ${dayNetAmount.signum() < 0 ? "-" : ""}₩${df.format(dayNetAmount.abs())}"><div class="amount-value text-2xs text-base-content/60 truncate">${dayNetAmount.signum() < 0 ? "-" : ""}₩${df.format(dayNetAmount.abs())}</div></div>
 									@endif
 								</div>
 							@endfor
@@ -383,7 +385,7 @@
 													<a href="${StockDetailLinkUtil.item(dayDetailActivity.stockItemId() != null ? dayDetailActivity.stockItemId().toString() : "")}" class="link link-hover font-semibold">${dayDetailActivity.stockItemName()}</a>
 													<span class="text-base-content/60 whitespace-nowrap">
 														@if(detailIsTrade)
-															${sharesBefore}<span class="amount-value">${dayDetailActivity.quantity()}</span>${Integer.valueOf(1).equals(dayDetailActivity.quantity()) ? sharesAfterOne : sharesAfter}
+															${sharesBefore}<span class="amount-value">${String.format("%,d", dayDetailActivity.quantity())}</span>${Integer.valueOf(1).equals(dayDetailActivity.quantity()) ? sharesAfterOne : sharesAfter}
 														@else
 															${dayDetailActivity.description()}
 														@endif
@@ -470,7 +472,9 @@
 							<div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mb-1">
 								<span class="text-sm font-semibold">${tlDateTitle}</span>
 								<span class="text-xs text-base-content/60">${tlSummaryText}</span>
-								<span class="text-xs font-mono font-semibold amount-value ${tlNetPositive ? "text-profit" : "text-loss"}">${tlNetAmount.signum() == 0 ? "" : (tlNetPositive ? "+" : "-")}₩${df.format(tlNetAmount.abs())}</span>
+								<%-- 손익이 아니라 오간 돈이라 이름을 적고 손익 색을 쓰지 않는다 - 주식을 산 날이 파란 마이너스로 손실처럼 읽혔다(2026-12-22) --%>
+								<span class="text-xs text-base-content/60 tooltip" data-tip="${MessageUtil.getMessage("stock.activity.timeline.cash.tip")}">${MessageUtil.getMessage("stock.activity.timeline.cash")}</span>
+								<span class="text-xs font-mono font-semibold amount-value">${tlNetAmount.signum() == 0 ? "" : (tlNetPositive ? "+" : "-")}₩${df.format(tlNetAmount.abs())}</span>
 							</div>
 							<div class="space-y-1">
 								@for(Activity tlRowActivity : tlActivities)
@@ -489,7 +493,7 @@
 										<a href="${StockDetailLinkUtil.item(tlRowActivity.stockItemId() != null ? tlRowActivity.stockItemId().toString() : "")}" class="link link-hover font-semibold">${tlRowActivity.stockItemName()}</a>
 										<span class="text-base-content/60 whitespace-nowrap">
 											@if(tlIsTrade)
-												${sharesBefore}<span class="amount-value">${tlRowActivity.quantity()}</span>${Integer.valueOf(1).equals(tlRowActivity.quantity()) ? sharesAfterOne : sharesAfter}
+												${sharesBefore}<span class="amount-value">${String.format("%,d", tlRowActivity.quantity())}</span>${Integer.valueOf(1).equals(tlRowActivity.quantity()) ? sharesAfterOne : sharesAfter}
 											@else
 												${tlRowActivity.description()}
 											@endif
@@ -556,7 +560,7 @@
 										<div class="flex items-center gap-2 whitespace-nowrap">
 											<span>
 												@if("TRADE".equals(activity.type()))
-													${sharesBefore}<span class="amount-value">${activity.quantity()}</span>${Integer.valueOf(1).equals(activity.quantity()) ? sharesAfterOne : sharesAfter}
+													${sharesBefore}<span class="amount-value">${String.format("%,d", activity.quantity())}</span>${Integer.valueOf(1).equals(activity.quantity()) ? sharesAfterOne : sharesAfter}
 												@else
 													${activity.description()}
 												@endif
@@ -645,20 +649,20 @@
 
 		<%-- 압축 표기는 공용 포맷터 한 곳에 있다(로케일 + 경계 승격). 여기 사본에는 승격이 빠져 --%>
 		<%-- 있었고 억 단위를 소수 없이 잘라 1.5 억이 '2억' 이 됐다(실측 2026-09-15). --%>
-		function formatSignedCompact(v) {
-			return StockCharts.formatCompactNumber(Number(v) || 0);
-		}
+		var moneyTick = StockCharts.moneyTick;
 
 		<%-- 색 · 막대 · 축은 공통 규칙(StockCharts.style). --%>
 		var S = StockCharts.style;
 
-		function drawActivityBar(canvasId, instKey, label, data, colorFn, signed) {
+		function drawActivityBar(canvasId, instKey, label, data, colorFn, signed, emptyNote) {
 			var canvas = document.getElementById(canvasId);
 			if (!canvas) return;
 			if (window[instKey]) {
 				try { window[instKey].destroy(); } catch (e) {}
 				window[instKey] = null;
 			}
+			<%-- 값이 하나도 없으면 "1 / 0.8 / 0.6" 눈금만 선 빈 틀이 남는다(배당이 없던 2018 년, 2026-12-22). --%>
+			if (StockCharts.renderChartEmptyNote(canvasId, data.every(function(v) { return Number(v) === 0; }), emptyNote)) return;
 			window[instKey] = new Chart(canvas, {
 				type: 'bar',
 				data: {
@@ -685,8 +689,9 @@
 					},
 					scales: {
 						<%-- 눕히지 않고 건너뛴다 - 휴대폰 폭(400px)에서 50 도로 눕혀 축이 39px, 그림이 102px 였다(2026-10-28). --%>
-						x: S.x(),
-						y: S.y({ ticks: { callback: formatSignedCompact } })
+						<%-- 넓은 화면에서 "2025.12 2026.01" 이 서로 붙어 한 줄로 읽혔다 - 사이를 띄운다(2026-12-22). --%>
+						x: S.x({ ticks: { autoSkipPadding: 16 } }),
+						y: S.y({ ticks: { callback: moneyTick } })
 					}
 				}
 			});
@@ -695,12 +700,12 @@
 		<%-- 배당: 늘 들어오는 돈이라 한 가지 색. --%>
 		drawActivityBar('activityDividendChart', 'activityDividendChartInst',
 			activityChartSeriesLabels[0], activityChartDividend,
-			function() { return S.alpha(S.colors.dividend, 0.7); }, false);
+			function() { return S.alpha(S.colors.dividend, 0.7); }, false, activityChartEmptyNotes[0]);
 
 		<%-- 실현손익: 부호가 곧 뜻이다 - 이익은 붉게, 손실은 푸르게(이 화면의 손익 색 관례). --%>
 		drawActivityBar('activityRealizedChart', 'activityRealizedChartInst',
 			activityChartSeriesLabels[1], activityChartRealized,
-			function(v) { return Number(v) < 0 ? S.alpha(S.colors.loss, 0.7) : S.alpha(S.colors.profit, 0.7); }, true);
+			function(v) { return Number(v) < 0 ? S.alpha(S.colors.loss, 0.7) : S.alpha(S.colors.profit, 0.7); }, true, activityChartEmptyNotes[1]);
 		});
 		}, 0);
 	})();

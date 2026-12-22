@@ -335,7 +335,7 @@
 						<%-- 1 위 하나만 말하던 카드다. 무엇으로 순위를 매기는지 적고, 표를 그 순서로 여는 길을 준다(사용자 요청 2026-09-17:
 						     "비교 우위를 최상 1 개만 표시하는데 순위를 확인할 수 있으면"). 합산 수익률 열 정렬이 같은 비교기를 쓴다. --%>
 						<p class="text-2xs leading-4 text-base-content/60" data-comparison-basis>
-							${MessageUtil.getMessage("stock.simulator.monthly.summary.comparison.basis")}
+							${MessageUtil.getMessage("stock.simulator.monthly.summary.comparison.basis")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.monthly.summary.comparison.basis.tip"))
 							@if(bestChoice != null)
 								<a hx-boost="true" class="link link-hover whitespace-nowrap" href="${monthlyDividendTableBaseUrl}&sort=combined-return&direction=desc#monthlyDividendCompareTable" data-comparison-rank-link>${MessageUtil.getMessage("stock.simulator.monthly.summary.comparison.rank.link")}</a>
 							@endif
@@ -413,7 +413,7 @@
 				@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<div class="space-y-2">
 						<h2 class="card-title">${MessageUtil.getMessage("stock.simulator.monthly.contribution.title")}</h2>
-						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.contribution.desc")}</p>
+						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.contribution.desc")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.monthly.contribution.desc.tip"))</p>
 					</div>
 					<ul class="grid gap-3 sm:grid-cols-2" data-contribution-picks>
 						@for(var pick : monthlyContributionPicks)
@@ -616,10 +616,10 @@
 							</div>
 							</div></div>
 							<div class="overflow-x-auto">
-								<table class="table data-table table-pin-rows print-dense" data-monthly-selection-table aria-label="${MessageUtil.getMessage("stock.simulator.monthly.tool.title")}">
+								<table class="table data-table table-pin-rows print-dense" data-monthly-selection-table aria-label="${MessageUtil.getMessage("stock.page.simulator.monthly.title")}">
 								<thead>
 									<tr>
-										<th rowspan="2" scope="col" aria-sort="${displayOrderAriaSort}" class="min-w-[8rem] max-w-[11rem] align-middle">
+										<th rowspan="2" scope="col" aria-sort="${displayOrderAriaSort}" class="min-w-[8rem] max-w-[11rem] align-middle lg:min-w-[12.75rem]">
 											<div class="flex min-h-[4.5rem] flex-col justify-center gap-1 font-medium">
 												<div class="flex items-center gap-1">
 													<a hx-boost="true" href="${monthlyDividendTableBaseUrl}&sort=display-order&direction=${displayOrderDirection}" class="link link-hover">
@@ -661,7 +661,7 @@
 									</tr>
 									<tr>
 										<th scope="col" class="col-group-start text-right">${MessageUtil.getMessage("stock.simulator.monthly.table.header.monthly.dividend.per.share")}</th>
-										<th scope="col" class="text-right">${MessageUtil.getMessage("stock.simulator.monthly.table.header.taxable.base.amount")}</th>
+										<th scope="col" class="min-w-[5.5rem] text-right">${MessageUtil.getMessage("stock.simulator.monthly.table.header.taxable.base.amount")}</th>
 										<th scope="col" class="text-right" aria-sort="${"taxable-base".equals(monthlyDividendSort) ? ("asc".equals(monthlyDividendDirection) ? "ascending" : "descending") : "none"}">
 											<a hx-boost="true" href="${monthlyDividendTableBaseUrl}&sort=taxable-base&direction=${taxableBaseDirectionToggle}" class="link link-hover inline-flex items-end gap-1 font-medium">
 												<span class="inline-flex flex-col items-end whitespace-normal leading-4 text-right">
@@ -672,6 +672,7 @@
 													<span class="text-xs text-base-content/60" aria-hidden="true">${currentDirectionIndicator}</span>
 												@endif
 											</a>
+											@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.monthly.criteria.five"))
 										</th>
 										<th scope="col" class="col-group-start text-right">${MessageUtil.getMessage("stock.simulator.monthly.table.header.current.price")}</th>
 										<th scope="col" class="min-w-[6.5rem] align-bottom text-right">
@@ -705,7 +706,7 @@
 										</th>
 										<th scope="col" aria-sort="${onCostYieldAriaSort}" class="min-w-[6.5rem] align-bottom text-right">
 											<div class="space-y-1 whitespace-normal text-right">
-												<div class="text-2xs font-medium leading-4 text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.header.on.cost")}</div>
+												<div class="text-2xs font-medium leading-4 text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.header.on.cost")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.monthly.criteria.six"))</div>
 												<a hx-boost="true" href="${monthlyDividendTableBaseUrl}&sort=monthly-yield-on-cost&direction=${monthlyYieldOnCostDirectionToggle}" class="link link-hover block py-1 text-xs font-medium leading-4">
 													${MessageUtil.getMessage("stock.simulator.monthly.table.header.monthly.yield.short")}<span class="sr-only"> ${onCostBasisLabel}</span>
 													@if("monthly-yield-on-cost".equals(monthlyDividendSort))
@@ -733,6 +734,7 @@
 														<span class="text-xs text-base-content/60" aria-hidden="true">${currentDirectionIndicator}</span>
 													@endif
 												</a>
+												@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.monthly.table.header.expected.combined.tip"))
 											</div>
 										</th>
 									</tr>
@@ -784,7 +786,7 @@
 															@endif
 														</div>
 														<%-- 다른 표 17개(476행)는 모두 종목명을 상세로 잇는데 이 표만 링크가 없었다(실측 2026-09-11). --%>
-																					<div class="mt-1 text-sm font-normal leading-tight text-base-content/70">@if(row.stockItemId() != null)<a class="link link-hover" href="${StockDetailLinkUtil.item(row.stockItemId().toString())}">${row.stockItemName()}</a>@else${row.stockItemName()}@endif</div>
+																					<div class="mt-1 text-sm font-normal leading-tight text-base-content/70 min-[120rem]:whitespace-nowrap">@if(row.stockItemId() != null)<a class="link link-hover" href="${StockDetailLinkUtil.item(row.stockItemId().toString())}">${row.stockItemName()}</a>@else${row.stockItemName()}@endif</div>
 												<%-- 행마다 기준일이 다르다. 위 요약은 "기준일 2026-08-19 ~ 2026-09-02" 처럼 범위로만 적는데,
 												     그 범위는 갱신이 밀린 것과 지급 시기가 다른 것을 구분해 주지 못한다 - 실측 2026-09-11:
 												     월중 지급 4 종목이 08-19, 월말 지급 4 종목이 09-02 로 둘 다 자기 최신 지급일이었다(지연 아님).
@@ -858,7 +860,7 @@
 														<span class="amount-value">₩${amountFormat.format(row.averageBuyPrice() != null ? row.averageBuyPrice() : BigDecimal.ZERO)}</span>
 														!{BigDecimal currentAverageBuyPrice = monthlyDividendCurrentAverageBuyPrices.get(row.stockItemId());}
 														@if(currentAverageBuyPrice != null && row.averageBuyPrice() != null && currentAverageBuyPrice.setScale(0, RoundingMode.HALF_UP).compareTo(row.averageBuyPrice().setScale(0, RoundingMode.HALF_UP)) != 0)
-														<span class="ml-1 text-2xs text-warning amount-value">${StockViewSupport.msg("stock.simulator.monthly.table.cell.average.buy.price.current", amountFormat.format(currentAverageBuyPrice))}</span>
+														<span class="block text-2xs text-warning amount-value">${StockViewSupport.msg("stock.simulator.monthly.table.cell.average.buy.price.current", amountFormat.format(currentAverageBuyPrice))}</span>
 														@endif
 													</div>
 												</div>
@@ -876,7 +878,7 @@
 												</div>
 											</td>
 											<td class="align-top text-right">
-												<div class="space-y-1 tabular-nums">
+												<div class="space-y-1 tabular-nums whitespace-nowrap">
 													<div class="font-medium">
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.average.short")}</span>
 														<span class="amount-value">₩${amountFormat.format(row.expectedMonthlyDividend() != null ? row.expectedMonthlyDividend() : BigDecimal.ZERO)}</span>
@@ -950,17 +952,6 @@
 					@endif
 			`)
 
-			@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
-					<h2 class="card-title">${MessageUtil.getMessage("stock.simulator.monthly.section.criteria.title")}</h2>
-					<ul class="list-disc space-y-3 pl-5 text-sm leading-6 text-base-content/70">
-						<li>${MessageUtil.getMessage("stock.simulator.monthly.criteria.one")}</li>
-						<li>${MessageUtil.getMessage("stock.simulator.monthly.criteria.two")}</li>
-						<li>${MessageUtil.getMessage("stock.simulator.monthly.criteria.three")}</li>
-						<li>${MessageUtil.getMessage("stock.simulator.monthly.criteria.four")}</li>
-						<li>${MessageUtil.getMessage("stock.simulator.monthly.criteria.five")}</li>
-						<li>${MessageUtil.getMessage("stock.simulator.monthly.criteria.six")}</li>
-					</ul>
-			`)
 		</div>
 	</div>
 </div>

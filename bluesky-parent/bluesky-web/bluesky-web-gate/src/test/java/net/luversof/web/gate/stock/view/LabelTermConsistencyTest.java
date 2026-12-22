@@ -53,6 +53,24 @@ class LabelTermConsistencyTest {
     assertThat(ko.getProperty("stock.asset.growth.cost.col.dividend.taxable")).isEqualTo("과세 금액");
   }
 
+  /** 위 세 키만 보던 사이 구역 제목 · 표 머리글 12곳이 다시 갈라져 있었다(실측 2026-12-22). 문장은 대상이 아니라 길이로 라벨만 고른다. */
+  @Test
+  void 라벨_길이의_문구는_모두_띄어_쓴다() throws IOException {
+    Properties ko = load("uiMessage_ko.properties");
+    List<String> joined = List.of("실현손익", "평가손익", "평가금액", "매수금액", "매도금액", "배당수익률", "평균단가");
+
+    List<String> found = new ArrayList<>();
+    for (String key : ko.stringPropertyNames()) {
+      String value = ko.getProperty(key);
+      if (key.startsWith("stock.")
+          && value.length() <= 14
+          && joined.stream().anyMatch(value::contains)) {
+        found.add(key + " = " + value);
+      }
+    }
+    assertThat(found).as("라벨인데 붙여 쓴 문구").isEmpty();
+  }
+
   @Test
   void 영어도_같은_지표를_같은_말로_적는다() throws IOException {
     Properties en = load("uiMessage.properties");

@@ -197,6 +197,9 @@ class StickyBarFocusTest {
    * 그대로였다).
    *
    * <p>머리 줄 고정(table-pin-rows)은 그대로 둔다 &mdash; 세로로 밀 때 열 이름이 필요하다.
+   *
+   * <p>PC(64rem 이상)는 이 결정의 대상이 아니다. 월배당 비교 표는 1536px 에서도 가로로 밀어야 해서 첫 열을 붙인다(2026-12-22, 상자 1215px
+   * 중 204px). 기준이 rem 이라 글꼴 200% 에서는 2048px 로 올라가 꺼진다.
    */
   @Test
   void 좁은_화면에서_표_첫_열을_고정하지_않는다() throws IOException {
@@ -206,14 +209,15 @@ class StickyBarFocusTest {
             css, ".table-pin-rows thead tr { position: sticky; top: 0; z-index: 1;", "머리 줄 고정 규칙");
     assertThat(enclosing(css, pinnedRows)).containsExactly("@layer components");
 
-    // 첫 열을 왼쪽에 붙이는 규칙이 하나도 없어야 한다 - 붙이는 줄만 보지 말고 그 줄을 감싼 셀렉터까지 보고 센다.
+    // PC 전용 묶음 밖에서 첫 열을 왼쪽에 붙이는 규칙이 하나도 없어야 한다 - 붙이는 줄만 보지 말고 그 줄을 감싼 셀렉터까지 보고 센다.
     List<String> firstColumnSticky = new ArrayList<>();
     for (int at = css.indexOf("position: sticky");
         at >= 0;
         at = css.indexOf("position: sticky", at + 1)) {
       List<String> blocks = enclosing(css, at);
       String selector = blocks.isEmpty() ? "" : blocks.get(blocks.size() - 1);
-      if (selector.contains(":first-child")) {
+      if (selector.contains(":first-child")
+          && !blocks.contains("@media screen and (min-width: 64rem)")) {
         firstColumnSticky.add(selector);
       }
     }

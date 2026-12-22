@@ -66,7 +66,6 @@
 	<%-- 계좌별 실현손익 --%>
 	<div class="mb-4" data-trade-realized-section>
 		<h2 data-page-section>${byAccountSectionLabel}</h2>
-		<p class="text-2xs leading-4 text-base-content/60 mb-2">${realizedBasisNote}</p>
 		<div class="selection-reveal"><div>
 		<div class="rounded-box border border-info/15 bg-info/5 px-4 py-3 mb-3"
 			 data-trade-realized-summary
@@ -102,10 +101,10 @@
 		</div></div>
 		@template._components.ui.tableCard(label = byAccountSectionLabel, cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", scrollClass = "", tableClass = "table data-table w-full", head = @`
 						<th scope="col">${accountLabel}</th>
-						<th scope="col" class="text-right">${soldCostLabel}</th>
+						@template.stock.htmx.fragments.components.numberHeader(label = soldCostLabel, tip = MessageUtil.getMessage("stock.realized.column.sold.cost.tip"))
 						<th scope="col" class="text-right">${sellAmountLabel}</th>
-						<th scope="col" class="text-right">${realizedProfitLabel}</th>
-						<th scope="col" class="text-right">${returnRateLabel}</th>
+						@template.stock.htmx.fragments.components.numberHeader(label = realizedProfitLabel, tip = realizedBasisNote)
+						@template.stock.htmx.fragments.components.numberHeader(label = returnRateLabel, tip = MessageUtil.getMessage("stock.realized.rate.tip"))
 		`, rows = @`
 				@for(AccountRealizedRow row : accountRealizedList)
 					!{BigDecimal rowNet = row.realizedNet() != null ? row.realizedNet() : BigDecimal.ZERO;}
@@ -179,7 +178,6 @@
 			<h2 data-page-section>${byStockSectionLabel}</h2>
 			<span class="badge badge-sm badge-outline">${winCountBadgeLabel}</span>
 		</div>
-		<p class="text-2xs leading-4 text-base-content/60 mb-2">${realizedBasisNote}</p>
 		<div class="selection-reveal"><div>
 		<div class="rounded-box border border-info/15 bg-info/5 px-4 py-3 mb-3"
 			 data-trade-realized-summary
@@ -215,10 +213,10 @@
 		</div></div>
 		@template._components.ui.tableCard(label = byStockSectionLabel, cssClass = "overflow-x-auto table-head-sticky-xl", bodyClass = "p-0 gap-0", scrollClass = "", tableClass = "table data-table w-full", head = @`
 						<th scope="col">${stockLabel}</th>
-						<th scope="col" class="text-right">${soldCostLabel}</th>
+						@template.stock.htmx.fragments.components.numberHeader(label = soldCostLabel, tip = MessageUtil.getMessage("stock.realized.column.sold.cost.tip"))
 						<th scope="col" class="text-right">${sellAmountLabel}</th>
-						<th scope="col" class="text-right">${realizedProfitLabel}</th>
-						<th scope="col" class="text-right">${returnRateLabel}</th>
+						@template.stock.htmx.fragments.components.numberHeader(label = realizedProfitLabel, tip = realizedBasisNote)
+						@template.stock.htmx.fragments.components.numberHeader(label = returnRateLabel, tip = MessageUtil.getMessage("stock.realized.rate.tip"))
 		`, rows = @`
 				@for(TradeProfit item : stockRealizedList)
 					<%-- 실현손익은 거래에 기록된 값(증권사 기준)으로 통일한다. 계좌별 표·헤드라인·거래목록과 같은 기준이라야 합이 맞는다. --%>

@@ -3,7 +3,6 @@ package net.luversof.web.gate.stock.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Component;
 
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
-import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Living;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PayoutChange;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
@@ -262,10 +260,6 @@ public class IndexComparisonViewSupport {
     return Map.of("color", color, "label", label, "type", type, "values", values);
   }
 
-  /** 1억 원을 넣고 배당을 모두 썼을 때의 한 줄(원). 지수 쪽은 같은 날 같은 금액을 팔아 쓴다. */
-  public record LivingRow(
-      String name, LocalDate startDate, long spent, long monthly, long left, long indexLeft) {}
-
   /** 지금 1억 원을 넣으면 최근 석 달 수준으로 한 달에 받는 배당. */
   public static long monthlyOfHundredMillion(PayoutChange change) {
     return wonOfHundredMillion(change.monthlyYieldPct());
@@ -278,26 +272,6 @@ public class IndexComparisonViewSupport {
     }
     double taxable = item.taxableRatioPct().doubleValue() / 100;
     return Math.round(monthlyOfHundredMillion(item.payoutChange()) * (1 - taxable * 0.154));
-  }
-
-  /** 자료가 없는 종목은 뺀다. */
-  public static List<LivingRow> livingRows(
-      List<Item> items, Function<Item, Living> livingOf, LocalDate asOf) {
-    return items.stream()
-        .filter(item -> livingOf.apply(item) != null)
-        .map(item -> {
-          Living living = livingOf.apply(item);
-          long spent = wonOfHundredMillion(living.spentPct());
-          double months = ChronoUnit.DAYS.between(living.startDate(), asOf) * 12 / 365.25;
-          return new LivingRow(
-              item.name(),
-              living.startDate(),
-              spent,
-              Math.round(spent / Math.max(months, 1)),
-              wonOfHundredMillion(living.leftPct()),
-              wonOfHundredMillion(living.indexLeftPct()));
-        })
-        .toList();
   }
 
   private static long wonOfHundredMillion(BigDecimal pct) {

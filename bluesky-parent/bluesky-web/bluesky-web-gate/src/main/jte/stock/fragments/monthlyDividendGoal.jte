@@ -56,7 +56,7 @@
 					</div>
 				</dl>
 			@endif
-			<p class="mt-2 text-xs text-base-content/60" data-monthly-goal-note>${MessageUtil.getMessage("stock.simulator.monthly.goal.note")}</p>
+			<p class="mt-2 text-xs text-base-content/60" data-monthly-goal-note>${MessageUtil.getMessage("stock.simulator.monthly.goal.note")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.monthly.goal.note.tip"))</p>
 		@endif
 	@endif
 </section>

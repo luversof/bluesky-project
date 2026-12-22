@@ -21,12 +21,13 @@ class FakeElement {
 		this.top = 0;
 	}
 	get firstChild() { return this.children[0] || null; }
+	get nextSibling() { return this.parent.children[this.parent.children.indexOf(this) + 1] || null; }
 	setAttribute(n, v) { this.attrs[n] = String(v); }
 	getAttribute(n) { return n in this.attrs ? this.attrs[n] : null; }
 	removeAttribute(n) { delete this.attrs[n]; }
 	hasAttribute(n) { return n in this.attrs; }
 	appendChild(c) { this.children.push(c); c.parent = this; return c; }
-	insertBefore(c) { this.children.unshift(c); c.parent = this; return c; }
+	insertBefore(c, ref) { this.children.splice(ref ? this.children.indexOf(ref) : this.children.length, 0, c); c.parent = this; return c; }
 	remove() { if (this.parent) this.parent.children = this.parent.children.filter((x) => x !== this); }
 	matches(sel) { return sel.replace(/[[\]]/g, "") in this.attrs; }
 	closest(sel) { let n = this; while (n) { if (n.matches && n.matches(sel)) return n; n = n.parent; } return null; }
@@ -154,6 +155,16 @@ test("구역을 모두 담는 가장 가까운 조상에 넣는다 - 본문 열�
 	mod.renderSectionNav();
 	const nav = main.querySelector("[data-page-section-nav]");
 	assert.equal(column.firstChild, nav, "본문 열 맨 앞에 두지 않았다");
+});
+
+test("화면 제목이 같은 자리에 있으면 제목 아래에 넣는다", () => {
+	scene([section("가"), section("나"), section("다")]);
+	const title = new FakeElement("div");
+	title.appendChild(new FakeElement("h1"));
+	main.insertBefore(title, main.firstChild);
+	mod.renderSectionNav();
+	assert.equal(main.children[0], title);
+	assert.equal(main.children[1], main.querySelector("[data-page-section-nav]"));
 });
 
 test("페이지 끝에서는 방금 고른 구역, 없으면 마지막 구역을 표시한다", () => {

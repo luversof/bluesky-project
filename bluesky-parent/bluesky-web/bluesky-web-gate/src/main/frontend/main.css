@@ -15,6 +15,9 @@
 	   못 받아왔을 때를 대비해 시스템 스택을 뒤에 그대로 남긴다. */
 	--font-sans: "Pretendard Variable", Pretendard, ui-sans-serif, system-ui, -apple-system,
 		"Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+	/* 숫자용 고정폭. 앞 글꼴들엔 한글이 없어 "최근" · "원" 이 윈도우 기본 고정폭(굴림체)으로 떨어졌다(실측 2026-12-22) - 한글은 본문 글꼴로 받는다. */
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+		"Pretendard Variable", Pretendard, "Malgun Gothic", monospace;
 }
 
 /* PoE 화면 전용 인게임 테마(10-01 사용자 결정: PoE1·PoE2 화면은 인게임 다크 고정) — poeLayout 이 <html data-theme="dark" class="poe-theme">.
@@ -314,11 +317,13 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	/* 구역 제목. 14px 굵은 글자 한 줄이라 본문 소제목과 구분이 안 됐다 - 앞에 짧은 강조 막대를 둔다.
 	   구역 표식(data-page-section)이 이미 붙어 있어 마크업을 더 고치지 않는다(details 에는 붙이지 않는다). */
 	/* 상세 화면처럼 구역 이동 막대(data-page-section)는 두지 않는 곳도 같은 모양을 쓴다 - .section-title(2026-12-02). */
-	:is(h2, h3):is([data-page-section], .section-title) {
+	/* 카드의 h2 제목도 구역 제목이다(2026-12-22) - 지수 비교에서 그래프 제목에만 막대가 있고 바로 옆 표 카드에는 없었다.
+	   링크가 든 제목(가계부 목록의 책 이름)은 구역이 아니라 뺀다. 카드 안 h3 는 구역일 때만 .section-title 을 붙인다. */
+	:is(h2, h3):is([data-page-section], .section-title), h2.card-title:not(:has(a)) {
 		display: flex; align-items: center; gap: 0.5rem;
 		font-size: 0.9375rem; font-weight: 600;
 	}
-	:is(h2, h3):is([data-page-section], .section-title)::before {
+	:is(h2, h3):is([data-page-section], .section-title)::before, h2.card-title:not(:has(a))::before {
 		content: ""; flex: none; width: 3px; height: 1.05em; border-radius: 999px;
 		background-color: var(--color-primary);
 	}
@@ -344,6 +349,19 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	   W2 칸 안 줄바꿈. 표마다 table-xs/sm · table-zebra · whitespace-nowrap · font-mono 를 골라 14 가지로 갈라졌던 것을 이 한 벌로 모았다.
 	   표 모양은 여기서만 바꾼다 - 화면에서는 class="table data-table" 만 쓴다(TableConsistencyTest). PoE · 가계부 표는 아직 대상이 아니다. */
 	.data-table :where(th, td) { padding: 0.4rem 0.75rem; font-size: 0.8125rem; white-space: normal; }
+	/* 머리글은 띄어쓴 자리에서 먼저 줄을 바꾼다. "주당 월배당/금" 처럼 단어가 끊겼다(실측 2026-12-22 월배당 ETF 1366px: 9곳).
+	   anywhere 를 같이 두어 열의 최소 폭은 그대로다 - keep-all 만 주면 표가 11 ~ 28px 넓어진다. */
+	.data-table thead th { word-break: keep-all; overflow-wrap: anywhere; }
+	/* 두 글자 칸("월중")과 그 머리글("지급 시기")은 좁은 노트북 폭에서도 낱말을 지킨다. 아래 .table-head-sticky 의 같은 규칙은 1440px 부터라
+	   1366px 에서 "지/급/시/기" 로 세로로 섰다(실측 2026-12-22). 영어는 낱말이 길어 머리글 규칙에서 뺀다. */
+	.data-table td[data-keep-line] { word-break: keep-all; }
+	:lang(ko) .data-table th[data-keep-words] { overflow-wrap: normal; }
+	/* 1600px 아래에서는 칸 좌우 여백을 줄인다. 열이 많은 표가 상자 안에 들어오고 줄바꿈도 준다
+	   (실측 2026-12-22 1366px: 월배당 ETF 1082 → 1045px = 상자 폭, 자산 현황 종목별 표 높이 917 → 885px.
+	   1536px 영어: 자산 현황 종목별 1305 → 1263px = 상자 폭, 낱말 중간에서 끊긴 머리글 8 → 2곳). */
+	@media (max-width: 99.99rem) {
+		.data-table :is(th, td) { padding-inline: 0.5rem; }
+	}
 	/* 선택 가능한 표의 행 앞머리 체크박스를 감싸는 라벨. 24px 목표 크기(WCAG 2.5.8)는 이 라벨이 만든다.
 	   체크박스는 common.js 가 만들어 넣으므로(표마다 마크업을 고치지 않는다) 여기가 유일한 모양 정의다. */
 	.row-select-box {
@@ -352,6 +370,9 @@ html.poe-theme [data-theme-toggle] { display: none; }
 		float: left; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 		width: 1.5rem; height: 1.5rem; margin: -0.125rem 0.5rem 0 0; cursor: pointer;
 	}
+	/* 이름 칸 폭을 정할 때 떠 있는 체크박스의 폭도 세게 한다. 안 세면 이름이 가장 긴 줄만 자리가 몇 px 모자라
+	   이름이 체크박스 아래로 떨어진다(실측 2026-12-22 자산 현황 1920px: 이름 219px, 남은 자리 213px). */
+	.row-select-box + div { display: flow-root; }
 
 	/* 첫 칸이 좁은 표(배당 수익률의 종목 칸은 82px)에서는 24px 체크박스가 이름을 한 글자씩 끊는다
 	   - 실측 2026-09-10: 최대 행 높이 81 → 99px, 페이지 N → 7,733px. 첫 칸에 최소 폭을 준다
@@ -428,6 +449,9 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	th:has(> .row-select-box) > .w-full {
 		width: calc(100% - 2rem);
 	}
+	/* 이름을 툴팁 칸(inline-block)이 감싼 줄도 같다 - 좁은 화면에서 이름이 체크박스 아래로 떨어진다
+	   (실측 2026-12-22 배당 수익률 375px: 23줄 중 12줄). inline-block 이 utilities 라 여기 둔다. */
+	.row-select-box + .tooltip { display: flow-root; }
 }
 
 /* 적립식 복리 시뮬레이터 시리즈 색 — JTE 인라인 스타일과 TS(Chart.js) 가 공유하는 단일 소스.
@@ -671,7 +695,8 @@ html { scroll-padding-top: var(--sticky-top-stack); }
 .page-section-nav {
 	/* 실측 2026-09-10: 헤더는 sticky 0~71px 다. 3.5rem(56px) 로 두면 붙었을 때 헤더를 15px 파고들었다.
 	   실측 2026-09-17: 헤더가 접히면 71px 고정값으로는 막대가 헤더 밑에 깔렸다(375px 41px 중 29px, 글꼴 150~200% 전부). */
-	position: sticky; top: var(--site-header-height, 4.4375rem); z-index: 20; margin-bottom: 0.75rem;
+	/* 표의 붙는 머리 줄(daisyUI table-pin-rows 의 tr)이 20 이고 문서에서 뒤라, 같은 20 이면 끝나는 표의 머리가 막대를 덮는다(2026-12-22 계좌 상세) */
+	position: sticky; top: var(--site-header-height, 4.4375rem); z-index: 21; margin-bottom: 0.75rem;
 	/* 격자 안에 끼면(가계부 설정 2열) 한 줄 전체를 쓰고, 항목 글자 폭이 칸을 넓히지 않게 - 2026-12-02 375px 에서 문서가 438px 로 밀렸다 */
 	grid-column: 1 / -1; min-width: 0;
 	background-color: color-mix(in oklch, var(--color-base-100) 92%, transparent);
@@ -714,6 +739,18 @@ html { scroll-padding-top: var(--sticky-top-stack); }
 	}
 }
 
+/* 머리글의 설명 아이콘이 혼자 다음 줄로 떨어지지 않게 한다(2026-12-22 1536px: 과세표준 비중 · 변동성 · 합산 수익률). 글자와 아이콘 사이는
+   늘 줄이 끊길 수 있어서, 아이콘 자리를 마지막 낱말의 안쪽 여백으로 잡고 아이콘은 글자 흐름에서 빼 그 자리에 놓는다.
+   음수 여백만으로 당기면 칸 폭에 따라 여전히 떨어졌다(1920px 에서 5 칸). 칸을 기준점으로 잡아야 가로로 미는 폭에서 아이콘이 표를 따라간다.
+   :where 는 아래 90rem 의 sticky 를 이기지 않게 한다. 한국어는 아이콘 자리 때문에 낱말이 잘리지 않게 한다(375px 수익 / 률).
+   영어까지 걸면 1366px 표가 상자를 68px 넘는다. */
+:where(.table-head-sticky > table th:has(> a + .tooltip), .data-table th:has(> .th-label)) { position: relative; }
+.table-head-sticky > table th > a:has(+ .tooltip) > span:last-child,
+.data-table th > .th-label { padding-inline-end: 1.25rem; }
+.table-head-sticky > table th > a + .tooltip,
+.data-table th > .th-label + .tooltip { position: absolute; margin-inline-start: -1rem; }
+:lang(ko) .table-head-sticky > table th > a:has(+ .tooltip),
+:lang(ko) .table-head-sticky > table th > a:has(+ .tooltip) > span { overflow-wrap: normal; }
 /* 표 머리글도 붙인다(사용자 요청 2026-09-22: 스크롤을 올리면 열 이름이 올라가 버린다).
 
    ⚠ 표를 감싼 .overflow-x-auto 가 sticky 를 가둔다. CSS 규칙상 한 축이 non-visible 이면 다른 축도
@@ -860,6 +897,11 @@ html { scroll-padding-top: var(--sticky-top-stack); }
 	display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0.25rem 0.625rem;
 	border-radius: var(--radius-selector); font-size: 0.8125rem; line-height: 1.25rem;
 	color: var(--color-base-content); opacity: 0.65; text-decoration: none; white-space: nowrap;
+}
+/* PC: 배당 화면 구역 11 개가 1536px 에서 47px 넘쳐 가로 스크롤바가 생겼다(2026-12-22) */
+@media (min-width: 64rem) {
+	.page-section-nav ul { gap: 0.125rem; }
+	.page-section-nav a { padding-inline: 0.5rem; }
 }
 .page-section-nav a:hover { opacity: 1; background-color: var(--color-base-200); }
 .page-section-nav a.is-current {
@@ -1643,6 +1685,22 @@ html.poe-alt .poe-kw-hint,
 	}
 }
 
+/* 월배당 비교 표(11열)는 1920px 보다 좁으면 가로로 밀어야 끝이 보이는데, 밀면 종목명이 사라져 어느 줄의 수익률인지 알 수 없었다.
+   PC 에서는 첫 열을 왼쪽에 붙이고, 1920px 아래에서는 칸 여백을 줄인다(실측 2026-12-22 1536px: 표 1550 -> 1375px, 상자 1215px). */
+@media screen and (min-width: 64rem) {
+	[data-monthly-selection-table] :is(thead tr:first-child, tbody tr) > :first-child {
+		position: sticky; left: 0; z-index: 1; background-color: var(--color-base-100);
+	}
+	/* 머리글 두 줄이 각각 겹침 층이라, 두 줄에 걸친 첫 칸이 둘째 줄에 덮이지 않게 첫 줄을 올린다. */
+	[data-monthly-selection-table] thead tr:first-child { z-index: 2; }
+	[data-monthly-selection-table] tbody tr[aria-selected="true"] > :first-child {
+		background-color: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-100));
+	}
+}
+@media screen and (max-width: 119.99rem) {
+	[data-monthly-selection-table] :is(th, td) { padding-inline: 0.5rem; }
+}
+
 /* 시뮬레이터 타임라인 단계 틴트.
    행 배경/범례에 고정 팔레트(bg-amber-50 등)를 쓰면 테마를 따라가지 않아
    다크 테마에서 거의 흰 배경이 깔리고 밝은 본문 글자가 사라진다
@@ -1733,6 +1791,11 @@ thead [data-sort-key] > span {
 }
 thead [data-sort-key] {
 	flex-wrap: wrap;
+}
+/* PC 에서는 화살표를 글자 옆에 둔다(글자는 그대로 접힌다). 좁은 열만 화살표가 아랫줄로 떨어져 머리글이 들쭉날쭉했다
+   (실측 2026-12-22 자산 현황 1366px, 네 열). */
+@media screen and (min-width: 64rem) {
+	thead [data-sort-key] { flex-wrap: nowrap; overflow-wrap: normal; }
 }
 
 [data-sort-key],

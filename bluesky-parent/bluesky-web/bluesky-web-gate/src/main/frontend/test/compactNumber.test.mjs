@@ -78,3 +78,12 @@ test("숫자가 아니면 0 으로 본다", () => {
 	assert.equal(fmt(null), "0");
 	assert.equal(fmt("어쩌고"), "0");
 });
+
+test("축 눈금: 이웃과 같은 글자가 되면 자릿수를 늘린다", () => {
+	setLocale("ko-KR");
+	const labels = (values) => values.map((v, i) => globalThis.window.StockCharts.moneyTick(v, i, values.map((value) => ({ value }))));
+	assert.deepEqual(labels([120e6, 125e6, 130e6, 135e6]), ["1.2억", "1.25억", "1.3억", "1.35억"]);
+	assert.deepEqual(labels([1300e6, 1350e6, 1400e6]), ["13억", "13.5억", "14억"]);
+	assert.deepEqual(labels([0, 20e6, 100e6]), ["0", "2,000만", "1억"], "겹치지 않으면 짧은 표기 그대로");
+	assert.equal(globalThis.window.StockCharts.moneyTick(125e6), "1.3억", "눈금 목록 없이 불러도 된다");
+});

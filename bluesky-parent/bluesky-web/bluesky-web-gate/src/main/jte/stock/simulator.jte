@@ -76,20 +76,14 @@
 	String pageTitle;
 	String description;
 	String storageNote;
-	String toolTitle;
-	String toolDescription;
 	if (compoundTab) {
 		pageTitle = MessageUtil.getMessage("stock.page.simulator.compound.title");
 		description = MessageUtil.getMessage("stock.simulator.compound.description");
 		storageNote = MessageUtil.getMessage("stock.simulator.compound.storage.note");
-		toolTitle = MessageUtil.getMessage("stock.simulator.compound.tool.title");
-		toolDescription = MessageUtil.getMessage("stock.simulator.compound.tool.desc");
 	} else if (retirementTab) {
 		pageTitle = MessageUtil.getMessage("stock.page.simulator.retirement.title");
 		description = MessageUtil.getMessage("stock.simulator.retirement.description");
 		storageNote = MessageUtil.getMessage("stock.simulator.retirement.storage.note");
-		toolTitle = MessageUtil.getMessage("stock.simulator.retirement.tool.title");
-		toolDescription = MessageUtil.getMessage("stock.simulator.retirement.tool.desc");
 	} else if (monthlyDividendTab) {
 		// 2026-09-12 까지 이 분기가 지속가능성 제목을 그대로 썼다 - 월배당 탭인데 화면 제목과 브라우저 탭이
 		// 모두 "지속가능성 시뮬레이터" 였다(적립식 복리 탭은 자기 제목을 갖고 있었다).
@@ -97,14 +91,10 @@
 		description = MessageUtil.getMessage("stock.simulator.monthly.description");
 		// 기준 데이터를 관리하는 곳(관리 > 월배당 기준 데이터)의 이름은 메뉴 · 탭 문구에서 받는다 - 예전에는 "배당 메뉴" 로 박혀 있어 관리로 옮긴 뒤 틀린 안내가 됐다(2026-10-01).
 		storageNote = StockViewSupport.msg("stock.simulator.monthly.storage.note", MessageUtil.getMessage("layout.menu.stock.admin"), MessageUtil.getMessage("stock.page.dividend.tab.monthly.reference"));
-		toolTitle = MessageUtil.getMessage("stock.simulator.monthly.tool.title");
-		toolDescription = MessageUtil.getMessage("stock.simulator.monthly.tool.desc");
 	} else {
 		pageTitle = MessageUtil.getMessage("stock.page.simulator.title");
 		description = MessageUtil.getMessage("stock.simulator.description");
 		storageNote = MessageUtil.getMessage("stock.simulator.local.storage.note");
-		toolTitle = MessageUtil.getMessage("stock.simulator.tool.dividend.title");
-		toolDescription = MessageUtil.getMessage("stock.simulator.tool.dividend.desc");
 	}
 	String sustainabilityTabLabel = MessageUtil.getMessage("stock.simulator.tab.sustainability");
 	String retirementTabLabel = MessageUtil.getMessage("stock.simulator.tab.retirement");
@@ -181,7 +171,10 @@
 						summarySustainablePeriod: '${MessageUtil.getMessage("stock.simulator.summary.sustainable.period")}',
 						summaryFinalWealth: '${MessageUtil.getMessage("stock.simulator.summary.final.wealth")}',
 						summaryDepletionYear: '${MessageUtil.getMessage("stock.simulator.summary.depletion.year")}',
-						summaryNotDepleted: '${MessageUtil.getMessage("stock.simulator.summary.not.depleted")}',
+						summaryDepletedNote: '${MessageUtil.getMessage("stock.simulator.summary.depleted.note")}',
+						summaryDeficitNote: '${MessageUtil.getMessage("stock.simulator.summary.deficit.note")}',
+						summaryDrawdownNote: '${MessageUtil.getMessage("stock.simulator.summary.drawdown.note")}',
+						summaryWealthDeclineNote: '${MessageUtil.getMessage("stock.simulator.summary.wealth.decline.note")}',
 						summaryDeficitStart: '${MessageUtil.getMessage("stock.simulator.summary.deficit.start")}',
 						summaryNoDeficit: '${MessageUtil.getMessage("stock.simulator.summary.no.deficit")}',
 						summaryWealthDeclineStart: '${MessageUtil.getMessage("stock.simulator.summary.wealth.decline.start")}',
@@ -213,19 +206,7 @@
 				</script>
 			@endif
 
-			@template._components.card(cssClass = "", bodyClass = "p-0 block", body = @`
-				<div class="flex flex-col gap-6 px-6 py-6 lg:flex-row lg:items-end lg:justify-between">
-					<div class="space-y-3">
-						<div class="badge badge-primary badge-outline h-auto min-h-6 whitespace-normal py-0.5 text-center badge-sm">${toolTitle}</div>
-						<h1 class="text-3xl font-semibold tracking-tight">${pageTitle}</h1>
-						<p class="max-w-3xl text-sm leading-6 text-base-content/70">${description}</p>
-					</div>
-					<div class="max-w-sm rounded-field border border-primary/20 bg-primary/5 px-4 py-4 text-sm leading-6 text-base-content/70">
-						<p class="font-semibold text-base-content">${toolDescription}</p>
-						<p class="mt-2">${storageNote}</p>
-					</div>
-				</div>
-			`)
+			@template._components.pageHeader(title = pageTitle, description = description, after = @`@template._components.ui.infoTip(desc = storageNote)`, cssClass = "")
 
 			<%-- 이 탭들은 주소를 바꾸는 링크다(역할은 tab 이 아니라 링크). 지금 어느 탭인지 시각 스타일로만
 			     알렸다 - 실측 2026-09-12: role/aria-selected/aria-current 가 모두 없어 낭독기에는 링크 셋으로만
@@ -373,40 +354,41 @@
 							</form>
 					`)
 
-					<div id="stockSimulatorSummaryCards" class="grid gap-4 md:grid-cols-2 xl:grid-cols-5"></div>
-
-					<section class="space-y-4">
-						<div class="space-y-2">
-							<h2 data-page-section>${chartTitle}</h2>
-							<p class="text-sm leading-6 text-base-content/60">${chartDescription}</p>
-						</div>
-						<%-- 모바일 단일 컬럼도 minmax(0,1fr) 로 못 박는다. 암시적 트랙은 auto 라
-						     내용의 min-content 만큼 벌어져(실측 366px) 화면 밖으로 나간다. --%>
-						<div class="grid gap-4 grid-cols-[minmax(0,1fr)] xl:grid-cols-2">
-							@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
-									<div class="space-y-2">
-										<h3 class="card-title">${cashFlowTitle}</h3>
-										<p class="text-sm leading-6 text-base-content/60">${cashFlowDescription}</p>
-									</div>
-									<div class="chart-box h-80 w-full rounded-field bg-base-100 p-2">
-										<canvas id="stockSimulatorCashFlowChart" role="img" aria-label="${cashFlowTitle}" class="amount-chart"></canvas>
-									</div>
-							`)
-							@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
-									<div class="space-y-2">
-										<h3 class="card-title">${assetTitle}</h3>
-										<p class="text-sm leading-6 text-base-content/60">${assetDescription}</p>
-									</div>
-									<div class="chart-box h-80 w-full rounded-field bg-base-100 p-2">
-										<canvas id="stockSimulatorAssetChart" role="img" aria-label="${assetTitle}" class="amount-chart"></canvas>
-									</div>
-							`)
-						</div>
-					</section>
+					<div id="stockSimulatorSummaryCards" class="grid gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
 				</div>
 			</div>
 
-			<div class="grid gap-6 grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_20rem]">
+			<%-- 차트는 전체 폭에 둔다. 시나리오 목록 옆에 두면 목록 아래가 600px 비고 차트는 그만큼 좁았다(실측 2026-12-22 1920px). --%>
+			<section class="space-y-4">
+				<div class="space-y-2">
+					<h2 data-page-section>${chartTitle}</h2>
+					<p class="text-sm leading-6 text-base-content/60">${chartDescription}</p>
+				</div>
+				<%-- 모바일 단일 컬럼도 minmax(0,1fr) 로 못 박는다. 암시적 트랙은 auto 라
+				     내용의 min-content 만큼 벌어져(실측 366px) 화면 밖으로 나간다. --%>
+				<div class="grid gap-4 grid-cols-[minmax(0,1fr)] xl:grid-cols-2">
+					@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
+							<div class="space-y-2">
+								<h3 class="card-title">${cashFlowTitle}</h3>
+								<p class="text-sm leading-6 text-base-content/60">${cashFlowDescription}</p>
+							</div>
+							<div class="chart-box h-80 w-full rounded-field bg-base-100 p-2">
+								<canvas id="stockSimulatorCashFlowChart" role="img" aria-label="${cashFlowTitle}" class="amount-chart"></canvas>
+							</div>
+					`)
+					@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
+							<div class="space-y-2">
+								<h3 class="card-title">${assetTitle}</h3>
+								<p class="text-sm leading-6 text-base-content/60">${assetDescription}</p>
+							</div>
+							<div class="chart-box h-80 w-full rounded-field bg-base-100 p-2">
+								<canvas id="stockSimulatorAssetChart" role="img" aria-label="${assetTitle}" class="amount-chart"></canvas>
+							</div>
+					`)
+				</div>
+			</section>
+
+			<div class="grid gap-6 grid-cols-[minmax(0,1fr)]">
 				@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 						<div class="space-y-2">
 							<h2 class="card-title" data-page-section>${compareTitle}</h2>
@@ -424,7 +406,7 @@
 
 				@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 						<h2 class="card-title" data-page-section>${assumptionsTitle}</h2>
-						<ul class="list-disc space-y-3 pl-5 text-sm leading-6 text-base-content/70">
+						<ul class="list-disc grid gap-x-10 gap-y-2 lg:grid-cols-2 pl-5 text-sm leading-6 text-base-content/70">
 							<li>${MessageUtil.getMessage("stock.simulator.assumption.one")}</li>
 							<li>${MessageUtil.getMessage("stock.simulator.assumption.two")}</li>
 							<li>${MessageUtil.getMessage("stock.simulator.assumption.three")}</li>
@@ -441,17 +423,17 @@
 						<p class="text-sm leading-6 text-base-content/60">${yearlyDescription}</p>
 					</div>
 					<div class="overflow-x-auto">
-						<table class="table data-table table-pin-rows" data-sustain-yearly-table aria-label="${yearlyTitle}">
+						<table class="table data-table table-pin-rows [&_:is(th,td):not(:first-child)]:text-right" data-sustain-yearly-table aria-label="${yearlyTitle}">
 							<thead>
 								<tr>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.price")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.annual.dividend")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.annual.spending")}</th>
-										<th scope="col">${MessageUtil.getMessage("stock.simulator.metric.annual.gap")}</th>
-										<th scope="col">${MessageUtil.getMessage("stock.simulator.metric.spending.coverage")}</th>
-										<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.annual.sold.shares")}</th>
-										<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.annual.reinvested.shares")}</th>
+										<th scope="col">${MessageUtil.getMessage("stock.simulator.metric.annual.gap")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.annual.gap"))</th>
+										<th scope="col">${MessageUtil.getMessage("stock.simulator.metric.spending.coverage")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.coverage"))</th>
+										<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.annual.sold.shares")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.sold.shares"))</th>
+										<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.annual.reinvested.shares")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.reinvested.shares"))</th>
 										<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.shares")}</th>
 										<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.cash.reserve")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.market.value")}</th>

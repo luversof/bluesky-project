@@ -13,7 +13,7 @@ el("app-config", { dataset: {} });
 el("donutChart");
 el("donutLegend");
 el("donutTitle");
-globalThis.document = { getElementById: (id) => nodes[id] || null, createElement: () => ({ className: "", textContent: "", style: {}, dataset: {} }), body: { dataset: {} }, documentElement: { lang: "ko" } };
+globalThis.document = { getElementById: (id) => nodes[id] || null, querySelector: () => null, createElement: () => ({ className: "", textContent: "", style: {}, dataset: {} }), body: { dataset: {} }, documentElement: { lang: "ko" } };
 globalThis.window = globalThis;
 // 캔버스 차트 생성은 Chart 스텁으로 흉내 낸다(범례는 순수 DOM 문자열).
 globalThis.Chart = class { constructor() { this.destroyed = false; } destroy() { this.destroyed = true; } static getChart() { return null; } };

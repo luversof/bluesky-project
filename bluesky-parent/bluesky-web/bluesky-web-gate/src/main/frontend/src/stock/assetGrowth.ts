@@ -107,8 +107,8 @@ interface AssetGrowthConfig {
                 var shared = (globalThis as any).appLocale;
                 return typeof shared === 'function' ? shared() : (document.documentElement.lang || 'ko-KR');
             };
-            var yTicksCallback = function(value: any) {
-                if (win.StockCharts) return win.StockCharts.formatCompactNumber(value);
+            var yTicksCallback = function(value: any, index: number, ticks: any[]) {
+                if (win.StockCharts) return win.StockCharts.moneyTick(value, index, ticks);
                 return new Intl.NumberFormat(appLocaleOrDefault()).format(value);
             };
 
@@ -187,6 +187,9 @@ interface AssetGrowthConfig {
                         });
                     }
                 }, mainChart);
+                // 보유가 하나도 없던 기간(2012 년)은 0 짜리 선 밑에 "-0.2 ~ -1" 눈금만 섰다(2026-12-22). 아래 그래프와 맞물려 있어 차트는 두고 가린다.
+                win.StockCharts.renderChartEmptyNote('assetGrowthChart',
+                    totalValueData.concat(totalCostData).every(function(v: any) { return Number(v) === 0; }), L.noHoldings);
             });
 
             win.ensureStockCharts(function() {
@@ -218,7 +221,8 @@ interface AssetGrowthConfig {
                         intersect: false
                     },
                     plugins: {
-                        legend: S.legend(),
+                        // 제목 옆 "■ 실현 + ■ 배당 = 합계" 가 범례다. 아래에 또 두면 같은 초록이 "누적 배당" 과 "합계" 두 이름이 된다(2026-12-22).
+                        legend: S.legend({ display: false }),
                         tooltip: {
                             callbacks: {
                                 // dataset label 은 숨기고 afterBody 에서 원하는 형태로 직접 구성
@@ -248,6 +252,8 @@ interface AssetGrowthConfig {
                         y: S.y({
                             display: true,
                             position: 'left',
+                            // 쌓은 면적은 0 부터라야 크기를 견줄 수 있다 - 1 년으로 좁히면 5,000만에서 시작했다(2026-12-22)
+                            beginAtZero: true,
                             title: { display: true, text: L.cumulativeProfitAxis },
                             ticks: { callback: yTicksCallback }
                         })

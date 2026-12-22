@@ -53,7 +53,8 @@
 	coveredEndDate = coveredEndDate
 )
 
-<form id="${formId}" class="surface mb-4 p-3 flex flex-wrap items-end gap-2"
+@template._components.ui.filterPanel(label = MessageUtil.getMessage("stock.detail.period.custom"), body = @`
+<form id="${formId}" class="surface p-3 flex flex-wrap items-end gap-2"
 	  hx-get="${contentUrl}"
 	  hx-target="#${fragmentId}"
 	  hx-select="#${fragmentId}"
@@ -78,6 +79,7 @@
 	<input type="hidden" name="timeZone" id="${idPrefix}TimeZoneInput" value="${timeZone != null ? timeZone : ""}">
 	<input type="hidden" name="rangeMode" id="${idPrefix}RangeModeInput" value="${rangeMode != null ? rangeMode : ""}">
 </form>
+`)
 
 <script nonce="${CspNonceHolder.getNonce()}">
 (function() {

@@ -77,7 +77,7 @@ class DividendAsOfDisclosureTest {
         .as("예상 배당이 어느 시점 데이터로 계산됐는지 화면에 없다")
         .contains("2026-07-20")
         .contains("2026-08-04");
-    assertThat(html).containsPattern("(Reference as of|기준 데이터 기준일)");
+    assertThat(html).containsPattern("(Data as of|자료 기준일)");
   }
 
   /** 종목별 시점이 모두 같으면 한 날짜만 적는다(같은 날짜를 두 번 적으면 지저분하다). */
@@ -94,7 +94,7 @@ class DividendAsOfDisclosureTest {
   void 기준일이_없으면_적지_않는다() {
     String html = renderCard(null, null);
 
-    assertThat(html).doesNotContain("Reference as of");
+    assertThat(html).doesNotContain("Data as of");
     assertThat(html).doesNotContain("2026-");
   }
 

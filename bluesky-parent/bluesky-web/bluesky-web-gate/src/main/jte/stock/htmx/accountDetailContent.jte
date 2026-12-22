@@ -124,7 +124,6 @@
 	<%-- 제목 옆 전환기 - 다른 계좌를 보려고 뒤로 갔다가 목록에서 다시 찾을 필요가 없게 한다. --%>
 	@template._components.pageHeader(
 		title = account.name() != null ? account.name() : "-",
-		description = MessageUtil.getMessage("stock.account.detail.holdings.title"),
 		actions = @`@template.stock.htmx.fragments.detailNavSwitcher(entries = accountNavEntries, switchLabel = MessageUtil.getMessage("stock.detail.switch.account"))`)
 
 	<%-- dataFirstDate 가 없으면 '가장 이른 기간으로'(«) 가 목표를 못 정해 비활성이 된다.
@@ -172,7 +171,8 @@
 		@template._components.ui.statCard(
 			label = MessageUtil.getMessage("stock.item.detail.principal"),
 			value = String.format("%,d", StockFormatUtil.displayWon(totalBuyCost)),
-			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(totalBuyCost)))
+			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(totalBuyCost)),
+			tip = MessageUtil.getMessage("stock.item.detail.principal.tip"))
 		@template._components.ui.statCard(
 			label = MessageUtil.getMessage("stock.account.detail.holding.count"),
 			value = String.valueOf(holdingCount),
@@ -239,12 +239,12 @@
 	<%-- 평가액·원가 추이 --%>
 	@if(timeSeries != null && !timeSeries.isEmpty() && chartFormatter != null)
 		<div>
-			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
+			<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
 			@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 				@template.stock.htmx.fragments.components.chartScaleToggle(canvasId = "accountDetailChart")
 				<div class="chart-box h-64"><canvas id="accountDetailChart" role="img" aria-label="${MessageUtil.getMessage("stock.item.detail.chart.title")}" class="amount-chart"></canvas></div>
 			`)
-			<p class="text-xs text-base-content/60 mt-1">${MessageUtil.getMessage("stock.account.detail.chart.click.hint")}</p>
+			<p class="text-xs text-base-content/60 mt-1">${MessageUtil.getMessage("stock.asset.growth.chart.click.date")}</p>
 		</div>
 		<%-- 보유 스냅샷 키보드 경로(실측 2026-09-09): 차트 점 클릭은 마우스 전용이라 같은 조각을 날짜 입력으로도 부른다. --%>
 		<form class="flex flex-wrap items-end gap-2 mt-3" hx-get="/stock/htmx/holdings-snapshot" hx-target="#holdings-snapshot-container" hx-swap="innerHTML" data-holdings-snapshot-form>
@@ -294,17 +294,17 @@
 		     실측 2026-09-16: 거래가 없는 43 종목(86 중)에서 이 제목이 통째로 빠졌다.
 		     형제 구역(매매·배당·보유·주가 추이)은 모두 "없습니다" 라고 말한다. --%>
 		<div>
-			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
+			<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
 			@template._components.emptyState(message = MessageUtil.getMessage("stock.account.detail.empty.valuation.series"), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
 		</div>
 	@endif
 
 	<%-- 기간별 손익 - 위 합산 손익을 달(또는 해)로 쪼갠다(종목 상세와 같은 조각). --%>
-	@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = periodBreakdownNote)
+	@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = periodBreakdownNote, titleClass = "card-title section-title")
 
 	<%-- 보유 종목 --%>
 	<div>
-		<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.account.detail.holdings.title")}</h2>
+		<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.account.detail.holdings.title")}</h2>
 		@if(holdings == null || holdings.isEmpty())
 			@template._components.emptyState(message = MessageUtil.getMessage("stock.account.detail.empty.holdings"), boxed = true, padding = "py-6")
 		@else
@@ -319,8 +319,8 @@
 							<%-- 평가 금액 = 수량 x 현재가 - 현재가가 없으면 평균 단가와 견줄 값을 나눗셈으로 구해야 했다(2026-10-28 12차 자율). --%>
 							<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.column.current.price")}</th>
 							<th scope="col" class="text-right">${MessageUtil.getMessage("stock.profit.evaluation.amount")}</th>
-							<th scope="col" class="text-right">${MessageUtil.getMessage("stock.profit.unrealized")}</th>
-							<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analytics.account.holdings.weight")}</th>
+							@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.profit.unrealized"), tip = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"))
+							@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.analytics.account.holdings.weight"), tip = MessageUtil.getMessage("stock.account.detail.weight.tip"))
 						</tr>
 					</thead>
 					<tbody>

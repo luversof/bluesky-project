@@ -2624,7 +2624,7 @@ function sectionsContainer(sections: Element[], fallback: Element): Element {
 
 let sectionScrollHandler: (() => void) | null = null;
 
-/** 구역 막대를 만들어 본문 맨 앞에 둔다. 만들었으면 true. */
+/** 구역 막대를 만들어 본문 맨 앞(화면 제목이 있으면 그 아래)에 둔다. 만들었으면 true. */
 function renderSectionNav(): boolean {
 	const viewport = window.innerHeight || 800;
 	const tallEnough = (document.body ? document.body.scrollHeight : 0) > viewport * SECTION_NAV_MIN_SCROLL;
@@ -2642,7 +2642,9 @@ function renderSectionNav(): boolean {
 	const nav = tallEnough ? buildSectionNav(sections, label) : null;
 	if (!nav) return false;
 	const host = sectionsContainer(sections, main);
-	host.insertBefore(nav, host.firstChild);
+	// 배당 화면은 구역의 공통 조상이 화면 제목까지 담아 막대가 제목 위에 놓였다(2026-12-22)
+	const title = Array.from(host.children).find((c) => c.querySelector("h1"));
+	host.insertBefore(nav, title ? title.nextSibling : host.firstChild);
 	markCurrentSection(nav, sections);
 	sectionScrollHandler = () => markCurrentSection(nav, sections);
 	window.addEventListener("scroll", sectionScrollHandler, { passive: true });

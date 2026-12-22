@@ -156,7 +156,8 @@ class DateStaysWholeTest {
     assertThat(read("htmx/fragments/dividend/dividendYieldAnalytics.jte"))
         .contains(squash("(" + NOWRAP + "${ttmStartDate.toString()}</span> ~ " + NOWRAP));
     assertThat(read("htmx/fragments/dividend/dividendSummaryCards.jte"))
-        .contains(squash("vs " + NOWRAP + "${prevStartDate.toString()}</span>"));
+        .contains(
+            squash("${previousPeriodLabel} " + NOWRAP + "${prevStartDate.toString()}</span>"));
     assertThat(read("htmx/fragments/summary.jte"))
         .contains(squash(NOWRAP + "${periodSummaryFrom.toString()}</span>"));
     assertThat(read("htmx/fragments/components/dateRangeNavBar.jte"))

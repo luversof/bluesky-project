@@ -95,7 +95,7 @@
 								<div class="text-xs text-base-content/60 flex items-center gap-1">
 									<span>
 										@if("TRADE".equals(activity.type()))
-											${sharesBefore}<span class="amount-value">${activity.quantity()}</span>${Integer.valueOf(1).equals(activity.quantity()) ? sharesAfterOne : sharesAfter}
+											${sharesBefore}<span class="amount-value">${String.format("%,d", activity.quantity())}</span>${Integer.valueOf(1).equals(activity.quantity()) ? sharesAfterOne : sharesAfter}
 										@else
 											${activity.description()}
 										@endif

@@ -499,7 +499,10 @@ const simMilestonesPlugin = {
 		summarySustainablePeriod: "Sustainable Period",
 		summaryFinalWealth: "Final Total Wealth",
 		summaryDepletionYear: "Depletion",
-		summaryNotDepleted: "Not Depleted",
+		summaryDepletedNote: "The money runs out at this point",
+		summaryDeficitNote: "Dividends fall below spending",
+		summaryDrawdownNote: "Shares are sold to cover spending",
+		summaryWealthDeclineNote: "Total wealth falls below the year before",
 		summaryDeficitStart: "Deficit Starts",
 		summaryNoDeficit: "No Deficit",
 		summaryWealthDeclineStart: "Total Wealth Decline Starts",
@@ -1112,7 +1115,7 @@ const simMilestonesPlugin = {
 				label: i18n.summarySustainablePeriod,
 				value: formatSustainablePeriod(summary, activeScenario.years),
 				note: summary.depletionYear
-					? `${i18n.summaryDepletionYear}: ${formatYearOffset(summary.depletionYear)}`
+					? i18n.summaryDepletedNote
 					: summary.overflowYear
 						? `${i18n.summaryOverflowYear}: ${formatYearOffset(summary.overflowYear)}`
 						: i18n.summaryWithinHorizon,
@@ -1123,13 +1126,7 @@ const simMilestonesPlugin = {
 					summary.firstDeficitYear,
 					i18n.summaryNoDeficit,
 				),
-			},
-			{
-				label: i18n.summaryWealthDeclineStart,
-				value: formatOptionalYear(
-					summary.firstWealthDeclineYear,
-					i18n.summaryNoWealthDecline,
-				),
+				note: i18n.summaryDeficitNote,
 			},
 			{
 				label: i18n.summaryCapitalDrawdownStart,
@@ -1137,13 +1134,15 @@ const simMilestonesPlugin = {
 					summary.firstShareSaleYear,
 					i18n.summaryNoPrincipalDrawdown,
 				),
+				note: i18n.summaryDrawdownNote,
 			},
 			{
-				label: i18n.summaryDepletionYear,
-				value: formatDepletionValue(summary.depletionYear),
-				note: summary.firstShareSaleYear
-					? `${i18n.summaryCapitalDrawdownStart}: ${formatYearOffset(summary.firstShareSaleYear)}`
-					: i18n.summaryNoPrincipalDrawdown,
+				label: i18n.summaryWealthDeclineStart,
+				value: formatOptionalYear(
+					summary.firstWealthDeclineYear,
+					i18n.summaryNoWealthDecline,
+				),
+				note: i18n.summaryWealthDeclineNote,
 			},
 		];
 
@@ -1153,7 +1152,7 @@ const simMilestonesPlugin = {
 					<div class="rounded-box border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
 						<p class="text-xs font-medium text-base-content/60">${card.label}</p>
 						<p class="mt-3 text-2xl font-semibold text-base-content">${card.value}</p>
-						<p class="mt-2 text-sm text-base-content/60">${escapeHtml(card.note || activeScenario.name)}</p>
+						<p class="mt-2 text-sm text-base-content/60">${escapeHtml(card.note)}</p>
 					</div>`,
 			)
 			.join("");
@@ -1460,8 +1459,8 @@ function renderMonthlyDetailsTable(record) {
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthEndPrice)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthlyDividend)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthlySpending)}</th>
-								<th scope="col">${escapeHtml(i18n.tableHeaderSpendingCoverage)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthlyGap)}</th>
+								<th scope="col">${escapeHtml(i18n.tableHeaderSpendingCoverage)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderSoldShares)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderReinvestedShares)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthEndShares)}</th>
@@ -1479,8 +1478,8 @@ function renderMonthlyDetailsTable(record) {
 											<td class="amount-value">${formatCurrency(monthRecord.sharePrice)}</td>
 											<td class="amount-value">${formatCurrency(monthRecord.monthlyDividend)}</td>
 											<td class="amount-value">${formatCurrency(monthRecord.monthlySpending)}</td>
-											<td class="${monthRecord.monthlyCoveragePct !== null && roundPercent(monthRecord.monthlyCoveragePct) < 100 ? "font-semibold sim-text-warn" : ""}">${formatCoveragePercent(monthRecord.monthlyCoveragePct)}</td>
 											<td class="amount-value ${Math.round(monthRecord.monthlyGap) < 0 ? "font-semibold text-error" : "text-success"}">${formatCurrency(monthRecord.monthlyGap)}</td>
+											<td class="${monthRecord.monthlyCoveragePct !== null && roundPercent(monthRecord.monthlyCoveragePct) < 100 ? "font-semibold sim-text-warn" : ""}">${formatCoveragePercent(monthRecord.monthlyCoveragePct)}</td>
 											<td class="amount-value">${formatShares(monthRecord.soldSharesForSpending)}</td>
 											<td class="amount-value">${formatShares(monthRecord.reinvestedShares)}</td>
 											<td class="amount-value">${formatShares(monthRecord.shares)}</td>
@@ -1707,11 +1706,13 @@ function renderMonthlyDetailsTable(record) {
 				y: (globalThis as any).StockCharts.style.y({
 					min: allowNegative ? undefined : 0,
 					ticks: {
+						// 낮은 그림(111px)에서 하나씩 건너뛰면 0 이 빠진다(-5억 · 5억 · 15억, 2026-12-22). 눈금 수는 높이가 이미 정한다.
+						autoSkip: false,
 						// 눈금은 다른 그래프와 같은 공용 압축 표기("10억") - 이 화면만 "₩10.0억" 이었다(2026-10-28). 요약 칩 · 툴팁은 그대로.
-						callback(value) {
+						callback(value, index, ticks) {
 							const charts = (globalThis as any).StockCharts;
-							return charts && charts.formatCompactNumber
-								? charts.formatCompactNumber(Number(value))
+							return charts && charts.moneyTick
+								? charts.moneyTick(value, index, ticks)
 								: formatCompactCurrency(Number(value));
 						},
 					},
@@ -1956,10 +1957,10 @@ function renderMonthlyDetailsTable(record) {
 		if (korean) {
 			promote(10000, 100000000, 0);
 			if (abs >= 100000000) {
-				return `${sign}₩${(abs / 100000000).toFixed(1)}억`;
+				return `${sign}₩${Number((abs / 100000000).toFixed(1))}억`;
 			}
 			if (abs >= 10000) {
-				return `${sign}₩${(abs / 10000).toFixed(0)}만`;
+				return `${sign}₩${currencyFormatter.format(abs / 10000)}만`;
 			}
 			return formatCurrency(value);
 		}
@@ -2074,14 +2075,6 @@ function renderMonthlyDetailsTable(record) {
 			"{0}",
 			currencyFormatter.format(facts.year || 0),
 		);
-	}
-
-	function formatDepletionValue(depletionYear) {
-		if (!depletionYear) {
-			return i18n.summaryNotDepleted;
-		}
-
-		return formatYearOffset(depletionYear);
 	}
 
 	/**

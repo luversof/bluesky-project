@@ -121,6 +121,8 @@
 		categoryLabel = MessageUtil.getMessage("stock.item.detail.breadcrumb"),
 		backLabel = MessageUtil.getMessage("common.button.back"))
 
+	<%-- 제목과 태그는 한 묶음 - 구역 바로가기 줄(common.ts)이 h1 이 든 묶음 다음에 끼어 둘 사이를 가르지 않게. --%>
+	<div>
 	<%-- 제목 옆 전환기 - 다른 종목을 보려고 뒤로 갔다가 목록에서 다시 찾을 필요가 없게 한다. --%>
 	@template._components.pageHeader(
 		title = stockItem.name() != null ? stockItem.name() : stockItem.symbol(),
@@ -128,12 +130,13 @@
 		actions = @`@template.stock.htmx.fragments.detailNavSwitcher(entries = stockNavEntries, switchLabel = MessageUtil.getMessage("stock.detail.switch.stock"))`)
 
 	@if(stockItem.tags() != null && !stockItem.tags().isEmpty())
-		<div class="flex flex-wrap gap-1.5 -mt-2">
+		<div class="flex flex-wrap gap-1.5">
 			@for(String tag : stockItem.tags())
 				<span class="badge badge-sm badge-outline">${tag}</span>
 			@endfor
 		</div>
 	@endif
+	</div>
 
 	<%-- dataFirstDate 가 없으면 '가장 이른 기간으로'(«) 가 목표를 못 정해 비활성이 된다.
 	     JTE 는 호출 인자 목록 안에 주석을 못 쓴다 - 여기에 적는다. --%>
@@ -238,7 +241,8 @@
 		@template._components.ui.statCard(
 			label = MessageUtil.getMessage("stock.item.detail.principal"),
 			value = String.format("%,d", StockFormatUtil.displayWon(totalBuyCost)),
-			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(totalBuyCost)))
+			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(totalBuyCost)),
+			tip = MessageUtil.getMessage("stock.item.detail.principal.tip"))
 		<%-- 배당은 음수가 없어 부호를 붙이지 않는다. 지금 보유하지 않으면 보유 원가가 없어 비율도 없다. --%>
 		@template._components.ui.statCard(
 			label = MessageUtil.getMessage("stock.item.detail.period.dividend"),
@@ -272,7 +276,7 @@
 
 	<%-- 기간별 손익 - 고른 기간을 달(또는 해)로 쪼개 언제 벌고 언제 잃었는지 보여준다.
 	     위의 합산 손익과 같은 쪼갬(평가 변동 / 실현+배당)을 써서 두 자리가 같은 뜻을 말한다. --%>
-	@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = periodBreakdownNote)
+	@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = periodBreakdownNote, titleClass = "card-title section-title")
 
 	<%-- 주가 추이 - 보유 평가액 추이만으로는 <b>주가 자체</b>를 볼 수 없다. 평가액은 수량이 바뀌면 같이
 	     움직이므로, 산 뒤로 주가가 어떻게 됐는지는 그 선에서 읽어낼 수 없다.
@@ -280,7 +284,7 @@
 	     그래도 "지금 내 단가가 이 구간 어디쯤인지" 를 한눈에 보여주므로 함께 긋고, 이름으로 밝힌다. --%>
 	@if(priceHistory != null && !priceHistory.isEmpty())
 		<div>
-			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.price.chart.title")}</h2>
+			<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.item.detail.price.chart.title")}</h2>
 			@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 				<%-- 넓은 화면에서 256px 고정이면 1615 x 256(6:1)에 월봉 80 개가 납작했다(2026-10-27) - 폭 따라 키운다. --%>
 				<div class="chart-box h-64 md:h-80 xl:h-96"><canvas id="stockPriceChart" role="img" aria-label="${MessageUtil.getMessage("stock.item.detail.price.chart.title")}" class="amount-chart"></canvas></div>
@@ -289,7 +293,7 @@
 			<%-- 캔들 + 그 시점 평균 단가(사용자 요청 2026-10-02). 점선은 그 날 보유분의 평단이라 보유가 없던 기간에는 끊긴다 -
 			     이 기간에 보유가 한 번도 없었으면 점선을 설명하지 않는다(없는 선을 찾게 된다). 봉 단위(일 · 주 · 월)는 브라우저가 정해 앞에 적는다. --%>
 			!{boolean candleHasAverage = priceChart.stream().anyMatch(p -> p.averageCost() != null && p.averageCost().signum() != 0);}
-			<p class="text-xs text-base-content/60 mt-1"><span data-candle-unit></span>${MessageUtil.getMessage(candleHasAverage ? "stock.item.detail.price.chart.candle.desc" : "stock.item.detail.price.chart.candle.desc.nocost")}</p>
+			<p class="text-xs text-base-content/60 mt-1"><span data-candle-unit></span>${MessageUtil.getMessage(candleHasAverage ? "stock.item.detail.price.chart.candle.desc" : "stock.item.detail.price.chart.candle.desc.nocost")}@if(candleHasAverage) @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.item.detail.price.chart.candle.desc.tip"))@endif</p>
 		</div>
 		<script nonce="${CspNonceHolder.getNonce()}">
 		(function() {
@@ -359,7 +363,7 @@
 		     최근 3개월 점이 0 인데, 같은 화면의 매매·배당은 "없습니다" 라고 말하는 반면 주가 추이만 말없이 빠졌다
 		     - 화면만 봐서는 자료가 없는 것인지 이 화면에 원래 없는 것인지 알 수 없다. --%>
 		<div>
-			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.price.chart.title")}</h2>
+			<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.item.detail.price.chart.title")}</h2>
 			<%-- 빈 기간에서 다음 행동을 준다 - 실측 2026-09-13: 목록 네 화면은 "전체 기간으로 보기" 를 띄우는데
 			     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
 			@template._components.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.price.history"), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
@@ -373,7 +377,7 @@
 	@if(!holdingsMergedIntoCandles)
 	@if(timeSeries != null && !timeSeries.isEmpty() && chartFormatter != null)
 		<div>
-			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
+			<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
 			@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
 				@template.stock.htmx.fragments.components.chartScaleToggle(canvasId = "stockDetailChart")
 				<div class="chart-box h-64"><canvas id="stockDetailChart" role="img" aria-label="${MessageUtil.getMessage("stock.item.detail.chart.title")}" class="amount-chart"></canvas></div>
@@ -402,7 +406,7 @@
 		     실측 2026-09-16: 거래가 없는 43 종목(86 중)에서 이 제목이 통째로 빠졌다.
 		     형제 구역(매매·배당·보유·주가 추이)은 모두 "없습니다" 라고 말한다. --%>
 		<div>
-			<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
+			<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
 			@template._components.emptyState(message = MessageUtil.getMessage("stock.item.detail.empty.valuation.series"), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
 		</div>
 	@endif
@@ -410,7 +414,7 @@
 
 	<%-- 계좌별 보유 현황 --%>
 	<div>
-		<h2 class="section-title mb-2">${MessageUtil.getMessage("stock.item.detail.account.holdings.title")}</h2>
+		<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.item.detail.account.holdings.title")}</h2>
 		<%-- 이 구역만 범용 "데이터가 없습니다" 를 썼다 - 실측 2026-09-13: 86 종목 중 77 종목(전량 매도 34 · 무거래 43)이
 	     그 문구를 냈고,
 	     같은 성격인 계좌 상세의 '보유 종목' 은 이미 "이 계좌의 보유 종목이 없습니다" 라고 말한다.
@@ -424,13 +428,13 @@
 				<table class="table data-table w-full table-pin-rows pin-top-nav" data-sortable aria-label="${MessageUtil.getMessage("stock.item.detail.account.holdings.title")}">
 					<thead>
 						<tr>
-							<th scope="col">${MessageUtil.getMessage("common.label.account")}</th>
+							<th scope="col" data-keep-words>${MessageUtil.getMessage("common.label.account")}</th>
 							<th scope="col" class="text-right">${MessageUtil.getMessage("common.label.quantity")}</th>
 							<%-- 현재가는 계좌마다 같지만 평균 단가는 다르다 - 평가 손익이 계좌마다 다른 까닭이 이 열이다(2026-10-28 12차 자율). --%>
 							<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.column.average.cost")}</th>
 							<th scope="col" class="text-right">${MessageUtil.getMessage("stock.profit.evaluation.amount")}</th>
-							<th scope="col" class="text-right">${MessageUtil.getMessage("stock.profit.unrealized")}</th>
-							<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analytics.account.holdings.weight")}</th>
+							@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.profit.unrealized"), tip = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"))
+							@template.stock.htmx.fragments.components.numberHeader(label = MessageUtil.getMessage("stock.analytics.account.holdings.weight"), tip = MessageUtil.getMessage("stock.item.detail.weight.tip"))
 						</tr>
 					</thead>
 					<tbody>

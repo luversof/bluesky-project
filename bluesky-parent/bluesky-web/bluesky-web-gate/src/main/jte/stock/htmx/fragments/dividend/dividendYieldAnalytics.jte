@@ -229,7 +229,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 						<span class="text-base-content/60 mx-1" aria-hidden="true">→</span>
 						<span class="text-base-content/60">${principalEndLabel}</span> <span class="font-mono amount-value">₩${decimalFormat.format(periodEndPrincipal)}</span>
 					</div>
-					<div class="text-sm font-semibold mt-0.5 ${periodPrincipalDelta.signum() > 0 ? "text-profit" : periodPrincipalDelta.signum() < 0 ? "text-loss" : "text-base-content/60"}">
+					<div class="text-sm font-semibold mt-0.5">
 						<span class="font-mono amount-value">${periodPrincipalDelta.signum() == 0 ? "" : (periodPrincipalDelta.signum() > 0 ? "+" : "-")}₩${decimalFormat.format(periodPrincipalDelta.abs())}</span>
 						@if(periodPrincipalDeltaPct != null)
 						<span class="text-xs font-normal">(${periodPrincipalDelta.signum() > 0 ? "+" : ""}${percentFormat.apply(periodPrincipalDeltaPct)})</span>
@@ -268,7 +268,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 		@template._components.card(cssClass = "min-w-0", bodyClass = "p-4", body = @`
 				<div data-yield-extra-scope>
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-					<h2 data-page-section>${yearlyYieldSectionLabel}</h2>
+					<h2 data-page-section="${MessageUtil.getMessage("stock.dividend.yield.section.yearly.nav")}">${yearlyYieldSectionLabel}</h2>
 					<label class="label cursor-pointer gap-2 text-xs text-base-content/70 w-fit" data-yield-extra-toggle-label><input type="checkbox" class="toggle toggle-xs" data-yield-extra-toggle>${extraColumnsToggleLabel}</label>
 				</div>
 				@if(yearlyYieldRows == null || yearlyYieldRows.isEmpty())
@@ -283,7 +283,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 									<th scope="col" class="text-right yield-extra-col">${taxLabel}</th>
 									<th scope="col" class="text-right">${netAmountLabel} @template._components.ui.infoTip(desc = annualizedTermDesc)</th>
 									<th scope="col" class="text-right yield-extra-col">${heldAverageLabel} @template._components.ui.infoTip(desc = heldTermDesc)</th>
-									<th scope="col" class="text-right yield-extra-col">${taxableAmountLabel}</th>
+									<th scope="col" class="text-right yield-extra-col">${taxableAmountLabel} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.yield.term.taxable.amount.desc"))</th>
 									<th scope="col" class="text-right yield-extra-col">${dailyAverageInvestedCapitalLabel} @template._components.ui.infoTip(desc = dailyCapitalTermDesc)</th>
 									<th scope="col" class="text-right yield-extra-col">${yieldOnDailyAverageCostLabel}</th>
 									<th scope="col" class="text-right yield-extra-col">${basisAverageInvestedCapitalLabel} @template._components.ui.infoTip(desc = basisCapitalTermDesc)</th>

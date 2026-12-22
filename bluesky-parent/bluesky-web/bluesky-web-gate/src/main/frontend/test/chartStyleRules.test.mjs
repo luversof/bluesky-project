@@ -161,6 +161,7 @@ test("좁은 그래프(480px 미만)는 날짜 · 축 제목 · 눈금 수를 �
 	assert.equal(y.title.text, "총액");
 	assert.equal(y.ticks.maxTicksLimit({ chart: narrow }), 6);
 	assert.equal(y.ticks.maxTicksLimit({ chart: wide }), 11);
+	assert.equal(y.ticks.maxTicksLimit({ chart: { ...wide, height: 240 } }), 8, "넓어도 낮으면 줄인다");
 	assert.equal(S.y({ title: { display: false } }).title.display, false, "끈 제목은 끈 채로");
 });
 

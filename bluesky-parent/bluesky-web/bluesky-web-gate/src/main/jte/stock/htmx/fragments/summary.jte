@@ -71,7 +71,6 @@
 	String combinedAdjustmentSubtractedLabel = MessageUtil.getMessage("stock.summary.label.combined.adjustment.subtracted");
 	String combinedRateBasisLabel = MessageUtil.getMessage("stock.summary.label.combined.rate.basis");
 	String winRateLabel = MessageUtil.getMessage("stock.summary.label.win.rate");
-	String profitableStockRatioLabel = MessageUtil.getMessage("stock.summary.label.profitable.stock.ratio");
 	String trendChartTitleLabel = MessageUtil.getMessage("stock.summary.trend.title");
 	String trendChartCaptionLabel = MessageUtil.getMessage("stock.summary.trend.caption");
 	String assetGrowthMenuLabel = MessageUtil.getMessage("layout.menu.stock.assetGrowth");
@@ -194,7 +193,7 @@
 		@if(hasTrendSeries)
 		@template._components.card(cssClass = "h-full", bodyClass = "p-4 h-full gap-2", body = @`
 			<div class="flex items-baseline justify-between gap-2">
-				<h2 class="text-sm font-semibold text-base-content/70">${trendChartTitleLabel} <span class="font-normal text-xs text-base-content/60">${trendChartCaptionLabel}</span></h2>
+				<h2 class="section-title">${trendChartTitleLabel} <span class="font-normal text-xs text-base-content/60">${trendChartCaptionLabel}</span></h2>
 				<a href="/stock/asset-growth" class="link link-hover text-xs shrink-0 tap-target-24">${assetGrowthMenuLabel} <span aria-hidden="true">→</span></a>
 			</div>
 			<div class="chart-box relative w-full flex-1" style="min-height:160px">
@@ -213,6 +212,7 @@
 		 각 카드는 해당 상세 화면으로 이동한다 (drill-down) --%>
 		@template._components.ui.statCard(
 			label = currentEvaluationProfitLabel,
+			tip = MessageUtil.getMessage("stock.asset.status.tip.principal.return"),
 			value = StockFormatUtil.signedCompactKrw(currentEvaluationProfit.longValue()),
 			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentEvaluationProfit)),
 			sub = returnRateLabel + " " + StockFormatUtil.signedPct(unrealizedRate, 2),
@@ -222,6 +222,7 @@
 			scopeNote = allScopeNote)
 		@template._components.ui.statCard(
 			label = realizedProfitLabel,
+			tip = MessageUtil.getMessage("stock.summary.tip.realized"),
 			value = StockFormatUtil.signedCompactKrw(totalRealizedProfit.longValue()),
 			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(totalRealizedProfit)),
 			tone = realizedColor,
@@ -230,6 +231,7 @@
 			scopeNote = allScopeNote)
 		@template._components.ui.statCard(
 			label = cumulativeDividendLabel,
+			tip = MessageUtil.getMessage("stock.summary.tip.dividend"),
 			value = StockFormatUtil.compactKrw(totalDividend.longValue()),
 			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(totalDividend)),
 			tone = "text-dividend",
@@ -239,8 +241,7 @@
 		@template._components.ui.statCard(
 			label = winRateLabel,
 			value = String.format("%.1f", winRate) + "%",
-			valueTitle = winRateBasisText,
-			sub = profitableStockRatioLabel,
+			sub = winRateBasisText,
 			amount = false,
 			icon = "target",
 			href = "/stock/analytics",
@@ -276,6 +277,7 @@
 					scopeNote = ytdScopeNote)
 				@template._components.ui.statCard(
 					label = periodRealizedLabel,
+					tip = MessageUtil.getMessage("stock.summary.tip.realized"),
 					value = StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(periodSummary.realizedProfit())),
 					valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(periodSummary.realizedProfit())),
 					subBefore = previousPeriodSummary != null ? MessageUtil.getMessage("stock.summary.period.previous.year") + " " : "",
@@ -287,6 +289,7 @@
 					scopeNote = ytdScopeNote)
 				@template._components.ui.statCard(
 					label = periodDividendLabel,
+					tip = MessageUtil.getMessage("stock.summary.tip.dividend"),
 					value = StockFormatUtil.compactKrw(StockFormatUtil.displayWon(periodSummary.dividendNet())),
 					valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(periodSummary.dividendNet())),
 					sub = periodCount.apply(periodSummary.dividendCount()) + (financialIncome != null ? " · " + StockViewSupport.msg("stock.summary.financial.income.pct", financialIncome.usedPct().toPlainString()) : ""),
@@ -424,7 +427,7 @@
 							maxTicksLimit: 4,
 							<%-- 압축 표기는 공용 포맷터 한 곳에 있다(로케일 + 경계 승격). 여기에 사본을 두었더니 --%>
 							<%-- 승격 규칙이 빠져 N 가 '10000만' 으로 나갈 수 있었다(실측 2026-09-15). --%>
-							callback: function (v) { return StockCharts.formatCompactNumber(v); }
+							callback: StockCharts.moneyTick
 						}
 					})
 				}

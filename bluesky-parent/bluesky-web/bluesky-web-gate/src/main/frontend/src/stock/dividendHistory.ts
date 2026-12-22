@@ -538,7 +538,7 @@ interface MonthRange {
                     scales: {
                         // 눈금 수 상한: 280px 높이에 세로 눈금 11 개(50만 간격) · 가로 79 개월을 45 도로 눕혀 빽빽했다(2026-10-27).
                         x: S.x({ stacked: true, ticks: { maxTicksLimit: 12 } }),
-                        y: S.y({ stacked: true, beginAtZero: true, ticks: { maxTicksLimit: 6, callback: (v: any) => win.StockCharts.formatCompactNumber(v) } })
+                        y: S.y({ stacked: true, beginAtZero: true, ticks: { maxTicksLimit: 6, callback: win.StockCharts.moneyTick } })
                     }
                 }
             });

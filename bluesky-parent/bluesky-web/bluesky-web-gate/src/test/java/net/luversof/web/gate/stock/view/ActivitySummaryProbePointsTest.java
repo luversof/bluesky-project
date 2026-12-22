@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 활동 요약 카드의 값 자리는 <b>자동 검사가 짚을 수 있어야</b> 한다.
  *
- * <p>이 카드 셋(매매 현황 · 배당 수령 · 활동 합계)에는 식별 속성이 없어서, QA 탐침이 {@code [data-activity-summary]} 를 찾다 못 찾고
+ * <p>이 카드 셋(매매 현황 · 배당 수령 · 실현 손익)에는 식별 속성이 없어서, QA 탐침이 {@code [data-activity-summary]} 를 찾다 못 찾고
  * 매번 "건너뜀" 만 찍었다 &mdash; 검사가 <b>영구히 안 도는</b> 상태였다. 같은 화면의 달 카드는 이미 {@code
  * data-activity-month-summary} 를 달고 있고, 달력 항목({@code data-calendar-entry})과 관리 실행 시각({@code
  * data-admin-last-run})도 같은 관례다.
@@ -29,7 +29,7 @@ class ActivitySummaryProbePointsTest {
   private static final Path FRAGMENT =
       Path.of("src/main/jte/stock/htmx/fragments/activityList.jte");
 
-  /** 카드가 말하는 아홉 값. 하나라도 빠지면 그만큼 검사가 줄어든다. */
+  /** 카드가 말하는 일곱 값. 하나라도 빠지면 그만큼 검사가 줄어든다. */
   private static final Set<String> KINDS =
       new TreeSet<>(
           List.of(
@@ -39,9 +39,7 @@ class ActivitySummaryProbePointsTest {
               "sell-count",
               "dividend-amount",
               "dividend-count",
-              "total-count",
-              "trade-count",
-              "total-dividend-count"));
+              "realized-amount"));
 
   @Test
   void 요약_카드에_짚을_자리가_있다() throws IOException {
@@ -75,11 +73,6 @@ class ActivitySummaryProbePointsTest {
     assertThat(squeezed).as("매수 건수 값").contains("countMessage.apply(buyCount)");
     assertThat(squeezed).as("매도 건수 값").contains("countMessage.apply(sellCount)");
     assertThat(squeezed).as("배당 건수 값").contains("countMessage.apply(dividendCount)");
-    assertThat(squeezed)
-        .as("활동 합계는 세 가지를 더한다")
-        .contains("countMessage.apply(buyCount+sellCount+dividendCount)");
-    assertThat(squeezed)
-        .as("매매 건수는 매수와 매도를 더한다")
-        .contains("countMessage.apply(buyCount+sellCount)");
+    assertThat(squeezed).as("실현 손익 값").contains("df.format(realizedSum.abs())");
   }
 }

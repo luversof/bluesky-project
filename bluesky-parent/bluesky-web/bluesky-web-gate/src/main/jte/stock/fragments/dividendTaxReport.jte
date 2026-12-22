@@ -26,7 +26,7 @@
 	}
 	<section id="tax-report" class="surface scroll-mt-24 p-4" data-tax-report>
 		<h2 data-page-section>${MessageUtil.getMessage("stock.dividend.tax.title")}</h2>
-		<p class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.desc")}</p>
+		<p class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.desc")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.desc.tip"))</p>
 
 		<nav class="mt-3" aria-label="${MessageUtil.getMessage("stock.dividend.tax.year.label")}">
 			<div class="tabs tabs-box w-full bg-base-200/70 p-1">

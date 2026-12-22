@@ -8,6 +8,8 @@
 
 @param List<TradeProfitPeriodSummary> periodBreakdown = List.of()
 @param String periodBreakdownNote = ""
+<%-- 탭 안(자산 성장)은 막대 없이, 구역이 나란한 상세 화면은 옆 구역과 같은 section-title 로. --%>
+@param String titleClass = "card-title"
 
 !{
 	DecimalFormat amountFormat = StockFormatUtil.wonFormat();
@@ -39,7 +41,7 @@
 @if(periodBreakdown != null && periodBreakdown.size() > 1)
 	@template._components.card(cssClass = "mb-4", bodyClass = "gap-3", body = @`
 			<div class="space-y-1">
-				<h2 class="card-title">${title}</h2>
+				<h2 class="${titleClass}" data-page-section="${titleClass.contains("section-title") ? "" : null}">${title}</h2>
 				<p class="text-xs text-base-content/60">${description}</p>
 			</div>
 			<div class="overflow-x-auto">
@@ -47,10 +49,10 @@
 					<thead>
 						<tr>
 							<th scope="col">${periodLabel}</th>
-							<th scope="col" class="text-right">${unrealizedDeltaLabel}</th>
-							<th scope="col" class="text-right">${realizedDividendLabel}</th>
-							<th scope="col" class="text-right">${profitLabel}</th>
-							<th scope="col" class="text-right">${returnLabel}</th>
+							@template.stock.htmx.fragments.components.numberHeader(label = unrealizedDeltaLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.unrealized.delta"))
+							@template.stock.htmx.fragments.components.numberHeader(label = realizedDividendLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.realized.dividend"))
+							@template.stock.htmx.fragments.components.numberHeader(label = profitLabel, tip = MessageUtil.getMessage("stock.item.detail.breakdown.tip.profit"))
+							@template.stock.htmx.fragments.components.numberHeader(label = returnLabel, tip = MessageUtil.getMessage("stock.asset.growth.summary.twr.desc"))
 						</tr>
 					</thead>
 					<tbody>
@@ -143,7 +145,7 @@
 	<%-- 표를 낼 수 없는 구간이면 자리를 비우지 않고 까닭을 적는다. 말없이 사라지면
 		 기능이 있는지조차 알 수 없다(실측: 기본 화면 '전체' 에서 표가 통째로 없었다). --%>
 	@template._components.card(cssClass = "mb-4", bodyClass = "gap-2", body = @`
-			<h2 class="card-title">${title}</h2>
+			<h2 class="${titleClass}" data-page-section="${titleClass.contains("section-title") ? "" : null}">${title}</h2>
 			<p class="text-xs text-base-content/60" data-period-breakdown-note>${periodBreakdownNote}</p>
 	`)
 @endif

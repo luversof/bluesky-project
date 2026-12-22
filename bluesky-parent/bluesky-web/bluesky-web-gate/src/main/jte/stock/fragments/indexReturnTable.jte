@@ -41,7 +41,7 @@
 		<tr>
 			<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">
 				<div>${item.name()}</div>
-				<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.living.since", item.startDate().toString())}</div>
+				<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</div>
 			</th>
 			@for(ReturnCell cell : cells)
 				<td class="whitespace-nowrap text-right tabular-nums">

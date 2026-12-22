@@ -63,6 +63,20 @@ test("한 축 그래프에는 stackWeight 가 없고, 두 칸이면 계열 하�
 	assert.notEqual(tick(100, 1, [0, 1, 2]), "");
 });
 
+test("세로 눈금은 이웃과 같은 글자가 되지 않게 자릿수를 늘린다", () => {
+	const { callback } = seriesChart({ series: [bar] }).options.scales.y.ticks;
+	const labels = (values) => values.map((value, i) => callback(value, i, values.map((v) => ({ value: v }))));
+	assert.equal(new Set(labels([1150, 1200, 1250, 1300])).size, 4);
+	assert.deepEqual(labels([0, 500000000, 1000000000]).map((x) => x.length > 0), [true, true, true]);
+	assert.equal(labels([1000, 2000])[0], labels([1000, 3000])[0], "겹치지 않으면 한 자리 그대로");
+});
+
+test("가로 눈금은 연-월처럼 긴 이름일 때만 사이를 더 띄운다", () => {
+	const padding = (labels) => seriesChart({ series: [bar], labels }).options.scales.x.ticks.autoSkipPadding;
+	assert.equal(padding(["2025-11", "2025-12"]), 16);
+	assert.equal(padding(["2025", "2026"]), undefined);
+});
+
 test("가로 막대: 값은 가로축, 이름은 세로축이고 한 줄의 계열을 함께 보여 준다", () => {
 	const { options } = seriesChart({ series: [bar, { ...bar, label: "c" }], percent: true, horizontal: true });
 	assert.equal(options.indexAxis, "y");

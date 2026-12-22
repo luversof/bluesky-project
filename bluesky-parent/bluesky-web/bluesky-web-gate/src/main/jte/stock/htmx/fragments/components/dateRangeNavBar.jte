@@ -44,19 +44,20 @@
 	boolean useCompactEnglishLabels = "en".equalsIgnoreCase(org.springframework.context.i18n.LocaleContextHolder.getLocale().getLanguage());
 }
 
-<%-- 단추는 가계부 기간 줄과 같은 공용 ui/rangeButton(2026-12-03). 동작은 date-range-picker.js(data-picker-*). --%>
+<%-- 말풍선은 이름을 줄여 쓴 단추(영어 1M)에만 붙인다 - 한국어는 "1년" 위에 "1년" 이 떴다(2026-12-22).
+     단추는 가계부 기간 줄과 같은 공용 ui/rangeButton(2026-12-03). 동작은 date-range-picker.js(data-picker-*). --%>
 <div class="date-range-bar flex flex-wrap gap-2 mb-3 items-center">
 	<span class="text-xs text-base-content/60 mr-1">${periodLabel}</span>
 	@template._components.ui.rangeButton(label = "«", glyph = true, tip = jumpEarliestLabel, disabled = !canPrev, cssClass = "date-range-prev", pickerName = pickerName, pickerAction = "jump", pickerArg = "start")
 	@template._components.ui.rangeButton(label = "‹ " + (useCompactEnglishLabels ? previousCompactLabel : previousLabel), tip = previousLabel, disabled = !canPrev, cssClass = "date-range-prev", pickerName = pickerName, pickerAction = "shift", pickerArg = "-1")
-	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? thisMonthCompactLabel : thisMonthLabel, tip = thisMonthLabel, active = "mtd".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "mtd")
-	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? oneMonthCompactLabel : oneMonthLabel, tip = oneMonthLabel, active = "1".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "1")
-	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? threeMonthsCompactLabel : threeMonthsLabel, tip = threeMonthsLabel, active = "3".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "3")
-	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? sixMonthsCompactLabel : sixMonthsLabel, tip = sixMonthsLabel, active = "6".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "6")
-	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? thisYearCompactLabel : thisYearLabel, tip = thisYearLabel, active = "ytd".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "ytd")
-	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? oneYearCompactLabel : oneYearLabel, tip = oneYearLabel, active = "12".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "12")
-	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? threeYearsCompactLabel : threeYearsLabel, tip = threeYearsLabel, active = "36".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "36")
-	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? allCompactLabel : allLabel, tip = allLabel, active = "all".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "0")
+	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? thisMonthCompactLabel : thisMonthLabel, tip = useCompactEnglishLabels ? thisMonthLabel : null, active = "mtd".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "mtd")
+	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? oneMonthCompactLabel : oneMonthLabel, tip = useCompactEnglishLabels ? oneMonthLabel : null, active = "1".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "1")
+	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? threeMonthsCompactLabel : threeMonthsLabel, tip = useCompactEnglishLabels ? threeMonthsLabel : null, active = "3".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "3")
+	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? sixMonthsCompactLabel : sixMonthsLabel, tip = useCompactEnglishLabels ? sixMonthsLabel : null, active = "6".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "6")
+	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? thisYearCompactLabel : thisYearLabel, tip = useCompactEnglishLabels ? thisYearLabel : null, active = "ytd".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "ytd")
+	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? oneYearCompactLabel : oneYearLabel, tip = useCompactEnglishLabels ? oneYearLabel : null, active = "12".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "12")
+	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? threeYearsCompactLabel : threeYearsLabel, tip = useCompactEnglishLabels ? threeYearsLabel : null, active = "36".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "36")
+	@template._components.ui.rangeButton(label = useCompactEnglishLabels ? allCompactLabel : allLabel, tip = useCompactEnglishLabels ? allLabel : null, active = "all".equals(rangeMode), cssClass = btnClass, pickerName = pickerName, pickerAction = "set", pickerArg = "0")
 	@template._components.ui.rangeButton(label = (useCompactEnglishLabels ? nextCompactLabel : nextLabel) + " ›", tip = nextLabel, disabled = !canNext, cssClass = "date-range-next", pickerName = pickerName, pickerAction = "shift", pickerArg = "1")
 	@template._components.ui.rangeButton(label = "»", glyph = true, tip = jumpLatestLabel, disabled = !canNext, cssClass = "date-range-next", pickerName = pickerName, pickerAction = "jump", pickerArg = "end")
 	@if(showRangeText && (startDate != null || endDate != null))

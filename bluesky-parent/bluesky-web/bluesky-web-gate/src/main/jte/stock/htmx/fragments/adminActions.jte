@@ -199,6 +199,7 @@
 			<%-- 마지막 시세 일자가 '거래가 없던 날'이면 그 날짜에는 확정 종가가 없다. 화면 곳곳이 그 날짜를
 				 '평가 기준'으로 적으므로, 여기서 사실을 밝히지 않으면 있지도 않은 최신성을 믿게 된다.
 				 (실측 2026-08-22: 2026-08-20 행 9건이 전부 거래량 0, 종가는 08-19 와 동일) --%>
+			<h3 class="mt-3 mb-1 border-t border-base-200 pt-3" data-page-section>${MessageUtil.getMessage("stock.admin.price.title")}</h3>
 			@if(dataStatus.priceHistoryLastDateLooksUntraded())
 				@template._components.alert(message = StockViewSupport.msg("stock.admin.price.untraded", String.valueOf(dataStatus.priceHistoryLastDate()),
 						String.valueOf(dataStatus.priceHistoryItemCount()),
@@ -210,7 +211,7 @@
 				 (실측 2026-08-23: 57,459 행 중 1,352 행이 거래량 0, 그중 종가가 바뀐 것은
 				  한 종목 2025-05-08 한 건이고 N -> N 으로 정확히 1/5 - 액면분할이다) --%>
 			@if(dataStatus.priceHistoryRowCount() > 0)
-				<div class="text-2xs text-base-content/60 mb-2">
+				<div class="text-xs text-base-content/60 mb-2">
 					${StockViewSupport.msg("stock.admin.price.quality", String.format("%,d", dataStatus.priceHistoryRowCount()),
 						String.format("%,d", dataStatus.priceHistoryZeroVolumeRowCount()),
 						String.format("%.2f", dataStatus.priceHistoryZeroVolumeRatioPercent()))}
@@ -272,7 +273,7 @@
 			<%-- 평가액은 원주가(수정 전 종가) x 실제 주식 수다(2026-10-02). 수정 종가는 받은 때마다 기준이 달라 같은 종목 안에서도
 				 이어지지 않았고 분배금을 두 번 셌다. 원주가가 빈 날은 직전 날 배율로 메운 추정값이 평가에 쓰이므로 몇 날인지 밝힌다. --%>
 			@if(dataStatus.rawClosePriceDayCount() != null && dataStatus.rawClosePriceDayCount() > 0)
-				<div class="text-2xs text-base-content/60 mb-2" data-raw-close-missing="${dataStatus.rawClosePriceMissingDayCount()}">
+				<div class="text-xs text-base-content/60 mb-2" data-raw-close-missing="${dataStatus.rawClosePriceMissingDayCount()}">
 					${StockViewSupport.msg("stock.admin.price.raw.coverage", String.format("%,d", dataStatus.rawClosePriceDayCount()),
 						String.format("%,d", dataStatus.rawClosePriceMissingDayCount()))}
 					@if(dataStatus.rawClosePriceMissingDayCount() != null && dataStatus.rawClosePriceMissingDayCount() > 0)
@@ -284,7 +285,7 @@
 				 한 달 치가 비면 예상 월배당의 기준(최신 1개월)·12개월 평균의 창·"다가올 배당"의 예상 지급일이
 				 함께 어긋나므로 여기서 밝힌다. 밀림 판정은 종목 자신의 과거 최대 간격으로 한다. --%>
 			@if(dataStatus.monthlyDividendPayoutLastDate() != null)
-				<div class="text-2xs text-base-content/60 mb-2">
+				<div class="text-xs text-base-content/60 mb-2">
 					${StockViewSupport.msg("stock.admin.payout.reference", dataStatus.monthlyDividendPayoutLastDate().toString())}
 					@if(dataStatus.monthlyDividendPayoutOverdueRows() != null && !dataStatus.monthlyDividendPayoutOverdueRows().isEmpty())
 						@for(DataStatusResponse.MonthlyDividendPayoutOverdueRow row : dataStatus.monthlyDividendPayoutOverdueRows())
