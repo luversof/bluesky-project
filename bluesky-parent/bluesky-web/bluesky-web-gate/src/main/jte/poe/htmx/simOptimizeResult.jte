@@ -959,7 +959,7 @@
 					@for(String[] ds : dollSlots)
 						<div class="poe-doll-frame" style="left:${ds[1]}%;top:${ds[2]}%;width:${ds[3]}%;height:${ds[4]}%"></div>
 					@endfor
-					<img src="/poe-data/poe1/ui-assets/inventory-panel.png" alt="" style="position:absolute;inset:0;width:100%;height:100%">
+					<img src="/poe-data/poe1/ui-assets/inventory-panel.png" alt="" data-onerror="hide" style="position:absolute;inset:0;width:100%;height:100%">
 					@for(String[] ds : dollSlots)
 						!{ PoeOptimizeResult.ItemPick di = dollBySlot.get(ds[0]); }
 						@if(di != null)
