@@ -558,7 +558,20 @@ function formatPercent(value: number, scale = 1): string {
 	const form = document.getElementById("stockCompoundForm");
 	if (form) {
 		form.addEventListener("input", update);
-		form.addEventListener("change", update);
+		form.addEventListener("change", () => {
+			// 계산(projectCompound)이 자르는 값을 칸에도 적는다 - 999 년을 넣으면 칸은 999, 결과는 100 년이었다.
+			if (rateInput) {
+				rateInput.value = String(
+					Math.min(COMPOUND_MAX_RATE_PCT, Math.max(COMPOUND_MIN_RATE_PCT, readNumber(rateInput, 0))),
+				);
+			}
+			if (yearsInput) {
+				yearsInput.value = String(
+					Math.min(COMPOUND_MAX_YEARS, Math.max(1, Math.floor(readNumber(yearsInput, 1)))),
+				);
+			}
+			update();
+		});
 		form.addEventListener("submit", (event) => event.preventDefault());
 		// 금액 증감 버튼: data-amount-add 만큼 더하고(0 이면 초기화) 즉시 재계산
 		form.addEventListener("click", (event) => {

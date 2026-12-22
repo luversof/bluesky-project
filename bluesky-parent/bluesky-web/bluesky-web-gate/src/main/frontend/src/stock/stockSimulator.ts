@@ -866,7 +866,8 @@ const simMilestonesPlugin = {
 
 		state.scenarios = nextScenarios;
 		saveState();
-		render({ skipForm: true });
+		// 입력을 마치면(change) 실제로 계산에 쓴 값을 칸에 다시 적는다 - 999 를 넣거나 칸을 비우면 칸과 결과가 서로 다른 값이었다.
+		render({ skipForm: event.type !== "change" });
 	}
 
 	function applyScenarioFieldChange(scenario, index, field, target) {
