@@ -47,7 +47,6 @@
 	String netNewLabel = MessageUtil.getMessage("stock.asset.growth.summary.profit.net.new");
 
 	boolean twrAvailable = timeWeightedReturnPct != null;
-	boolean twrPositive = twrAvailable && timeWeightedReturnPct >= 0.0d;
 	boolean profitAvailable = periodProfit != null;
 	boolean profitPositive = profitAvailable && periodProfit.signum() >= 0;
 	boolean principalDeltaAvailable = principalDelta != null && principalDelta.signum() != 0;
@@ -82,7 +81,6 @@
 	// 기간 손익률 - 헤드라인 금액 옆에 붙이고, 아래 '수익률' 절에서 나머지 둘과 나란히 다시 보여준다.
 	// 셋은 분모가 다르다: 손익률(넣어 둔 돈) / 투자 수익률(입출금 제거) / 자산 증가율(평가액).
 	boolean profitRateAvailable = periodProfitRatePct != null;
-	boolean profitRatePositive = profitRateAvailable && periodProfitRatePct >= 0.0d;
 
 	String ratesTitle = MessageUtil.getMessage("stock.asset.growth.summary.rates.title");
 	String profitRateTitle = MessageUtil.getMessage("stock.asset.growth.summary.profit.rate");
@@ -154,7 +152,7 @@
 			</span>
 			@if(profitRateAvailable)
 				<%-- 금액만으로는 "많이 번 건지" 를 알 수 없다. 넣어 둔 돈 대비 비율을 바로 옆에 붙인다. --%>
-				<span class="text-xl font-semibold ${profitRatePositive ? "text-profit" : "text-loss"}">
+				<span class="text-xl font-semibold ${StockFormatUtil.rateTone(periodProfitRatePct, 2)}">
 					${StockFormatUtil.signedPct(periodProfitRatePct, 2)}
 				</span>
 			@endif
@@ -184,7 +182,7 @@
 			<div class="min-w-0">
 				<div class="flex items-center gap-1 text-xs text-base-content/60 mb-0.5">${profitRateTitle}@template._components.ui.infoTip(desc = profitRateDescription)</div>
 				@if(profitRateAvailable)
-					<div class="text-lg font-semibold leading-none ${profitRatePositive ? "text-profit" : "text-loss"}">
+					<div class="text-lg font-semibold leading-none ${StockFormatUtil.rateTone(periodProfitRatePct, 2)}">
 						${StockFormatUtil.signedPct(periodProfitRatePct, 2)}
 					</div>
 				@else
@@ -195,7 +193,7 @@
 			<div class="min-w-0">
 				<div class="flex items-center gap-1 text-xs text-base-content/60 mb-0.5">${twrTitle}@template._components.ui.infoTip(desc = twrDescription)</div>
 				@if(twrAvailable)
-					<div class="text-lg font-semibold leading-none ${twrPositive ? "text-profit" : "text-loss"}">
+					<div class="text-lg font-semibold leading-none ${StockFormatUtil.rateTone(timeWeightedReturnPct, 2)}">
 						${StockFormatUtil.signedPct(timeWeightedReturnPct, 2)}
 					</div>
 				@else
@@ -248,7 +246,7 @@
 								<span class="text-base-content/30 mx-0.5" aria-hidden="true">&middot;</span>
 							@endif
 							<span class="text-base-content/60">${vsNowLabel}</span>
-							<span class="font-semibold ${peakGapPct >= 0.0d ? "text-profit" : "text-loss"}">${peakGapText}</span>
+							<span class="font-semibold ${StockFormatUtil.rateTone(peakGapPct, 2)}">${peakGapText}</span>
 						</p>
 					@else
 						<div class="text-sm font-semibold text-base-content/60">${unavailableLabel}</div>
@@ -267,7 +265,7 @@
 								<span class="text-base-content/30 mx-0.5" aria-hidden="true">&middot;</span>
 							@endif
 							<span class="text-base-content/60">${vsNowLabel}</span>
-							<span class="font-semibold ${troughGapPct >= 0.0d ? "text-profit" : "text-loss"}">${troughGapText}</span>
+							<span class="font-semibold ${StockFormatUtil.rateTone(troughGapPct, 2)}">${troughGapText}</span>
 						</p>
 					@else
 						<div class="text-sm font-semibold text-base-content/60">${unavailableLabel}</div>
@@ -316,7 +314,7 @@
 		@if(unrealizedAvailable)
 			<span class="amount-value font-semibold ${StockFormatUtil.amountTone(unrealizedEnd)}">${unrealizedEnd.signum() == 0 ? "" : (unrealizedEndPositive ? "+" : "-")}&#8361;${amountFormat.format(unrealizedEnd.abs())}</span>
 			@if(unrealizedEndPct != null)
-				<span class="font-semibold ${unrealizedEndPositive ? "text-profit" : "text-loss"}">${StockFormatUtil.signedPct(unrealizedEndPct, 2)}</span>
+				<span class="font-semibold ${StockFormatUtil.rateTone(unrealizedEndPct, 2)}">${StockFormatUtil.signedPct(unrealizedEndPct, 2)}</span>
 			@endif
 			<span class="text-base-content/25" aria-hidden="true">|</span>
 			<span class="text-base-content/60">${unrealizedTrendLabel}</span>

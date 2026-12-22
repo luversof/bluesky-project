@@ -243,7 +243,7 @@
 							@endif
 						</span></span></th>
 						<td class="hidden sm:table-cell text-right text-xs text-base-content/60 amount-value whitespace-nowrap">₩${decimalFormat.format(ch.previousNet())} → ₩${decimalFormat.format(ch.currentNet())}</td>
-						<td class="w-28 text-right font-semibold amount-value whitespace-nowrap ${up ? "text-profit" : "text-loss"}">${ch.delta().signum() == 0 ? "" : (up ? "+" : "-")}₩${decimalFormat.format(ch.delta().abs())}</td>
+						<td class="w-28 text-right font-semibold amount-value whitespace-nowrap ${StockFormatUtil.amountTone(ch.delta())}">${ch.delta().signum() == 0 ? "" : (up ? "+" : "-")}₩${decimalFormat.format(ch.delta().abs())}</td>
 					</tr>
 				@endfor
 				</tbody>

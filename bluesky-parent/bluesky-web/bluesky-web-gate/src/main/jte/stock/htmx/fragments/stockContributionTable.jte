@@ -88,14 +88,14 @@
 								</th>
 								<td class="text-right tabular-nums hidden md:table-cell">
 									@if(row.unrealizedDelta().signum() != 0)
-										<span class="amount-value ${deltaUp ? "text-profit" : "text-loss"}">${row.unrealizedDelta().signum() == 0 ? "" : (deltaUp ? "+" : "-")}&#8361;${amountFormat.format(row.unrealizedDelta().abs())}</span>
+										<span class="amount-value ${StockFormatUtil.amountTone(row.unrealizedDelta())}">${row.unrealizedDelta().signum() == 0 ? "" : (deltaUp ? "+" : "-")}&#8361;${amountFormat.format(row.unrealizedDelta().abs())}</span>
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>
 									@endif
 								</td>
 								<td class="text-right tabular-nums hidden lg:table-cell print:table-cell">
 									@if(row.realizedProfit().signum() != 0)
-										<span class="amount-value ${realizedUp ? "text-profit" : "text-loss"}">${row.realizedProfit().signum() == 0 ? "" : (realizedUp ? "+" : "-")}&#8361;${amountFormat.format(row.realizedProfit().abs())}</span>
+										<span class="amount-value ${StockFormatUtil.amountTone(row.realizedProfit())}">${row.realizedProfit().signum() == 0 ? "" : (realizedUp ? "+" : "-")}&#8361;${amountFormat.format(row.realizedProfit().abs())}</span>
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>
 									@endif
@@ -107,7 +107,7 @@
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>
 									@endif
 								</td>
-								<td class="text-right tabular-nums"><span class="amount-value font-semibold ${up ? "text-profit" : "text-loss"}">${row.contribution().signum() == 0 ? "" : (up ? "+" : "-")}&#8361;${amountFormat.format(row.contribution().abs())}</span></td>
+								<td class="text-right tabular-nums"><span class="amount-value font-semibold ${StockFormatUtil.amountTone(row.contribution())}">${row.contribution().signum() == 0 ? "" : (up ? "+" : "-")}&#8361;${amountFormat.format(row.contribution().abs())}</span></td>
 								<td class="text-right tabular-nums" aria-label="${sharePct == null ? shareNoneTitle : null}">
 									@if(sharePct != null)
 										<span class="text-base-content/70">${StockFormatUtil.pct(sharePct, 1)}</span>
@@ -131,10 +131,10 @@
 							}
 							<tr class="text-base-content/70" data-stock-contribution-others>
 								<th scope="row">${othersLabel}</th>
-								<td class="text-right tabular-nums hidden md:table-cell">@if(stockContributionOthers.unrealizedDelta().signum() != 0)<span class="amount-value ${othersDeltaUp ? "text-profit" : "text-loss"}">${othersDeltaUp ? "+" : "-"}&#8361;${amountFormat.format(stockContributionOthers.unrealizedDelta().abs())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
-								<td class="text-right tabular-nums hidden lg:table-cell print:table-cell">@if(stockContributionOthers.realizedProfit().signum() != 0)<span class="amount-value ${othersRealizedUp ? "text-profit" : "text-loss"}">${othersRealizedUp ? "+" : "-"}&#8361;${amountFormat.format(stockContributionOthers.realizedProfit().abs())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
+								<td class="text-right tabular-nums hidden md:table-cell">@if(stockContributionOthers.unrealizedDelta().signum() != 0)<span class="amount-value ${StockFormatUtil.amountTone(stockContributionOthers.unrealizedDelta())}">${othersDeltaUp ? "+" : "-"}&#8361;${amountFormat.format(stockContributionOthers.unrealizedDelta().abs())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
+								<td class="text-right tabular-nums hidden lg:table-cell print:table-cell">@if(stockContributionOthers.realizedProfit().signum() != 0)<span class="amount-value ${StockFormatUtil.amountTone(stockContributionOthers.realizedProfit())}">${othersRealizedUp ? "+" : "-"}&#8361;${amountFormat.format(stockContributionOthers.realizedProfit().abs())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
 								<td class="text-right tabular-nums hidden lg:table-cell print:table-cell">@if(stockContributionOthers.dividendTotal().signum() != 0)<span class="amount-value text-dividend">&#8361;${amountFormat.format(stockContributionOthers.dividendTotal())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
-								<td class="text-right tabular-nums"><span class="amount-value ${othersUp ? "text-profit" : "text-loss"}">${stockContributionOthers.contribution().signum() == 0 ? "" : (othersUp ? "+" : "-")}&#8361;${amountFormat.format(stockContributionOthers.contribution().abs())}</span></td>
+								<td class="text-right tabular-nums"><span class="amount-value ${StockFormatUtil.amountTone(stockContributionOthers.contribution())}">${stockContributionOthers.contribution().signum() == 0 ? "" : (othersUp ? "+" : "-")}&#8361;${amountFormat.format(stockContributionOthers.contribution().abs())}</span></td>
 								<td class="text-right tabular-nums" aria-label="${othersShare == null ? shareNoneTitle : null}">
 									@if(othersShare != null)
 										<span>${StockFormatUtil.pct(othersShare, 1)}</span>
@@ -153,10 +153,10 @@
 					<tfoot>
 						<tr class="border-t-2 border-base-content/20 font-semibold" data-stock-contribution-total>
 							<th scope="row">${sumLabel}</th>
-							<td class="text-right tabular-nums hidden md:table-cell">@if(stockContributionTotal.unrealizedDelta().signum() != 0)<span class="amount-value ${totalDeltaUp ? "text-profit" : "text-loss"}">${totalDeltaUp ? "+" : "-"}&#8361;${amountFormat.format(stockContributionTotal.unrealizedDelta().abs())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
-							<td class="text-right tabular-nums hidden lg:table-cell print:table-cell">@if(stockContributionTotal.realizedProfit().signum() != 0)<span class="amount-value ${totalRealizedUp ? "text-profit" : "text-loss"}">${totalRealizedUp ? "+" : "-"}&#8361;${amountFormat.format(stockContributionTotal.realizedProfit().abs())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
+							<td class="text-right tabular-nums hidden md:table-cell">@if(stockContributionTotal.unrealizedDelta().signum() != 0)<span class="amount-value ${StockFormatUtil.amountTone(stockContributionTotal.unrealizedDelta())}">${totalDeltaUp ? "+" : "-"}&#8361;${amountFormat.format(stockContributionTotal.unrealizedDelta().abs())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
+							<td class="text-right tabular-nums hidden lg:table-cell print:table-cell">@if(stockContributionTotal.realizedProfit().signum() != 0)<span class="amount-value ${StockFormatUtil.amountTone(stockContributionTotal.realizedProfit())}">${totalRealizedUp ? "+" : "-"}&#8361;${amountFormat.format(stockContributionTotal.realizedProfit().abs())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
 							<td class="text-right tabular-nums hidden lg:table-cell print:table-cell">@if(stockContributionTotal.dividendTotal().signum() != 0)<span class="amount-value text-dividend">&#8361;${amountFormat.format(stockContributionTotal.dividendTotal())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
-							<td class="text-right tabular-nums"><span class="amount-value ${totalUp ? "text-profit" : "text-loss"}">${stockContributionTotal.contribution().signum() == 0 ? "" : (totalUp ? "+" : "-")}&#8361;${amountFormat.format(stockContributionTotal.contribution().abs())}</span></td>
+							<td class="text-right tabular-nums"><span class="amount-value ${StockFormatUtil.amountTone(stockContributionTotal.contribution())}">${stockContributionTotal.contribution().signum() == 0 ? "" : (totalUp ? "+" : "-")}&#8361;${amountFormat.format(stockContributionTotal.contribution().abs())}</span></td>
 							<td class="text-right tabular-nums">@if(totalContribution.signum() > 0)<span class="text-base-content/70">100.0%</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${shareNoneTitle}">-</span><span class="sr-only">${shareNoneTitle}</span>@endif</td>
 						</tr>
 					</tfoot>

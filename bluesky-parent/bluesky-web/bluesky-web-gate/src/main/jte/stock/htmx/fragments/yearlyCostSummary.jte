@@ -60,7 +60,7 @@
 								!{ String realizedReason = row.sellCount() > 0 ? zeroAmountLabel : noSaleLabel; }
 								<td class="text-right tabular-nums">
 									@if(realized.signum() != 0)
-										<span class="amount-value font-semibold ${realizedUp ? "text-profit" : "text-loss"}">${realized.signum() == 0 ? "" : (realizedUp ? "+" : "-")}&#8361;${amountFormat.format(realized.abs())}</span>
+										<span class="amount-value font-semibold ${StockFormatUtil.amountTone(realized)}">${realized.signum() == 0 ? "" : (realizedUp ? "+" : "-")}&#8361;${amountFormat.format(realized.abs())}</span>
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${realizedReason}">-</span><span class="sr-only">${realizedReason}</span>
 									@endif
@@ -114,7 +114,7 @@
 								!{ String totalRealizedReason = costTotals.sellCount() > 0 ? zeroAmountLabel : noSaleTotalLabel; }
 								<td class="text-right tabular-nums">
 									@if(costTotals.realizedProfit().signum() != 0)
-										<span class="amount-value ${costRealizedUp ? "text-profit" : "text-loss"}">${costTotals.realizedProfit().signum() == 0 ? "" : (costRealizedUp ? "+" : "-")}&#8361;${amountFormat.format(costTotals.realizedProfit().abs())}</span>
+										<span class="amount-value ${StockFormatUtil.amountTone(costTotals.realizedProfit())}">${costTotals.realizedProfit().signum() == 0 ? "" : (costRealizedUp ? "+" : "-")}&#8361;${amountFormat.format(costTotals.realizedProfit().abs())}</span>
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${totalRealizedReason}">-</span><span class="sr-only">${totalRealizedReason}</span>
 									@endif

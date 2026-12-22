@@ -66,7 +66,6 @@
 					.map(HoldingsSnapshotItem::unrealizedProfit)
 					.filter(v -> v != null)
 					.reduce(BigDecimal.ZERO, BigDecimal::add);
-				boolean totalPositive = totalUnrealized.compareTo(BigDecimal.ZERO) >= 0;
 				// 고른 날짜에 시세가 없으면 그 이전 마지막 종가로 계산된다. 표의 "기준가"가 고른 날짜의
 				// 시세로 보이면 안 되므로, 실제 종가 일자가 고른 날짜보다 이르면 그 사실을 밝힌다
 				// (실측: 2026-08-22 를 고르면 수집이 2026-08-20 에서 멈춰 있어 그 날 종가가 쓰인다).
@@ -89,7 +88,7 @@
 				</div>
 				<div class="stat bg-base-200 rounded-box py-2 px-4">
 					<div class="stat-title text-xs">${totalUnrealizedLabel}</div>
-					<div class="stat-value text-base amount-value ${totalPositive ? "text-profit" : "text-loss"}">
+					<div class="stat-value text-base amount-value ${StockFormatUtil.amountTone(totalUnrealized)}">
 						${StockFormatUtil.displayWon(totalUnrealized) > 0 ? "+" : ""}&#x20A9;${String.format("%,d", StockFormatUtil.displayWon(totalUnrealized))}
 					</div>
 				</div>
@@ -115,7 +114,7 @@
 						@for(HoldingsSnapshotItem item : holdings)
 						!{
 							boolean isProfit = item.unrealizedProfit() != null && item.unrealizedProfit().compareTo(BigDecimal.ZERO) >= 0;
-							String colorClass = isProfit ? "text-profit" : "text-loss";
+							String colorClass = StockFormatUtil.amountTone(item.unrealizedProfit());
 							// 0 에는 방향이 없다 - 색(isProfit)과 부호는 판정이 다르다.
 							// 한 줄로 둔다: SignedZeroTest 가 줄 단위로 판정을 읽는다.
 							String sign = StockFormatUtil.displayWon(item.unrealizedProfit()) > 0 ? "+" : "";

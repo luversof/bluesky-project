@@ -64,7 +64,6 @@
 								BigDecimal profit = s != null ? s.periodProfit() : null;
 								BigDecimal principal = s != null ? s.principalDelta() : null;
 								BigDecimal closing = s != null ? s.closingValue() : null;
-								boolean twrUp = twr != null && twr >= 0.0d;
 								boolean profitUp = profit != null && profit.signum() >= 0;
 								boolean principalUp = principal != null && principal.signum() >= 0;
 								// 원금 변동의 "-" 는 두 뜻이다 - 기록이 없거나(null) 그해 움직임이 없거나(0).
@@ -89,7 +88,7 @@
 								</td>
 								<td class="text-right tabular-nums">
 									@if(profit != null)
-										<span class="amount-value ${profitUp ? "text-profit" : "text-loss"}">${profit.signum() == 0 ? "" : (profitUp ? "+" : "-")}₩${amountFormat.format(profit.abs())}</span>
+										<span class="amount-value ${StockFormatUtil.amountTone(profit)}">${profit.signum() == 0 ? "" : (profitUp ? "+" : "-")}₩${amountFormat.format(profit.abs())}</span>
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${noValueTitle}">-</span><span class="sr-only">${noValueTitle}</span>
 									@endif
@@ -103,7 +102,7 @@
 								</td>
 								<td class="text-right tabular-nums">
 									@if(twr != null)
-										<span class="font-semibold ${twrUp ? "text-profit" : "text-loss"}">${StockFormatUtil.signedPct(twr, 2)}</span>
+										<span class="font-semibold ${StockFormatUtil.rateTone(twr, 2)}">${StockFormatUtil.signedPct(twr, 2)}</span>
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${noValueTitle}">-</span><span class="sr-only">${noValueTitle}</span>
 									@endif
@@ -120,7 +119,6 @@
 								yearlySummaries.stream().map(TradeProfitYearlySummary::summary).toList());
 						   var latest = yearlySummaries.get(0).summary();
 						   BigDecimal latestClosing = latest != null ? latest.closingValue() : null;
-						   boolean totalTwrUp = totals.chainedReturnPct() != null && totals.chainedReturnPct() >= 0.0d;
 						   boolean totalProfitUp = totals.profit().signum() >= 0;
 						   boolean totalPrincipalUp = totals.principalDelta().signum() >= 0; }
 						<tfoot>
@@ -133,7 +131,7 @@
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>
 									@endif
 								</td>
-								<td class="text-right tabular-nums"><span class="amount-value ${totalProfitUp ? "text-profit" : "text-loss"}">${totals.profit().signum() == 0 ? "" : (totalProfitUp ? "+" : "-")}₩${amountFormat.format(totals.profit().abs())}</span></td>
+								<td class="text-right tabular-nums"><span class="amount-value ${StockFormatUtil.amountTone(totals.profit())}">${totals.profit().signum() == 0 ? "" : (totalProfitUp ? "+" : "-")}₩${amountFormat.format(totals.profit().abs())}</span></td>
 								<td class="text-right tabular-nums">
 									@if(latestClosing != null)
 										<span class="amount-value text-base-content/70">₩${amountFormat.format(latestClosing)}</span>
@@ -143,7 +141,7 @@
 								</td>
 								<td class="text-right tabular-nums">
 									@if(totals.chainedReturnPct() != null)
-										<span class="${totalTwrUp ? "text-profit" : "text-loss"}">${StockFormatUtil.signedPct(totals.chainedReturnPct(), 2)}</span>
+										<span class="${StockFormatUtil.rateTone(totals.chainedReturnPct(), 2)}">${StockFormatUtil.signedPct(totals.chainedReturnPct(), 2)}</span>
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${noValueTitle}">-</span><span class="sr-only">${noValueTitle}</span>
 									@endif

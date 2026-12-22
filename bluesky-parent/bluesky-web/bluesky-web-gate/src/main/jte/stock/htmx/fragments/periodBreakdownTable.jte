@@ -71,7 +71,6 @@
 								boolean profitUp = profit.signum() >= 0;
 								boolean deltaUp = unrealizedDelta.signum() >= 0;
 								boolean incomeUp = realizedAndDividend.signum() >= 0;
-								boolean rateUp = rate != null && rate >= 0.0d;
 							}
 							<tr>
 								<th scope="row" class="min-w-24 break-keep font-medium">
@@ -85,24 +84,24 @@
 								</th>
 								<td class="text-right tabular-nums" aria-label="${unrealizedDelta.signum() == 0 ? zeroAmountTitle : null}">
 									@if(unrealizedDelta.signum() != 0)
-										<span class="amount-value ${deltaUp ? "text-profit" : "text-loss"}">${unrealizedDelta.signum() == 0 ? "" : (deltaUp ? "+" : "-")}&#8361;${amountFormat.format(unrealizedDelta.abs())}</span>
+										<span class="amount-value ${StockFormatUtil.amountTone(unrealizedDelta)}">${unrealizedDelta.signum() == 0 ? "" : (deltaUp ? "+" : "-")}&#8361;${amountFormat.format(unrealizedDelta.abs())}</span>
 									@else
 										<span class="text-base-content/60 tooltip" data-tip="${zeroAmountTitle}">-</span>
 									@endif
 								</td>
 								<td class="text-right tabular-nums" aria-label="${realizedAndDividend.signum() == 0 ? zeroAmountTitle : null}">
 									@if(realizedAndDividend.signum() != 0)
-										<span class="amount-value ${incomeUp ? "text-profit" : "text-loss"}">${realizedAndDividend.signum() == 0 ? "" : (incomeUp ? "+" : "-")}&#8361;${amountFormat.format(realizedAndDividend.abs())}</span>
+										<span class="amount-value ${StockFormatUtil.amountTone(realizedAndDividend)}">${realizedAndDividend.signum() == 0 ? "" : (incomeUp ? "+" : "-")}&#8361;${amountFormat.format(realizedAndDividend.abs())}</span>
 									@else
 										<span class="text-base-content/60 tooltip" data-tip="${zeroAmountTitle}">-</span>
 									@endif
 								</td>
 								<td class="text-right tabular-nums">
-									<span class="amount-value font-semibold ${profitUp ? "text-profit" : "text-loss"}">${profit.signum() == 0 ? "" : (profitUp ? "+" : "-")}&#8361;${amountFormat.format(profit.abs())}</span>
+									<span class="amount-value font-semibold ${StockFormatUtil.amountTone(profit)}">${profit.signum() == 0 ? "" : (profitUp ? "+" : "-")}&#8361;${amountFormat.format(profit.abs())}</span>
 								</td>
 								<td class="text-right tabular-nums" aria-label="${rate == null ? rateNoneTitle : null}">
 									@if(rate != null)
-										<span class="font-semibold ${rateUp ? "text-profit" : "text-loss"}">${StockFormatUtil.signedPct(rate, 2)}</span>
+										<span class="font-semibold ${StockFormatUtil.rateTone(rate, 2)}">${StockFormatUtil.signedPct(rate, 2)}</span>
 									@else
 										<span class="text-base-content/60 tooltip" data-tip="${rateNoneTitle}">-</span>
 									@endif
@@ -118,16 +117,16 @@
 					   boolean totalProfitUp = totals.profit().signum() >= 0;
 					   boolean totalDeltaUp = totals.unrealizedDelta().signum() >= 0;
 					   boolean totalIncomeUp = totals.realizedAndDividend().signum() >= 0;
-					   boolean totalRateUp = totals.chainedReturnPct() != null && totals.chainedReturnPct() >= 0.0d; }
+					    }
 					<tfoot>
 						<tr class="border-t-2 border-base-content/20 font-semibold" data-period-breakdown-total>
 							<th scope="row">${totalLabel}</th>
-							<td class="text-right tabular-nums"><span class="amount-value ${totalDeltaUp ? "text-profit" : "text-loss"}">${totals.unrealizedDelta().signum() == 0 ? "" : (totalDeltaUp ? "+" : "-")}&#8361;${amountFormat.format(totals.unrealizedDelta().abs())}</span></td>
-							<td class="text-right tabular-nums"><span class="amount-value ${totalIncomeUp ? "text-profit" : "text-loss"}">${totals.realizedAndDividend().signum() == 0 ? "" : (totalIncomeUp ? "+" : "-")}&#8361;${amountFormat.format(totals.realizedAndDividend().abs())}</span></td>
-							<td class="text-right tabular-nums"><span class="amount-value ${totalProfitUp ? "text-profit" : "text-loss"}">${totals.profit().signum() == 0 ? "" : (totalProfitUp ? "+" : "-")}&#8361;${amountFormat.format(totals.profit().abs())}</span></td>
+							<td class="text-right tabular-nums"><span class="amount-value ${StockFormatUtil.amountTone(totals.unrealizedDelta())}">${totals.unrealizedDelta().signum() == 0 ? "" : (totalDeltaUp ? "+" : "-")}&#8361;${amountFormat.format(totals.unrealizedDelta().abs())}</span></td>
+							<td class="text-right tabular-nums"><span class="amount-value ${StockFormatUtil.amountTone(totals.realizedAndDividend())}">${totals.realizedAndDividend().signum() == 0 ? "" : (totalIncomeUp ? "+" : "-")}&#8361;${amountFormat.format(totals.realizedAndDividend().abs())}</span></td>
+							<td class="text-right tabular-nums"><span class="amount-value ${StockFormatUtil.amountTone(totals.profit())}">${totals.profit().signum() == 0 ? "" : (totalProfitUp ? "+" : "-")}&#8361;${amountFormat.format(totals.profit().abs())}</span></td>
 							<td class="text-right tabular-nums" aria-label="${totals.chainedReturnPct() == null ? rateNoneTitle : null}">
 								@if(totals.chainedReturnPct() != null)
-									<span class="${totalRateUp ? "text-profit" : "text-loss"}">${StockFormatUtil.signedPct(totals.chainedReturnPct(), 2)}</span>
+									<span class="${StockFormatUtil.rateTone(totals.chainedReturnPct(), 2)}">${StockFormatUtil.signedPct(totals.chainedReturnPct(), 2)}</span>
 								@else
 									<span class="text-base-content/60 tooltip" data-tip="${rateNoneTitle}">-</span>
 								@endif

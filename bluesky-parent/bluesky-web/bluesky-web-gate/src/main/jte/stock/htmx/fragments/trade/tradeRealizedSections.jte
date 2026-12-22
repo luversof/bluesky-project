@@ -111,7 +111,6 @@
 					!{BigDecimal rowSoldCost = row.soldCost() != null ? row.soldCost() : BigDecimal.ZERO;}
 					!{boolean rowHasRate = rowSoldCost.compareTo(BigDecimal.ZERO) > 0;}
 					!{double rowRate = rowHasRate ? rowNet.doubleValue() / rowSoldCost.doubleValue() * 100 : 0.0;}
-					!{boolean rowPositive = rowNet.compareTo(BigDecimal.ZERO) >= 0;}
 					<tr class="cursor-pointer"
 						data-trade-realized-row
 						tabindex="0"
@@ -123,7 +122,7 @@
 						<th scope="row" class="font-semibold sm:whitespace-nowrap">@if(row.accountId() != null)<a href="${StockDetailLinkUtil.account(row.accountId().toString())}" class="link link-hover">${row.name()}</a>@else${row.name()}@endif</th>
 						<td class="text-right amount-value">${decimalFormat.format(rowSoldCost)}</td>
 						<td class="text-right amount-value">${decimalFormat.format(row.sellAmount() != null ? row.sellAmount() : BigDecimal.ZERO)}</td>
-						<td class="text-right font-semibold amount-value ${rowPositive ? "text-profit" : "text-loss"}">
+						<td class="text-right font-semibold amount-value ${StockFormatUtil.amountTone(rowNet)}">
 							${StockFormatUtil.signedWon(StockFormatUtil.displayWon(rowNet))}
 							<%-- 기록된 실현손익은 계좌를 합친 원가를 따른다(실측 2026-08-23: 매도 54건 중
 								 종목 단위 원가로 50건이 재현되고 계좌x종목 단위로는 38건뿐). 그래서 이 값은
@@ -228,7 +227,6 @@
 					!{BigDecimal itemSoldCost = item.totalSellAmount() != null ? item.totalSellAmount().subtract(itemSellTax).subtract(itemNet) : BigDecimal.ZERO;}
 					!{boolean itemHasRate = itemSoldCost.compareTo(BigDecimal.ZERO) > 0;}
 					!{double itemRate = itemHasRate ? itemNet.doubleValue() / itemSoldCost.doubleValue() * 100 : 0.0;}
-					!{boolean itemPositive = itemNet.compareTo(BigDecimal.ZERO) >= 0;}
 					<tr class="cursor-pointer"
 						data-trade-realized-row
 						tabindex="0"
@@ -240,7 +238,7 @@
 						<th scope="row" class="font-semibold sm:whitespace-nowrap"><a href="${StockDetailLinkUtil.item(item.stockItemId() != null ? item.stockItemId().toString() : "")}" class="link link-hover">${item.stockItemName() != null ? item.stockItemName() : "-"}</a></th>
 						<td class="text-right amount-value">${decimalFormat.format(itemSoldCost)}</td>
 						<td class="text-right amount-value">${decimalFormat.format(item.totalSellAmount() != null ? item.totalSellAmount() : BigDecimal.ZERO)}</td>
-						<td class="text-right font-semibold amount-value ${itemPositive ? "text-profit" : "text-loss"}">
+						<td class="text-right font-semibold amount-value ${StockFormatUtil.amountTone(itemNet)}">
 							${StockFormatUtil.signedWon(StockFormatUtil.displayWon(itemNet))}
 						</td>
 						@if(itemHasRate)

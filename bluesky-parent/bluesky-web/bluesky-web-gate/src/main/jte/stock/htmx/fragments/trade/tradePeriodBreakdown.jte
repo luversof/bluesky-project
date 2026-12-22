@@ -107,7 +107,7 @@
 									@if(row.sellCount() == 0)
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${noSaleTitle}">-</span><span class="sr-only">${noSaleTitle}</span>
 									@else
-										<span class="amount-value font-semibold ${realizedUp ? "text-profit" : "text-loss"}">${realized.signum() == 0 ? "" : (realizedUp ? "+" : "-")}&#8361;${amountFormat.format(realized.abs())}</span>
+										<span class="amount-value font-semibold ${StockFormatUtil.amountTone(realized)}">${realized.signum() == 0 ? "" : (realizedUp ? "+" : "-")}&#8361;${amountFormat.format(realized.abs())}</span>
 									@endif
 								</td>
 							</tr>
@@ -162,7 +162,7 @@
 								@if(totals.sellCount() == 0)
 									<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${noSaleTitle}">-</span><span class="sr-only">${noSaleTitle}</span>
 								@else
-									<span class="amount-value font-semibold ${totalRealizedUp ? "text-profit" : "text-loss"}">${totals.realizedProfit().signum() == 0 ? "" : (totalRealizedUp ? "+" : "-")}&#8361;${amountFormat.format(totals.realizedProfit().abs())}</span>
+									<span class="amount-value font-semibold ${StockFormatUtil.amountTone(totals.realizedProfit())}">${totals.realizedProfit().signum() == 0 ? "" : (totalRealizedUp ? "+" : "-")}&#8361;${amountFormat.format(totals.realizedProfit().abs())}</span>
 								@endif
 							</td>
 						</tr>
