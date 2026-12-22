@@ -41,7 +41,7 @@
 @template._components.card(cssClass = "h-full", bodyClass = "p-4", body = @`
 	<div class="flex justify-between items-center mb-3">
 		<h2 class="card-title">${recentActivityTitle}</h2>
-		<a href="/stock/activity" class="link link-hover text-xs">${viewAllLabel} <span aria-hidden="true">→</span></a>
+		<a href="/stock/activity" class="link link-hover text-xs tap-target-24">${viewAllLabel} <span aria-hidden="true">→</span></a>
 	</div>
 	<%-- 자리가 모자라면 요약이 아래 줄로 내려간다. 예전에는 요약이 폭을 고수해 왼쪽 목록이
 	     94px 까지 눌리고 종목명이 0px 로 사라졌다(실측 2026-09-15, 320px).

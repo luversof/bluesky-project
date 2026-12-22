@@ -17,7 +17,7 @@
 @template._components.card(cssClass = "h-full", bodyClass = "p-4", body = @`
 	<div class="flex justify-between items-center mb-2">
 		<h2 class="card-title m-0">${titleLabel}</h2>
-		<a href="/stock/analytics" class="link link-hover text-xs">${assetStatusLabel} <span aria-hidden="true">→</span></a>
+		<a href="/stock/analytics" class="link link-hover text-xs tap-target-24">${assetStatusLabel} <span aria-hidden="true">→</span></a>
 	</div>
 	@if(!allocationRows.isEmpty())
 	<%-- 막대마다 따로 반올림하면 표시값의 합이 100.0% 가 아니게 된다(실측 2026-09-11: 대시보드 비중 합 99.9%).

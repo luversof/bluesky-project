@@ -948,13 +948,18 @@
 				}
 				<style>
 					.poe-doll-slot{position:absolute;display:flex;align-items:center;justify-content:center;padding:.4%;border-radius:.2rem;text-decoration:none;overflow:hidden}
+					.poe-doll-frame{position:absolute;border:1px solid rgba(200,170,110,.35);border-radius:.2rem;background:rgba(0,0,0,.35)}
 					.poe-doll-slot:hover{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 					.poe-doll-slot img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.75))}
 				</style>
 				<%-- 인게임 소지품 패널 배경(InventoryPanelUpperBackground) 위에 슬롯 좌표로 아이템을 절대배치.
-				     크기는 실제 <img> 로 확정(aspect-ratio CSS 의존 제거 — 브라우저 무관 정렬 보장). 슬롯은 이 컨테이너(=이미지) % 좌표. --%>
-				<div class="poe-doll mx-auto mb-2" style="position:relative;width:100%;max-width:34rem">
-					<img src="/poe-data/poe1/ui-assets/inventory-panel.png" alt="" style="display:block;width:100%;height:auto">
+				     크기는 그림 원본 비율(600x515)로 정한다. 그림은 추출 도구가 만들지 않아 데이터를 새로 만든 PC 에는 없고,
+				     그때 높이가 0 이 되어 장비 전체가 사라졌다. 슬롯은 이 컨테이너(=이미지) % 좌표. 칸 테두리는 그림 뒤에 깔려 그림이 없을 때만 보인다. --%>
+				<div class="poe-doll mx-auto mb-2" style="position:relative;width:100%;max-width:34rem;aspect-ratio:600/515">
+					@for(String[] ds : dollSlots)
+						<div class="poe-doll-frame" style="left:${ds[1]}%;top:${ds[2]}%;width:${ds[3]}%;height:${ds[4]}%"></div>
+					@endfor
+					<img src="/poe-data/poe1/ui-assets/inventory-panel.png" alt="" style="position:absolute;inset:0;width:100%;height:100%">
 					@for(String[] ds : dollSlots)
 						!{ PoeOptimizeResult.ItemPick di = dollBySlot.get(ds[0]); }
 						@if(di != null)
