@@ -544,20 +544,18 @@ public class StockAssetGrowthHtmxController extends StockBaseHtmxController {
     // Detail filter form model. Like realized-profit: when a date range is chosen,
     // narrow the account/stock dropdowns to items that have trades in that range,
     // but keep previously-selected items visible even if absent from the range.
-    Set<UUID> tradeAccountIds;
-    Set<UUID> tradeStockIds;
     List<Account> filteredAccountList;
     List<StockItem> filteredStockItemList;
     if (clientProvidedRange) {
       // id 집합만 쓰므로 이름을 붙이지 않는다. 예전에는 이름 붙이기 안에서 계좌·종목 목록을
       // 한 번씩 더 읽어, 이 프래그먼트 한 건이 종목 목록을 3번·계좌 목록을 2번 조회했다(실측).
       var dateRangeEnriched = new ArrayList<>(StockAsyncSupport.join(dateRangeProfitFuture));
-      tradeAccountIds =
+      Set<UUID> tradeAccountIds =
           dateRangeEnriched.stream()
               .map(tp -> tp.accountId())
               .filter(Objects::nonNull)
               .collect(Collectors.toSet());
-      tradeStockIds =
+      Set<UUID> tradeStockIds =
           dateRangeEnriched.stream()
               .map(tp -> tp.stockItemId())
               .filter(Objects::nonNull)
@@ -567,8 +565,6 @@ public class StockAssetGrowthHtmxController extends StockBaseHtmxController {
       filteredStockItemList =
           stockItemList.stream().filter(s -> tradeStockIds.contains(s.id())).toList();
     } else {
-      tradeAccountIds = Collections.emptySet();
-      tradeStockIds = Collections.emptySet();
       filteredAccountList = accountList;
       filteredStockItemList = stockItemList;
     }

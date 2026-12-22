@@ -502,10 +502,6 @@ public class StockAnalysisService {
                 Collectors.mapping(StockItemTag::getTag, Collectors.toList())));
   }
 
-  private Map<UUID, List<StockNews>> recentNewsByItem() {
-    return recentNewsByItem(null, AnalysisSlot.EVENING);
-  }
-
   private Map<UUID, List<StockNews>> recentNewsByItem(LocalDate asOf, AnalysisSlot slot) {
     if (asOf == null) {
       Instant since = Instant.now().minus(NEWS_DAYS, ChronoUnit.DAYS);
@@ -541,10 +537,6 @@ public class StockAnalysisService {
                 .limit(NEWS_PER_ITEM))
         .sorted(newest)
         .toList();
-  }
-
-  private AnalysisItem buildItem(StockItem item, List<StockNews> news, List<String> tags) {
-    return buildItem(item, news, tags, null);
   }
 
   private AnalysisItem buildItem(

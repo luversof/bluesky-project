@@ -1429,13 +1429,8 @@ public class PoeOptimizeService {
   /**
    * balanced 잡의 생존 목표치를 아키타입(전직×메인스킬) 실측 중앙값으로 설정. 매칭 없으면 정적 floor 유지. 정확 키(전직+스킬) 우선, 없으면 스킬 폴백.
    * 클램프로 극단치 방지(maxhit 0.3~8×, ehp 0.3~8× floor).
-   */
-  private void setSurvivalTargets(String ascendancy, String skill) {
-    setSurvivalTargets(ascendancy, skill, null);
-  }
-
-  /**
-   * comboSkills(2개 이상)가 주어지면 <b>그 스킬 전부를 쓰는 캐릭터만</b> 즉석 집계한 조합 시드를 최우선 채택(사용자 요구: RF+화염덫이면 그 조합
+   *
+   * <p>comboSkills(2개 이상)가 주어지면 <b>그 스킬 전부를 쓰는 캐릭터만</b> 즉석 집계한 조합 시드를 최우선 채택(사용자 요구: RF+화염덫이면 그 조합
    * 기준으로 목표를 잡아야 함 — RF 전체 아키타입이 아니라). 조합 표본 부족 시 기존 (전직|스킬)→스킬 폴백.
    */
   private void setSurvivalTargets(String ascendancy, String skill, List<String> comboSkills) {

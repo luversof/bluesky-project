@@ -271,20 +271,16 @@ public class StockTradeHtmxController extends StockBaseHtmxController {
     // user's account/stock filters when computing availability)
     List<Account> filteredAccountList;
     List<StockItem> filteredStockItemList;
-    Set<UUID> tradeAccountIds;
-    Set<UUID> tradeStockIds;
     if (clientProvidedRange) {
       AvailableIds availableIds = StockAsyncSupport.join(availableIdsFuture);
-      tradeAccountIds = availableIds.accountIds();
-      tradeStockIds = availableIds.stockItemIds();
+      Set<UUID> tradeAccountIds = availableIds.accountIds();
+      Set<UUID> tradeStockIds = availableIds.stockItemIds();
 
       filteredAccountList =
           accountList.stream().filter(a -> tradeAccountIds.contains(a.id())).toList();
       filteredStockItemList =
           stockItemList.stream().filter(s -> tradeStockIds.contains(s.id())).toList();
     } else {
-      tradeAccountIds = Collections.emptySet();
-      tradeStockIds = Collections.emptySet();
       filteredAccountList = accountList;
       filteredStockItemList = stockItemList;
     }
@@ -911,8 +907,6 @@ public class StockTradeHtmxController extends StockBaseHtmxController {
     // provide account/stock lists for filter UI
     List<Account> accountList = StockAsyncSupport.join(activityAccountsFuture);
     List<StockItem> stockItemList = StockAsyncSupport.join(activityStockItemsFuture);
-    // 아래 손익 계산이 같은 두 목록을 다시 읽지 않도록 이름 맵을 만들어 넘긴다.
-    TradeProfitNames activityNames = toTradeProfitNames(accountList, stockItemList);
     StockTagSelection stockTagSelection =
         resolveStockTagSelection(stockItemList, stockItemIdList, stockTagList);
     List<String> selectedStockTags = stockTagSelection.selectedStockTags();

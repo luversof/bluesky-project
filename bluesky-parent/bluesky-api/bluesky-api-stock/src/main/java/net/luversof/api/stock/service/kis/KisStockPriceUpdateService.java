@@ -245,8 +245,6 @@ public class KisStockPriceUpdateService {
     List<StockItem> stockItemsAssigned = new ArrayList<>();
     // 대상 종목을 단건 findById 루프(N+1) 대신 한 번의 findAllById로 조회한다.
     stockItemRepository.findAllById(targetStockItemIds).forEach(stockItemsAssigned::add);
-    Map<UUID, StockItem> stockItemMap =
-        stockItemsAssigned.stream().collect(Collectors.toMap(StockItem::getId, item -> item));
 
     // 종목별 실패를 세어 호출자에게 알린다. 예전에는 실패해도 경고 한 줄만 남기고 넘어가
     // 이 작업이 늘 성공으로 보였고, 가격에 구멍이 생겨도 화면에서 간접적으로만 드러났다.
