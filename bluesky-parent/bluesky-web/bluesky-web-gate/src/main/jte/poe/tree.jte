@@ -51,7 +51,7 @@
 						<div class="flex flex-wrap items-center gap-2 pt-2 sm:pt-0">
 					<input id="poeTreeSearch" type="text" title="${MessageUtil.getMessage("poe.tree.search.title")}" class="input input-sm input-bordered w-full sm:w-52" placeholder="${MessageUtil.getMessage("poe.tree.search")}" aria-label="${MessageUtil.getMessage("poe.tree.search")}">
 					<span id="poeTreeSearchCount" class="empty:hidden text-xs font-mono text-base-content/60" aria-live="polite"></span>
-					<span id="poeTreeNotice" class="text-xs font-mono text-warning"></span>
+					<span id="poeTreeNotice" class="empty:hidden text-xs font-mono text-warning"></span>
 					<select id="poeTreeClass" class="select select-sm select-bordered" title="${MessageUtil.getMessage("poe.tree.class")}">
 						<option value="0">${net.luversof.web.gate.poe.PoeText.name("사이온", "Scion")}</option>
 						<option value="1">${net.luversof.web.gate.poe.PoeText.name("머라우더", "Marauder")}</option>
@@ -61,8 +61,8 @@
 						<option value="5">${net.luversof.web.gate.poe.PoeText.name("템플러", "Templar")}</option>
 						<option value="6">${net.luversof.web.gate.poe.PoeText.name("쉐도우", "Shadow")}</option>
 					</select>
-					<select id="poeTreeAscend" class="select select-sm select-bordered" title="${MessageUtil.getMessage("poe.tree.ascendancy")}"></select>
-					<select id="poeTreeBloodline" class="select select-sm select-bordered" title="${MessageUtil.getMessage("poe.tree.bloodline")}"></select>
+					<select id="poeTreeAscend" class="min-w-26 select select-sm select-bordered" title="${MessageUtil.getMessage("poe.tree.ascendancy")}"></select>
+					<select id="poeTreeBloodline" class="min-w-33 select select-sm select-bordered" title="${MessageUtil.getMessage("poe.tree.bloodline")}"></select>
 					<button id="poeTreeUndo" type="button" class="btn btn-sm btn-ghost" disabled title="Ctrl+Z">${MessageUtil.getMessage("poe.tree.tool.undo")}</button>
 					<button id="poeTreeRedo" type="button" class="btn btn-sm btn-ghost" disabled title="Ctrl+Shift+Z">${MessageUtil.getMessage("poe.tree.tool.redo")}</button>
 					<button id="poeTreeReset" type="button" class="btn btn-sm btn-ghost">${MessageUtil.getMessage("poe.tree.tool.reset")}</button>
