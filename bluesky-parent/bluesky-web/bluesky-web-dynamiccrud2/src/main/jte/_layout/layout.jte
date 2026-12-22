@@ -99,7 +99,7 @@
 		});
 	</script>
 	<link href="/main.css" rel="stylesheet" />
-	<link rel="icon" href="data:," />
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='white'%3ED%3C/text%3E%3C/svg%3E" />
 	<script src="/webjars/htmx.org/dist/htmx.min.js"></script>
 	<script src="/js/htmx-errors.js" defer></script>
 	<script src="/js/ui.js" defer></script>

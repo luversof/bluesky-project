@@ -31,6 +31,7 @@
 	     $unsafe{} 로 출력하는 값에 외부 입력이 섞이지 않도록 유지하는 것이 전제 조건이다. --%>
 	<meta name="htmx-config" content='{"inlineScriptNonce":"${CspNonceHolder.getNonce()}"}'>
 	<title>${title}</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f62d6'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='white'%3EB%3C/text%3E%3C/svg%3E" />
 	<script nonce="${CspNonceHolder.getNonce()}">
 		(function() {
 			@if(fixedTheme.isBlank())
