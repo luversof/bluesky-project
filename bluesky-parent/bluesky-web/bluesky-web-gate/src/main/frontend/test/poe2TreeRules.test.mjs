@@ -135,3 +135,9 @@ test("갈래 선택지 — 같은 부모(선택지 이웃 둘 이상)의 다른 
 	assert.equal(j(t.choiceSiblingsOf(41, (id) => adj[id] || [], isOpt)), "[]"); // 형제 없는 갈래
 	assert.equal(j(t.choiceSiblingsOf(10, (id) => adj[id] || [], isOpt)), "[]"); // 선택지가 아님
 });
+
+test("터치 안내(poe.tree.hint.touch)가 말하는 두 손가락 확대가 두 트리에 다 있다", () => {
+	const src = (f) => readFileSync(join(JTE_ROOT, "../frontend/src", f), "utf8");
+	assert.match(src("poe/tree.ts"), /touches\.length === 2 && touchPinchDist > 0/);
+	assert.match(src("poe2/tree2.ts"), /zoomAt\(after\.x, after\.y, after\.dist \/ before\.dist\)/);
+});

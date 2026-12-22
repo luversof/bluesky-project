@@ -15,7 +15,6 @@
 !{
 	String pageTitle = MessageUtil.getMessage("poe.tree.title");
 	String patchLabel = java.text.MessageFormat.format(MessageUtil.getMessage("poe.gems.patch"), patch);
-	String hintLabel = MessageUtil.getMessage("poe.tree.hint");
 	String legendKeystoneLabel = MessageUtil.getMessage("poe.tree.legend.keystone");
 	String legendNotableLabel = MessageUtil.getMessage("poe.tree.legend.notable");
 	String legendJewelLabel = MessageUtil.getMessage("poe.tree.legend.jewel");
@@ -34,7 +33,7 @@
 				@template._components.emptyState(message = MessageUtil.getMessage("poe.gems.no.data"), hint = "tools/poe-extract: node parse-tree.mjs")
 			@else
 				<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-base-content/60">
-					<span>${hintLabel}</span>
+					@template.poe.treeHint()
 					<span class="ml-auto flex flex-wrap items-center gap-3">
 						<span><span class="inline-block w-2.5 h-2.5 rounded-full align-[-1px]" style="background:#cf6642"></span> ${legendKeystoneLabel}</span>
 						<span><span class="inline-block w-2.5 h-2.5 rounded-full align-[-1px]" style="background:#d4a94e"></span> ${legendNotableLabel}</span>

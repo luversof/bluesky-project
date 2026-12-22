@@ -1166,7 +1166,25 @@
 	let dragging = false;
 	let moved = false;
 	let lastX = 0, lastY = 0;
+	// 두 손가락 확대(PoE1 트리와 같은 조작). 전에는 손가락마다 끌기로 받아 화면이 튀었다.
+	const fingers = new Map<number, { x: number; y: number }>();
+	const pinch = () => {
+		const [a, b] = [...fingers.values()];
+		return { dist: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+	};
+	const liftFinger = (e: PointerEvent) => {
+		if (!fingers.delete(e.pointerId) || fingers.size !== 1) return;
+		// 남은 손가락으로 이어서 끌 때 화면이 튀지 않게
+		const [rest] = fingers.values();
+		lastX = rest.x;
+		lastY = rest.y;
+	};
 	canvas.addEventListener("pointerdown", (e) => {
+		if (e.pointerType === "touch") fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+		if (fingers.size > 1) {
+			moved = true; // 두 손가락을 떼는 것은 노드 찍기가 아니다
+			return;
+		}
 		dragging = true;
 		moved = false;
 		lastX = e.clientX;
@@ -1175,9 +1193,20 @@
 		canvas!.style.cursor = "grabbing";
 	});
 	canvas.addEventListener("pointermove", (e) => {
+		if (fingers.size > 1 && fingers.has(e.pointerId)) {
+			const before = pinch();
+			fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+			const after = pinch();
+			hideTooltip();
+			if (before.dist > 0) zoomAt(after.x, after.y, after.dist / before.dist);
+			return;
+		}
+		if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 		if (dragging) {
 			const dx = e.clientX - lastX, dy = e.clientY - lastY;
-			if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+			// 손가락은 가만히 눌러도 몇 px 흔들린다
+			if (!moved && Math.abs(dx) + Math.abs(dy) <= (e.pointerType === "touch" ? 8 : 3)) return;
+			moved = true;
 			cx -= (dx * dpr) / scale;
 			cy -= (dy * dpr) / scale;
 			lastX = e.clientX;
@@ -1196,8 +1225,13 @@
 		else hideTooltip();
 		canvas!.style.cursor = n ? "pointer" : "grab";
 	});
+	canvas.addEventListener("pointercancel", (e) => {
+		liftFinger(e);
+		dragging = fingers.size > 0;
+	});
 	canvas.addEventListener("pointerup", (e) => {
-		dragging = false;
+		liftFinger(e);
+		dragging = fingers.size > 0;
 		canvas!.style.cursor = "grab";
 		// 왼쪽 단추만 찍기/풀기 — 우클릭(능력치 선택)까지 여기서 받으면 노드가 먼저 풀려 선택이 안 됐다(10-01 탐침)
 		if (!moved && e.button === 0) {
@@ -1322,6 +1356,7 @@
 	}
 	// 우클릭 — 찍은 능력치 노드의 능력치를 힘 → 민첩 → 지능 → 선택 안 함 순으로 바꾼다(PoB 와 같은 번호)
 	canvas.addEventListener("contextmenu", (e) => {
+		moved = true; // 길게 눌러 연 메뉴 - 손가락을 뗄 때 노드가 풀리지 않게
 		const n = nodeAt(e.clientX, e.clientY);
 		// 주얼 칸 우클릭 — 고유 주얼 꽂기(C73, PoE1 노드 메뉴 "주얼 장착"의 짝). 찍힌 칸에만
 		if (n && n.kind === "jewel" && !n.ascendancy && !isAtlas() && jewelDefs.size) {
@@ -1357,18 +1392,20 @@
 		"wheel",
 		(e) => {
 			e.preventDefault();
-			const rect = canvas!.getBoundingClientRect();
-			const sx = (e.clientX - rect.left) * dpr, sy = (e.clientY - rect.top) * dpr;
-			const [wx, wy] = toWorld(sx, sy);
-			const factor = Math.exp(-e.deltaY * 0.0015);
-			scale = Math.min(0.6 * dpr, Math.max(0.008 * dpr, scale * factor));
-			// 커서 아래 지점이 그대로 머물게
-			cx = wx - (sx - canvas!.width / 2) / scale;
-			cy = wy - (sy - canvas!.height / 2) / scale;
-			draw();
+			zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015));
 		},
 		{ passive: false },
 	);
+	/** 화면의 한 지점(커서 · 두 손가락 가운데)이 그대로 머물게 확대 · 축소한다. */
+	function zoomAt(clientX: number, clientY: number, factor: number) {
+		const rect = canvas!.getBoundingClientRect();
+		const sx = (clientX - rect.left) * dpr, sy = (clientY - rect.top) * dpr;
+		const [wx, wy] = toWorld(sx, sy);
+		scale = Math.min(0.6 * dpr, Math.max(0.008 * dpr, scale * factor));
+		cx = wx - (sx - canvas!.width / 2) / scale;
+		cy = wy - (sy - canvas!.height / 2) / scale;
+		draw();
+	}
 	function zoomBy(f: number) {
 		scale = Math.min(0.6 * dpr, Math.max(0.008 * dpr, scale * f));
 		draw();

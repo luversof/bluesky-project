@@ -20,7 +20,7 @@
 			@template.poe2.header(title = pageTitle, meta = meta)
 			<%-- 안내 + 범례 — PoE1 과 같은 자리(툴바 위) · 순서(핵심 → 주요 → 주얼 → 게임 전용), 10-12 C271 --%>
 			<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-base-content/60">
-				<span>${MessageUtil.getMessage("poe.tree.hint")}</span>
+				@template.poe.treeHint()
 				<span class="ml-auto flex flex-wrap items-center gap-3">
 					<span class="flex items-center gap-1"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#e0bf6a]"></span>${MessageUtil.getMessage("poe.tree.legend.keystone")}</span>
 					<span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-[#c9a55a]"></span>${MessageUtil.getMessage("poe.tree.legend.notable")}</span>
