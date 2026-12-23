@@ -126,4 +126,11 @@ class StockViewSupportTest {
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("널 안 됨");
   }
+
+  @Test
+  void 문장_속_날짜는_붙임표에서_줄이_갈리지_않는다() {
+    String date = StockViewSupport.unbrokenDate(java.time.LocalDate.of(2026, 1, 2));
+
+    assertThat(date).isEqualTo("2026\u2060-\u206001\u2060-\u206002");
+  }
 }

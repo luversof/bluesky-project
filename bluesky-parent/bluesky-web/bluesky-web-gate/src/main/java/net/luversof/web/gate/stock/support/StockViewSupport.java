@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -107,6 +108,11 @@ public final class StockViewSupport {
 
     redirectUrl.append('&').append(key).append('=');
     redirectUrl.append(URLEncoder.encode(text, StandardCharsets.UTF_8));
+  }
+
+  /** 문장 속 날짜가 좁은 폭에서 붙임표 자리로 갈리지 않게 한 덩어리로 묶는다. */
+  public static String unbrokenDate(LocalDate date) {
+    return date.toString().replace("-", "\u2060-\u2060");
   }
 
   /**

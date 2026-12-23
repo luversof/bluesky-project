@@ -18,7 +18,7 @@
 	ctx = ctx,
 	contentStock = @`
 		<div class="space-y-6">
-			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.monthly.etf.title"), description = MessageUtil.getMessage("stock.etf.check.desc") + (comparison == null || comparison.asOf() == null ? "" : " " + StockViewSupport.msg("stock.indexComparison.note", comparison.asOf().toString())))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.monthly.etf.title"), description = MessageUtil.getMessage("stock.etf.check.desc") + (comparison == null || comparison.asOf() == null ? "" : " " + StockViewSupport.msg("stock.indexComparison.note", StockViewSupport.unbrokenDate(comparison.asOf()))))
 			@template.stock.fragments.monthlyEtfTabs(current = "check")
 
 			@if(loadError || comparison == null)
@@ -29,7 +29,7 @@
 				@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-4", content = @`
 					@for(var verdict : EtfCheckSupport.Verdict.values())
 						!{long count = checks.stream().filter(check -> check.verdict() == verdict).count();}
-						@template._components.ui.statCard(label = StockEtfCheckLabelUtil.verdict(verdict), value = String.valueOf(count), sub = StockEtfCheckLabelUtil.verdictHelp(verdict), tone = verdict == EtfCheckSupport.Verdict.CHECK && count > 0 ? "warning" : "")
+						@template._components.ui.statCard(label = StockEtfCheckLabelUtil.verdict(verdict), value = String.valueOf(count), amount = false, sub = StockEtfCheckLabelUtil.verdictHelp(verdict), tone = verdict == EtfCheckSupport.Verdict.CHECK && count > 0 ? "warning" : "")
 					@endfor
 				`)
 

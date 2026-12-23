@@ -37,7 +37,7 @@
 	ctx = ctx,
 	contentStock = @`
 		<div id="indexComparison" class="space-y-6">
-			@template._components.pageHeader(title = MessageUtil.getMessage("stock.indexComparison.title"), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends)`, description = MessageUtil.getMessage("stock.indexComparison.description") + " " + dividendNote + (comparison == null || comparison.asOf() == null ? "" : " " + StockViewSupport.msg("stock.indexComparison.note", comparison.asOf().toString())))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.indexComparison.title"), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends)`, description = MessageUtil.getMessage("stock.indexComparison.description") + " " + dividendNote + (comparison == null || comparison.asOf() == null ? "" : " " + StockViewSupport.msg("stock.indexComparison.note", StockViewSupport.unbrokenDate(comparison.asOf()))))
 
 			@if(loadError || comparison == null)
 				@template._components.alert(message = MessageUtil.getMessage("stock.indexComparison.loadError"), tone = "warning", cssClass = "")
