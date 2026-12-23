@@ -95,6 +95,8 @@ public class MonthlyContributionPickSupport {
    * @param volatilityPct 연환산 변동성(없거나 0 이면 안정성 기준의 후보가 못 된다)
    * @param payoutCutCount 최근 12 회 중 분배금이 직전보다 줄어든 횟수(없으면 꾸준함 기준의 후보가 못 된다)
    * @param payoutCutPairs 견준 쌍의 수
+   * @param yearReturnPct 언제나 {@value #TOTAL_RETURN_MONTHS} 개월 총수익률. totalReturnPct 는 화면에서 고른 기간을
+   *     따른다
    */
   public record ContributionCandidate(
       String symbol,
@@ -106,7 +108,33 @@ public class MonthlyContributionPickSupport {
       BigDecimal totalReturnPct,
       BigDecimal volatilityPct,
       Integer payoutCutCount,
-      Integer payoutCutPairs) {
+      Integer payoutCutPairs,
+      BigDecimal yearReturnPct) {
+    /** 고른 기간이 {@value #TOTAL_RETURN_MONTHS} 개월일 때. */
+    public ContributionCandidate(
+        String symbol,
+        String name,
+        String payoutWindow,
+        BigDecimal taxableRatioPct,
+        BigDecimal annualYieldPct,
+        BigDecimal payoutTrendPct,
+        BigDecimal totalReturnPct,
+        BigDecimal volatilityPct,
+        Integer payoutCutCount,
+        Integer payoutCutPairs) {
+      this(
+          symbol,
+          name,
+          payoutWindow,
+          taxableRatioPct,
+          annualYieldPct,
+          payoutTrendPct,
+          totalReturnPct,
+          volatilityPct,
+          payoutCutCount,
+          payoutCutPairs,
+          totalReturnPct);
+    }
 
     /** 배당 기준만 쓸 때. */
     public ContributionCandidate(
@@ -133,6 +161,43 @@ public class MonthlyContributionPickSupport {
     public BigDecimal dividendScore() {
       return score(annualYieldPct, payoutTrendPct);
     }
+
+    public ReturnCheck returnCheck() {
+      if (yearReturnPct == null) {
+        return ReturnCheck.UNKNOWN;
+      }
+      return yearReturnPct.signum() < 0 ? ReturnCheck.LOSS : ReturnCheck.PASS;
+    }
+  }
+
+  /**
+   * 총수익 거르기(사용자 결정 2026-12-23: 총수익으로 먼저 거르고 남은 종목을 배당 순으로). 분배금을 다 더해도 1 년 동안 잃은 종목이 연배당만으로 자리
+   * 1위였다. 선언 차례가 추천 차례다 - 빼지 않고 뒤로 보내 자리가 비지 않게 한다.
+   */
+  public enum ReturnCheck {
+    PASS,
+    /** 이력이 {@value #TOTAL_RETURN_MONTHS} 개월이 안 돼 모른다. */
+    UNKNOWN,
+    LOSS
+  }
+
+  /** 같은 자리의 총수익 1위보다 이만큼(%p) 낮으면 카드에 적는다. */
+  static final BigDecimal RETURN_GAP_PCT = BigDecimal.valueOf(20);
+
+  /** 같은 자리에서 1 년 총수익이 {@link #RETURN_GAP_PCT} 이상 앞서는 종목 중 1위. 없으면 null. */
+  private static ContributionCandidate betterReturn(
+      ContributionCandidate best, List<ContributionCandidate> slot) {
+    if (best.yearReturnPct() == null) {
+      return null;
+    }
+    return slot.stream()
+        .filter(one -> one.yearReturnPct() != null)
+        .max(
+            Comparator.comparing(ContributionCandidate::yearReturnPct)
+                .thenComparing(ContributionCandidate::symbol, Comparator.reverseOrder()))
+        .filter(one ->
+            one.yearReturnPct().subtract(best.yearReturnPct()).compareTo(RETURN_GAP_PCT) >= 0)
+        .orElse(null);
   }
 
   /**
@@ -163,6 +228,8 @@ public class MonthlyContributionPickSupport {
    * @param alternatives 다른 기준이면 다른 종목이 뽑히는 경우(기준 차례). 같으면 비어 있다
    * @param tops 기준마다의 1위(기준 차례, 값을 낼 후보가 없는 기준은 빠진다) - 비교표
    * @param agreement 고른 기준의 1위와 같은 종목을 1위로 꼽은 기준 수(자기 포함). 여럿이 꼽을수록 굳은 추천이다
+   * @param candidate 뽑힌 종목의 원값
+   * @param betterReturn 1 년 총수익이 크게 앞서는 같은 자리 종목(없으면 null)
    */
   public record ContributionPick(
       String payoutWindow,
@@ -181,7 +248,9 @@ public class MonthlyContributionPickSupport {
       BigDecimal volatilityPct,
       List<Alternative> alternatives,
       List<BasisTop> tops,
-      int agreement) {}
+      int agreement,
+      ContributionCandidate candidate,
+      ContributionCandidate betterReturn) {}
 
   /** 위탁계좌 자리. */
   public static final String ACCOUNT_BROKERAGE = "BROKERAGE";
@@ -318,10 +387,17 @@ public class MonthlyContributionPickSupport {
         item.payoutCutPairs());
   }
 
-  /** 한 기준의 순서: 값 높은 차례 &rarr; 배당 점수 높은 차례 &rarr; 종목코드. */
+  /**
+   * 한 기준의 순서: {@link ReturnCheck} &rarr; 값 높은 차례 &rarr; 배당 점수 높은 차례 &rarr; 종목코드. 총수익 기준은 값이 곧 총수익이라
+   * 거르지 않는다.
+   */
   public static Comparator<ContributionCandidate> order(Basis basis) {
-    return Comparator.comparing((ContributionCandidate one) -> valueOf(basis, one))
-        .reversed()
+    Comparator<ContributionCandidate> byValue =
+        Comparator.comparing(
+            (ContributionCandidate one) -> valueOf(basis, one), Comparator.reverseOrder());
+    return (basis == Basis.TOTAL_RETURN
+            ? byValue
+            : Comparator.comparing(ContributionCandidate::returnCheck).thenComparing(byValue))
         .thenComparing(
             ContributionCandidate::dividendScore, Comparator.nullsLast(Comparator.reverseOrder()))
         .thenComparing(ContributionCandidate::symbol);
@@ -408,7 +484,8 @@ public class MonthlyContributionPickSupport {
         totalReturnOf(item, months),
         item.volatilityPct(),
         item.payoutCutCount(),
-        item.payoutCutPairs());
+        item.payoutCutPairs(),
+        totalReturnOf(item));
   }
 
   /**
@@ -566,7 +643,9 @@ public class MonthlyContributionPickSupport {
               best.volatilityPct(),
               List.copyOf(alternatives),
               List.copyOf(tops),
-              agreement));
+              agreement,
+              best,
+              betterReturn(best, entry.getValue())));
     }
 
     // 화면 순서: 월중 먼저, 그 안에서 위탁 먼저. 매번 같은 순서로 보여야 눈이 익는다.

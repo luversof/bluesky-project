@@ -442,6 +442,7 @@
 									<div class="mt-1 text-xs text-base-content/60" data-contribution-runner-up>${StockViewSupport.msg("stock.simulator.monthly.contribution.runner.up", pick.runnerUpName(), pick.runnerUpSymbol(), percentFormat.format(pick.runnerUpScore()))}</div>
 								@endif
 								<%-- 기준별 1위 비교(사용자 질문 2026-10-06) - 몇 개 기준이 이 종목을 꼽았는지 + 기준마다 1위. --%>
+								@template.stock.fragments.pickReturnNote(candidate = pick.candidate(), better = pick.betterReturn())
 								@template.stock.fragments.contributionCompare(pick = pick, percentFormat = percentFormat)
 							</li>
 						@endfor

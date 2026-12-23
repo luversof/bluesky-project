@@ -3,8 +3,11 @@ package net.luversof.api.stock.service;
 import static net.luversof.api.stock.util.StockMath.percent;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 
 import net.luversof.api.stock.domain.StockDailyClosePrice;
 import net.luversof.core.calendar.KrxTradingDays;
@@ -16,8 +19,8 @@ import net.luversof.core.calendar.KrxTradingDays;
  *
  * <ul>
  *   <li><b>가격 수익률</b> = (기말 종가 - 기초 종가) &divide; 기초 종가. 분배금을 뺀 순수 가격 변화다.
- *   <li><b>합산(총) 수익률</b> = (기말 종가 - 기초 종가 + 그 기간 분배금) &divide; 기초 종가. 커버드콜처럼 분배금이 큰 상품은 이 값으로 견줘야
- *       한다 &mdash; 분배금만 보면 원금이 줄어드는 상품을 좋게 오해한다.
+ *   <li><b>합산(총) 수익률</b> = 그 기간 분배금을 배당락일 종가로 다시 산 수익률. 커버드콜처럼 분배금이 큰 상품은 이 값으로 견줘야 한다 &mdash; 분배금만
+ *       보면 원금이 줄어드는 상품을 좋게 오해한다.
  * </ul>
  *
  * <p>분배금은 <b>배당락일</b>(지급기준일의 앞 거래일)로 센다. 가격이 떨어지는 날이 그날이므로, 지급일로 세면 가격 하락과 분배금이 서로 다른 기간에 들어가 합산이
@@ -73,12 +76,45 @@ public final class PeriodReturnCalculator {
     }
 
     BigDecimal priceChange = last.closePrice().subtract(base.closePrice());
-    BigDecimal dividends = sumPayouts(payouts, base.tradeDate(), last.tradeDate());
     return new PeriodReturn(
         months,
         base.tradeDate(),
         percent(priceChange, base.closePrice()),
-        percent(priceChange.add(dividends), base.closePrice()));
+        reinvestedPct(pricesAsc, payouts, base, last));
+  }
+
+  /**
+   * 분배금을 배당락일 종가로 다시 산 수익률(%). 지수 비교({@link IndexComparisonCalculator#totalReturn})와 같은 값이다 - 예전엔
+   * 분배금을 더하기만 해서 같은 ETF 의 1 년 수익률이 두 메뉴에서 달랐다(2026-12-23).
+   */
+  private static BigDecimal reinvestedPct(
+      List<StockDailyClosePrice> pricesAsc,
+      List<PayoutPoint> payouts,
+      StockDailyClosePrice base,
+      StockDailyClosePrice last) {
+    // 배당락일은 분배금마다 한 번만 구한다 - 날마다 구하면 종목 x 기간 x 거래일만큼 휴장일 표를 뒤진다.
+    NavigableMap<LocalDate, BigDecimal> byExDate = new TreeMap<>();
+    for (PayoutPoint payout : payouts == null ? List.<PayoutPoint>of() : payouts) {
+      if (payout != null && payout.recordDate() != null && payout.amountPerShare() != null) {
+        byExDate.merge(
+            KrxTradingDays.exDividendDate(payout.recordDate()),
+            payout.amountPerShare(),
+            BigDecimal::add);
+      }
+    }
+
+    double factor = last.closePrice().doubleValue() / base.closePrice().doubleValue();
+    LocalDate previous = base.tradeDate();
+    for (StockDailyClosePrice price : pricesAsc) {
+      if (price.tradeDate() == null || !price.tradeDate().isAfter(previous)) {
+        continue;
+      }
+      for (BigDecimal payout : byExDate.subMap(previous, false, price.tradeDate(), true).values()) {
+        factor *= 1 + payout.doubleValue() / price.closePrice().doubleValue();
+      }
+      previous = price.tradeDate();
+    }
+    return BigDecimal.valueOf((factor - 1) * 100).setScale(2, RoundingMode.HALF_UP);
   }
 
   /** 기간 안 분배금 합 - 배당락일이 기초일 <b>다음날</b>부터 기말일까지인 것. 배당락일이 기초일인 분배금은 이미 기초 가격에 반영돼 있다. */

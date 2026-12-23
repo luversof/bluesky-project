@@ -383,14 +383,14 @@ class MonthlyContributionPickSupportTest {
 
   @Test
   void 기준_값을_못_내는_종목은_그_기준에서만_빠진다() {
-    // 총수익률이 없는 A(이력 1 년 미만)는 총수익 기준에서만 빠지고, 배당 기준에서는 그대로 1위다.
+    // 총수익률이 없는 A(이력 1 년 미만)는 총수익 기준에서는 빠지고, 배당 기준에서는 총수익을 아는 종목 뒤로 간다(2026-12-23).
     var candidates =
         List.of(
             full("A", "MID_MONTH", "20", "0", null, "0"),
             full("B", "MID_MONTH", "8", "0", "10", "20"));
-    assertThat(
-            support.pick(candidates, MonthlyContributionPickSupport.Basis.DIVIDEND).get(0).symbol())
-        .isEqualTo("A");
+    assertThat(support.pick(candidates, MonthlyContributionPickSupport.Basis.DIVIDEND).get(0))
+        .extracting(ContributionPick::symbol, ContributionPick::runnerUpSymbol)
+        .containsExactly("B", "A");
     assertThat(
             support
                 .pick(candidates, MonthlyContributionPickSupport.Basis.TOTAL_RETURN)
@@ -408,6 +408,33 @@ class MonthlyContributionPickSupportTest {
                 List.of(full("A", "MID_MONTH", "20", "0", null, null)),
                 MonthlyContributionPickSupport.Basis.TOTAL_RETURN))
         .isEmpty();
+  }
+
+  @Test
+  void 총수익이_마이너스인_종목은_배당이_많아도_뒤로_간다() {
+    var candidates =
+        List.of(
+            full("LOSS", "MID_MONTH", "30", "0", "-13", "10"),
+            full("NEW", "MID_MONTH", "25", "0", null, "10"),
+            full("LOW", "MID_MONTH", "12", "0", "4", "10"),
+            full("BEST", "MID_MONTH", "8", "0", "36", "10"));
+    for (var basis :
+        List.of(
+            MonthlyContributionPickSupport.Basis.DIVIDEND,
+            MonthlyContributionPickSupport.Basis.STABILITY)) {
+      assertThat(candidates.stream().sorted(MonthlyContributionPickSupport.order(basis)))
+          .extracting(ContributionCandidate::symbol)
+          .containsExactly("LOW", "BEST", "NEW", "LOSS");
+    }
+    ContributionPick pick = support.pick(candidates).get(0);
+    assertThat(pick.symbol()).isEqualTo("LOW");
+    assertThat(pick.betterReturn().symbol()).as("총수익이 20%p 넘게 앞서는 종목을 함께 알린다").isEqualTo("BEST");
+
+    // 모두 잃은 자리는 비우지 않고 경고할 수 있게 그대로 준다
+    ContributionPick onlyLoss = support.pick(candidates.subList(0, 1)).get(0);
+    assertThat(onlyLoss.candidate().returnCheck())
+        .isEqualTo(MonthlyContributionPickSupport.ReturnCheck.LOSS);
+    assertThat(onlyLoss.betterReturn()).isNull();
   }
 
   @Test

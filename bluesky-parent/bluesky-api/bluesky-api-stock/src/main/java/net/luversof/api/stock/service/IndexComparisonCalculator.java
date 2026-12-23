@@ -29,8 +29,8 @@ import net.luversof.core.calendar.KrxTradingDays;
 /**
  * 총수익 지수(분배금을 배당락일 종가로 다시 투자)와 그 비교.
  *
- * <p>{@link PeriodReturnCalculator} 는 분배금을 더하기만 한다. 여기서 견주는 지수(TR ETF)는 분배금을 다시 투자하므로 종목도 같은 방식으로
- * 센다.
+ * <p>견주는 지수(TR ETF)가 분배금을 다시 투자하므로 종목도 같은 방식으로 센다. {@link PeriodReturnCalculator} 의 합산 수익률도 같은
+ * 셈법이다.
  */
 final class IndexComparisonCalculator {
 

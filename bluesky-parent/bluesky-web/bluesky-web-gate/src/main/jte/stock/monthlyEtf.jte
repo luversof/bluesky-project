@@ -295,6 +295,9 @@
 											@if(monthlyEtfPeriod == 12)${StockViewSupport.msg("stock.monthly.etf.pick.basis.nocut", pickYield, percentFormat.format(pick.score()))}@else${StockViewSupport.msg("stock.monthly.etf.pick.basis.nocut.period", pickYield, percentFormat.format(pick.score()), monthlyEtfPeriod)}@endif
 										@endif
 									</div>
+									@if(pickCandidate != null)
+										@template.stock.fragments.pickReturnNote(candidate = pickCandidate)
+									@endif
 								</div>
 							@endfor
 							</div>
@@ -335,6 +338,7 @@
 									<div class="surface-inset p-3" data-contribution-compare-card="${slotPick.payoutWindow()}|${slotPick.account()}">
 										<div class="text-xs font-medium text-base-content/60">${"MID_MONTH".equals(slotPick.payoutWindow()) ? midMonthLabel : monthEndLabel} · ${"BROKERAGE".equals(slotPick.account()) ? MessageUtil.getMessage("stock.simulator.monthly.contribution.account.brokerage") : MessageUtil.getMessage("stock.simulator.monthly.contribution.account.pension")}</div>
 										<div class="mt-1 flex flex-wrap items-baseline gap-2"><span class="tabular-nums font-semibold">${slotPick.symbol()}</span><span class="text-sm leading-tight wrap-anywhere">${slotPick.name()}</span></div>
+										@template.stock.fragments.pickReturnNote(candidate = slotPick.candidate(), better = slotPick.betterReturn())
 										@template.stock.fragments.contributionCompare(pick = slotPick, percentFormat = percentFormat)
 									</div>
 								@endfor

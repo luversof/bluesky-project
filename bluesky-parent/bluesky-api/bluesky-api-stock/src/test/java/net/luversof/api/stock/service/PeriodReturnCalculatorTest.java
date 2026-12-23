@@ -30,7 +30,7 @@ class PeriodReturnCalculatorTest {
 
   @Test
   void 가격과_합산을_따로_낸다() {
-    // 한 달 전 10,000 원 -> 오늘 9,800 원(-2%), 그 사이 분배금 300 원(+3%p) => 합산 +1%
+    // 한 달 전 10,000 원 -> 오늘 9,800 원(-2%), 그 사이 분배금 300 원을 9,900 원에 다시 샀다 => 0.98 x (1 + 300/9,900)
     List<StockDailyClosePrice> prices =
         List.of(
             price("2026-08-21", "10000"), price("2026-09-15", "9900"), price("2026-09-21", "9800"));
@@ -43,8 +43,33 @@ class PeriodReturnCalculatorTest {
     assertThat(result.baseDate()).isEqualTo(LocalDate.of(2026, 8, 21));
     assertThat(result.priceReturnPct()).as("분배금을 뺀 순수 가격 변화").isEqualByComparingTo("-2.00");
     assertThat(result.totalReturnPct())
-        .as("분배금을 더한 합산 - 커버드콜은 이 값으로 견줘야 한다")
-        .isEqualByComparingTo("1.00");
+        .as("분배금을 다시 투자한 합산 - 커버드콜은 이 값으로 견줘야 한다")
+        .isEqualByComparingTo("0.97");
+  }
+
+  /** 월배당 ETF 와 지수 비교가 같은 ETF 의 1 년 수익률을 다르게 적었다(2026-12-23) - 두 계산기가 같은 값을 내야 한다. */
+  @Test
+  void 지수_비교와_같은_총수익률을_낸다() {
+    List<StockDailyClosePrice> prices =
+        List.of(
+            price("2026-06-19", "10000"),
+            price("2026-07-14", "9000"),
+            price("2026-08-14", "7000"),
+            price("2026-09-14", "8000"),
+            price("2026-09-21", "8500"));
+    List<PayoutPoint> payouts =
+        List.of(
+            payout("2026-07-15", "200"), payout("2026-08-17", "250"), payout("2026-09-15", "150"));
+
+    BigDecimal index =
+        IndexComparisonCalculator.returnPct(
+            IndexComparisonCalculator.totalReturn(prices, payouts), TODAY.minusMonths(3), TODAY);
+
+    assertThat(
+            PeriodReturnCalculator.compute(prices, payouts, TODAY, 3)
+                .totalReturnPct()
+                .setScale(1, java.math.RoundingMode.HALF_UP))
+        .isEqualByComparingTo(index);
   }
 
   /** 기준일이 휴장일이면 그 전 마지막 거래일과 견준다. */
@@ -155,7 +180,7 @@ class PeriodReturnCalculatorTest {
         PeriodReturnCalculator.compute(
             PeriodReturnCalculator.preferRaw(raw, adjusted), payouts, TODAY, 12);
     assertThat(byRaw.priceReturnPct()).isEqualByComparingTo("54.28");
-    // (17,410 - 11,285 + 2,700) / 11,285 = 78.20%
+    // 17,410 / 11,285 x (1 + 2,700 / 17,410) = 78.20%
     assertThat(byRaw.totalReturnPct()).isEqualByComparingTo("78.20");
 
     // 원주가에 오늘이 없으면(아직 안 받았다) 기말이 어긋나므로 예전대로 수정 종가
