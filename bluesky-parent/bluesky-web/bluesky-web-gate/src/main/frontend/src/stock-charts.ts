@@ -1303,13 +1303,22 @@ const endLabelPlugin = {
 		// 값 자릿수가 바뀌어도 그림 폭이 흔들리지 않게 가장 넓은 값으로 자리를 잡는다
 		chart.options.layout.padding = { right: Math.min(Math.ceil(longest) + 22, Math.round(chart.width * 0.38)) };
 	},
+	ends(chart: any) {
+		return chart.data.datasets
+			.map((ds: any, i: number) => ({ ds, i, point: chart.getDatasetMeta(i).data[ds.data.length - 1] }))
+			.filter((x: any) => x.point && chart.isDatasetVisible(x.i));
+	},
+	afterUpdate(chart: any) {
+		// 이름표가 그래프 높이보다 많으면 위쪽 것이 잘린다 - 모자란 만큼 상자를 키운다
+		const axes = chart.height - (chart.chartArea.bottom - chart.chartArea.top);
+		const box = chart.canvas.parentElement;
+		if (box) box.style.minHeight = `${Math.ceil(axes + this.ends(chart).length * END_LABEL_GAP)}px`;
+	},
 	afterDatasetsDraw(chart: any) {
 		const { ctx, chartArea } = chart;
 		const active = chart.getActiveElements();
 		const percent = new Intl.NumberFormat(resolveLocale().replace("_", "-"), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-		const ends = chart.data.datasets
-			.map((ds: any, i: number) => ({ ds, i, point: chart.getDatasetMeta(i).data[ds.data.length - 1] }))
-			.filter((x: any) => x.point && chart.isDatasetVisible(x.i));
+		const ends = this.ends(chart);
 		const ys = spreadLabels(ends.map((x: any) => x.point.y), END_LABEL_GAP, chartArea.top, chartArea.bottom);
 		ctx.save();
 		ctx.textBaseline = "middle";
