@@ -164,7 +164,8 @@ class MonthlyDividendPayoutServiceTest {
     assertThat(snapshot.getAsOfDate()).isEqualTo(LocalDate.of(2026, 3, 31));
     assertThat(snapshot.getLatestMonthlyDividendPerShare()).isEqualByComparingTo("1.2000");
     assertThat(snapshot.getAverageMonthlyDividendPerShare1y()).isEqualByComparingTo("1.0000");
-    assertThat(snapshot.getAverageTaxableBaseRatio1y()).isEqualByComparingTo("15.00");
+    // (0.18 + 0.08 + 0.20) / (1.20 + 0.80 + 1.00)
+    assertThat(snapshot.getAverageTaxableBaseRatio1y()).isEqualByComparingTo("15.33");
     assertThat(snapshot.getUpdatedDate()).isAfter(originalUpdatedDate);
   }
 

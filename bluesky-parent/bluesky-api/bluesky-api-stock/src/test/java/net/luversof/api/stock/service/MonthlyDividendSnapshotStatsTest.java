@@ -100,8 +100,9 @@ class MonthlyDividendSnapshotStatsTest {
     assertThat(stats.averagePerShare1y())
         .as("(30 + 60) / 2")
         .isEqualByComparingTo(new BigDecimal("45"));
-    // (50.00 + 75.00) / 2
-    assertThat(stats.taxableBaseRatio1y()).isEqualByComparingTo(new BigDecimal("62.50"));
+    assertThat(stats.taxableBaseRatio1y())
+        .as("(15 + 45) / (30 + 60) - 달마다 낸 비율의 평균(62.50)이 아니다")
+        .isEqualByComparingTo(new BigDecimal("66.67"));
   }
 
   /**
@@ -122,7 +123,7 @@ class MonthlyDividendSnapshotStatsTest {
         .as("(30 + 0 + 30) / 3")
         .isEqualByComparingTo(new BigDecimal("20"));
     assertThat(stats.taxableBaseRatio1y())
-        .as("(50 + 100) / 2")
+        .as("(15 + 30) / (30 + 30)")
         .isEqualByComparingTo(new BigDecimal("75.00"));
   }
 

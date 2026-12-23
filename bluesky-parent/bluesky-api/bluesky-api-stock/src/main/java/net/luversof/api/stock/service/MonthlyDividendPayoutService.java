@@ -289,22 +289,23 @@ public class MonthlyDividendPayoutService {
             .divide(BigDecimal.valueOf(lastYearRows.size()), 4, RoundingMode.HALF_UP);
 
     // 과세표준을 아는 행만 센다(2026-10-07) - 모르는 행을 0 으로 넣으면 비중이 실제보다 낮게 나오고, 다 모르면 "0%" 가 된다.
-    List<BigDecimal> taxableBaseRatios =
-        lastYearRows.stream()
-            .filter(row -> nz(row.getDividendAmountPerShare()).signum() > 0)
-            .filter(row -> row.getTaxableBasePerShare() != null)
-            .map(row ->
-                row.getTaxableBasePerShare()
-                    .multiply(BigDecimal.valueOf(100))
-                    .divide(nz(row.getDividendAmountPerShare()), 2, RoundingMode.HALF_UP))
-            .toList();
+    // 합끼리 나눈다 - 달마다 낸 비율을 평균하면 적게 준 달과 많이 준 달이 같은 무게가 된다(원장 기준 비율과 같은 셈).
+    BigDecimal taxableBaseSum = BigDecimal.ZERO;
+    BigDecimal dividendSum = BigDecimal.ZERO;
+    for (MonthlyDividendPayout row : lastYearRows) {
+      if (nz(row.getDividendAmountPerShare()).signum() > 0
+          && row.getTaxableBasePerShare() != null) {
+        taxableBaseSum = taxableBaseSum.add(row.getTaxableBasePerShare());
+        dividendSum = dividendSum.add(row.getDividendAmountPerShare());
+      }
+    }
     // 아는 행이 하나도 없으면 null(모름) - 0 이면 "비과세" 로 읽혀 위탁계좌 자리로 잘못 간다.
     BigDecimal averageTaxableBaseRatio1y =
-        taxableBaseRatios.isEmpty()
+        dividendSum.signum() == 0
             ? null
-            : taxableBaseRatios.stream()
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .divide(BigDecimal.valueOf(taxableBaseRatios.size()), 2, RoundingMode.HALF_UP);
+            : taxableBaseSum
+                .multiply(BigDecimal.valueOf(100))
+                .divide(dividendSum, 2, RoundingMode.HALF_UP);
 
     return new SnapshotStats(
         asOfDate,

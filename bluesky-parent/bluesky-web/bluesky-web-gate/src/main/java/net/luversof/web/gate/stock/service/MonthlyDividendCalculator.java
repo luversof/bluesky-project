@@ -53,21 +53,21 @@ public class MonthlyDividendCalculator {
             .divide(BigDecimal.valueOf(lastYearRows.size()), 4, RoundingMode.HALF_UP);
 
     // 과세표준을 아는 행만 센다(api-stock MonthlyDividendPayoutService 와 같은 규칙, 2026-10-07).
-    List<BigDecimal> taxableBaseRatios =
+    List<MonthlyDividendPayoutResponse> taxableKnownRows =
         lastYearRows.stream()
             .filter(row -> nz(row.dividendAmountPerShare()).signum() > 0)
             .filter(row -> row.taxableBasePerShare() != null)
-            .map(row ->
-                StockAmountUtil.percentOrNull(
-                    row.taxableBasePerShare(), row.dividendAmountPerShare(), 2))
             .toList();
     // 아는 행이 없으면 null(확인 안 됨) - 0 이면 "비과세" 로 읽힌다.
     BigDecimal averageTaxableBaseRatio1y =
-        taxableBaseRatios.isEmpty()
-            ? null
-            : taxableBaseRatios.stream()
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .divide(BigDecimal.valueOf(taxableBaseRatios.size()), 2, RoundingMode.HALF_UP);
+        StockAmountUtil.percentOrNull(
+            taxableKnownRows.stream()
+                .map(MonthlyDividendPayoutResponse::taxableBasePerShare)
+                .reduce(BigDecimal.ZERO, BigDecimal::add),
+            taxableKnownRows.stream()
+                .map(MonthlyDividendPayoutResponse::dividendAmountPerShare)
+                .reduce(BigDecimal.ZERO, BigDecimal::add),
+            2);
 
     MonthlyDividendPayoutResponse latestRow = lastYearRows.get(0);
     return new MonthlyDividendReferenceSummaryView(
@@ -78,7 +78,7 @@ public class MonthlyDividendCalculator {
         averageTaxableBaseRatio1y,
         // 화면 문구가 이 수를 말한다 - 둘은 서로 다를 수 있다(과세표준은 분배금이 0 보다 큰 행만 쓴다).
         lastYearRows.size(),
-        taxableBaseRatios.size(),
+        taxableKnownRows.size(),
         latestRow.recordDate(),
         latestRow.payDate());
   }

@@ -45,7 +45,8 @@ class MonthlyDividendCalculatorTest {
     assertThat(summary.latestDividendAmountPerShare()).isEqualByComparingTo("100");
     assertThat(summary.averageDividendAmountPerShare1y())
         .isEqualByComparingTo("150"); // (100+200)/2
-    assertThat(summary.averageTaxableBaseRatio1y()).isEqualByComparingTo("10"); // (20% + 0%)/2
+    assertThat(summary.averageTaxableBaseRatio1y())
+        .isEqualByComparingTo("6.67"); // (20+0)/(100+200)
     assertThat(summary.latestRecordDate()).isEqualTo(LocalDate.of(2026, 2, 1));
     assertThat(summary.latestPayDate()).isEqualTo(LocalDate.of(2026, 2, 10));
   }
