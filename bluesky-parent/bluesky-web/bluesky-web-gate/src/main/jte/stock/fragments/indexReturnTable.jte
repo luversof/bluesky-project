@@ -33,7 +33,7 @@
 !{List<Item> allItems = Stream.of(items, others, markets).flatMap(List::stream).toList();}
 <%-- 지수 비교 수익률 표: 종목마다 한 줄(수익률, 그 아래 코스피200 과의 차이). 전에는 종목마다 일곱 줄이라 표 하나가 두 화면이었다(2026-12-22).
      손익 색은 차이에만 쓴다: 수익률 자체를 색칠하면 지수에 진 종목도 빨갛게 보여 이긴 것으로 읽힌다(2026-12-21 사용자) --%>
-@template._components.ui.tableCard(title = title, help = help, actions = @`@if(!others.isEmpty())<label class="label cursor-pointer gap-2 text-xs text-base-content/70"><input type="checkbox" class="toggle toggle-xs" data-persist-checked="indexReturnOthers" data-other-rows-toggle>${MessageUtil.getMessage("stock.indexComparison.returns.others")}</label>@endif
+@template._components.ui.tableCard(title = title, sortable = true, help = help, actions = @`@if(!others.isEmpty())<label class="label cursor-pointer gap-2 text-xs text-base-content/70"><input type="checkbox" class="toggle toggle-xs" data-persist-checked="indexReturnOthers" data-other-rows-toggle>${MessageUtil.getMessage("stock.indexComparison.returns.others")}</label>@endif
 	@if(!markets.isEmpty())<label class="label cursor-pointer gap-2 text-xs text-base-content/70"><input type="checkbox" class="toggle toggle-xs" checked data-persist-checked="indexReturnMarkets" data-market-rows-toggle>${MessageUtil.getMessage("stock.indexComparison.returns.markets")}</label>@endif
 	@if(dividends)@template.stock.fragments.returnDetailToggle()@endif
 	@template.stock.fragments.dividendSwitch(dividends = dividends, key = key)`, bodyClass = "p-4", cssClass = "", note = note,
@@ -44,7 +44,7 @@
 		<th scope="col" class="whitespace-nowrap text-right">${column}</th>
 	@endfor
 `, rows = @`
-	<tr>
+	<tr data-sort-pin>
 		<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-semibold sm:min-w-40">${MessageUtil.getMessage("stock.indexComparison.index")}</th>
 		@for(BigDecimal value : indexCells)
 			<td class="whitespace-nowrap text-right font-semibold tabular-nums">${pct.apply(value)}</td>

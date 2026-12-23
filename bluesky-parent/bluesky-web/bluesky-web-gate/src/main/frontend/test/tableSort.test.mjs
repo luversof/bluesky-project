@@ -133,7 +133,7 @@ function fakeTable(name, labels, rows) {
 			closest: () => table,
 		};
 	});
-	const body = { rows: rows.map((cells) => ({ children: cells.map((textContent) => ({ textContent })) })) };
+	const body = { rows: rows.map((cells) => ({ children: cells.map((textContent) => ({ textContent })), hasAttribute: (n) => n === cells.mark })) };
 	body.appendChild = (r) => { body.rows = [...body.rows.filter((x) => x !== r), r]; };
 	const sorted = () => headRow.children.filter((h) => h.attrs["data-sort-dir"]);
 	return Object.assign(table, {
@@ -146,7 +146,6 @@ function fakeTable(name, labels, rows) {
 
 test("표를 바꿔 끼워도 정렬한 열과 방향이 남는다 - 열 자리가 달라져도 제목으로 찾는다", () => {
 	const old = fakeTable("손익", ["종목", "배당", "산 금액"], [["가", "1", "300"], ["나", "2", "100"], ["다", "3", "200"]]);
-	t.sortTable(old, old.headRow.children[2]);
 	t.sortTable(old, old.headRow.children[2]);
 	assert.deepEqual(old.first(), ["가", "다", "나"]);
 	const memos = t.rememberSorts(old);
@@ -169,4 +168,18 @@ test("사라진 열로 정렬했으면 처음 순서로 둔다", () => {
 	t.restoreSorts([{ table: "손익", column: "배당", dir: "asc" }]);
 	document.querySelectorAll = all;
 	assert.deepEqual(fresh.first(), ["나", "가"]);
+});
+
+test("숫자 열은 큰 값부터, 기준 줄은 맨 위에, 딸린 줄은 주인 줄 바로 아래에", () => {
+	const mark = (cells, name) => Object.assign(cells, { mark: name });
+	const table = fakeTable("수익률", ["종목", "1년"], [
+		mark(["지수", "+5.0%"], "data-sort-pin"),
+		["가", "-1.0%"], mark(["가 배당", "+90.0%"], "data-row-detail"),
+		["나", "-"],
+		["다", "+9.0%*"], mark(["다 배당", "0.0%"], "data-row-detail"),
+	]);
+	t.sortTable(table, table.headRow.children[1]);
+	assert.deepEqual(table.first(), ["지수", "다", "다 배당", "가", "가 배당", "나"]);
+	t.sortTable(table, table.headRow.children[1]);
+	assert.deepEqual(table.first(), ["지수", "가", "가 배당", "다", "다 배당", "나"]);
 });

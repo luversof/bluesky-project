@@ -1109,15 +1109,16 @@ function appendRangeBar(box: Element, canvas: HTMLCanvasElement, chart: any, dat
 			preset: shortcuts.find((button) => button.getAttribute("aria-pressed") === "true")?.textContent,
 		});
 	};
-	from.input.addEventListener("input", () => move(Math.min(Number(from.input.value), Number(to.input.value) - RANGE_MIN_STEPS), Number(to.input.value)));
-	to.input.addEventListener("input", () => move(Number(from.input.value), Math.max(Number(to.input.value), Number(from.input.value) + RANGE_MIN_STEPS)));
+	from.input.addEventListener("input", () => keepInPlace(track, () => move(Math.min(Number(from.input.value), Number(to.input.value) - RANGE_MIN_STEPS), Number(to.input.value))));
+	to.input.addEventListener("input", () => keepInPlace(track, () => move(Number(from.input.value), Math.max(Number(to.input.value), Number(from.input.value) + RANGE_MIN_STEPS))));
 	shortcuts.forEach((button) => button.addEventListener("click", () => move(data.labels.indexOf(button.dataset.rangeStart!), last)));
 	common?.addEventListener("click", () => move(commonStart(), last));
 	// 범례 단추의 처리기가 먼저 켜고 끈 뒤 여기로 올라온다
-	box.nextElementSibling?.addEventListener("click", () => {
+	const legend = box.nextElementSibling;
+	legend?.addEventListener("click", () => keepInPlace(legend, () => {
 		if (common?.getAttribute("aria-pressed") === "true") move(commonStart(), last);
 		else show(Number(from.input.value), Number(to.input.value));
-	});
+	}));
 	box.after(bar);
 	const kept = recallChart("session", "chartRange", text.chartKeep);
 	const end = kept?.to ? data.labels.indexOf(kept.to) : last;
@@ -1176,10 +1177,7 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 		rememberChart("local", "chartPicked", text.chartKeep, data.series.filter((x, i) => x.off && chart.isDatasetVisible(i)).map((x) => x.label));
 		rememberChart("session", "chartHidden", text.chartKeep, data.series.filter((x, i) => !x.off && !chart.isDatasetVisible(i)).map((x) => x.label));
 		chart.setActiveElements([]);
-		const top = legend.getBoundingClientRect().top;
-		chart.update();
-		// 선 수에 따라 그래프 높이가 바뀌어도 방금 누른 단추는 손 밑에 남는다
-		window.scrollBy({ top: legend.getBoundingClientRect().top - top, behavior: "instant" });
+		keepInPlace(legend, () => chart.update());
 	};
 	chart.data.datasets.forEach((ds: any, i: number) => {
 		const button = document.createElement("button");
@@ -1256,6 +1254,13 @@ function recallChart(store: "local" | "session", name: string, key?: string): an
 	} catch (e) {
 		return null;
 	}
+}
+
+/** change 로 위쪽 높이가 바뀌어도(선 끝 이름표 수에 따라 그래프가 크고 작아진다) el 이 손 밑에 남게 굴린다. */
+function keepInPlace(el: Element, change: () => void): void {
+	const top = el.getBoundingClientRect().top;
+	change();
+	window.scrollBy({ top: el.getBoundingClientRect().top - top, behavior: "instant" });
 }
 
 function rememberChart(store: "local" | "session", name: string, key: string | undefined, value: unknown): void {

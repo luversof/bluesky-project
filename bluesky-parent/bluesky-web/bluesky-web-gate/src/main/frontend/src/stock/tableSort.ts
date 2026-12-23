@@ -1,5 +1,7 @@
 // 클라이언트 측 표 정렬. <table data-sortable> 의 thead <th> 를 클릭하면 해당 열로 tbody 행을 정렬한다.
 // 열 타입(숫자/날짜/텍스트)은 셀 내용으로 자동 감지하므로 th 마다 속성을 달 필요가 없다.
+// 숫자 열은 큰 값부터, 나머지는 작은 값부터 시작한다(clientTableSort.ts 와 같다).
+// tr[data-row-detail] 은 바로 위 줄에 딸려 움직이고, tr[data-sort-pin] 은 언제나 맨 위에 남는다(견주는 기준 줄).
 // 상세 페이지의 표(매매·배당·보유 종목)는 한 종목/계좌분이라 작아 서버 왕복 없이 즉시 정렬한다.
 // 클릭 위임이라 htmx 로 나중에 삽입된 표에도 동작한다. import/export 없이 classic <script src> 로 로드.
 (function () {
@@ -26,7 +28,7 @@
 
 	function leadingNumericText(text: string): string {
 		var head = text.split("(")[0];
-		return head.replace(/[,\s%₩원주]/g, "");
+		return head.replace(/[,\s%₩원주*]/g, "");
 	}
 
 	function columnType(tbody: HTMLTableSectionElement, idx: number): string {
@@ -66,7 +68,8 @@
 		if (!tbody) return;
 
 		var type = columnType(tbody, idx);
-		var dir = th.getAttribute("data-sort-dir") === "asc" ? "desc" : "asc";
+		var current = th.getAttribute("data-sort-dir");
+		var dir = current ? (current === "asc" ? "desc" : "asc") : type === "num" ? "desc" : "asc";
 
 		ths.forEach(function (h: HTMLElement) {
 			h.removeAttribute("data-sort-dir");
@@ -86,7 +89,16 @@
 		}
 		arrow.textContent = dir === "asc" ? " ▲" : " ▼";
 
-		var rows = Array.prototype.slice.call(tbody.rows);
+		var rows: HTMLTableRowElement[] = [];
+		var details = new Map<HTMLTableRowElement, HTMLTableRowElement[]>();
+		Array.prototype.slice.call(tbody.rows).forEach(function (r: HTMLTableRowElement) {
+			if (r.hasAttribute("data-sort-pin")) return;
+			if (r.hasAttribute("data-row-detail") && rows.length) details.get(rows[rows.length - 1])!.push(r);
+			else {
+				rows.push(r);
+				details.set(r, []);
+			}
+		});
 		rows.sort(function (a: HTMLTableRowElement, b: HTMLTableRowElement) {
 			var ca = a.children[idx];
 			var cb = b.children[idx];
@@ -106,6 +118,9 @@
 		});
 		rows.forEach(function (r: HTMLTableRowElement) {
 			tbody.appendChild(r);
+			details.get(r)!.forEach(function (d) {
+				tbody.appendChild(d);
+			});
 		});
 	}
 
@@ -166,7 +181,7 @@
 				});
 				if (!th) return;
 				sortTable(table, th);
-				if (memo.dir === "desc") sortTable(table, th);
+				if (th.getAttribute("data-sort-dir") !== memo.dir) sortTable(table, th);
 			});
 		});
 	}
