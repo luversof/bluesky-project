@@ -145,6 +145,8 @@ public class KisStockPriceUpdateService {
    *
    * <p>대상을 고르는 규칙(보유 · 매매 이력 · 월배당 프로필)은 전체 갱신과 같은 코드를 쓴다. 여기서는 고를 종목만 좁힌다.
    *
+   * <p>원주가도 이어서 채운다. 비워 두면 다음 전체 갱신까지 새 종목의 기간 수익률이 "이력 부족" 으로 나왔다(2026-12-24).
+   *
    * @param symbol 종목 코드. 모르는 코드면 404.
    */
   public PriceHistoryUpdateResult updatePriceHistory(UUID userId, String symbol) {
@@ -157,7 +159,14 @@ public class KisStockPriceUpdateService {
       throw new ResponseStatusException(
           HttpStatus.NOT_FOUND, "unknown stock item symbol: " + symbol);
     }
-    return updatePriceHistory(userId, Set.of(stockItem.getId()), null);
+    Set<UUID> ids = Set.of(stockItem.getId());
+    PriceHistoryUpdateResult result = updatePriceHistory(userId, ids, null);
+    // 전체 갱신과 같이 원주가 실패도 raw: 를 붙여 실패 목록에 싣는다.
+    List<String> failedSymbols = new ArrayList<>(result.failedSymbols());
+    fillRawClosePrices(userId, ids).failedSymbols().stream()
+        .distinct()
+        .forEach(failed -> failedSymbols.add("raw:" + failed));
+    return new PriceHistoryUpdateResult(result.targetSymbolCount(), List.copyOf(failedSymbols));
   }
 
   /** 종목 하나를 끝낼 때마다 불린다. 백그라운드 작업이 "몇 / 몇" 을 말할 수 있게 하는 유일한 통로다. */
@@ -760,12 +769,16 @@ public class KisStockPriceUpdateService {
    * @param userId KIS 인증 설정을 쓸 사용자(대상 종목은 사용자와 무관하게 시세가 있는 전부다)
    */
   public RawClosePriceFillResult fillRawClosePrices(UUID userId) {
+    Set<UUID> ids = new HashSet<>();
+    stockItemRepository.findAll().forEach(item -> ids.add(item.getId()));
+    return fillRawClosePrices(userId, ids);
+  }
+
+  private RawClosePriceFillResult fillRawClosePrices(UUID userId, Set<UUID> idSet) {
     if (stockPriceHistoryRepository.countRawClosePriceColumn() == 0) {
       log.info("rawClosePrice column is missing - skip raw close fill");
       return new RawClosePriceFillResult(false, 0, 0, 0, List.of());
     }
-    Set<UUID> idSet = new HashSet<>();
-    stockItemRepository.findAll().forEach(item -> idSet.add(item.getId()));
     if (idSet.isEmpty()) {
       return new RawClosePriceFillResult(true, 0, 0, 0, List.of());
     }

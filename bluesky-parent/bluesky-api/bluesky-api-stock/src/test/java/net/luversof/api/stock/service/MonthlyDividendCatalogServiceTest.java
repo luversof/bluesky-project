@@ -279,6 +279,26 @@ class MonthlyDividendCatalogServiceTest {
         .isAfter(today.minusMonths(12).minusDays(1));
   }
 
+  @Test
+  void 기간_수익률은_마지막_종가일에서_거꾸로_센다() {
+    UUID stockItemId = UUID.randomUUID();
+    LocalDate lastClose = LocalDate.now(java.time.ZoneId.of("Asia/Seoul")).minusDays(3);
+
+    when(monthlyDividendProfileRepository.findAllByOrderByDisplayOrderAscUpdatedDateDesc())
+        .thenReturn(List.of(profile(stockItemId, "MONTH_END", 3)));
+    when(stockItemRepository.findAllById(any()))
+        .thenReturn(List.of(stockItem(stockItemId, "000001", "시험 종목")));
+    when(stockDailyClosePriceQuery.findDailyClosePricesForItems(anyString(), any()))
+        .thenReturn(priceHistory(stockItemId, lastClose));
+
+    MonthlyDividendCatalogResponse row = monthlyDividendCatalogService.findCatalog(null).get(0);
+
+    assertThat(row.periodReturns())
+        .filteredOn(period -> period.months() == 12)
+        .singleElement()
+        .satisfies(period -> assertThat(period.baseDate()).isEqualTo(lastClose.minusMonths(12)));
+  }
+
   /**
    * 2 년치 일별 종가. 1 년 밖(오래된 쪽)에만 100 -> 20 의 큰 하락을 두었고, 1 년 안에는 100 -> 60 이 한 번 있다. 기간을 잘못 잡으면 -80% 가
    * 나온다.

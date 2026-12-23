@@ -115,6 +115,15 @@ public class MonthlyDividendCatalogService {
       }
     }
 
+    // 기간은 마지막 종가일에서 거꾸로 센다 - 오늘로 세면 장이 열리기 전에 지수 비교(asOf)와 하루 어긋나 같은 ETF 의 1 년 수익률이
+    // 달랐다(2026-12-24).
+    LocalDate asOf =
+        priceHistoryById.values().stream()
+            .map(history -> history.get(history.size() - 1).tradeDate())
+            .filter(java.util.Objects::nonNull)
+            .max(LocalDate::compareTo)
+            .orElse(today);
+
     List<MonthlyDividendCatalogResponse> rows = new ArrayList<>();
     for (MonthlyDividendProfile profile : profiles) {
       UUID stockItemId = profile.getStockItemId();
@@ -144,7 +153,7 @@ public class MonthlyDividendCatalogService {
       List<PeriodReturnView> periodReturns = new ArrayList<>();
       for (int months : PERIOD_MONTHS) {
         PeriodReturnCalculator.PeriodReturn computed =
-            PeriodReturnCalculator.compute(periodHistory, payoutPoints, today, months);
+            PeriodReturnCalculator.compute(periodHistory, payoutPoints, asOf, months);
         if (computed != null) {
           periodReturns.add(
               new PeriodReturnView(
@@ -159,7 +168,7 @@ public class MonthlyDividendCatalogService {
       // 있어 그 경계에 가짜 하루 변동이 끼었다 - 15 개월 창에서 1% 넘게 어긋난 날 160 일, 종목코드 2026-03-25 수정 +18.65% / 실제
       // +1.92%.
       RiskMetricsCalculator.RiskMetrics risk =
-          RiskMetricsCalculator.compute(periodHistory, today, RISK_MONTHS);
+          RiskMetricsCalculator.compute(periodHistory, asOf, RISK_MONTHS);
 
       // 이력 시작일은 창과 무관하게 실제 첫 거래일이다(화면의 "YYYY-MM-DD 부터").
       LocalDate priceHistoryStartDate =

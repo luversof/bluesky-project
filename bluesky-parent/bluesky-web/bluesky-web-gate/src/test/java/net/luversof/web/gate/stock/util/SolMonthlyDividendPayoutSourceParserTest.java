@@ -81,6 +81,9 @@ class SolMonthlyDividendPayoutSourceParserTest {
   @Test
   void SOL_출처_주소만_맡고_펀드_코드는_마지막_조각이다() {
     assertThat(SolMonthlyDividendPayoutSourceParser.supportsHost("www.soletf.co.kr")).isTrue();
+    assertThat(SolMonthlyDividendPayoutSourceParser.supportsHost("www.soletf.com")).isTrue();
+    assertThat(SolMonthlyDividendPayoutSourceParser.supportsHost("soletf.com.example.org"))
+        .isFalse();
     assertThat(SolMonthlyDividendPayoutSourceParser.supportsHost("WWW.SOLETF.CO.KR")).isTrue();
     assertThat(SolMonthlyDividendPayoutSourceParser.supportsHost("www.samsungfund.com")).isFalse();
     assertThat(SolMonthlyDividendPayoutSourceParser.supportsHost(null)).isFalse();

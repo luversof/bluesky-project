@@ -94,6 +94,47 @@ class KisRunFailureHandlingTest {
     assertThat(result.failedSymbols()).containsExactly("476800", "0094M0");
   }
 
+  /** 원주가가 비면 새로 등록한 종목의 기간 수익률이 다음 전체 갱신까지 비었다(2026-12-24). */
+  @Test
+  void 한_종목_갱신은_그_종목의_원주가도_채운다() {
+    StockItem item = stockItem("000001");
+    java.time.LocalDate day = java.time.LocalDate.of(2026, 1, 5);
+    when(stockItemRepository.findBySymbol(any())).thenReturn(stockItem("000002"));
+    when(stockItemRepository.findBySymbol("000001")).thenReturn(item);
+    when(stockItemRepository.findAllById(any())).thenReturn(List.of(item));
+    when(stockPriceHistoryRepository.findTopByStockItemIdOrderByTradeDateAsc(any()))
+        .thenReturn(Optional.empty());
+    when(stockPriceHistoryRepository.findTopByStockItemIdOrderByTradeDateDesc(any()))
+        .thenReturn(Optional.empty());
+    when(kisAuthService.getValidConfig(any()))
+        .thenReturn(new net.luversof.api.stock.domain.OpenApiConfig());
+    when(stockPriceHistoryRepository.countRawClosePriceColumn()).thenReturn(1L);
+    when(stockPriceHistoryRepository.findRawCloseDaysToFill(any(), any()))
+        .thenReturn(
+            List.of(
+                new net.luversof.api.stock.domain.StockDailyClosePrice(
+                    item.getId(), day, BigDecimal.TEN)));
+    KisDailyPriceItem price = new KisDailyPriceItem();
+    price.setStck_bsop_date("20260105");
+    price.setStck_clpr("1000");
+    KisDailyPriceResponse ok = new KisDailyPriceResponse();
+    ok.setRt_cd("0");
+    ok.setOutput2(List.of(price));
+    when(kisRestTemplate.exchange(
+            org.mockito.ArgumentMatchers.anyString(),
+            any(),
+            any(),
+            org.mockito.ArgumentMatchers.<Class<KisDailyPriceResponse>>any()))
+        .thenReturn(org.springframework.http.ResponseEntity.ok(ok));
+
+    kisStockPriceUpdateService.updatePriceHistory(UUID.randomUUID(), "000001");
+
+    verify(stockPriceHistoryRepository)
+        .findRawCloseDaysToFill(org.mockito.ArgumentMatchers.eq(item.getId().toString()), any());
+    verify(stockPriceHistoryRepository)
+        .updateRawClosePrice(item.getId(), day, new BigDecimal("1000"));
+  }
+
   @Test
   void 업무_오류_응답은_빈_목록이_아니라_실패다() {
     KisDailyPriceResponse error = new KisDailyPriceResponse();

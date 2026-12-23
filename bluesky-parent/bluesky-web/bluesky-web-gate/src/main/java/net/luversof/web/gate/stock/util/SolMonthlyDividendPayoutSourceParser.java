@@ -41,7 +41,9 @@ public class SolMonthlyDividendPayoutSourceParser {
 
   /** 이 출처를 우리가 맡는가. */
   public static boolean supportsHost(String host) {
-    return PayoutSourceText.hostIs(host, "soletf.co.kr");
+    // 사이트가 soletf.com 으로 옮겨 가는 중이라 둘 다 같은 화면을 준다(2026-12-24).
+    return PayoutSourceText.hostIs(host, "soletf.co.kr")
+        || PayoutSourceText.hostIs(host, "soletf.com");
   }
 
   /** 상세 주소에서 펀드 코드를 뽑는다(경로 마지막 조각). {@code /ko/fund/etf/211097} */
