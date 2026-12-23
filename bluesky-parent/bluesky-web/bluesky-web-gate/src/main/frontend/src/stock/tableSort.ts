@@ -135,6 +135,50 @@
 	}
 	document.addEventListener("htmx:afterSettle", enhanceHeaders);
 
+	// 조각을 바꿔 끼우면 정렬이 풀려 줄 순서가 처음으로 돌아갔다(2026-12-23 지수 비교의 배당 포함 · 제외). 정렬한 표를 기억했다가
+	// 같은 이름의 새 표에 다시 건다. 바뀐 표는 열 구성이 다를 수 있어 열을 순번이 아니라 제목으로 찾는다.
+	type SortMemo = { table: string; column: string; dir: string };
+
+	function headerLabel(th: Element): string {
+		return firstLine(th.querySelector(".th-label") || th).replace(/\s*[▲▼]$/, "");
+	}
+
+	function rememberSorts(target: any): SortMemo[] {
+		if (!target || typeof target.querySelectorAll !== "function") return [];
+		var memos: SortMemo[] = [];
+		target.querySelectorAll("table[data-sortable][aria-label] th[data-sort-dir]").forEach(function (th: HTMLElement) {
+			memos.push({
+				table: th.closest("table")!.getAttribute("aria-label")!,
+				column: headerLabel(th),
+				dir: th.getAttribute("data-sort-dir")!,
+			});
+		});
+		return memos;
+	}
+
+	function restoreSorts(memos: SortMemo[]) {
+		if (!memos.length) return;
+		document.querySelectorAll("table[data-sortable]").forEach(function (table: any) {
+			memos.forEach(function (memo) {
+				if (table.getAttribute("aria-label") !== memo.table || table.querySelector("th[data-sort-dir]")) return;
+				var th: any = Array.from(table.querySelectorAll("thead th")).find(function (h: any) {
+					return headerLabel(h) === memo.column;
+				});
+				if (!th) return;
+				sortTable(table, th);
+				if (memo.dir === "desc") sortTable(table, th);
+			});
+		});
+	}
+
+	var sortMemos: SortMemo[] = [];
+	document.addEventListener("htmx:beforeSwap", function (e: any) {
+		sortMemos = rememberSorts(e.detail && e.detail.target);
+	});
+	document.addEventListener("htmx:afterSwap", function () {
+		restoreSorts(sortMemos.splice(0));
+	});
+
 	/** 제목 칸 안에서 눌러도 정렬하지 않는 것: 링크 · 단추, 그리고 ⓘ 설명(role=note) - 도움말을 보려다 줄 순서가 바뀌었다(2026-12-22). */
 	var NOT_SORT = "a, button, input, label, select, textarea, [role=note]";
 
@@ -160,6 +204,8 @@
 		cellNum: cellNum,
 		cellText: cellText,
 		sortTable: sortTable,
+		rememberSorts: rememberSorts,
+		restoreSorts: restoreSorts,
 		TEXT_COLLATION_LOCALE: TEXT_COLLATION_LOCALE,
 	};
 

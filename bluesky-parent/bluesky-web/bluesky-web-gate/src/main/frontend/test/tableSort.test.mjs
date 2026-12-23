@@ -113,3 +113,60 @@ test("값 없는 칸은 숫자가 아니다(null)", () => {
 	assert.equal(t.cellNum({ textContent: "  " }), null);
 	assert.equal(t.cellNum({ textContent: "+1,200" }), 1200);
 });
+
+/** 정렬이 쓰는 만큼만 흉내 낸 표. labels: 열 제목, rows: 줄마다 칸 글자 */
+function fakeTable(name, labels, rows) {
+	const table = { getAttribute: (n) => (n === "aria-label" ? name : null) };
+	const headRow = { children: [] };
+	headRow.children = labels.map((label) => {
+		const attrs = {};
+		const kids = [];
+		return {
+			parentElement: headRow, attrs,
+			get textContent() { return label + kids.map((k) => k.textContent).join(""); },
+			getAttribute: (n) => attrs[n] ?? null,
+			setAttribute: (n, v) => { attrs[n] = v; },
+			removeAttribute: (n) => { delete attrs[n]; },
+			hasAttribute: (n) => n in attrs,
+			querySelector: (s) => (s === ".sort-arrow" ? kids[0] ?? null : null),
+			appendChild: (k) => kids.push(k),
+			closest: () => table,
+		};
+	});
+	const body = { rows: rows.map((cells) => ({ children: cells.map((textContent) => ({ textContent })) })) };
+	body.appendChild = (r) => { body.rows = [...body.rows.filter((x) => x !== r), r]; };
+	const sorted = () => headRow.children.filter((h) => h.attrs["data-sort-dir"]);
+	return Object.assign(table, {
+		headRow, tBodies: [body],
+		querySelector: () => sorted()[0] ?? null,
+		querySelectorAll: (s) => (s === "thead th" ? headRow.children : sorted()),
+		first: () => body.rows.map((r) => r.children[0].textContent),
+	});
+}
+
+test("표를 바꿔 끼워도 정렬한 열과 방향이 남는다 - 열 자리가 달라져도 제목으로 찾는다", () => {
+	const old = fakeTable("손익", ["종목", "배당", "산 금액"], [["가", "1", "300"], ["나", "2", "100"], ["다", "3", "200"]]);
+	t.sortTable(old, old.headRow.children[2]);
+	t.sortTable(old, old.headRow.children[2]);
+	assert.deepEqual(old.first(), ["가", "다", "나"]);
+	const memos = t.rememberSorts(old);
+	assert.deepEqual(memos, [{ table: "손익", column: "산 금액", dir: "desc" }]);
+
+	const fresh = fakeTable("손익", ["종목", "산 금액"], [["나", "100"], ["가", "300"], ["다", "200"]]);
+	const other = fakeTable("다른 표", ["종목", "산 금액"], [["나", "100"], ["가", "300"]]);
+	const all = document.querySelectorAll;
+	document.querySelectorAll = () => [fresh, other];
+	t.restoreSorts(memos);
+	document.querySelectorAll = all;
+	assert.deepEqual(fresh.first(), ["가", "다", "나"]);
+	assert.deepEqual(other.first(), ["나", "가"]);
+});
+
+test("사라진 열로 정렬했으면 처음 순서로 둔다", () => {
+	const fresh = fakeTable("손익", ["종목"], [["나"], ["가"]]);
+	const all = document.querySelectorAll;
+	document.querySelectorAll = () => [fresh];
+	t.restoreSorts([{ table: "손익", column: "배당", dir: "asc" }]);
+	document.querySelectorAll = all;
+	assert.deepEqual(fresh.first(), ["나", "가"]);
+});
