@@ -62,10 +62,10 @@ function Wait-Api {
 # start it again, up to twice (2026-11-18 evening failed with "price history update IDLE").
 function Update-PriceHistory {
     $status = Invoke-Api POST "/api/stock/admin/price-histories?userId=$UserId"
-    $deadline = (Get-Date).AddMinutes(20)
+    $deadline = (Get-Date).AddMinutes(40)
     $restarts = 0
     while ($status.status -eq 'RUNNING' -or ($status.status -eq 'IDLE' -and $restarts -lt 2)) {
-        if ((Get-Date) -gt $deadline) { throw 'price history update did not finish in 20 minutes' }
+        if ((Get-Date) -gt $deadline) { throw 'price history update did not finish in 40 minutes' }
         if ($status.status -eq 'IDLE') {
             $restarts++
             Write-Log 'price history job lost (api-stock restarted?) - starting it again'
