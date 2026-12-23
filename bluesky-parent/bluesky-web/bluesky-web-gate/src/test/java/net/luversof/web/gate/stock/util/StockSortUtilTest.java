@@ -65,7 +65,7 @@ class StockSortUtilTest {
       // 2026-10-22 부터 비교기는 열 지도에서 꺼낸다 - 없으면 끊고(null 확인), 기본값으로 넘기지 않는다.
       assertThat(source)
           .as(rel + " 가 지도에서 꺼낸 비교기를 확인하지 않는다")
-          .contains("SORTS.get(field);", "if (comparator == null) {");
+          .contains("SORTS.get(field);", "if (column == null) {");
       assertThat(source)
           .as(rel + " 에 조용한 무시가 남아 있으면 안 된다")
           .doesNotContain("SORTS.getOrDefault(field");

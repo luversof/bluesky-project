@@ -329,3 +329,25 @@ test("전체 선택: 문서를 훑어 표마다 하나씩 붙인다", () => {
 	assert.equal(mod.markSelectAllCheckboxes(root), 2);
 	assert.equal(mod.markSelectAllCheckboxes(root), 0, "다시 훑으면 붙이지 않는다");
 });
+
+test("합산 칸이 펴지며 밀린 만큼 화면을 굴려 누른 줄을 제자리에 둔다", () => {
+	const frames = [];
+	const saved = [globalThis.requestAnimationFrame, window.scrollBy, Date.now];
+	let top = 200;
+	let now = 0;
+	globalThis.requestAnimationFrame = (f) => frames.push(f);
+	window.scrollBy = ({ top: by }) => { top -= by; };
+	Date.now = () => now;
+	try {
+		globalThis.__holdInPlace({ isConnected: true, getBoundingClientRect: () => ({ top }) }, 200, 100);
+		for (const pushed of [30, 40, 0.4]) {
+			top += pushed;
+			now += 40;
+			frames.shift()();
+		}
+		assert.ok(Math.abs(top - 200) < 1);
+		assert.equal(frames.length, 0, "정한 시간이 지나면 놓아준다");
+	} finally {
+		[globalThis.requestAnimationFrame, window.scrollBy, Date.now] = saved;
+	}
+});

@@ -58,16 +58,16 @@ public class StockTradeHtmxController extends StockBaseHtmxController {
       org.slf4j.LoggerFactory.getLogger(StockTradeHtmxController.class);
 
   /**
-   * 매매 목록 정렬 열(정렬 머리칸의 field) -> 비교기(값이 없으면 뒤로 가는 오름차순, 내림차순은 뒤집는다). 모르는 열은 StockSortParamException
-   * 으로 끊는다. 2026-10-22 까지 같은 꼴의 switch 였다 - 열 목록과 템플릿 머리칸이 맞는지는 SortColumnMapTest 가 본다.
+   * 매매 목록 정렬 열(정렬 머리칸의 field) -> 비교기(값이 없으면 어느 방향이든 뒤로). 모르는 열은 StockSortParamException 으로 끊는다.
+   * 2026-10-22 까지 같은 꼴의 switch 였다 - 열 목록과 템플릿 머리칸이 맞는지는 SortColumnMapTest 가 본다.
    */
-  static final Map<String, Comparator<TradeResponse>> TRADE_SORTS =
+  static final Map<String, StockSortUtil.SortColumn<TradeResponse>> TRADE_SORTS =
       Map.of(
-          "tradeDate", StockSortUtil.ascendingNullsLast(TradeResponse::tradeDate),
-          "stockItemName", StockSortUtil.ascendingNullsLast(TradeResponse::stockItemName),
-          "amount", StockSortUtil.ascendingNullsLast(TradeResponse::amount),
-          "fee", StockSortUtil.ascendingNullsLast(TradeResponse::fee),
-          "realizedProfit", StockSortUtil.ascendingNullsLast(TradeResponse::realizedProfit));
+          "tradeDate", StockSortUtil.nullsLast(TradeResponse::tradeDate),
+          "stockItemName", StockSortUtil.nullsLast(TradeResponse::stockItemName),
+          "amount", StockSortUtil.nullsLast(TradeResponse::amount),
+          "fee", StockSortUtil.nullsLast(TradeResponse::fee),
+          "realizedProfit", StockSortUtil.nullsLast(TradeResponse::realizedProfit));
 
   private final DataFirstDateClient dataFirstDateClient;
 
@@ -332,15 +332,12 @@ public class StockTradeHtmxController extends StockBaseHtmxController {
     if (sort != null && !sort.isEmpty()) {
       String field = StockSortUtil.field(sort);
       boolean descending = StockSortUtil.descending("sort", sort);
-      Comparator<TradeResponse> comparator = TRADE_SORTS.get(field);
+      StockSortUtil.SortColumn<TradeResponse> column = TRADE_SORTS.get(field);
       // 배당 목록과 같은 규칙 - 모르는 열 이름은 이름을 들고 끊는다.
-      if (comparator == null) {
+      if (column == null) {
         throw new StockSortParamException("sort", sort);
       }
-      if (descending) {
-        comparator = comparator.reversed();
-      }
-      viewList.sort(comparator.thenComparing(TRADE_TIE_BREAKER));
+      viewList.sort(column.comparator(descending).thenComparing(TRADE_TIE_BREAKER));
     } else {
       viewList.sort(
           Comparator.comparing(

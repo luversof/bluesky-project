@@ -74,18 +74,18 @@ public class StockDividendHtmxController extends StockBaseHtmxController {
   private static final String MONTH_END_DIVIDEND_TAG = "월말배당";
 
   /**
-   * 배당 목록 정렬 열(정렬 머리칸의 field) -> 비교기(값이 없으면 뒤로 가는 오름차순, 내림차순은 뒤집는다). 모르는 열은 StockSortParamException
-   * 으로 끊는다. 2026-10-22 까지 같은 꼴의 switch 였다 - 열 목록과 템플릿 머리칸이 맞는지는 SortColumnMapTest 가 본다.
+   * 배당 목록 정렬 열(정렬 머리칸의 field) -> 비교기(값이 없으면 어느 방향이든 뒤로). 모르는 열은 StockSortParamException 으로 끊는다.
+   * 2026-10-22 까지 같은 꼴의 switch 였다 - 열 목록과 템플릿 머리칸이 맞는지는 SortColumnMapTest 가 본다.
    */
-  static final Map<String, Comparator<DividendView>> DIVIDEND_SORTS =
+  static final Map<String, StockSortUtil.SortColumn<DividendView>> DIVIDEND_SORTS =
       Map.of(
-          "payDate", StockSortUtil.ascendingNullsLast(DividendView::payDate),
-          "accountName", StockSortUtil.ascendingNullsLast(DividendView::accountName),
-          "stockItemName", StockSortUtil.ascendingNullsLast(DividendView::stockItemName),
-          "grossAmount", StockSortUtil.ascendingNullsLast(DividendView::grossAmount),
-          "netAmount", StockSortUtil.ascendingNullsLast(DividendView::netAmount),
-          "tax", StockSortUtil.ascendingNullsLast(DividendView::tax),
-          "taxableAmount", StockSortUtil.ascendingNullsLast(DividendView::taxableAmount));
+          "payDate", StockSortUtil.nullsLast(DividendView::payDate),
+          "accountName", StockSortUtil.nullsLast(DividendView::accountName),
+          "stockItemName", StockSortUtil.nullsLast(DividendView::stockItemName),
+          "grossAmount", StockSortUtil.nullsLast(DividendView::grossAmount),
+          "netAmount", StockSortUtil.nullsLast(DividendView::netAmount),
+          "tax", StockSortUtil.nullsLast(DividendView::tax),
+          "taxableAmount", StockSortUtil.nullsLast(DividendView::taxableAmount));
 
   /** 기간 배당(세후)의 월중 · 월말 · 기타 몫과 건수. */
   record PayoutWindowSplit(
@@ -397,17 +397,13 @@ public class StockDividendHtmxController extends StockBaseHtmxController {
       String field = StockSortUtil.field(sort);
       boolean descending = StockSortUtil.descending("sort", sort);
 
-      Comparator<DividendView> comparator = DIVIDEND_SORTS.get(field);
+      StockSortUtil.SortColumn<DividendView> column = DIVIDEND_SORTS.get(field);
       // 모르는 열 이름은 조용히 넘기지 않는다 - 넘기면 정렬도 표시 역순도 걸리지 않아
       // 지정 없음과도 다른 세 번째 순서가 나온다(실측 2026-09-11).
-      if (comparator == null) {
+      if (column == null) {
         throw new StockSortParamException("sort", sort);
       }
-
-      if (descending) {
-        comparator = comparator.reversed();
-      }
-      viewList.sort(comparator);
+      viewList.sort(column.comparator(descending));
     } else {
       viewList.sort(
           Comparator.comparing(

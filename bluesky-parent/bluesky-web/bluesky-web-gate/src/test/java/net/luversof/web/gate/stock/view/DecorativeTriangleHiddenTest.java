@@ -38,7 +38,8 @@ class DecorativeTriangleHiddenTest {
             Path.of("src/main/jte/stock/htmx/fragments/components/sortHeader.jte"),
             StandardCharsets.UTF_8);
     assertThat(header)
-        .contains("<span aria-hidden=\"true\">${ascending ? \"▲\" : \"▼\"}</span>")
+        .contains(
+            "aria-hidden=\"true\">&nbsp;${!active ? \"↕\" : ascending ? \"▲\" : \"▼\"}</span>")
         .doesNotContain("<span>${");
 
     String sortHeaderCall = "@template.stock.htmx.fragments.components.sortHeader(";

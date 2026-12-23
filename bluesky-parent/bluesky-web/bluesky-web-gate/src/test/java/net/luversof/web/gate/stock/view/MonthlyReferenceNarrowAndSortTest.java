@@ -90,6 +90,6 @@ class MonthlyReferenceNarrowAndSortTest {
         .as("방향 화살표는 aria-sort 가 이미 전하는 상태다 - 접근성 이름에 섞이면 \"표시 순서 위쪽 화살표\" 로 읽힌다")
         .doesNotContain("<span class=\"ml-1 text-xs text-base-content/60\">")
         .contains(
-            "<span class=\"ml-1 text-xs text-base-content/60\" aria-hidden=\"true\">${\"asc\".equals(profileDirectionValue) ? \"↑\" : \"↓\"}</span>");
+            "<span class=\"ml-1 text-xs text-base-content/60\" aria-hidden=\"true\">${\"asc\".equals(profileDirectionValue) ? \"▲\" : \"▼\"}</span>");
   }
 }

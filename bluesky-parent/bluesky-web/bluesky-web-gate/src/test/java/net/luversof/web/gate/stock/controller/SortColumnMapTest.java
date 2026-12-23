@@ -55,11 +55,14 @@ class SortColumnMapTest {
     assertThat(StockTradeHtmxController.TRADE_SORTS.keySet()).isEqualTo(fields);
   }
 
-  /** 열 비교기는 오름차순이고 값이 없는 줄은 뒤로 간다(내림차순은 부르는 쪽이 뒤집는다 - 그때 값 없는 줄은 앞으로 온다, 예전 그대로). */
+  /** 실현 손익을 큰 순으로 보면 값이 없는 매수 줄이 앞을 막았다. */
   @Test
-  void 열_비교기는_오름차순이고_값이_없으면_뒤로() {
+  void 값이_없는_줄은_어느_방향이든_뒤로_간다() {
     List<String> values = new ArrayList<>(Arrays.asList("b", null, "a", "c"));
-    values.sort(StockSortUtil.ascendingNullsLast(s -> s));
+    StockSortUtil.SortColumn<String> column = StockSortUtil.nullsLast(s -> s);
+    values.sort(column.comparator(false));
     assertThat(values).containsExactly("a", "b", "c", null);
+    values.sort(column.comparator(true));
+    assertThat(values).containsExactly("c", "b", "a", null);
   }
 }

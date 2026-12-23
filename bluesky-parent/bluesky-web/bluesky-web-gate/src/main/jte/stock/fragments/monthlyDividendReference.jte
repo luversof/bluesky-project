@@ -421,7 +421,7 @@
 											<a href="${referenceListBaseUrl}&profileSort=display-order&profileDirection=${displayOrderSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.display.order")}
 												@if("display-order".equals(profileSortValue))
-													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "▲" : "▼"}</span>
 												@endif
 											</a>
 										</th>
@@ -429,7 +429,7 @@
 											<a href="${referenceListBaseUrl}&profileSort=symbol&profileDirection=${symbolSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.simulator.monthly.form.field.symbol")}
 												@if("symbol".equals(profileSortValue))
-													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "▲" : "▼"}</span>
 												@endif
 											</a>
 										</th>
@@ -437,7 +437,7 @@
 											<a href="${referenceListBaseUrl}&profileSort=payout-window&profileDirection=${payoutWindowSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window")}
 												@if("payout-window".equals(profileSortValue))
-													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "▲" : "▼"}</span>
 												@endif
 											</a>
 										</th>
@@ -445,7 +445,7 @@
 											<a href="${referenceListBaseUrl}&profileSort=source-url&profileDirection=${sourceUrlSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.source.url")}
 												@if("source-url".equals(profileSortValue))
-													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "▲" : "▼"}</span>
 												@endif
 											</a>
 										</th>
@@ -453,7 +453,7 @@
 											<a href="${referenceListBaseUrl}&profileSort=last-verified-date&profileDirection=${lastVerifiedDateSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.last.verified.date")}
 												@if("last-verified-date".equals(profileSortValue))
-													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "▲" : "▼"}</span>
 												@endif
 											</a>
 										</th>
@@ -461,7 +461,7 @@
 											<a href="${referenceListBaseUrl}&profileSort=latest-record-date&profileDirection=${latestRecordDateSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.latest.record.date")}
 												@if("latest-record-date".equals(profileSortValue))
-													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "▲" : "▼"}</span>
 												@endif
 											</a>
 										</th>
@@ -470,7 +470,7 @@
 											<a href="${referenceListBaseUrl}&profileSort=active&profileDirection=${activeSortDirection}" class="link link-hover font-medium">
 												${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.active")}
 												@if("active".equals(profileSortValue))
-													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "↑" : "↓"}</span>
+													<span class="ml-1 text-xs text-base-content/60" aria-hidden="true">${"asc".equals(profileDirectionValue) ? "▲" : "▼"}</span>
 												@endif
 											</a>
 										</th>

@@ -10,14 +10,24 @@ import net.luversof.web.gate.stock.support.StockSortParamException;
  * 없으면 이름을 들고 끊는다.
  *
  * <p>필드 이름이 맞는지는 각 화면의 열 지도(배당 DIVIDEND_SORTS · 매매 TRADE_SORTS)가 판정한다(허용 목록을 여기 한 벌 더 두면 조용히 어긋난다).
- * 이 유틸은 갈라 읽기 · 방향과 열 비교기의 모양(ascendingNullsLast)만 맡는다.
+ * 이 유틸은 갈라 읽기 · 방향과 열 비교기의 모양(nullsLast)만 맡는다.
  */
 public final class StockSortUtil {
 
-  /** 목록 정렬 열 하나의 비교기 - 값이 없으면 뒤로 가는 오름차순(내림차순은 부르는 쪽이 뒤집는다). */
-  public static <T, U extends Comparable<? super U>> Comparator<T> ascendingNullsLast(
+  /** 목록 정렬 열 하나 - 방향을 받아 비교기를 준다. */
+  @FunctionalInterface
+  public interface SortColumn<T> {
+    Comparator<T> comparator(boolean descending);
+  }
+
+  /** 값이 없는 줄은 어느 방향이든 뒤로 간다. 예전엔 오름차순 비교기를 통째로 뒤집어, 실현 손익을 큰 순으로 보면 값이 없는 매수 수백 줄이 앞을 막았다. */
+  public static <T, U extends Comparable<? super U>> SortColumn<T> nullsLast(
       Function<? super T, ? extends U> key) {
-    return Comparator.comparing(key, Comparator.nullsLast(Comparator.<U>naturalOrder()));
+    return descending ->
+        Comparator.comparing(
+            key,
+            Comparator.nullsLast(
+                descending ? Comparator.<U>reverseOrder() : Comparator.<U>naturalOrder()));
   }
 
   private StockSortUtil() {}

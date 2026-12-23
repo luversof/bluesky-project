@@ -170,7 +170,7 @@
 	String monthlyDividendFilterResetUrl = "/stock/simulator?tab=monthly-dividend&sort=" + monthlyDividendSort + "&direction=" + monthlyDividendDirection
 		+ (monthlyDividendPayoutWindowFilter.isBlank() ? "" : "&payoutWindow=" + monthlyDividendPayoutWindowFilter);
 	String monthlyDividendWindowChipLabel = MessageUtil.getMessage("stock.monthly.etf.filter.payout.window");
-	String currentDirectionIndicator = "asc".equals(monthlyDividendDirection) ? "↑" : "↓";
+	String currentDirectionIndicator = "asc".equals(monthlyDividendDirection) ? "▲" : "▼";
 	String displayOrderDirection = "display-order".equals(monthlyDividendSort) ? ("asc".equals(monthlyDividendDirection) ? "desc" : "asc") : "asc";
 	String symbolDirectionToggle = "symbol".equals(monthlyDividendSort) ? ("asc".equals(monthlyDividendDirection) ? "desc" : "asc") : "asc";
 	// 두 묶음(현재가 기준 / 평단 기준)에 같은 이름의 정렬 링크가 각각 있다. 화면에서는 바로 위 묶음 제목으로

@@ -121,6 +121,24 @@ function appTimeZone(): string {
 // is-open 이 붙고 펴기(0.25s)가 끝나면 is-settled 를 달아 잘라 내지 않게 하고(main.css), is-open 이 빠지면 곧바로 뗀다.
 // overflow 는 CSS 로 늦춰 바꿀 수 없다. transitionend 는 탭이 뒤에 있으면 오지 않아(실측) is-open 바뀜을 지켜보고 타이머로 단다.
 const SELECTION_REVEAL_MS = 260;
+
+/** 합산 칸이 표 위에서 펴지고 접히는 동안 누른 줄을 화면의 그 자리에 붙들어 둔다 - 줄이 100px 밀려 다음 줄을 고르려던 손이 빗나갔다. */
+function holdInPlace(el: Element, top: number, ms: number): void {
+	const until = Date.now() + ms;
+	const step = () => {
+		if (!el.isConnected) return;
+		const moved = el.getBoundingClientRect().top - top;
+		if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, behavior: "instant" });
+		if (Date.now() < until) requestAnimationFrame(step);
+	};
+	requestAnimationFrame(step);
+}
+(globalThis as any).__holdInPlace = holdInPlace;
+let pressedRow: { el: Element; top: number } | null = null;
+document.addEventListener("click", (event) => {
+	const el = (event.target as Element | null)?.closest?.("[data-row-select]");
+	pressedRow = el ? { el, top: el.getBoundingClientRect().top } : null;
+}, true);
 const selectionRevealTimers = new WeakMap<Element, number>();
 new MutationObserver((records) => {
 	for (const r of records) {
@@ -130,6 +148,7 @@ new MutationObserver((records) => {
 		if (open === (r.oldValue ?? "").split(/\s+/).includes("is-open")) continue;
 		clearTimeout(selectionRevealTimers.get(el));
 		el.classList.remove("is-settled");
+		if (pressedRow) holdInPlace(pressedRow.el, pressedRow.top, SELECTION_REVEAL_MS + 40);
 		if (open) selectionRevealTimers.set(el, window.setTimeout(() => el.classList.toggle("is-settled", el.classList.contains("is-open")), SELECTION_REVEAL_MS));
 	}
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"], attributeOldValue: true, subtree: true });

@@ -85,7 +85,8 @@
 		+ ("dividend".equals(monthlyEtfBasis) ? "" : "basis=" + monthlyEtfBasis + "&")
 		+ "period=" + monthlyEtfPeriod + "&sort=" + monthlyEtfSort + "&direction=" + monthlyEtfDirection;
 	String minAnnualYieldValue = monthlyEtfMinAnnualYield != null ? monthlyEtfMinAnnualYield.stripTrailingZeros().toPlainString() : "";
-	String directionIndicator = "asc".equals(monthlyEtfDirection) ? "↑" : "↓";
+	// 숫자 열에서는 이름 앞에 폭 0(-ml-3 w-3)으로 그린다. 폭을 차지하면 정렬하는 순간 표가 상자를 넘어 마지막 열이 잘렸다.
+	String directionIndicator = "asc".equals(monthlyEtfDirection) ? "▲" : "▼";
 	String midMonthLabel = MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window.mid.month");
 	String monthEndLabel = MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window.month.end");
 	String otherWindowLabel = MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window.other");
@@ -384,20 +385,20 @@
 									</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"monthly-dividend".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=monthly-dividend&direction=${"monthly-dividend".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
-											@if("monthly-dividend".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>&nbsp;@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.dividend.per.share")}</span>
+											@if("monthly-dividend".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.dividend.per.share")}</span>
 										</a>
 										<%-- 계산 설명은 아래 "이 숫자는 이렇게 만듭니다" 까지 내려가지 않게 제목 옆 툴팁으로도 준다(사용자 요청 2026-11-30). 정렬 링크 밖에 둔다 - 안에 두면 아이콘을 눌러도 정렬된다. --%>
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.criteria.one"))
 									</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"taxable-base".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=taxable-base&direction=${"taxable-base".equals(monthlyEtfSort) && "asc".equals(monthlyEtfDirection) ? "desc" : "asc"}" class="link link-hover">
-											@if("taxable-base".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>&nbsp;@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.taxable")}</span>
+											@if("taxable-base".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.taxable")}</span>
 										</a>
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.taxable.help"))
 									</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"expense-ratio".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=expense-ratio&direction=${"expense-ratio".equals(monthlyEtfSort) && "asc".equals(monthlyEtfDirection) ? "desc" : "asc"}" class="link link-hover">
-											@if("expense-ratio".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>&nbsp;@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio")}</span>
+											@if("expense-ratio".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio")}</span>
 										</a>
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio.help"))
 										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio.desc")}</div>
@@ -405,21 +406,21 @@
 									<th scope="col" class="align-bottom text-right">${MessageUtil.getMessage("stock.monthly.etf.table.header.price")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.criteria.three"))</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"max-drawdown".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=max-drawdown&direction=${"max-drawdown".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
-											@if("max-drawdown".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>&nbsp;@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.drawdown")}</span>
+											@if("max-drawdown".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.drawdown")}</span>
 										</a>
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.drawdown.help"))
 										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.drawdown.desc")}</div>
 									</th>
 									<th scope="col" data-keep-words class="align-bottom text-right" aria-sort="${"volatility".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=volatility&direction=${"volatility".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
-											@if("volatility".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>&nbsp;@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.volatility")}</span>
+											@if("volatility".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.volatility")}</span>
 										</a>
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.volatility.help"))
 										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.volatility.desc")}</div>
 									</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"annual-yield".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=annual-yield&direction=${"annual-yield".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
-											@if("annual-yield".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>&nbsp;@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.yield")}</span>
+											@if("annual-yield".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.yield")}</span>
 										</a>
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.criteria.two"))
 										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.yield.desc")}</div>
@@ -428,27 +429,27 @@
 									     "지금 눈여겨볼 종목" 과 같은 셈 - 바로 왼쪽 연배당에서 분배금이 줄어든 만큼 뺀다. 칸 안에 그 뺄셈을 적는다. --%>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"score".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}" data-score-header>
 										<a href="${baseUrl}sort=score&direction=${"score".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
-											@if("score".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>&nbsp;@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.score")}</span>
+											@if("score".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.score")}</span>
 										</a>
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.score.help"))
 										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.score.desc")}</div>
 									</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"period-price".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=period-price&direction=${"period-price".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
-											@if("period-price".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>&nbsp;@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.period.price")}</span>
+											@if("period-price".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.period.price")}</span>
 										</a>
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.period.price.help"))
 									</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"period-total".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=period-total&direction=${"period-total".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
-											@if("period-total".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>&nbsp;@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.period.total")}</span>
+											@if("period-total".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.period.total")}</span>
 										</a>
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.period.total.help"))
 										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.period.total.desc")}</div>
 									</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"payout-count".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=payout-count&direction=${"payout-count".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
-											@if("payout-count".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>&nbsp;@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.history")}</span>
+											@if("payout-count".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.history")}</span>
 										</a>
 									</th>
 								</tr>
