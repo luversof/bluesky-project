@@ -80,7 +80,7 @@ class IndexComparisonLateIndexPriceTest {
                 listedToday.getId(),
                 List.of(price(listedToday, INDEX_LAST_DATE.plusDays(1)))));
 
-    assertThat(service.compare(userId).items()).isEmpty();
+    assertThat(service.compare(userId, true).items()).isEmpty();
   }
 
   private static StockItem item(String name) {

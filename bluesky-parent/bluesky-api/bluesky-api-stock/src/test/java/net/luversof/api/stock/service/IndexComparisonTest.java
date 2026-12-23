@@ -39,6 +39,21 @@ class IndexComparisonTest {
   }
 
   @Test
+  void 배당을_빼면_시세만_세고_시작일은_그대로다() {
+    // 첫 지급이 상장 100 일 뒤라 앞 이력이 빠진 종목. 배당을 빼도 첫 기준일부터 견줘야 두 비교가 같은 구간이다.
+    var prices = prices("2025-01-02", 1000, "2025-07-01", 900, "2025-07-02", 990);
+    var payouts = List.of(payout("2025-07-01", 100), payout("2025-07-03", 90));
+
+    var withDividends = IndexComparisonCalculator.totalReturn(prices, payouts, true);
+    var priceOnly = IndexComparisonCalculator.totalReturn(prices, payouts, false);
+
+    assertThat(priceOnly.keySet()).isEqualTo(withDividends.keySet());
+    assertThat(priceOnly.firstKey()).isEqualTo("2025-07-01");
+    assertThat(priceOnly.lastEntry().getValue()).isCloseTo(1.1, within());
+    assertThat(withDividends.lastEntry().getValue()).isCloseTo(1.2, within());
+  }
+
+  @Test
   void 총수익률을_시세와_배당으로_나눈다() {
     // 1,000 원 -> 배당 100 원 뒤 900 원 -> 990 원. 시세 -1%, 배당 +10%, 총수익 +10%(재투자 몫 +1%).
     var prices = prices("2025-01-08", 1000, "2025-01-09", 900, "2025-01-10", 990);

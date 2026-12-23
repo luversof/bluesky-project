@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -45,7 +46,7 @@ import net.luversof.api.stock.service.PeriodReturnCalculator.PayoutPoint;
 import net.luversof.api.stock.util.StockIds;
 import net.luversof.api.stock.web.dto.response.IndexComparisonResponse;
 
-/** 보유 월배당 ETF 를 KOSPI200 총수익(분배금 재투자)과 견준다. */
+/** 월배당 ETF(보유 · 미보유)를 KOSPI200 총수익(분배금 재투자)과 견준다. */
 @Service
 public class IndexComparisonService {
 
@@ -58,6 +59,14 @@ public class IndexComparisonService {
   public static final String INDEX_NAME = "KODEX 200TR";
 
   public static final LocalDate INDEX_LISTING_DATE = LocalDate.of(2017, 11, 21);
+
+  /** 배당을 뺀 비교의 지수. KODEX 200 은 분배금을 나눠 주므로 원주가가 곧 배당을 뺀 KOSPI200 이다. */
+  public static final String PRICE_INDEX_SYMBOL = "069500";
+
+  public static final String PRICE_INDEX_NAME = "KODEX 200";
+
+  /** 배당을 뺀 지수의 시세를 받는 첫날. INDEX_HISTORY 의 첫날과 같아 10 년 수익률까지 낸다. */
+  public static final LocalDate PRICE_INDEX_FIRST_DATE = LocalDate.of(2016, 12, 1);
 
   /** 배당소득세(지방세 포함). */
   private static final BigDecimal DIVIDEND_TAX_RATE = new BigDecimal("0.154");
@@ -72,6 +81,9 @@ public class IndexComparisonService {
   private static final List<String> INDEX_HISTORY = readIndexHistory();
 
   private static final ZoneId MARKET_ZONE_ID = ZoneId.of("Asia/Seoul");
+
+  private static final IndexComparisonResponse EMPTY =
+      new IndexComparisonResponse(null, List.of(), List.of(), List.of(), List.of(), List.of());
 
   @Autowired private AccountRepository accountRepository;
 
@@ -99,7 +111,10 @@ public class IndexComparisonService {
     }
   }
 
-  public IndexComparisonResponse compare(UUID userId) {
+  /**
+   * @param dividends false 면 종목과 지수 모두 배당을 빼고 시세만 견준다. 시작일은 배당을 더한 비교와 같다
+   */
+  public IndexComparisonResponse compare(UUID userId, boolean dividends) {
     Map<UUID, String> accountNames =
         accountRepository.findByUserId(userId).stream()
             .collect(Collectors.toMap(Account::getId, Account::getName));
@@ -108,9 +123,10 @@ public class IndexComparisonService {
             .map(MonthlyDividendProfile::getStockItemId)
             .collect(Collectors.toCollection(HashSet::new));
     profileIds.remove(null);
-    StockItem index = stockItemRepository.findBySymbol(INDEX_SYMBOL);
+    StockItem index =
+        stockItemRepository.findBySymbol(dividends ? INDEX_SYMBOL : PRICE_INDEX_SYMBOL);
     if (index == null || accountNames.isEmpty() || profileIds.isEmpty()) {
-      return new IndexComparisonResponse(null, List.of(), List.of(), List.of(), List.of());
+      return EMPTY;
     }
 
     List<UUID> accountIds = List.copyOf(accountNames.keySet());
@@ -122,7 +138,7 @@ public class IndexComparisonService {
     tradesByItem.values().removeIf(trades -> heldQuantity(trades) <= 0);
     Set<UUID> heldIds = tradesByItem.keySet();
 
-    Set<UUID> priceIds = new HashSet<>(heldIds);
+    Set<UUID> priceIds = new HashSet<>(profileIds);
     priceIds.add(index.getId());
     Map<UUID, List<StockDailyClosePrice>> prices =
         stockPriceService.getRawClosePricesForItems(
@@ -131,7 +147,18 @@ public class IndexComparisonService {
         IndexComparisonCalculator.totalReturn(
             prices.getOrDefault(index.getId(), List.of()), List.of());
     if (indexSeries.isEmpty() || heldIds.isEmpty()) {
-      return new IndexComparisonResponse(null, List.of(), List.of(), List.of(), List.of());
+      return EMPTY;
+    }
+    // 지수 시세가 첫 매수보다 늦게 시작하면 그날 얼마어치 샀는지 셀 수 없다(시세 갱신이 앞을 채우기 전)
+    LocalDate firstTrade =
+        tradesByItem.values().stream()
+            .flatMap(List::stream)
+            .map(trade -> dateOf(trade.getTradeDate()))
+            .min(LocalDate::compareTo)
+            .orElseThrow();
+    if (indexSeries.firstKey().isAfter(INDEX_LISTING_DATE)
+        && indexSeries.firstKey().isAfter(firstTrade)) {
+      return EMPTY;
     }
 
     Map<UUID, List<Dividend>> dividendsByItem =
@@ -141,11 +168,11 @@ public class IndexComparisonService {
             .collect(Collectors.groupingBy(Dividend::getStockItemId));
     Map<UUID, List<MonthlyDividendPayout>> payoutsByItem =
         monthlyDividendPayoutQuery
-            .findByStockItemIdInOrderByPayDateDescRecordDateDesc(heldIds)
+            .findByStockItemIdInOrderByPayDateDescRecordDateDesc(profileIds)
             .stream()
             .collect(Collectors.groupingBy(MonthlyDividendPayout::getStockItemId));
     Map<UUID, Set<String>> tagsByItem =
-        stockItemTagRepository.findByStockItemIdIn(heldIds).stream()
+        stockItemTagRepository.findByStockItemIdIn(profileIds).stream()
             .collect(
                 Collectors.groupingBy(
                     StockItemTag::getStockItemId,
@@ -154,13 +181,20 @@ public class IndexComparisonService {
     LocalDate asOf = indexSeries.lastKey();
     LocalDate indexPeak = IndexComparisonCalculator.peakDate(indexSeries);
     NavigableMap<LocalDate, Double> longIndexSeries =
-        IndexComparisonCalculator.withHistory(
-            indexSeries,
-            prices.get(index.getId()).get(0).closePrice().doubleValue(),
-            INDEX_HISTORY);
+        dividends
+            ? IndexComparisonCalculator.withHistory(
+                indexSeries,
+                prices.get(index.getId()).get(0).closePrice().doubleValue(),
+                INDEX_HISTORY)
+            : IndexComparisonCalculator.totalReturn(
+                stockPriceService
+                    .getRawClosePricesForItems(index.getId().toString(), PRICE_INDEX_FIRST_DATE)
+                    .getOrDefault(index.getId(), List.of()),
+                List.of());
     List<IndexComparisonResponse.Item> items = new ArrayList<>();
+    List<IndexComparisonResponse.Item> others = new ArrayList<>();
     List<Position> positions = new ArrayList<>();
-    for (StockItem stockItem : stockItemRepository.findAllById(heldIds)) {
+    for (StockItem stockItem : stockItemRepository.findAllById(profileIds)) {
       UUID id = stockItem.getId();
       List<StockDailyClosePrice> itemPrices = prices.getOrDefault(id, List.of());
       if (itemPrices.isEmpty()) {
@@ -176,63 +210,83 @@ public class IndexComparisonService {
       List<PayoutPoint> netPayoutPoints =
           payouts.stream().map(IndexComparisonService::net).toList();
       NavigableMap<LocalDate, Double> series =
-          IndexComparisonCalculator.totalReturn(itemPrices, payoutPoints);
+          IndexComparisonCalculator.totalReturn(itemPrices, payoutPoints, dividends);
       // 지수 시세가 늦으면 막 상장한 종목은 견줄 지수가 하루도 없다
       if (series.isEmpty() || series.firstKey().isAfter(asOf)) {
         continue;
       }
-      Position position =
-          Position.of(
-              tradesByItem.get(id), dividendsByItem.getOrDefault(id, List.of()), itemPrices);
-      positions.add(position);
+      boolean held = heldIds.contains(id);
+      IndexComparisonResponse.Money money = null;
+      if (held) {
+        Position position =
+            Position.of(
+                tradesByItem.get(id),
+                dividends ? dividendsByItem.getOrDefault(id, List.of()) : List.of(),
+                itemPrices);
+        positions.add(position);
+        money = position.money(indexSeries, LocalDate.MAX, accountNames);
+      }
       LocalDate start = series.firstKey();
+      // 종목이 상장한 날을 지수 시세가 덮지 못하면 상장 뒤를 견준 값은 모두 비운다
+      NavigableMap<LocalDate, Double> indexSinceStart =
+          indexSeries.firstKey().isAfter(start)
+              ? Collections.emptyNavigableMap()
+              : indexSeries.tailMap(start, true);
+      List<PayoutPoint> countedPayouts = dividends ? payoutPoints : List.of();
       BiFunction<LocalDate, LocalDate, IndexComparisonResponse.Split> splitOf =
-          (from, to) -> IndexComparisonCalculator.split(itemPrices, payoutPoints, from, to);
-      items.add(
-          new IndexComparisonResponse.Item(
-              stockItem.getSymbol(),
-              stockItem.getName(),
-              kind(stockItem.getName(), tagsByItem.getOrDefault(id, Set.of())),
-              start,
-              IndexComparisonCalculator.returnPct(series, start, asOf),
-              IndexComparisonCalculator.returnPct(indexSeries, start, asOf),
-              splitOf.apply(start, asOf),
-              IndexComparisonCalculator.living(
-                  itemPrices, netPayoutPoints, indexSeries, start, asOf),
-              // 최고점이 한 달이 안 됐으면 견줄 내림이 없다
-              start.isAfter(indexPeak) || indexPeak.isAfter(asOf.minusMonths(1))
-                  ? null
-                  : IndexComparisonCalculator.living(
-                      itemPrices, netPayoutPoints, indexSeries, indexPeak, asOf),
-              IndexComparisonCalculator.maxDrawdownPct(series),
-              IndexComparisonCalculator.maxDrawdownPct(indexSeries.tailMap(start, true)),
-              IndexComparisonCalculator.capturePct(series, indexSeries, true),
-              IndexComparisonCalculator.capturePct(series, indexSeries, false),
-              IndexComparisonCalculator.currentDrawdownPct(series),
-              IndexComparisonCalculator.currentDrawdownPct(indexSeries.tailMap(start, true)),
-              IndexComparisonCalculator.holdResult(series, indexSeries, 12),
-              taxableRatioPct(payouts, asOf.minusYears(1)),
-              IndexComparisonCalculator.payoutChange(
-                  payoutPoints, itemPrices.get(itemPrices.size() - 1).closePrice()),
-              payouts.stream()
-                  .map(MonthlyDividendPayout::getRecordDate)
-                  .max(LocalDate::compareTo)
-                  .orElse(null),
-              IndexComparisonCalculator.years(series, indexSeries, splitOf),
-              IndexComparisonCalculator.periods(
-                  series, longIndexSeries, asOf, PERIOD_MONTHS, splitOf),
-              IndexComparisonCalculator.weeklyPoints(series),
-              position.money(indexSeries, LocalDate.MAX, accountNames)));
+          (from, to) -> IndexComparisonCalculator.split(itemPrices, countedPayouts, from, to);
+      (held ? items : others)
+          .add(
+              new IndexComparisonResponse.Item(
+                  stockItem.getSymbol(),
+                  stockItem.getName(),
+                  kind(stockItem.getName(), tagsByItem.getOrDefault(id, Set.of())),
+                  start,
+                  IndexComparisonCalculator.returnPct(series, start, asOf),
+                  IndexComparisonCalculator.returnPct(indexSeries, start, asOf),
+                  splitOf.apply(start, asOf),
+                  dividends
+                      ? IndexComparisonCalculator.living(
+                          itemPrices, netPayoutPoints, indexSeries, start, asOf)
+                      : null,
+                  // 최고점이 한 달이 안 됐으면 견줄 내림이 없다
+                  !dividends || start.isAfter(indexPeak) || indexPeak.isAfter(asOf.minusMonths(1))
+                      ? null
+                      : IndexComparisonCalculator.living(
+                          itemPrices, netPayoutPoints, indexSeries, indexPeak, asOf),
+                  IndexComparisonCalculator.maxDrawdownPct(series),
+                  IndexComparisonCalculator.maxDrawdownPct(indexSinceStart),
+                  IndexComparisonCalculator.capturePct(series, indexSinceStart, true),
+                  IndexComparisonCalculator.capturePct(series, indexSinceStart, false),
+                  IndexComparisonCalculator.currentDrawdownPct(series),
+                  IndexComparisonCalculator.currentDrawdownPct(indexSinceStart),
+                  IndexComparisonCalculator.holdResult(series, indexSinceStart, 12),
+                  taxableRatioPct(payouts, asOf.minusYears(1)),
+                  IndexComparisonCalculator.payoutChange(
+                      payoutPoints, itemPrices.get(itemPrices.size() - 1).closePrice()),
+                  payouts.stream()
+                      .map(MonthlyDividendPayout::getRecordDate)
+                      .max(LocalDate::compareTo)
+                      .orElse(null),
+                  IndexComparisonCalculator.years(series, indexSeries, splitOf),
+                  IndexComparisonCalculator.periods(
+                      series, longIndexSeries, asOf, PERIOD_MONTHS, splitOf),
+                  IndexComparisonCalculator.weeklyPoints(series),
+                  money));
     }
     items.sort(
         Comparator.comparing(IndexComparisonResponse.Item::kind)
             .thenComparing(item -> item.money().value(), Comparator.reverseOrder()));
+    others.sort(
+        Comparator.comparing(IndexComparisonResponse.Item::kind)
+            .thenComparing(IndexComparisonResponse.Item::name));
     return new IndexComparisonResponse(
         asOf,
         IndexComparisonCalculator.years(indexSeries, indexSeries, (from, to) -> null),
         IndexComparisonCalculator.weeklyPoints(indexSeries),
         moneyPoints(positions, indexSeries),
-        items);
+        items,
+        others);
   }
 
   /** 처음 산 주부터 주마다, 그때까지의 내 손익과 지수를 샀다면 냈을 손익. */

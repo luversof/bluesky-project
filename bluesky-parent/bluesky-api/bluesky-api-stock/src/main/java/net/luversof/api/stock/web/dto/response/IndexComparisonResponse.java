@@ -8,13 +8,15 @@ import java.util.List;
  * 보유 월배당 ETF 와 KOSPI200 총수익 지수의 비교.
  *
  * @param asOf 지수의 마지막 시세일. 지수 시세가 아직 없으면 null
+ * @param others 월배당 목록에 있지만 지금 보유하지 않은 종목. 내 돈이 없어 money 는 null
  */
 public record IndexComparisonResponse(
     LocalDate asOf,
     List<YearReturn> indexYears,
     List<Point> indexPoints,
     List<MoneyPoint> moneyPoints,
-    List<Item> items) {
+    List<Item> items,
+    List<Item> others) {
 
   /** 그 주까지의 내 손익과 지수를 샀다면 냈을 손익(원, 받은 배당 포함). items 의 money 를 모두 더한 것이고 마지막 점은 그 합과 같다. */
   public record MoneyPoint(LocalDate date, BigDecimal profit, BigDecimal indexProfit) {}

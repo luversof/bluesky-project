@@ -225,9 +225,15 @@ public class KisStockPriceUpdateService {
         .findByTag(net.luversof.api.stock.service.analysis.StockAnalysisService.ANALYSIS_TAG)
         .forEach(tag -> monthlyDividendStockItemIds.add(tag.getStockItemId()));
 
-    UUID indexId = ensureComparisonIndex();
-    monthlyDividendStockItemIds.add(indexId);
-    listingDateByStockItemId.put(indexId, IndexComparisonService.INDEX_LISTING_DATE);
+    listingDateByStockItemId.put(
+        ensureComparisonIndex(
+            IndexComparisonService.INDEX_SYMBOL, IndexComparisonService.INDEX_NAME),
+        IndexComparisonService.INDEX_LISTING_DATE);
+    listingDateByStockItemId.put(
+        ensureComparisonIndex(
+            IndexComparisonService.PRICE_INDEX_SYMBOL, IndexComparisonService.PRICE_INDEX_NAME),
+        IndexComparisonService.PRICE_INDEX_FIRST_DATE);
+    monthlyDividendStockItemIds.addAll(listingDateByStockItemId.keySet());
 
     // Trade · Dividend 이력이 있거나, 보유 중이거나, 월배당 프로필 · 분석 대상인 종목이 갱신 대상
     Set<UUID> targetStockItemIds = new HashSet<>();
@@ -545,13 +551,13 @@ public class KisStockPriceUpdateService {
   }
 
   /** 지수 비교용 종목. 매매 원장 시트에 없는 종목이라 처음 한 번 만든다. */
-  private UUID ensureComparisonIndex() {
-    StockItem index = stockItemRepository.findBySymbol(IndexComparisonService.INDEX_SYMBOL);
+  private UUID ensureComparisonIndex(String symbol, String name) {
+    StockItem index = stockItemRepository.findBySymbol(symbol);
     if (index == null) {
       index = new StockItem();
       index.setMarket("KRX");
-      index.setSymbol(IndexComparisonService.INDEX_SYMBOL);
-      index.setName(IndexComparisonService.INDEX_NAME);
+      index.setSymbol(symbol);
+      index.setName(name);
       index = stockItemRepository.save(index);
     }
     return index.getId();

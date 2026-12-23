@@ -26,10 +26,12 @@ public class IndexComparisonController {
    * 보유 ETF 와 KOSPI200 비교
    *
    * @param userId 사용자
+   * @param dividends false 면 종목과 지수 모두 배당을 빼고 시세만 견준다
    * @return 연도별 · 기간별 총수익과 같은 돈으로 지수를 샀을 때의 결과. 지수 시세가 없으면 asOf 가 null
    */
   @GetMapping
-  public IndexComparisonResponse compare(@RequestParam UUID userId) {
-    return indexComparisonService.compare(userId);
+  public IndexComparisonResponse compare(
+      @RequestParam UUID userId, @RequestParam(defaultValue = "true") boolean dividends) {
+    return indexComparisonService.compare(userId, dividends);
   }
 }

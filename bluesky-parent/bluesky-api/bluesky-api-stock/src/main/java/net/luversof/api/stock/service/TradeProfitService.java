@@ -1065,7 +1065,7 @@ public class TradeProfitService {
           BigDecimal cogs =
               trade.getRealizedProfit() == null
                   ? averageCost(state.getTotalCost(), state.getRawQuantity(), q)
-                  : costOfGoodsSold(tradeSellAmount, tax, realProfit);
+                  : costOfGoodsSold(tradeSellAmount, tax, fee, realProfit);
 
           if (state.getQuantity().compareTo(BigDecimal.ZERO) > 0) {
             // 평가액에 들어 있던 주식을 판 것만 현금으로 센다(보유 없이 들어온 매도는 평가액에도 없었다).
@@ -1475,21 +1475,18 @@ public class TradeProfitService {
   /**
    * 매도로 빠져나가는 원가(COGS)를 증권사 기록 실현손익에서 역산한다.
    *
-   * <p>기록 실현손익의 정의는 {@code 매도금액 - 원가 - 세금} 이다 &mdash; <b>매도 수수료는 빼지 않는다.</b> 실측(사용자 매도 중 실현손익이 기록된
-   * 54 건 전부): 40 건이 이 정의와 1 원 이내로 일치했고, 수수료까지 뺀 정의와 일치한 건은 <b>0 건</b>이었다. 나머지 14 건은 증권사 평균단가가 앱의
-   * WMA 와 달라 어느 쪽과도 맞지 않는다.
-   *
-   * <p>그래서 매도 <i>실수령</i>(수수료까지 뺀 금액)에서 역산하면 COGS 가 매도 수수료만큼 작아지고, 그만큼 보유 원가가 부풀어 남는다. 실측 피해: 한 종목
-   * 보유 원가가 시계열과 종목별 표(WMA)에서 어긋났는데, 그 차이가 마지막 전량매도 이후의 <b>매도 수수료 합과 1 원 오차 없이 같았다</b> &mdash; 원인이
-   * 수수료라는 것을 그대로 보여 준다.
+   * <p>기록 실현손익의 정의는 {@code 매도금액 - 원가 - 세금 - 매도 수수료} 다(매수 수수료는 원가에 없다). 실측 2026-12-23: 매도 56 건 전부 이
+   * 정의와 2 원 이내, 합계 오차 0 원. 2026-10 까지 가져온 기록은 수수료를 빼지 않은 값이었다 &mdash; 기록의 정의가 바뀌면 이 식도 같이 바꿔야 한다.
+   * 어긋난 만큼이 마지막 전량매도 이후의 보유 원가에 쌓인다.
    *
    * @param sellAmount 매도금액(단가 x 수량, 수수료·세금 차감 전)
    * @param tax 매도 세금
+   * @param fee 매도 수수료
    * @param recordedProfit 증권사가 기록한 실현손익
    */
   static BigDecimal costOfGoodsSold(
-      BigDecimal sellAmount, BigDecimal tax, BigDecimal recordedProfit) {
-    return nz(sellAmount).subtract(nz(tax)).subtract(nz(recordedProfit));
+      BigDecimal sellAmount, BigDecimal tax, BigDecimal fee, BigDecimal recordedProfit) {
+    return nz(sellAmount).subtract(nz(tax)).subtract(nz(fee)).subtract(nz(recordedProfit));
   }
 
   /** 실현손익 기록이 없어 역산할 수 없는 매도의 원가: 평균단가 x 수량(AverageCostProfitCalculator 와 같다). */

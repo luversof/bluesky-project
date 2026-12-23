@@ -42,6 +42,12 @@ final class IndexComparisonCalculator {
   /** 날짜 -> 총수익 배수(첫날 1). 원주가를 넣는다 - 수정 종가에는 분배금이 이미 들어 있어 두 번 센다. */
   static NavigableMap<LocalDate, Double> totalReturn(
       List<StockDailyClosePrice> rawAsc, List<PayoutPoint> payouts) {
+    return totalReturn(rawAsc, payouts, true);
+  }
+
+  /** dividends 가 false 면 분배금을 세지 않는다. 지급 이력은 시작일을 정하는 데만 써서 두 비교가 같은 날부터 시작한다. */
+  static NavigableMap<LocalDate, Double> totalReturn(
+      List<StockDailyClosePrice> rawAsc, List<PayoutPoint> payouts, boolean dividends) {
     NavigableMap<LocalDate, Double> result = new TreeMap<>();
     if (rawAsc.isEmpty()) {
       return result;
@@ -55,7 +61,10 @@ final class IndexComparisonCalculator {
       }
       if (previous != null) {
         BigDecimal payout =
-            PeriodReturnCalculator.sumPayouts(payouts, previous.tradeDate(), price.tradeDate());
+            dividends
+                ? PeriodReturnCalculator.sumPayouts(
+                    payouts, previous.tradeDate(), price.tradeDate())
+                : BigDecimal.ZERO;
         factor *=
             price.closePrice().add(payout).doubleValue() / previous.closePrice().doubleValue();
       }
@@ -240,8 +249,11 @@ final class IndexComparisonCalculator {
         .toList();
   }
 
-  /** 고점에서 가장 많이 내린 폭(%, 0 이하). */
+  /** 고점에서 가장 많이 내린 폭(%, 0 이하). 자료가 없으면 null. */
   static BigDecimal maxDrawdownPct(NavigableMap<LocalDate, Double> series) {
+    if (series.isEmpty()) {
+      return null;
+    }
     double peak = 0;
     double worst = 0;
     for (double value : series.values()) {
@@ -251,8 +263,11 @@ final class IndexComparisonCalculator {
     return pct(worst);
   }
 
-  /** 고점에서 지금까지 내린 폭(%, 0 이하). */
+  /** 고점에서 지금까지 내린 폭(%, 0 이하). 자료가 없으면 null. */
   static BigDecimal currentDrawdownPct(NavigableMap<LocalDate, Double> series) {
+    if (series.isEmpty()) {
+      return null;
+    }
     double peak = series.values().stream().mapToDouble(Double::doubleValue).max().orElseThrow();
     return pct(series.lastEntry().getValue() / peak - 1);
   }
