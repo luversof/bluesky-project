@@ -7,9 +7,11 @@
 // 사용법: node archive-trees.mjs (parse-tree/parse-atlas-tree/tree-sprites 후)
 import fs from "node:fs";
 import path from "node:path";
-import { DATA_DIR, loadConfig } from "./paths.mjs";
+import { DATA_DIR, WORK_DIR, loadConfig } from "./paths.mjs";
 
-const patch = loadConfig().patch;
+// 저장소 config.json 은 실제 추출한 패치보다 옛 값일 수 있다 - 추출할 때 쓴 설정을 먼저 본다.
+const extracted = path.join(WORK_DIR, "config.json");
+const patch = (fs.existsSync(extracted) ? JSON.parse(fs.readFileSync(extracted, "utf8")) : loadConfig()).patch;
 if (!patch) {
 	console.warn("config.json 에 patch 가 없어 archive-trees 단계를 건너뜁니다.");
 	process.exit(0);
