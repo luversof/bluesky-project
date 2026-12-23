@@ -23,6 +23,10 @@ public final class StockIndexComparisonLabelUtil {
       case "COVERED_CALL" -> MessageUtil.getMessage("stock.indexComparison.kind.COVERED_CALL");
       case "REIT" -> MessageUtil.getMessage("stock.indexComparison.kind.REIT");
       case "OTHER" -> MessageUtil.getMessage("stock.indexComparison.kind.OTHER");
+      case "DOMESTIC" -> MessageUtil.getMessage("stock.indexComparison.kind.DOMESTIC");
+      case "SECTOR" -> MessageUtil.getMessage("stock.indexComparison.kind.SECTOR");
+      case "OVERSEAS" -> MessageUtil.getMessage("stock.indexComparison.kind.OVERSEAS");
+      case "SAFE" -> MessageUtil.getMessage("stock.indexComparison.kind.SAFE");
       default -> kind;
     };
   }

@@ -1022,6 +1022,7 @@ html.hide-amounts .amount-chart { filter: blur(15px); opacity: 0.3; user-select:
 .series-legend-all { border: 1px solid var(--color-base-300); }
 /* 처음에는 꺼 둔 계열의 목록. 펼치면 켠 것만 진하다 - 스물 가까운 이름에 모두 줄을 그으면 읽을 수 없다. */
 .series-legend-more { flex-basis: 100%; text-align: center; font-size: 0.75rem; }
+.series-legend-more:not([open]) { flex-basis: auto; }
 .series-legend-more summary { display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0.125rem 0.5rem; border-radius: var(--radius-selector); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .series-legend-more summary:hover { background-color: var(--color-base-200); }
 .series-legend-more button[aria-pressed="false"] { text-decoration: none; }
@@ -1055,8 +1056,9 @@ html.hide-amounts .amount-chart { filter: blur(15px); opacity: 0.3; user-select:
 .range-bar-dates strong { font-size: 0.875rem; color: var(--color-base-content); }
 @media print { .range-bar-track { display: none; } }
 
-/* 지수 비교 수익률 표의 보유하지 않은 종목 줄. 표 위 스위치를 켜야 보인다. */
-.card:not(:has([data-other-rows-toggle]:checked)) [data-other-row] {
+/* 지수 비교 수익률 표의 보유하지 않은 종목 · 시장 ETF 줄. 표 위 스위치를 켜야 보인다. */
+.card:not(:has([data-other-rows-toggle]:checked)) [data-other-row],
+.card:not(:has([data-market-rows-toggle]:checked)) [data-market-row] {
 	display: none;
 }
 

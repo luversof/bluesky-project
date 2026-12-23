@@ -964,8 +964,9 @@ StockCharts.donutLegendHtml = donutLegendHtml;
 
 interface SeriesChartData {
 	labels: string[];
+	/** group: off 계열을 넣을 접힌 목록의 이름. 없으면 data-legend-more 목록이다. */
 	/** off: 견줄 수 있지만 처음에는 꺼 두는 계열. 범례의 접힌 목록에 들어가고, 켠 것은 이 브라우저가 기억한다(appendSeriesLegend). */
-	series: { label: string; values: any[]; type: "bar" | "line"; dashed?: boolean; off?: boolean; color?: number; colors?: number[] }[];
+	series: { label: string; values: any[]; type: "bar" | "line"; dashed?: boolean; off?: boolean; group?: string; color?: number; colors?: number[] }[];
 	/** 막대끼리 쌓기(선은 따로). */
 	stacked?: boolean;
 	/** 값이 % - 축 · 툴팁. */
@@ -1142,7 +1143,7 @@ const focusLinePlugin = {
  * 계열이 많은 차트의 범례를 그림 밖에 단추로 둔다. 그림 안 범례는 좁은 화면에서 네 개만 남기고 잘려(COMPACT_LEGEND_ITEMS)
  * 어느 선이 무엇인지 알 수 없고, 넓은 화면에서도 그래프 자리를 먹는다. 누르면 켜고 끄고, 올리면 그 계열을 또렷하게 한다.
  * canvas 에 data-legend-none · data-legend-all 을 주면 한 번에 끄고 켜는 단추가 붙는다 - 첫 계열(기준)은 남겨, 아홉 중 하나만 견줄 때 일곱 번 끄지 않는다.
- * off 계열은 data-legend-more 이름의 접힌 목록에 둔다. 한 번에 켜는 단추는 이 계열을 켜지 않는다.
+ * off 계열은 접힌 목록에 둔다 - group 이 있으면 그 이름의 목록, 없으면 data-legend-more 이름의 목록이다. 한 번에 켜는 단추는 이 계열을 켜지 않는다.
  */
 function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, text: DOMStringMap): HTMLButtonElement[] {
 	while (box.nextElementSibling?.matches(".series-legend, .range-bar")) box.nextElementSibling.remove();
@@ -1150,9 +1151,17 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 	legend.className = "series-legend";
 	const all = document.createElement("button");
 	const items: HTMLButtonElement[] = [];
-	const more = document.createElement("details");
-	more.className = "series-legend-more";
-	more.appendChild(document.createElement("summary")).textContent = text.legendMore ?? "";
+	const folded = new Map<string, HTMLDetailsElement>();
+	const foldedList = (name: string) => {
+		let more = folded.get(name);
+		if (!more) {
+			more = document.createElement("details");
+			more.className = "series-legend-more";
+			more.appendChild(document.createElement("summary")).textContent = name;
+			folded.set(name, more);
+		}
+		return more;
+	};
 	const show = (i: number, on: boolean) => {
 		chart.setDatasetVisibility(i, on);
 		items[i].setAttribute("aria-pressed", String(on));
@@ -1169,10 +1178,11 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 		const button = document.createElement("button");
 		button.type = "button";
 		const shown = chart.isDatasetVisible(i);
-		const { off, dashed, color } = data.series[i];
+		const { off, dashed, color, group } = data.series[i];
+		const home = off ? foldedList(group || text.legendMore || "") : legend;
 		const ink = paletteColor(color ?? i);
 		button.setAttribute("aria-pressed", String(shown));
-		if (off && shown) more.open = true;
+		if (home instanceof HTMLDetailsElement && shown) home.open = true;
 		const swatch = document.createElement("span");
 		swatch.className = ds.type === "line" ? "series-legend-line" : "series-legend-box";
 		swatch.style.background = dashed ? `repeating-linear-gradient(90deg, ${ink} 0 4px, transparent 4px 6px)` : ink;
@@ -1190,9 +1200,9 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 		button.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") focus(true); });
 		button.addEventListener("pointerleave", () => focus(false));
 		items.push(button);
-		(off ? more : legend).appendChild(button);
+		home.appendChild(button);
 	});
-	if (data.series.some((x) => x.off)) legend.appendChild(more);
+	legend.append(...folded.values());
 	if (text.legendNone) {
 		all.type = "button";
 		all.className = "series-legend-all";

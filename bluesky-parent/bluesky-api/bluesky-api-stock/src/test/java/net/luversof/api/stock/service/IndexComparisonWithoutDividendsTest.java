@@ -118,6 +118,36 @@ class IndexComparisonWithoutDividendsTest {
     assertThat(without.indexTotalReturnPct()).isEqualByComparingTo("20");
   }
 
+  /** 시장 ETF 는 분배금 이력이 없어 배당을 더한 값은 수정 종가, 뺀 값은 원주가로 센다. */
+  @Test
+  void 시장_ETF_는_수정_종가와_원주가로_센다() {
+    prices(List.of(price(priceIndex, "2025-01-02", 100), price(priceIndex, "2025-03-03", 120)));
+    MarketEtf first = MarketEtf.ALL.get(0);
+    StockItem market = item("견본 시장");
+    market.setSymbol(first.symbol());
+    when(stockItemRepository.findBySymbolIn(any())).thenReturn(List.of(market));
+    when(stockPriceService.getAdjustedClosePricesForItems(
+            market.getId().toString(), MarketEtf.FIRST_DATE))
+        .thenReturn(
+            Map.of(
+                market.getId(),
+                List.of(price(market, "2025-01-02", 90), price(market, "2025-03-03", 99))));
+    when(stockPriceService.getRawClosePricesForItems(
+            market.getId().toString(), MarketEtf.FIRST_DATE))
+        .thenReturn(
+            Map.of(
+                market.getId(),
+                List.of(price(market, "2025-01-02", 100), price(market, "2025-03-03", 99))));
+
+    var with = service.compare(userId, true).markets();
+    var without = service.compare(userId, false).markets();
+
+    assertThat(with).hasSize(1);
+    assertThat(with.get(0).kind()).isEqualTo(first.kind());
+    assertThat(with.get(0).totalReturnPct()).isEqualByComparingTo("10");
+    assertThat(without.get(0).totalReturnPct()).isEqualByComparingTo("-1");
+  }
+
   @Test
   void 지수_시세가_첫_매수보다_늦게_시작하면_비교하지_않는다() {
     prices(List.of(price(priceIndex, "2025-02-03", 100), price(priceIndex, "2025-03-03", 120)));

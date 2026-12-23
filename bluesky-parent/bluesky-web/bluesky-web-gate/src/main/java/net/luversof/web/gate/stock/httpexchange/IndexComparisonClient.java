@@ -25,7 +25,8 @@ public interface IndexComparisonClient {
       List<Point> indexPoints,
       List<MoneyPoint> moneyPoints,
       List<Item> items,
-      List<Item> others) {}
+      List<Item> others,
+      List<Item> markets) {}
 
   record MoneyPoint(LocalDate date, BigDecimal profit, BigDecimal indexProfit) {}
 

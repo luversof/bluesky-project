@@ -21,6 +21,7 @@ import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
 import net.luversof.web.gate.stock.service.IndexComparisonViewSupport;
 import net.luversof.web.gate.stock.support.StockViewSupport;
+import net.luversof.web.gate.stock.util.StockIndexComparisonLabelUtil;
 import tools.jackson.databind.json.JsonMapper;
 
 /** 지수 비교: 보유 커버드콜 · 리츠 ETF 가 KOSPI200 보다 나았는지(사용자 요청 2026-12-21). */
@@ -66,7 +67,16 @@ public class StockIndexComparisonViewController {
         String indexLabel = StockViewSupport.msg("stock.indexComparison.index");
         model.addAttribute("groups", indexComparisonViewSupport.groups(comparison));
         model.addAttribute("years", indexComparisonViewSupport.years(comparison));
-        model.addAttribute("trend", indexComparisonViewSupport.trendChart(comparison, indexLabel));
+        model.addAttribute(
+            "trend",
+            indexComparisonViewSupport.trendChart(
+                comparison,
+                indexLabel,
+                (kind, count) ->
+                    StockViewSupport.msg(
+                        "stock.indexComparison.trend.market",
+                        StockIndexComparisonLabelUtil.kind(kind),
+                        count)));
       }
     } catch (RuntimeException e) {
       log.warn("index comparison load failed", e);

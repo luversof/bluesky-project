@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.TreeMap;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -334,7 +335,8 @@ public class IndexComparisonViewSupport {
   }
 
   /** 가장 긴 기간만큼의 지수와 종목 값(상장 전은 null). 가장 짧은 기간도 덮지 못하면 null. */
-  public TrendChart trendChart(Comparison comparison, String indexLabel) {
+  public TrendChart trendChart(
+      Comparison comparison, String indexLabel, BiFunction<String, Integer, String> marketLabel) {
     NavigableMap<LocalDate, BigDecimal> index = byDate(comparison.indexPoints());
     Map<Integer, LocalDate> starts = new LinkedHashMap<>();
     for (int months : CHART_MONTHS) {
@@ -356,22 +358,17 @@ public class IndexComparisonViewSupport {
     }
     // 보유하지 않은 종목은 점선이고 처음에는 꺼 둔다. 색은 지수(0)를 빼고 밝은 여덟 색을 돌려 쓴다(10 번부터는 어두워 다크에서 묻힌다)
     for (int i = 0; i < comparison.others().size(); i++) {
-      Item item = comparison.others().get(i);
-      series.add(
-          Map.of(
-              "color",
-              1 + i % 8,
-              "dashed",
-              true,
-              "label",
-              item.name(),
-              "off",
-              true,
-              "type",
-              "line",
-              "values",
-              valuesOn(byDate(item.points()), dates)));
+      series.add(offSeries(comparison.others().get(i), i, dates, ""));
     }
+    // 시장 ETF 는 묶음마다 범례의 접힌 목록 하나에 둔다
+    Map<String, List<Item>> markets =
+        comparison.markets().stream()
+            .collect(Collectors.groupingBy(Item::kind, LinkedHashMap::new, Collectors.toList()));
+    markets.forEach((kind, items) -> {
+      for (int i = 0; i < items.size(); i++) {
+        series.add(offSeries(items.get(i), i, dates, marketLabel.apply(kind, items.size())));
+      }
+    });
     LocalDate start = starts.getOrDefault(DEFAULT_CHART_MONTHS, dates.get(0));
     return new TrendChart(
         Map.of(
@@ -385,6 +382,26 @@ public class IndexComparisonViewSupport {
             start.toString()),
         start,
         starts);
+  }
+
+  /** 처음에는 꺼 둔 점선. group 이 비면 범례의 "보유하지 않은 ETF" 목록에 든다. */
+  private static Map<String, Object> offSeries(
+      Item item, int order, List<LocalDate> dates, String group) {
+    return Map.of(
+        "color",
+        1 + order % 8,
+        "dashed",
+        true,
+        "group",
+        group,
+        "label",
+        item.name(),
+        "off",
+        true,
+        "type",
+        "line",
+        "values",
+        valuesOn(byDate(item.points()), dates));
   }
 
   private static List<BigDecimal> valuesOn(

@@ -83,7 +83,8 @@ public class IndexComparisonService {
   private static final ZoneId MARKET_ZONE_ID = ZoneId.of("Asia/Seoul");
 
   private static final IndexComparisonResponse EMPTY =
-      new IndexComparisonResponse(null, List.of(), List.of(), List.of(), List.of(), List.of());
+      new IndexComparisonResponse(
+          null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
   @Autowired private AccountRepository accountRepository;
 
@@ -286,7 +287,72 @@ public class IndexComparisonService {
         IndexComparisonCalculator.chartPoints(indexSeries, asOf, PERIOD_MONTHS),
         moneyPoints(positions, indexSeries),
         items,
-        others);
+        others,
+        markets(dividends, indexSeries, longIndexSeries, asOf));
+  }
+
+  /**
+   * 시장 ETF 의 수익률. 분배금 이력이 없어 총수익은 수정 종가로 센다 - 분배락만큼 앞 시세가 깎여 있어 분배금을 다시 투자한 값과 같다. 분배락 뒤에 앞 시세를 다시
+   * 받는 일은 시세 갱신이 한다(KisStockPriceUpdateService).
+   */
+  private List<IndexComparisonResponse.Item> markets(
+      boolean dividends,
+      NavigableMap<LocalDate, Double> indexSeries,
+      NavigableMap<LocalDate, Double> longIndexSeries,
+      LocalDate asOf) {
+    Map<String, UUID> ids =
+        stockItemRepository
+            .findBySymbolIn(MarketEtf.ALL.stream().map(MarketEtf::symbol).toList())
+            .stream()
+            .collect(Collectors.toMap(StockItem::getSymbol, StockItem::getId));
+    if (ids.isEmpty()) {
+      return List.of();
+    }
+    String joined = StockIds.joinOrNull(Set.copyOf(ids.values()));
+    Map<UUID, List<StockDailyClosePrice>> prices =
+        dividends
+            ? stockPriceService.getAdjustedClosePricesForItems(joined, MarketEtf.FIRST_DATE)
+            : stockPriceService.getRawClosePricesForItems(joined, MarketEtf.FIRST_DATE);
+    List<IndexComparisonResponse.Item> result = new ArrayList<>();
+    for (MarketEtf etf : MarketEtf.ALL) {
+      UUID id = ids.get(etf.symbol());
+      if (id == null) {
+        continue;
+      }
+      NavigableMap<LocalDate, Double> series =
+          IndexComparisonCalculator.totalReturn(prices.getOrDefault(id, List.of()), List.of());
+      if (series.isEmpty() || series.firstKey().isAfter(asOf)) {
+        continue;
+      }
+      LocalDate start = series.firstKey();
+      result.add(
+          new IndexComparisonResponse.Item(
+              etf.symbol(),
+              etf.name(),
+              etf.kind(),
+              start,
+              IndexComparisonCalculator.returnPct(series, start, asOf),
+              IndexComparisonCalculator.returnPct(longIndexSeries, start, asOf),
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              IndexComparisonCalculator.years(series, indexSeries, (from, to) -> null),
+              IndexComparisonCalculator.periods(
+                  series, longIndexSeries, asOf, PERIOD_MONTHS, (from, to) -> null),
+              IndexComparisonCalculator.chartPoints(series, asOf, PERIOD_MONTHS),
+              null));
+    }
+    return result;
   }
 
   /** 처음 산 주부터 주마다, 그때까지의 내 손익과 지수를 샀다면 냈을 손익. */

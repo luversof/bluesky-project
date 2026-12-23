@@ -54,6 +54,7 @@ class IndexComparisonViewSupportTest {
             List.of(),
             List.of(),
             List.of(item),
+            List.of(),
             List.of());
 
     assertThat(IndexComparisonViewSupport.indexYearCells(comparison, List.of(2024, 2023, 2022)))
@@ -135,9 +136,10 @@ class IndexComparisonViewSupportTest {
             List.of(point("2024-06-28", "100"), point("2024-12-27", "150")),
             List.of(),
             List.of(old, late),
+            List.of(),
             List.of());
 
-    var trend = support.trendChart(comparison, "지수");
+    var trend = support.trendChart(comparison, "지수", (kind, count) -> kind + count);
 
     assertThat(values(trend.data(), 0))
         .containsExactly(new BigDecimal("100"), new BigDecimal("150"));
@@ -157,8 +159,11 @@ class IndexComparisonViewSupportTest {
             comparison.indexPoints(),
             List.of(),
             List.of(old),
-            List.of(late));
-    var series = (List<?>) support.trendChart(withOther, "지수").data().get("series");
+            List.of(late),
+            List.of());
+    var series =
+        (List<?>)
+            support.trendChart(withOther, "지수", (kind, count) -> kind + count).data().get("series");
     assertThat(series).hasSize(3);
     assertThat(series.get(1)).asInstanceOf(InstanceOfAssertFactories.MAP).doesNotContainKey("off");
     assertThat(series.get(2))
@@ -168,6 +173,27 @@ class IndexComparisonViewSupportTest {
         .containsEntry("dashed", true)
         .containsEntry("color", 1);
 
+    // 시장 ETF 는 묶음 이름을 달고 맨 뒤에 꺼진 채 온다
+    var withMarket =
+        new Comparison(
+            comparison.asOf(),
+            List.of(),
+            comparison.indexPoints(),
+            List.of(),
+            List.of(old),
+            List.of(),
+            List.of(late));
+    var marketSeries =
+        (List<?>)
+            support
+                .trendChart(withMarket, "지수", (kind, count) -> "묶음" + count)
+                .data()
+                .get("series");
+    assertThat(marketSeries.get(2))
+        .asInstanceOf(InstanceOfAssertFactories.MAP)
+        .containsEntry("off", true)
+        .containsEntry("group", "묶음1");
+
     var tooNew =
         new Comparison(
             comparison.asOf(),
@@ -175,8 +201,9 @@ class IndexComparisonViewSupportTest {
             List.of(point("2024-12-27", "150")),
             List.of(),
             List.of(),
+            List.of(),
             List.of());
-    assertThat(support.trendChart(tooNew, "지수")).isNull();
+    assertThat(support.trendChart(tooNew, "지수", (kind, count) -> kind + count)).isNull();
   }
 
   @Test
@@ -216,7 +243,13 @@ class IndexComparisonViewSupportTest {
 
   private static Comparison money(MoneyPoint... points) {
     return new Comparison(
-        LocalDate.parse("2024-12-31"), List.of(), List.of(), List.of(points), List.of(), List.of());
+        LocalDate.parse("2024-12-31"),
+        List.of(),
+        List.of(),
+        List.of(points),
+        List.of(),
+        List.of(),
+        List.of());
   }
 
   @Test
@@ -231,6 +264,7 @@ class IndexComparisonViewSupportTest {
                 List.of(),
                 List.of(),
                 List.of(a, b),
+                List.of(),
                 List.of()));
 
     assertThat(groups).singleElement();
@@ -266,13 +300,15 @@ class IndexComparisonViewSupportTest {
     assertThat(
             support.dividendEffect(
                 comparison("2020-01-03", included),
-                new Comparison(null, List.of(), List.of(), List.of(), List.of(), List.of())))
+                new Comparison(
+                    null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of())))
         .isNull();
     assertThat(
             support.dividendEffect(
                 comparison("2020-01-03", included),
                 new Comparison(
                     LocalDate.parse("2024-12-30"),
+                    List.of(),
                     List.of(),
                     List.of(),
                     List.of(),
@@ -299,6 +335,7 @@ class IndexComparisonViewSupportTest {
         List.of(point(indexFrom, "100")),
         List.of(),
         List.of(item),
+        List.of(),
         List.of());
   }
 

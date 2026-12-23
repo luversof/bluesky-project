@@ -46,6 +46,7 @@ import net.luversof.api.stock.repository.StockItemRepository;
 import net.luversof.api.stock.repository.StockPriceHistoryRepository;
 import net.luversof.api.stock.repository.TradeRepository;
 import net.luversof.api.stock.service.IndexComparisonService;
+import net.luversof.api.stock.service.MarketEtf;
 import net.luversof.api.stock.service.kis.dto.KisDailyPriceItem;
 import net.luversof.api.stock.service.kis.dto.KisDailyPriceResponse;
 import net.luversof.api.stock.util.StockIds;
@@ -242,6 +243,13 @@ public class KisStockPriceUpdateService {
         ensureComparisonIndex(
             IndexComparisonService.PRICE_INDEX_SYMBOL, IndexComparisonService.PRICE_INDEX_NAME),
         IndexComparisonService.PRICE_INDEX_FIRST_DATE);
+    Set<UUID> marketEtfIds = new HashSet<>();
+    for (MarketEtf etf : MarketEtf.ALL) {
+      UUID id = ensureComparisonIndex(etf.symbol(), etf.name());
+      marketEtfIds.add(id);
+      // 월배당 목록에도 있는 종목이면 상장일부터 받던 것을 줄이지 않는다
+      listingDateByStockItemId.merge(id, etf.firstDate(), this::getMin);
+    }
     monthlyDividendStockItemIds.addAll(listingDateByStockItemId.keySet());
 
     // Trade · Dividend 이력이 있거나, 보유 중이거나, 월배당 프로필 · 분석 대상인 종목이 갱신 대상
@@ -314,8 +322,10 @@ public class KisStockPriceUpdateService {
 
         // dbMin 이전에 가져와야할 과거 데이터가 있는 경우 - 상장 전이라 없다고 확인된 구간은 다시 부르지 않는다.
         if (shouldBackfill(minDate, dbMin, noHistoryBefore.get(stockItemId))) {
+          // 시장 ETF 는 수정 종가로 총수익을 센다 - 전에 받아 둔 뒤쪽과 배율이 다르면 안 되므로 뒤쪽까지 함께 다시 받는다
+          LocalDate backfillEnd = marketEtfIds.contains(stockItemId) ? dbMax : dbMin.minusDays(1);
           if (!fetchRangesInBlocks(
-              config, stockItemId, stockItem.getSymbol(), minDate, dbMin.minusDays(1))) {
+              config, stockItemId, stockItem.getSymbol(), minDate, backfillEnd)) {
             symbolSucceeded = false;
           } else {
             LocalDate firstAfter =
@@ -328,6 +338,16 @@ public class KisStockPriceUpdateService {
               noHistoryBefore.put(stockItemId, dbMin);
             }
           }
+        }
+
+        if (marketEtfIds.contains(stockItemId)
+            && !refetchWhenRescaled(config, stockItem, minDate, dbMax, today)) {
+          // 최근 며칠만 새 배율로 덮으면 다음 실행이 배율이 바뀐 것을 알아보지 못한다 - 이 종목은 통째로 다음에 다시 한다
+          failedSymbols.add(stockItem.getSymbol());
+          if (listener != null) {
+            listener.onProgress(targetSymbolCount, plannedSymbolCount);
+          }
+          continue;
         }
 
         // 과거 보정(refreshTargetDates)과 전진 갱신(dbMax+1 ~ today)을 하나의 구간 집합으로 모은다.
@@ -375,6 +395,59 @@ public class KisStockPriceUpdateService {
           failedSymbols);
     }
     return new PriceHistoryUpdateResult(targetSymbolCount, List.copyOf(failedSymbols));
+  }
+
+  /**
+   * 분배락 · 분할이 생기면 KIS 가 그 앞의 수정 종가를 모두 바꾼다. 이미 굳은 날(일주일 전) 하루를 다시 물어 값이 다르면 처음부터 다시 받는다. 하루씩 이어 받기만
+   * 하면 그동안의 분배금이 수익률에서 빠진다(실측 2026-12-24: 한 ETF 의 2 년 배수 1.97, 분배금을 더하면 2.13).
+   *
+   * @return 받지 못했으면 false. 오래된 날부터 받다가 실패하면 멈춰, 물어본 날이 옛 값으로 남고 다음 실행이 다시 받는다
+   */
+  private boolean refetchWhenRescaled(
+      OpenApiConfig config,
+      StockItem stockItem,
+      LocalDate minDate,
+      LocalDate dbMax,
+      LocalDate today) {
+    if (config == null) {
+      return false;
+    }
+    LocalDate settled = getMin(dbMax, today.minusDays(RECENT_REFRESH_DAYS));
+    StockPriceHistory probe =
+        stockPriceHistoryRepository
+            .findByStockItemIdAndTradeDateBetween(stockItem.getId(), settled.minusDays(14), settled)
+            .stream()
+            .max(Comparator.comparing(StockPriceHistory::getTradeDate))
+            .orElse(null);
+    if (probe == null) {
+      return true;
+    }
+    try {
+      LocalDate day = probe.getTradeDate();
+      boolean rescaled =
+          fetchDailyPrices(config, stockItem.getSymbol(), day, day, "0").stream()
+              .filter(item -> KIS_DATE.format(day).equals(item.getStck_bsop_date()))
+              .anyMatch(item ->
+                  new BigDecimal(item.getStck_clpr()).compareTo(probe.getClosePrice()) != 0);
+      Thread.sleep(KIS_CALL_INTERVAL_MS);
+      if (!rescaled) {
+        return true;
+      }
+      log.info("adjusted prices rescaled - refetching {} from {}", stockItem.getSymbol(), minDate);
+      for (DateRange block : splitIntoBlocks(List.of(new DateRange(minDate, dbMax)))) {
+        if (!fetchRangesInBlocks(
+            config, stockItem.getId(), stockItem.getSymbol(), block.start(), block.end())) {
+          return false;
+        }
+      }
+      return true;
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      return false;
+    } catch (RuntimeException e) {
+      log.warn("rescale check failed: {} - {}", stockItem.getSymbol(), e.getMessage());
+      return false;
+    }
   }
 
   /** 조회 구간 [start, end] (양끝 포함). */

@@ -7,6 +7,7 @@
 @import net.luversof.web.gate.stock.service.IndexComparisonViewSupport.ReturnCell
 @import net.luversof.web.gate.stock.support.StockViewSupport
 @import net.luversof.web.gate.stock.util.StockFormatUtil
+@import net.luversof.web.gate.stock.util.StockIndexComparisonLabelUtil
 
 <%-- 배당 단추의 이름. 기간별 · 연도별 표가 한 화면에 함께 있어 서로 달라야 한다 --%>
 @param String key
@@ -18,6 +19,8 @@
 @param List<Item> items
 <%-- 보유하지 않은 종목. 표 위 스위치를 켜야 보인다 --%>
 @param List<Item> others = List.of()
+<%-- 시장 · 업종 · 해외 · 채권 ETF. 표 위 스위치로 끈다. 시세 · 배당으로 나눈 값이 없어 그 줄도 없다 --%>
+@param List<Item> markets = List.of()
 <%-- 종목의 열마다 한 칸. 이력이 없는 칸은 null --%>
 @param Function<Item, List<ReturnCell>> cellsOf
 @param String note = null
@@ -27,10 +30,11 @@
 !{Function<BigDecimal, String> pct = v -> v == null ? "-" : StockFormatUtil.signedPct(v.doubleValue(), 1);}
 !{String detailHead = "sticky left-0 z-1 bg-base-100 whitespace-nowrap py-1 pl-6 text-xs font-normal text-base-content/60";}
 !{String detailCell = "whitespace-nowrap py-1 text-right text-xs tabular-nums text-base-content/60";}
-!{List<Item> allItems = Stream.concat(items.stream(), others.stream()).toList();}
+!{List<Item> allItems = Stream.of(items, others, markets).flatMap(List::stream).toList();}
 <%-- 지수 비교 수익률 표: 종목마다 한 줄(수익률, 그 아래 코스피200 과의 차이). 전에는 종목마다 일곱 줄이라 표 하나가 두 화면이었다(2026-12-22).
      손익 색은 차이에만 쓴다: 수익률 자체를 색칠하면 지수에 진 종목도 빨갛게 보여 이긴 것으로 읽힌다(2026-12-21 사용자) --%>
 @template._components.ui.tableCard(title = title, help = help, actions = @`@if(!others.isEmpty())<label class="label cursor-pointer gap-2 text-xs text-base-content/70"><input type="checkbox" class="toggle toggle-xs" data-persist-checked="indexReturnOthers" data-other-rows-toggle>${MessageUtil.getMessage("stock.indexComparison.returns.others")}</label>@endif
+	@if(!markets.isEmpty())<label class="label cursor-pointer gap-2 text-xs text-base-content/70"><input type="checkbox" class="toggle toggle-xs" checked data-persist-checked="indexReturnMarkets" data-market-rows-toggle>${MessageUtil.getMessage("stock.indexComparison.returns.markets")}</label>@endif
 	@if(dividends)@template.stock.fragments.returnDetailToggle()@endif
 	@template.stock.fragments.dividendSwitch(dividends = dividends, key = key)`, bodyClass = "p-4", cssClass = "", note = note,
 	intro = @`<p class="mb-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.indexComparison.returns.legend")}</p>`,
@@ -49,10 +53,11 @@
 	@for(Item item : allItems)
 		!{List<ReturnCell> cells = cellsOf.apply(item);}
 		!{boolean held = item.money() != null;}
-		<tr data-other-row="${held ? null : ""}">
+		!{boolean market = markets.contains(item);}
+		<tr data-other-row="${held || market ? null : ""}" data-market-row="${market ? "" : null}">
 			<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">
 				<div>${item.name()}</div>
-				<div class="text-xs text-base-content/60">@if(!held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.not.held")} · @endif${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</div>
+				<div class="text-xs text-base-content/60">@if(market)${StockIndexComparisonLabelUtil.kind(item.kind())} · @elseif(!held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.not.held")} · @endif${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</div>
 			</th>
 			@for(ReturnCell cell : cells)
 				<td class="whitespace-nowrap text-right tabular-nums">
@@ -65,7 +70,7 @@
 				</td>
 			@endfor
 		</tr>
-		@if(dividends)
+		@if(dividends && !market)
 		<tr class="border-b-0" data-other-row="${held ? null : ""}" data-row-detail hidden>
 			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.price")}</th>
 			@for(ReturnCell cell : cells)

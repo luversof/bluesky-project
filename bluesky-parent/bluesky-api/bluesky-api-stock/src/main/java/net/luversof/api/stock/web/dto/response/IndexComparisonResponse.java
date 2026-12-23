@@ -9,6 +9,7 @@ import java.util.List;
  *
  * @param asOf 지수의 마지막 시세일. 지수 시세가 아직 없으면 null
  * @param others 월배당 목록에 있지만 지금 보유하지 않은 종목. 내 돈이 없어 money 는 null
+ * @param markets 견줄 시장 · 업종 · 해외 · 채권 ETF. 수익률과 차트 점만 있고 나머지는 null
  */
 public record IndexComparisonResponse(
     LocalDate asOf,
@@ -16,7 +17,8 @@ public record IndexComparisonResponse(
     List<Point> indexPoints,
     List<MoneyPoint> moneyPoints,
     List<Item> items,
-    List<Item> others) {
+    List<Item> others,
+    List<Item> markets) {
 
   /** 그 주까지의 내 손익과 지수를 샀다면 냈을 손익(원, 받은 배당 포함). items 의 money 를 모두 더한 것이고 마지막 점은 그 합과 같다. */
   public record MoneyPoint(LocalDate date, BigDecimal profit, BigDecimal indexProfit) {}

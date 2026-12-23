@@ -196,6 +196,7 @@
 							indexCells = IndexComparisonViewSupport.indexPeriodCells(comparison, IndexComparisonViewSupport.PERIOD_MONTHS),
 							items = comparison.items(),
 							others = comparison.others(),
+							markets = comparison.markets(),
 							cellsOf = item -> IndexComparisonViewSupport.periodCells(item, IndexComparisonViewSupport.PERIOD_MONTHS))
 					</div>
 					<div id="indexReturns-year" role="tabpanel" data-panel-group="indexReturns" data-panel="year" class="hidden">
@@ -208,6 +209,7 @@
 							indexCells = IndexComparisonViewSupport.indexYearCells(comparison, years),
 							items = comparison.items(),
 							others = comparison.others(),
+							markets = comparison.markets(),
 							cellsOf = item -> IndexComparisonViewSupport.yearCells(item, years),
 							note = MessageUtil.getMessage("stock.indexComparison.year.note"))
 					</div>

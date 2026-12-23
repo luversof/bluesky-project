@@ -53,7 +53,7 @@ class EtfCheckSupportTest {
 
   private static List<EtfCheck> check(List<Item> held, List<Item> others) {
     return EtfCheckSupport.check(
-        new Comparison(null, List.of(), List.of(), List.of(), held, others));
+        new Comparison(null, List.of(), List.of(), List.of(), held, others, List.of()));
   }
 
   @Test
@@ -107,7 +107,8 @@ class EtfCheckSupportTest {
                 List.of(),
                 List.of(),
                 List.of(item("MINE", "REIT", "10", null)),
-                List.of(item("OTHER", "REIT", "-3", null))));
+                List.of(item("OTHER", "REIT", "-3", null)),
+                List.of()));
 
     assertThat(bySymbol.get("MINE").verdict()).isEqualTo(Verdict.GOOD);
     assertThat(bySymbol.get("OTHER").verdict()).isEqualTo(Verdict.CHECK);

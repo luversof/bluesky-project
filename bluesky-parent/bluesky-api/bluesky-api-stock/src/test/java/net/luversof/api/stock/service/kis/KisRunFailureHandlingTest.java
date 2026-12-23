@@ -135,6 +135,78 @@ class KisRunFailureHandlingTest {
         .updateRawClosePrice(item.getId(), day, new BigDecimal("1000"));
   }
 
+  /** 하루씩 이어 받기만 하면 분배락 앞의 수정 종가가 옛 배율로 남아 시장 ETF 의 수익률에서 분배금이 빠진다. */
+  @Test
+  void 시장_ETF_는_굳은_날의_수정_종가가_바뀌면_첫날부터_다시_받는다() {
+    assertThat(시장_ETF_요청("990")).anyMatch(url -> url.contains("DATE_1=20161201"));
+    assertThat(시장_ETF_요청("1000")).noneMatch(url -> url.contains("DATE_1=20161201"));
+  }
+
+  /** 굳은 날 저장된 종가가 1000 일 때 KIS 가 closeNow 를 주면 나가는 요청 주소. */
+  private List<String> 시장_ETF_요청(String closeNow) {
+    org.mockito.Mockito.clearInvocations(kisRestTemplate);
+    var etf = net.luversof.api.stock.service.MarketEtf.ALL.get(0);
+    StockItem item = stockItem(etf.symbol());
+    java.time.LocalDate today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Seoul"));
+    java.time.LocalDate settled = today.minusDays(10);
+    when(stockItemRepository.findBySymbol(any())).thenReturn(stockItem("000002"));
+    when(stockItemRepository.findBySymbol(etf.symbol())).thenReturn(item);
+    when(stockItemRepository.findAllById(any())).thenReturn(List.of(item));
+    when(stockPriceHistoryRepository.findTopByStockItemIdOrderByTradeDateAsc(any()))
+        .thenReturn(Optional.of(history(item, etf.firstDate())));
+    when(stockPriceHistoryRepository.findTopByStockItemIdOrderByTradeDateDesc(any()))
+        .thenReturn(Optional.of(history(item, today.minusDays(1))));
+    when(stockPriceHistoryRepository.findByStockItemIdAndTradeDateBetween(any(), any(), any()))
+        .thenReturn(List.of(history(item, settled)));
+    when(kisAuthService.getValidConfig(any()))
+        .thenReturn(new net.luversof.api.stock.domain.OpenApiConfig());
+    KisDailyPriceItem price = new KisDailyPriceItem();
+    price.setStck_bsop_date(settled.format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE));
+    price.setStck_oprc(closeNow);
+    price.setStck_hgpr(closeNow);
+    price.setStck_lwpr(closeNow);
+    price.setStck_clpr(closeNow);
+    price.setAcml_vol("1");
+    KisDailyPriceResponse once = new KisDailyPriceResponse();
+    once.setRt_cd("0");
+    once.setOutput2(List.of(price));
+    KisDailyPriceResponse empty = new KisDailyPriceResponse();
+    empty.setRt_cd("0");
+    empty.setOutput2(List.of());
+    when(kisRestTemplate.exchange(
+            org.mockito.ArgumentMatchers.anyString(),
+            any(),
+            any(),
+            org.mockito.ArgumentMatchers.<Class<KisDailyPriceResponse>>any()))
+        .thenReturn(
+            org.springframework.http.ResponseEntity.ok(once),
+            org.springframework.http.ResponseEntity.ok(empty));
+
+    kisStockPriceUpdateService.updatePriceHistory(UUID.randomUUID(), etf.symbol());
+
+    var urls = org.mockito.ArgumentCaptor.forClass(String.class);
+    verify(kisRestTemplate, org.mockito.Mockito.atLeastOnce())
+        .exchange(
+            urls.capture(),
+            any(),
+            any(),
+            org.mockito.ArgumentMatchers.<Class<KisDailyPriceResponse>>any());
+    return urls.getAllValues();
+  }
+
+  private static net.luversof.api.stock.domain.StockPriceHistory history(
+      StockItem item, java.time.LocalDate day) {
+    var history = new net.luversof.api.stock.domain.StockPriceHistory();
+    history.setStockItemId(item.getId());
+    history.setTradeDate(day);
+    history.setOpenPrice(new BigDecimal("1000"));
+    history.setHighPrice(new BigDecimal("1000"));
+    history.setLowPrice(new BigDecimal("1000"));
+    history.setClosePrice(new BigDecimal("1000"));
+    history.setVolume(1L);
+    return history;
+  }
+
   @Test
   void 업무_오류_응답은_빈_목록이_아니라_실패다() {
     KisDailyPriceResponse error = new KisDailyPriceResponse();

@@ -173,6 +173,13 @@ public class StockPriceService {
         arrays.ids(), arrays.froms(), arrays.tos(), arrays.idOrder());
   }
 
+  /** 종목들의 fromDate 이후 수정 종가, 종목별 날짜순. */
+  public Map<UUID, List<StockDailyClosePrice>> getAdjustedClosePricesForItems(
+      String ids, LocalDate fromDate) {
+    return stockDailyClosePriceQuery.findDailyClosePricesForItems(ids, fromDate).stream()
+        .collect(Collectors.groupingBy(StockDailyClosePrice::stockItemId));
+  }
+
   /** 종목들의 fromDate 이후 원주가(종가 자리에 원주가, 빈 날 제외), 종목별 날짜순. 원주가 열이 없는 DB 면 빈 맵 - 호출부는 수정 종가로 돌아간다. */
   public Map<UUID, List<StockDailyClosePrice>> getRawClosePricesForItems(
       String ids, LocalDate fromDate) {
