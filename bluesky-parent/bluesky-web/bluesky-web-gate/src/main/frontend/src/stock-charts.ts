@@ -1084,7 +1084,11 @@ function appendRangeBar(box: Element, canvas: HTMLCanvasElement, chart: any, dat
 				: (text.rangeSince || "").replace("{0}", data.labels[firsts[i]] ?? "");
 		});
 		missing.hidden = !absent.length;
-		missing.textContent = (text.rangeMissing || "").replace("{0}", absent.join(", "));
+		// 이름을 다 적으면 휴대폰에서 열두 줄이 된다 - 나머지는 범례의 상장일로 알 수 있다
+		const listed = absent.slice(0, 3).join(", ");
+		missing.textContent = (text.rangeMissing || "").replace("{0}", absent.length > 3 && text.rangeMissingMore
+			? text.rangeMissingMore.replace("{0}", listed).replace("{1}", String(absent.length - 3))
+			: absent.join(", "));
 		const title = (text.rangeTitle || "").replace("{0}", data.labels[start]);
 		if (heading && title) heading.textContent = title;
 		if (title) canvas.setAttribute("aria-label", title);
