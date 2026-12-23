@@ -542,6 +542,20 @@ class BookkeepingDbTest {
             owner,
             new AssetCommand(
                 AssetKind.DEBIT_CARD, "card", "KRW", BigDecimal.ZERO, null, linked.id(), null));
+    // 체크카드 사용액은 연결 계좌 잔액에 그대로 더해지므로 통화가 같아야 한다
+    assertError(
+        () ->
+            assetService.create(
+                book.id(),
+                owner,
+                new AssetCommand(
+                    AssetKind.DEBIT_CARD, "usd", "USD", null, null, linked.id(), null)),
+        BookkeepingErrorCode.INVALID_REQUEST);
+    assertError(
+        () ->
+            assetService.update(
+                book.id(), owner, linked.id(), command(AssetKind.BANK, "linked", "USD", "0")),
+        BookkeepingErrorCode.ASSET_CURRENCY_LOCKED);
     assertThat(assetService.delete(book.id(), owner, linked.id())).isFalse();
     assertThat(assetService.delete(book.id(), owner, card.id())).isTrue();
     assertThat(assetService.delete(book.id(), owner, linked.id())).isTrue();

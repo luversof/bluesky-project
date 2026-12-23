@@ -151,12 +151,12 @@ public class AssetService {
             currency,
             Money.balance(command.openingBalance(), currency),
             paymentDay(command.kind(), command.paymentDay()),
-            linkedAssetId(bookId, null, command),
+            linkedAssetId(bookId, null, currency, command),
             order,
             Boolean.TRUE.equals(command.hidden())));
   }
 
-  /** 내역 · 반복 거래가 있으면 통화를 바꿀 수 없다(금액이 옛 통화 기준이다). */
+  /** 쓰는 곳이 있으면 통화를 바꿀 수 없다(금액이 옛 통화 기준이고, 연결된 체크카드와 통화가 갈린다). */
   @Transactional(transactionManager = "bookkeepingTransactionManager")
   public Asset update(UUID bookId, UUID userId, UUID assetId, AssetCommand command) {
     bookAccess.requireMember(bookId, userId);
@@ -165,7 +165,7 @@ public class AssetService {
       throw BookkeepingErrorCode.INVALID_REQUEST.exception();
     }
     var currency = Money.currency(command.currency());
-    if (!currency.equals(asset.currency()) && usedByEntryOrRecurring(assetId)) {
+    if (!currency.equals(asset.currency()) && inUse(assetId)) {
       throw BookkeepingErrorCode.ASSET_CURRENCY_LOCKED.exception();
     }
     return assetRepository.save(
@@ -177,7 +177,7 @@ public class AssetService {
             currency,
             Money.balance(command.openingBalance(), currency),
             paymentDay(command.kind(), command.paymentDay()),
-            linkedAssetId(bookId, asset.id(), command),
+            linkedAssetId(bookId, asset.id(), currency, command),
             asset.displayOrder(),
             command.hidden() == null ? asset.hidden() : command.hidden()));
   }
@@ -187,7 +187,7 @@ public class AssetService {
   public boolean delete(UUID bookId, UUID userId, UUID assetId) {
     bookAccess.requireMember(bookId, userId);
     var asset = find(bookId, assetId);
-    if (usedByEntryOrRecurring(assetId) || assetRepository.existsByLinkedAssetId(assetId)) {
+    if (inUse(assetId)) {
       assetRepository.save(withOrder(asset, asset.displayOrder(), true));
       return false;
     }
@@ -195,9 +195,10 @@ public class AssetService {
     return true;
   }
 
-  private boolean usedByEntryOrRecurring(UUID assetId) {
+  private boolean inUse(UUID assetId) {
     return entryQuery.existsByAssetId(assetId)
-        || bookRecurringRepository.existsByAssetIdOrToAssetId(assetId, assetId);
+        || bookRecurringRepository.existsByAssetIdOrToAssetId(assetId, assetId)
+        || assetRepository.existsByLinkedAssetId(assetId);
   }
 
   /** 같은 kind 안에서 한 칸 위(up) / 아래로. 끝이면 그대로. */
@@ -246,8 +247,8 @@ public class AssetService {
         hidden);
   }
 
-  /** 체크카드의 연결 계좌는 같은 가계부의 BANK 자산이다(자기 자신 · 다른 종류면 INVALID_REQUEST). */
-  private UUID linkedAssetId(UUID bookId, UUID selfId, AssetCommand command) {
+  /** 체크카드의 연결 계좌는 같은 가계부 · 같은 통화의 BANK 자산이다(자기 자신 · 다른 종류 · 다른 통화면 INVALID_REQUEST). */
+  private UUID linkedAssetId(UUID bookId, UUID selfId, String currency, AssetCommand command) {
     if (command.kind() != AssetKind.DEBIT_CARD || command.linkedAssetId() == null) {
       return null;
     }
@@ -255,7 +256,7 @@ public class AssetService {
         assetRepository
             .findById(command.linkedAssetId())
             .filter(a -> a.bookId().equals(bookId) && a.kind() == AssetKind.BANK)
-            .filter(a -> !a.id().equals(selfId))
+            .filter(a -> !a.id().equals(selfId) && a.currency().equals(currency))
             .orElseThrow(BookkeepingErrorCode.INVALID_REQUEST::exception);
     return linked.id();
   }
