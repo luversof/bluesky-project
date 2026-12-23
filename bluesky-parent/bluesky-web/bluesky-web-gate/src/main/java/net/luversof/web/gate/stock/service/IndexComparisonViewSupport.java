@@ -392,6 +392,9 @@ public class IndexComparisonViewSupport {
         1 + order % 8,
         "dashed",
         true,
+        // 색이 한 바퀴 돌면 더 잘게 끊어 앞의 같은 색 선과 가린다
+        "dotted",
+        order >= 8,
         "group",
         group,
         "label",

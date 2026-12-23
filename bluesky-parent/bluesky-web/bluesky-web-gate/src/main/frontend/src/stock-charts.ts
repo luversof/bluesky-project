@@ -964,9 +964,10 @@ StockCharts.donutLegendHtml = donutLegendHtml;
 
 interface SeriesChartData {
 	labels: string[];
+	/** dotted: 같은 색의 dashed 계열과 가리게 더 잘게 끊는다. */
 	/** group: off 계열을 넣을 접힌 목록의 이름. 없으면 data-legend-more 목록이다. */
 	/** off: 견줄 수 있지만 처음에는 꺼 두는 계열. 범례의 접힌 목록에 들어가고, 켠 것은 이 브라우저가 기억한다(appendSeriesLegend). */
-	series: { label: string; values: any[]; type: "bar" | "line"; dashed?: boolean; off?: boolean; group?: string; color?: number; colors?: number[] }[];
+	series: { label: string; values: any[]; type: "bar" | "line"; dashed?: boolean; dotted?: boolean; off?: boolean; group?: string; color?: number; colors?: number[] }[];
 	/** 막대끼리 쌓기(선은 따로). */
 	stacked?: boolean;
 	/** 값이 % - 축 · 툴팁. */
@@ -1143,6 +1144,7 @@ const focusLinePlugin = {
  * 계열이 많은 차트의 범례를 그림 밖에 단추로 둔다. 그림 안 범례는 좁은 화면에서 네 개만 남기고 잘려(COMPACT_LEGEND_ITEMS)
  * 어느 선이 무엇인지 알 수 없고, 넓은 화면에서도 그래프 자리를 먹는다. 누르면 켜고 끄고, 올리면 그 계열을 또렷하게 한다.
  * canvas 에 data-legend-none · data-legend-all 을 주면 한 번에 끄고 켜는 단추가 붙는다 - 첫 계열(기준)은 남겨, 아홉 중 하나만 견줄 때 일곱 번 끄지 않는다.
+ * data-legend-group-none 을 주면 접힌 목록마다 그 목록만 한 번에 켜고 끄는 단추가 붙는다(켜는 글자는 data-legend-all).
  * off 계열은 접힌 목록에 둔다 - group 이 있으면 그 이름의 목록, 없으면 data-legend-more 이름의 목록이다. 한 번에 켜는 단추는 이 계열을 켜지 않는다.
  */
 function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, text: DOMStringMap): HTMLButtonElement[] {
@@ -1162,6 +1164,7 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 		}
 		return more;
 	};
+	const relabelGroups: (() => void)[] = [];
 	const show = (i: number, on: boolean) => {
 		chart.setDatasetVisibility(i, on);
 		items[i].setAttribute("aria-pressed", String(on));
@@ -1169,6 +1172,7 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 	const othersShown = () => items.some((_, i) => i > 0 && chart.isDatasetVisible(i));
 	const redraw = () => {
 		all.textContent = (othersShown() ? text.legendNone : text.legendAll) ?? "";
+		relabelGroups.forEach((relabel) => relabel());
 		rememberChart("local", "chartPicked", text.chartKeep, data.series.filter((x, i) => x.off && chart.isDatasetVisible(i)).map((x) => x.label));
 		rememberChart("session", "chartHidden", text.chartKeep, data.series.filter((x, i) => !x.off && !chart.isDatasetVisible(i)).map((x) => x.label));
 		chart.setActiveElements([]);
@@ -1178,14 +1182,15 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 		const button = document.createElement("button");
 		button.type = "button";
 		const shown = chart.isDatasetVisible(i);
-		const { off, dashed, color, group } = data.series[i];
+		const { off, dashed, dotted, color, group } = data.series[i];
 		const home = off ? foldedList(group || text.legendMore || "") : legend;
 		const ink = paletteColor(color ?? i);
 		button.setAttribute("aria-pressed", String(shown));
 		if (home instanceof HTMLDetailsElement && shown) home.open = true;
 		const swatch = document.createElement("span");
 		swatch.className = ds.type === "line" ? "series-legend-line" : "series-legend-box";
-		swatch.style.background = dashed ? `repeating-linear-gradient(90deg, ${ink} 0 4px, transparent 4px 6px)` : ink;
+		const dash = dotted ? 2 : 4;
+		swatch.style.background = dashed ? `repeating-linear-gradient(90deg, ${ink} 0 ${dash}px, transparent ${dash}px ${dash + 2}px)` : ink;
 		button.append(swatch, ds.label);
 		button.addEventListener("click", () => {
 			show(i, !chart.isDatasetVisible(i));
@@ -1201,6 +1206,26 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 		button.addEventListener("pointerleave", () => focus(false));
 		items.push(button);
 		home.appendChild(button);
+	});
+	folded.forEach((more, name) => {
+		const members = items.map((_, i) => i).filter((i) => items[i].parentElement === more);
+		if (!text.legendGroupNone || members.length < 2) return;
+		const allOn = () => members.every((i) => chart.isDatasetVisible(i));
+		const toggle = document.createElement("button");
+		toggle.type = "button";
+		toggle.className = "series-legend-all";
+		const relabel = () => {
+			toggle.textContent = (allOn() ? text.legendGroupNone : text.legendAll) ?? "";
+			toggle.setAttribute("aria-label", `${name}: ${toggle.textContent}`);
+		};
+		toggle.addEventListener("click", () => {
+			const on = !allOn();
+			members.forEach((i) => show(i, on));
+			redraw();
+		});
+		relabel();
+		relabelGroups.push(relabel);
+		more.querySelector("summary")!.after(toggle);
 	});
 	legend.append(...folded.values());
 	if (text.legendNone) {
@@ -1400,7 +1425,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 					backgroundColor: x.colors ? x.colors.map(paletteColor) : color,
 					// 막대는 공통 테두리(applyChartTheme)를 따른다 - 선 색을 주면 테마를 바꾼 뒤에만 회색이 되고, 막대마다 색이 다르면(colors) 테두리만 딴 색이었다
 					borderColor: line ? color : undefined,
-					borderDash: x.dashed ? [6, 4] : undefined,
+					borderDash: x.dotted ? [2, 3] : x.dashed ? [6, 4] : undefined,
 					// 점이 촘촘하면 선을 덮는다(주간 1 년 = 52 점)
 					pointRadius: line ? (c: any) => (c.chart.data.labels.length > 40 ? 0 : 2) : undefined,
 					pointHoverRadius: line ? 4 : undefined,
