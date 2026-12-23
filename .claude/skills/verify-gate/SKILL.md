@@ -27,7 +27,7 @@ python $V/control.py launch --run <이름>            # 포트 40199, 증거 ~/.
 python $V/control.py launch --run <이름> --build-frontend   # TS · main.css 를 고쳤으면(npm run build 먼저)
 ```
 
-- 하는 일: 모듈 루트(`bluesky-parent/bluesky-web/bluesky-web-gate`)에서 `mvn -o spring-boot:run -Dspring-boot.run.profiles=localdev` 를 SSL 키스토어(`~/_wildcard.bluesky.local+3.p12`) · `-Dserver.port=<port>` · `-Deureka.client.register-with-eureka=false` 로 띄운다(두 번째 게이트가 같은 이름으로 eureka 에 서지 않게).
+- 하는 일: 모듈 루트(`bluesky-parent/bluesky-web/bluesky-web-gate`)에서 `mvn -o spring-boot:run -Dspring-boot.run.profiles=localdev` 를 SSL 키스토어(`~/.verify-gate/keystore.json` 의 `{"path": "<PKCS12 파일>", "password": "..."}`, 저장소에는 넣지 않는다) · `-Dserver.port=<port>` · `-Deureka.client.register-with-eureka=false` 로 띄운다(두 번째 게이트가 같은 이름으로 eureka 에 서지 않게).
 - 준비 = 로그에 `Started Application` + `GET /` 가 200/302. 보통 35~45초, 300초까지 기다린다. 성공하면 `ready https://dev.bluesky.local:40199/ · app pid … · run … · evidence …` 한 줄.
 - 템플릿(JTE)은 localdev 에서 `src/main/jte` 를 바로 읽어 **재기동 없이** 반영된다. Java · properties · 정적 파일(빌드한 JS/CSS)은 launch 때의 것이다 - 고쳤으면 stop · launch.
 - 쓰려는 포트에 이미 무언가 있으면 건드리지 않고 멈춘다. 40122 로는 띄우지 않는다.

@@ -35,8 +35,7 @@ MODULE = REPO / "bluesky-parent" / "bluesky-web" / "bluesky-web-gate"
 HOME = Path(os.environ.get("VERIFY_GATE_HOME", Path.home() / ".verify-gate"))
 RUNS = HOME / "runs"
 EVIDENCE = HOME / "evidence"
-KEYSTORE = os.environ.get(
-    "VERIFY_GATE_KEYSTORE", str(Path.home() / "_wildcard.bluesky.local+3.p12"))
+KEYSTORE = HOME / "keystore.json"  # {"path": "...", "password": "..."} - local values stay out of the repository
 WATCHED = ["src/main/java", "src/main/resources", "pom.xml"]  # JTE is read live in localdev - not watched
 
 
@@ -101,8 +100,11 @@ def cmd_launch(a):
         sys.exit(f"refuse: port {port} already has a listener (pid {port_owner(port)}) - not touching it")
     if not resolves():
         sys.exit(f"{HOST} does not resolve - add it to hosts first")
-    if not Path(KEYSTORE).exists():
-        sys.exit(f"keystore missing: {KEYSTORE} (set VERIFY_GATE_KEYSTORE)")
+    if not KEYSTORE.exists():
+        sys.exit(f'keystore settings missing: write {{"path": "<PKCS12 file>", "password": "..."}} to {KEYSTORE}')
+    keystore = json.loads(KEYSTORE.read_text(encoding="utf-8"))
+    if not Path(keystore["path"]).exists():
+        sys.exit(f"keystore file named in {KEYSTORE} does not exist")
     RUNS.mkdir(parents=True, exist_ok=True)
     run = a.run or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     evidence = EVIDENCE / run
@@ -115,9 +117,9 @@ def cmd_launch(a):
             sys.exit("frontend build failed")
 
     jvm = " ".join([
-        f"-Dserver.ssl.key-store={KEYSTORE}",
+        f"-Dserver.ssl.key-store={keystore['path']}",
         "-Dserver.ssl.key-store-type=PKCS12",
-        "-Dserver.ssl.key-store-password=changeit",
+        f"-Dserver.ssl.key-store-password={keystore['password']}",
         f"-Dserver.port={port}",
         # a second gate must not register as BLUESKY-WEB-GATE next to the shared one
         "-Deureka.client.register-with-eureka=false",
