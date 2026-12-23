@@ -515,7 +515,7 @@
 									data-sort-type="number">
 								<%-- 한국어는 음절 사이에서도 줄을 바꿔 좁은 화면 + 큰 글꼴에서 "보/유/기/간" 한 글자씩 쌓였다(2026-10-02) - 띄어쓰기에서만 바꾼다. --%>
 								<span class="break-keep">${holdingPeriodLabel}</span>
-								<span data-sort-indicator aria-hidden="true" class="opacity-85">↕</span>
+								<span data-sort-indicator aria-hidden="true" class="sort-arrow">↕</span>
 							</button>
 						</th>
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "quantity", sortType = "number", label = stockTableQuantityLabel, cellClass = "text-right hidden lg:table-cell print:table-cell", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")

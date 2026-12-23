@@ -1066,6 +1066,8 @@ html.hide-amounts .amount-chart { filter: blur(15px); opacity: 0.3; user-select:
 table[data-sortable] thead th { cursor: pointer; user-select: none; }
 table[data-sortable] thead th:hover { background-color: var(--color-base-300); }
 .sort-arrow { font-size: 0.7em; opacity: 0.7; }
+/* 제목이 두 줄이 되는 좁은 열에서도 화살표가 제목 아래로 떨어지지 않는다(daisyUI .btn 은 줄을 바꾼다). */
+thead .btn[data-sort-key] { flex-wrap: nowrap; gap: 0.25em; }
 
 /* 접이식 사이드바 — 라벨은 absolute(흐름 밖)라 접을 때 아이콘 x 가 라벨 길이에 흔들리지 않는다.
    아이콘은 링크의 padding 트랜지션으로만 좌→중앙으로 부드럽게 이동하고, 라벨은 opacity 로만 사라진다.
