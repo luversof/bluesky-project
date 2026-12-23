@@ -6,8 +6,6 @@ import static net.luversof.web.gate.stock.util.StockAmountUtil.nz;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -55,7 +53,6 @@ import net.luversof.web.gate.stock.service.MonthlyDividendViewSupport;
 import net.luversof.web.gate.stock.service.RetirementPlanSupport;
 import net.luversof.web.gate.stock.support.StockAsyncSupport;
 import net.luversof.web.gate.stock.support.StockViewSupport;
-import net.luversof.web.gate.stock.util.KrxRecordDateUtil;
 import net.luversof.web.gate.stock.util.StockTabLinkUtil;
 
 @Controller
@@ -589,9 +586,6 @@ public class StockViewController {
         StockAsyncSupport.join(currentHoldingsFuture);
     Map<UUID, Integer> monthlyDividendCurrentQuantities = currentHoldings.quantities();
     model.addAttribute("monthlyDividendCurrentQuantities", monthlyDividendCurrentQuantities);
-    // 다음 분배금 기준일 · 매수 마감(2026-10-20) - 적립 추천 바로 위에서 사는 날을 정하게(월배당 ETF 화면 머리와 같은 계산).
-    LocalDateTime marketToday = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
-    model.addAttribute("monthlyDividendBuyBy", KrxRecordDateUtil.nextBuyByAllWindows(marketToday));
     // 목표 월배당까지(2026-10-20)의 기준 - 전 종목(표 거르기 전), 원장 지금 수량.
     model.addAttribute(
         "monthlyDividendGoalBasis",
@@ -621,15 +615,6 @@ public class StockViewController {
         referenceTaxableSummary(filteredRows, monthlyDividendReferenceTaxableRatios);
     model.addAttribute("monthlyDividendReferenceTaxableTotal", referenceTaxable.total());
     model.addAttribute("monthlyDividendReferenceTaxableStaleCount", referenceTaxable.staleCount());
-    // 이번에 무엇을 적립할까(사용자 요청 2026-09-22). 자리는 지급 시기 x 계좌(과세표준 10% 경계)로 갈리고,
-    // 점수는 연배당 수익률 + min(분배금 추세, 0) 이다. 연배당 수익률과 추세는 종목 단위 정보라 카탈로그에서만 온다.
-    // 원격 호출이 실패해도 화면은 살린다 - 추천은 덧붙인 것이고, 실패는 로그로 남긴다.
-    model.addAttribute(
-        "monthlyContributionPicks",
-        loadContributionPicks(
-            monthlyDividendCatalog,
-            monthlyDividendPayoutWindowFilter,
-            monthlyDividendAccountFilter));
     model.addAttribute("monthlyDividendRows", filteredRows);
     model.addAttribute(
         "monthlyDividendSummary",
@@ -886,46 +871,13 @@ public class StockViewController {
     }
   }
 
-  /**
-   * 등록된 월배당 종목 전부에서 자리마다 하나씩 고른다(사용자 요청 2026-09-22, 2026-10-02 부터 보유 여부와 상관없이 - "보유 여부와 상관없이 추천하는게
-   * 좋을거 같아"). 연배당 수익률과 분배금 추세는 종목 단위 정보라 카탈로그에서 가져온다.
-   *
-   * <p>지급 시기 · 계좌 필터가 걸려 있으면 그 자리의 추천만 남긴다 - 필터는 자리를 고르는 것이라 같은 경계(resolveSlotWindow ·
-   * resolveSlotAccount)로 거른다.
-   */
-  private List<MonthlyContributionPickSupport.ContributionPick> loadContributionPicks(
-      List<MonthlyDividendCatalogResponse> catalog,
-      String payoutWindowFilter,
-      String accountFilter) {
-    // 카탈로그를 못 받은 까닭은 loadMonthlyDividendCatalog 가 이미 남겼다.
-    if (catalog == null) {
-      return List.of();
-    }
-    try {
-      // 후보 만드는 규칙은 월배당 ETF 목록의 "이번 적립" 배지와 같이 쓴다(pickFromCatalog).
-      return monthlyContributionPickSupport.pickFromCatalog(catalog).stream()
-          .filter(pick ->
-              (payoutWindowFilter == null
-                      || payoutWindowFilter.isEmpty()
-                      || payoutWindowFilter.equals(pick.payoutWindow()))
-                  && (accountFilter == null
-                      || accountFilter.isEmpty()
-                      || accountFilter.equals(pick.account())))
-          .toList();
-    } catch (Exception ex) {
-      // 조용히 삼키면 추천이 사라진 까닭을 못 찾는다.
-      log.warn("적립 추천을 못 냈다(화면은 그대로 둔다)", ex);
-      return List.of();
-    }
-  }
-
-  /** 월배당 카탈로그. 실패하면 null - 적립 추천과 지급 시기 · 계좌 필터가 함께 쉬고, 까닭은 여기서 남긴다. */
+  /** 월배당 카탈로그. 실패하면 null - 지급 시기 · 계좌 필터가 쉬고, 까닭은 여기서 남긴다. */
   private List<MonthlyDividendCatalogResponse> loadMonthlyDividendCatalog() {
     try {
       return monthlyDividendCatalogClient.findCatalog(
           new org.springframework.util.LinkedMultiValueMap<>());
     } catch (Exception ex) {
-      log.warn("월배당 카탈로그를 못 받았다 - 적립 추천 · 지급 시기/계좌 필터를 건너뛴다", ex);
+      log.warn("월배당 카탈로그를 못 받았다 - 지급 시기/계좌 필터를 건너뛴다", ex);
       return null;
     }
   }

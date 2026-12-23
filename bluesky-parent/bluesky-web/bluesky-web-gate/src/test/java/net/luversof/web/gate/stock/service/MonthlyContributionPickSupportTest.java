@@ -91,9 +91,9 @@ class MonthlyContributionPickSupportTest {
     assertThat(support.pickFromCatalog(java.util.List.of())).isEmpty();
   }
 
-  /** 두 화면이 같은 메서드를 써야 같은 답이 나온다 - 후보를 따로 만들면 언젠가 갈린다. */
+  /** 자리 추천은 이번 매수 탭 한 곳에서만 낸다(2026-12-23) - 시뮬레이터가 따로 내면 언젠가 갈린다. */
   @Test
-  void 시뮬레이터와_목록이_같은_메서드를_쓴다() throws java.io.IOException {
+  void 자리_추천은_월배당_ETF_화면에서만_낸다() throws java.io.IOException {
     String base = "src/main/java/net/luversof/web/gate/stock/controller/";
     String simulator =
         java.nio.file.Files.readString(java.nio.file.Path.of(base + "StockViewController.java"));
@@ -102,8 +102,7 @@ class MonthlyContributionPickSupportTest {
             java.nio.file.Path.of(base + "StockMonthlyEtfViewController.java"));
 
     assertThat(simulator)
-        .contains("monthlyContributionPickSupport.pickFromCatalog(catalog)")
-        .as("시뮬레이터가 후보를 따로 만들면 두 화면이 갈린다")
+        .doesNotContain("pickFromCatalog(")
         .doesNotContain("ContributionCandidate(");
     assertThat(etf)
         .contains("monthlyContributionPickSupport.pickFromCatalog(catalog")

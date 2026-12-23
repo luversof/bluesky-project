@@ -10,8 +10,6 @@
 @import net.luversof.web.gate.stock.support.StockViewSupport
 @import java.time.LocalDate
 @import java.util.UUID
-@import net.luversof.web.gate.stock.dto.view.RecordDateBuyByView
-@import net.luversof.web.gate.stock.service.MonthlyContributionPickSupport
 @import net.luversof.web.gate.stock.service.MonthlyDividendGoalCalculator
 @import net.luversof.web.gate.stock.service.MonthlyDividendReferenceSupport
 @import net.luversof.web.gate.view.PageContext
@@ -25,7 +23,6 @@
 @param String simulatorTabHrefMonthlyDividend = "/stock/simulator?tab=monthly-dividend"
 @param String simulatorTabHrefCompound = "/stock/simulator?tab=compound"
 @param List<MonthlyDividendSnapshotResponse> monthlyDividendRows = List.of()
-@param List<MonthlyContributionPickSupport.ContributionPick> monthlyContributionPicks = List.of()
 @param Map<UUID, Integer> monthlyDividendCurrentQuantities = Map.of()
 @param Map<UUID, BigDecimal> monthlyDividendCurrentAverageBuyPrices = Map.of()
 @param LocalDate monthlyDividendPriceBasisDate = null
@@ -59,7 +56,6 @@
 @param boolean monthlyDividendHasSavedRows = false
 @param Map<String, Integer> monthlyDividendProfileDisplayOrders = Map.of()
 @param Map<String, String> monthlyDividendPayoutWindowBySymbol = Map.of()
-@param List<RecordDateBuyByView> monthlyDividendBuyBy = List.of()
 @param MonthlyDividendGoalCalculator.Basis monthlyDividendGoalBasis = null
 @param MonthlyDividendGoalCalculator.Goal monthlyDividendGoal = null
 @param BigDecimal monthlyDividendGoalMonthly = null
@@ -221,7 +217,6 @@
 			@if(monthlyDividendTab)
 				@template.stock.fragments.monthlyDividendSimulator(
 					monthlyDividendRows = monthlyDividendRows,
-					monthlyContributionPicks = monthlyContributionPicks,
 					monthlyDividendCurrentQuantities = monthlyDividendCurrentQuantities,
 					monthlyDividendCurrentAverageBuyPrices = monthlyDividendCurrentAverageBuyPrices,
 					monthlyDividendPriceBasisDate = monthlyDividendPriceBasisDate,
@@ -252,7 +247,6 @@
 					monthlyDividendHasSavedRows = monthlyDividendHasSavedRows,
 					monthlyDividendProfileDisplayOrders = monthlyDividendProfileDisplayOrders,
 					monthlyDividendPayoutWindowBySymbol = monthlyDividendPayoutWindowBySymbol,
-					monthlyDividendBuyBy = monthlyDividendBuyBy,
 					monthlyDividendGoalBasis = monthlyDividendGoalBasis,
 					monthlyDividendGoal = monthlyDividendGoal,
 					monthlyDividendGoalMonthly = monthlyDividendGoalMonthly,

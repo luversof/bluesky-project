@@ -17,14 +17,11 @@
 @import java.util.Locale
 @import java.util.Objects
 @import java.util.UUID
-@import net.luversof.web.gate.stock.dto.view.RecordDateBuyByView
-@import net.luversof.web.gate.stock.service.MonthlyContributionPickSupport
 @import net.luversof.web.gate.stock.service.MonthlyDividendGoalCalculator
 @import net.luversof.web.gate.stock.service.MonthlyDividendReferenceSupport
 @import net.luversof.web.gate.stock.util.StockPriceBasisUtil
 
 @param List<MonthlyDividendSnapshotResponse> monthlyDividendRows = List.of()
-@param List<MonthlyContributionPickSupport.ContributionPick> monthlyContributionPicks = List.of()
 <%-- 이 표의 '현재가'가 어느 날 종가인지. 배당 기준값(스냅샷 시점)과 시세는 시점이 다르다. --%>
 @param String monthlyDividendPriceBasisIntradayTime = null
 @param LocalDate monthlyDividendPriceBasisDate = null
@@ -63,7 +60,6 @@
 @param boolean monthlyDividendReorderEnabled = false
 @param Map<String, String> monthlyDividendPayoutWindowBySymbol = Map.of()
 <%-- 목표 월배당까지(2026-10-20). --%>
-@param List<RecordDateBuyByView> monthlyDividendBuyBy = List.of()
 @param MonthlyDividendGoalCalculator.Basis monthlyDividendGoalBasis = null
 @param MonthlyDividendGoalCalculator.Goal monthlyDividendGoal = null
 @param BigDecimal monthlyDividendGoalMonthly = null
@@ -272,8 +268,8 @@
 
 		<div class="space-y-6">
 		<%-- 목표 월배당까지(2026-10-20) - 전 종목 기준이라 결과 구역 밖, 자기 구역만 바꿔 끼운다. --%>
-		<%-- 다음 분배금 기준일 · 매수 마감(2026-10-20) - 필터와 무관해 결과 구역 밖. --%>
-		@template.stock.fragments.recordDateBuyBy(rows = monthlyDividendBuyBy)
+		<%-- 살 종목과 매수 마감은 월배당 ETF 의 이번 매수 탭 한 곳에서 다룬다(2026-12-23) - 두 화면이 따로 말하지 않게 여기서는 길만 준다. --%>
+		<p class="surface-inset px-3 py-2 text-sm"><a class="link link-hover font-medium" href="/stock/monthly-etf?view=contribution" data-buy-link>${MessageUtil.getMessage("stock.simulator.monthly.buy.link")}</a></p>
 		@template.stock.fragments.monthlyDividendGoal(basis = monthlyDividendGoalBasis, goal = monthlyDividendGoal, goalMonthly = monthlyDividendGoalMonthly, goalContribution = monthlyDividendGoalContribution)
 		</div>
 		</div>
@@ -407,48 +403,6 @@
 					</div>
 				`)
 			</div>
-
-			<%-- 이번에 무엇을 적립할까(사용자 요청 2026-09-22). 같은 자리를 두고 겹치는 종목이 둘씩 있어 매번 고민하게 된다.
-			     자리 = 지급 시기 x 계좌(과세표준 비중 10% 경계 - 사용자가 실제로 그렇게 운영한다).
-			     점수 = 연배당 수익률 + min(분배금 추세, 0) - 줄고 있으면 그만큼 깎는다(사용자 결정).
-			     무엇을 제치고 뽑혔는지 함께 적는다 - 근거 없이 "이걸 사라" 고만 하면 따를 수 없다. --%>
-			@if(!monthlyContributionPicks.isEmpty())
-				@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
-					<div class="space-y-2">
-						<h2 class="card-title" data-page-section>${MessageUtil.getMessage("stock.simulator.monthly.contribution.title")}</h2>
-						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.contribution.desc")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.monthly.contribution.desc.tip"))</p>
-					</div>
-					<ul class="grid gap-3 sm:grid-cols-2" data-contribution-picks>
-						@for(var pick : monthlyContributionPicks)
-							!{String windowLabel = "MID_MONTH".equals(pick.payoutWindow())
-							    ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window.mid.month")
-							    : MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window.month.end");}
-							!{String accountLabel = "BROKERAGE".equals(pick.account())
-							    ? MessageUtil.getMessage("stock.simulator.monthly.contribution.account.brokerage")
-							    : MessageUtil.getMessage("stock.simulator.monthly.contribution.account.pension");}
-							<li class="rounded-box border border-base-200 bg-base-200/30 p-3" data-contribution-pick="${pick.symbol()}">
-								<div class="text-xs font-medium text-base-content/60">${windowLabel} · ${accountLabel}</div>
-								<div class="mt-1 flex flex-wrap items-baseline gap-2">
-									<span class="tabular-nums font-semibold">${pick.symbol()}</span>
-									<span class="text-sm leading-tight">${pick.name()}</span>
-								</div>
-								<%-- 점수만 보여 주면 무슨 수인지 알 수 없다 - 연배당과 추세를 함께 적는다. --%>
-								<div class="mt-2 text-xs text-base-content/70">
-									${StockViewSupport.msg("stock.simulator.monthly.contribution.basis", percentFormat.format(pick.annualYieldPct()), pick.payoutTrendPct() == null ? MessageUtil.getMessage("stock.simulator.monthly.contribution.trend.unknown") : (pick.payoutTrendPct().signum() > 0 ? "+" : "") + percentFormat.format(pick.payoutTrendPct()) + "%")}
-								</div>
-								@if(pick.tied())
-									<div class="mt-1 text-xs text-base-content/60" data-contribution-tied>${StockViewSupport.msg("stock.simulator.monthly.contribution.tied", pick.runnerUpName(), pick.runnerUpSymbol())}</div>
-								@elseif(pick.runnerUpSymbol() != null)
-									<div class="mt-1 text-xs text-base-content/60" data-contribution-runner-up>${StockViewSupport.msg("stock.simulator.monthly.contribution.runner.up", pick.runnerUpName(), pick.runnerUpSymbol(), percentFormat.format(pick.runnerUpScore()))}</div>
-								@endif
-								<%-- 기준별 1위 비교(사용자 질문 2026-10-06) - 몇 개 기준이 이 종목을 꼽았는지 + 기준마다 1위. --%>
-								@template.stock.fragments.pickReturnNote(candidate = pick.candidate(), better = pick.betterReturn())
-								@template.stock.fragments.contributionCompare(pick = pick, percentFormat = percentFormat)
-							</li>
-						@endfor
-					</ul>
-				`)
-			@endif
 
 			@template._components.card(bodyClass = "gap-5", cssClass = "", body = @`
 					<div class="space-y-2">

@@ -26,7 +26,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import net.luversof.client.user.util.UserUtil;
 import net.luversof.web.gate.stock.dto.response.MonthlyDividendCatalogResponse;
 import net.luversof.web.gate.stock.dto.view.MonthlyEtfRowView;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient;
 import net.luversof.web.gate.stock.httpexchange.MonthlyDividendCatalogClient;
+import net.luversof.web.gate.stock.service.EtfCheckSupport;
 import net.luversof.web.gate.stock.service.MonthlyContributionPickSupport;
 import net.luversof.web.gate.stock.service.MonthlyDividendReferenceSupport;
 import net.luversof.web.gate.stock.service.MonthlyEtfViewSupport;
@@ -57,6 +59,27 @@ public class StockMonthlyEtfViewController {
   @Autowired private MonthlyContributionPickSupport monthlyContributionPickSupport;
 
   @Autowired private StockAsyncSupport stockAsync;
+
+  @Autowired private IndexComparisonClient indexComparisonClient;
+
+  /** 내 ETF 점검 탭(2026-12-23). 셈의 재료는 지수 비교와 같다 - 두 화면의 수익률이 어긋날 수 없다. */
+  @BlueskyPreAuthorize
+  @GetMapping("/monthly-etf/check")
+  public String etfCheckPage(HttpServletRequest request, Model model) {
+    if (StockViewSupport.isNotAuthenticated()) {
+      return StockViewSupport.loginRedirectView(request);
+    }
+    try {
+      IndexComparisonClient.Comparison comparison =
+          indexComparisonClient.compare(UserUtil.getUserId(), true);
+      model.addAttribute("comparison", comparison);
+      model.addAttribute("checks", EtfCheckSupport.check(comparison));
+    } catch (RuntimeException ex) {
+      log.warn("etf check load failed", ex);
+      model.addAttribute("loadError", true);
+    }
+    return "stock/etfCheck";
+  }
 
   @BlueskyPreAuthorize
   @GetMapping("/monthly-etf")

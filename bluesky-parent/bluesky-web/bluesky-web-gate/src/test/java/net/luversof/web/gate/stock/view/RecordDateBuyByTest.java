@@ -193,19 +193,7 @@ class RecordDateBuyByTest {
     assertThat(empty.toString()).as("월배당 기준 데이터가 없으면 빈 상태만").doesNotContain("data-record-buyby");
   }
 
-  /** 시뮬레이터 월배당 탭에도 같은 줄(2026-10-20) - 적립 추천 위, 결과 구역 밖(구역 교체 때 같이 바뀔 이유가 없다). */
-  @Test
-  void 시뮬레이터_월배당_탭에도_결과_구역_밖에_둔다() throws java.io.IOException {
-    String page =
-        java.nio.file.Files.readString(
-            java.nio.file.Path.of("src/main/jte/stock/fragments/monthlyDividendSimulator.jte"),
-            java.nio.charset.StandardCharsets.UTF_8);
-    int buyBy =
-        page.indexOf("@template.stock.fragments.recordDateBuyBy(rows = monthlyDividendBuyBy)");
-    assertThat(buyBy).isPositive().isLessThan(page.indexOf("id=\"monthlyDividendResults\""));
-  }
-
-  /** 시뮬레이터 · 월배당 ETF · 대시보드 카드가 같은 목록을 쓴다(2026-10-22 - 세 컨트롤러가 같은 스트림을 따로 적고 있었다). */
+  /** 월배당 ETF · 대시보드 카드가 같은 목록을 쓴다(2026-10-22). */
   @Test
   void 두_지급_창의_매수_마감을_한_번에_돌려준다() {
     LocalDate today = LocalDate.parse("2026-10-20");

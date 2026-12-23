@@ -35,8 +35,8 @@ class FilterResetKeepsHiddenStateTest {
 
     List<String> hidden = hiddenNames(form);
     assertThat(hidden)
-        .as("필터를 적용해도 이번 적립 보기와 기간이 이어져야 한다")
-        .contains("sort", "direction", "view", "period");
+        .as("필터를 적용해도 기간이 이어져야 한다(이번 매수 탭에는 폼이 없다)")
+        .contains("sort", "direction", "period");
 
     String reset = resetTarget(template, form);
     for (String name : hidden) {

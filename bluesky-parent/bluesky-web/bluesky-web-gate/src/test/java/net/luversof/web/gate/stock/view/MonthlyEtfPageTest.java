@@ -602,9 +602,8 @@ class MonthlyEtfPageTest {
         .contains(
             squash(
                 "+ (monthlyEtfView == null || monthlyEtfView.isBlank() ? \"\" : \"view=\" + monthlyEtfView + \"&\")"))
-        .contains(squash("<input type=\"hidden\" name=\"view\" value=\"${monthlyEtfView}\" />"))
-        .contains(squash("data-contribution-view-link=\"contribution\""))
-        .contains(squash("data-contribution-view-link=\"all\""));
+        .as("보기는 탭으로 고른다(2026-12-23)")
+        .contains(squash("monthlyEtfTabs(current = buying ? \"buy\" : \"list\")"));
   }
 
   /**
@@ -639,8 +638,6 @@ class MonthlyEtfPageTest {
 
     String template = squash(Files.readString(Path.of(TEMPLATE_PATH), StandardCharsets.UTF_8));
     assertThat(template)
-        .as("보기 단추는 자리 차례로 연다")
-        .contains(squash("+ \"sort=slot&direction=asc\"}\""))
         .as("보기 안에 규칙(자리마다 하나 · 자리 차례 · 계좌 경계)을 적는다")
         .contains(
             squash(
@@ -652,7 +649,6 @@ class MonthlyEtfPageTest {
     for (String key :
         List.of(
             "stock.monthly.etf.table.cell.contribution",
-            "stock.monthly.etf.view.contribution",
             "stock.simulator.monthly.contribution.title")) {
       String line = korean.substring(korean.indexOf(key + " = "));
       line = line.substring(0, line.indexOf((char) 10));
@@ -722,7 +718,7 @@ class MonthlyEtfPageTest {
     java.util.List<String> lines = properties.lines().map(String::trim).toList();
     assertThat(lines)
         .contains("bluesky.web.common.menu.stock[7].message-code=layout.menu.stock.monthlyEtf")
-        .contains("bluesky.web.common.menu.stock[7].url=/stock/monthly-etf")
+        .contains("bluesky.web.common.menu.stock[7].url=/stock/monthly-etf?view=contribution")
         .contains("bluesky.web.common.menu.stock[7].active-url-pattern=/stock/monthly-etf.*");
     assertThat(
             Files.readString(

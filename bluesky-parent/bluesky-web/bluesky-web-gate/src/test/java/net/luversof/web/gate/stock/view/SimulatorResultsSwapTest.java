@@ -84,18 +84,6 @@ class SimulatorResultsSwapTest {
         .contains("hx-boost=\"true\"");
   }
 
-  /** 시뮬레이터의 기준별 비교 카드 링크는 월배당 ETF 화면으로 옮기는 링크다 - 부스트되면 그 화면에 없는 구역을 찾다 빈다. */
-  @Test
-  void 비교_카드의_ETF_링크는_부스트하지_않는다() throws IOException {
-    String fragment = read(FRAGMENT);
-    int call = fragment.indexOf("@template.stock.fragments.contributionCompare(");
-    assertThat(call).isNotNegative();
-    String before = fragment.substring(fragment.lastIndexOf("<div", call), call);
-    assertThat(before).doesNotContain("hx-boost");
-    assertThat(read(Path.of("src/main/jte/stock/fragments/contributionCompare.jte")))
-        .doesNotContain("hx-boost");
-  }
-
   @Test
   void 순서_끌기가_바꿔_끼운_표에도_이어진다() throws IOException {
     assertThat(read(ORDER_BUILT)).contains("htmx:afterSettle");

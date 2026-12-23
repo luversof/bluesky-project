@@ -48,6 +48,8 @@
 
 !{
 	DecimalFormat amountFormat = StockFormatUtil.wonFormat();
+	// 이번 매수 탭(view=contribution)은 살 종목만 다룬다 - 목록의 요약 · 좁히기 폼 · 눈여겨볼 종목은 전체 목록 탭에만 둔다(2026-12-23).
+	boolean buying = "contribution".equals(monthlyEtfView);
 	DecimalFormat percentFormat = new DecimalFormat("#,##0.00");
 	String referenceManageUrl = "/stock/admin?tab=monthly-reference";
 	String simulatorUrl = "/stock/simulator?tab=monthly-dividend";
@@ -117,18 +119,24 @@
 		<div class="space-y-6">
 			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.monthly.etf.title"), description = MessageUtil.getMessage("stock.page.monthly.etf.desc"))
 
+			@template.stock.fragments.monthlyEtfTabs(current = buying ? "buy" : "list")
+
 			<%-- 다음 분배금 기준일 · 매수 마감일(2026-10-20) - 필터와 무관해 결과 구역 밖. --%>
-			@template.stock.fragments.recordDateBuyBy(rows = monthlyEtfBuyBy)
+			@if(buying)
+				@template.stock.fragments.recordDateBuyBy(rows = monthlyEtfBuyBy)
+			@endif
 
 			<%-- 결과 구역(요약 숫자 · 붙는 필터 줄 · 추천 · 표). 좁히기 폼 · 지급 시기 / 기간 / 추천 기준 칩 · 이번 적립 보기 · 정렬 머리 · 초기화는
 			     페이지를 새로 부르지 않고 이 구역만 바꿔 끼운다(사용자 요청 2026-10-13 - 시뮬레이터와 같은 방식). 숫자는 서버가 다시 낸다.
 			     show:none = 부스트 기본값(맨 위로)을 끈다. 주소는 갈아 끼운다(replace). 기간에 따라 요약 숫자도 달라질 수 있어 구역에 넣는다. --%>
-			<div class="space-y-6" id="monthlyEtfResults" hx-target="#monthlyEtfResults" hx-select="#monthlyEtfResults" hx-swap="outerHTML show:none" hx-push-url="false" hx-replace-url="true" data-swap-announce="${MessageUtil.getMessage("stock.monthly.etf.section.table.title")}">
+			<div class="space-y-6" id="monthlyEtfResults" hx-target="#monthlyEtfResults" hx-select="#monthlyEtfResults" hx-swap="outerHTML show:none" hx-push-url="false" hx-replace-url="true" data-swap-announce="${buying ? MessageUtil.getMessage("stock.simulator.monthly.contribution.title") : MessageUtil.getMessage("stock.monthly.etf.section.table.title")}">
+			@if(!buying)
 			@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-3", content = @`
 				@template._components.ui.statCard(label = MessageUtil.getMessage("stock.monthly.etf.summary.count"), value = amountFormat.format(monthlyEtfTotalCount), sub = MessageUtil.getMessage("stock.monthly.etf.summary.count.sub"))
 				@template._components.ui.statCard(label = MessageUtil.getMessage("stock.monthly.etf.summary.held"), value = amountFormat.format(monthlyEtfHeldCount), sub = MessageUtil.getMessage("stock.monthly.etf.summary.held.sub"))
 				@template._components.ui.statCard(label = MessageUtil.getMessage("stock.monthly.etf.summary.missing.payout"), value = amountFormat.format(monthlyEtfMissingPayoutCount), sub = MessageUtil.getMessage("stock.monthly.etf.summary.missing.payout.sub"), tone = monthlyEtfMissingPayoutCount > 0 ? "warning" : "")
 			`)
+			@endif
 
 			@template._components.card(bodyClass = "gap-5", cssClass = "", body = @`
 
@@ -138,19 +146,22 @@
 				<div class="table-filter-sticky space-y-3" hx-boost="true" data-swap-anchor-key="etf-filter">
 					<div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
 						<div class="space-y-2">
-							<h2 class="card-title">${MessageUtil.getMessage("stock.monthly.etf.section.table.title")}</h2>
-							<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.section.table.desc")}</p>
+							<h2 class="card-title">${buying ? MessageUtil.getMessage("stock.simulator.monthly.contribution.title") : MessageUtil.getMessage("stock.monthly.etf.section.table.title")}</h2>
+							@if(buying)
+								<p class="text-sm leading-6 text-base-content/60" data-contribution-view-desc>${MessageUtil.getMessage("stock.monthly.etf.view.contribution.desc")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.view.contribution.desc.tip"))</p>
+							@else
+								<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.section.table.desc")}</p>
+							@endif
 						</div>
 						<div class="flex flex-wrap items-center gap-2">
 							<a href="${referenceManageUrl}" class="btn btn-outline btn-sm h-auto max-w-full whitespace-normal" hx-boost="false">${MessageUtil.getMessage("stock.monthly.etf.manage")}</a>
 							<a href="${simulatorUrl}" class="btn btn-sm h-auto max-w-full whitespace-normal btn-outline" hx-boost="false">${MessageUtil.getMessage("stock.monthly.etf.simulator.link")}</a>
 						</div>
 					</div>
+					@if(!buying)
 					<form method="get" action="/stock/monthly-etf" class="grid gap-3 rounded-box bg-base-200/40 p-3 md:grid-cols-2 xl:grid-cols-5">
 						<input type="hidden" name="sort" value="${monthlyEtfSort}" />
 						<input type="hidden" name="direction" value="${monthlyEtfDirection}" />
-						<%-- 필터를 적용해도 "이번 적립만 보기" 는 이어진다. --%>
-						@if(monthlyEtfView != null && !monthlyEtfView.isBlank())<input type="hidden" name="view" value="${monthlyEtfView}" />@endif
 						<%-- 기간도 이어진다 - 정렬 링크처럼(없으면 필터를 적용할 때마다 기간이 기본값으로 풀렸다, 2026-09-24). --%>
 						<input type="hidden" name="period" value="${monthlyEtfPeriod}" />
 						@if(!"dividend".equals(monthlyEtfBasis))<input type="hidden" name="basis" value="${monthlyEtfBasis}" />@endif
@@ -187,6 +198,7 @@
 							<a data-filter-reset href="${resetUrl}" class="btn btn-sm max-sm:h-auto max-sm:min-h-0 max-sm:py-2 max-sm:whitespace-normal max-sm:break-keep max-sm:wrap-anywhere btn-outline">${MessageUtil.getMessage("stock.monthly.etf.filter.reset")}</a>
 						</div>
 					</form>
+					@endif
 
 					<%-- 기간을 고르는 단추 한 줄(사용자 결정 2026-09-21). 열을 여덟 개 더 늘리는 대신 한 번에 한 기준만 본다.
 					     정렬도 이 기간을 따른다 - 주소에 period 를 싣고 다니므로 정렬 링크를 눌러도 기간이 풀리지 않는다. --%>
@@ -195,6 +207,7 @@
 					<%-- 칸 사이 gap-x-4: 지급 시기 칩을 더하자 1280px(붙는 폭의 시작)에서 gap-x-6 로는 974px 상자에 979px 이 들어가 두 줄이 되어 붙은 줄이 216 → 260px 이 됐다(실측 2026-10-13). --%>
 					<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 						<%-- 지급 시기 칩(2026-10-13 사용자 요청). 기타 · 미확인은 그런 종목이 있거나 지금 고른 값일 때만 낸다(평소엔 0 이라 칩만 늘어난다). --%>
+						@if(!buying)
 						<div class="flex flex-wrap items-center gap-2" role="group" aria-label="${windowChipLabel}" data-etf-window-chips>
 							<span class="text-sm font-medium text-base-content/70">${windowChipLabel}</span>
 							@for(String windowOption : List.of("", "MID_MONTH", "MONTH_END", "OTHER", "UNKNOWN"))
@@ -206,6 +219,7 @@
 								@endif
 							@endfor
 						</div>
+						@endif
 						<div class="flex flex-wrap items-center gap-2" role="group" aria-label="${MessageUtil.getMessage("stock.monthly.etf.period.label")}">
 							<span class="text-sm font-medium text-base-content/70">${MessageUtil.getMessage("stock.monthly.etf.period.label")}</span>
 							@for(int periodOption : monthlyEtfPeriods)
@@ -255,7 +269,7 @@
 							<p class="text-xs leading-5 text-base-content/60" data-pick-period-note>${StockViewSupport.msg("stock.monthly.etf.pick.period.note", pickPeriodLabel, monthlyEtfPeriod)}</p>
 						@endif
 					@endif
-					@if(!monthlyEtfPicks.isEmpty())
+					@if(!buying && !monthlyEtfPicks.isEmpty())
 						<div class="rounded-box border border-base-300 bg-base-200/40 p-2 sm:p-4 space-y-3" data-etf-picks>
 							<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
 								<h3 class="font-semibold">${MessageUtil.getMessage("stock.monthly.etf.pick.title")}</h3>
@@ -318,32 +332,29 @@
 						</div>
 					@endif
 
-					<%-- 자리별 적립 추천만 보기(사용자 요청 2026-09-23: ETF 가 많아지면 네 자리만 보고 싶다. 결정: 한 번 누르는 단추).
-					     2026-09-30 "이번 적립" 에서 이름을 바꿨다 - "월중 월말 섞어서 나오는데 기준이 뭐야? 다음 월말이나 다음 월중을 보여주는게 아닌거 같은데".
-					     다음 지급일이 아니라 자리(지급 시기 x 계좌)마다 하나다. 그래서 자리 차례로 놓고(sort=slot), 무슨 자리인지 배지에 적는다.
-					     다른 조건은 그대로 들고 간다. 추천이 하나도 없으면 단추를 내지 않는다(0 을 누르면 빈 표뿐이다). --%>
-					!{String viewlessBase = baseUrl.replace("view=" + monthlyEtfView + "&", "");}
-					!{String viewlessQuery = viewlessBase + "sort=" + ("slot".equals(monthlyEtfSort) ? "display-order" : monthlyEtfSort) + "&direction=" + monthlyEtfDirection;}
-					@if(!monthlyEtfContributionPicks.isEmpty() || !monthlyEtfView.isBlank())
-						<div class="flex flex-wrap gap-2" data-contribution-view hx-boost="true" data-swap-anchor-key="etf-view">
-							<a href="${viewlessBase.replace("/stock/monthly-etf?", "/stock/monthly-etf?view=contribution&") + "sort=slot&direction=asc"}" class="btn btn-sm ${"contribution".equals(monthlyEtfView) ? "btn-primary" : "btn-outline"} max-sm:h-auto max-sm:min-h-0 max-sm:py-2 max-sm:whitespace-normal max-sm:break-keep max-sm:wrap-anywhere" aria-current="${"contribution".equals(monthlyEtfView) ? "page" : null}" data-contribution-view-link="contribution">${StockViewSupport.msg("stock.monthly.etf.view.contribution", monthlyEtfContributionPicks.size())}</a>
-							<a href="${viewlessQuery}" class="btn btn-sm ${"contribution".equals(monthlyEtfView) ? "btn-outline" : "btn-primary"} max-sm:h-auto max-sm:min-h-0 max-sm:py-2 max-sm:whitespace-normal max-sm:break-keep max-sm:wrap-anywhere" aria-current="${"contribution".equals(monthlyEtfView) ? null : "page"}" data-contribution-view-link="all">${MessageUtil.getMessage("stock.monthly.etf.view.all")}</a>
-						</div>
-						@if("contribution".equals(monthlyEtfView))
-							<p class="text-xs leading-5 text-base-content/70" data-contribution-view-desc>${MessageUtil.getMessage("stock.monthly.etf.view.contribution.desc")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.view.contribution.desc.tip"))</p>
-							<%-- 자리마다 기준별 1위(사용자 질문 2026-10-06). 시뮬레이터 자리 카드와 같은 조각. 이 화면에서는 카드의 기준 링크도 구역만 바꿔 끼운다
-							     (2026-10-13 자율 - 같은 화면 안의 보기 바꾸기라 새로 부를 까닭이 없다). 시뮬레이터 쪽 같은 링크는 ETF 화면으로 옮긴다. --%>
-							<div class="grid gap-3 sm:grid-cols-2" data-contribution-compare-cards hx-boost="true" data-swap-anchor-key="etf-compare">
-								@for(var slotPick : monthlyEtfContributionPicks.values())
-									<div class="surface-inset p-3" data-contribution-compare-card="${slotPick.payoutWindow()}|${slotPick.account()}">
-										<div class="text-xs font-medium text-base-content/60">${"MID_MONTH".equals(slotPick.payoutWindow()) ? midMonthLabel : monthEndLabel} · ${"BROKERAGE".equals(slotPick.account()) ? MessageUtil.getMessage("stock.simulator.monthly.contribution.account.brokerage") : MessageUtil.getMessage("stock.simulator.monthly.contribution.account.pension")}</div>
-										<div class="mt-1 flex flex-wrap items-baseline gap-2"><span class="tabular-nums font-semibold">${slotPick.symbol()}</span><span class="text-sm leading-tight wrap-anywhere">${slotPick.name()}</span></div>
-										@template.stock.fragments.pickReturnNote(candidate = slotPick.candidate(), better = slotPick.betterReturn())
-										@template.stock.fragments.contributionCompare(pick = slotPick, percentFormat = percentFormat)
+					<%-- 자리마다 하나(사용자 요청 2026-09-23 · 2026-09-30). 다음 지급일이 아니라 자리(지급 시기 x 계좌) 차례로 놓는다. 언제까지 사야 하는지는 카드에 적는다. --%>
+					@if(buying)
+						!{var nextBuyBy = monthlyEtfBuyBy.stream().min(java.util.Comparator.comparing(RecordDateBuyByView::buyByDate)).orElse(null);}
+						!{var buyByFormat = java.time.format.DateTimeFormatter.ofPattern(MessageUtil.getMessage("stock.monthly.etf.buyby.date.pattern"), org.springframework.context.i18n.LocaleContextHolder.getLocale());}
+						<div class="grid gap-3 sm:grid-cols-2" data-contribution-compare-cards hx-boost="true" data-swap-anchor-key="etf-compare">
+							@for(var slotPick : monthlyEtfContributionPicks.values())
+								!{var slotBuyBy = monthlyEtfBuyBy.stream().filter(row -> row.payoutWindow().equals(slotPick.payoutWindow())).findFirst().orElse(null);}
+								<div class="surface-inset p-3" data-contribution-compare-card="${slotPick.payoutWindow()}|${slotPick.account()}">
+									<div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-base-content/60">
+										<span class="font-medium">${"MID_MONTH".equals(slotPick.payoutWindow()) ? midMonthLabel : monthEndLabel} · ${"BROKERAGE".equals(slotPick.account()) ? MessageUtil.getMessage("stock.simulator.monthly.contribution.account.brokerage") : MessageUtil.getMessage("stock.simulator.monthly.contribution.account.pension")}</span>
+										@if(slotBuyBy != null)
+											<span class="tabular-nums" data-slot-buyby>${StockViewSupport.msg("stock.monthly.etf.buyby.until", slotBuyBy.buyByDate().format(buyByFormat))}</span>
+											@if(slotBuyBy == nextBuyBy)<span class="badge badge-sm badge-primary badge-outline" data-slot-next>${MessageUtil.getMessage("stock.monthly.etf.buy.next")}</span>@endif
+										@endif
 									</div>
-								@endfor
-							</div>
-						@endif
+									<div class="mt-1 flex flex-wrap items-baseline gap-2"><span class="tabular-nums font-semibold">${slotPick.symbol()}</span><span class="text-sm leading-tight wrap-anywhere">${slotPick.name()}</span></div>
+									<%-- 점수만 보여 주면 무슨 수인지 알 수 없다 - 연배당과 추세를 함께 적는다. --%>
+									<div class="mt-2 text-xs text-base-content/70" data-contribution-basis>${StockViewSupport.msg("stock.simulator.monthly.contribution.basis", percentFormat.format(slotPick.annualYieldPct()), slotPick.payoutTrendPct() == null ? MessageUtil.getMessage("stock.simulator.monthly.contribution.trend.unknown") : (slotPick.payoutTrendPct().signum() > 0 ? "+" : "") + percentFormat.format(slotPick.payoutTrendPct()) + "%")}</div>
+									@template.stock.fragments.pickReturnNote(candidate = slotPick.candidate(), better = slotPick.betterReturn())
+									@template.stock.fragments.contributionCompare(pick = slotPick, percentFormat = percentFormat)
+								</div>
+							@endfor
+						</div>
 					@endif
 
 					<div class="overflow-x-auto table-head-sticky">

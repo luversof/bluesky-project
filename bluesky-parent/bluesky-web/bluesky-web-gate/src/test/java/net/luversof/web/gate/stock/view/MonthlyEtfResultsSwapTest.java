@@ -55,13 +55,6 @@ class MonthlyEtfResultsSwapTest {
         .contains("hx-boost=\"true\"");
     assertThat(
             lines.stream()
-                .filter(l -> l.contains("data-contribution-view"))
-                .filter(l -> l.contains("<div"))
-                .findFirst()
-                .orElseThrow())
-        .contains("hx-boost=\"true\"");
-    assertThat(
-            lines.stream()
                 .filter(l -> l.contains("data-score-sort-link"))
                 .findFirst()
                 .orElseThrow())
