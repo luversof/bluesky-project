@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
@@ -57,9 +59,21 @@ public final class EtfCheckSupport {
 
   private EtfCheckSupport() {}
 
+  /** 등록된 종목 전부의 판정(종목코드로 찾는다). 추천 카드가 점검 탭과 같은 말을 하게 같은 셈을 쓴다. */
+  public static Map<String, EtfCheck> bySymbol(Comparison comparison) {
+    List<Item> all = all(comparison);
+    return all.stream()
+        .collect(
+            Collectors.toMap(Item::symbol, item -> check(item, all), (first, second) -> first));
+  }
+
+  private static List<Item> all(Comparison comparison) {
+    return Stream.concat(comparison.items().stream(), comparison.others().stream()).toList();
+  }
+
+  /** 가진 종목만, 나쁜 것부터. */
   public static List<EtfCheck> check(Comparison comparison) {
-    List<Item> all =
-        Stream.concat(comparison.items().stream(), comparison.others().stream()).toList();
+    List<Item> all = all(comparison);
     return comparison.items().stream()
         .map(item -> check(item, all))
         .sorted(

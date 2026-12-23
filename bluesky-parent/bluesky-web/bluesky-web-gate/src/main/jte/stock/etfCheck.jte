@@ -51,10 +51,7 @@
 								<div class="text-xs text-base-content/60">${StockIndexComparisonLabelUtil.kind(item.kind())}</div>
 							</th>
 							<td class="min-w-32" data-sort-value="${String.valueOf(check.verdict().ordinal())}">
-								<span class="badge badge-sm badge-outline ${check.verdict() == EtfCheckSupport.Verdict.CHECK ? "badge-warning" : (check.verdict() == EtfCheckSupport.Verdict.WATCH ? "badge-info" : (check.verdict() == EtfCheckSupport.Verdict.GOOD ? "badge-success" : "badge-neutral"))}">${StockEtfCheckLabelUtil.verdict(check.verdict())}</span>
-								@for(var reason : check.reasons())
-									<div class="mt-1 text-xs text-base-content/70" data-check-reason="${reason.name()}">${StockEtfCheckLabelUtil.reason(reason)}</div>
-								@endfor
+								@template.stock.fragments.etfCheckVerdict(check = check)
 							</td>
 							<td class="whitespace-nowrap text-right tabular-nums">
 								@if(check.yearReturn() != null)

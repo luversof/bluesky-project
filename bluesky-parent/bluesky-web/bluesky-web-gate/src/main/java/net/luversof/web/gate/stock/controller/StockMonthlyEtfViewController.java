@@ -127,6 +127,11 @@ public class StockMonthlyEtfViewController {
             ? null
             : stockAsync.supply(
                 monthlyDividendReferenceSupport::loadAllMonthlyDividendPayoutsQuietly);
+    // 이번 매수 탭의 추천 카드에 점검 탭과 같은 판정을 적는다 - 한쪽은 사라 하고 한쪽은 점검하라 하면 믿을 수 없다(2026-12-23).
+    var checksFuture =
+        MonthlyEtfViewSupport.VIEW_CONTRIBUTION.equals(view)
+            ? stockAsync.supply(() -> loadChecks(userId))
+            : null;
     List<MonthlyDividendCatalogResponse> catalog = StockAsyncSupport.join(catalogFuture);
     List<MonthlyEtfRowView> allRows =
         loadRows(resolvedPeriod, catalog, StockAsyncSupport.join(holdingsFuture));
@@ -211,7 +216,20 @@ public class StockMonthlyEtfViewController {
     // 다음 분배금 기준일 · 매수 마감일(2026-10-20) - 적립하는 날을 정하는 데 쓴다. 거래소 날짜라 존을 박는다.
     LocalDateTime marketToday = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
     model.addAttribute("monthlyEtfBuyBy", KrxRecordDateUtil.nextBuyByAllWindows(marketToday));
+    if (checksFuture != null) {
+      model.addAttribute("monthlyEtfChecks", StockAsyncSupport.join(checksFuture));
+    }
     return "stock/monthlyEtf";
+  }
+
+  /** 종목코드 -> 점검 판정. 못 받아도 추천은 살린다 - 판정만 빠지고 까닭은 로그에 남긴다. */
+  private Map<String, EtfCheckSupport.EtfCheck> loadChecks(UUID userId) {
+    try {
+      return EtfCheckSupport.bySymbol(indexComparisonClient.compare(userId, true));
+    } catch (RuntimeException ex) {
+      log.warn("추천 카드의 점검 판정을 못 냈다", ex);
+      return Map.of();
+    }
   }
 
   /**

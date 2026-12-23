@@ -41,6 +41,8 @@
 @param List<MonthlyEtfViewSupport.MonthlyEtfPick> monthlyEtfPicks = List.of()
 @param Map<String, MonthlyContributionPickSupport.ContributionPick> monthlyEtfContributionPicks = Map.of()
 @param String monthlyEtfView = ""
+<%-- 이번 매수 탭에서만 온다(종목코드 -> 점검 판정) --%>
+@param Map<String, net.luversof.web.gate.stock.service.EtfCheckSupport.EtfCheck> monthlyEtfChecks = Map.of()
 @param int monthlyEtfPeriod = 12
 @param String monthlyEtfBasis = "dividend"
 @param Map<String, MonthlyContributionPickSupport.ContributionCandidate> monthlyEtfCandidates = Map.of()
@@ -153,7 +155,7 @@
 								<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.section.table.desc")}</p>
 							@endif
 						</div>
-						<div class="flex flex-wrap items-center gap-2">
+						<div class="flex flex-wrap items-center gap-2 md:shrink-0">
 							<a href="${referenceManageUrl}" class="btn btn-outline btn-sm h-auto max-w-full whitespace-normal" hx-boost="false">${MessageUtil.getMessage("stock.monthly.etf.manage")}</a>
 							<a href="${simulatorUrl}" class="btn btn-sm h-auto max-w-full whitespace-normal btn-outline" hx-boost="false">${MessageUtil.getMessage("stock.monthly.etf.simulator.link")}</a>
 						</div>
@@ -332,12 +334,13 @@
 						</div>
 					@endif
 
-					<%-- 자리마다 하나(사용자 요청 2026-09-23 · 2026-09-30). 다음 지급일이 아니라 자리(지급 시기 x 계좌) 차례로 놓는다. 언제까지 사야 하는지는 카드에 적는다. --%>
+					<%-- 자리마다 하나(사용자 요청 2026-09-23 · 2026-09-30). 다음 지급일이 아니라 자리(지급 시기 x 계좌)로 가르고, 매수 마감이 가까운 자리를 위에 둔다. 언제까지 사야 하는지는 카드에 적는다. --%>
 					@if(buying)
 						!{var nextBuyBy = monthlyEtfBuyBy.stream().min(java.util.Comparator.comparing(RecordDateBuyByView::buyByDate)).orElse(null);}
 						!{var buyByFormat = java.time.format.DateTimeFormatter.ofPattern(MessageUtil.getMessage("stock.monthly.etf.buyby.date.pattern"), org.springframework.context.i18n.LocaleContextHolder.getLocale());}
 						<div class="grid gap-3 sm:grid-cols-2" data-contribution-compare-cards hx-boost="true" data-swap-anchor-key="etf-compare">
-							@for(var slotPick : monthlyEtfContributionPicks.values())
+							!{Function<String, LocalDate> deadlineOf = window -> monthlyEtfBuyBy.stream().filter(row -> row.payoutWindow().equals(window)).map(RecordDateBuyByView::buyByDate).findFirst().orElse(LocalDate.MAX);}
+							@for(var slotPick : monthlyEtfContributionPicks.values().stream().sorted(java.util.Comparator.comparing(pick -> deadlineOf.apply(pick.payoutWindow()))).toList())
 								!{var slotBuyBy = monthlyEtfBuyBy.stream().filter(row -> row.payoutWindow().equals(slotPick.payoutWindow())).findFirst().orElse(null);}
 								<div class="surface-inset p-3" data-contribution-compare-card="${slotPick.payoutWindow()}|${slotPick.account()}">
 									<div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-base-content/60">
@@ -351,6 +354,10 @@
 									<%-- 점수만 보여 주면 무슨 수인지 알 수 없다 - 연배당과 추세를 함께 적는다. --%>
 									<div class="mt-2 text-xs text-base-content/70" data-contribution-basis>${StockViewSupport.msg("stock.simulator.monthly.contribution.basis", percentFormat.format(slotPick.annualYieldPct()), slotPick.payoutTrendPct() == null ? MessageUtil.getMessage("stock.simulator.monthly.contribution.trend.unknown") : (slotPick.payoutTrendPct().signum() > 0 ? "+" : "") + percentFormat.format(slotPick.payoutTrendPct()) + "%")}</div>
 									@template.stock.fragments.pickReturnNote(candidate = slotPick.candidate(), better = slotPick.betterReturn())
+									!{var slotCheck = monthlyEtfChecks.get(slotPick.symbol());}
+									@if(slotCheck != null)
+										<div class="mt-2">@template.stock.fragments.etfCheckVerdict(check = slotCheck)</div>
+									@endif
 									@template.stock.fragments.contributionCompare(pick = slotPick, percentFormat = percentFormat)
 								</div>
 							@endfor

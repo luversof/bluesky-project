@@ -98,6 +98,22 @@ class EtfCheckSupportTest {
   }
 
   @Test
+  void 미보유_종목도_종목코드로_판정을_찾는다() {
+    var bySymbol =
+        EtfCheckSupport.bySymbol(
+            new Comparison(
+                null,
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(item("MINE", "REIT", "10", null)),
+                List.of(item("OTHER", "REIT", "-3", null))));
+
+    assertThat(bySymbol.get("MINE").verdict()).isEqualTo(Verdict.GOOD);
+    assertThat(bySymbol.get("OTHER").verdict()).isEqualTo(Verdict.CHECK);
+  }
+
+  @Test
   void 일등이면_앞선_종목을_적지_않는다() {
     EtfCheck mine = check(List.of(item("MINE", "REIT", "10", null)), List.of()).get(0);
 
