@@ -1103,6 +1103,8 @@ function appendRangeBar(box: Element, canvas: HTMLCanvasElement, chart: any, dat
 			from: data.labels[start],
 			to: end === last ? null : data.labels[end],
 			common: common?.getAttribute("aria-pressed") === "true",
+			// 단추로 고른 기간은 날짜가 아니라 단추로 기억한다 - 날이 바뀌면 "12개월" 의 시작일도 하루 옮겨 간다
+			preset: shortcuts.find((button) => button.getAttribute("aria-pressed") === "true")?.textContent,
 		});
 	};
 	from.input.addEventListener("input", () => move(Math.min(Number(from.input.value), Number(to.input.value) - RANGE_MIN_STEPS), Number(to.input.value)));
@@ -1117,7 +1119,8 @@ function appendRangeBar(box: Element, canvas: HTMLCanvasElement, chart: any, dat
 	box.after(bar);
 	const kept = recallChart("session", "chartRange", text.chartKeep);
 	const end = kept?.to ? data.labels.indexOf(kept.to) : last;
-	const start = kept?.common ? commonStart() : data.labels.indexOf(kept?.from);
+	const preset = kept?.preset && shortcuts.find((button) => button.textContent === kept.preset);
+	const start = kept?.common ? commonStart() : data.labels.indexOf(preset ? preset.dataset.rangeStart! : kept?.from);
 	// 배당을 뺀 지수처럼 자료가 늦게 시작하면 골랐던 날이 없다 - 처음 기간으로 연다
 	if (start >= 0 && end - start >= RANGE_MIN_STEPS) move(start, end);
 	else show(data.labels.indexOf(data.rebase!), last);
