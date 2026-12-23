@@ -342,7 +342,7 @@
 											!{String verdictClass = switch (r.verdict()) { case "ADOPTED" -> " badge-success"; case "REJECTED" -> " badge-error"; case "HOLD" -> " badge-warning"; default -> ""; };}
 											<tr class="${r == current ? "bg-primary/10" : null}">
 												<td class="whitespace-nowrap">${String.valueOf(r.date())}</td>
-												<td class="whitespace-nowrap font-semibold">${r.version()}
+												<td class="min-w-32 sm:whitespace-nowrap font-semibold">${r.version()}
 													@if(r == current)
 														<span class="badge badge-sm badge-outline badge-primary">${MessageUtil.getMessage("stock.analysis.adopted.badge")}</span>
 													@endif
