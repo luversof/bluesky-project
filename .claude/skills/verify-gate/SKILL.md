@@ -59,7 +59,7 @@ Playwright 가 없으면 한 번 설치: `mkdir -p ~/.verify-gate && cd ~/.verif
 ```bash
 node $V/drive.cjs open --port 40199 --path stock/asset-growth --out ~/.verify-gate/evidence/<run> --name <단계> \
      [--theme light|dark] [--width 1440] [--height 900] [--wait 6000] [--full] \
-     [--scroll "<css>"] [--hover "<css>"] [--eval "<js 식>"] [--locale ko|en]
+     [--scroll "<css>"] [--hover "<css>"] [--eval "<js 식>"] [--settle 800] [--locale ko|en]
 ```
 
 - `--path` 는 앞의 `/` 없이 준다(`stock/x`). Git Bash 는 `/stock/x` 를 `C:/.../Git/stock/x` 로 바꾼다 - 도우미가 감지해 멈춘다(또는 `export MSYS_NO_PATHCONV=1`).
@@ -71,7 +71,7 @@ node $V/drive.cjs open --port 40199 --path stock/asset-growth --out ~/.verify-ga
 
 화면별 길은 [features/README.md](features/README.md).
 
-대체 경로(로그인 프로필을 못 쓸 때): 사용자 Chrome 확장(claude-in-chrome) 은 `https://dev.bluesky.local:40199` 를 로그인된 채로 연다. 단 그 브라우저의 localStorage(기간 · 테마 · 눈금)는 **사용자 설정**이라 바꿨으면 되돌린다. Claude 내장 브라우저는 `.local` · localhost 를 막는다.
+대체 경로(로그인 프로필을 못 쓸 때): 사용자 Chrome 확장(claude-in-chrome) 은 `https://dev.bluesky.local:40199` 를 로그인된 채로 연다. 단 그 브라우저의 localStorage(기간 · 테마 · 눈금)는 **사용자 설정**이라 바꿨으면 되돌린다. Claude 내장 브라우저도 이 주소를 연다(로그인 화면에서 맨 위 "GitHub" 를 누른다). 포트가 달라 localStorage 는 다른 게이트와 섞이지 않는다.
 
 ## Evidence
 
@@ -99,6 +99,7 @@ python $V/control.py stop              # 이 도우미가 띄운 것만: 기록�
 - **`IncompatibleClassChangeError: BlueskyClientResponseErrorHandler does not implement ... ResponseErrorHandler`**: `bluesky-client-common` jar 가 bluesky-boot 보다 옛것. 로그인이 필요한 모든 화면이 500. 저장소의 client-common 을 head 저장소에 `mvn install` 하고 그 저장소로 launch.
 - api-stock 이 꺼져 있으면 화면은 뜨되 카드마다 "불러오지 못했습니다" - doctor 가 잡는다. api-stock 재기동은 06:00 이후(05:45 파이프라인).
 - **화면 하나만 "불러오지 못했습니다"** 이고 doctor 는 정상이면 그 PC 의 주식 DB 에 테이블이 없는지 본다: api-stock 로그의 `relation "…" does not exist`. 스키마(`schema-alter-postgresql-stock.sql`)는 자동 적용이 아니다 - 스스로 적용하지 말고 사용자에게 알린다.
+- **배포가 코드보다 늦으면** 클러스터의 api-stock 이 새 필드를 안 준다: 화면 하나만 실패하고 게이트 로그에 `... is null` NPE 가 남는다(2026-12-23 지수 비교). 결함으로 보고하기 전에 같은 코드의 api-stock 을 빈 포트에 띄워 `--stock-api https://dev.bluesky.local:40196` 으로 다시 launch 한다. `bluesky-api-stock` 에서: `mvn -o spring-boot:run -Dspring-boot.run.profiles=localdev -Dspring-boot.run.jvmArguments="-Dserver.port=40196 -Deureka.client.register-with-eureka=false -Dbluesky-boot.crypto.config=http://localhost:30101/master/bluesky-boot-crypto-default.properties <launch 와 같은 SSL 옵션>"`. eureka 옵션을 빼면 배포된 게이트가 이 api-stock 을 부른다. crypto 옵션을 빼면 DB 비밀번호가 풀리지 않는다. 끝나면 그 프로세스를 내린다.
 - 첫 요청 두세 번은 느리다(JIT 데우기). 시간을 잴 때는 앞 두 번을 버린다.
 - 화면이 `rangeMode=` · `activityView=` 를 저장한다 - 이 프로필 안에서만이지만, 주소에 붙여 열면 다음 단계도 그 기간으로 열린다. 기간을 정하고 싶으면 매번 주소에 준다.
 - 관리(`/stock/admin`) 단추 · 시세 수집은 KIS 를 부르고 DB 를 바꾼다. 쓰지 않는다.

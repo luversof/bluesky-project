@@ -5,15 +5,15 @@
 ## Sub-features
 
 - `as-account` 계좌별 현황 표와 "보유 종목 보기" 펼침.
-- `as-stock` 종목별 현황 표(`[data-asset-status-stock-table]`) - 종목명 · 보유 기간 · 수량 · 평균 단가 · 매수 금액 · 현재가 · 평가 금액 · 평가 손익 · 실현 손익 · 누적 배당 · 총손익(배당·실현 포함) · 비중, 합계 줄. 1440px 에서 12열이 다 보이고 375px 에서는 종목명 · 평가 금액 · 총손익만 남아 나머지는 칸 안으로 접힌다. "보유 계좌 보기" 펼침이 있다.
+- `as-stock` 종목별 현황 표(`[data-asset-status-stock-table]`) - 종목명 · 보유 기간 · 수량 · 평균 단가 · 매수 금액 · 현재가 · 평가 금액 · 평가 손익 · 실현 손익 · 누적 배당 · 총손익(배당·실현 포함) · 비중, 합계 줄. 1440px 에서 12열이 다 보이고 375px 에서는 종목명 · 평가 금액 · 총손익만 남는다: 보유 기간은 이름 밑, 비중은 평가 금액 밑, 평가 · 실현 · 배당은 총손익 밑으로 접히고 수량 · 평균 단가 · 매수 금액 · 현재가는 숨는다. "보유 계좌 보기" 펼침이 있다.
 - `as-sort` 머리글 단추(`[data-sort-key]`)로 정렬.
-- `as-select` 행을 누르거나 체크 상자(`[data-row-select-checkbox]`)를 켜면 선택 합계(`[data-selection-count]`).
+- `as-select` 행을 누르거나 체크 상자(`[data-row-select-checkbox]`)를 켜면 선택 합계(`[data-selection-count]`): 매수 · 평가 금액, 평가 · 실현 손익, 누적 배당, 총손익, 비중. 머리글 전체 선택(`[data-row-select-all]`), "선택 해제"(`[data-selection-clear]`). 계좌 표는 `[data-account-selection-*]`.
 - `as-spark` 종목 이름 칸의 6개월 추이선(`[data-sparkline]`, 빨강 오름 · 파랑 내림, 툴팁에 등락률 · 기간, 인쇄 숨김).
 
 ## How to get to it (user POV)
 
 - 사이드바 "자산 현황" -> `/stock/analytics`.
-- 대시보드 "보유 비중" 카드의 "자산 현황 →".
+- 대시보드 "보유 비중" 카드의 "자산 현황 →", "원금 대비 손익" · "종목 승률" 카드.
 
 ## Driving it with drive.cjs
 
@@ -27,7 +27,7 @@ Preconditions:
 - **툴팁.** `--hover "[data-sparkline]"` 스크린샷에 등락률 말풍선.
 - **정렬.** `--eval "document.querySelector('[data-asset-status-stock-table] [data-sort-key=evaluationProfit]').click(); [...document.querySelectorAll('[data-asset-status-stock-table] tbody tr[data-sortable-row]')].map(r=>Number(r.dataset.evaluationProfit))"` -> 숫자 배열이 한 방향으로 정렬돼 있다.
 - **행 선택 합계.** `--eval "(async()=>{const p=[...document.querySelectorAll('[data-asset-status-stock-table] tr[data-stock-selectable-row]')].slice(0,2);p.forEach(r=>r.querySelector('[data-row-select-checkbox]').click());await new Promise(f=>setTimeout(f,500));return [document.querySelector('[data-selection-count]').textContent, Math.round(p.reduce((a,r)=>a+ +r.dataset.evaluationAmount,0)), document.querySelector('[data-selection-evaluation-amount]').textContent]})()"` -> `2개 선택`(보유가 둘 이상일 때), 두 금액이 같다.
-- **좁은 폭.** `--width 375 --theme dark --hover "[data-sparkline]"` -> 표가 세 열로 접히고 말풍선이 보인다.
+- **좁은 폭.** `--width 375 --theme dark --hover "[data-sparkline]" --eval "[...document.querySelectorAll('[data-asset-status-stock-table] thead [data-sort-key]')].filter(b=>b.getClientRects().length).map(b=>b.dataset.sortKey)"` -> `["stockName","evaluationAmount","combinedProfit"]`, 말풍선이 보인다.
 - **인쇄에서 숨김.** `--eval "getComputedStyle(document.querySelector('[data-sparkline]')).display"` 은 화면에서 `inline-flex`. 인쇄 확인이 필요하면 Playwright `page.emulateMedia({media:'print'})` 를 쓰는 스크립트를 따로 써야 한다(drive.cjs 에 없음).
 - **증거.** `as-open.png` · 추이선 eval `.json` · api-stock 대조 응답.
 
