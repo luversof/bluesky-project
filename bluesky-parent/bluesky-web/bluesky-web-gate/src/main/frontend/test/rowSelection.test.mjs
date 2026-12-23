@@ -137,6 +137,9 @@ test("putAmount: 원화 · 앱 로케일 자릿수 · 반올림 뒤 0 은 부호
 	RS.putAmount(summary, "[d]", 0, true);
 	assert.equal(cells["[d]"].classList.set.size, 0);
 
+	RS.putAmount(summary, "[e]", 1500, true, "");
+	assert.equal(cells["[e]"].textContent, "+1,500", "원화 기호 없는 표 옆");
+
 	// 칸이 없으면 아무것도 안 한다.
 	RS.putAmount({ querySelector: () => null }, "[x]", 1, true);
 });

@@ -63,9 +63,9 @@ public final class StockHoldingReturnUtil {
       return holdingDays > 0;
     }
 
-    /** 1 년이 안 돼 연수/개월로는 못 적는 경우(표시는 일수로). */
-    public boolean daysOnly() {
-      return years == 0 && months == 0;
+    /** 화면에 적는 보유 기간("6년 6개월"). 모르면 빈 글자. */
+    public String periodText() {
+      return hasPeriod() ? StockPeriodTextUtil.text(years, months, holdingDays) : "";
     }
   }
 

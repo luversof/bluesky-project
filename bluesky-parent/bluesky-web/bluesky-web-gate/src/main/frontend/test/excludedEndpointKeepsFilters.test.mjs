@@ -61,6 +61,11 @@ test("매매 내역: 호출자가 실은 계좌 필터는 그대로 남는다", 
 	);
 });
 
+test("연도별 계좌 · 종목 손익: 호출자가 실은 종목 필터는 그대로 남는다", () => {
+	const out = run("/stock/htmx/asset-growth/yearly-flow?timeZone=Asia/Seoul&stockItemIdList=S1");
+	assert.ok(out.includes("stockItemIdList=S1"), out);
+});
+
 test("매매 내역: 저장된 선택을 대신 주입하지는 않는다", () => {
 	const ev = { detail: { path: "/stock/htmx/trade-history?from=a&to=b", parameters: {}, elt: null } };
 	onConfig(ev);

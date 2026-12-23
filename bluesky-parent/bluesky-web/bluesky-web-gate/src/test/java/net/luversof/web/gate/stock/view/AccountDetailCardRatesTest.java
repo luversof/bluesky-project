@@ -263,9 +263,7 @@ class AccountDetailCardRatesTest {
         .contains(
             squash(
                 "BigDecimal periodSellAmount = sumTradeProfit(profits, TradeProfit::totalSellAmount);"))
-        .contains(
-            squash(
-                "\"realizedCostBasis\", periodSellAmount.signum() > 0 ? periodSellAmount.subtract(realizedProfit) : BigDecimal.ZERO);"))
+        .contains(squash("\"realizedCostBasis\", sumTradeProfit(profits, TradeProfit::soldCost));"))
         .as("이 계좌 기준 분모는 수수료 · 세금을 뺀 총수령액에서 이 계좌 기준(Net) 실현손익을 뺀다")
         .contains(
             squash(

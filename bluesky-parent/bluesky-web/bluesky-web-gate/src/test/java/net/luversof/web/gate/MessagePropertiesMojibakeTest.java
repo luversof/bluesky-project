@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,8 @@ class MessagePropertiesMojibakeTest {
   private static final Path RESOURCES = Path.of("src/main/resources");
 
   private static final char BACKSLASH = (char) 92;
+
+  private static final Pattern HTML_ENTITY = Pattern.compile("&(#?\\w+);");
 
   /** 이스케이프(백슬래시 u 네 자리)를 글자로 푼다. 백슬래시는 문자 코드로 적는다 - 소스에 적으면 컴파일러가 먼저 풀어 버린다. */
   static String unescape(String value) {
@@ -71,6 +74,10 @@ class MessagePropertiesMojibakeTest {
     if (text.contains(" A" + (char) 0xB7 + " ")) {
       return "A + 가운뎃점";
     }
+    // JTE 가 값을 이스케이프하므로 문자 참조는 그대로 보인다 - 영어 상세 표 머리가 "Fee &amp; Tax" 로 떴다(2026-12-23).
+    if (HTML_ENTITY.matcher(text).find()) {
+      return "HTML 문자 참조";
+    }
     return null;
   }
 
@@ -86,7 +93,9 @@ class MessagePropertiesMojibakeTest {
     assertThat(mojibakeReason("ISA" + (char) 0xB7 + "연금저축")).as("낱말 끝 A 는 멀쩡하다").isNull();
     assertThat(mojibakeReason(unescape("Select skillsa" + slash + "u0080|"))).isNotNull();
     assertThat(mojibakeReason("Asset trend " + (char) 0xE2 + (char) 0x80 + "? total")).isNotNull();
+    assertThat(mojibakeReason("Fee &amp; Tax")).isNotNull();
     // 멀쩡한 값
+    assertThat(mojibakeReason("Fee & Tax; net")).isNull();
     assertThat(mojibakeReason(unescape(slash + "ud55c" + slash + "uad6d" + slash + "uc5b4")))
         .isNull();
     assertThat(mojibakeReason("연배당 7.20% " + (char) 0x2212 + " 분배금 감소 0.80% = 6.40점")).isNull();

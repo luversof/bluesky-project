@@ -71,13 +71,17 @@
 	String deductionOtherLabel = MessageUtil.getMessage("stock.dividend.deduction.other");
 	String calcNoteLabel = MessageUtil.getMessage("stock.dividend.calc.note");
 	String taxableNoteLabel = MessageUtil.getMessage("stock.dividend.taxable.note");
+	boolean hasChanges = hasComparison && dividendChangeContributors != null && !dividendChangeContributors.isEmpty();
 }
 
+	<%-- 넓은 화면은 요약 카드 옆에 변동 요인 표 - 따로 한 줄씩이면 카드 둘은 반이 비고 표는 이름과 금액이 900px 벌어졌다(2026-12-23). --%>
+	<div class="${hasChanges ? "2xl:grid 2xl:grid-cols-2 2xl:gap-x-4" : ""}">
 	<%-- Row 1: Summary Cards — 전기 대비가 불가능하면 카드를 빼고 2열로 렌더한다 --%>
-	<div class="grid grid-cols-1 ${hasComparison ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-3 mb-4">
+	<%-- 비교가 있으면 긴 첫 카드 옆에 짧은 두 카드를 쌓는다. 세 칸으로 늘어놓으면 짧은 두 카드의 아래가 159px 씩 비었다(1280px, 2026-12-23) --%>
+	<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
 
 		<%-- Card 1: 기간 합계 (세전/세후/과세) --%>
-		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
+		@template._components.card(bodyClass = "p-4", cssClass = (hasComparison ? "sm:row-span-2 " : "") + (hasChanges ? "2xl:col-span-2 2xl:row-span-1" : ""), body = @`
 				<%-- 세후 배당금 / 과세 금액: 서로 다른 개념이라 동등 비중의 별도 지표로 나란히 표시 --%>
 				<div class="flex flex-wrap items-start gap-x-6 gap-y-2 mb-2">
 					<div class="min-w-0">
@@ -147,9 +151,9 @@
 					@endif
 				</div>
 				<div class="flex items-baseline gap-2 mb-1">
-					<%-- 변화가 0 이면 오르내림 화살표도 손익 색도 붙이지 않는다(전기 0·이번 0 인데 "▲ ∞%" 가 나왔다). --%>
-					<span class="text-xl font-semibold ${diffZero ? "text-base-content/60" : (diffPositive ? "text-profit" : "text-loss")}">@if(!diffZero)<span aria-hidden="true">${diffPositive ? "▲" : "▼"}</span> @endif${diffPct}%</span>
-					<span class="text-xs amount-value ${diffZero ? "text-base-content/60" : (diffPositive ? "text-profit" : "text-loss")}">${diffZero ? "" : (diffPositive ? "+" : "-")}₩${decimalFormat.format(diffAmount.abs())}</span>
+					<%-- 변화가 0 이면 오르내림 화살표도 손익 색도 붙이지 않는다. 전기가 0 이라 비율이 없으면 금액을 크게 적는다. --%>
+					@if(!diffPct.isEmpty())<span class="text-xl font-semibold ${diffZero ? "text-base-content/60" : (diffPositive ? "text-profit" : "text-loss")}">@if(!diffZero)<span aria-hidden="true">${diffPositive ? "▲" : "▼"}</span> @endif${diffPct}%</span>@endif
+					<span class="${diffPct.isEmpty() ? "text-xl font-semibold" : "text-xs"} amount-value ${diffZero ? "text-base-content/60" : (diffPositive ? "text-profit" : "text-loss")}">${diffZero ? "" : (diffPositive ? "+" : "-")}₩${decimalFormat.format(diffAmount.abs())}</span>
 				</div>
 				<div class="text-xs text-base-content/60">${previousPeriodLabel} <span class="amount-value">₩${decimalFormat.format(safePrevNet)}</span></div>
 				<%-- 전기는 완전한 전월 · 전년 그대로 두고, 그중 오늘과 같은 날까지의 값과 그 대비 증감도 함께(사용자 결정 2026-10-29). --%>
@@ -175,8 +179,8 @@
 	</div>
 
 	<%-- 변동 요인: 전기 대비 종목별 배당 증감(왜 차이가 났는지) --%>
-	@if(hasComparison && dividendChangeContributors != null && !dividendChangeContributors.isEmpty())
-	@template._components.card(cssClass = "mb-4", id = "dividendChangeCard", bodyClass = "p-4", body = @`
+	@if(hasChanges)
+	@template._components.card(cssClass = "mb-4 min-w-0", id = "dividendChangeCard", bodyClass = "p-4", body = @`
 			<div class="flex items-baseline justify-between gap-2 mb-2">
 				<h2 data-page-section="${MessageUtil.getMessage("stock.dividend.change.nav")}">${changeTitleLabel}</h2>
 				@if(prevStartDate != null && prevEndDate != null)
@@ -199,15 +203,15 @@
 				<div class="mt-3 grid gap-3 sm:grid-cols-3">
 					<div class="rounded-box bg-base-100/80 px-3 py-2">
 						<div class="text-xs text-base-content/60">${selectionPrevLabel}</div>
-						<div class="mt-1 font-mono font-semibold amount-value" data-dividend-change-selection-prev>0</div>
+						<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-change-selection-prev>0</div>
 					</div>
 					<div class="rounded-box bg-base-100/80 px-3 py-2">
 						<div class="text-xs text-base-content/60">${selectionCurrentLabel}</div>
-						<div class="mt-1 font-mono font-semibold amount-value" data-dividend-change-selection-current>0</div>
+						<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-change-selection-current>0</div>
 					</div>
 					<div class="rounded-box bg-base-100/80 px-3 py-2">
 						<div class="text-xs text-base-content/60">${selectionDeltaLabel}</div>
-						<div class="mt-1 font-mono font-semibold amount-value" data-dividend-change-selection-delta>0</div>
+						<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-change-selection-delta>0</div>
 					</div>
 				</div>
 			</div>
@@ -235,13 +239,13 @@
 						data-prev="${ch.previousNet().toPlainString()}"
 						data-current="${ch.currentNet().toPlainString()}"
 						data-delta="${ch.delta().toPlainString()}">
-						<th scope="row" class="max-w-0"><span class="block tooltip" data-tip="${ch.stockName()}"><span class="block truncate">@if(ch.stockItemId() != null)<a href="${StockDetailLinkUtil.item(ch.stockItemId().toString())}" class="link link-hover">${ch.stockName()}</a>@else${ch.stockName()}@endif
+						<th scope="row" class="w-full max-w-0"><span class="flex items-center gap-x-1 max-sm:flex-wrap"><span class="min-w-0 tooltip" data-tip="${ch.stockName()}"><span class="block truncate">@if(ch.stockItemId() != null)<a href="${StockDetailLinkUtil.item(ch.stockItemId().toString())}" class="link link-hover">${ch.stockName()}</a>@else${ch.stockName()}@endif</span></span>
 							@if(isNew)
-							<span class="badge ml-1 badge-sm badge-outline">${changeNewLabel}</span>
+							<span class="badge shrink-0 badge-sm badge-outline">${changeNewLabel}</span>
 							@elseif(stopped)
-							<span class="badge ml-1 badge-sm badge-outline">${changeStoppedLabel}</span>
+							<span class="badge shrink-0 badge-sm badge-outline">${changeStoppedLabel}</span>
 							@endif
-						</span></span></th>
+						</span></th>
 						<td class="hidden sm:table-cell text-right text-xs text-base-content/60 amount-value whitespace-nowrap">₩${decimalFormat.format(ch.previousNet())} → ₩${decimalFormat.format(ch.currentNet())}</td>
 						<td class="w-28 text-right font-semibold amount-value whitespace-nowrap ${StockFormatUtil.amountTone(ch.delta())}">${ch.delta().signum() == 0 ? "" : (up ? "+" : "-")}₩${decimalFormat.format(ch.delta().abs())}</td>
 					</tr>
@@ -284,3 +288,4 @@
 			</script>
 	`)
 	@endif
+	</div>

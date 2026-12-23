@@ -28,8 +28,10 @@
 	     [의도된 트레이드오프] 이 설정은 스왑된 콘텐츠 안의 "모든" <script> 에 nonce 를 부여하므로,
 	     htmx 스왑 경로로 주입된 마크업에 대해서는 nonce CSP 의 XSS 방어가 약해진다.
 	     fragment 는 전부 우리 서버가 렌더링하고 사용자 입력은 JTE 가 이스케이프한다는 전제 위의 결정이며,
-	     $unsafe{} 로 출력하는 값에 외부 입력이 섞이지 않도록 유지하는 것이 전제 조건이다. --%>
-	<meta name="htmx-config" content='{"inlineScriptNonce":"${CspNonceHolder.getNonce()}","reportValidityOfForms":true}'>
+	     $unsafe{} 로 출력하는 값에 외부 입력이 섞이지 않도록 유지하는 것이 전제 조건이다.
+	     defaultSettleDelay 0: htmx 는 교체하고 20ms 뒤 같은 id 요소의 속성을 서버 값으로 되돌린다. 그 사이 스크립트가 바꾼 것(캔버스 크기 ·
+	     숨김, 탭 표시)이 지워져, 기간을 바꿀 때마다 차트가 300x150 으로 줄었다 커지고 빈 안내가 카드 밖으로 밀렸다(실측 2026-12-23). --%>
+	<meta name="htmx-config" content='{"inlineScriptNonce":"${CspNonceHolder.getNonce()}","reportValidityOfForms":true,"defaultSettleDelay":0}'>
 	<title>${title}</title>
 	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f62d6'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='white'%3EB%3C/text%3E%3C/svg%3E" />
 	<script nonce="${CspNonceHolder.getNonce()}">

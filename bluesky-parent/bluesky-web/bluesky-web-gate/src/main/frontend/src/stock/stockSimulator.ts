@@ -374,7 +374,7 @@ const simMilestonesPlugin = {
 		const ctx = chart.ctx;
 		const labels: any[] = chart.data.labels || [];
 		ctx.save();
-		ctx.font = "10px sans-serif";
+		ctx.font = (globalThis as any).StockCharts.canvasFont(10);
 		ctx.textBaseline = "bottom";
 		// 줄마다 마지막 글자의 오른쪽 끝 - 빈 줄 중 첫째에 단다(가까운 사건이 셋이면 1 · 3 번째가 한 줄에서 겹쳤다).
 		const rowRight: number[] = [];
@@ -525,7 +525,6 @@ const simMilestonesPlugin = {
 		seriesMarketValue: "Market Value",
 		seriesCashReserve: "Cash Reserve",
 		// 차트 x 축 제목 · 툴팁 제목(2026-10-08 S79: 축은 한국어 화면에도 "Year" 고정, 툴팁 · 키보드 알림 제목은 숫자만 "42").
-		chartAxisYear: "Year",
 		chartYearTitle: "Year {0}",
 		timelinePhaseStable: "Spending Covered",
 		timelinePhaseDeficit: "Deficit",
@@ -1407,7 +1406,7 @@ const simMilestonesPlugin = {
 						<td class="font-medium">
 							<button
 								type="button"
-								class="inline-flex items-center gap-2 rounded-full px-2 py-1 text-left hover:bg-base-200"
+								class="-my-0.5 inline-flex min-h-6 items-center gap-2 rounded-full px-1 text-left hover:bg-base-200"
 								data-year-toggle="${record.year}"
 								aria-expanded="${expanded ? "true" : "false"}"
 								aria-controls="${yearlyDetailRowId(record.year)}"
@@ -1420,7 +1419,7 @@ const simMilestonesPlugin = {
 						<td class="amount-value">${formatCurrency(record.sharePrice)}</td>
 						<td class="amount-value">${formatCurrency(record.annualDividend)}</td>
 						<td class="amount-value">${formatCurrency(record.annualSpending)}</td>
-						<td class="amount-value ${Math.round(record.annualGap) < 0 ? "font-semibold text-error" : "text-success"}">${formatCurrency(record.annualGap)}</td>
+						<td class="amount-value ${Math.round(record.annualGap) < 0 ? "font-semibold text-error" : "text-success"}">${formatSignedCurrency(record.annualGap)}</td>
 						<td class="${record.spendingCoveragePct !== null && roundPercent(record.spendingCoveragePct) < 100 ? "font-semibold sim-text-warn" : ""}">${formatCoveragePercent(record.spendingCoveragePct)}</td>
 						<td class="amount-value">${formatShares(record.soldSharesForSpending)}</td>
 						<td class="amount-value">${formatShares(record.reinvestedShares)}</td>
@@ -1479,7 +1478,7 @@ function renderMonthlyDetailsTable(record) {
 											<td class="amount-value">${formatCurrency(monthRecord.sharePrice)}</td>
 											<td class="amount-value">${formatCurrency(monthRecord.monthlyDividend)}</td>
 											<td class="amount-value">${formatCurrency(monthRecord.monthlySpending)}</td>
-											<td class="amount-value ${Math.round(monthRecord.monthlyGap) < 0 ? "font-semibold text-error" : "text-success"}">${formatCurrency(monthRecord.monthlyGap)}</td>
+											<td class="amount-value ${Math.round(monthRecord.monthlyGap) < 0 ? "font-semibold text-error" : "text-success"}">${formatSignedCurrency(monthRecord.monthlyGap)}</td>
 											<td class="${monthRecord.monthlyCoveragePct !== null && roundPercent(monthRecord.monthlyCoveragePct) < 100 ? "font-semibold sim-text-warn" : ""}">${formatCoveragePercent(monthRecord.monthlyCoveragePct)}</td>
 											<td class="amount-value">${formatShares(monthRecord.soldSharesForSpending)}</td>
 											<td class="amount-value">${formatShares(monthRecord.reinvestedShares)}</td>
@@ -1697,12 +1696,16 @@ function renderMonthlyDetailsTable(record) {
 			},
 			scales: {
 				x: (globalThis as any).StockCharts.style.x({
-					title: {
-						display: true,
-						text: i18n.chartAxisYear,
-					},
 					// 0 ~ 42 년 43 개를 다 찍느라 42 도로 눕혔다(2026-10-27) - 눕히지 않고 몇 개만.
-					ticks: { maxTicksLimit: 11 },
+					// 단위는 눈금에 적는다("4년"). 축 제목 줄("경과 연수")이 224px 그래프에서 20px 을 먹었다(2026-12-23).
+					ticks: {
+						maxTicksLimit: 11,
+						// 기본값 3 은 휴대폰에서 "36년40년" 처럼 붙어 읽혔다.
+						autoSkipPadding: 10,
+						callback(this: any, value: any) {
+							return String(i18n.yearsShort).replace("{0}", this.getLabelForValue(value));
+						},
+					},
 				}),
 				y: (globalThis as any).StockCharts.style.y({
 					min: allowNegative ? undefined : 0,
@@ -1935,6 +1938,11 @@ function renderMonthlyDetailsTable(record) {
 		const rounded = Math.round(Number(value || 0));
 		const formatted = currencyFormatter.format(Math.abs(rounded));
 		return rounded < 0 ? `-₩${formatted}` : `₩${formatted}`;
+	}
+
+	// 수지는 부호가 뜻을 바꾼다 - 색만으로 남는 해와 모자란 해를 가르지 않는다.
+	function formatSignedCurrency(value) {
+		return `${Math.round(Number(value || 0)) > 0 ? "+" : ""}${formatCurrency(value)}`;
 	}
 
 	function formatCompactCurrency(value) {

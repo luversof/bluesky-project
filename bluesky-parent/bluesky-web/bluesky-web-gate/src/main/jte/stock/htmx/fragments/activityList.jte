@@ -233,8 +233,8 @@
 			<%-- 성격이 다른 둘을 각자 축으로 그린다. 배당은 매달 꾸준하고 작고, 실현손익은 판 달에만
 				 크게 난다 - 한 축에 두면 배당이 1px 이 된다. 부호는 손익 차트에만 뜻이 있다
 				 (플러스는 벌었고 마이너스는 잃은 것이라 설명이 필요 없다).
-				 둘은 축도 가리키기도 따로라 아주 넓은 화면(2xl)에서는 나란히 둔다(2026-12-03). 칸은 min-w-0 - 없으면 그려 둔 canvas 폭이 칸을 붙잡아 창을 줄여도 안 줄어든다. --%>
-			<div class="grid gap-x-4 2xl:grid-cols-2">
+				 둘은 축도 가리키기도 따로라 PC 폭(xl)부터 나란히 둔다(2026-12-03 2xl, 12-23 xl - 1280px 에서 쌓으면 목록이 340px 아래로 밀렸다). 칸은 min-w-0 - 없으면 그려 둔 canvas 폭이 칸을 붙잡아 창을 줄여도 안 줄어든다. --%>
+			<div class="grid gap-x-4 xl:grid-cols-2">
 				<div class="min-w-0">
 					<div class="mb-1 text-xs font-medium text-base-content/70">${dividendChartTitle}</div>
 					<div class="chart-box relative w-full h-[150px]">
@@ -242,7 +242,7 @@
 					</div>
 				</div>
 				<div class="min-w-0">
-					<div class="mt-3 2xl:mt-0 mb-1 text-xs font-medium text-base-content/70">${realizedChartTitle}</div>
+					<div class="mt-3 xl:mt-0 mb-1 text-xs font-medium text-base-content/70">${realizedChartTitle}</div>
 					<div class="chart-box relative w-full h-[150px]">
 						<canvas id="activityRealizedChart" role="img" aria-label="${realizedProfitLabel}" class="amount-chart"></canvas>
 					</div>
@@ -406,7 +406,7 @@
 														</span>
 													@endif
 													@template.stock.htmx.fragments.components.mergedRecordBadge(recordCount = dayDetailActivity.recordCount(), accountCount = dayDetailActivity.accountIds() == null ? 0 : dayDetailActivity.accountIds().size())
-													<span class="ml-auto font-mono font-semibold amount-value ${detailAmountColor}">₩${String.format("%,d", StockFormatUtil.displayWon(dayDetailActivity.amount()))}</span>
+													<span class="ml-auto tabular-nums font-semibold amount-value ${detailAmountColor}">₩${String.format("%,d", StockFormatUtil.displayWon(dayDetailActivity.amount()))}</span>
 												</div>
 											@endfor
 										</div>
@@ -474,7 +474,7 @@
 								<span class="text-xs text-base-content/60">${tlSummaryText}</span>
 								<%-- 손익이 아니라 오간 돈이라 이름을 적고 손익 색을 쓰지 않는다 - 주식을 산 날이 파란 마이너스로 손실처럼 읽혔다(2026-12-22) --%>
 								<span class="text-xs text-base-content/60 tooltip" data-tip="${MessageUtil.getMessage("stock.activity.timeline.cash.tip")}">${MessageUtil.getMessage("stock.activity.timeline.cash")}</span>
-								<span class="text-xs font-mono font-semibold amount-value">${tlNetAmount.signum() == 0 ? "" : (tlNetPositive ? "+" : "-")}₩${df.format(tlNetAmount.abs())}</span>
+								<span class="text-xs tabular-nums font-semibold amount-value">${tlNetAmount.signum() == 0 ? "" : (tlNetPositive ? "+" : "-")}₩${df.format(tlNetAmount.abs())}</span>
 							</div>
 							<div class="space-y-1">
 								@for(Activity tlRowActivity : tlActivities)
@@ -512,7 +512,7 @@
 											</span>
 										@endif
 										@template.stock.htmx.fragments.components.mergedRecordBadge(recordCount = tlRowActivity.recordCount(), accountCount = tlRowActivity.accountIds() == null ? 0 : tlRowActivity.accountIds().size())
-										<span class="ml-auto font-mono font-semibold amount-value ${tlAmountColor}">₩${String.format("%,d", StockFormatUtil.displayWon(tlRowActivity.amount()))}</span>
+										<span class="ml-auto tabular-nums font-semibold amount-value ${tlAmountColor}">₩${String.format("%,d", StockFormatUtil.displayWon(tlRowActivity.amount()))}</span>
 									</div>
 								@endfor
 							</div>
@@ -536,27 +536,31 @@
 						<thead>
 							<tr>
 								<th scope="col">${dateLabel}</th>
-								<th scope="col">${typeLabel}</th>
+								<th scope="col" class="hidden sm:table-cell">${typeLabel}</th>
 								<th scope="col">${stockNameLabel}</th>
-								<th scope="col">${detailLabel}</th>
+								<th scope="col" class="hidden sm:table-cell">${detailLabel}</th>
 								<th scope="col" class="text-right">${amountLabel}</th>
 							</tr>
 						</thead>
 						<tbody>
+							<%-- 휴대폰(640px 아래)에서는 구분을 날짜 아래, 수량 · 계좌를 종목명 아래에 접는다. 다섯 열이면 금액이 화면 밖으로 밀렸다(실측 2026-12-23 375px: 표 470px, 상자 311px). --%>
 							@for(Activity activity : activities)
+								!{boolean trade = "TRADE".equals(activity.type());}
+								!{String typeBadgeClass = !trade ? "badge-success" : "BUY".equals(activity.tradeType()) ? "badge-error" : "badge-info";}
+								!{String typeText = !trade ? dividendLabel : "BUY".equals(activity.tradeType()) ? buyLabel : sellLabel;}
+								!{int accountCount = activity.accountIds() == null ? 0 : activity.accountIds().size();}
 								<tr>
 									<td class="whitespace-nowrap date-whole">
 										${activity.date() != null ? StockZoneUtil.recordedDate(activity.date(), zone).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) : ""}
+										<div class="sm:hidden"><span class="badge badge-sm badge-outline ${typeBadgeClass}">${typeText}</span></div>
 									</td>
-									<td>
-										@if("TRADE".equals(activity.type()))
-											<span class="badge badge-sm badge-outline ${"BUY".equals(activity.tradeType()) ? "badge-error" : "badge-info"}">${"BUY".equals(activity.tradeType()) ? buyLabel : sellLabel}</span>
-										@else
-											<span class="badge badge-sm badge-outline badge-success">${dividendLabel}</span>
-										@endif
+									<td class="hidden sm:table-cell">
+										<span class="badge badge-sm badge-outline ${typeBadgeClass}">${typeText}</span>
 									</td>
-									<td class="font-semibold"><a href="${StockDetailLinkUtil.item(activity.stockItemId() != null ? activity.stockItemId().toString() : "")}" class="link link-hover">${activity.stockItemName()}</a></td>
-									<td>
+									<td class="font-semibold"><a href="${StockDetailLinkUtil.item(activity.stockItemId() != null ? activity.stockItemId().toString() : "")}" class="link link-hover">${activity.stockItemName()}</a>
+										<div class="text-xs font-normal text-base-content/60 sm:hidden" data-activity-detail-folded>@if(trade)${sharesBefore}<span class="amount-value">${String.format("%,d", activity.quantity())}</span>${Integer.valueOf(1).equals(activity.quantity()) ? sharesAfterOne : sharesAfter}@if(accountCount > 0) · @endif@endif@if(accountCount > 0)${accountNames != null ? accountNames.getOrDefault(activity.accountIds().get(0), "") : ""}@endif@if(accountCount > 1) +${accountCount - 1}@endif @template.stock.htmx.fragments.components.mergedRecordBadge(recordCount = activity.recordCount(), accountCount = accountCount)</div>
+									</td>
+									<td class="hidden sm:table-cell">
 										<div class="flex items-center gap-2 whitespace-nowrap">
 											<span>
 												@if("TRADE".equals(activity.type()))
@@ -581,7 +585,7 @@
 													@endif
 												</span>
 											@endif
-											@template.stock.htmx.fragments.components.mergedRecordBadge(recordCount = activity.recordCount(), accountCount = activity.accountIds() == null ? 0 : activity.accountIds().size())
+											@template.stock.htmx.fragments.components.mergedRecordBadge(recordCount = activity.recordCount(), accountCount = accountCount)
 										</div>
 									</td>
 									<td class="text-right font-semibold amount-value ${"DIVIDEND".equals(activity.type()) ? "text-dividend" : ""}">

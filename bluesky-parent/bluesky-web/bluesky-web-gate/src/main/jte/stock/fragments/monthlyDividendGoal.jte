@@ -18,16 +18,16 @@
 	@if(basis == null || basis.rowCount() == 0 || basis.marketValue().signum() <= 0)
 		<p class="mt-1 text-sm text-base-content/60" data-monthly-goal-empty>${MessageUtil.getMessage("stock.simulator.monthly.goal.empty")}</p>
 	@else
-		<p class="mt-1 text-xs text-base-content/60 wrap-anywhere" data-monthly-goal-basis>${StockViewSupport.msg("stock.simulator.monthly.goal.basis", String.valueOf(basis.rowCount()))} <span class="font-mono text-base-content/80 amount-value" data-monthly-goal-current>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(basis.monthlyDividend()))}</span> · ${MessageUtil.getMessage("stock.simulator.monthly.goal.market.value")} <span class="font-mono amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(basis.marketValue()))}</span> · ${MessageUtil.getMessage("stock.simulator.monthly.goal.yield")} <span class="font-mono" data-monthly-goal-yield>${basis.annualYieldPct().toPlainString()}%</span></p>
+		<p class="mt-1 text-xs text-base-content/60 wrap-anywhere" data-monthly-goal-basis>${StockViewSupport.msg("stock.simulator.monthly.goal.basis", String.valueOf(basis.rowCount()))} <span class="tabular-nums text-base-content/80 amount-value" data-monthly-goal-current>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(basis.monthlyDividend()))}</span> · ${MessageUtil.getMessage("stock.simulator.monthly.goal.market.value")} <span class="tabular-nums amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(basis.marketValue()))}</span> · ${MessageUtil.getMessage("stock.simulator.monthly.goal.yield")} <span class="tabular-nums" data-monthly-goal-yield>${basis.annualYieldPct().toPlainString()}%</span></p>
 		<form method="get" action="/stock/simulator" hx-boost="true" class="mt-3 flex flex-wrap items-end gap-3" data-swap-anchor-key="monthly-goal" data-monthly-goal-form>
 			<input type="hidden" name="tab" value="monthly-dividend" />
 			<label class="form-control min-w-0">
 				<span class="label-text text-xs">${MessageUtil.getMessage("stock.simulator.monthly.goal.field.goal")}</span>
-				@template._components.ui.moneyInput(name = "goalMonthly", value = goalMonthly, placeholder = "3,000,000", min = "0", cssClass = "w-40 font-mono")
+				@template._components.ui.moneyInput(name = "goalMonthly", value = goalMonthly, placeholder = "3,000,000", min = "0", cssClass = "w-40 tabular-nums")
 			</label>
 			<label class="form-control min-w-0">
 				<span class="label-text text-xs">${MessageUtil.getMessage("stock.simulator.monthly.goal.field.contribution")}</span>
-				@template._components.ui.moneyInput(name = "goalContribution", value = goalContribution, placeholder = "0", min = "0", cssClass = "w-40 font-mono")
+				@template._components.ui.moneyInput(name = "goalContribution", value = goalContribution, placeholder = "0", min = "0", cssClass = "w-40 tabular-nums")
 			</label>
 			<button type="submit" class="btn btn-sm btn-primary">${MessageUtil.getMessage("stock.simulator.monthly.goal.submit")}</button>
 		</form>
@@ -39,16 +39,16 @@
 				<dl class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3" data-monthly-goal-result>
 					<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 						<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.goal.shortfall")}</dt>
-						<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-monthly-goal-shortfall>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.shortfall()))}</dd>
+						<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-monthly-goal-shortfall>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.shortfall()))}</dd>
 					</div>
 					<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 						<dt class="text-xs text-base-content/60">${StockViewSupport.msg("stock.simulator.monthly.goal.additional", basis.annualYieldPct().toPlainString())}</dt>
-						<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-monthly-goal-additional>${goal.additionalCapital() != null ? StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.additionalCapital())) : "-"}</dd>
+						<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-monthly-goal-additional>${goal.additionalCapital() != null ? StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.additionalCapital())) : "-"}</dd>
 					</div>
 					<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 						<dt class="text-xs text-base-content/60">${StockViewSupport.msg("stock.simulator.monthly.goal.months", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.monthlyContribution())))}</dt>
 						@if(goal.monthsToGoal() != null)
-							<dd class="mt-1 font-mono text-lg font-semibold" data-monthly-goal-months="${goal.monthsToGoal()}">${StockViewSupport.msg("stock.simulator.monthly.goal.duration", String.valueOf(goal.years()), String.valueOf(goal.remainderMonths()))}</dd>
+							<dd class="mt-1 tabular-nums text-lg font-semibold" data-monthly-goal-months="${goal.monthsToGoal()}">${StockViewSupport.msg("stock.simulator.monthly.goal.duration", String.valueOf(goal.years()), String.valueOf(goal.remainderMonths()))}</dd>
 							<dd class="mt-0.5 text-2xs text-base-content/60 wrap-anywhere" data-monthly-goal-at>${StockViewSupport.msg("stock.simulator.monthly.goal.at", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.capitalAtGoal())), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.contributedAtGoal())))}</dd>
 						@else
 							<dd class="mt-1 text-sm" data-monthly-goal-months="none">${MessageUtil.getMessage("stock.simulator.monthly.goal.never")}</dd>

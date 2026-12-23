@@ -81,6 +81,9 @@ test("범례: 선은 짧은 선 · 단색, 막대는 둥근 네모", () => {
 	assert.equal(items[0].strokeStyle, S.colors.value);
 	assert.equal(items[1].pointStyle, "rectRounded");
 	assert.equal(items[1].fillStyle, "rgba(1, 2, 3, 0.7)");
+	assert.deepEqual(items[0].lineDash, []);
+	line.borderDash = [6, 4];
+	assert.ok(S.legend().labels.generateLabels(chart)[0].lineDash.length, "점선은 범례에서도 점선");
 });
 
 test("선은 점 사이 곧은 선분 - monotone 은 tension 0 을 무시하고 휜다(2026-12-03)", () => {
@@ -109,6 +112,19 @@ test("막대 두께 상한 12 · 모서리 2, 두께를 안 준 막대도 12, �
 		globalThis.Chart = prevChart;
 		globalThis.document.getElementById = prevGet;
 	}
+});
+
+test("나란한 막대는 칸이 넓어도 붙어 선다 - 좁은 칸에서는 기본값 0.8", () => {
+	const share = S.bar("red").categoryPercentage;
+	const chart = (width, slots, hidden = []) => ({ chart: {
+		chartArea: { width, height: 200 }, options: {}, isDatasetVisible: (i) => !hidden.includes(i),
+		data: { labels: Array(slots).fill(""), datasets: [{}, {}, { grouped: false }] } } });
+	// 1300px 한 칸: 막대 둘(12 / 0.9 씩) = 26.7px 만 쓴다
+	assert.ok(Math.abs(share(chart(1300, 1)) * 1300 - 26.67) < 0.01);
+	assert.ok(Math.abs(share(chart(1300, 1, [1])) * 1300 - 13.33) < 0.01, "숨긴 막대의 자리는 비우지 않는다");
+	assert.equal(share(chart(300, 13)), 0.8);
+	assert.equal(share({ chart: { data: {} } }), 0.8, "그리기 전");
+	assert.equal(share({ ...chart(1300, 1), dataset: { grouped: false } }), 0.8, "묶이지 않은 막대");
 });
 
 test("축: 호출부 눈금 설정이 공통값을 덮되 나머지 공통값은 남는다", () => {
@@ -161,7 +177,7 @@ test("좁은 그래프(480px 미만)는 날짜 · 축 제목 · 눈금 수를 �
 	assert.equal(y.title.text, "총액");
 	assert.equal(y.ticks.maxTicksLimit({ chart: narrow }), 6);
 	assert.equal(y.ticks.maxTicksLimit({ chart: wide }), 11);
-	assert.equal(y.ticks.maxTicksLimit({ chart: { ...wide, height: 240 } }), 8, "넓어도 낮으면 줄인다");
+	assert.equal(y.ticks.maxTicksLimit({ chart: { ...wide, height: 300 } }), 8, "넓어도 낮으면 줄인다");
 	assert.equal(S.y({ title: { display: false } }).title.display, false, "끈 제목은 끈 채로");
 });
 

@@ -34,7 +34,9 @@ class ChartLayoutConsistencyTest {
     try (Stream<Path> walk = Files.walk(JTE)) {
       for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
         String rel = JTE.relativize(p).toString().replace('\\', '/');
-        if (rel.startsWith("_components/ui/")) {
+        // barShell 은 매매 · 배당이 함께 쓰는 "도넛 | 막대" 의 막대 쪽이다
+        if (rel.startsWith("_components/ui/")
+            || rel.equals("stock/htmx/fragments/components/barShell.jte")) {
           continue;
         }
         String[] lines = Files.readString(p, StandardCharsets.UTF_8).split("\n");
@@ -50,5 +52,21 @@ class ChartLayoutConsistencyTest {
     assertThat(offenders)
         .as("그래프 | 표는 @template._components.ui.chartBesideTable / doughnutTable 으로")
         .isEmpty();
+  }
+
+  /** 차트 스크립트는 필요할 때 받는다. 기다리지 않고 부른 조각은 스크립트보다 먼저 오면 그래프가 통째로 빈다(뒤로 가기에서 실측). */
+  @Test
+  void 주식_조각은_차트_스크립트를_기다려_그린다() throws IOException {
+    Path fragments = JTE.resolve("stock/htmx");
+    try (Stream<Path> walk = Files.walk(fragments)) {
+      List<Path> eager = new ArrayList<>();
+      for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
+        String code = Files.readString(p).replaceAll("(?s)<%--.*?--%>", "");
+        if (code.contains("StockCharts.") && !code.contains("ensureStockCharts(")) {
+          eager.add(fragments.relativize(p));
+        }
+      }
+      assertThat(eager).isEmpty();
+    }
   }
 }

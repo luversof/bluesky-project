@@ -334,7 +334,7 @@
 								@for(var slotPick : monthlyEtfContributionPicks.values())
 									<div class="surface-inset p-3" data-contribution-compare-card="${slotPick.payoutWindow()}|${slotPick.account()}">
 										<div class="text-xs font-medium text-base-content/60">${"MID_MONTH".equals(slotPick.payoutWindow()) ? midMonthLabel : monthEndLabel} · ${"BROKERAGE".equals(slotPick.account()) ? MessageUtil.getMessage("stock.simulator.monthly.contribution.account.brokerage") : MessageUtil.getMessage("stock.simulator.monthly.contribution.account.pension")}</div>
-										<div class="mt-1 flex flex-wrap items-baseline gap-2"><span class="font-mono font-semibold">${slotPick.symbol()}</span><span class="text-sm leading-tight wrap-anywhere">${slotPick.name()}</span></div>
+										<div class="mt-1 flex flex-wrap items-baseline gap-2"><span class="tabular-nums font-semibold">${slotPick.symbol()}</span><span class="text-sm leading-tight wrap-anywhere">${slotPick.name()}</span></div>
 										@template.stock.fragments.contributionCompare(pick = slotPick, percentFormat = percentFormat)
 									</div>
 								@endfor
@@ -348,7 +348,7 @@
 							<thead hx-boost="true" data-swap-anchor-key="etf-thead">
 								<tr>
 									<%-- 종목 열 최소 폭 9rem -> 8rem(2026-09-30): 영어 1440px 표가 상자를 5px 넘었다(열 최소 폭 합 N / 상자 N). 긴 종목명은 원래 줄을 바꾼다. --%>
-									<th scope="col" class="min-w-[8rem] align-bottom" aria-sort="${"symbol".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
+									<th scope="col" class="min-w-[7.75rem] align-bottom" aria-sort="${"symbol".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=symbol&direction=${"symbol".equals(monthlyEtfSort) && "asc".equals(monthlyEtfDirection) ? "desc" : "asc"}" class="link link-hover inline-flex items-center gap-1 font-medium">
 											<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.item")}</span>
 											@if("symbol".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif
@@ -445,7 +445,7 @@
 													<span class="badge badge-sm badge-outline" data-inactive-badge>${MessageUtil.getMessage("stock.monthly.etf.table.cell.inactive")}</span>
 												@endif
 											</div>
-											<div class="mt-1 text-sm font-normal leading-tight text-base-content/70">@if(row.stockItemId() != null)<a class="link link-hover" href="${StockDetailLinkUtil.item(row.stockItemId().toString())}">${row.stockItemName()}</a>@else${row.stockItemName()}@endif</div>
+											<div class="mt-1 font-normal leading-tight text-base-content/70">@if(row.stockItemId() != null)<a class="link link-hover" href="${StockDetailLinkUtil.item(row.stockItemId().toString())}">${row.stockItemName()}</a>@else${row.stockItemName()}@endif</div>
 											<%-- 이번 적립 자리(시뮬레이터 월배당 탭의 4자리 추천과 같은 답 - 같은 코드로 낸다). --%>
 											!{var contributionPick = monthlyEtfContributionPicks.get(row.stockItemSymbol());}
 											@if(contributionPick != null)
@@ -456,13 +456,13 @@
 										<td class="align-top text-right max-lg:min-w-28">
 											<div class="space-y-1 tabular-nums">
 												<div><span class="mr-1 text-2xs text-base-content/60">${averageLabel}</span><span class="amount-value">${StockFormatUtil.fullKrw(row.averageDividendPerShare1y(), 2)}</span></div>
-												<div class="text-sm text-base-content/80"><span class="mr-1 text-2xs text-base-content/60">${latestLabel}</span><span class="amount-value">${StockFormatUtil.fullKrw(row.latestDividendPerShare(), 2)}</span></div>
+												<div class="text-base-content/80"><span class="mr-1 text-2xs text-base-content/60">${latestLabel}</span><span class="amount-value">${StockFormatUtil.fullKrw(row.latestDividendPerShare(), 2)}</span></div>
 												<%-- 분배금 추세(사용자 결정 2026-09-22): 최근 3 회 평균을 바로 위 1 년 평균과 견준다. 연배당 수익률은 1 년 평균으로
 												     내는 값이라 최근 삭감을 앞쪽 큰 분배금이 가려 준다 - 그 삭감이 여기서 드러난다(실측: 한 ETF -23.3%).
 												     이력이 여섯 회에 못 미치면 0% 대신 "이력 부족" 이라 적는다. 0 은 "안정적" 으로 읽혀 거짓이 된다.
 												     금액과 증감률은 두 줄로 놓는다(사용자 결정 2026-09-22). 한 줄로 두면 이 칸이 106 → 196px 로 벌어져
 												     1440px 넘침이 24 → 114px 가 됐다(실측). 두 줄이면 116px · 넘침 35px 이고 행만 20px 높아진다. --%>
-												<div class="text-sm 2xl:whitespace-nowrap">
+												<div class="2xl:whitespace-nowrap">
 													<span class="mr-1 text-2xs text-base-content/60">${trendLabel}</span>
 													@if(row.payoutTrendPct() != null && row.averageDividendPerShare3m() != null)
 														!{String trendBasis = StockViewSupport.msg("stock.monthly.etf.table.cell.trend.title", StockFormatUtil.fullKrw(row.averageDividendPerShare3m(), 2), StockFormatUtil.fullKrw(row.averageDividendPerShare1y(), 2));}
@@ -477,7 +477,7 @@
 										<td class="align-top text-right max-lg:min-w-24">
 											<div class="space-y-1 tabular-nums">
 												@if(row.averageTaxableBaseRatio1y() == null)<div><span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span></div>@else<div>${percentFormat.format(row.averageTaxableBaseRatio1y())}%</div>@endif
-												<div class="text-sm text-base-content/60"><span class="mr-1 text-2xs">${MessageUtil.getMessage("stock.monthly.etf.table.cell.taxable.per.share")}</span>@if(row.averageTaxableBasePerShare1y() == null)<span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span>@else<span class="amount-value">${StockFormatUtil.fullKrw(row.averageTaxableBasePerShare1y(), 2)}</span>@endif</div>
+												<div class="text-base-content/60"><span class="mr-1 text-2xs">${MessageUtil.getMessage("stock.monthly.etf.table.cell.taxable.per.share")}</span>@if(row.averageTaxableBasePerShare1y() == null)<span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span>@else<span class="amount-value">${StockFormatUtil.fullKrw(row.averageTaxableBasePerShare1y(), 2)}</span>@endif</div>
 											</div>
 										</td>
 										<%-- 총보수(연) · 상장일(2026-09-28). 운용사가 적은 자릿수 그대로(0.09% · 0.0795%) - 두 자리로 자르면 서로 다른 보수가 같아 보인다.
@@ -533,7 +533,7 @@
 											<div class="space-y-1 tabular-nums">
 												@if(priceKnown)
 													<div class="font-semibold" data-annual-yield>${percentFormat.format(row.annualYieldPct() != null ? row.annualYieldPct() : BigDecimal.ZERO)}%</div>
-													<div class="text-sm text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.cell.monthly.yield")} ${percentFormat.format(row.monthlyYieldPct() != null ? row.monthlyYieldPct() : BigDecimal.ZERO)}%</div>
+													<div class="text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.cell.monthly.yield")} ${percentFormat.format(row.monthlyYieldPct() != null ? row.monthlyYieldPct() : BigDecimal.ZERO)}%</div>
 												@else
 													<%-- 수익률은 현재가로 나눈 값이라 시세가 없으면 만들 수 없다 - 0% 라고 적지 않는다. --%>
 													<div class="text-base-content/60" data-yield-unknown>${MessageUtil.getMessage("stock.monthly.etf.table.cell.yield.unknown")}</div>

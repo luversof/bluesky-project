@@ -56,6 +56,7 @@ test("한 축 그래프에는 stackWeight 가 없고, 두 칸이면 계열 하�
 	const two = seriesChart({ series: [bar, { ...bar, label: "c" }, line], lower: 1 });
 	assert.deepEqual(two.data.datasets.map((d) => d.yAxisID), ["y", "lower", "y"]);
 	assert.equal(two.options.scales.y.stack, two.options.scales.lower.stack);
+	assert.equal(two.options.scales.y.ticks.maxTicksLimit, 6, "위 칸이 낮아 눈금을 건너뛰면 0 이 빠진다");
 	const order = Object.keys(two.options.scales);
 	assert.ok(order.indexOf("lower") < order.indexOf("y"), "Chart.js 는 먼저 적은 축을 아래에 놓는다");
 	const tick = two.options.scales.lower.ticks.callback;
@@ -104,11 +105,46 @@ test("rebase: 고른 칸이 0% 가 되고, 그때 값이 없던 계열은 빈다
 	assert.deepEqual(data.datasets[0].data, [0, -45]);
 });
 
+test("고른 기간의 길이는 달력대로 세고, 날짜가 아닌 칸이면 비운다", () => {
+	assert.equal(C.periodLength("2025-12-19", "2026-12-22", "ko-KR"), "1년 3일");
+	assert.equal(C.periodLength("2025-09-26", "2026-12-22", "ko-KR"), "1년 2개월 26일");
+	assert.equal(C.periodLength("2026-11-27", "2026-12-22", "en-US"), "25 days");
+	assert.equal(C.periodLength("2025-01-31", "2025-03-01", "ko-KR"), "1개월 1일", "1월 31일의 한 달 뒤는 2월 말일이다");
+	assert.equal(C.periodLength("1월", "3월", "ko-KR"), "");
+});
+
+test("좁은 그래프의 선 끝 이름은 운용사를 빼되, 첫 계열(기준)은 그대로 적는다", () => {
+	const { plugins } = C.createSeriesChart({ closest: () => null }, { labels: ["1", "2"], rebase: "1", percent: true, series: [line, { ...line, label: "c" }] }).config;
+	const { name } = plugins.find((x) => x.id === "endLabel");
+	assert.equal(name({ width: 340 }, "KOSPI 200", 0), "KOSPI 200");
+	assert.equal(name({ width: 340 }, "RISE 견본 종목", 1), "견본 종목");
+	assert.equal(name({ width: 1000 }, "RISE 견본 종목", 1), "RISE 견본 종목");
+});
+
+test("off 계열은 처음에 꺼져 있고, 골라 둔 것만 켜진 채 열린다", () => {
+	const data = { labels: ["1", "2"], series: [line, { ...line, label: "c", off: true }, { ...line, label: "d", off: true }] };
+	const hidden = (canvas) => C.createSeriesChart(canvas, data).config.data.datasets.map((x) => x.hidden);
+	assert.deepEqual(hidden({}), [false, true, true]);
+	globalThis.localStorage = { getItem: (key) => (key === "chartPicked:x" ? '["d"]' : null) };
+	assert.deepEqual(hidden({ dataset: { chartKeep: "x" } }), [false, true, false]);
+	globalThis.sessionStorage = { getItem: (key) => (key === "chartHidden:x" ? '["b"]' : null) };
+	assert.deepEqual(hidden({ dataset: { chartKeep: "x" } }), [true, true, false], "이 탭에서 끈 선은 화면을 새로 열어도 꺼져 있다");
+	assert.deepEqual(hidden({ dataset: { chartKeep: "y" } }), [false, true, true], "다른 그래프는 그대로");
+	delete globalThis.localStorage;
+	delete globalThis.sessionStorage;
+});
+
 test("계열 색은 팔레트 번호, 없으면 순서", () => {
 	const { datasets } = seriesChart({ series: [bar, { ...bar, color: 9 }, { ...bar, colors: [2, 0] }] }).data;
 	assert.equal(datasets[0].backgroundColor, C.style.paletteColor(0));
 	assert.equal(datasets[1].backgroundColor, C.style.othersColor);
 	assert.deepEqual(datasets[2].backgroundColor, [C.style.paletteColor(2), C.style.paletteColor(0)]);
+});
+
+test("막대는 공통 테두리를 따르고 선만 제 색을 테두리로 쓴다", () => {
+	const { data } = seriesChart({ series: [{ ...line, type: "bar", color: 4 }, line] });
+	assert.equal(data.datasets[0].borderColor, undefined, "막대에 색을 주면 테마를 바꾼 뒤와 모양이 달라진다");
+	assert.ok(data.datasets[1].borderColor, "선은 테두리색이 곧 선 색이다");
 });
 
 test("묶인 조각은 눌러도 가지 않고 손 모양도 아니다", () => {
@@ -139,6 +175,9 @@ test("차이를 읽는 두 선은 한 칸의 두 값과 차이를 함께 보여 
 	assert.equal(footer([other, mine]), "지수보다: -1,400");
 	assert.equal(footer([{ ...mine, parsed: { y: 1600 } }, other]), "지수보다: +100");
 	assert.equal(footer([mine]), "", "하나를 꺼 두면 뺄 짝이 없다");
+	const dashed = [2, 3].map((datasetIndex) => ({ datasetIndex, parsed: { y: 7 } }));
+	assert.equal(footer([mine, other, ...dashed]), "지수보다: -1,400", "겹쳐 그린 점선은 빼지 않는다");
+	assert.equal(footer([mine, ...dashed]), "");
 });
 
 test("선 끝 이름표는 순위를 지키며 겹치지 않고 그림 안에 머문다", () => {

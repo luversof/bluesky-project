@@ -79,7 +79,7 @@
 									<td class="text-right tabular-nums">${decimalFormat.format(row.count())}</td>
 									<td class="text-right amount-value">${decimalFormat.format(StockFormatUtil.displayWon(row.grossAmount()))}</td>
 									<td class="text-right amount-value">@if(row.tax() == null || row.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(StockFormatUtil.displayWon(row.tax()))}@endif</td>
-									<td class="text-right font-semibold amount-value text-dividend">${decimalFormat.format(StockFormatUtil.displayWon(row.netAmount()))}</td>
+									<td class="text-right amount-value ${row.netAmount().signum() == 0 ? "" : "font-semibold text-dividend"}">${decimalFormat.format(StockFormatUtil.displayWon(row.netAmount()))}</td>
 								</tr>
 							@endfor
 						</tbody>
@@ -124,7 +124,7 @@
 									<td class="text-right tabular-nums">${decimalFormat.format(row.count())}</td>
 									<td class="text-right amount-value">${decimalFormat.format(StockFormatUtil.displayWon(row.grossAmount()))}</td>
 									<td class="text-right amount-value">@if(row.tax() == null || row.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(StockFormatUtil.displayWon(row.tax()))}@endif</td>
-									<td class="text-right font-semibold amount-value text-dividend">${decimalFormat.format(StockFormatUtil.displayWon(row.netAmount()))}</td>
+									<td class="text-right amount-value ${row.netAmount().signum() == 0 ? "" : "font-semibold text-dividend"}">${decimalFormat.format(StockFormatUtil.displayWon(row.netAmount()))}</td>
 								</tr>
 							@endfor
 						</tbody>

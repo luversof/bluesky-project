@@ -22,21 +22,21 @@
 	<p class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-2xs text-base-content/60" data-record-buyby data-record-buyby-compact>
 		<span class="font-medium text-base-content/70">${MessageUtil.getMessage("stock.monthly.etf.buyby.compact.title")}</span>
 		@for(RecordDateBuyByView row : rows)
-			<span class="min-w-0 wrap-anywhere" data-record-buyby-window="${row.payoutWindow()}">${"MID_MONTH".equals(row.payoutWindow()) ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window.mid.month") : MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window.month.end")} <span class="font-mono text-base-content/80" data-buyby-date>${row.buyByDate().format(dateFormat)}</span> @if(row.daysLeft() == 0)<span class="inline-block rounded border border-warning/30 bg-warning/10 px-1 text-base-content" data-buyby-days-left="0">${MessageUtil.getMessage("stock.monthly.etf.buyby.today")}</span>@else<span data-buyby-days-left="${row.daysLeft()}">(${StockViewSupport.msg("stock.monthly.etf.buyby.days.left", String.valueOf(row.daysLeft()))})</span>@endif</span>
+			<span class="min-w-0 wrap-anywhere" data-record-buyby-window="${row.payoutWindow()}">${"MID_MONTH".equals(row.payoutWindow()) ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window.mid.month") : MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window.month.end")} <span class="tabular-nums text-base-content/80" data-buyby-date>${row.buyByDate().format(dateFormat)}</span> @if(row.daysLeft() == 0)<span class="inline-block rounded border border-warning/30 bg-warning/10 px-1 text-base-content" data-buyby-days-left="0">${MessageUtil.getMessage("stock.monthly.etf.buyby.today")}</span>@else<span data-buyby-days-left="${row.daysLeft()}">(${StockViewSupport.msg("stock.monthly.etf.buyby.days.left", row.daysLeft())})</span>@endif</span>
 		@endfor
 	</p>
 	@else
 	<section class="surface-inset px-3 py-2 text-sm" data-record-buyby aria-labelledby="recordBuyByTitle">
 		<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-			<h2 id="recordBuyByTitle" class="font-semibold">${MessageUtil.getMessage("stock.monthly.etf.buyby.title")}</h2>
+			<h2 id="recordBuyByTitle" data-page-section>${MessageUtil.getMessage("stock.monthly.etf.buyby.title")}</h2>
 			@for(RecordDateBuyByView row : rows)
 				<span class="min-w-0 wrap-anywhere" data-record-buyby-window="${row.payoutWindow()}">
 					<span class="badge badge-sm badge-outline">${"MID_MONTH".equals(row.payoutWindow()) ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window.mid.month") : MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.payout.window.month.end")}</span>
 					<span class="text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.buyby.record")}</span>
-					<span class="font-mono" data-record-date>${row.recordDate().format(dateFormat)}</span>
+					<span class="tabular-nums" data-record-date>${row.recordDate().format(dateFormat)}</span>
 					<span class="text-base-content/60">·</span>
-					<span class="font-mono font-semibold" data-buyby-date>${StockViewSupport.msg("stock.monthly.etf.buyby.until", row.buyByDate().format(dateFormat))}</span>
-					<span class="${row.daysLeft() == 0 ? "inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content text-xs" : "text-xs text-base-content/60"}" data-buyby-days-left="${row.daysLeft()}">${row.daysLeft() == 0 ? MessageUtil.getMessage("stock.monthly.etf.buyby.today") : StockViewSupport.msg("stock.monthly.etf.buyby.days.left", String.valueOf(row.daysLeft()))}</span>
+					<span class="tabular-nums font-semibold" data-buyby-date>${StockViewSupport.msg("stock.monthly.etf.buyby.until", row.buyByDate().format(dateFormat))}</span>
+					<span class="${row.daysLeft() == 0 ? "inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content text-xs" : "text-xs text-base-content/60"}" data-buyby-days-left="${row.daysLeft()}">${row.daysLeft() == 0 ? MessageUtil.getMessage("stock.monthly.etf.buyby.today") : StockViewSupport.msg("stock.monthly.etf.buyby.days.left", row.daysLeft())}</span>
 				</span>
 			@endfor
 		</div>

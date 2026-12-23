@@ -370,7 +370,7 @@ function formatPercent(value: number, scale = 1): string {
 
 		const bar = document.createElement("div");
 		bar.className =
-			"flex h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-base-200";
+			"flex h-1.5 w-12 min-[1440px]:w-20 shrink-0 overflow-hidden rounded-full bg-base-200";
 		const principalSegment = document.createElement("div");
 		principalSegment.className = "h-1.5";
 		principalSegment.style.background = "var(--color-compound-principal)";
@@ -455,14 +455,14 @@ function formatPercent(value: number, scale = 1): string {
 			data: {
 				labels,
 				datasets: [
-					// canvas 는 var() 를 해석하지 못하므로 계산된 값을 읽어 넣는다. 쌓은 막대라 모서리는 2(칸마다 둥글어진다).
-					S.bar(seriesColor("--color-compound-principal", "rgba(99,102,241,0.8)"), {
+					// canvas 는 var() 를 해석하지 못하므로 계산된 값을 읽어 넣는다. 함수로 주어 테마를 바꾸면 다시 읽는다. 쌓은 막대라 모서리는 2(칸마다 둥글어진다).
+					S.bar(() => seriesColor("--color-compound-principal", "rgba(99,102,241,0.8)"), {
 						label: principalLabel,
 						data: principalData,
 						stack: "total",
 						borderRadius: 2,
 					}),
-					S.bar(seriesColor("--color-compound-profit", "rgba(206,57,69,0.75)"), {
+					S.bar(() => seriesColor("--color-compound-profit", "rgba(206,57,69,0.75)"), {
 						label: profitLabel,
 						data: profitData,
 						stack: "total",
@@ -478,7 +478,14 @@ function formatPercent(value: number, scale = 1): string {
 					intersect: false,
 				},
 				scales: {
-					x: S.x({ stacked: true }),
+					x: S.x({
+						stacked: true,
+						ticks: {
+							callback(this: any, value: any) {
+								return String(i18n.yearsShort || "{0}y").replace("{0}", this.getLabelForValue(value));
+							},
+						},
+					}),
 					y: S.y({
 						stacked: true,
 						ticks: {

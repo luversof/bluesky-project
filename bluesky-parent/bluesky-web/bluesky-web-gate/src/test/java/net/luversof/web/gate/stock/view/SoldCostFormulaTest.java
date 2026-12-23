@@ -3,84 +3,62 @@ package net.luversof.web.gate.stock.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import net.luversof.web.gate.stock.domain.TradeProfit;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 매도 원가가 세 곳에서 같은 식을 쓰는지 본다.
+ * 매도 원가의 식은 {@link TradeProfit#soldCost} 하나다.
  *
- * <p>매도 원가 = 매도금액 &minus; 증권거래세 &minus; 기록된 실현손익. 기록된 실현손익은 증권사가 세금까지 뺀 뒤의 값이라, 세금을 빼지 않으면 원가가 그만큼
- * 부풀어 오른다.
+ * <p>매도 원가 = 매도금액 &minus; 증권거래세 &minus; 매도 수수료 &minus; 기록된 실현손익. 기록된 실현손익이 이미 뺀 것을 빠뜨리면 원가가 그만큼 부풀고
+ * 수익률이 낮게 나온다.
  *
- * <p>실측 2026-08-22: 매매 화면만 이 식에서 세금을 빠뜨리고 있었다. 계좌별 표의 매도 원가가 두 계좌(위탁 계좌 · ISA)에서 각각 그 계좌 증권거래세 합만큼
- * 부풀어 있었다. 종목별 표도 같은 식이었고, 그 값으로 나누는 선택 합계의 수익률(net/soldCost)까지 낮게 나왔다.
- *
- * <p>api-stock 의 {@code costOfGoodsSold} 와 배당 화면은 이미 올바른 식을 쓴다. 세 곳이 갈라지지 않도록 고정한다.
+ * <p>화면마다 식을 따로 적던 때에는 매매 화면만 세금을 빠뜨려 두 계좌의 매도 원가가 거래세만큼 부풀었다(실측 2026-08-22). 2026-12-23 에 기록의 정의가
+ * 매도 수수료까지 뺀 값으로 바뀐 것을 확인하고 식을 한곳에 모았다.
  */
 class SoldCostFormulaTest {
 
-  private static final Path TRADE_CONTROLLER =
-      Path.of("src/main/java/net/luversof/web/gate/stock/controller/StockTradeHtmxController.java");
+  @Test
+  void 매도금액에서_세금과_수수료와_실현손익을_뺀다() {
+    TradeProfit row =
+        JsonMapper.shared()
+            .readValue(
+                """
+                {"totalSellQuantity":0,"holdingQuantity":0,"totalSellAmount":500,"totalSellTax":5,"totalSellFee":2,"realizedProfit":70}
+                """,
+                TradeProfit.class);
 
-  private static final Path TRADE_SECTIONS =
-      Path.of("src/main/jte/stock/htmx/fragments/trade/tradeRealizedSections.jte");
-
-  private static final Path DIVIDEND_CONTROLLER =
-      Path.of(
-          "src/main/java/net/luversof/web/gate/stock/controller/StockDividendHtmxController.java");
-
-  private String read(Path path) throws IOException {
-    assertThat(path).as("파일이 옮겨졌다: " + path).exists();
-    return Files.readString(path, StandardCharsets.UTF_8);
+    assertThat(row.soldCost()).isEqualByComparingTo("423");
   }
 
   @Test
-  void 계좌별_매도원가가_세금을_뺀다() throws IOException {
-    String source = read(TRADE_CONTROLLER);
+  void 없는_값은_0으로_본다() {
+    assertThat(TradeProfit.soldCost(new BigDecimal("500"), null, null, null))
+        .isEqualByComparingTo("500");
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "src/main/java/net/luversof/web/gate/stock/controller/StockTradeHtmxController.java",
+        "src/main/java/net/luversof/web/gate/stock/controller/StockDividendHtmxController.java",
+        "src/main/java/net/luversof/web/gate/stock/controller/StockDetailViewController.java",
+        "src/main/jte/stock/htmx/fragments/trade/tradeRealizedSections.jte"
+      })
+  void 화면은_식을_따로_적지_않는다(String path) throws IOException {
+    String source = Files.readString(Path.of(path), StandardCharsets.UTF_8);
+
+    assertThat(source).containsPattern("TradeProfit(::|\\.)soldCost|\\.soldCost\\(\\)");
     assertThat(source)
-        .as("매도 원가에서 증권거래세를 빼지 않으면 원가가 부풀고 수익률이 낮게 나온다")
-        .contains("sellAmount.subtract(sellTax).subtract(realized)");
-    assertThat(source).as("세금을 빼지 않는 옛 식이 남아 있다").doesNotContain("sellAmount.subtract(realized)");
-    assertThat(source).contains("s.totalSellTax()");
-  }
-
-  @Test
-  void 종목별_매도원가가_세금을_뺀다() throws IOException {
-    String source = read(TRADE_SECTIONS);
-    assertThat(source)
-        .as("종목별 표가 계좌별 표와 다른 식을 쓴다")
-        .contains("item.totalSellAmount().subtract(itemSellTax).subtract(itemNet)");
-    assertThat(source)
-        .as("세금을 빼지 않는 옛 식이 남아 있다")
-        .doesNotContain("item.totalSellAmount().subtract(itemNet)");
-  }
-
-  /** 배당 화면은 이미 올바른 식을 쓴다. 셋이 갈라지지 않도록 함께 본다. */
-  @Test
-  void 배당_화면의_원가_식도_그대로다() throws IOException {
-    assertThat(read(DIVIDEND_CONTROLLER))
-        .contains("amount.subtract(nz(trade.tax())).subtract(nz(trade.realizedProfit()))");
-  }
-
-  /** 세 곳 모두 '매도금액에서 세금과 실현손익을 뺀다'는 같은 모양이어야 한다. */
-  @Test
-  void 세_곳의_식이_같은_모양이다() throws IOException {
-    for (Path path : List.of(TRADE_CONTROLLER, TRADE_SECTIONS, DIVIDEND_CONTROLLER)) {
-      String source = read(path);
-      long subtractions =
-          source
-              .lines()
-              .filter(line ->
-                  line.contains("subtract") && line.contains("Tax")
-                      || line.contains("subtract(nz(trade.tax()))")
-                      || line.contains("subtract(sellTax)")
-                      || line.contains("subtract(itemSellTax)"))
-              .count();
-      assertThat(subtractions).as(path + " 에 세금을 빼는 원가 계산이 없다").isGreaterThan(0);
-    }
+        .as("거래세를 직접 빼는 원가 식이 다시 생겼다")
+        .doesNotContainPattern("subtract\\([^;]*[tT]ax[^;]*\\)\\s*\\.subtract\\([^;]*ealized");
   }
 }

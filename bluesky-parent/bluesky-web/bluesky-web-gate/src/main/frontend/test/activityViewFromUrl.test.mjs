@@ -11,6 +11,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 
 const noop = () => {};
+const clicks = [];
 const stubEl = () => ({
 	addEventListener: noop, removeEventListener: noop, setAttribute: noop, removeAttribute: noop,
 	getAttribute: () => null, hasAttribute: () => false, querySelectorAll: () => [], querySelector: () => null,
@@ -21,7 +22,7 @@ globalThis.Element = class Element {};
 globalThis.document = Object.assign(stubEl(), {
 	documentElement: Object.assign(stubEl(), { lang: "ko-KR" }), body: stubEl(), head: stubEl(), title: "t",
 	getElementById: () => null, createElement: () => stubEl(), createTextNode: () => ({}), readyState: "complete",
-	addEventListener: noop,
+	addEventListener: (type, fn) => { if (type === "click") clicks.push(fn); },
 });
 globalThis.window = globalThis;
 globalThis.MutationObserver = class { observe() {} disconnect() {} };
@@ -62,4 +63,18 @@ test("처리기가 주소를 실제로 본다", () => {
 		"configRequest 가 주소를 넘겨 뷰를 정해야 한다",
 	);
 	assert.ok(built.includes("location.search"), "주소의 질의를 읽어야 한다");
+});
+
+test("탭을 누르면 주소의 뷰도 바뀐다 - 기간을 바꿔도 고른 뷰가 남는다", () => {
+	// 실측 2026-12-23: 캘린더로 연 화면에서 타임라인을 고르고 1개월을 누르면 캘린더로 돌아갔다.
+	const seen = [];
+	globalThis.location.href = "https://x/stock/activity?rangeMode=ytd&activityView=calendar";
+	globalThis.history = { state: { gateSyncUrl: true }, replaceState: (state, _title, url) => seen.push([state, String(url)]), pushState: noop };
+	const root = Object.assign(stubEl(), { querySelector: () => stubEl() });
+	const tab = Object.assign(stubEl(), { getAttribute: () => "timeline", closest: () => root });
+	const target = Object.assign(stubEl(), { closest: (selector) => (selector === "[data-activity-view-tab]" ? tab : null) });
+	const handler = clicks.find((fn) => fn.toString().includes("data-activity-view-tab"));
+	handler({ target });
+	assert.deepEqual(seen, [[{ gateSyncUrl: true }, "https://x/stock/activity?rangeMode=ytd&activityView=timeline"]]);
+	assert.equal(resolve(new URL(seen[0][1]).search, "calendar"), "timeline");
 });

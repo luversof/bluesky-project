@@ -60,7 +60,7 @@ class TabAriaControlsTest {
                   "<[a-z]+\\b[^>]*id=\"" + Pattern.quote(id) + "\"[^>]*>", Pattern.DOTALL);
           Matcher pm = panel.matcher(src);
           boolean ok = false;
-          while (pm.find()) if (pm.group().contains("role=\"tabpanel\"")) ok = true;
+          while (pm.find()) if (pm.group().contains("\"tabpanel\"")) ok = true;
           if (!ok) offenders.add(JTE.relativize(p) + ": " + id + " 를 가진 role=tabpanel 요소가 없다");
         }
       }

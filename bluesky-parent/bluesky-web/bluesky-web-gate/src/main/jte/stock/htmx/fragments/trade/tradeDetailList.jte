@@ -90,8 +90,8 @@
 								${tradeTypeLabel.apply(trade.type())}
 							</span>
 						</td>
-						<td class="font-semibold whitespace-nowrap"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName()}</a></td>
-						<td class="whitespace-nowrap hidden sm:table-cell"><a href="${StockDetailLinkUtil.account(trade.accountId() != null ? trade.accountId().toString() : "")}" class="link link-hover">${accountNames != null ? accountNames.getOrDefault(trade.accountId(), "") : ""}</a></td>
+						<td class="font-semibold whitespace-nowrap lg:max-xl:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName()}</a></td>
+						<td class="whitespace-nowrap lg:max-xl:whitespace-normal hidden sm:table-cell"><a href="${StockDetailLinkUtil.account(trade.accountId() != null ? trade.accountId().toString() : "")}" class="link link-hover">${accountNames != null ? accountNames.getOrDefault(trade.accountId(), "") : ""}</a></td>
 						<td class="text-right amount-value">${trade.price() != null ? decimalFormat.format(trade.price()) : "0"}</td>
 						<td class="text-right amount-value">${decimalFormat.format(trade.quantity())}</td>
 						<td class="text-right amount-value">${trade.amount() != null ? decimalFormat.format(trade.amount()) : "0"}</td>

@@ -142,6 +142,17 @@ class ActivityListRenderTest {
     return labels;
   }
 
+  /** 휴대폰에서는 구분 · 상세 열을 감추므로 수량과 계좌가 종목명 아래 접은 줄에 있어야 한다. */
+  @Test
+  void 휴대폰용_접은_줄에_수량과_계좌가_있다() {
+    String html = render(List.of(trade("2026-08-03", "BUY", "1000000")));
+    int from = html.indexOf("data-activity-detail-folded>");
+    assertThat(from).as("접은 줄이 없다").isGreaterThan(-1);
+    assertThat(html.substring(from, html.indexOf("</div>", from)))
+        .contains(">10</span>")
+        .contains(" · 한국투자증권 ISA");
+  }
+
   /**
    * 활동이 있는 칸은 클릭으로 그날 상세를 펼친다 - 키보드로도 닿아야 한다(수익률 표의 행과 같은 규칙: role="button" tabindex="0"). 실측
    * 2026-09-09: 전체 기간 181칸이 tabindex 없이 div 라 Tab 으로 갈 수 없었다. 활동 없는 칸은 눌러도 아무 일이 없으니 버튼이 아니다.

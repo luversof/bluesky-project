@@ -28,9 +28,11 @@ class DividendChangeInfinityTest {
   void 변화가_0_이면_무한대_대신_변화_없음으로_적는다() throws IOException {
     String jte = Files.readString(SOURCE, StandardCharsets.UTF_8);
     assertThat(jte).as("변화 없음 판정이 없다").contains("boolean diffZero =");
-    int infinity = jte.indexOf("diffPct = " + (char) 34);
-    assertThat(infinity).as("변화율 계산부를 찾지 못했다").isGreaterThan(0);
-    assertThat(jte).as("변화가 0 인데도 무한대로 적는다").contains("hasComparison && !diffZero");
+    // 2026-12-23: 전기가 0 이고 이번에 배당이 있으면 "▲ ∞%" 였다. 비율은 비우고 카드가 금액을 크게 적는다.
+    assertThat(jte).as("무한대로 적는다").doesNotContain("∞");
+    assertThat(Files.readString(CARD, StandardCharsets.UTF_8))
+        .as("비율이 없을 때 금액을 크게 적지 않는다")
+        .contains("diffPct.isEmpty() ?");
     assertThat(jte)
         .as("변화 없음일 때 0.0% 를 넣지 않는다")
         .contains("diffPct = " + (char) 34 + "0.0" + (char) 34);

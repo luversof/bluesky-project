@@ -244,9 +244,10 @@ interface MonthRange {
                 }
             };
             setText('[data-dividend-yield-selection-current-value]', formatFixedNumber(totalCurrentValue, 0));
-            setText('[data-dividend-yield-selection-evaluation-profit]', formatFixedNumber(totalEvaluationProfit, 0));
-            setText('[data-dividend-yield-selection-realized-profit]', formatFixedNumber(totalRealizedProfit, 0));
-            setText('[data-dividend-yield-selection-combined-profit]', formatFixedNumber(totalCombinedProfit, 0));
+            // 손익 세 칸은 아래 표와 같이 부호와 손익 색을 붙인다.
+            win.StockRowSelection.putAmount(summary, '[data-dividend-yield-selection-evaluation-profit]', totalEvaluationProfit, true, '');
+            win.StockRowSelection.putAmount(summary, '[data-dividend-yield-selection-realized-profit]', totalRealizedProfit, true, '');
+            win.StockRowSelection.putAmount(summary, '[data-dividend-yield-selection-combined-profit]', totalCombinedProfit, true, '');
             setText('[data-dividend-yield-selection-daily-yield]', formatFixedNumber(dailyYield, 2) + '%');
             setText('[data-dividend-yield-selection-basis-capital]', formatFixedNumber(totalAveragePrincipalCost, 0));
             setText('[data-dividend-yield-selection-market-yield]', formatFixedNumber(marketYield, 2) + '%');
@@ -627,14 +628,12 @@ interface MonthRange {
         function initAll() {
             updateNavButtons();
             initMonthlyChart();
-            initDonutChart('stock');
+            win.switchDonut();
             updateAvgCard();
         }
 
-        win.switchDonut = function(mode: string) {
-            (document.getElementById('donutTabStock') as any).classList.toggle('tab-active', mode === 'stock');
-            (document.getElementById('donutTabAccount') as any).classList.toggle('tab-active', mode !== 'stock');
-            initDonutChart(mode);
+        win.switchDonut = function() {
+            initDonutChart(win.stockViewChoice('dividendDonutGroup', 'stock'));
         };
 
         win.dividendPicker = win.DateRangePicker
@@ -669,15 +668,6 @@ interface MonthRange {
                 }
             }
         } catch(e) {}
-
-        // details arrow animation
-        const detailSection = document.getElementById('detailSection') as HTMLDetailsElement | null;
-        if (detailSection) {
-            const arrow = detailSection.querySelector<HTMLElement>('.detail-arrow');
-            detailSection.addEventListener('toggle', function() {
-                if (arrow) arrow.style.transform = detailSection.open ? 'rotate(90deg)' : '';
-            });
-        }
 
         // 수익률 표 정렬은 stockLayout 이 싣는 공용 정렬기(clientTableSort.ts) - 줄의 data-* 값, 같으면 이름 순.
         if (win.StockClientTableSort) win.StockClientTableSort.initialize({ tableSelector: "[data-dividend-yield-sortable-table]", rowSelector: "[data-dividend-yield-row]", tieBreakKeys: ["label"] });

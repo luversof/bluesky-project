@@ -481,7 +481,7 @@ class UpcomingDividendScheduleTest {
     String expected =
         java.text.MessageFormat.format(
             MessageUtil.getMessage("stock.summary.upcoming.dividend.stale.quantity.both"),
-            "2",
+            2,
             StockFormatUtil.fullKrw(7700L),
             StockFormatUtil.fullKrw(4600L));
     assertThat(expected).contains("7,700").contains("4,600");

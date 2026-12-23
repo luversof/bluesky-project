@@ -34,6 +34,7 @@ function makeDom(configDataset) {
 	el("donutTitle");
 	globalThis.document = {
 		getElementById: (id) => nodes[id] || null,
+		querySelector: () => null,
 		createElement: () => ({
 			className: "",
 			textContent: "",
@@ -79,6 +80,7 @@ test("빈 기간 안내가 화면 문구를 따른다", () => {
 	const text = legend.children.map((c) => c.textContent).join("");
 	assert.equal(text, EN.stockChartMessageNoSellData);
 	assert.ok(!/[가-힣]/.test(text), `영어 화면에 한글이 남아 있다: ${text}`);
+	assert.equal(nodes.donutTitle.textContent, EN.stockChartTitleProfitContribution, "비어도 제목은 고른 탭을 따른다");
 });
 
 test("매수 모드의 빈 기간 안내도 화면 문구를 따른다", () => {

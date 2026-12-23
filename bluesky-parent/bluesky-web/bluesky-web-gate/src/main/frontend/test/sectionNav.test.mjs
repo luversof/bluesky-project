@@ -145,6 +145,21 @@ test("다시 그리면 막대가 겹쳐 쌓이지 않는다", () => {
 	assert.equal(main.querySelectorAll("[data-page-section-nav]").length, 1);
 });
 
+test("구역이 그대로면 막대를 바꿔 끼우지 않고, 구역이 바뀌면 새로 만든다", () => {
+	const kept = [section("가"), section("나")];
+	scene([...kept, section("다")]);
+	mod.renderSectionNav();
+	const nav = main.querySelector("[data-page-section-nav]");
+	mod.renderSectionNav();
+	assert.equal(main.querySelector("[data-page-section-nav]"), nav, "그대로인 막대를 뺐다 끼우면 칩의 포커스가 사라지고 배치를 두 번 다시 계산한다");
+	// 조각이 바뀌면 이름이 같아도 다른 요소다 - 옛 요소를 붙들면 지금 구역 표시가 멈춘다.
+	main.children.pop();
+	main.appendChild(section("다"));
+	mod.renderSectionNav();
+	assert.notEqual(main.querySelector("[data-page-section-nav]"), nav);
+	assert.equal(main.querySelectorAll("[data-page-section-nav]").length, 1);
+});
+
 test("구역을 모두 담는 가장 가까운 조상에 넣는다 - 본문 열을 벗어나면 사이드바에 가린다", () => {
 	main.children = [];
 	const column = new FakeElement("div");
@@ -203,6 +218,52 @@ test("페이지 끝에서는 방금 고른 구역, 없으면 마지막 구역을
 		delete location.hash;
 		delete document.documentElement.scrollHeight;
 	}
+});
+
+test("표를 담은 카드로 뛰는 구역은 카드가 막대 밑에 오면 지금 구역이다", () => {
+	const title = section("나", { top: 130 });
+	title.matches = (sel) => sel === "h2, h3" || sel === "[data-page-section]";
+	title.tagName = "H2";
+	const card = new FakeElement("div");
+	card.top = 112;
+	card.appendChild(title);
+	card.appendChild(new FakeElement("table"));
+	scene([section("가", { top: -400 }), card, section("다", { top: 900 })]);
+	mod.renderSectionNav();
+	const links = main.querySelector("[data-page-section-nav]").querySelectorAll("a");
+	assert.equal(links.findIndex((l) => l.getAttribute("aria-current") === "true"), 1);
+});
+
+test("나란히 놓인 구역은 방금 고른 쪽을 표시한다", () => {
+	const all = [section("왼쪽", { top: 100 }), section("오른쪽", { top: 100 }), section("아래", { top: 900 })];
+	scene(all);
+	mod.renderSectionNav();
+	const nav = main.querySelector("[data-page-section-nav]");
+	const links = nav.querySelectorAll("a");
+	const current = () => links.findIndex((l) => l.getAttribute("aria-current") === "true");
+	try {
+		location.hash = links[0].href;
+		mod.markCurrentSection(nav, all);
+		assert.equal(current(), 0);
+		all[2].top = 100;
+		all[0].top = all[1].top = -300;
+		mod.markCurrentSection(nav, all);
+		assert.equal(current(), 2, "아래로 내려가면 고른 구역에 묶이지 않는다");
+	} finally {
+		delete location.hash;
+	}
+});
+
+test("두 열 화면은 옆 열의 앞선 구역이 아니라 막대에 가장 가까운 구역을 표시한다", () => {
+	const all = [section("왼쪽 위", { top: -300 }), section("왼쪽 아래", { top: 100 }), section("오른쪽 위", { top: -300 }), section("오른쪽 아래", { top: 900 })];
+	scene(all);
+	mod.renderSectionNav();
+	const nav = main.querySelector("[data-page-section-nav]");
+	const current = () => nav.querySelectorAll("a").findIndex((l) => l.getAttribute("aria-current") === "true");
+	assert.equal(current(), 1);
+	[130, 474, 112, 1400].forEach((top, i) => { all[i].top = top; });
+	mod.markCurrentSection(nav, all);
+	assert.equal(current(), 2, "첫 구역이 아직 막대보다 아래면 이미 올라온 옆 열 구역이 지금 구역이다");
 });
 
 test("칩이 화면보다 넓으면 지금 보는 칩이 보이도록 막대만 옆으로 굴린다", () => {

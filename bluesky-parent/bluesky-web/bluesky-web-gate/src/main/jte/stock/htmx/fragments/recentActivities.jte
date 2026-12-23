@@ -104,7 +104,7 @@
 								</div>
 							</div>
 							<div class="text-right shrink-0">
-								<div class="font-mono font-semibold text-xs amount-value ${amountColor}">
+								<div class="tabular-nums font-semibold text-xs amount-value ${amountColor}">
 									₩${String.format("%,d", StockFormatUtil.displayWon(activity.amount()))}
 								</div>
 								<div class="text-xs text-base-content/60 mt-0.5">
@@ -117,37 +117,26 @@
 			@endif
 		</div>
 		<%-- 우: 이번 달 요약 --%>
-		<%-- 금액은 가르지 않는다(whitespace-nowrap) - 칸(9rem)이 모자라면 금액 덩어리가 배지 아래로 통째로 내려간다(flex-wrap).
+		<%-- 칸마다 첫 줄은 배지 · 건수, 둘째 줄은 금액이다. 금액이 길 때만 내려가게 두면 세 칸의 줄이 어긋난다(실측 2026-12-23 1536px).
+		     금액은 가르지 않는다(whitespace-nowrap).
 		     실측 2026-10-02 1280px: 이번 달 배당 금액(N)이 "2,570," / "932" 로 갈렸다(token-break-sweep). --%>
 		<div class="border-t border-base-200 pt-3 @[30rem]:w-36 @[30rem]:shrink-0 @[30rem]:border-t-0 @[30rem]:border-l @[30rem]:pt-0 @[30rem]:pl-3" data-month-summary>
 			<div class="text-xs font-semibold text-base-content/60 mb-2">${monthSummaryLabel}</div>
 			<div class="grid grid-cols-3 gap-3 @[30rem]:block @[30rem]:space-y-2" data-month-summary-rows>
-				<div class="flex flex-wrap justify-between items-center gap-x-2">
+				<div class="flex flex-wrap items-center gap-x-1.5 @[30rem]:justify-between">
 					<span class="badge badge-error badge-outline badge-sm">${buyLabel}</span>
-					<div class="text-right ml-auto">
-						<div class="text-xs text-base-content/60">${countMessage.apply(buyCount)}</div>
-						<div class="font-mono text-xs font-semibold amount-value text-base-content whitespace-nowrap">
-							₩${String.format("%,d", StockFormatUtil.displayWon(buyAmount))}
-						</div>
-					</div>
+					<span class="text-xs text-base-content/60">${countMessage.apply(buyCount)}</span>
+					<div class="w-full tabular-nums text-xs font-semibold amount-value text-base-content whitespace-nowrap @[30rem]:text-right">₩${String.format("%,d", StockFormatUtil.displayWon(buyAmount))}</div>
 				</div>
-				<div class="flex flex-wrap justify-between items-center gap-x-2">
+				<div class="flex flex-wrap items-center gap-x-1.5 @[30rem]:justify-between">
 					<span class="badge badge-info badge-outline badge-sm">${sellLabel}</span>
-					<div class="text-right ml-auto">
-						<div class="text-xs text-base-content/60">${countMessage.apply(sellCount)}</div>
-						<div class="font-mono text-xs font-semibold amount-value text-base-content whitespace-nowrap">
-							₩${String.format("%,d", StockFormatUtil.displayWon(sellAmount))}
-						</div>
-					</div>
+					<span class="text-xs text-base-content/60">${countMessage.apply(sellCount)}</span>
+					<div class="w-full tabular-nums text-xs font-semibold amount-value text-base-content whitespace-nowrap @[30rem]:text-right">₩${String.format("%,d", StockFormatUtil.displayWon(sellAmount))}</div>
 				</div>
-				<div class="flex flex-wrap justify-between items-center gap-x-2">
+				<div class="flex flex-wrap items-center gap-x-1.5 @[30rem]:justify-between">
 					<span class="badge badge-success badge-outline badge-sm">${dividendLabel}</span>
-					<div class="text-right ml-auto">
-						<div class="text-xs text-base-content/60">${countMessage.apply(dividendCount)}</div>
-						<div class="font-mono text-xs font-semibold amount-value text-dividend whitespace-nowrap">
-							₩${String.format("%,d", StockFormatUtil.displayWon(dividendAmount))}
-						</div>
-					</div>
+					<span class="text-xs text-base-content/60">${countMessage.apply(dividendCount)}</span>
+					<div class="w-full tabular-nums text-xs font-semibold amount-value text-dividend whitespace-nowrap @[30rem]:text-right">₩${String.format("%,d", StockFormatUtil.displayWon(dividendAmount))}</div>
 				</div>
 			</div>
 		</div>

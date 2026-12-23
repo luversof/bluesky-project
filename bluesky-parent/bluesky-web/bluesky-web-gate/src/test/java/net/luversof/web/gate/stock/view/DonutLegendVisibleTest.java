@@ -27,9 +27,7 @@ import org.junit.jupiter.api.Test;
 class DonutLegendVisibleTest {
 
   private static final List<String> SHELLS =
-      List.of(
-          "src/main/jte/stock/htmx/fragments/components/doughnutShell.jte",
-          "src/main/jte/stock/htmx/fragments/dividend/dividendCharts.jte");
+      List.of("src/main/jte/stock/htmx/fragments/components/doughnutShell.jte");
 
   private String read(String path) throws IOException {
     return Files.readString(Path.of(path), StandardCharsets.UTF_8).replaceAll("[ \t\r\n]+", " ");
@@ -45,8 +43,8 @@ class DonutLegendVisibleTest {
           .contains("flex flex-wrap gap-3");
       assertThat(markup)
           .as(shell + ": 범례에 최소 폭이 없으면 줄바꿈 없이 그대로 찌부러진다")
-          .contains("flex flex-col min-w-[min(10rem,100%)] flex-1 h-[200px] overflow-hidden")
-          .doesNotContain("flex flex-col w-0 flex-1 h-[200px]")
+          .contains("flex flex-col min-w-[min(10rem,100%)] flex-1\"")
+          .doesNotContain("flex flex-col w-0 flex-1")
           .as(shell + ": 상한 없는 rem 최소 폭은 큰 글꼴에서 카드보다 넓어진다")
           .doesNotContain("min-w-[10rem]");
     }

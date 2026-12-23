@@ -91,14 +91,7 @@
 	double dividendCostRatePct = dividendRateKnown && totalDividend != null ? totalDividend.doubleValue() * 100.0 / evalCostBasis.doubleValue() : 0.0;
 	// 이 계좌 전체 거래의 보유 기간 · 연평균. 보유가 없는 계좌에는 적지 않는다(종목 상세와 같다).
 	boolean accountReturnShown = accountReturn != null && accountReturn.hasPeriod() && holdingCount > 0 && accountFirstTradeDate != null;
-	String accountPeriodText = !accountReturnShown ? ""
-		: (accountReturn.daysOnly()
-			? StockViewSupport.msg("stock.asset.status.cell.holding.days", String.valueOf(accountReturn.holdingDays()))
-			: (accountReturn.years() == 0
-				? StockViewSupport.msg("stock.asset.status.cell.holding.months", String.valueOf(accountReturn.months()))
-				: (accountReturn.months() == 0
-					? StockViewSupport.msg("stock.asset.status.cell.holding.years.only", String.valueOf(accountReturn.years()))
-					: StockViewSupport.msg("stock.asset.status.cell.holding.years", String.valueOf(accountReturn.years()), String.valueOf(accountReturn.months())))));
+	String accountPeriodText = accountReturnShown ? accountReturn.periodText() : "";
 	String accountAnnualizedText = !accountReturnShown || accountReturn.annualizedPct() == null ? ""
 		: StockFormatUtil.signedPct(accountReturn.annualizedPct().doubleValue(), 1);
 	// 세금 0 은 잰 값이지만 표마다 다르게 적혀 있었다 - 배당 이력 · 수익률 표는 이미 "-" 와 사유를 달고,
@@ -237,7 +230,7 @@
 	`)
 
 	<%-- 평가액·원가 추이 --%>
-	@if(timeSeries != null && !timeSeries.isEmpty() && chartFormatter != null)
+	@if(timeSeries != null && chartFormatter != null && timeSeries.stream().anyMatch(TradeProfitTimeSeriesPoint::holding))
 		<div>
 			<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
 			@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
@@ -335,7 +328,7 @@
 								<td class="text-right amount-value hidden sm:table-cell">${String.format("%,d", holding.averageBuyPrice() != null ? holding.averageBuyPrice().setScale(0, RoundingMode.HALF_UP).longValue() : 0)}</td>
 								<td class="text-right amount-value hidden sm:table-cell" data-account-holding-current-price>${holding.currentPrice() != null ? String.format("%,d", StockFormatUtil.displayWon(holding.currentPrice())) : "-"}</td>
 								<td class="text-right amount-value">${String.format("%,d", StockFormatUtil.displayWon(holding.evaluationAmount()))}</td>
-								<td class="text-right amount-value ${StockFormatUtil.amountTone(evalProfit)}">${StockFormatUtil.signedWon(evalProfit)} <span class="text-xs">(${StockFormatUtil.signedPct(holdingEvalRatePct, 1)})</span></td>
+								<td class="text-right amount-value ${StockFormatUtil.amountTone(evalProfit)}">${StockFormatUtil.signedWon(evalProfit)} <span class="text-xs max-sm:block">(${StockFormatUtil.signedPct(holdingEvalRatePct, 1)})</span></td>
 								<td class="text-right text-base-content/70" style="${StockFormatUtil.weightBarStyle(BigDecimal.valueOf(holdingWeightPct))}">${StockFormatUtil.pct(holdingWeightPct, 1)}</td>
 							</tr>
 						@endfor
@@ -346,10 +339,13 @@
 		@endif
 	</div>
 
+	<%-- 넓은 화면은 매매 | 배당 나란히(열 수에 맞춰 3:2) - 네 열짜리 배당 표가 1,600px 를 다 썼다(2026-12-23). --%>
+	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 	<%-- 매매 내역(종목 열 포함) --%>
 	@template.stock.htmx.fragments.detailTradeTable(trades = trades, zone = zone, rangeMode = rangeMode, emptyKey = "stock.account.detail.empty.trades", stockNameById = stockNameById)
 
 	<%-- 배당 내역(종목 열 포함) --%>
 	@template.stock.htmx.fragments.detailDividendTable(dividends = dividends, zone = zone, rangeMode = rangeMode, emptyKey = "stock.account.detail.empty.dividends", stockNameById = stockNameById)
+	</div>
 @endif
 </div>

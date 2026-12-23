@@ -38,7 +38,7 @@
 
 	<%-- 2. 최근 활동 + 다가올 배당 + 보유 비중 (2열/3열) --%>
 	<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-		<div hx-get="/stock/htmx/recent-activities" hx-trigger="intersect once" hx-swap="outerHTML">
+		<div hx-get="/stock/htmx/recent-activities" hx-trigger="load" hx-swap="outerHTML">
 			@template.stock.htmx.fragments.cardSkeleton()
 		</div>
 		<div hx-get="/stock/htmx/summary/upcoming-dividends" hx-trigger="load" hx-swap="outerHTML">

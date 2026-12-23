@@ -31,8 +31,8 @@
 @param Map<UUID, BigDecimal> evaluationProfitByAccount = null
 @param Map<UUID, BigDecimal> realizedProfitByStock = null
 @param Map<UUID, BigDecimal> realizedProfitByAccount = null
-@param Map<UUID, BigDecimal> totalBuyCostByStock = null
-@param Map<UUID, BigDecimal> totalBuyCostByAccount = null
+@param Map<UUID, BigDecimal> investedCostByStock = null
+@param Map<UUID, BigDecimal> investedCostByAccount = null
 @param BigDecimal ttmYieldPct = null
 @param BigDecimal ttmAverageDailyPrincipalCost = null
 @param BigDecimal ttmNetWithPrincipalCost = null
@@ -110,8 +110,8 @@
 	String realizedProfitTermDesc = MessageUtil.getMessage("stock.dividend.yield.term.realized.profit.desc");
 	Map<UUID, BigDecimal> stockRealizedProfits = realizedProfitByStock != null ? realizedProfitByStock : Map.of();
 	Map<UUID, BigDecimal> accountRealizedProfits = realizedProfitByAccount != null ? realizedProfitByAccount : Map.of();
-	Map<UUID, BigDecimal> stockTotalBuyCosts = totalBuyCostByStock != null ? totalBuyCostByStock : Map.of();
-	Map<UUID, BigDecimal> accountTotalBuyCosts = totalBuyCostByAccount != null ? totalBuyCostByAccount : Map.of();
+	Map<UUID, BigDecimal> stockInvestedCosts = investedCostByStock != null ? investedCostByStock : Map.of();
+	Map<UUID, BigDecimal> accountInvestedCosts = investedCostByAccount != null ? investedCostByAccount : Map.of();
 	Map<UUID, BigDecimal> stockEvaluationProfits = evaluationProfitByStock != null ? evaluationProfitByStock : Map.of();
 	Map<UUID, BigDecimal> accountEvaluationProfits = evaluationProfitByAccount != null ? evaluationProfitByAccount : Map.of();
 	BigDecimal stockCurrentValueTotal = stockCurrentValues.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -195,8 +195,11 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 		<div class="text-xs text-base-content/60 mt-1">${yieldBasisNoteLabel}</div>
 	</div>
 
-	<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
+	<%-- 긴 첫 카드 옆에 짧은 두 카드를 쌓고, PC 폭에서는 첫 카드를 더 넓게 두고 안을 두 단으로 나눈다. 세 칸이 같은 너비면 옆 두 카드의 아래 절반이 비었다(2026-12-23) --%>
+	<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 mb-4">
+		@template._components.card(bodyClass = "p-4", cssClass = "sm:row-span-2 xl:row-span-1", body = @`
+			<div class="xl:grid xl:grid-cols-2 xl:gap-6">
+				<div>
 				<div class="text-xs text-base-content/60 mb-1" data-ttm-title>${ttmTitleLabel}@if(ttmStartDate != null && ttmEndDate != null) <span class="text-base-content/60">(<span class="whitespace-nowrap date-whole">${ttmStartDate.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${ttmEndDate.toString()}</span>)</span>@endif</div>
 				@if(ttmYieldPct != null)
 					<div class="text-2xl font-semibold text-dividend" data-ttm-yield>${StockViewSupport.msg("stock.dividend.yield.ttm.value", percentFormat.apply(ttmYieldPct))}</div>
@@ -207,8 +210,10 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 				@else
 					<div class="text-sm text-base-content/60 mt-1" data-ttm-none>${ttmNoneLabel}</div>
 				@endif
+				</div>
+				<div>
 				@if(portfolioYieldAnnualizedPct != null)
-				<div class="mt-2 border-t border-base-200/70 pt-2 text-xs text-base-content/60" data-period-annualized>
+				<div class="mt-2 border-t border-base-200/70 pt-2 xl:mt-0 xl:border-t-0 xl:pt-0 text-xs text-base-content/60" data-period-annualized>
 					${periodAnnualizedLabel} @template._components.ui.infoTip(desc = annualizedTermDesc) <span class="font-semibold text-dividend">${percentFormat.apply(portfolioYieldAnnualizedPct)}</span>
 					<div class="text-2xs text-base-content/60">${annualizedNoteLabel}</div>
 				</div>
@@ -225,18 +230,20 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 				<div class="mt-2 border-t border-base-200/70 pt-2">
 					<div class="text-xs text-base-content/60">${principalChangeLabel}</div>
 					<div class="text-xs text-base-content/70 mt-0.5">
-						<span class="text-base-content/60">${principalStartLabel}</span> <span class="font-mono amount-value">₩${decimalFormat.format(periodStartPrincipal)}</span>
+						<span class="text-base-content/60">${principalStartLabel}</span> <span class="tabular-nums amount-value">₩${decimalFormat.format(periodStartPrincipal)}</span>
 						<span class="text-base-content/60 mx-1" aria-hidden="true">→</span>
-						<span class="text-base-content/60">${principalEndLabel}</span> <span class="font-mono amount-value">₩${decimalFormat.format(periodEndPrincipal)}</span>
+						<span class="text-base-content/60">${principalEndLabel}</span> <span class="tabular-nums amount-value">₩${decimalFormat.format(periodEndPrincipal)}</span>
 					</div>
 					<div class="text-sm font-semibold mt-0.5">
-						<span class="font-mono amount-value">${periodPrincipalDelta.signum() == 0 ? "" : (periodPrincipalDelta.signum() > 0 ? "+" : "-")}₩${decimalFormat.format(periodPrincipalDelta.abs())}</span>
+						<span class="tabular-nums amount-value">${periodPrincipalDelta.signum() == 0 ? "" : (periodPrincipalDelta.signum() > 0 ? "+" : "-")}₩${decimalFormat.format(periodPrincipalDelta.abs())}</span>
 						@if(periodPrincipalDeltaPct != null)
 						<span class="text-xs font-normal">(${periodPrincipalDelta.signum() > 0 ? "+" : ""}${percentFormat.apply(periodPrincipalDeltaPct)})</span>
 						@endif
 					</div>
 				</div>
 				@endif
+				</div>
+			</div>
 		`)
 
 		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
@@ -269,7 +276,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 				<div data-yield-extra-scope>
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 					<h2 data-page-section="${MessageUtil.getMessage("stock.dividend.yield.section.yearly.nav")}">${yearlyYieldSectionLabel}</h2>
-					<label class="label cursor-pointer gap-2 text-xs text-base-content/70 w-fit" data-yield-extra-toggle-label><input type="checkbox" class="toggle toggle-xs" data-yield-extra-toggle>${extraColumnsToggleLabel}</label>
+					<label class="label cursor-pointer gap-2 text-xs text-base-content/70 w-fit" data-yield-extra-toggle-label><input type="checkbox" class="toggle toggle-xs" data-persist-checked="dividendYieldExtra:year" data-yield-extra-toggle>${extraColumnsToggleLabel}</label>
 				</div>
 				@if(yearlyYieldRows == null || yearlyYieldRows.isEmpty())
 					<div class="text-sm text-base-content/60">${noYieldAnalyticsLabel}</div>
@@ -354,7 +361,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 			currentValues = stockCurrentValues,
 			evaluationProfits = stockEvaluationProfits,
 			realizedProfits = stockRealizedProfits,
-			totalBuyCosts = stockTotalBuyCosts,
+			investedCosts = stockInvestedCosts,
 			currentValueTotal = stockCurrentValueTotal,
 			tagTooltipByName = stockTagTooltipByName,
 			decimalFormat = decimalFormat,
@@ -383,7 +390,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 			currentValues = accountCurrentValues,
 			evaluationProfits = accountEvaluationProfits,
 			realizedProfits = accountRealizedProfits,
-			totalBuyCosts = accountTotalBuyCosts,
+			investedCosts = accountInvestedCosts,
 			currentValueTotal = accountCurrentValueTotal,
 			tagTooltipByName = null,
 			decimalFormat = decimalFormat,

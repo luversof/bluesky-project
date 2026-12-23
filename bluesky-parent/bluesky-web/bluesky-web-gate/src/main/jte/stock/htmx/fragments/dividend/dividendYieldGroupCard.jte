@@ -33,7 +33,7 @@
 @param Map<UUID, BigDecimal> currentValues
 @param Map<UUID, BigDecimal> evaluationProfits
 @param Map<UUID, BigDecimal> realizedProfits
-@param Map<UUID, BigDecimal> totalBuyCosts
+@param Map<UUID, BigDecimal> investedCosts
 @param BigDecimal currentValueTotal
 <%-- 종목 카드만 - 계좌 카드는 null(속성이 빠진다). --%>
 @param Function<String, String> tagTooltipByName = null
@@ -71,7 +71,7 @@
 	String combinedProfitTermDesc = MessageUtil.getMessage("stock.dividend.yield.term.combined.profit.desc");
 	String realizedProfitLabel = MessageUtil.getMessage("stock.dividend.yield.column.realized.profit");
 	String realizedProfitTermDesc = MessageUtil.getMessage("stock.dividend.yield.term.realized.profit.desc");
-	String realizedProfitNoneTitle = MessageUtil.getMessage("stock.profit.realized.none");
+	String realizedProfitNoneTitle = MessageUtil.getMessage("stock.dividend.yield.realized.profit.none");
 	String evaluationProfitNoneTitle = MessageUtil.getMessage("stock.dividend.yield.evaluation.profit.none");
 	// 손익 색은 빨강 = 이익 · 파랑 = 손해 · 0 은 중립(게이트 관례).
 	Function<BigDecimal, String> profitClass = value -> value == null || value.signum() == 0 ? "text-base-content/70" : (value.signum() > 0 ? "text-profit" : "text-loss");
@@ -115,13 +115,13 @@
 		@template._components.card(cssClass = "min-w-0", bodyClass = "p-4", body = @`<div data-dividend-yield-selection-section data-yield-extra-scope>
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 					<h2 data-page-section="${"stock".equals(kind) ? MessageUtil.getMessage("stock.dividend.yield.section.stock.nav") : MessageUtil.getMessage("stock.dividend.yield.section.account.nav")}">${sectionLabel}</h2>
-					<label class="label cursor-pointer gap-2 text-xs text-base-content/70 w-fit" data-yield-extra-toggle-label><input type="checkbox" class="toggle toggle-xs" data-yield-extra-toggle>${extraColumnsToggleLabel}</label>
+					<label class="label cursor-pointer gap-2 text-xs text-base-content/70 w-fit" data-yield-extra-toggle-label><input type="checkbox" class="toggle toggle-xs" data-persist-checked="dividendYieldExtra:${kind}" data-yield-extra-toggle>${extraColumnsToggleLabel}</label>
 				</div>
 				@if(groupRows == null || groupRows.isEmpty())
 					<div class="text-sm text-base-content/60">${noYieldAnalyticsLabel}</div>
 				@else
 					<div class="mb-3 flex flex-col gap-3">
-						<p class="text-xs text-base-content/60">${selectionHelperLabel}</p>
+						<p class="text-xs text-base-content/60 print:hidden">${selectionHelperLabel}</p>
 						<div class="selection-reveal"><div>
 						<div class="rounded-box border ${summaryToneClass} px-4 py-3"
 							 data-dividend-yield-selection-summary
@@ -141,62 +141,62 @@
 							<div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
 								<div class="rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${grossAmountLabel}</div>
-									<div class="mt-1 font-mono font-semibold amount-value" data-dividend-yield-selection-gross>0</div>
+									<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-yield-selection-gross>0</div>
 								</div>
 								<div class="rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${taxLabel}</div>
-									<div class="mt-1 font-mono font-semibold amount-value" data-dividend-yield-selection-tax>0</div>
+									<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-yield-selection-tax>0</div>
 								</div>
 								<div class="rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${netAmountLabel}</div>
-									<div class="mt-1 font-mono font-semibold amount-value text-dividend" data-dividend-yield-selection-net>0</div>
+									<div class="mt-1 tabular-nums font-semibold amount-value text-dividend" data-dividend-yield-selection-net>0</div>
 								</div>
 								<div class="rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${taxableAmountLabel}</div>
-									<div class="mt-1 font-mono font-semibold amount-value" data-dividend-yield-selection-taxable>0</div>
+									<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-yield-selection-taxable>0</div>
 								</div>
 								<div class="rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${dailyAverageInvestedCapitalLabel} @template._components.ui.infoTip(desc = dailyCapitalTermDesc)</div>
-									<div class="mt-1 font-mono font-semibold amount-value" data-dividend-yield-selection-daily-capital>0</div>
+									<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-yield-selection-daily-capital>0</div>
 								</div>
 								<div class="rounded-box bg-base-100/80 px-3 py-2">
 								<div class="text-xs text-base-content/60">${annualizedYieldLabel} @template._components.ui.infoTip(desc = annualizedTermDesc)</div>
-								<div class="mt-1 font-mono font-semibold text-dividend" data-dividend-yield-selection-yield>0.00%</div>
+								<div class="mt-1 tabular-nums font-semibold text-dividend" data-dividend-yield-selection-yield>0.00%</div>
 									<div class="text-xs text-base-content/60" data-dividend-yield-selection-basis-yield>${yieldOnBasisAverageCostLabel} 0.00%</div>
 								</div>
 								<%-- 표의 나머지 열도 같은 이름으로 합한다(사용자 요청 2026-11-28). 열 더 보기 열은 표처럼 토글을 켜야 나온다(.yield-extra-card).
 								     보유 중 평균 원금은 겹친 날 때문에 행끼리 더할 수 없어 뺐다(합계행은 서버가 따로 셈). --%>
 								<div class="rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${currentValueLabel}</div>
-									<div class="mt-1 font-mono font-semibold amount-value" data-dividend-yield-selection-current-value>0</div>
+									<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-yield-selection-current-value>0</div>
 								</div>
 								<div class="rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${evaluationProfitLabel}</div>
-									<div class="mt-1 font-mono font-semibold amount-value" data-dividend-yield-selection-evaluation-profit>0</div>
+									<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-yield-selection-evaluation-profit>0</div>
 								</div>
 								<div class="rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${realizedProfitLabel}</div>
-									<div class="mt-1 font-mono font-semibold amount-value" data-dividend-yield-selection-realized-profit>0</div>
+									<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-yield-selection-realized-profit>0</div>
 								</div>
 								<div class="rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${combinedProfitLabel}</div>
-									<div class="mt-1 font-mono font-semibold amount-value" data-dividend-yield-selection-combined-profit>0</div>
+									<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-yield-selection-combined-profit>0</div>
 								</div>
 								<div class="yield-extra-card rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${yieldOnDailyAverageCostLabel}</div>
-									<div class="mt-1 font-mono font-semibold text-dividend" data-dividend-yield-selection-daily-yield>0.00%</div>
+									<div class="mt-1 tabular-nums font-semibold text-dividend" data-dividend-yield-selection-daily-yield>0.00%</div>
 								</div>
 								<div class="yield-extra-card rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${basisAverageInvestedCapitalLabel}</div>
-									<div class="mt-1 font-mono font-semibold amount-value" data-dividend-yield-selection-basis-capital>0</div>
+									<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-yield-selection-basis-capital>0</div>
 								</div>
 								<div class="yield-extra-card rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${yieldOnBasisMarketLabel}</div>
-									<div class="mt-1 font-mono font-semibold" data-dividend-yield-selection-market-yield>0.00%</div>
+									<div class="mt-1 tabular-nums font-semibold" data-dividend-yield-selection-market-yield>0.00%</div>
 								</div>
 								<div class="yield-extra-card rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${dividendCountLabel}</div>
-									<div class="mt-1 font-mono font-semibold" data-dividend-yield-selection-count-sum>0</div>
+									<div class="mt-1 tabular-nums font-semibold" data-dividend-yield-selection-count-sum>0</div>
 								</div>
 							</div>
 						</div>
@@ -231,7 +231,7 @@
 							</thead>
 							<tbody>
 								@for(DividendYieldGroupView row : groupRows)
-									!{var holdingProfit = DividendHoldingProfitUtil.ofRow(row, currentValues, evaluationProfits, realizedProfits, totalBuyCosts);}
+									!{var holdingProfit = DividendHoldingProfitUtil.ofRow(row, currentValues, evaluationProfits, realizedProfits, investedCosts);}
 									!{BigDecimal rowTaxAmount = row.totalGrossAmount() != null && row.totalNetAmount() != null ? row.totalGrossAmount().subtract(row.totalNetAmount()) : null;}
 									!{String tagTooltip = tagTooltipByName != null ? tagTooltipByName.apply(row.label()) : null;}
 									<tr class="dividend-yield-${kind}-row"
@@ -285,7 +285,7 @@
 							<tfoot>
 								<tr class="bg-base-200 font-semibold">
 									<th scope="row">${totalLabel}</th>
-										!{var holdingProfitTotal = DividendHoldingProfitUtil.total(groupRows, currentValues, evaluationProfits, realizedProfits, totalBuyCosts);}
+										!{var holdingProfitTotal = DividendHoldingProfitUtil.total(groupRows, currentValues, evaluationProfits, realizedProfits, investedCosts);}
 										<td class="text-right amount-value" data-current-value-total>${decimalFormat.format(currentValueTotal)}</td>
 										<td class="text-right" data-evaluation-profit-total>@if(holdingProfitTotal != null && holdingProfitTotal.held())<span class="amount-value font-semibold ${profitClass.apply(holdingProfitTotal.evaluationProfit())}">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(holdingProfitTotal.evaluationProfit()))}</span> <div class="text-2xs whitespace-nowrap ${profitClass.apply(holdingProfitTotal.evaluationProfitPct())}">(${signedPctText.apply(holdingProfitTotal.evaluationProfitPct())})</div>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${evaluationProfitNoneTitle}">-</span><span class="sr-only">${evaluationProfitNoneTitle}</span>@endif</td>
 										<td class="text-right" data-realized-profit-total>@if(holdingProfitTotal != null && holdingProfitTotal.realizedProfit() != null)<span class="amount-value font-semibold ${profitClass.apply(holdingProfitTotal.realizedProfit())}">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(holdingProfitTotal.realizedProfit()))}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${realizedProfitNoneTitle}">-</span><span class="sr-only">${realizedProfitNoneTitle}</span>@endif</td>

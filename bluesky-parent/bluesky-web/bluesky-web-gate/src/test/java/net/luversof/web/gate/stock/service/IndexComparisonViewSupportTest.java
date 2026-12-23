@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
@@ -52,7 +53,8 @@ class IndexComparisonViewSupportTest {
             List.of(year(2023, false, "30", "30"), year(2024, false, "20", "20")),
             List.of(),
             List.of(),
-            List.of(item));
+            List.of(item),
+            List.of());
 
     assertThat(IndexComparisonViewSupport.indexYearCells(comparison, List.of(2024, 2023, 2022)))
         .containsExactly(new BigDecimal("20"), new BigDecimal("30"), null);
@@ -132,7 +134,8 @@ class IndexComparisonViewSupportTest {
             List.of(),
             List.of(point("2024-06-28", "100"), point("2024-12-27", "150")),
             List.of(),
-            List.of(old, late));
+            List.of(old, late),
+            List.of());
 
     var trend = support.trendChart(comparison, "지수");
 
@@ -146,11 +149,31 @@ class IndexComparisonViewSupportTest {
     assertThat(trend.start()).isEqualTo("2024-06-28");
     assertThat(trend.data()).containsEntry("rebase", "2024-06-28");
 
+    // 보유하지 않은 종목은 보유 종목 뒤에 점선으로, 처음에는 꺼진 채 따라온다
+    var withOther =
+        new Comparison(
+            comparison.asOf(),
+            List.of(),
+            comparison.indexPoints(),
+            List.of(),
+            List.of(old),
+            List.of(late));
+    var series = (List<?>) support.trendChart(withOther, "지수").data().get("series");
+    assertThat(series).hasSize(3);
+    assertThat(series.get(1)).asInstanceOf(InstanceOfAssertFactories.MAP).doesNotContainKey("off");
+    assertThat(series.get(2))
+        .asInstanceOf(InstanceOfAssertFactories.MAP)
+        .containsEntry("label", "견본B")
+        .containsEntry("off", true)
+        .containsEntry("dashed", true)
+        .containsEntry("color", 1);
+
     var tooNew =
         new Comparison(
             comparison.asOf(),
             List.of(),
             List.of(point("2024-12-27", "150")),
+            List.of(),
             List.of(),
             List.of());
     assertThat(support.trendChart(tooNew, "지수")).isNull();
@@ -163,18 +186,37 @@ class IndexComparisonViewSupportTest {
     var last =
         new MoneyPoint(LocalDate.parse("2024-12-27"), new BigDecimal("-5"), new BigDecimal("40"));
 
-    var flow = IndexComparisonViewSupport.moneyFlow(money(first, last), "내 ETF", "지수", "지수보다");
+    var other =
+        new MoneyPoint(LocalDate.parse("2024-12-27"), new BigDecimal("-9"), new BigDecimal("35"));
+
+    var flow =
+        IndexComparisonViewSupport.moneyFlow(
+            money(first, last), money(other), "내 ETF", "지수", "배당 제외", "지수보다");
 
     assertThat(flow).containsEntry("labels", List.of("2024-12-20", "2024-12-27"));
     assertThat(flow).containsEntry("gap", "지수보다");
     assertThat(values(flow, 0)).containsExactly(new BigDecimal("10"), new BigDecimal("-5"));
     assertThat(values(flow, 1)).containsExactly(new BigDecimal("30"), new BigDecimal("40"));
-    assertThat(IndexComparisonViewSupport.moneyFlow(money(last), "내 ETF", "지수", "지수보다")).isNull();
+    assertThat(values(flow, 2)).as("점선은 날짜를 맞춘다").containsExactly(null, new BigDecimal("-9"));
+    assertThat(values(flow, 3)).containsExactly(null, new BigDecimal("35"));
+    assertThat(((List<?>) flow.get("series")).get(2))
+        .hasFieldOrPropertyWithValue("label", "내 ETF (배당 제외)")
+        .hasFieldOrPropertyWithValue("dashed", true);
+    assertThat(
+            values(
+                IndexComparisonViewSupport.moneyFlow(
+                    money(first, last), null, "내 ETF", "지수", "배당 제외", "지수보다"),
+                1))
+        .hasSize(2);
+    assertThat(
+            IndexComparisonViewSupport.moneyFlow(
+                money(last), money(other), "내 ETF", "지수", "배당 제외", "지수보다"))
+        .isNull();
   }
 
   private static Comparison money(MoneyPoint... points) {
     return new Comparison(
-        LocalDate.parse("2024-12-31"), List.of(), List.of(), List.of(points), List.of());
+        LocalDate.parse("2024-12-31"), List.of(), List.of(), List.of(points), List.of(), List.of());
   }
 
   @Test
@@ -184,7 +226,12 @@ class IndexComparisonViewSupportTest {
     var groups =
         support.groups(
             new Comparison(
-                LocalDate.parse("2024-12-31"), List.of(), List.of(), List.of(), List.of(a, b)));
+                LocalDate.parse("2024-12-31"),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(a, b),
+                List.of()));
 
     assertThat(groups).singleElement();
     // 한 종목: 1,000 원에 사서 100 원 받고 지금 950 원, 지수였다면 1,200 원.
@@ -194,6 +241,80 @@ class IndexComparisonViewSupportTest {
     assertThat(groups.get(0).total().indexProfit()).isEqualByComparingTo("600");
     assertThat(groups.get(0).total().gap()).isEqualByComparingTo("-500");
     assertThat(groups.get(0).ahead()).isZero();
+  }
+
+  @Test
+  void 배당이_바꾼_금액은_받은_배당에서_지수의_배당을_뺀_값이다() {
+    // 배당 포함: 1,000 원에 사서 100 원 받고 지금 950 원, 지수였다면 1,200 원. 배당 제외: 지수가 1,230 원.
+    var included = held("견본A", "100", "1200");
+    var excluded = held("견본A", "0", "1230");
+
+    var effect =
+        support.dividendEffect(
+            comparison("2020-01-03", included), comparison("2020-01-03", excluded));
+
+    var row = effect.items().get(0);
+    assertThat(row.withoutGap()).isEqualByComparingTo("-280");
+    assertThat(row.dividends()).isEqualByComparingTo("100");
+    assertThat(row.indexGain()).isEqualByComparingTo("70");
+    assertThat(row.change()).isEqualByComparingTo("30");
+    assertThat(row.withGap()).isEqualByComparingTo("-250");
+    assertThat(row.withoutGap().add(row.dividends()).subtract(row.indexGain()))
+        .isEqualByComparingTo(row.withGap());
+    assertThat(effect.groups()).singleElement();
+    assertThat(effect.total().change()).isEqualByComparingTo("30");
+    assertThat(
+            support.dividendEffect(
+                comparison("2020-01-03", included),
+                new Comparison(null, List.of(), List.of(), List.of(), List.of(), List.of())))
+        .isNull();
+    assertThat(
+            support.dividendEffect(
+                comparison("2020-01-03", included),
+                new Comparison(
+                    LocalDate.parse("2024-12-30"),
+                    List.of(),
+                    List.of(),
+                    List.of(),
+                    List.of(),
+                    List.of())))
+        .as("기준일이 다르면 견주지 않는다")
+        .isNull();
+  }
+
+  @Test
+  void 배당을_뺀_지수_시세가_늦게_시작할_때만_그_첫날을_알린다() {
+    var item = held("견본A", "100", "1200");
+    var included = comparison("2020-01-03", item);
+
+    assertThat(IndexComparisonViewSupport.excludedSince(included, comparison("2024-11-15", item)))
+        .isEqualTo("2024-11-15");
+    assertThat(IndexComparisonViewSupport.excludedSince(included, included)).isNull();
+  }
+
+  private static Comparison comparison(String indexFrom, Item item) {
+    return new Comparison(
+        LocalDate.parse("2024-12-31"),
+        List.of(),
+        List.of(point(indexFrom, "100")),
+        List.of(),
+        List.of(item),
+        List.of());
+  }
+
+  private static Item held(String name, String dividends, String indexValue) {
+    return item(
+        name,
+        "REIT",
+        List.of(),
+        List.of(),
+        new Money(
+            List.of("견본 계좌"),
+            new BigDecimal("1000"),
+            BigDecimal.ZERO,
+            new BigDecimal(dividends),
+            new BigDecimal("950"),
+            new BigDecimal(indexValue)));
   }
 
   @SuppressWarnings("unchecked")
@@ -238,6 +359,16 @@ class IndexComparisonViewSupportTest {
             new BigDecimal("100"),
             new BigDecimal("950"),
             new BigDecimal("1200"));
+    return item(name, kind, years, periods, money, points);
+  }
+
+  private static Item item(
+      String name,
+      String kind,
+      List<YearReturn> years,
+      List<PeriodReturn> periods,
+      Money money,
+      Point... points) {
     return new Item(
         "A00001",
         name,

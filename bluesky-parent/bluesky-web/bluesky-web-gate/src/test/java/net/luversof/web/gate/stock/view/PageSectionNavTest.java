@@ -30,7 +30,10 @@ class PageSectionNavTest {
           Path.of("src/main/jte/stock/htmx/fragments/components"),
           Path.of("src/main/jte/stock/htmx/accountDetailContent.jte"),
           Path.of("src/main/jte/stock/htmx/stockItemDetailContent.jte"),
-          Path.of("src/main/jte/stock/simulator.jte"));
+          Path.of("src/main/jte/stock/htmx/asset-growth.jte"),
+          Path.of("src/main/jte/stock/simulator.jte"),
+          Path.of("src/main/jte/stock/fragments/monthlyDividendSimulator.jte"),
+          Path.of("src/main/jte/stock/fragments/monthlyDividendReference.jte"));
 
   private static final Path DIVIDEND = Path.of("src/main/jte/stock/htmx/fragments/dividend");
   private static final Path COMMON = Path.of("src/main/resources/static/js/common.js");
@@ -88,6 +91,21 @@ class PageSectionNavTest {
       }
     }
     assertThat(offenders).as("굵은 div 는 화면 낭독기의 제목 목록에 잡히지 않는다").isEmpty();
+  }
+
+  /**
+   * 고정 막대만큼의 여백은 html 의 scroll-padding-top 이 이미 둔다. 자리마다 더하면 두 배로 내려간다(2026-12-23 실측 112px ->
+   * 208px).
+   */
+  @Test
+  void 뛰어갈_자리에_여백을_또_더하지_않는다() throws IOException {
+    try (Stream<Path> walk = Files.walk(Path.of("src/main/jte/stock"))) {
+      for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
+        assertThat(Files.readString(p, StandardCharsets.UTF_8))
+            .as(p.toString())
+            .doesNotContain("scroll-mt-");
+      }
+    }
   }
 
   @Test

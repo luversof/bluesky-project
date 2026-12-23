@@ -189,30 +189,30 @@
 		</div>
 	`)
 
-	<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-		@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
-			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.payout.count")}</p>
-			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">${amountFormat.format(payoutCount)}</p>
-			<p class="mt-2 text-sm text-base-content/60">${selectedMonthlyDividendSymbol}</p>
-		`)
-		@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
-			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.latest.dividend")}</p>
-			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">₩${amountFormat.format(latestDividend)}</p>
-			<p class="mt-2 text-sm text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.per.share")}</p>
-		`)
-		@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
-			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.average.dividend")}</p>
-			<%-- 평균은 넷째 자리까지 구해 두고 **표시할 때 한 번만** 반올림한다. 그대로 찍으면 같은 카드가
-			     종목에 따라 ₩32.25 와 ₩106.3636 으로 갈린다(실측 2026-09-16). --%>
-			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">₩${amountFormat.format(averageDividend.setScale(2, RoundingMode.HALF_UP))}</p>
-			<p class="mt-2 text-sm text-base-content/60">${MessageFormat.format(basisRowsTemplate, averageBasisRows)}</p>
-		`)
-		@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
-			<p class="text-xs font-medium text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.average.taxable.ratio")}</p>
-			<p class="mt-3 text-2xl font-semibold text-base-content tabular-nums">@if(averageTaxableRatio == null)<span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span>@else${percentFormat.format(averageTaxableRatio)}%@endif</p>
-			<p class="mt-2 text-sm text-base-content/60">${MessageFormat.format(basisRowsTemplate, taxableBasisRows)}</p>
-		`)
-	</div>
+	@template._components.ui.statStrip(content = @`
+		@template._components.ui.statCard(
+			label = MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.payout.count"),
+			value = amountFormat.format(payoutCount),
+			sub = payoutSymbolLabel,
+			amount = false)
+		@template._components.ui.statCard(
+			label = MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.latest.dividend"),
+			value = "₩" + amountFormat.format(latestDividend),
+			sub = MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.per.share"),
+			amount = false)
+		<%-- 평균은 넷째 자리까지 구해 두고 **표시할 때 한 번만** 반올림한다. 그대로 찍으면 같은 카드가
+		     종목에 따라 ₩32.25 와 ₩106.3636 으로 갈린다(실측 2026-09-16). --%>
+		@template._components.ui.statCard(
+			label = MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.average.dividend"),
+			value = "₩" + amountFormat.format(averageDividend.setScale(2, RoundingMode.HALF_UP)),
+			sub = MessageFormat.format(basisRowsTemplate, averageBasisRows),
+			amount = false)
+		@template._components.ui.statCard(
+			label = MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.average.taxable.ratio"),
+			value = averageTaxableRatio == null ? MessageUtil.getMessage("stock.monthly.taxable.unknown") : percentFormat.format(averageTaxableRatio) + "%",
+			sub = MessageFormat.format(basisRowsTemplate, taxableBasisRows),
+			amount = false)
+	`)
 
 	<%-- 모바일 단일 컬럼도 minmax(0,1fr) 로 못 박는다. 암시적 트랙은 auto 라
 	     내용의 min-content 만큼 벌어져 화면 밖으로 나간다(실측: 320px 에서 227px). --%>
@@ -222,7 +222,7 @@
 			     여러 줄을 넣으면 줄마다 하나씩 등록하고, 실패한 줄은 사유와 함께 알린다. --%>
 			@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<div class="space-y-2">
-						<h2 class="card-title">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.link.title")}</h2>
+						<h2 class="card-title" data-page-section>${MessageUtil.getMessage("stock.page.dividend.monthly.reference.link.title")}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.link.desc")}</p>
 					</div>
 					<form method="post" action="/stock/dividend/monthly-reference/profile/import/links" class="grid gap-4" data-submit-overlay="true" data-submit-overlay-title="${MessageUtil.getMessage("stock.page.dividend.monthly.reference.link.submit")}">
@@ -238,7 +238,7 @@
 			`)
 			@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<div class="space-y-2">
-						<h2 id="monthly-reference-editor" class="card-title scroll-mt-24">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.title")}</h2>
+						<h2 id="monthly-reference-editor" class="card-title" data-page-section>${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.title")}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.desc")}</p>
 					</div>
 					<form method="post" action="/stock/dividend/monthly-reference/profile" class="grid gap-4">
@@ -321,7 +321,7 @@
 
 			@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<div class="space-y-2">
-						<h2 class="card-title">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.title")}</h2>
+						<h2 class="card-title" data-page-section>${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.title")}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.desc")}</p>
 					</div>
 					<div class="rounded-box border border-base-300 bg-base-50/70 p-4">
@@ -355,7 +355,7 @@
 		<div class="space-y-6">
 			@template._components.card(bodyClass = "gap-5", cssClass = "", body = @`
 					<div class="space-y-2">
-						<h2 class="card-title">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.title")}</h2>
+						<h2 class="card-title" data-page-section>${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.title")}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.desc")}</p>
 						<p class="text-xs leading-5 text-base-content/60" id="monthlyReferenceReorderNote">${profileReorderEnabled ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.reorder.enabled") : (profileWindowFiltered ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.reorder.filtered") : MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.list.reorder.disabled"))}</p>
 					</div>
@@ -489,8 +489,8 @@
 											</td>
 											<td>
 												<a href="/stock/admin?tab=monthly-reference&symbol=${URLEncoder.encode(row.stockItemSymbol(), StandardCharsets.UTF_8)}&profileSort=${profileSortValue}&profileDirection=${profileDirectionValue}${profileWindowQuery}#monthly-reference-editor" class="link link-hover font-medium">${row.stockItemSymbol()}</a>
-												<div class="text-xs text-base-content/60">${row.stockItemName()}</div>
-												<div class="mt-2 flex flex-wrap gap-2">
+												<div class="text-xs text-base-content/60 lg:ml-1 lg:inline">${row.stockItemName()}</div>
+												<div class="mt-1 flex flex-wrap gap-1">
 													<button type="button" class="btn btn-xs btn-outline h-auto min-h-6 whitespace-normal" data-payout-peek-toggle data-peek-url="/stock/dividend/monthly-reference/payout/peek?symbol=${URLEncoder.encode(row.stockItemSymbol(), StandardCharsets.UTF_8)}" data-peek-loading="${payoutPeekLoading}" data-peek-failed="${payoutPeekFailed}" aria-expanded="false" aria-controls="payout-peek-${row.stockItemSymbol()}" aria-label="${MessageFormat.format(profileActionAriaPattern, payoutPeekLabel, row.stockItemName() != null && !row.stockItemName().isBlank() ? row.stockItemName() : row.stockItemSymbol())}">${payoutPeekLabel} <span aria-hidden="true" data-payout-peek-icon>▾</span></button>
 													<a href="/stock/admin?tab=monthly-reference&symbol=${URLEncoder.encode(row.stockItemSymbol(), StandardCharsets.UTF_8)}&profileSort=${profileSortValue}&profileDirection=${profileDirectionValue}${profileWindowQuery}#monthly-reference-editor" class="btn btn-xs btn-outline" aria-label="${MessageFormat.format(profileActionAriaPattern, profileEditLabel, row.stockItemName() != null && !row.stockItemName().isBlank() ? row.stockItemName() : row.stockItemSymbol())}">${profileEditLabel}</a>
 													@if(row.sourceUrl() != null && !row.sourceUrl().isEmpty())
@@ -505,7 +505,7 @@
 															<button type="submit" class="btn btn-xs btn-outline h-auto min-h-6 whitespace-normal" aria-label="${MessageFormat.format(profileActionAriaPattern, MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.import.source.row"), row.stockItemName() != null && !row.stockItemName().isBlank() ? row.stockItemName() : row.stockItemSymbol())}">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.import.source.row")}</button>
 														</form>
 													@endif
-													<a href="/stock/simulator?tab=monthly-dividend&symbol=${URLEncoder.encode(row.stockItemSymbol(), StandardCharsets.UTF_8)}&sort=display-order&direction=asc" class="btn btn-xs btn-primary" aria-label="${MessageFormat.format(profileActionAriaPattern, MessageUtil.getMessage("stock.page.dividend.monthly.reference.to.simulator"), row.stockItemName() != null && !row.stockItemName().isBlank() ? row.stockItemName() : row.stockItemSymbol())}">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.to.simulator")}</a>
+													<a href="/stock/simulator?tab=monthly-dividend&symbol=${URLEncoder.encode(row.stockItemSymbol(), StandardCharsets.UTF_8)}&sort=display-order&direction=asc" class="btn btn-xs btn-primary tooltip" data-tip="${MessageUtil.getMessage("stock.page.dividend.monthly.reference.to.simulator")}" aria-label="${MessageFormat.format(profileActionAriaPattern, MessageUtil.getMessage("stock.page.dividend.monthly.reference.to.simulator"), row.stockItemName() != null && !row.stockItemName().isBlank() ? row.stockItemName() : row.stockItemSymbol())}">${MessageUtil.getMessage("layout.menu.stock.simulator")}</a>
 												</div>
 											</td>
 											<%-- 같은 화면의 편집 폼은 "월중/월말/기타/미확인" 으로 보여 주는데 이 칸만 코드였다
@@ -513,10 +513,8 @@
 											<td>${StockPayoutWindowLabelUtil.label(row.payoutWindow())}</td>
 											<td>
 												@if(row.sourceUrl() != null && !row.sourceUrl().isEmpty())
-													<div class="space-y-1">
-														<a href="${row.sourceUrl()}" class="link link-hover" target="_blank" rel="noopener noreferrer" aria-label="${MessageFormat.format(profileActionAriaPattern, openLinkLabel, row.stockItemName() != null && !row.stockItemName().isBlank() ? row.stockItemName() : row.stockItemSymbol()) + " (" + opensNewWindowLabel + ")"}">${openLinkLabel}<span class="sr-only"> (${opensNewWindowLabel})</span></a>
-														<div class="max-w-xs break-all text-xs text-base-content/60">${row.sourceUrl()}</div>
-													</div>
+													<%-- 주소 글자는 좁은 칸에서 여러 줄로 꺾여 줄 높이만 늘렸다. 툴팁으로 보이고, 전체 주소는 편집 폼에 있다. --%>
+													<a href="${row.sourceUrl()}" class="link link-hover tooltip" data-tip="${row.sourceUrl()}" target="_blank" rel="noopener noreferrer" aria-label="${MessageFormat.format(profileActionAriaPattern, openLinkLabel, row.stockItemName() != null && !row.stockItemName().isBlank() ? row.stockItemName() : row.stockItemSymbol()) + " (" + opensNewWindowLabel + ")"}">${openLinkLabel}<span class="sr-only"> (${opensNewWindowLabel})</span></a>
 												@else
 													-
 												@endif
@@ -528,7 +526,7 @@
 												<td class="whitespace-nowrap" data-profile-latest-record-date="${String.valueOf(latestPayout.recordDate())}" data-profile-latest-record-stale="${latestPayout.stale() ? "true" : "false"}">
 													<div>${String.valueOf(latestPayout.recordDate())}</div>
 													<%-- 미리 발표돼 등록된 기준일은 아직 안 왔다 - "-1일 전" 으로 찍혔다(실측 2026-10-14, 10-15 기준일). 오늘 · N일 뒤로 적는다. --%>
-													<div class="text-xs text-base-content/60">${latestPayout.daysSinceRecord() > 0 ? MessageFormat.format(daysAgoPattern, String.valueOf(latestPayout.daysSinceRecord())) : (latestPayout.daysSinceRecord() == 0 ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.latest.record.date.today") : StockViewSupport.msg("stock.page.dividend.monthly.reference.profile.latest.record.date.days.ahead", String.valueOf(-latestPayout.daysSinceRecord())))}</div>
+													<div class="text-xs text-base-content/60">${latestPayout.daysSinceRecord() > 0 ? MessageFormat.format(daysAgoPattern, latestPayout.daysSinceRecord()) : (latestPayout.daysSinceRecord() == 0 ? MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.latest.record.date.today") : StockViewSupport.msg("stock.page.dividend.monthly.reference.profile.latest.record.date.days.ahead", -latestPayout.daysSinceRecord()))}</div>
 													@if(latestPayout.stale())
 														<span class="badge badge-warning badge-sm mt-1 tooltip badge-outline" data-tip="${latestPayout.expectedRecordDate() != null ? StockViewSupport.msg("stock.page.dividend.monthly.reference.profile.latest.record.date.stale.missing", String.valueOf(latestPayout.expectedRecordDate())) : staleRecordTitle}" data-profile-latest-record-expected="${latestPayout.expectedRecordDate() != null ? String.valueOf(latestPayout.expectedRecordDate()) : ""}">${staleRecordLabel}</span>
 													@endif
@@ -554,7 +552,7 @@
 						     min-w-0 를 함께 줘야 좁은 폭에서 접힌다(실측 2026-09-21). --%>
 						<%-- 배지는 기본이 한 줄(white-space: nowrap)이라 종목명이 길면 문서 폭을 늘린다 - 실측 2026-09-21:
 						     320px/200% 에서 이 배지 하나가 422px 이 되어 문서가 566px(넘침 246px)였다. 접히게 둔다. --%>
-						<h2 id="monthly-payout-list" class="card-title scroll-mt-24">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.list.title")}@if(payoutSymbolLabel != null && !payoutSymbolLabel.isBlank())<span class="badge badge-sm ml-2 align-middle h-auto whitespace-normal py-1 text-left badge-outline" data-payout-history-symbol>${payoutSymbolLabel}</span>@endif</h2>
+						<h2 id="monthly-payout-list" class="card-title" data-page-section="${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.list.title")}">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.list.title")}@if(payoutSymbolLabel != null && !payoutSymbolLabel.isBlank())<span class="badge badge-sm ml-2 align-middle h-auto whitespace-normal py-1 text-left badge-outline" data-payout-history-symbol>${payoutSymbolLabel}</span>@endif</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.page.dividend.monthly.reference.payout.list.desc")}</p>
 					</div>
 					@if(monthlyDividendPayouts == null || monthlyDividendPayouts.isEmpty())

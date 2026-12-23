@@ -49,12 +49,13 @@ class StockTradeHtmxControllerAccountRealizedTest {
             "accountName", name == null ? "" : name,
             "totalSellAmount", new BigDecimal(sell),
             "totalSellTax", new BigDecimal(tax),
+            "totalSellFee", new BigDecimal("100"),
             "realizedProfit", new BigDecimal(realized),
             "realizedProfitNet", new BigDecimal(own)));
   }
 
   @Test
-  void 계좌로_묶고_이름_순이며_매도원가는_매도액_빼기_거래세_빼기_실현손익() {
+  void 계좌로_묶고_이름_순이며_매도원가는_매도액에서_거래세_수수료_실현손익을_뺀_값() {
     List<StockTradeHtmxController.AccountRealizedRow> rows =
         StockTradeHtmxController.accountRealizedRows(
             List.of(
@@ -69,10 +70,10 @@ class StockTradeHtmxControllerAccountRealizedTest {
     assertThat(wituk.accountId()).isEqualTo(B);
     assertThat(wituk.sellAmount()).isEqualByComparingTo("1500000");
     assertThat(wituk.realizedNet()).isEqualByComparingTo("80000");
-    // 1,500,000 - 2,700(거래세) - 80,000
-    assertThat(wituk.soldCost()).isEqualByComparingTo("1417300");
+    // 1,500,000 - 2,700(거래세) - 200(수수료) - 80,000
+    assertThat(wituk.soldCost()).isEqualByComparingTo("1417100");
     assertThat(wituk.realizedOwnBasis()).isEqualByComparingTo("79000");
-    assertThat(rows.get(0).soldCost()).as("손실이면 원가가 매도액보다 크다").isEqualByComparingTo("320000");
+    assertThat(rows.get(0).soldCost()).as("손실이면 원가가 매도액보다 크다").isEqualByComparingTo("319900");
   }
 
   /** 같은 이름의 두 계좌는 한 줄로 합치지 않는다 - 계좌 id 로 묶는다. */

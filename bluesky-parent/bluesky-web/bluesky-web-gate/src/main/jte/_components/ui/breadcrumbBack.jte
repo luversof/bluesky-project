@@ -5,10 +5,10 @@
 @param String backLabel = ""
 
 <div class="flex items-center justify-between gap-2 mb-1">
-	<div class="breadcrumbs text-sm py-0 min-w-0">
-		<ul>
+	<div class="min-w-0 text-sm">
+		<ul class="flex flex-wrap items-center gap-x-1.5">
 			<li><a href="${homeUrl}" class="link link-hover">${homeLabel}</a></li>
-			<li class="text-base-content/60">${categoryLabel}</li>
+			<li class="text-base-content/60"><span aria-hidden="true" class="mr-1.5">›</span>${categoryLabel}</li>
 		</ul>
 	</div>
 	<button type="button" class="btn btn-xs gap-1 shrink-0 btn-outline" data-breadcrumb-back>

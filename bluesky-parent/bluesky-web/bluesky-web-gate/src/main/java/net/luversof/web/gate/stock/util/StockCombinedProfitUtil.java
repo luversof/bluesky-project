@@ -15,7 +15,7 @@ import net.luversof.web.gate.stock.domain.TradeProfit;
  *
  * <p>이 세 값은 종목 상세에만 있었다. 그래서 "이 종목으로 지금까지 얼마 벌었나" 를 보려면 종목을 하나씩 열어야 했고, 종목끼리 견주는 것은 아예 되지 않았다.
  *
- * <p>정의는 <b>종목 상세와 같은 것을 쓴다</b> &mdash; 실현손익은 {@link TradeProfit#realizedProfit()}(수수료·거래세 제외 기준.
+ * <p>정의는 <b>종목 상세와 같은 것을 쓴다</b> &mdash; 실현손익은 {@link TradeProfit#realizedProfit()}(매도에 기록된 값.
  * {@code realizedProfitNet} 을 쓰면 같은 화면의 거래 행 합계와 어긋난다), 배당은 {@code /api/dividend/totalByStockItem}
  * 의 <b>세후</b> 합이다. 두 화면이 다른 잣대를 쓰면 같은 종목이 두 값을 갖게 된다.
  *

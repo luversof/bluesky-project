@@ -47,7 +47,7 @@
 		: "";
 }
 
-<div class="surface p-4" data-dividend-calendar data-calendar-month="${calendar.month().toString()}">
+<div class="surface mb-4 p-4" data-dividend-calendar data-calendar-month="${calendar.month().toString()}">
 	<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 		<h2 data-page-section>${monthLabel}</h2>
 	</div>
@@ -95,7 +95,7 @@
 								     늘 월초 2~6 일과 월중 17~20 일 두 덩어리). 격자의 95% 가 구조적으로 비는데 그 면적 때문에
 								     정작 금액이 11px 로 눌려 있었다 - 칸은 '며칠에 얼마' 만 말하고 종목별 금액은 아래 목록이 제 크기로 말한다. --%>
 								@if(day.hasEntries())
-									<div class="px-1 pb-1 text-center font-mono text-xs font-medium text-dividend" data-calendar-day-total data-calendar-entries="${day.entries().size()}">
+									<div class="px-1 pb-1 text-center tabular-nums text-xs font-medium text-dividend" data-calendar-day-total data-calendar-entries="${day.entries().size()}">
 										<span class="amount-value" aria-hidden="true">${StockFormatUtil.compactKrw(StockFormatUtil.displayWon(day.latestTotal()))}</span>
 										<span class="sr-only">${dayTotalLabel} <span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(day.latestTotal()))}</span></span>
 									</div>
@@ -110,7 +110,7 @@
 	<%-- 달력은 '언제' 만 말한다. 종목과 금액은 여기서 제 크기로 읽힌다 - 칸 안 11px 로는
 	     긴 종목명과 일곱 자리 금액이 함께 들어가지 않았다(사용자 지적 2026-09-15). --%>
 	@if(!calendar.payDays().isEmpty())
-		<ul class="mt-3 space-y-2" data-calendar-daylist="${calendar.payDays().size()}">
+		<ul class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 ${calendar.payDays().size() > 1 ? "2xl:grid-cols-2" : ""}" data-calendar-daylist="${calendar.payDays().size()}">
 			@for(DividendCalendarView.Day day : calendar.payDays())
 				@template.stock.fragments.dividendCalendarDayCard(day = day, avgLabel = avgLabel, latestLabel = latestLabel, actualGrossLabel = actualGrossLabel, actualNetLabel = actualNetLabel)
 			@endfor
@@ -126,7 +126,7 @@
 					<li class="flex items-center justify-between gap-2">
 						<span class="max-w-full min-w-0 inline-block tooltip" data-tip="${entry.name()}"><span class="truncate block">${entry.name()}</span></span>
 						<span class="hidden sm:block min-w-4 flex-1 self-center border-b border-dotted border-base-content/20" aria-hidden="true" data-calendar-entry-leader></span>
-						<span class="shrink-0 font-mono text-dividend amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.latest()))}</span>
+						<span class="shrink-0 tabular-nums text-dividend amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.latest()))}</span>
 					</li>
 				@endfor
 			</ul>
@@ -144,7 +144,7 @@
 					<li class="flex items-center justify-between gap-2">
 						<span class="max-w-full min-w-0 inline-block tooltip" data-tip="${item.name()}"><span class="truncate block">${item.name()}</span></span>
 						<span class="hidden sm:block min-w-4 flex-1 self-center border-b border-dotted border-base-content/20" aria-hidden="true" data-calendar-entry-leader></span>
-						<span class="shrink-0 font-mono text-dividend amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(item.amount()))}</span>
+						<span class="shrink-0 tabular-nums text-dividend amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(item.amount()))}</span>
 					</li>
 				@endfor
 			</ul>
@@ -156,7 +156,7 @@
 	     달력에 놓인 것 + 놓지 못한 것을 모두 더한 값이라 위 두 상자 뒤에 둔다. --%>
 	@if(calendar.hasActualAmount())
 		<div class="mt-2 border-t border-base-200 pt-2 text-right text-xs text-base-content/70" data-calendar-actual-month-total>
-			<span>${actualMonthTotalLabel}</span> <span class="font-mono font-medium text-dividend amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(calendar.actualMonthTotal()))}</span>
+			<span>${actualMonthTotalLabel}</span> <span class="tabular-nums font-medium text-dividend amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(calendar.actualMonthTotal()))}</span>
 		</div>
 	@endif
 </div>

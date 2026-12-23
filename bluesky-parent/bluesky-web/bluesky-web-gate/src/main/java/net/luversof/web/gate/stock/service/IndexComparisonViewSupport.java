@@ -47,6 +47,39 @@ public class IndexComparisonViewSupport {
     }
   }
 
+  /**
+   * 배당이 코스피200 과의 차이를 얼마나 바꾸는지 한 줄. 배당 제외 차이 + 받은 배당 - 지수의 배당 = 배당 포함 차이.
+   *
+   * @param label 종목 이름 또는 갈래 코드
+   * @param indexGain 지수를 샀다면 배당 덕에 더 벌었을 돈(배당을 더한 지수 손익 - 뺀 지수 손익)
+   */
+  public record DividendEffect(
+      String label,
+      BigDecimal paid,
+      BigDecimal withoutGap,
+      BigDecimal dividends,
+      BigDecimal indexGain,
+      BigDecimal withGap) {
+
+    static DividendEffect of(String label, Money included, Money excluded) {
+      return new DividendEffect(
+          label,
+          included.paid(),
+          excluded.gap(),
+          included.dividends(),
+          included.indexProfit().subtract(excluded.indexProfit()),
+          included.gap());
+    }
+
+    public BigDecimal change() {
+      return withGap.subtract(withoutGap);
+    }
+  }
+
+  /** 배당 효과 표. total 은 맨 아래 전체 줄. */
+  public record DividendEffectTable(
+      List<DividendEffect> items, List<DividendEffect> groups, DividendEffect total) {}
+
   /** 흐름 차트. data 는 지수로 된 원값이고 산 날은 화면에서 옮긴다. starts 는 기간(개월) 단추가 옮겨 갈 산 날 - 자료가 모자란 기간은 뺀다. */
   public record TrendChart(
       Map<String, Object> data, LocalDate start, Map<Integer, LocalDate> starts) {}
@@ -73,6 +106,42 @@ public class IndexComparisonViewSupport {
           index == null || total == null ? null : total.subtract(index),
           partial);
     }
+  }
+
+  /** 배당을 더한 비교와 뺀 비교를 나란히. 어느 한쪽이라도 없거나 기준일이 다르면 null(다른 날의 값끼리는 견줄 수 없다). */
+  public DividendEffectTable dividendEffect(Comparison included, Comparison excluded) {
+    if (included == null
+        || included.asOf() == null
+        || excluded == null
+        || !included.asOf().equals(excluded.asOf())) {
+      return null;
+    }
+    Map<String, Money> excludedMoney =
+        excluded.items().stream().collect(Collectors.toMap(Item::symbol, Item::money));
+    Map<String, Money> excludedTotals =
+        groups(excluded).stream().collect(Collectors.toMap(Group::kind, Group::total));
+    return new DividendEffectTable(
+        included.items().stream()
+            .map(item ->
+                DividendEffect.of(item.name(), item.money(), excludedMoney.get(item.symbol())))
+            .toList(),
+        groups(included).stream()
+            .map(group ->
+                DividendEffect.of(group.kind(), group.total(), excludedTotals.get(group.kind())))
+            .toList(),
+        DividendEffect.of(null, total(included.items()), total(excluded.items())));
+  }
+
+  /** 배당을 뺀 지수 시세가 더한 쪽보다 늦게 시작하면 그 첫날(시세 갱신이 앞을 채우기 전). 같은 구간이면 null. */
+  public static LocalDate excludedSince(Comparison included, Comparison excluded) {
+    if (included == null
+        || excluded == null
+        || included.indexPoints().isEmpty()
+        || excluded.indexPoints().isEmpty()) {
+      return null;
+    }
+    LocalDate since = excluded.indexPoints().get(0).date();
+    return since.isAfter(included.indexPoints().get(0).date()) ? since : null;
   }
 
   public List<Group> groups(Comparison comparison) {
@@ -127,13 +196,13 @@ public class IndexComparisonViewSupport {
     return cells;
   }
 
-  /** 연도별 표의 지수 줄. years 와 같은 순서. */
+  /** 연도별 표의 지수 줄. years 와 같은 순서. 지수 자료가 해 중간에 시작한 해는 한 해의 값이 아니라 비운다. */
   public static List<BigDecimal> indexYearCells(Comparison comparison, List<Integer> years) {
     List<BigDecimal> cells = new ArrayList<>();
     for (int year : years) {
       cells.add(
           comparison.indexYears().stream()
-              .filter(row -> row.year() == year)
+              .filter(row -> row.year() == year && !row.partial())
               .findFirst()
               .map(YearReturn::returnPct)
               .orElse(null));
@@ -201,20 +270,58 @@ public class IndexComparisonViewSupport {
 
   /** 내 손익과 지수를 샀을 때의 손익을 주마다. 한 주뿐이면 선이 안 되어 null. */
   public static Map<String, Object> moneyFlow(
-      Comparison comparison, String mineLabel, String indexLabel, String gapLabel) {
+      Comparison comparison,
+      Comparison other,
+      String mineLabel,
+      String indexLabel,
+      String otherLabel,
+      String gapLabel) {
     List<MoneyPoint> points = comparison.moneyPoints();
     if (points == null || points.size() < 2) {
       return null;
+    }
+    List<Map<String, Object>> series = new ArrayList<>();
+    series.add(series(mineLabel, "line", 1, points.stream().map(MoneyPoint::profit).toList()));
+    series.add(
+        series(indexLabel, "line", 0, points.stream().map(MoneyPoint::indexProfit).toList()));
+    if (other != null && other.moneyPoints() != null && !other.moneyPoints().isEmpty()) {
+      Map<LocalDate, MoneyPoint> otherByDate =
+          other.moneyPoints().stream()
+              .collect(Collectors.toMap(MoneyPoint::date, Function.identity()));
+      series.add(dashed(mineLabel, otherLabel, 1, points, otherByDate, MoneyPoint::profit));
+      series.add(dashed(indexLabel, otherLabel, 0, points, otherByDate, MoneyPoint::indexProfit));
     }
     return Map.of(
         "labels",
         points.stream().map(point -> point.date().toString()).toList(),
         "series",
-        List.of(
-            series(mineLabel, "line", 1, points.stream().map(MoneyPoint::profit).toList()),
-            series(indexLabel, "line", 0, points.stream().map(MoneyPoint::indexProfit).toList())),
+        series,
         "gap",
         gapLabel);
+  }
+
+  /** 같은 색의 점선. points 의 날짜에 맞추고 그날 값이 없으면 비운다. */
+  private static Map<String, Object> dashed(
+      String label,
+      String otherLabel,
+      int color,
+      List<MoneyPoint> points,
+      Map<LocalDate, MoneyPoint> otherByDate,
+      Function<MoneyPoint, BigDecimal> amount) {
+    return Map.of(
+        "color",
+        color,
+        "dashed",
+        true,
+        "label",
+        label + " (" + otherLabel + ")",
+        "type",
+        "line",
+        "values",
+        points.stream()
+            .map(point -> otherByDate.get(point.date()))
+            .map(point -> point == null ? null : amount.apply(point))
+            .toList());
   }
 
   private static List<BigDecimal> ofPaid(List<Money> rows, Function<Money, BigDecimal> amount) {
@@ -246,6 +353,24 @@ public class IndexComparisonViewSupport {
     for (Item item : comparison.items()) {
       series.add(
           series(item.name(), "line", series.size(), valuesOn(byDate(item.points()), dates)));
+    }
+    // 보유하지 않은 종목은 점선이고 처음에는 꺼 둔다. 색은 지수(0)를 빼고 밝은 여덟 색을 돌려 쓴다(10 번부터는 어두워 다크에서 묻힌다)
+    for (int i = 0; i < comparison.others().size(); i++) {
+      Item item = comparison.others().get(i);
+      series.add(
+          Map.of(
+              "color",
+              1 + i % 8,
+              "dashed",
+              true,
+              "label",
+              item.name(),
+              "off",
+              true,
+              "type",
+              "line",
+              "values",
+              valuesOn(byDate(item.points()), dates)));
     }
     LocalDate start = starts.getOrDefault(DEFAULT_CHART_MONTHS, dates.get(0));
     return new TrendChart(

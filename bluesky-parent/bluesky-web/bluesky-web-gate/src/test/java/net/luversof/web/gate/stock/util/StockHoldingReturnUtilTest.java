@@ -43,7 +43,6 @@ class StockHoldingReturnUtilTest {
     assertThat(row.years()).isEqualTo(6);
     assertThat(row.months()).isEqualTo(6);
     assertThat(row.hasPeriod()).isTrue();
-    assertThat(row.daysOnly()).isFalse();
   }
 
   @Test
@@ -52,7 +51,8 @@ class StockHoldingReturnUtilTest {
         StockHoldingReturnUtil.of(LocalDate.parse("2026-09-01"), TODAY, null, null, null, null);
 
     assertThat(row.holdingDays()).isEqualTo(13L);
-    assertThat(row.daysOnly()).isTrue();
+    assertThat(row.years()).isZero();
+    assertThat(row.months()).isZero();
   }
 
   /** 최초 매수일을 모르면 기간을 지어내지 않는다 - 0 일은 "오늘 샀다"가 아니라 "모른다"로 쓰인다. */

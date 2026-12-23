@@ -23,6 +23,10 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
+globalThis.window = globalThis;
+globalThis.appLocale = () => "en-US";
+await import("../../resources/static/js/stock/rowSelection.js");
+
 const MAIN = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 // 2026-09-08 인라인 스크립트가 /js/stock/dividendHistory.ts 로 옮겨갔다. 빌드 산출물(식별자 보존)에서 꺼낸다.
 const TEMPLATE = join(MAIN, "resources/static/js/stock/dividendHistory.js");
@@ -51,6 +55,7 @@ function fakeSection(rows, summaryDataset) {
 		set textContent(value) {
 			written[key] = value;
 		},
+		classList: { toggle() {} },
 	});
 	const summary = {
 		dataset: summaryDataset,
@@ -88,6 +93,7 @@ function runSummary(rows, summaryDataset) {
 		formatFixedNumber: (value, digits) => Number(value).toFixed(digits),
 		// 선택 건수 문구의 단수/복수 고르기(common.js 의 applyCountChoice 를 감싼 것) - 이 시험은 수익률만 보므로 문구 그대로.
 		countChoice: (pattern) => pattern,
+		win: globalThis,
 	};
 	vm.createContext(sandbox);
 	vm.runInContext(body + ";this.__run = " + FUNCTION_NAME + ";", sandbox);
@@ -203,4 +209,14 @@ test("연 수익률은 원금 x 일 합으로 1 년 기준을 낸다 - 기간 �
 	);
 
 	assert.equal(written.yield, "1.22%");
+});
+
+test("손익 세 칸은 표와 같이 부호를 붙인다", () => {
+	const written = runSummary(
+		[{ evaluationProfit: "1200", realizedProfit: "0", combinedProfit: "-3400" }],
+		SUMMARY_DATASET,
+	);
+	assert.equal(written["evaluation-profit"], "+1,200");
+	assert.equal(written["realized-profit"], "0");
+	assert.equal(written["combined-profit"], "-3,400");
 });

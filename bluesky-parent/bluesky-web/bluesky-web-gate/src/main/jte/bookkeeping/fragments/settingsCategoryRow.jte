@@ -26,7 +26,7 @@
 		</form>
 	@else
 		<div class="flex flex-wrap items-center gap-2">
-			<span class="min-w-0 flex-1 text-sm wrap-anywhere ${c.hidden() ? "text-base-content/50" : ""}">${child ? "· " : ""}${c.name()}
+			<span class="min-w-0 flex-1 text-sm wrap-anywhere ${c.hidden() ? "text-base-content/60" : ""}">${child ? "· " : ""}${c.name()}
 				@if(c.hidden())<span class="badge badge-sm badge-ghost ml-1">${BookkeepingView.msg("bookkeeping.settings.hidden")}</span>@endif
 				@if(c.statsExcluded())<span class="badge badge-sm badge-ghost ml-1">${BookkeepingView.msg("bookkeeping.settings.statsExcluded")}</span>@endif
 			</span>

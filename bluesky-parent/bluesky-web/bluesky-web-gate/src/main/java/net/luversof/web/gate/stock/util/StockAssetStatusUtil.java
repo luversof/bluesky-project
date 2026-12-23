@@ -29,7 +29,7 @@ public final class StockAssetStatusUtil {
   }
 
   /** 분모가 0 이하이면 0. 비율을 double 로 낸다(계좌 행·합계의 규칙). */
-  private static double ratePct(BigDecimal numerator, BigDecimal denominator) {
+  public static double ratePct(BigDecimal numerator, BigDecimal denominator) {
     return positive(denominator) ? numerator.doubleValue() / denominator.doubleValue() * 100 : 0.0;
   }
 

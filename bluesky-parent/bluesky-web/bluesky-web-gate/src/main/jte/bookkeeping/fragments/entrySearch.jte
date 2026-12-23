@@ -12,7 +12,7 @@
      같은 종류끼리 "또는", 다른 종류끼리 "그리고". 걸린 조건은 칩으로 보이고 ✕ 로 하나씩 푼다. 자산 현황은 자산 필터만(searchable · categorizable 끔). --%>
 !{ boolean filtered = !f.assetIds().isEmpty() || (f.categorizable() && !f.categoryIds().isEmpty()); }
 <section aria-label="${BookkeepingView.msg("bookkeeping.search.title")}" class="mb-3">
-	<div class="flex flex-wrap items-start gap-2 print:hidden">
+	<div class="relative flex flex-wrap items-start gap-2 print:hidden">
 		@if(f.searchable())
 			<form method="get" action="${f.action()}" role="search" class="join min-w-0 flex-1 sm:flex-none sm:w-80">
 				@for(int i = 0; i + 1 < f.keep().length; i += 2)
@@ -31,9 +31,10 @@
 			</form>
 			<datalist id="bk-suggest"></datalist>
 		@endif
-		<details class="dropdown" open="${false}">
+		<%-- 단추가 줄 오른쪽에 서면 단추에 맞춰 연 상자가 화면 밖으로 나갔다(375px 에서 페이지가 653px) - 1280px 미만은 검색 줄 왼쪽에 맞춘다. --%>
+		<details class="dropdown max-xl:static" open="${false}">
 			<summary class="btn btn-sm ${filtered ? "btn-primary" : "btn-outline"}">${BookkeepingView.msg("bookkeeping.filter.title")}@if(filtered) <span class="badge badge-sm">${(f.categorizable() ? f.categoryIds().size() : 0) + f.assetIds().size()}</span>@endif</summary>
-			<form method="get" action="${f.action()}" class="dropdown-content z-40 mt-1 w-[min(36rem,90vw)] rounded-box border border-base-300 bg-base-100 p-3 shadow">
+			<form method="get" action="${f.action()}" class="dropdown-content z-40 mt-1 w-[36rem] max-xl:left-0 max-xl:w-[min(36rem,100%)] rounded-box border border-base-300 bg-base-100 p-3 shadow">
 				@for(int i = 0; i + 1 < f.keep().length; i += 2)
 					@if(f.keep()[i + 1] != null && !f.keep()[i + 1].isEmpty())
 						<input type="hidden" name="${f.keep()[i]}" value="${f.keep()[i + 1]}" />

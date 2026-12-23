@@ -77,8 +77,8 @@
 @param Map<UUID, BigDecimal> evaluationProfitByAccount = null
 @param Map<UUID, BigDecimal> realizedProfitByStock = null
 @param Map<UUID, BigDecimal> realizedProfitByAccount = null
-@param Map<UUID, BigDecimal> totalBuyCostByStock = null
-@param Map<UUID, BigDecimal> totalBuyCostByAccount = null
+@param Map<UUID, BigDecimal> investedCostByStock = null
+@param Map<UUID, BigDecimal> investedCostByAccount = null
 @param BigDecimal ttmYieldPct = null
 @param BigDecimal ttmAverageDailyPrincipalCost = null
 @param BigDecimal ttmNetWithPrincipalCost = null
@@ -118,17 +118,14 @@
 	BigDecimal diffAmount = hasComparison ? safeAllNet.subtract(safePrevNet) : BigDecimal.ZERO;
 	boolean diffPositive = diffAmount.compareTo(BigDecimal.ZERO) >= 0;
 	String diffPct = "";
-	// 전기가 0 이면 변화율을 낼 수 없다. 다만 이번 기간도 0 이면 "변화 없음"이지 무한대가 아니다
-	// (실측 2026-09-10: 자료가 없는 구간을 고르면 전기 0·이번 0 인데 "▲ ∞% +₩0" 이 나왔다).
+	// 전기가 0 이면 변화율을 낼 수 없어 비운다 - 카드는 금액만 적는다. 이번 기간도 0 이면 "변화 없음"이다.
 	boolean diffZero = hasComparison && diffAmount.compareTo(BigDecimal.ZERO) == 0;
 	if (hasComparison && safePrevNet.compareTo(BigDecimal.ZERO) != 0) {
 		diffPct = safeAllNet.subtract(safePrevNet)
 			.multiply(new BigDecimal("100"))
 			.divide(safePrevNet, 1, RoundingMode.HALF_UP)
 			.toPlainString();
-	} else if (hasComparison && !diffZero) {
-		diffPct = "∞";
-	} else if (hasComparison) {
+	} else if (diffZero) {
 		diffPct = "0.0";
 	}
 
@@ -311,8 +308,8 @@
 		evaluationProfitByAccount = evaluationProfitByAccount,
 		realizedProfitByStock = realizedProfitByStock,
 		realizedProfitByAccount = realizedProfitByAccount,
-		totalBuyCostByStock = totalBuyCostByStock,
-		totalBuyCostByAccount = totalBuyCostByAccount,
+		investedCostByStock = investedCostByStock,
+		investedCostByAccount = investedCostByAccount,
 		ttmYieldPct = ttmYieldPct,
 		ttmAverageDailyPrincipalCost = ttmAverageDailyPrincipalCost,
 		ttmNetWithPrincipalCost = ttmNetWithPrincipalCost,

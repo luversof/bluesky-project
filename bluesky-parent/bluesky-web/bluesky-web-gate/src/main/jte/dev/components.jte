@@ -6,7 +6,7 @@
 <%-- 공통 컴포넌트 견본(2026-12-04 사용자: "공통 컴포넌트를 확인할 수 있는 페이지"). bluesky-web-ui/components/ 의 클래스를
      파일 순서대로 한 벌씩 그린다 - 공통 CSS 를 고친 뒤 여기서 라이트 · 다크(머리글의 테마 단추)를 함께 본다.
      gate · dynamiccrud2 모두 전부 가져간다. 메뉴에는 없다(/dev/components 로 직접 연다).
-     _components/ui 의 그래프 | 표 배치(chartBesideTable · doughnutTable)도 맨 끝에 그린다.
+     _components/ui 의 지표 카드(statCard · statStrip)와 그래프 | 표 배치(chartBesideTable · doughnutTable)도 맨 끝에 그린다.
      가짜 데이터만 쓰고, 개발용이라 문구는 한국어로만 둔다. 고르는 화면(후보 비교)은 /dev/ui-catalog. --%>
 !{
 	String box = "flex flex-wrap items-center gap-2 rounded-box border border-base-300/60 p-3";
@@ -19,7 +19,7 @@
 		<div class="space-y-8" data-component-gallery>
 			@template._components.pageHeader(title = "공통 컴포넌트", description = "bluesky-web-ui/components/ 의 클래스를 파일마다 한 벌씩 그렸습니다. 공통 CSS 를 고친 뒤 라이트 · 다크로 확인합니다.")
 			<nav aria-label="컴포넌트 목록" class="flex flex-wrap gap-2 text-sm">
-				@for(var s : List.of(List.of("cmp-button", "button"), List.of("cmp-card", "card"), List.of("cmp-badge", "badge"), List.of("cmp-table", "table"), List.of("cmp-input", "label · input"), List.of("cmp-checkbox", "checkbox"), List.of("cmp-alert", "alert"), List.of("cmp-misc", "misc"), List.of("cmp-chart", "그래프 | 표")))
+				@for(var s : List.of(List.of("cmp-button", "button"), List.of("cmp-card", "card"), List.of("cmp-badge", "badge"), List.of("cmp-table", "table"), List.of("cmp-input", "label · input"), List.of("cmp-checkbox", "checkbox"), List.of("cmp-alert", "alert"), List.of("cmp-misc", "misc"), List.of("cmp-stat", "지표 카드"), List.of("cmp-chart", "그래프 | 표")))
 					<a class="link link-hover" href="#${s.get(0)}">${s.get(1)}</a>
 				@endfor
 			</nav>
@@ -212,6 +212,23 @@
 				</div>
 			</section>
 
+			<%-- ===== _components/ui 의 지표 카드(대시보드 · 상세 · 가계부) ===== --%>
+			<section aria-labelledby="cmp-stat" class="space-y-3">
+				<h2 id="cmp-stat" class="text-lg font-semibold">지표 카드 <code class="text-sm font-normal text-base-content/60">statCard · statStrip · infoTip</code></h2>
+				<p class="text-sm text-base-content/70">대시보드는 카드 격자, 상세 화면과 가계부는 statStrip 한 줄입니다. 부호는 원화 기호 앞에 두고, 0 에는 부호도 색도 붙이지 않습니다.</p>
+				<div class="grid stat-card-grid gap-3 grid-cols-2 lg:grid-cols-4">
+					@template._components.ui.statCard(label = "아이콘 · tip", value = "3억 2,178만", valueTitle = "321,780,000원", icon = "trend-up", tip = "용어의 뜻이나 계산 방식은 라벨 옆에 붙입니다.")
+					@template._components.ui.statCard(label = "이익 · sub", value = "+1,234만", sub = "+12.3% · 원금 대비", tone = "text-profit")
+					@template._components.ui.statCard(label = "손해 · subAmount", value = "-567만", subBefore = "작년 같은 기간 ", subAmount = "+89만", subAmountTone = "text-profit", tone = "text-loss")
+					@template._components.ui.statCard(label = "href(카드 전체가 링크)", value = "12건", amount = false, href = "#cmp-stat")
+				</div>
+				@template._components.ui.statStrip(inline = true, content = @`
+					@template._components.ui.statCard(label = "평가 금액", value = "12,000,000")
+					@template._components.ui.statCard(label = "평가 손익", value = "+1,234,000", sub = "+11.5% · 보유 원가 대비", tone = "text-profit")
+					@template._components.ui.statCard(label = "실현 손익", value = "0", sub = "이 기간에 판 적 없음")
+				`)
+			</section>
+
 			<%-- ===== _components/ui 의 그래프 | 표 배치(가계부 통계 · 자산 현황) ===== --%>
 			<section aria-labelledby="cmp-chart" class="space-y-3">
 				<h2 id="cmp-chart" class="text-lg font-semibold">그래프 | 표 <code class="text-sm font-normal text-base-content/60">chartBesideTable · doughnutTable · chartCard</code></h2>
@@ -223,7 +240,9 @@
 						chart = @`<canvas data-bk-chart="bar" data-bk-data='{"percent":true,"labels":["1월","2월","3월","4월","5월","6월"],"series":[{"label":"저축률","type":"line","dashed":false,"values":[34,13,null,10,36,24]},{"label":"기간 저축률","type":"line","dashed":true,"values":[23,23,23,23,23,23]}]}' role="img" aria-label="저축률 추이 견본"></canvas>`)
 					@template._components.ui.chartCard(
 						id = "cmp-chart-stacked",
-						title = "chartCard - 쌓은 막대",
+						title = "chartCard - 쌓은 막대 · tip · actions",
+						tip = "그래프를 읽는 법은 제목 옆에, 보는 방식을 바꾸는 단추는 제목 줄 오른쪽에 둡니다.",
+						actions = @`<div class="join" role="group" aria-label="보는 방식 견본"><button type="button" class="btn btn-xs join-item btn-primary" aria-pressed="true">금액</button><button type="button" class="btn btn-xs join-item btn-outline" aria-pressed="false">비중</button></div>`,
 						chart = @`<canvas data-bk-chart="bar" data-bk-data='{"stacked":true,"labels":["1월","2월","3월","4월","5월","6월"],"series":[{"label":"식비","type":"bar","dashed":false,"values":[90,110,80,120,100,95]},{"label":"교통","type":"bar","dashed":false,"values":[40,35,50,45,30,40]},{"label":"기타","type":"bar","dashed":false,"values":[80,115,60,115,100,115]}]}' role="img" aria-label="쌓은 막대 견본"></canvas>`)
 					@template._components.ui.chartCard(
 						id = "cmp-chart-waterfall",
@@ -236,7 +255,7 @@
 					@template._components.ui.chartCard(
 						id = "cmp-chart-rebase",
 						title = "chartCard - 기간 막대(rebase, 왼쪽 손잡이 = 0% 로 맞출 날)",
-						chart = @`<canvas data-bk-chart="line" data-bk-data='{"rebase":"1월","percent":true,"labels":["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월"],"series":[{"label":"먼저 오른 것","type":"line","values":[100,130,170,210,190,170,150,140,130,125]},{"label":"천천히 오른 것","type":"line","values":[100,101,103,104,106,108,109,111,112,114]},{"label":"늦게 상장","type":"line","values":[null,null,null,50,52,51,53,55,54,56]}]}' data-range-from="산 날" data-range-to="끝 날" data-range-missing="그래프에 없는 것: {0}" role="img" aria-label="기간 막대 견본"></canvas>`)
+						chart = @`<canvas data-bk-chart="line" data-bk-data='{"rebase":"1월","percent":true,"labels":["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월"],"series":[{"label":"먼저 오른 것","type":"line","values":[100,130,170,210,190,170,150,140,130,125]},{"label":"천천히 오른 것","type":"line","values":[100,101,103,104,106,108,109,111,112,114]},{"label":"늦게 상장","type":"line","values":[null,null,null,50,52,51,53,55,54,56]},{"label":"처음에 꺼 둔 것","type":"line","dashed":true,"off":true,"values":[100,98,97,99,103,107,110,115,121,126]}]}' data-legend-more="1개 더 비교" data-range-from="시작일" data-range-to="종료일" data-range-since="{0}부터" data-range-missing="그래프에 없는 것: {0}" role="img" aria-label="기간 막대 견본"></canvas>`)
 					@template._components.ui.chartCard(
 						id = "cmp-chart-empty",
 						title = "chartCard - empty",

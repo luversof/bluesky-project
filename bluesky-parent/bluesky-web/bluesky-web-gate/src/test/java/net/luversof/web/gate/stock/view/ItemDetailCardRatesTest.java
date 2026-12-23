@@ -199,10 +199,7 @@ class ItemDetailCardRatesTest {
                 "src/main/java/net/luversof/web/gate/stock/controller/StockDetailViewController.java"))
         .contains(
             "BigDecimal realizedProfit = sumTradeProfit(profits, TradeProfit::realizedProfit);")
-        .contains(
-            "BigDecimal periodSellAmount = sumTradeProfit(profits, TradeProfit::totalSellAmount);")
-        .contains(
-            "periodSellAmount.signum() > 0 ? periodSellAmount.subtract(realizedProfit) : BigDecimal.ZERO;")
+        .contains("BigDecimal realizedCostBasis = sumTradeProfit(profits, TradeProfit::soldCost);")
         .contains("model.addAttribute(\"realizedCostBasis\", realizedCostBasis);");
     assertThat(flatten("src/main/jte/stock/htmx/stockItemDetailContent.jte"))
         .contains("@param BigDecimal realizedCostBasis");

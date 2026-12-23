@@ -242,7 +242,7 @@
 					troughValueDate = troughValueDate
 				)
 				<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-					<h2 class="section-title">${MessageUtil.getMessage("stock.asset.growth.chart.title")}</h2>
+					<h2 class="section-title" data-page-section>${MessageUtil.getMessage("stock.asset.growth.chart.title")}</h2>
 					@template._components.ui.infoTip(desc = chartDescriptionLabel)
 					<span class="text-xs text-base-content/60">${clickDateHoldingsLabel}</span>
 					<div class="ml-auto">@template.stock.htmx.fragments.components.chartScaleToggle(canvasId = "assetGrowthChart")</div>
@@ -251,7 +251,7 @@
 					<canvas id="assetGrowthChart" role="img" aria-label="${MessageUtil.getMessage("stock.page.asset.growth.title")}" class="amount-chart"></canvas>
 				</div>
 				<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-					<h2 class="section-title">${profitAnalysisLabel}</h2>
+					<h2 class="section-title" data-page-section="${profitAnalysisLabel}">${profitAnalysisLabel}</h2>
 					@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.asset.growth.profit.analysis.tip"))
 					<span class="text-xs text-base-content/60"><span aria-hidden="true" style="color:${assetGrowthRealizedSwatch}">■</span> ${cumulativeRealizedDatasetLabel} + <span aria-hidden="true" style="color:${assetGrowthDividendSwatch}">■</span> ${cumulativeDividendLabel} = ${cumulativeTotalDatasetLabel}</span>
 				</div>
@@ -278,7 +278,7 @@
 
 				@if(panelCount > 1)
 					<%-- 탭이 하나뿐이면 고를 것이 없어 자리만 차지한다. --%>
-					<div role="tablist" class="tabs tabs-scroll tabs-box w-full bg-base-200/70 p-1 mb-4" data-panel-tab-group="assetGrowthTables">
+					<div role="tablist" class="tabs tabs-scroll tabs-box w-full bg-base-200/70 p-1 mb-4" data-panel-tab-group="assetGrowthTables" data-page-section="${MessageUtil.getMessage("stock.asset.growth.tables.section")}">
 						@if(hasBreakdownPanel)
 							<a role="tab" data-panel-tab="breakdown" aria-controls="assetGrowthPanel-breakdown" class="tab flex-1 cursor-pointer text-base-content/60 hover:text-base-content" tabindex="0">${MessageUtil.getMessage("stock.asset.growth.monthly.title")}</a>
 						@endif
@@ -320,6 +320,11 @@
 				<%-- 연도별 세금·비용 - 원장에는 다 있는데 합계를 내는 화면이 없던 값들이다. --%>
 				<div id="assetGrowthPanel-cost" role="tabpanel" data-panel-group="assetGrowthTables" data-panel="cost">
 					@template.stock.htmx.fragments.yearlyCostSummary(yearlyCosts = yearlyCosts)
+				</div>
+				<%-- 연도별 계좌 · 종목 손익. 조회 기간이 아니라 전체 연도라 탭에 넣지 않고 따로 둔다. 계좌마다 원격 조회가 있어 화면을 먼저 보이고 뒤이어 부른다.
+				     화면에 닿을 때 부르면(intersect) 내려가지 않고 인쇄하거나 찾을 때 비고, 이동 막대 · 뒤로 가기의 자리가 어긋난다. --%>
+				<div id="yearly-profit-flow" hx-get="/stock/htmx/asset-growth/yearly-flow?timeZone=${timeZone != null ? timeZone : ""}${snapshotFilterQuery}" hx-trigger="load" hx-swap="outerHTML" data-page-section="${MessageUtil.getMessage("stock.asset.growth.flow.title")}">
+					@template.stock.htmx.fragments.cardSkeleton()
 				</div>
 				<%-- 보유 스냅샷 키보드 경로(실측 2026-09-09): 차트 점 클릭은 마우스 전용이라 같은 조각을 날짜 입력으로도 부른다. --%>
 				<form class="flex flex-wrap items-end gap-2 mt-3" hx-get="/stock/htmx/holdings-snapshot" hx-target="#holdings-snapshot-container" hx-swap="innerHTML" data-holdings-snapshot-form>

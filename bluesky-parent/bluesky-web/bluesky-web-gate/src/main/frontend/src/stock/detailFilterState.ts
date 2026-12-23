@@ -1,12 +1,17 @@
-// <details> 의 접힘/펼침 상태를 htmx 스왑(정렬/필터/기간 변경)에도 유지한다.
+// 사용자가 고른 보기(<details> 의 접힘/펼침 · 스위치 · 그림 탭)를 htmx 스왑(정렬/필터/기간 변경)에도 유지한다.
 //  1) [data-detail-filter]      : 상세 조회 필터 — 모든 곳이 같은 상태 공유(전역 공통 키), 기본 펼침.
 //  2) [data-persist-open="키"]  : 개별 섹션(상세 목록 등) — 각자 상태 저장, 저장값이 있을 때만 복원(기본은 서버 렌더 상태).
+//  3) [data-persist-checked="키"] : 스위치(체크박스) — 켬/끔을 저장하고, 저장값이 있을 때만 복원.
+//  4) [data-choice-tab="키:값"] : 그림 탭(도넛의 지표 · 묶음) — 고른 탭을 저장하고 표시한다. 그리는 스크립트는 stockViewChoice(키, 기본값) 로 읽는다.
 // localStorage 사용(탭 간 공유). import/export 없이 classic <script src> 로 로드한다.
 (function () {
 	var FILTER_KEY = "stockDetailFilterOpen";
 	var FILTER_SELECTOR = "[data-detail-filter]";
 	var SECTION_SELECTOR = "[data-persist-open]";
 	var SECTION_PREFIX = "stockDetailSectionOpen:";
+	var CHECK_SELECTOR = "[data-persist-checked]";
+	var TAB_SELECTOR = "[data-choice-tab]";
+	var CHOICE_PREFIX = "stockViewChoice:";
 
 	function lsGet(key: string): string | null {
 		try {
@@ -60,10 +65,51 @@
 		}
 	}
 
+	function applyChecks() {
+		var els = document.querySelectorAll(CHECK_SELECTOR);
+		for (var i = 0; i < els.length; i++) {
+			var el: any = els[i];
+			var v = lsGet(CHOICE_PREFIX + el.getAttribute("data-persist-checked"));
+			if (v !== null) el.checked = v === "1";
+		}
+	}
+
+	function applyTabs() {
+		var els = document.querySelectorAll(TAB_SELECTOR);
+		for (var i = 0; i < els.length; i++) {
+			var pair = els[i].getAttribute("data-choice-tab")!.split(":");
+			var v = lsGet(CHOICE_PREFIX + pair[0]);
+			if (v !== null) els[i].classList.toggle("tab-active", v === pair[1]);
+		}
+	}
+
 	function applyAll() {
 		applyFilters();
 		applySections();
+		applyChecks();
+		applyTabs();
 	}
+
+	document.addEventListener("change", function (e) {
+		var t: any = e.target;
+		if (!t || typeof t.matches !== "function" || !t.matches(CHECK_SELECTOR)) return;
+		lsSet(CHOICE_PREFIX + t.getAttribute("data-persist-checked"), t.checked ? "1" : "0");
+		applyChecks(); // 같은 키를 쓰는 다른 표의 스위치도 맞춘다
+	});
+
+	// 조각의 그리기 스크립트보다 먼저 등록되므로, 그쪽 click 처리기가 stockViewChoice 를 읽을 때는 이미 새 값이다.
+	document.addEventListener("click", function (e) {
+		var t: any = e.target;
+		var tab = t && typeof t.closest === "function" ? t.closest(TAB_SELECTOR) : null;
+		if (!tab) return;
+		var pair = tab.getAttribute("data-choice-tab").split(":");
+		lsSet(CHOICE_PREFIX + pair[0], pair[1]);
+		applyTabs();
+	});
+
+	(globalThis as any).stockViewChoice = function (key: string, fallback: string): string {
+		return lsGet(CHOICE_PREFIX + key) || fallback;
+	};
 
 	// <details> 의 toggle 이벤트는 버블링하지 않으므로 capture 단계에서 위임 수신한다.
 	document.addEventListener(

@@ -19,7 +19,7 @@
 }
 <span class="amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(breakdown.combinedProfit()))}</span>
 @if(pct != null)
-	<span class="text-xs tooltip" data-combined-rate data-annualized-return="${annualizedText.isEmpty() ? null : annualizedText}" data-short-term="${annualizedText.isEmpty() ? null : String.valueOf(shortTerm)}" data-tip="${rateTip}">(${StockFormatUtil.signedPct(pct.doubleValue(), 1)})<span class="sr-only">, ${rateTip}</span></span>
+	<span class="text-xs tooltip min-[1440px]:block" data-combined-rate data-annualized-return="${annualizedText.isEmpty() ? null : annualizedText}" data-short-term="${annualizedText.isEmpty() ? null : String.valueOf(shortTerm)}" data-tip="${rateTip}">(${StockFormatUtil.signedPct(pct.doubleValue(), 1)})<span class="sr-only">, ${rateTip}</span></span>
 @endif
 <%-- 실현 손익 · 누적 배당 열이 숨는 폭에서만, 무엇을 더한 값인지 적는다. --%>
 <div class="text-xs max-sm:text-2xs font-normal text-base-content/60 min-[1440px]:hidden print:hidden" data-combined-breakdown>

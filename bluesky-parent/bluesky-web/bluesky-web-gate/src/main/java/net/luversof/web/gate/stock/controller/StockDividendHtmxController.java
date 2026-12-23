@@ -1025,7 +1025,9 @@ public class StockDividendHtmxController extends StockBaseHtmxController {
    *   <li>지금 평가금액 · 평가 손익 - {@code currentHoldings} 중 지금 들고 있는 행. 원금 대비 이익 · 손해(사용자 요청 2026-09-28:
    *       "평가금액이 원금에 대해 수익인지 손해인지", "합산 수익률도") - 같은 행들의 평가 손익
    *   <li>실현 손익(a + b + c = d 의 b, 사용자 승인 2026-09-28) - {@code realizedSource} 의 모든 행
-   *   <li>합산 수익률의 분모(지금까지 산 총액) - {@code currentHoldings} 의 모든 행, 다 판 종목도 포함
+   *   <li>합산 수익률의 분모 - 전체 기간이면 지금까지 산 총액({@code currentHoldings} 의 모든 행, 다 판 종목도 포함). 기간을 골랐으면 지금
+   *       원금 + 그 기간에 판 것의 원가. 산 총액을 그대로 쓰면 기간 전에 판 것의 원가까지 나눠, 총손익이 같은 종목별 · 계좌별 합계의 수익률이 크게 갈렸다(실측
+   *       2026-12-23). 종목 상세의 실현 손익 카드와 같은 규칙이다(사용자 선택 2026-09-17: 분자와 분모가 같은 매도).
    * </ul>
    */
   static void addHoldingProfitAttributes(
@@ -1047,11 +1049,26 @@ public class StockDividendHtmxController extends StockBaseHtmxController {
         "realizedProfitByAccount",
         sumAll(realizedSource, TradeProfit::accountId, TradeProfit::realizedProfit));
     model.addAttribute(
-        "totalBuyCostByStock",
-        sumAll(currentHoldings, TradeProfit::stockItemId, TradeProfit::totalBuyCost));
+        "investedCostByStock",
+        investedCost(currentHoldings, realizedSource, TradeProfit::stockItemId));
     model.addAttribute(
-        "totalBuyCostByAccount",
-        sumAll(currentHoldings, TradeProfit::accountId, TradeProfit::totalBuyCost));
+        "investedCostByAccount",
+        investedCost(currentHoldings, realizedSource, TradeProfit::accountId));
+  }
+
+  private static Map<UUID, BigDecimal> investedCost(
+      List<TradeProfit> currentHoldings,
+      List<TradeProfit> realizedSource,
+      Function<TradeProfit, UUID> key) {
+    if (realizedSource == currentHoldings) {
+      return sumAll(currentHoldings, key, TradeProfit::totalBuyCost);
+    }
+    Map<UUID, BigDecimal> sums = sumHeld(currentHoldings, key, TradeProfit::evaluationAmount);
+    sumHeld(currentHoldings, key, TradeProfit::evaluationProfit)
+        .forEach((id, profit) -> sums.merge(id, profit.negate(), BigDecimal::add));
+    sumAll(realizedSource, key, TradeProfit::soldCost)
+        .forEach((id, cost) -> sums.merge(id, cost, BigDecimal::add));
+    return sums;
   }
 
   /**
@@ -1602,15 +1619,10 @@ public class StockDividendHtmxController extends StockBaseHtmxController {
       }
 
       if (trade.type() == TradeType.SELL && rawQuantity > 0) {
-        // 매도로 빠져나가는 원가는 증권사 기록 실현손익에서 역산한다. 기록 실현손익의 정의는
-        // (매도금액 - 원가 - 세금) 으로 <b>매도 수수료는 빼지 않는다</b>. 실측(사용자 매도 중 실현손익이
-        // 기록된 54건 전부): 40건이 이 정의와 1원 이내로 일치했고, 수수료까지 뺀 정의와 일치한 건은 0건.
-        //
-        // 그래서 매도 '실수령'(수수료까지 뺀 금액)에서 역산하면 COGS 가 수수료만큼 작아지고 그만큼
-        // 원금이 부풀어 남는다. 실측: 한 종목 원금이 api-stock 값보다 컸고, 그 차이가 마지막 전량매도
-        // 이후의 매도 수수료 합과 1 원 오차 없이 같았다. 이 원금은 배당수익률의
-        // 분모이므로 수익률이 그만큼 낮게 표시된다. api-stock 은 같은 계산을 이미 고쳤다.
-        BigDecimal cogs = amount.subtract(nz(trade.tax())).subtract(nz(trade.realizedProfit()));
+        // 매도로 빠져나가는 원가는 증권사 기록 실현손익에서 역산한다. 이 원금은 배당수익률의 분모라
+        // api-stock 의 보유 원가와 같은 식이어야 한다.
+        BigDecimal cogs =
+            TradeProfit.soldCost(amount, trade.tax(), trade.fee(), trade.realizedProfit());
         totalCost = totalCost.subtract(cogs);
         if (totalCost.compareTo(BigDecimal.ZERO) < 0) {
           totalCost = BigDecimal.ZERO;

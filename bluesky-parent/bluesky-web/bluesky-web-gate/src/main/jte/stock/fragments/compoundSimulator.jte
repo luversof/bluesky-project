@@ -44,8 +44,9 @@
 	String ratioNoneLabel = MessageUtil.getMessage("stock.simulator.compound.table.ratio.none");
 }
 
-<div id="stockCompoundSimulator" class="grid gap-6 grid-cols-[minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]" data-series-principal="${seriesPrincipalLabel}" data-series-profit="${seriesProfitLabel}" data-ratio-none="${ratioNoneLabel}" data-year-title="${MessageUtil.getMessage("stock.simulator.chart.year.title")}">
-	@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
+<div id="stockCompoundSimulator" class="grid gap-6 grid-cols-[minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]" data-series-principal="${seriesPrincipalLabel}" data-series-profit="${seriesProfitLabel}" data-ratio-none="${ratioNoneLabel}" data-year-title="${MessageUtil.getMessage("stock.simulator.chart.year.title")}" data-years-short="${MessageUtil.getMessage("stock.simulator.years.short")}">
+	<%-- 결과 옆에서 입력 카드가 화면을 따라온다. 연도별 상세까지 내려가서도 값을 바꿔 볼 수 있고, 카드가 표 끝까지 늘어나 비지 않는다(2026-12-23) --%>
+	@template._components.card(bodyClass = "gap-4", cssClass = "xl:sticky xl:self-start xl:top-[calc(var(--site-header-height,4.4375rem)+1rem)]", body = @`
 			<div class="flex flex-col gap-2">
 				<div class="space-y-2">
 					<h2 class="card-title">${inputsTitle}</h2>
@@ -110,19 +111,19 @@
 		<div class="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
 			@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 					<div class="text-xs font-semibold text-base-content/60">${summaryFinalLabel}</div>
-					<div id="stockCompoundFinalValue" class="font-mono text-xl font-semibold tabular-nums amount-value">-</div>
+					<div id="stockCompoundFinalValue" class="text-xl font-semibold tabular-nums amount-value">-</div>
 			`)
 			@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 					<div class="text-xs font-semibold text-base-content/60">${summaryPrincipalLabel}</div>
-					<div id="stockCompoundTotalPrincipal" class="font-mono text-xl font-semibold tabular-nums amount-value">-</div>
+					<div id="stockCompoundTotalPrincipal" class="text-xl font-semibold tabular-nums amount-value">-</div>
 			`)
 			@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 					<div class="text-xs font-semibold text-base-content/60">${summaryProfitLabel}</div>
-					<div id="stockCompoundTotalProfit" class="font-mono text-xl font-semibold tabular-nums amount-value text-profit">-</div>
+					<div id="stockCompoundTotalProfit" class="text-xl font-semibold tabular-nums amount-value text-profit">-</div>
 			`)
 			@template._components.card(bodyClass = "gap-1 py-4", cssClass = "", body = @`
 					<div class="text-xs font-semibold text-base-content/60">${summaryReturnLabel}</div>
-					<div id="stockCompoundTotalReturn" class="font-mono text-xl font-semibold tabular-nums text-profit">-</div>
+					<div id="stockCompoundTotalReturn" class="text-xl font-semibold tabular-nums text-profit">-</div>
 			`)
 		</div>
 
@@ -137,11 +138,11 @@
 						<div id="stockCompoundRatioProfitBar" class="h-3" style="background: var(--color-compound-profit)"></div>
 					</div>
 					<div class="flex flex-wrap justify-between gap-x-3 text-xs text-base-content/60">
-						<span><span class="mr-1 inline-block h-2 w-2 rounded-full" style="background: var(--color-compound-principal)"></span>${seriesPrincipalLabel} <span id="stockCompoundRatioPrincipalPct" class="font-mono tabular-nums font-semibold"></span></span>
-						<span><span class="mr-1 inline-block h-2 w-2 rounded-full" style="background: var(--color-compound-profit)"></span>${seriesProfitLabel} <span id="stockCompoundRatioProfitPct" class="font-mono tabular-nums font-semibold"></span></span>
+						<span><span class="mr-1 inline-block h-2 w-2 rounded-full" style="background: var(--color-compound-principal)"></span>${seriesPrincipalLabel} <span id="stockCompoundRatioPrincipalPct" class="tabular-nums font-semibold"></span></span>
+						<span><span class="mr-1 inline-block h-2 w-2 rounded-full" style="background: var(--color-compound-profit)"></span>${seriesProfitLabel} <span id="stockCompoundRatioProfitPct" class="tabular-nums font-semibold"></span></span>
 					</div>
 				</div>
-				<div class="chart-box h-80 w-full rounded-box bg-base-100 p-2">
+				<div class="chart-box h-80 w-full">
 					<canvas id="stockCompoundGrowthChart" role="img" aria-label="${chartTitle}" class="amount-chart"></canvas>
 				</div>
 		`)

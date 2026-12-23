@@ -225,11 +225,12 @@
 	</datalist>
 
 	<div class="space-y-6">
-		<div class="space-y-6">
+		<%-- 넓은 화면은 입력 카드 옆에 매수 마감 · 목표를 세로로 둔다 - 셋이 한 줄씩 쌓여 결과가 450px 아래로 밀렸다(2026-12-23). --%>
+		<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 2xl:grid-cols-2">
 			@template._components.card(bodyClass = "gap-5", cssClass = "", body = @`
-					<div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+					<div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between 2xl:flex-col">
 						<div class="space-y-2">
-							<h2 class="card-title">${MessageUtil.getMessage("stock.simulator.monthly.form.title")}</h2>
+							<h2 class="card-title" data-page-section>${MessageUtil.getMessage("stock.simulator.monthly.form.title")}</h2>
 							<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.form.desc")}</p>
 						</div>
 						<div class="flex flex-wrap items-center gap-2"><form method="post" action="/stock/simulator/monthly-dividend/import-sheet" class="inline" data-submit-overlay="true" data-submit-overlay-title="${MessageUtil.getMessage("stock.simulator.monthly.import.sheet")}" data-submit-overlay-desc="${MessageUtil.getMessage("stock.simulator.monthly.import.sheet.overlay.desc")}"><div id="monthlyDividendFilterCarryImport" class="hidden"><input type="hidden" name="sort" value="${monthlyDividendSort}" /><input type="hidden" name="direction" value="${monthlyDividendDirection}" /><input type="hidden" name="keyword" value="${monthlyDividendKeyword}" /><input type="hidden" name="minAnnualYield" value="${monthlyDividendMinAnnualYield != null ? monthlyDividendMinAnnualYield.toPlainString() : ""}" />@if(monthlyDividendPositiveOnly)<input type="hidden" name="positiveOnly" value="true" />@endif<input type="hidden" name="payoutWindow" value="${monthlyDividendPayoutWindowFilter}" /><input type="hidden" name="account" value="${monthlyDividendAccountFilter}" /></div><button type="submit" class="btn btn-sm h-auto max-w-full whitespace-normal btn-outline">${MessageUtil.getMessage("stock.simulator.monthly.import.sheet")}</button></form><a href="${monthlyDividendReferenceManageUrl}" class="btn btn-outline btn-sm h-auto max-w-full whitespace-normal">${MessageUtil.getMessage("stock.simulator.monthly.reference.manage")}</a></div>
@@ -268,12 +269,14 @@
 						<p class="text-xs leading-5 text-base-content/60 md:col-span-2 xl:col-span-4">${MessageUtil.getMessage("stock.simulator.monthly.form.hint")}</p>
 					</form>
 			`)
-		</div>
 
+		<div class="space-y-6">
 		<%-- 목표 월배당까지(2026-10-20) - 전 종목 기준이라 결과 구역 밖, 자기 구역만 바꿔 끼운다. --%>
 		<%-- 다음 분배금 기준일 · 매수 마감(2026-10-20) - 필터와 무관해 결과 구역 밖. --%>
 		@template.stock.fragments.recordDateBuyBy(rows = monthlyDividendBuyBy)
 		@template.stock.fragments.monthlyDividendGoal(basis = monthlyDividendGoalBasis, goal = monthlyDividendGoal, goalMonthly = monthlyDividendGoalMonthly, goalContribution = monthlyDividendGoalContribution)
+		</div>
+		</div>
 
 		<%-- 결과 구역(요약 · 적립 추천 · 비교표 · 기준). 표 좁히기 폼 · 지급 시기 칩 · 정렬 머리 · 초기화는 페이지를 새로 부르지 않고 이 구역만
 		     바꿔 끼운다(사용자 요청 2026-10-13: 적용할 때마다 맨 위로 튀어 표까지 한참 내려와야 했다). 숫자는 여전히 서버가 다시 낸다 -
@@ -288,14 +291,14 @@
 					<div class="mt-3 space-y-3">
 						<div class="flex items-center justify-between gap-3 text-sm">
 							<span class="text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.summary.item.count")}</span>
-							<span class="font-mono font-semibold">${amountFormat.format(itemCount)}</span>
+							<span class="tabular-nums font-semibold">${amountFormat.format(itemCount)}</span>
 						</div>
 						@if(oldestAsOfDate != null)
 						<%-- 날짜를 한 덩어리로 묶자(2026-09-30) 영어 "Reference as of" + 날짜가 한 줄 최소 폭이 되어 320px · 글꼴 200% 에서 카드가 50px 넘쳤다 -
 						     자리가 모자라면 값이 다음 줄로 내려가게 한다. --%>
 						<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm" data-as-of-row>
 							<span class="text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.summary.as.of.date")}</span>
-							<span class="font-mono"><span class="whitespace-nowrap date-whole">${oldestAsOfDate.toString()}</span>@if(newestAsOfDate != null && !newestAsOfDate.equals(oldestAsOfDate)) ~ <span class="whitespace-nowrap date-whole">${newestAsOfDate.toString()}</span>@endif</span>
+							<span class="tabular-nums"><span class="whitespace-nowrap date-whole">${oldestAsOfDate.toString()}</span>@if(newestAsOfDate != null && !newestAsOfDate.equals(oldestAsOfDate)) ~ <span class="whitespace-nowrap date-whole">${newestAsOfDate.toString()}</span>@endif</span>
 						</div>
 						@endif
 						<%-- 시세 기준일은 스냅샷 기준일과 다르다 - 실측 2026-09-11: 스냅샷 2026-08-19 인데 현재가는 2026-09-09 종가였다. --%>
@@ -313,7 +316,7 @@
 						@if(monthlyDividendStaleQuantityCount > 0)
 						<%-- 금액이 든 안내라 금액 가리기 대상이다(amount-value) - 2026-09-29 보유가 바뀌어 처음 나타나자 가리기를 켜도 금액이 보였다. --%>
 						<div class="text-2xs text-warning amount-value" data-stale-quantity-notice>
-							${StockViewSupport.msg("stock.summary.upcoming.dividend.stale.quantity", String.valueOf(monthlyDividendStaleQuantityCount),
+							${StockViewSupport.msg("stock.summary.upcoming.dividend.stale.quantity", monthlyDividendStaleQuantityCount,
 								StockFormatUtil.fullKrw(StockFormatUtil.displayWon(monthlyDividendCurrentQuantityTotal)))}
 						</div>
 						@endif
@@ -347,16 +350,16 @@
 					<div class="mt-3 space-y-3">
 						<div>
 							<div class="text-2xs text-base-content/60">${totalLatestMonthlyDividendLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value">₩${amountFormat.format(totalLatestMonthlyDividend)}</div>
-								<div class="mt-0.5 flex flex-wrap gap-x-2 text-2xs text-base-content/60"><span>${payoutWindowMidMonthLabel} <span class="font-mono amount-value">₩${amountFormat.format(totalLatestMonthlyDividendMidMonth)}</span></span><span>${payoutWindowMonthEndLabel} <span class="font-mono amount-value">₩${amountFormat.format(totalLatestMonthlyDividendMonthEnd)}</span></span></div>
+							<div class="mt-1 tabular-nums font-semibold amount-value">₩${amountFormat.format(totalLatestMonthlyDividend)}</div>
+								<div class="mt-0.5 flex flex-wrap gap-x-2 text-2xs text-base-content/60"><span>${payoutWindowMidMonthLabel} <span class="tabular-nums amount-value">₩${amountFormat.format(totalLatestMonthlyDividendMidMonth)}</span></span><span>${payoutWindowMonthEndLabel} <span class="tabular-nums amount-value">₩${amountFormat.format(totalLatestMonthlyDividendMonthEnd)}</span></span></div>
 						</div>
 						<div>
 							<div class="text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.summary.total.monthly.dividend")}</div>
-							<div class="mt-1 font-mono font-semibold amount-value">₩${amountFormat.format(totalExpectedMonthlyDividend)}</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value">₩${amountFormat.format(totalExpectedMonthlyDividend)}</div>
 						</div>
 						<div>
 							<div class="text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.summary.total.annual.dividend")}</div>
-							<div class="mt-1 font-mono font-semibold amount-value">₩${amountFormat.format(totalExpectedAnnualDividend)}</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value">₩${amountFormat.format(totalExpectedAnnualDividend)}</div>
 						</div>
 					</div>
 				`)
@@ -365,20 +368,20 @@
 					<div class="mt-3 space-y-3">
 						<div>
 							<div class="text-2xs text-base-content/60">${totalBuyAmountLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value">₩${amountFormat.format(totalBuyAmount)}</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value">₩${amountFormat.format(totalBuyAmount)}</div>
 						</div>
 						<div>
 							<div class="text-2xs text-base-content/60">${totalCurrentMarketValueLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value">₩${amountFormat.format(totalCurrentMarketValue)}</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value">₩${amountFormat.format(totalCurrentMarketValue)}</div>
 						</div>
 						<div class="border-t border-base-200/70 pt-3 space-y-2">
 							<div class="flex items-center justify-between gap-3 text-sm">
 								<span class="text-base-content/60">${selectionInvestmentProfitLabel}</span>
-								<span class="amount-value font-mono font-semibold ${totalEvaluationProfit.signum() > 0 ? "text-profit" : totalEvaluationProfit.signum() < 0 ? "text-loss" : ""}">${totalEvaluationProfit.signum() > 0 ? "+₩" : totalEvaluationProfit.signum() < 0 ? "-₩" : "₩"}${amountFormat.format(totalEvaluationProfit.abs())}</span>
+								<span class="amount-value tabular-nums font-semibold ${totalEvaluationProfit.signum() > 0 ? "text-profit" : totalEvaluationProfit.signum() < 0 ? "text-loss" : ""}">${totalEvaluationProfit.signum() > 0 ? "+₩" : totalEvaluationProfit.signum() < 0 ? "-₩" : "₩"}${amountFormat.format(totalEvaluationProfit.abs())}</span>
 							</div>
 							<div class="flex items-center justify-between gap-3 text-sm">
 								<span class="text-base-content/60">${selectionInvestmentReturnLabel}</span>
-								<span class="font-mono font-semibold ${totalEvaluationReturnPct.signum() > 0 ? "text-profit" : totalEvaluationReturnPct.signum() < 0 ? "text-loss" : ""}">${totalEvaluationReturnPct.signum() > 0 ? "+" : totalEvaluationReturnPct.signum() < 0 ? "-" : ""}${percentFormat.format(totalEvaluationReturnPct.abs())}%</span>
+								<span class="tabular-nums font-semibold ${totalEvaluationReturnPct.signum() > 0 ? "text-profit" : totalEvaluationReturnPct.signum() < 0 ? "text-loss" : ""}">${totalEvaluationReturnPct.signum() > 0 ? "+" : totalEvaluationReturnPct.signum() < 0 ? "-" : ""}${percentFormat.format(totalEvaluationReturnPct.abs())}%</span>
 							</div>
 						</div>
 					</div>
@@ -388,18 +391,18 @@
 					<div class="mt-3 space-y-3">
 						<div>
 							<div class="text-2xs text-base-content/60">${totalMonthlyTaxableBaseSummaryLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value">₩${amountFormat.format(totalExpectedTaxableBaseAmount)}</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value">₩${amountFormat.format(totalExpectedTaxableBaseAmount)}</div>
 							@if(monthlyDividendReferenceTaxableStaleCount > 0 && monthlyDividendReferenceTaxableTotal != null)
 								<div class="mt-1 text-2xs text-base-content/60 amount-value" data-reference-taxable-total="${monthlyDividendReferenceTaxableTotal.toPlainString()}">${StockViewSupport.msg("stock.simulator.monthly.summary.taxable.reference", amountFormat.format(monthlyDividendReferenceTaxableTotal), String.valueOf(monthlyDividendReferenceTaxableStaleCount))}</div>
 							@endif
 						</div>
 						<div>
 							<div class="text-2xs text-base-content/60">${totalAnnualTaxableBaseSummaryLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value">₩${amountFormat.format(totalExpectedAnnualTaxableBaseAmount)}</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value">₩${amountFormat.format(totalExpectedAnnualTaxableBaseAmount)}</div>
 						</div>
 						<div>
 							<div class="text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.summary.portfolio.annual.yield")}</div>
-							<div class="mt-1 font-mono font-semibold">${percentFormat.format(portfolioExpectedAnnualYieldPct)}%</div>
+							<div class="mt-1 tabular-nums font-semibold">${percentFormat.format(portfolioExpectedAnnualYieldPct)}%</div>
 						</div>
 					</div>
 				`)
@@ -412,7 +415,7 @@
 			@if(!monthlyContributionPicks.isEmpty())
 				@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<div class="space-y-2">
-						<h2 class="card-title">${MessageUtil.getMessage("stock.simulator.monthly.contribution.title")}</h2>
+						<h2 class="card-title" data-page-section>${MessageUtil.getMessage("stock.simulator.monthly.contribution.title")}</h2>
 						<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.contribution.desc")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.monthly.contribution.desc.tip"))</p>
 					</div>
 					<ul class="grid gap-3 sm:grid-cols-2" data-contribution-picks>
@@ -426,7 +429,7 @@
 							<li class="rounded-box border border-base-200 bg-base-200/30 p-3" data-contribution-pick="${pick.symbol()}">
 								<div class="text-xs font-medium text-base-content/60">${windowLabel} · ${accountLabel}</div>
 								<div class="mt-1 flex flex-wrap items-baseline gap-2">
-									<span class="font-mono font-semibold">${pick.symbol()}</span>
+									<span class="tabular-nums font-semibold">${pick.symbol()}</span>
 									<span class="text-sm leading-tight">${pick.name()}</span>
 								</div>
 								<%-- 점수만 보여 주면 무슨 수인지 알 수 없다 - 연배당과 추세를 함께 적는다. --%>
@@ -449,15 +452,15 @@
 			@template._components.card(bodyClass = "gap-5", cssClass = "", body = @`
 					<div class="space-y-2">
 						<div class="space-y-2">
-							<h2 class="card-title" id="monthlyDividendCompareTable">${MessageUtil.getMessage("stock.simulator.monthly.section.table.title")}</h2>
-							<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.section.table.desc")}</p>
+							<h2 class="card-title" id="monthlyDividendCompareTable" data-page-section>${MessageUtil.getMessage("stock.simulator.monthly.section.table.title")}</h2>
+							<p class="text-sm leading-6 text-base-content/60 print:hidden">${MessageUtil.getMessage("stock.simulator.monthly.section.table.desc")}</p>
 						</div>
 					</div>
 
 					<%-- 표 좁히기. 서버는 오래전부터 keyword · minAnnualYield · positiveOnly 를 받았지만 화면에 입력 칸이 없어 주소를 직접 쳐야만
 					     걸렸다(실측 2026-09-21: name="keyword" 입력 요소 0 개). 사용자 선택 2026-09-21: "검색·필터를 화면으로".
 					     이 표는 보유 종목만 다룬다 - 안 가진 종목은 '월배당 ETF' 화면에서 본다. --%>
-					<form method="get" action="/stock/simulator" class="grid gap-3 rounded-box bg-base-200/40 p-3 md:grid-cols-2 xl:grid-cols-4" hx-boost="true" data-monthly-filter-form>
+					<form method="get" action="/stock/simulator" class="grid gap-3 rounded-box bg-base-200/40 p-3 md:grid-cols-2 xl:grid-cols-5" hx-boost="true" data-monthly-filter-form>
 						<input type="hidden" name="tab" value="monthly-dividend" />
 						<input type="hidden" name="sort" value="${monthlyDividendSort}" />
 						<input type="hidden" name="direction" value="${monthlyDividendDirection}" />
@@ -519,9 +522,9 @@
 						</div>
 					@else
 						<div class="space-y-4" data-monthly-simulator-selection-section>
-							<p class="text-xs text-base-content/60">${monthlySelectionHelperLabel}</p>
+							<p class="text-xs text-base-content/60 print:hidden">${monthlySelectionHelperLabel}</p>
 							<div id="monthlyDividendSimulatorOrderStatus" class="hidden">@template._components.alert(tone = "success", cssClass = "", hook = "profile-order-success", hidden = true)@template._components.alert(cssClass = "", hook = "profile-order-error", hidden = true)</div>
-							<p class="text-xs ${monthlyDividendReorderEnabled ? "text-primary" : "text-base-content/60"}">${monthlyDividendReorderEnabled ? monthlyDividendReorderEnabledLabel : monthlyDividendReorderDisabledLabel}</p>
+							<p class="text-xs print:hidden ${monthlyDividendReorderEnabled ? "text-primary" : "text-base-content/60"}">${monthlyDividendReorderEnabled ? monthlyDividendReorderEnabledLabel : monthlyDividendReorderDisabledLabel}</p>
 							<div class="selection-reveal"><div>
 							<div class="rounded-box border border-primary/15 bg-primary/5 px-4 py-3"
 								 data-monthly-selection-summary
@@ -542,15 +545,15 @@
 										<div class="mt-3 space-y-2">
 											<div class="flex items-center justify-between gap-3 text-sm">
 												<span class="text-base-content/60">${selectionItemCountLabel}</span>
-												<span class="font-mono font-semibold" data-monthly-selection-item-count>0</span>
+												<span class="tabular-nums font-semibold" data-monthly-selection-item-count>0</span>
 											</div>
 											<div class="flex items-center justify-between gap-3 text-sm">
 												<span class="text-base-content/60">${selectionMonthlyWeightLabel}</span>
-												<span class="font-mono font-semibold" data-monthly-selection-monthly-weight>0.0%</span>
+												<span class="tabular-nums font-semibold" data-monthly-selection-monthly-weight>0.0%</span>
 											</div>
 											<div class="flex items-center justify-between gap-3 text-sm">
 												<span class="text-base-content/60">${selectionMarketWeightLabel}</span>
-												<span class="font-mono font-semibold" data-monthly-selection-market-weight>0.0%</span>
+												<span class="tabular-nums font-semibold" data-monthly-selection-market-weight>0.0%</span>
 											</div>
 										</div>
 									</div>
@@ -559,16 +562,16 @@
 										<div class="mt-3 space-y-3">
 											<div>
 												<div class="text-2xs text-base-content/60">${totalLatestMonthlyDividendLabel}</div>
-												<div class="mt-1 font-mono font-semibold amount-value" data-monthly-selection-latest>₩0</div>
-													<div class="mt-0.5 flex flex-wrap gap-x-2 text-2xs text-base-content/60"><span>${payoutWindowMidMonthLabel} <span class="font-mono amount-value" data-monthly-selection-latest-mid>₩0</span></span><span>${payoutWindowMonthEndLabel} <span class="font-mono amount-value" data-monthly-selection-latest-end>₩0</span></span></div>
+												<div class="mt-1 tabular-nums font-semibold amount-value" data-monthly-selection-latest>₩0</div>
+													<div class="mt-0.5 flex flex-wrap gap-x-2 text-2xs text-base-content/60"><span>${payoutWindowMidMonthLabel} <span class="tabular-nums amount-value" data-monthly-selection-latest-mid>₩0</span></span><span>${payoutWindowMonthEndLabel} <span class="tabular-nums amount-value" data-monthly-selection-latest-end>₩0</span></span></div>
 											</div>
 											<div>
 												<div class="text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.summary.total.monthly.dividend")}</div>
-												<div class="mt-1 font-mono font-semibold amount-value" data-monthly-selection-monthly>₩0</div>
+												<div class="mt-1 tabular-nums font-semibold amount-value" data-monthly-selection-monthly>₩0</div>
 											</div>
 											<div>
 												<div class="text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.summary.total.annual.dividend")}</div>
-												<div class="mt-1 font-mono font-semibold amount-value" data-monthly-selection-annual-dividend>₩0</div>
+												<div class="mt-1 tabular-nums font-semibold amount-value" data-monthly-selection-annual-dividend>₩0</div>
 											</div>
 										</div>
 									</div>
@@ -577,20 +580,20 @@
 										<div class="mt-3 space-y-3">
 											<div>
 												<div class="text-2xs text-base-content/60">${totalBuyAmountLabel}</div>
-												<div class="mt-1 font-mono font-semibold amount-value" data-monthly-selection-buy>₩0</div>
+												<div class="mt-1 tabular-nums font-semibold amount-value" data-monthly-selection-buy>₩0</div>
 											</div>
 											<div>
 												<div class="text-2xs text-base-content/60">${totalCurrentMarketValueLabel}</div>
-												<div class="mt-1 font-mono font-semibold amount-value" data-monthly-selection-market>₩0</div>
+												<div class="mt-1 tabular-nums font-semibold amount-value" data-monthly-selection-market>₩0</div>
 											</div>
 											<div class="border-t border-base-200/70 pt-3 space-y-2">
 												<div class="flex items-center justify-between gap-3 text-sm">
 													<span class="text-base-content/60">${selectionInvestmentProfitLabel}</span>
-													<span class="amount-value font-mono font-semibold" data-monthly-selection-profit>₩0</span>
+													<span class="amount-value tabular-nums font-semibold" data-monthly-selection-profit>₩0</span>
 												</div>
 												<div class="flex items-center justify-between gap-3 text-sm">
 													<span class="text-base-content/60">${selectionInvestmentReturnLabel}</span>
-													<span class="font-mono font-semibold" data-monthly-selection-profit-rate>0.00%</span>
+													<span class="tabular-nums font-semibold" data-monthly-selection-profit-rate>0.00%</span>
 												</div>
 											</div>
 										</div>
@@ -600,15 +603,15 @@
 										<div class="mt-3 space-y-3">
 											<div>
 												<div class="text-2xs text-base-content/60">${totalMonthlyTaxableBaseSummaryLabel}</div>
-												<div class="mt-1 font-mono font-semibold amount-value" data-monthly-selection-taxable>₩0</div>
+												<div class="mt-1 tabular-nums font-semibold amount-value" data-monthly-selection-taxable>₩0</div>
 											</div>
 											<div>
 												<div class="text-2xs text-base-content/60">${totalAnnualTaxableBaseSummaryLabel}</div>
-												<div class="mt-1 font-mono font-semibold amount-value" data-monthly-selection-annual-taxable>₩0</div>
+												<div class="mt-1 tabular-nums font-semibold amount-value" data-monthly-selection-annual-taxable>₩0</div>
 											</div>
 											<div>
 												<div class="text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.summary.portfolio.annual.yield")}</div>
-												<div class="mt-1 font-mono font-semibold" data-monthly-selection-annual-yield>0.00%</div>
+												<div class="mt-1 tabular-nums font-semibold" data-monthly-selection-annual-yield>0.00%</div>
 											</div>
 										</div>
 									</div>
@@ -619,7 +622,7 @@
 								<table class="table data-table table-pin-rows print-dense" data-monthly-selection-table aria-label="${MessageUtil.getMessage("stock.page.simulator.monthly.title")}">
 								<thead>
 									<tr>
-										<th rowspan="2" scope="col" aria-sort="${displayOrderAriaSort}" class="min-w-[8rem] max-w-[11rem] align-middle lg:min-w-[12.75rem]">
+										<th rowspan="2" scope="col" aria-sort="${displayOrderAriaSort}" class="min-w-[11.75rem] align-middle lg:min-w-[12.75rem]">
 											<div class="flex min-h-[4.5rem] flex-col justify-center gap-1 font-medium">
 												<div class="flex items-center gap-1">
 													<a hx-boost="true" href="${monthlyDividendTableBaseUrl}&sort=display-order&direction=${displayOrderDirection}" class="link link-hover">
@@ -646,7 +649,7 @@
 										<th scope="colgroup" class="col-group-start col-group-label text-center text-2xs font-medium text-base-content/60" colspan="3">${MessageUtil.getMessage("stock.simulator.monthly.table.group.input")}</th>
 										<th rowspan="2" scope="col" class="col-group-start min-w-[7.5rem] align-middle text-right" aria-sort="${"monthly-dividend".equals(monthlyDividendSort) ? ("asc".equals(monthlyDividendDirection) ? "ascending" : "descending") : "none"}">
 											<div class="flex min-h-[4.5rem] flex-col justify-center gap-1 whitespace-normal text-right">
-												<a hx-boost="true" href="${monthlyDividendTableBaseUrl}&sort=monthly-dividend&direction=${monthlyDividendDirectionToggle}" class="link link-hover block text-sm font-medium">
+												<a hx-boost="true" href="${monthlyDividendTableBaseUrl}&sort=monthly-dividend&direction=${monthlyDividendDirectionToggle}" class="link link-hover block font-medium">
 													<span class="inline-flex items-center justify-end gap-1">
 														@if("monthly-dividend".equals(monthlyDividendSort))
 															<span class="text-xs text-base-content/60" aria-hidden="true">${currentDirectionIndicator}</span>
@@ -660,7 +663,7 @@
 										<th scope="colgroup" class="col-group-start col-group-end col-group-label text-center text-2xs font-medium text-base-content/60" colspan="3">${MessageUtil.getMessage("stock.simulator.monthly.table.group.yield")}</th>
 									</tr>
 									<tr>
-										<th scope="col" class="col-group-start text-right">${MessageUtil.getMessage("stock.simulator.monthly.table.header.monthly.dividend.per.share")}</th>
+										<th scope="col" class="col-group-start min-w-[5.5rem] text-right">${MessageUtil.getMessage("stock.simulator.monthly.table.header.monthly.dividend.per.share")}</th>
 										<th scope="col" class="min-w-[5.5rem] text-right">${MessageUtil.getMessage("stock.simulator.monthly.table.header.taxable.base.amount")}</th>
 										<th scope="col" class="text-right" aria-sort="${"taxable-base".equals(monthlyDividendSort) ? ("asc".equals(monthlyDividendDirection) ? "ascending" : "descending") : "none"}">
 											<a hx-boost="true" href="${monthlyDividendTableBaseUrl}&sort=taxable-base&direction=${taxableBaseDirectionToggle}" class="link link-hover inline-flex items-end gap-1 font-medium">
@@ -675,7 +678,7 @@
 											@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.monthly.criteria.five"))
 										</th>
 										<th scope="col" class="col-group-start text-right">${MessageUtil.getMessage("stock.simulator.monthly.table.header.current.price")}</th>
-										<th scope="col" class="min-w-[6.5rem] align-bottom text-right">
+										<th scope="col" class="min-w-20 align-bottom text-right">
 											<div class="space-y-1 whitespace-normal text-right">
 												<div>${MessageUtil.getMessage("stock.simulator.monthly.table.header.quantity")}</div>
 												<div class="text-2xs font-medium leading-4 text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.header.average.buy.price")}</div>
@@ -721,7 +724,7 @@
 												</a>
 											</div>
 										</th>
-										<th scope="col" aria-sort="${combinedReturnAriaSort}" class="col-group-end min-w-[6rem] align-bottom text-right">
+										<th scope="col" aria-sort="${combinedReturnAriaSort}" class="col-group-end min-w-20 align-bottom text-right">
 											<div class="space-y-1 whitespace-normal text-right">
 												<%-- This column carries two different numbers, so both need names. Until 2026-09-12 the first
 												 line said only "on cost", which is the same phrase the previous column uses as a basis - so the
@@ -769,7 +772,9 @@
 													data-payout-window="${monthlyDividendPayoutWindowBySymbol.getOrDefault(normalizedRowSymbol, "")}">
 												<td class="align-top font-medium">
 													<div class="min-w-0">
-														<div class="flex items-center gap-2 whitespace-nowrap">
+														<%-- 이 줄은 한 줄이다. 앞의 체크박스는 float 라 칸의 최소 폭에 안 들어가므로 머리글의 min-w 가 그 몫까지 준다
+														     (모자라면 순위 배지가 옆 칸을 덮는다 - 실측 2026-12-23 375px: 22px). --%>
+														<div class="flex items-center gap-1.5 whitespace-nowrap">
 															<span class="inline-flex items-center gap-1 text-xs text-base-content/60">
 															@if(rowReorderable)
 																<span class="select-none" data-profile-order-handle>::</span>
@@ -786,7 +791,7 @@
 															@endif
 														</div>
 														<%-- 다른 표 17개(476행)는 모두 종목명을 상세로 잇는데 이 표만 링크가 없었다(실측 2026-09-11). --%>
-																					<div class="mt-1 text-sm font-normal leading-tight text-base-content/70 min-[120rem]:whitespace-nowrap">@if(row.stockItemId() != null)<a class="link link-hover" href="${StockDetailLinkUtil.item(row.stockItemId().toString())}">${row.stockItemName()}</a>@else${row.stockItemName()}@endif</div>
+																					<div class="mt-1 font-normal leading-tight text-base-content/70 min-[120rem]:whitespace-nowrap">@if(row.stockItemId() != null)<a class="link link-hover" href="${StockDetailLinkUtil.item(row.stockItemId().toString())}">${row.stockItemName()}</a>@else${row.stockItemName()}@endif</div>
 												<%-- 행마다 기준일이 다르다. 위 요약은 "기준일 2026-08-19 ~ 2026-09-02" 처럼 범위로만 적는데,
 												     그 범위는 갱신이 밀린 것과 지급 시기가 다른 것을 구분해 주지 못한다 - 실측 2026-09-11:
 												     월중 지급 4 종목이 08-19, 월말 지급 4 종목이 09-02 로 둘 다 자기 최신 지급일이었다(지연 아님).
@@ -802,7 +807,7 @@
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.latest.short")}</span>
 														<span class="amount-value">₩${amountFormat.format(row.latestMonthlyDividendPerShare() != null ? row.latestMonthlyDividendPerShare() : BigDecimal.ZERO)}</span>
 													</div>
-													<div class="text-sm text-base-content/80">
+													<div class="text-base-content/80">
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.average.short")}</span>
 														<span class="amount-value">₩${amountFormat.format(row.averageMonthlyDividendPerShare1y() != null ? row.averageMonthlyDividendPerShare1y() : BigDecimal.ZERO)}</span>
 													</div>
@@ -814,7 +819,7 @@
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.latest.short")}</span>
 														<span class="amount-value">₩${amountFormat.format(latestPerShareTaxableBase)}</span>
 													</div>
-													<div class="text-sm text-base-content/80">
+													<div class="text-base-content/80">
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.average.short")}</span>
 														<span class="amount-value">₩${amountFormat.format(averagePerShareTaxableBase)}</span>
 													</div>
@@ -828,9 +833,9 @@
 												     계산은 두고(사용자 결정) 그 나눔을 적는다. --%>
 												!{var taxableRatioBasis = row.stockItemId() != null ? monthlyDividendTaxableRatioBasis.get(row.stockItemId()) : null;}
 												@if(taxableRatioBasis != null && taxableRatioBasis.deferredOnly())
-													<div class="text-2xs text-base-content/60 whitespace-nowrap" data-taxable-ratio-basis="deferred-only">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.taxable.ratio.deferred.only")}</div>
+													<div class="text-2xs text-base-content/60 break-keep" data-taxable-ratio-basis="deferred-only">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.taxable.ratio.deferred.only")}</div>
 												@elseif(taxableRatioBasis != null && taxableRatioBasis.mixed())
-													<div class="text-2xs text-base-content/60 whitespace-nowrap tabular-nums" data-taxable-ratio-basis="taxable-accounts">${StockViewSupport.msg("stock.simulator.monthly.table.cell.taxable.ratio.taxable.accounts", percentFormat.format(taxableRatioBasis.taxableAccountRatioPct()))}</div>
+													<div class="text-2xs text-base-content/60 break-keep tabular-nums" data-taxable-ratio-basis="taxable-accounts">${StockViewSupport.msg("stock.simulator.monthly.table.cell.taxable.ratio.taxable.accounts", percentFormat.format(taxableRatioBasis.taxableAccountRatioPct()))}</div>
 												@endif
 												<%-- 운용사 지급 이력 기준 비중이 1%p 이상 다르면 함께 적는다. 예전엔 '저장값이 낡았다' 고 보고 경고색과
 												     "저장값을 갱신합니다" 링크를 달았지만, 지급 이력을 가져올 때마다 비중을 원장 실적으로 다시 덮으므로
@@ -838,7 +843,7 @@
 												!{BigDecimal referenceTaxableRatio = monthlyDividendReferenceTaxableRatios.get(row.stockItemId());}
 												@if(referenceTaxableRatio != null && (row.averageTaxableBaseRatio1y() == null || referenceTaxableRatio.subtract(row.averageTaxableBaseRatio1y()).abs().compareTo(new BigDecimal("1")) >= 0))
 												<%-- 링크는 그 종목의 지급 이력을 보러 가는 길이다(실측 2026-09-11: 이 표의 행에는 링크가 하나도 없었다). --%>
-												<div class="text-2xs text-base-content/60 whitespace-nowrap tabular-nums" data-reference-taxable-ratio="${referenceTaxableRatio.toPlainString()}">
+												<div class="text-2xs text-base-content/60 break-keep tabular-nums" data-reference-taxable-ratio="${referenceTaxableRatio.toPlainString()}">
 													<a class="link link-hover tooltip" href="/stock/admin?tab=monthly-reference&amp;symbol=${java.net.URLEncoder.encode(row.stockItemSymbol() != null ? row.stockItemSymbol() : "", java.nio.charset.StandardCharsets.UTF_8)}"
 													   data-tip="${MessageUtil.getMessage("stock.simulator.monthly.table.cell.taxable.ratio.reference.link")}">${StockViewSupport.msg("stock.simulator.monthly.table.cell.taxable.ratio.reference", percentFormat.format(referenceTaxableRatio))}<span class="sr-only">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.taxable.ratio.reference.link")}</span></a>
 												</div>
@@ -855,7 +860,7 @@
 														<span class="ml-1 text-2xs text-warning amount-value">${StockViewSupport.msg("stock.simulator.monthly.table.cell.quantity.current", amountFormat.format(currentHeldQuantity))}</span>
 														@endif
 													</div>
-													<div class="text-sm text-base-content/80">
+													<div class="text-base-content/80">
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.average.buy.price.short")}</span>
 														<span class="amount-value">₩${amountFormat.format(row.averageBuyPrice() != null ? row.averageBuyPrice() : BigDecimal.ZERO)}</span>
 														!{BigDecimal currentAverageBuyPrice = monthlyDividendCurrentAverageBuyPrices.get(row.stockItemId());}
@@ -871,7 +876,7 @@
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.buy.amount.short")}</span>
 														<span class="amount-value">₩${amountFormat.format(buyAmount)}</span>
 													</div>
-													<div class="text-sm text-base-content/80">
+													<div class="text-base-content/80">
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.market.value.short")}</span>
 														<span class="amount-value">₩${amountFormat.format(marketValue)}</span>
 													</div>
@@ -883,11 +888,11 @@
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.average.short")}</span>
 														<span class="amount-value">₩${amountFormat.format(row.expectedMonthlyDividend() != null ? row.expectedMonthlyDividend() : BigDecimal.ZERO)}</span>
 													</div>
-													<div class="text-sm text-base-content/80">
+													<div class="text-base-content/80">
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.latest.short")}</span>
 														<span class="amount-value">₩${amountFormat.format(latestMonthlyDividendAmount)}</span>
 													</div>
-													<div class="text-sm text-base-content/60">
+													<div class="text-base-content/60">
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.expected.taxable.base.short")}</span>
 														@if(row.expectedTaxableBaseAmount() == null)<span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span>@else<span class="amount-value">₩${amountFormat.format(row.expectedTaxableBaseAmount())}</span>@endif
 													</div>
@@ -899,7 +904,7 @@
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.average.short")}</span>
 														<span>${percentFormat.format(row.expectedMonthlyYieldPct() != null ? row.expectedMonthlyYieldPct() : BigDecimal.ZERO)}% · ${percentFormat.format(row.expectedAnnualYieldPct() != null ? row.expectedAnnualYieldPct() : BigDecimal.ZERO)}%</span>
 													</div>
-													<div class="text-sm text-base-content/80">
+													<div class="text-base-content/80">
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.latest.short")}</span>
 														<span>${percentFormat.format(latestMonthlyYieldPct)}% · ${percentFormat.format(latestAnnualYieldPct)}%</span>
 													</div>
@@ -911,7 +916,7 @@
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.average.short")}</span>
 														<span>${percentFormat.format(row.expectedMonthlyYieldOnCostPct() != null ? row.expectedMonthlyYieldOnCostPct() : BigDecimal.ZERO)}% · ${percentFormat.format(row.expectedAnnualYieldOnCostPct() != null ? row.expectedAnnualYieldOnCostPct() : BigDecimal.ZERO)}%</span>
 													</div>
-													<div class="text-sm text-base-content/80">
+													<div class="text-base-content/80">
 														<span class="mr-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.simulator.monthly.table.cell.latest.short")}</span>
 														<span>${percentFormat.format(latestMonthlyYieldOnCostPct)}% · ${percentFormat.format(latestAnnualYieldOnCostPct)}%</span>
 													</div>

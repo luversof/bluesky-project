@@ -96,7 +96,7 @@
 								<td class="whitespace-nowrap">${d.stockItemSymbol()} · ${d.stockItemName()}</td>
 								<td class="text-right tabular-nums">${d.businessYear()}</td>
 								<td class="tabular-nums"><span class="whitespace-nowrap date-whole">${String.valueOf(d.payDateFrom())}</span> ~ <span class="whitespace-nowrap date-whole">${String.valueOf(d.payDateTo())}</span></td>
-								<td class="text-sm text-base-content/70">${d.note() != null ? d.note() : ""}</td>
+								<td class="text-base-content/70">${d.note() != null ? d.note() : ""}</td>
 								<td class="whitespace-nowrap">
 									<div class="flex gap-2">
 										<a href="/stock/admin?tab=high-dividend&designationId=${String.valueOf(d.id())}" class="btn btn-outline btn-xs">${MessageUtil.getMessage("stock.admin.high.dividend.edit")}</a>

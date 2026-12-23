@@ -180,7 +180,7 @@ class UntradedPriceDateWarningTest {
     String html = render(status(9, 9, 9));
 
     assertThat(html).contains("쌍방울").contains("2025-05-08");
-    assertThat(html).as("얼마나 뛰었는지 보이지 않는다").contains("13450").contains("2690");
+    assertThat(html).as("얼마나 뛰었는지 보이지 않는다").contains("₩13,450").contains("₩2,690");
   }
 
   /** 그런 행이 없으면 조용해야 한다. 늘 뜨는 줄은 곧 무시된다. */

@@ -2,6 +2,7 @@
 @import java.math.BigDecimal
 @import java.util.List
 @import java.util.function.Function
+@import java.util.stream.Stream
 @import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item
 @import net.luversof.web.gate.stock.service.IndexComparisonViewSupport.ReturnCell
 @import net.luversof.web.gate.stock.support.StockViewSupport
@@ -13,16 +14,23 @@
 <%-- 코스피200 줄. 하나로 적을 수 없는 칸은 null --%>
 @param List<BigDecimal> indexCells
 @param List<Item> items
+<%-- 보유하지 않은 종목. 표 위 스위치를 켜야 보인다 --%>
+@param List<Item> others = List.of()
 <%-- 종목의 열마다 한 칸. 이력이 없는 칸은 null --%>
 @param Function<Item, List<ReturnCell>> cellsOf
 @param String note = null
+<%-- 배당 제외면 시세만의 수익률이라 나눌 것이 없다 - 시세 · 배당 줄과 그 단추를 뺀다 --%>
+@param boolean dividends = true
 
 !{Function<BigDecimal, String> pct = v -> v == null ? "-" : StockFormatUtil.signedPct(v.doubleValue(), 1);}
 !{String detailHead = "sticky left-0 z-1 bg-base-100 whitespace-nowrap py-1 pl-6 text-xs font-normal text-base-content/60";}
 !{String detailCell = "whitespace-nowrap py-1 text-right text-xs tabular-nums text-base-content/60";}
+!{List<Item> allItems = Stream.concat(items.stream(), others.stream()).toList();}
 <%-- 지수 비교 수익률 표: 종목마다 한 줄(수익률, 그 아래 코스피200 과의 차이). 전에는 종목마다 일곱 줄이라 표 하나가 두 화면이었다(2026-12-22).
      손익 색은 차이에만 쓴다: 수익률 자체를 색칠하면 지수에 진 종목도 빨갛게 보여 이긴 것으로 읽힌다(2026-12-21 사용자) --%>
-@template._components.ui.tableCard(title = title, help = help, actions = @`@template.stock.fragments.returnDetailToggle()`, bodyClass = "p-4", cssClass = "", note = note,
+@template._components.ui.tableCard(title = title, help = help, actions = @`@if(!others.isEmpty())<label class="label cursor-pointer gap-2 text-xs text-base-content/70"><input type="checkbox" class="toggle toggle-xs" data-persist-checked="indexReturnOthers" data-other-rows-toggle>${MessageUtil.getMessage("stock.indexComparison.returns.others")}</label>@endif
+	@if(dividends)@template.stock.fragments.returnDetailToggle()@endif
+	@template.stock.fragments.dividendSwitch(dividends = dividends, anchor = "#indexReturns")`, bodyClass = "p-4", cssClass = "", note = note,
 	intro = @`<p class="mb-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.indexComparison.returns.legend")}</p>`,
 	head = @`
 	<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
@@ -36,12 +44,13 @@
 			<td class="whitespace-nowrap text-right font-semibold tabular-nums">${pct.apply(value)}</td>
 		@endfor
 	</tr>
-	@for(Item item : items)
+	@for(Item item : allItems)
 		!{List<ReturnCell> cells = cellsOf.apply(item);}
-		<tr>
+		!{boolean held = item.money() != null;}
+		<tr data-other-row="${held ? null : ""}">
 			<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">
 				<div>${item.name()}</div>
-				<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</div>
+				<div class="text-xs text-base-content/60">@if(!held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.not.held")} · @endif${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</div>
 			</th>
 			@for(ReturnCell cell : cells)
 				<td class="whitespace-nowrap text-right tabular-nums">
@@ -54,29 +63,31 @@
 				</td>
 			@endfor
 		</tr>
-		<tr class="border-b-0" data-row-detail hidden>
+		@if(dividends)
+		<tr class="border-b-0" data-other-row="${held ? null : ""}" data-row-detail hidden>
 			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.price")}</th>
 			@for(ReturnCell cell : cells)
 				<td class="${detailCell}">${cell == null ? "-" : pct.apply(cell.price())}</td>
 			@endfor
 		</tr>
-		<tr class="border-b-0" data-row-detail hidden>
+		<tr class="border-b-0" data-other-row="${held ? null : ""}" data-row-detail hidden>
 			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.payout")}</th>
 			@for(ReturnCell cell : cells)
 				<td class="${detailCell}">${cell == null ? "-" : pct.apply(cell.payout())}</td>
 			@endfor
 		</tr>
-		<tr class="border-b-0" data-row-detail hidden>
+		<tr class="border-b-0" data-other-row="${held ? null : ""}" data-row-detail hidden>
 			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.reinvest")}</th>
 			@for(ReturnCell cell : cells)
 				<td class="${detailCell}">${cell == null ? "-" : pct.apply(cell.reinvest())}</td>
 			@endfor
 		</tr>
-		<tr data-row-detail hidden>
+		<tr data-other-row="${held ? null : ""}" data-row-detail hidden>
 			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.index")}</th>
 			@for(ReturnCell cell : cells)
 				<td class="${detailCell}">${cell == null || cell.total() == null ? "-" : pct.apply(cell.index())}</td>
 			@endfor
 		</tr>
+		@endif
 	@endfor
 `)

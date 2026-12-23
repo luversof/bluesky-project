@@ -90,7 +90,7 @@ String sellCountPageLabel = sellCountIsPeriod
 
 @template._components.card(cssClass = "mt-4", id = "trade-history-panel", bodyClass = "p-4", body = @`
 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-<h3 class="card-title section-title">
+<h3 class="card-title section-title" data-page-section="${historyTitle}">
 ${historyTitle}
 <span class="text-sm font-normal text-base-content/60 ml-2">${tradePeriod}</span>
 </h3>
@@ -147,8 +147,8 @@ ${safeRp.signum() == 0 ? "" : (rpPositive ? "+" : "-")}&#x20A9;${df.format(safeR
 <th scope="col" class="text-right">${unitPriceLabel}</th>
 <th scope="col" class="text-right" aria-label="${quantityLabel}"><abbr data-tip="${quantityLabel}" class="no-underline tooltip">${quantityShortLabel}</abbr></th>
 <th scope="col" class="text-right">${amountLabel}</th>
-<th scope="col" class="text-right hidden lg:table-cell print:table-cell">${feeLabel}</th>
-<th scope="col" class="text-right hidden lg:table-cell print:table-cell">${tradingTaxLabel}</th>
+<th scope="col" class="text-right hidden xl:table-cell print:table-cell">${feeLabel}</th>
+<th scope="col" class="text-right hidden xl:table-cell print:table-cell">${tradingTaxLabel}</th>
 <th scope="col" class="text-right">${realizedProfitLabel}</th>
 </tr>
 </thead>
@@ -167,13 +167,13 @@ String tradeDateStr = trade.tradeDate() != null ? fmt.format(StockZoneUtil.recor
 ${isBuy ? buyLabel : sellLabel}
 </span>
 </td>
-<td class="font-semibold whitespace-nowrap"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName() != null ? trade.stockItemName() : "-"}</a></td>
-<td class="whitespace-nowrap hidden sm:table-cell"><a href="${StockDetailLinkUtil.account(trade.accountId() != null ? trade.accountId().toString() : "")}" class="link link-hover">${accountNames != null ? accountNames.getOrDefault(trade.accountId(), "") : ""}</a></td>
+<td class="font-semibold whitespace-nowrap lg:max-xl:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName() != null ? trade.stockItemName() : "-"}</a></td>
+<td class="whitespace-nowrap lg:max-xl:whitespace-normal hidden sm:table-cell"><a href="${StockDetailLinkUtil.account(trade.accountId() != null ? trade.accountId().toString() : "")}" class="link link-hover">${accountNames != null ? accountNames.getOrDefault(trade.accountId(), "") : ""}</a></td>
 <td class="text-right amount-value">${trade.price() != null ? df.format(trade.price()) : "0"}</td>
 <td class="text-right amount-value">${df.format(trade.quantity())}</td>
 <td class="text-right amount-value">${trade.amount() != null ? df.format(trade.amount()) : "0"}</td>
-<td class="text-right text-xs text-base-content/60 amount-value hidden lg:table-cell print:table-cell">@if(trade.fee() == null || trade.fee().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${df.format(trade.fee())}@endif</td>
-<td class="text-right text-xs text-base-content/60 amount-value hidden lg:table-cell print:table-cell">@if(trade.tax() == null || trade.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${df.format(trade.tax())}@endif</td>
+<td class="text-right text-xs text-base-content/60 amount-value hidden xl:table-cell print:table-cell">@if(trade.fee() == null || trade.fee().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${df.format(trade.fee())}@endif</td>
+<td class="text-right text-xs text-base-content/60 amount-value hidden xl:table-cell print:table-cell">@if(trade.tax() == null || trade.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${df.format(trade.tax())}@endif</td>
 <td class="text-right font-semibold amount-value ${hasProfit ? profitClass : ""}">
 @if(hasProfit && !isBuy)${StockFormatUtil.signedWon(StockFormatUtil.displayWon(trade.realizedProfit()))}@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${isBuy ? buyNoRealizedTitle : noDataTitle}">-</span><span class="sr-only">${isBuy ? buyNoRealizedTitle : noDataTitle}</span>@endif
 </td>

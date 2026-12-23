@@ -58,7 +58,9 @@ class ActivityMergedCountTest {
   void 세_뷰가_모두_같은_배지를_쓴다() throws IOException {
     String list = read(LIST);
 
-    assertThat(count(list, "components.mergedRecordBadge(")).as("캘린더 상세·타임라인·목록 세 곳").isEqualTo(3);
+    assertThat(count(list, "components.mergedRecordBadge("))
+        .as("캘린더 상세·타임라인·목록·목록의 휴대폰 접은 줄 네 곳")
+        .isEqualTo(4);
     for (String var : new String[] {"dayDetailActivity", "tlRowActivity", "activity"}) {
       assertThat(list)
           .as(var + " 줄에 배지가 붙어야 한다")

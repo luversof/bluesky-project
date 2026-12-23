@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.MessageFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -93,6 +95,7 @@ class CoveredRangeBadgeTest {
         .contains("2020-03-04")
         .contains("2026-08-31")
         .contains(MessageUtil.getMessage("stock.label.period.all"));
+    assertThat(length(html)).as("날짜 둘만으로는 몇 년치인지 바로 안 읽힌다").isEqualTo(years(6, 5));
   }
 
   /** 기간을 고른 경우는 예전 그대로 그 기간을 적는다. 조회된 자료 구간이 그 자리를 빼앗으면 안 된다. */
@@ -110,6 +113,30 @@ class CoveredRangeBadgeTest {
     // 종료일은 배타적이라 하루를 빼서 찍는다(예전 규칙 그대로).
     assertThat(html).contains("2026-06-01").contains("2026-08-31");
     assertThat(html).as("고른 기간이 있는데 조회 구간을 함께 적으면 어느 것이 필터인지 알 수 없다").doesNotContain("2020-03-04");
+  }
+
+  /** 단추 이름이 곧 길이인 기간(3개월)에는 되풀이하지 않고, 올해 · 직접 고른 기간에만 적는다. 종료일은 배타적이다. */
+  @Test
+  void 단추가_길이를_말하지_않는_기간에만_길이를_적는다() {
+    Map<String, Object> model = new HashMap<>();
+    model.put("startDate", LocalDate.parse("2024-01-01"));
+    model.put("endDate", LocalDate.parse("2026-04-01"));
+
+    model.put("rangeMode", "3");
+    assertThat(render(model)).doesNotContain("data-range-length");
+    model.put("rangeMode", "custom");
+    assertThat(length(render(model))).isEqualTo(years(2, 3));
+  }
+
+  private static String length(String html) {
+    var matcher = Pattern.compile("data-range-length>([^<]*)<").matcher(html);
+    assertThat(matcher.find()).as("기간 길이가 없다").isTrue();
+    return matcher.group(1);
+  }
+
+  private static String years(int years, int months) {
+    return MessageFormat.format(
+        MessageUtil.getMessage("stock.asset.status.cell.holding.years"), years, months);
   }
 
   /** 자료가 없으면 적을 구간도 없다. "? ~ ?" 같은 자리표시자를 그리면 안 된다. */

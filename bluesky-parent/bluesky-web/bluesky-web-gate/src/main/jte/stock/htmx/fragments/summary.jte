@@ -113,7 +113,7 @@
 			</div>
 			<div class="text-3xl lg:text-4xl font-semibold text-principal amount-value mt-1 tooltip" data-tip="${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(totalAsset))}">${StockFormatUtil.compactKrw(StockFormatUtil.displayWon(totalAsset))}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(totalAsset)), visible = StockFormatUtil.compactKrw(StockFormatUtil.displayWon(totalAsset)))</div>
 			<div class="text-sm text-base-content/70 mt-2">
-				${principalLabel} <span class="font-mono amount-value tooltip" data-tip="${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentPrincipal))}">${StockFormatUtil.compactKrw(StockFormatUtil.displayWon(currentPrincipal))}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentPrincipal)), visible = StockFormatUtil.compactKrw(StockFormatUtil.displayWon(currentPrincipal)))</span>
+				${principalLabel} <span class="tabular-nums amount-value tooltip" data-tip="${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentPrincipal))}">${StockFormatUtil.compactKrw(StockFormatUtil.displayWon(currentPrincipal))}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentPrincipal)), visible = StockFormatUtil.compactKrw(StockFormatUtil.displayWon(currentPrincipal)))</span>
 			</div>
 			<%-- 총자산은 마지막으로 수집된 종가로 계산된다. 이 앱은 시세를 자동 수집하지 않아(스케줄러 없음,
 				 관리 화면에서 수동 실행) 며칠 전 값일 수 있는데, 요약 화면만 그 사실을 밝히지 않고 있었다

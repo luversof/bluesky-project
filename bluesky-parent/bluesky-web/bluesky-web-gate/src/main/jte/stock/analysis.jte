@@ -349,7 +349,7 @@
 												</td>
 												<td class="whitespace-nowrap">${r.area() == null ? "-" : r.area()}</td>
 												<td class="whitespace-nowrap"><span class="badge badge-sm badge-outline${verdictClass}">${MessageUtil.getMessage(verdictKey)}</span></td>
-												<td class="min-w-64 text-sm">${r.change()}</td>
+												<td class="min-w-64">${r.change()}</td>
 												<td class="min-w-64 text-xs text-base-content/70">${r.result() == null ? "-" : r.result()}</td>
 											</tr>
 										@endfor

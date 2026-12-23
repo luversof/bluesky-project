@@ -46,12 +46,12 @@
 		</div>
 		<div class="min-w-0 flex-1">
 			@if(estimatedDay)
-			<div class="mb-1 flex flex-wrap items-baseline gap-x-2 font-mono" data-daycard-totals>
+			<div class="mb-1 flex flex-wrap items-baseline gap-x-2 tabular-nums" data-daycard-totals>
 				<span class="text-base font-medium text-dividend" data-daycard-latest-total><span class="sr-only">${dayTotalLabel} </span><span class="mr-1 text-2xs font-normal text-base-content/60">${latestLabel}</span><span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(day.latestTotal()))}</span></span>
 				<span class="text-xs text-base-content/60" data-daycard-average-total>${avgLabel} <span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(day.averageTotal()))}</span></span>
 			</div>
 			@else
-			<div class="mb-1 font-mono text-base font-medium text-dividend"><span class="sr-only">${dayTotalLabel} </span><span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(day.latestTotal()))}</span></div>
+			<div class="mb-1 tabular-nums text-base font-medium text-dividend"><span class="sr-only">${dayTotalLabel} </span><span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(day.latestTotal()))}</span></div>
 			@endif
 			<ul class="space-y-1">
 				@for(DividendCalendarView.Entry entry : day.entries())
@@ -67,7 +67,7 @@
 						<span class="max-w-full min-w-0 inline-block tooltip" data-tip="${entry.name()}"><span class="truncate text-xs block">${entry.name()}</span></span>
 						<%-- 넓은 화면에서 이름(왼쪽)과 금액(오른쪽) 사이가 수백 px 라 줄을 눈으로 잇기 어려웠다 - 점선 길잡이(2026-10-28 12차 자율). --%>
 						<span class="hidden sm:block min-w-4 flex-1 self-center border-b border-dotted border-base-content/20" aria-hidden="true" data-calendar-entry-leader></span>
-						<span class="flex flex-wrap items-baseline gap-x-2 font-mono text-2xs sm:shrink-0">
+						<span class="flex flex-wrap items-baseline gap-x-2 tabular-nums text-2xs sm:shrink-0">
 							@if(entry.actualAmount())
 							<span class="text-xs font-medium text-dividend"><span class="sr-only">${actualGrossLabel} </span><span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.latest()))}</span></span>
 							<span class="text-base-content/60">${actualNetLabel} <span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.average()))}</span></span>

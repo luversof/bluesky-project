@@ -39,7 +39,7 @@
 		@if(asOfOldest != null)
 			<div class="mt-1 text-xs text-base-content/60">
 				${MessageUtil.getMessage("stock.simulator.monthly.summary.as.of.date")}
-				<span class="font-mono"><span class="whitespace-nowrap date-whole">${asOfOldest.toString()}</span>@if(asOfNewest != null && !asOfNewest.equals(asOfOldest)) ~ <span class="whitespace-nowrap date-whole">${asOfNewest.toString()}</span>@endif</span>
+				<span class="tabular-nums"><span class="whitespace-nowrap date-whole">${asOfOldest.toString()}</span>@if(asOfNewest != null && !asOfNewest.equals(asOfOldest)) ~ <span class="whitespace-nowrap date-whole">${asOfNewest.toString()}</span>@endif</span>
 			</div>
 		@endif
 		<%-- 조회가 실패하면 어긋난 줄이 0 이라 아래 안내가 사라진다 - 안내 없는 화면은 "원장과 같다" 로 읽힌다. --%>
@@ -48,7 +48,7 @@
 		@endif
 		@if(staleQuantityCount > 0)
 			<div class="mt-1 text-2xs text-warning amount-value" data-upcoming-stale-quantity="${staleQuantityCount}" data-stale-quantity-notice>
-				${StockViewSupport.msg("stock.summary.upcoming.dividend.stale.quantity.both", String.valueOf(staleQuantityCount),
+				${StockViewSupport.msg("stock.summary.upcoming.dividend.stale.quantity.both", staleQuantityCount,
 					StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentQuantityLatestTotal)),
 					StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentQuantityTotal)))}
 			</div>
@@ -62,10 +62,11 @@
 		@if(schedule != null && schedule.hasDays())
 			<%-- 이번 달 남은 예정과 다음 달 예정을 따로 더한다 - 한 줄로 합치면 "한 달 예상" 으로 읽힌다. 칸마다 보이는 값의 합. 최근을 앞에, 평균을 뒤에(2026-10-13 사용자 선택 "최근을 우선으로" - 대시보드와 같은 두 값). --%>
 			<div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs" data-upcoming-totals>
-				<span><span class="text-base-content/60">${MessageUtil.getMessage("stock.dividend.upcoming.this.month")}</span> <span class="font-mono"><span class="text-base-content/60">${latestLabel}</span> <span class="font-medium text-dividend amount-value" data-upcoming-this-month-total>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(schedule.thisMonthTotal()))}</span> <span class="text-base-content/60">· ${avgLabel} <span class="amount-value" data-upcoming-this-month-average-total>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(schedule.thisMonthAverageTotal()))}</span></span></span></span>
-				<span><span class="text-base-content/60">${MessageUtil.getMessage("stock.dividend.upcoming.next.month")}</span> <span class="font-mono"><span class="text-base-content/60">${latestLabel}</span> <span class="font-medium text-dividend amount-value" data-upcoming-next-month-total>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(schedule.nextMonthTotal()))}</span> <span class="text-base-content/60">· ${avgLabel} <span class="amount-value" data-upcoming-next-month-average-total>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(schedule.nextMonthAverageTotal()))}</span></span></span></span>
+				<span><span class="text-base-content/60">${MessageUtil.getMessage("stock.dividend.upcoming.this.month")}</span> <span class="tabular-nums"><span class="text-base-content/60">${latestLabel}</span> <span class="font-medium text-dividend amount-value" data-upcoming-this-month-total>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(schedule.thisMonthTotal()))}</span> <span class="text-base-content/60">· ${avgLabel} <span class="amount-value" data-upcoming-this-month-average-total>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(schedule.thisMonthAverageTotal()))}</span></span></span></span>
+				<span><span class="text-base-content/60">${MessageUtil.getMessage("stock.dividend.upcoming.next.month")}</span> <span class="tabular-nums"><span class="text-base-content/60">${latestLabel}</span> <span class="font-medium text-dividend amount-value" data-upcoming-next-month-total>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(schedule.nextMonthTotal()))}</span> <span class="text-base-content/60">· ${avgLabel} <span class="amount-value" data-upcoming-next-month-average-total>${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(schedule.nextMonthAverageTotal()))}</span></span></span></span>
 			</div>
-			<ul class="mt-3 space-y-2" data-upcoming-daylist="${schedule.days().size()}">
+			<%-- 넓은 화면은 날짜를 둘씩 나란히 - 한 줄에 하나면 종목명과 금액이 1,000px 떨어졌다(2026-12-23). --%>
+			<ul class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 ${schedule.days().size() > 1 ? "2xl:grid-cols-2" : ""}" data-upcoming-daylist="${schedule.days().size()}">
 				@for(DividendCalendarView.Day day : schedule.days())
 					@template.stock.fragments.dividendCalendarDayCard(day = day, avgLabel = avgLabel, latestLabel = latestLabel, showMonth = true)
 				@endfor
@@ -82,7 +83,7 @@
 						<li class="flex items-center justify-between gap-2">
 							<span class="max-w-full min-w-0 inline-block tooltip" data-tip="${entry.name()}"><span class="truncate block">${entry.name()}</span></span>
 							<span class="hidden sm:block min-w-4 flex-1 self-center border-b border-dotted border-base-content/20" aria-hidden="true" data-calendar-entry-leader></span>
-							<span class="shrink-0 font-mono"><span class="text-base-content/60">${StockViewSupport.msg("stock.dividend.upcoming.overdue.day", String.valueOf(entry.payDay()))}</span> <span class="text-base-content/60">${latestLabel}</span> <span class="text-dividend amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.latest()))}</span> <span class="text-base-content/60">· ${avgLabel} <span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.average()))}</span></span></span>
+							<span class="shrink-0 tabular-nums"><span class="text-base-content/60">${StockViewSupport.msg("stock.dividend.upcoming.overdue.day", String.valueOf(entry.payDay()))}</span> <span class="text-base-content/60">${latestLabel}</span> <span class="text-dividend amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.latest()))}</span> <span class="text-base-content/60">· ${avgLabel} <span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.average()))}</span></span></span>
 						</li>
 					@endfor
 				</ul>
@@ -97,7 +98,7 @@
 						<li class="flex items-center justify-between gap-2">
 							<span class="max-w-full min-w-0 inline-block tooltip" data-tip="${entry.name()}"><span class="truncate block">${entry.name()}</span></span>
 							<span class="hidden sm:block min-w-4 flex-1 self-center border-b border-dotted border-base-content/20" aria-hidden="true" data-calendar-entry-leader></span>
-							<span class="shrink-0 font-mono"><span class="text-base-content/60">${latestLabel}</span> <span class="text-dividend amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.latest()))}</span> <span class="text-base-content/60">· ${avgLabel} <span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.average()))}</span></span></span>
+							<span class="shrink-0 tabular-nums"><span class="text-base-content/60">${latestLabel}</span> <span class="text-dividend amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.latest()))}</span> <span class="text-base-content/60">· ${avgLabel} <span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.average()))}</span></span></span>
 						</li>
 					@endfor
 				</ul>

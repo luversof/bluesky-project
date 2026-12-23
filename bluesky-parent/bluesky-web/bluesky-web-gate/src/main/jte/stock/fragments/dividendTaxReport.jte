@@ -24,7 +24,7 @@
 		String needOther = MessageUtil.getMessage("stock.dividend.tax.need.other.short");
 		boolean isaWarning = report != null && report.chosen() != null && report.chosen().isaRestricted();
 	}
-	<section id="tax-report" class="surface scroll-mt-24 p-4" data-tax-report>
+	<section id="tax-report" class="surface p-4" data-tax-report>
 		<h2 data-page-section>${MessageUtil.getMessage("stock.dividend.tax.title")}</h2>
 		<p class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.desc")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.desc.tip"))</p>
 
@@ -50,29 +50,29 @@
 				@template._components.alert(message = MessageUtil.getMessage("stock.dividend.tax.isa.warning"), tone = "warning", cssClass = "mt-2", hook = "tax-isa-warning")
 			@endif
 			@if(report.unknownTaxableCount() > 0)
-				<p class="mt-2 text-xs" data-tax-unknown><span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content">${StockViewSupport.msg("stock.dividend.tax.unknown", String.valueOf(report.unknownTaxableCount()))}</span></p>
+				<p class="mt-2 text-xs" data-tax-unknown><span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content">${StockViewSupport.msg("stock.dividend.tax.unknown", report.unknownTaxableCount())}</span></p>
 			@endif
 
 			<%-- 총 배당(세전)이 일반 · 고배당기업 · 과세이연으로 어떻게 나뉘는지(사용자 요청 2026-11-28). 세전 합은 내역 줄을 더한 값, 과세금액은 api 가 준 값. --%>
 			<dl class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" data-tax-breakdown>
 				<div class="min-w-0 rounded-field border border-primary/30 bg-primary/5 p-3">
 					<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.total")}</dt>
-					<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-tax-total>${won.apply(report.grossOf(null))}</dd>
+					<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-tax-total>${won.apply(report.grossOf(null))}</dd>
 					<dd class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.withheld")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.withheld")) <span class="tabular-nums amount-value" data-tax-withheld>${won.apply(report.withheldTax())}</span></dd>
 				</div>
 				<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 					<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.general")}</dt>
-					<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-tax-general-gross>${won.apply(report.grossOf("GENERAL"))}</dd>
+					<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-tax-general-gross>${won.apply(report.grossOf("GENERAL"))}</dd>
 					<dd class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.col.taxable")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.taxable")) <span class="tabular-nums amount-value" data-tax-general>${won.apply(report.generalTaxable())}</span></dd>
 				</div>
 				<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 					<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.high")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.high"))</dt>
-					<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-tax-high-gross>${won.apply(report.grossOf("HIGH_DIVIDEND"))}</dd>
+					<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-tax-high-gross>${won.apply(report.grossOf("HIGH_DIVIDEND"))}</dd>
 					<dd class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.col.taxable")} <span class="tabular-nums amount-value" data-tax-high>${won.apply(report.highDividendTaxable())}</span></dd>
 				</div>
 				<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 					<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.deferred")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.tax.help.deferred"))</dt>
-					<dd class="mt-1 font-mono text-lg font-semibold amount-value" data-tax-deferred>${won.apply(report.deferredGross())}</dd>
+					<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-tax-deferred>${won.apply(report.deferredGross())}</dd>
 					<dd class="mt-1 text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.tax.deferred.excluded")}</dd>
 				</div>
 			</dl>
@@ -217,7 +217,7 @@
 			</details>
 
 			<%-- 저장 결과는 입력 칸 가까이에 두고, 저장한 뒤 이 자리(#tax-input)로 돌아온다(2026-12-09: 맨 위로 가면 바뀐 표와 안내가 화면 밖이었다). --%>
-			<div id="tax-input" class="scroll-mt-24">
+			<div id="tax-input">
 				@if("saved".equals(inputResult))
 					@template._components.alert(message = MessageUtil.getMessage("stock.dividend.tax.input.saved"), tone = "success", cssClass = "mt-3")
 				@elseif("save-failed".equals(inputResult))

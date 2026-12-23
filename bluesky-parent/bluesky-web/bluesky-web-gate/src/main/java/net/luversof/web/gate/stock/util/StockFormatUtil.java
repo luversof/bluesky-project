@@ -242,6 +242,19 @@ public final class StockFormatUtil {
   }
 
   /**
+   * 해마다 한 칸처럼 좁은 자리에 쓰는 짧은 부호 금액: 한국어는 1 억부터 "+4.31억"(차트 눈금과 같은 모양), 나머지는 {@link
+   * #signedCompactKrw}. 정확한 값은 부르는 쪽이 툴팁으로 단다.
+   */
+  public static String shortSignedKrw(BigDecimal value) {
+    long won = displayWon(value);
+    Locale locale = org.springframework.context.i18n.LocaleContextHolder.getLocale();
+    if (Math.abs(won) >= 100_000_000L && Locale.KOREAN.getLanguage().equals(locale.getLanguage())) {
+      return String.format(locale, "%+,.2f억", won / 100_000_000d);
+    }
+    return signedCompactKrw(won);
+  }
+
+  /**
    * 부호 붙은 원 단위 금액. <b>0 에는 부호를 붙이지 않는다.</b>
    *
    * <p>{@code String.format("%+,d", 0)} 은 {@code +0} 이다. 부호는 방향을 말하는 표시인데 0 에는 방향이 없다 &mdash; "+0"

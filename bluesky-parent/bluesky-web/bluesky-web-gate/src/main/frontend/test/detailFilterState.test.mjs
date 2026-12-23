@@ -153,3 +153,62 @@ test("htmx 스왑 뒤에도 다시 맞춘다", () => {
 	assert.equal(filter.open, true, "필터는 저장값대로 다시 펼쳐진다");
 	assert.equal(section.open, true, "섹션도 저장값대로");
 });
+
+test("스위치는 켠 대로 저장하고, 기간을 바꿔 새로 그려져도 되살린다", () => {
+	const box = (key) => ({
+		checked: false,
+		getAttribute: () => key,
+		matches: (selector) => selector === "[data-persist-checked]",
+	});
+	const stock = box("dividendYieldExtra:stock");
+	const account = box("dividendYieldExtra:account");
+	const { fire, stored } = load([stock, account], {});
+	assert.equal(stock.checked, false, "저장값이 없으면 그대로");
+
+	stock.checked = true;
+	fire("change", stock);
+	assert.equal(stored["stockViewChoice:dividendYieldExtra:stock"], "1");
+
+	stock.checked = false;
+	fire("htmx:afterSettle", stock);
+	assert.equal(stock.checked, true);
+	assert.equal(account.checked, false, "다른 표의 스위치는 건드리지 않는다");
+});
+
+test("같은 키를 쓰는 스위치는 함께 움직인다", () => {
+	const box = () => ({ checked: false, getAttribute: () => "indexReturnOthers", matches: (selector) => selector === "[data-persist-checked]" });
+	const period = box();
+	const year = box();
+	const { fire } = load([period, year], {});
+	period.checked = true;
+	fire("change", period);
+	assert.equal(year.checked, true);
+});
+
+test("그림 탭은 고른 것을 표시하고, 새로 그려져도 되살린다", () => {
+	const tab = (choice, active) => {
+		const el = {
+			active,
+			getAttribute: () => choice,
+			matches: (selector) => selector === "[data-choice-tab]",
+			closest: () => el,
+			classList: { toggle: (_name, on) => { el.active = on; } },
+		};
+		return el;
+	};
+	const buy = tab("tradeDonutMetric:buy", true);
+	const profit = tab("tradeDonutMetric:profit", false);
+	const byStock = tab("tradeDonutGroup:stock", true);
+	const { fire } = load([buy, profit, byStock], {});
+	assert.equal(buy.active, true, "고른 적이 없으면 서버가 그린 대로");
+	assert.equal(globalThis.stockViewChoice("tradeDonutMetric", "buy"), "buy");
+
+	fire("click", profit);
+	assert.deepEqual([buy.active, profit.active, byStock.active], [false, true, true]);
+	assert.equal(globalThis.stockViewChoice("tradeDonutMetric", "buy"), "profit");
+
+	buy.active = true;
+	profit.active = false;
+	fire("htmx:afterSettle", profit);
+	assert.deepEqual([buy.active, profit.active], [false, true]);
+});

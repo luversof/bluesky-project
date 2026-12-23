@@ -93,14 +93,7 @@
 
 	// 보유 전체 기준 보유 기간 · 연평균. 지금 보유하지 않는 종목에는 '보유 기간' 이 없다(자산 현황도 보유 종목만 적는다).
 	boolean holdingReturnShown = holdingReturn != null && holdingReturn.hasPeriod() && holdingQuantity > 0 && holdingFirstBuyDate != null;
-	String holdingPeriodText = !holdingReturnShown ? ""
-		: (holdingReturn.daysOnly()
-			? StockViewSupport.msg("stock.asset.status.cell.holding.days", String.valueOf(holdingReturn.holdingDays()))
-			: (holdingReturn.years() == 0
-				? StockViewSupport.msg("stock.asset.status.cell.holding.months", String.valueOf(holdingReturn.months()))
-				: (holdingReturn.months() == 0
-					? StockViewSupport.msg("stock.asset.status.cell.holding.years.only", String.valueOf(holdingReturn.years()))
-					: StockViewSupport.msg("stock.asset.status.cell.holding.years", String.valueOf(holdingReturn.years()), String.valueOf(holdingReturn.months())))));
+	String holdingPeriodText = holdingReturnShown ? holdingReturn.periodText() : "";
 	// 카드 값은 비율만 적는다 - 라벨이 이미 '연평균 수익률' 이라 "연 +3.4%" 의 '연' 은 겹치고, 큰 숫자 글꼴 안에서 한 글자만 다른 글꼴로 떠 보였다.
 	String holdingAnnualizedText = !holdingReturnShown || holdingReturn.annualizedPct() == null ? ""
 		: StockFormatUtil.signedPct(holdingReturn.annualizedPct().doubleValue(), 1);
@@ -121,22 +114,17 @@
 		categoryLabel = MessageUtil.getMessage("stock.item.detail.breadcrumb"),
 		backLabel = MessageUtil.getMessage("common.button.back"))
 
-	<%-- 제목과 태그는 한 묶음 - 구역 바로가기 줄(common.ts)이 h1 이 든 묶음 다음에 끼어 둘 사이를 가르지 않게. --%>
-	<div>
 	<%-- 제목 옆 전환기 - 다른 종목을 보려고 뒤로 갔다가 목록에서 다시 찾을 필요가 없게 한다. --%>
 	@template._components.pageHeader(
 		title = stockItem.name() != null ? stockItem.name() : stockItem.symbol(),
 		description = (stockItem.symbol() != null ? stockItem.symbol() : "") + (stockItem.market() != null && !stockItem.market().isEmpty() ? " · " + stockItem.market() : ""),
+		after = stockItem.tags() == null || stockItem.tags().isEmpty() ? null : @`
+			<div class="flex flex-wrap gap-1.5">
+				@for(String tag : stockItem.tags())
+					<span class="badge badge-sm badge-outline">${tag}</span>
+				@endfor
+			</div>`,
 		actions = @`@template.stock.htmx.fragments.detailNavSwitcher(entries = stockNavEntries, switchLabel = MessageUtil.getMessage("stock.detail.switch.stock"))`)
-
-	@if(stockItem.tags() != null && !stockItem.tags().isEmpty())
-		<div class="flex flex-wrap gap-1.5">
-			@for(String tag : stockItem.tags())
-				<span class="badge badge-sm badge-outline">${tag}</span>
-			@endfor
-		</div>
-	@endif
-	</div>
 
 	<%-- dataFirstDate 가 없으면 '가장 이른 기간으로'(«) 가 목표를 못 정해 비활성이 된다.
 	     JTE 는 호출 인자 목록 안에 주석을 못 쓴다 - 여기에 적는다. --%>
@@ -375,7 +363,7 @@
 	     평가손익은 주가 추이 캔들의 툴팁에 있다. 시세 봉(OHLC)이 없어 선 차트로 그리는 종목에서만 이 차트를 그대로 둔다. --%>
 	!{boolean holdingsMergedIntoCandles = priceChart != null && !priceChart.isEmpty();}
 	@if(!holdingsMergedIntoCandles)
-	@if(timeSeries != null && !timeSeries.isEmpty() && chartFormatter != null)
+	@if(timeSeries != null && chartFormatter != null && timeSeries.stream().anyMatch(TradeProfitTimeSeriesPoint::holding))
 		<div>
 			<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.item.detail.chart.title")}</h2>
 			@template._components.card(cssClass = "", bodyClass = "p-4 block", body = @`
@@ -455,7 +443,7 @@
 								<td class="text-right amount-value">${String.format("%,d", holding.holdingQuantity())}</td>
 								<td class="text-right amount-value hidden sm:table-cell" data-item-account-average-cost>${holding.averageBuyPrice() != null ? String.format("%,d", StockFormatUtil.displayWon(holding.averageBuyPrice())) : "-"}</td>
 								<td class="text-right amount-value">${String.format("%,d", StockFormatUtil.displayWon(holding.evaluationAmount()))}</td>
-								<td class="text-right amount-value ${StockFormatUtil.amountTone(acctEvalProfit)}">${StockFormatUtil.signedWon(acctEvalProfit)} <span class="text-xs">(${StockFormatUtil.signedPct(acctEvalRatePct, 1)})</span></td>
+								<td class="text-right amount-value ${StockFormatUtil.amountTone(acctEvalProfit)}">${StockFormatUtil.signedWon(acctEvalProfit)} <span class="text-xs max-sm:block">(${StockFormatUtil.signedPct(acctEvalRatePct, 1)})</span></td>
 								<td class="text-right text-base-content/70" style="${StockFormatUtil.weightBarStyle(BigDecimal.valueOf(acctWeightPct))}">${StockFormatUtil.pct(acctWeightPct, 1)}</td>
 							</tr>
 						@endfor
@@ -466,10 +454,13 @@
 		@endif
 	</div>
 
+	<%-- 넓은 화면은 매매 | 배당 나란히(열 수에 맞춰 3:2) - 네 열짜리 배당 표가 1,600px 를 다 썼다(2026-12-23). --%>
+	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 	<%-- 매매 내역 --%>
 	@template.stock.htmx.fragments.detailTradeTable(trades = trades, zone = zone, rangeMode = rangeMode, emptyKey = "stock.item.detail.empty.trades")
 
 	<%-- 배당 내역 --%>
 	@template.stock.htmx.fragments.detailDividendTable(dividends = dividends, zone = zone, rangeMode = rangeMode, emptyKey = "stock.item.detail.empty.dividends")
+	</div>
 @endif
 </div>

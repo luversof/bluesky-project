@@ -37,34 +37,33 @@
 		 (원값 4.543%, 6행 원값 합이 99.9 라 잔차가 가장 큰 이 행이 0.1 올라갔다). 눈에 띄는 폭은 아니지만 같은 줄이 두 수를 말한다.
 		 글자 쪽을 원값으로 되돌리면 합 100.0% 성질이 깨지므로 막대가 글자를 따른다. --%>
 	!{String[] allocationBarColors = {"rgba(99,102,241,0.8)", "rgba(34,197,94,0.8)", "rgba(251,191,36,0.8)", "rgba(239,68,68,0.8)", "rgba(59,130,246,0.8)"};}
-	<div class="space-y-1">
-		<%-- 아주 좁은 화면에서는 막대를 접는다. 종목명(96px) · 비중(44px) · 금액(86px)이 모두 고정폭이라
-		     막대만 줄어드는데, 실측 2026-09-15(320px)에서 4px 까지 눌려 비중을 전혀 못 보여줬다.
-		     값은 옆의 백분율이 그대로 말하므로 정보는 잃지 않는다. --%>
+	<div>
+		<%-- 윗줄 종목명 · 비중, 아랫줄 막대 · 금액. 한 줄에 다 두었을 때는 종목명이 잘리고 막대가 8px 까지 눌렸다(실측 2026-12-23 1280px).
+		     오른쪽 칸 폭을 고정해야 줄마다 막대의 전체 길이가 같아 서로 견줄 수 있다. --%>
 		@for(int allocationRowIndex = 0; allocationRowIndex < allocationRows.size(); allocationRowIndex++)
 			!{AllocationBarRow row = allocationRows.get(allocationRowIndex);}
 			!{String barColor = allocationBarColors[allocationRowIndex % allocationBarColors.length];}
-			<div class="flex flex-wrap items-center justify-between gap-2 text-sm py-1.5 border-b border-base-200 last:border-0">
+			<div class="grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-x-3 gap-y-0.5 text-sm py-1.5 border-b border-base-200 last:border-0">
 				@if(row.stockItemId() != null)
-				<span class="max-w-full min-w-0 w-24 sm:w-28 lg:w-2/5 shrink-0 inline-block tooltip" data-tip="${row.stockItemName()}"><a href="${StockDetailLinkUtil.item(row.stockItemId().toString())}" class="link link-hover truncate block">${row.stockItemName()}</a></span>
+				<a href="${StockDetailLinkUtil.item(row.stockItemId().toString())}" class="link link-hover break-keep wrap-anywhere">${row.stockItemName()}</a>
 				@else
-				<span class="max-w-full min-w-0 w-24 sm:w-28 lg:w-2/5 shrink-0 inline-block tooltip" data-tip="${row.stockItemName()}"><span class="truncate block">${row.stockItemName()}</span></span>
+				<span class="break-keep wrap-anywhere">${row.stockItemName()}</span>
 				@endif
-				<div class="flex-1 min-w-0 h-2 rounded-full bg-base-200 max-[400px]:hidden">
+				<span class="text-xs text-base-content/60 tabular-nums text-right">${allocationShown.get(allocationRowIndex)}</span>
+				<div class="h-2 rounded-full bg-base-200">
 					<div class="h-2 rounded-full" style="width: ${allocationShown.get(allocationRowIndex).replace("%", "")}%; background: ${barColor}"></div>
 				</div>
-				<span class="text-xs text-base-content/60 tabular-nums w-11 text-right shrink-0">${allocationShown.get(allocationRowIndex)}</span>
-				<span class="font-mono font-semibold text-xs amount-value whitespace-nowrap text-right min-w-20 shrink-0 tooltip" data-tip="${StockFormatUtil.fullKrw(row.amount())}">${String.format("%,d", row.amount())}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(row.amount()), visible = String.format("%,d", row.amount()))</span>
+				<span class="tabular-nums font-semibold text-xs amount-value whitespace-nowrap text-right tooltip" data-tip="${StockFormatUtil.fullKrw(row.amount())}">${String.format("%,d", row.amount())}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(row.amount()), visible = String.format("%,d", row.amount()))</span>
 			</div>
 		@endfor
 		@if(othersRow != null)
-			<div class="flex flex-wrap items-center justify-between gap-2 text-sm py-1.5 border-b border-base-200 last:border-0">
-				<span class="max-w-full min-w-0 w-24 sm:w-28 lg:w-2/5 shrink-0 inline-block tooltip" data-tip="${othersRow.stockItemName()}"><span class="truncate text-base-content/60 block">${othersRow.stockItemName()}</span></span>
-				<div class="flex-1 min-w-0 h-2 rounded-full bg-base-200 max-[400px]:hidden">
+			<div class="grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-x-3 gap-y-0.5 text-sm py-1.5 border-b border-base-200 last:border-0">
+				<span class="break-keep wrap-anywhere text-base-content/60">${othersRow.stockItemName()}</span>
+				<span class="text-xs text-base-content/60 tabular-nums text-right">${allocationShown.get(allocationRows.size())}</span>
+				<div class="h-2 rounded-full bg-base-200">
 					<div class="h-2 rounded-full" style="width: ${allocationShown.get(allocationRows.size()).replace("%", "")}%; background: rgba(156,163,175,0.8)"></div>
 				</div>
-				<span class="text-xs text-base-content/60 tabular-nums w-11 text-right shrink-0">${allocationShown.get(allocationRows.size())}</span>
-				<span class="font-mono font-semibold text-xs amount-value whitespace-nowrap text-right min-w-20 shrink-0 tooltip" data-tip="${StockFormatUtil.fullKrw(othersRow.amount())}">${String.format("%,d", othersRow.amount())}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(othersRow.amount()), visible = String.format("%,d", othersRow.amount()))</span>
+				<span class="tabular-nums font-semibold text-xs amount-value whitespace-nowrap text-right tooltip" data-tip="${StockFormatUtil.fullKrw(othersRow.amount())}">${String.format("%,d", othersRow.amount())}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(othersRow.amount()), visible = String.format("%,d", othersRow.amount()))</span>
 			</div>
 		@endif
 	</div>

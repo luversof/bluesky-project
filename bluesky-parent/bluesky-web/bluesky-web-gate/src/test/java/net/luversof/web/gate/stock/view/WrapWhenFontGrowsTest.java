@@ -88,12 +88,9 @@ class WrapWhenFontGrowsTest {
   @Test
   void 비중_막대_행도_줄바꿈을_허용한다() throws IOException {
     String jte = Files.readString(Path.of(ALLOCATION), StandardCharsets.UTF_8);
-    int wrapped = countOf(jte, "flex flex-wrap items-center justify-between gap-2 text-sm");
-    // 줄바꿈이 빠진 행은 "flex items-center ..." 로 남는다(가운데에 flex-wrap 이 없다).
-    int unwrapped = countOf(jte, "\"flex items-center justify-between gap-2 text-sm");
 
-    assertThat(wrapped).as("줄바꿈을 허용한 행").isGreaterThanOrEqualTo(2);
-    assertThat(unwrapped).as("줄바꿈 없이 남은 행").isZero();
+    // 종목 줄(링크 · 글자)과 기타 줄의 이름 세 곳이 모두 줄을 바꾼다.
+    assertThat(countOf(jte, "break-keep wrap-anywhere")).as("줄바꿈을 허용한 이름").isEqualTo(3);
   }
 
   /** 상세의 날짜 입력 두 칸은 붙여 그리되, 한 줄에 안 들어가면 아래로 내려간다. */

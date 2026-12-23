@@ -66,9 +66,7 @@
 
 		<%-- Card 2: 실현손익 --%>
 		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
-				<%-- 이 카드의 값은 거래 기록에 저장된 실현손익의 합이고, 대시보드 누적치는 수수료·세금을
-					 반영해 계산한 값이라 서로 다르다(실측 차 0.11%). 어느 쪽이 틀린 게 아니라
-					 근거가 달라서이므로 무엇을 보고 있는지 알려준다. --%>
+				<%-- 이 카드의 값은 거래 기록에 저장된 실현손익의 합이다. 무엇을 뺀 값인지 알려준다. --%>
 				<div class="text-xs text-base-content/60 mb-1 flex items-center gap-1">
 					<span>${realizedProfitLabel}</span>
 					@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.realized.tooltip.source"))
@@ -84,7 +82,7 @@
 				<div class="text-xs text-base-content/60 mt-1">${sellLabel} ${countMessage.apply(sellCount)}</div>
 				<%-- 전기(직전 같은 길이 · 배당 내역 "전기 대비" 와 같은 구간) 실현 손익 - 이 기간 숫자만으로는 많은지 적은지 몰랐다(2026-10-28). --%>
 				@if(previousRealizedProfit != null && previousStartDate != null && previousEndDate != null)
-				<div class="text-xs text-base-content/60 mt-0.5" data-trade-previous-realized>${MessageUtil.getMessage("stock.dividend.summary.previous.period")} <span class="whitespace-nowrap date-whole">${previousStartDate.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${previousEndDate.toString()}</span> <span class="amount-value ${StockFormatUtil.displayWon(previousRealizedProfit) == 0 ? "" : (StockFormatUtil.displayWon(previousRealizedProfit) > 0 ? "text-profit" : "text-loss")}">${StockFormatUtil.displayWon(previousRealizedProfit) > 0 ? "+" : (StockFormatUtil.displayWon(previousRealizedProfit) < 0 ? "-" : "")}&#8361;${decimalFormat.format(previousRealizedProfit.abs())}</span></div>
+				<div class="text-xs text-base-content/60 mt-0.5" data-trade-previous-realized>${MessageUtil.getMessage("stock.dividend.summary.previous.period")} <span class="whitespace-nowrap date-whole">${previousStartDate.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${previousEndDate.toString()}</span> <span class="whitespace-nowrap amount-value ${StockFormatUtil.displayWon(previousRealizedProfit) == 0 ? "" : (StockFormatUtil.displayWon(previousRealizedProfit) > 0 ? "text-profit" : "text-loss")}">${StockFormatUtil.displayWon(previousRealizedProfit) > 0 ? "+" : (StockFormatUtil.displayWon(previousRealizedProfit) < 0 ? "-" : "")}&#8361;${decimalFormat.format(previousRealizedProfit.abs())}</span></div>
 				@endif
 				@if(previousToDateRealizedProfit != null && previousStartDate != null && previousToDateEndDate != null)
 				<div class="text-xs text-base-content/60 mt-0.5" data-trade-previous-to-date-realized>${MessageUtil.getMessage("stock.compare.previous.to.date")} <span class="whitespace-nowrap date-whole">${previousStartDate.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${previousToDateEndDate.toString()}</span> <span class="amount-value ${StockFormatUtil.displayWon(previousToDateRealizedProfit) == 0 ? "" : (StockFormatUtil.displayWon(previousToDateRealizedProfit) > 0 ? "text-profit" : "text-loss")}">${StockFormatUtil.displayWon(previousToDateRealizedProfit) > 0 ? "+" : (StockFormatUtil.displayWon(previousToDateRealizedProfit) < 0 ? "-" : "")}&#8361;${decimalFormat.format(previousToDateRealizedProfit.abs())}</span></div>

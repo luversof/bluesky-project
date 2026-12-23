@@ -36,6 +36,7 @@ import net.luversof.web.gate.stock.constant.TradeType;
 import net.luversof.web.gate.stock.domain.Account;
 import net.luversof.web.gate.stock.domain.StockItem;
 import net.luversof.web.gate.stock.domain.TradeProfit;
+import net.luversof.web.gate.stock.dto.request.DividendRequest;
 import net.luversof.web.gate.stock.dto.request.TradeProfitRequest;
 import net.luversof.web.gate.stock.dto.request.TradeProfitRequestGroup;
 import net.luversof.web.gate.stock.dto.request.TradeSearchRequest;
@@ -61,6 +62,7 @@ import net.luversof.web.gate.stock.util.StockPageNumberUtil;
 import net.luversof.web.gate.stock.util.StockPageSizeUtil;
 import net.luversof.web.gate.stock.util.StockPriceBasisUtil;
 import net.luversof.web.gate.stock.util.StockZoneUtil;
+import net.luversof.web.gate.stock.util.YearlyProfitFlowUtil;
 
 @Controller
 @RequestMapping(value = "/stock/htmx", produces = MediaType.TEXT_HTML_VALUE)
@@ -942,6 +944,103 @@ public class StockAssetGrowthHtmxController extends StockBaseHtmxController {
         0L,
         "",
         null);
+  }
+
+  /**
+   * 연도별 계좌 · 종목 손익. 조회 기간과 상관없이 전체 연도를 낸다(한 해만 보면 흐름이 안 보인다) - 계좌 · 종목 · 핵심 제외 필터는 화면을 따른다.
+   *
+   * <p>계좌마다 보유를 받아야 해서 본문을 먼저 보이고 뒤이어 부른다.
+   */
+  @BlueskyPreAuthorize
+  @GetMapping("/asset-growth/yearly-flow")
+  public String yearlyFlow(
+      @RequestParam(required = false) List<UUID> accountIdList,
+      @RequestParam(required = false) List<UUID> stockItemIdList,
+      @RequestParam(required = false) String timeZone,
+      @RequestParam(required = false) boolean excludeCore,
+      Model model) {
+    var userId = UserUtil.getUserId();
+    if (userId == null) {
+      return loginRequiredView(model);
+    }
+    ZoneId zone = StockZoneUtil.resolve(timeZone);
+    var accountsFuture =
+        CompletableFuture.supplyAsync(
+            () -> emptyIfNull(accountClient.getAccountsByUserId(userId)), stockRemoteCallExecutor);
+    var stockItemsFuture =
+        CompletableFuture.supplyAsync(
+            () -> emptyIfNull(stockItemClient.getStockItems()), stockRemoteCallExecutor);
+    var tradesFuture =
+        CompletableFuture.supplyAsync(
+            () ->
+                emptyIfNull(
+                    tradeClient.findTrades(
+                        new TradeSearchRequest(userId, null, stockItemIdList, null, null)
+                            .toParams())),
+            stockRemoteCallExecutor);
+    var dividendRequest = new DividendRequest();
+    dividendRequest.setUserId(userId);
+    dividendRequest.setStockItemIdList(stockItemIdList);
+    var dividendsFuture =
+        CompletableFuture.supplyAsync(
+            () -> emptyIfNull(dividendClient.findDividends(dividendRequest.toParams())),
+            stockRemoteCallExecutor);
+
+    Map<UUID, String> accountNames = new LinkedHashMap<>();
+    for (Account account : StockAsyncSupport.join(accountsFuture)) {
+      if (accountIdList == null
+          || accountIdList.isEmpty()
+          || accountIdList.contains(account.id())) {
+        accountNames.put(account.id(), account.name());
+      }
+    }
+    List<TradeResponse> trades = StockAsyncSupport.join(tradesFuture);
+    List<YearlyProfitFlowUtil.Entry> entries = List.of();
+    if (!trades.isEmpty()) {
+      LocalDate today = LocalDate.now(zone);
+      int firstYear =
+          trades.stream()
+              .mapToInt(trade -> StockZoneUtil.recordedDate(trade.tradeDate(), zone).getYear())
+              .min()
+              .getAsInt();
+      List<LocalDate> yearEnds = YearlyProfitFlowUtil.yearEnds(firstYear, today);
+      Map<UUID, CompletableFuture<Map<String, List<HoldingsSnapshotItem>>>> snapshotFutures =
+          new LinkedHashMap<>();
+      for (UUID accountId : accountNames.keySet()) {
+        var params = new org.springframework.util.LinkedMultiValueMap<String, String>();
+        params.add("userId", userId.toString());
+        params.add("accountIdList", accountId.toString());
+        yearEnds.forEach(date -> params.add("dates", date.toString()));
+        params.add("timeZone", zone.getId());
+        emptyIfNull(stockItemIdList).forEach(id -> params.add("stockItemIdList", id.toString()));
+        snapshotFutures.put(
+            accountId,
+            CompletableFuture.supplyAsync(
+                () -> tradeProfitClient.holdingsSnapshotBatch(params), stockRemoteCallExecutor));
+      }
+      Map<UUID, Map<String, List<HoldingsSnapshotItem>>> snapshots = new LinkedHashMap<>();
+      snapshotFutures.forEach((id, future) -> snapshots.put(id, StockAsyncSupport.join(future)));
+      entries =
+          YearlyProfitFlowUtil.entries(
+              yearEnds, snapshots, trades, StockAsyncSupport.join(dividendsFuture), zone);
+    }
+    List<StockItem> stockItems = StockAsyncSupport.join(stockItemsFuture);
+    Set<UUID> hidden =
+        excludeCore ? StockCoreHoldingUtil.coreStockItemIds(stockItems) : Set.<UUID>of();
+    entries =
+        entries.stream()
+            .filter(entry -> accountNames.containsKey(entry.accountId()))
+            .filter(entry -> !hidden.contains(entry.stockItemId()))
+            .toList();
+    Map<UUID, String> stockNames = new LinkedHashMap<>();
+    stockItems.forEach(item -> stockNames.put(item.id(), item.name()));
+    model.addAttribute(
+        "accountFlow",
+        YearlyProfitFlowUtil.flow(entries, YearlyProfitFlowUtil.Entry::accountId, accountNames));
+    model.addAttribute(
+        "stockFlow",
+        YearlyProfitFlowUtil.flow(entries, YearlyProfitFlowUtil.Entry::stockItemId, stockNames));
+    return "stock/htmx/fragments/yearlyProfitFlow";
   }
 
   @GetMapping("/trade-history")

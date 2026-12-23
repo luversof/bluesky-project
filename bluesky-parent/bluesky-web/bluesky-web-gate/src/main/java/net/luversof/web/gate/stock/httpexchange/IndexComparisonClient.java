@@ -10,20 +10,22 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 
-/** 보유 월배당 ETF 와 KOSPI200 총수익의 비교. 값의 뜻은 api-stock 의 IndexComparisonResponse 참고. */
+/** 월배당 ETF 와 KOSPI200 총수익의 비교. 값의 뜻은 api-stock 의 IndexComparisonResponse 참고. */
 @HttpExchange(url = "/api/indexComparison", accept = MediaType.APPLICATION_JSON_VALUE)
 public interface IndexComparisonClient {
 
-  /** 지수 시세가 아직 없으면 asOf 가 null 이다. */
+  /** 지수 시세가 아직 없으면 asOf 가 null 이다. dividends 가 false 면 종목과 지수 모두 배당을 빼고 시세만 견준다. */
   @GetExchange
-  Comparison compare(@RequestParam UUID userId);
+  Comparison compare(@RequestParam UUID userId, @RequestParam boolean dividends);
 
+  /** items 는 보유 종목, others 는 월배당 목록에 있지만 보유하지 않은 종목(money 가 null). */
   record Comparison(
       LocalDate asOf,
       List<YearReturn> indexYears,
       List<Point> indexPoints,
       List<MoneyPoint> moneyPoints,
-      List<Item> items) {}
+      List<Item> items,
+      List<Item> others) {}
 
   record MoneyPoint(LocalDate date, BigDecimal profit, BigDecimal indexProfit) {}
 

@@ -4,6 +4,7 @@
 // 뷰포트 800)이라 브라우저 복원이 81 에 잘리고 htmx 조각(1,383~3,919px)이 채워진 뒤엔 다시 시도하지 않는다.
 // 빌드 산출물(common.js)을 최소 DOM 스텁으로 띄운다.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const noop = () => {};
@@ -81,4 +82,42 @@ test("복원: 저장값 0 이나 사용자가 이미 더 내려간 경우는 건
 	assert.equal(mod.restoreScrollIfTall(0, { scrollHeight: 5000 }, 800, 0, scroll), true);
 	assert.equal(mod.restoreScrollIfTall(300, { scrollHeight: 5000 }, 800, 900, scroll), true, "사용자가 900 까지 내려갔으면 300 으로 되돌리지 않는다");
 	assert.deepEqual(calls, []);
+});
+
+test("뒤로 돌아온 화면: body 가 없는 head 에서 돌아도 멈추지 않고, 오는 중인 조각과 정착한 뒤 늘어난 높이까지 기다려 복원한다", () => {
+	const kept = { performance: globalThis.performance, sessionStorage: globalThis.sessionStorage, setTimeout: globalThis.setTimeout };
+	const set = (name, value) => Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
+	const { body, readyState, querySelector } = document;
+	const calls = [];
+	let grow;
+	try {
+		set("performance", { getEntriesByType: () => [{ type: "back_forward" }] });
+		set("sessionStorage", { getItem: (key) => (key.startsWith("scrollY:") ? "3646" : null), setItem: noop, removeItem: noop });
+		set("setTimeout", () => 0);
+		set("innerHeight", 864);
+		set("scrollY", 0);
+		set("scrollTo", (x, y) => calls.push(y));
+		set("ResizeObserver", class {
+			constructor(callback) { grow = callback; }
+			observe(target) { if (!target) throw new TypeError("parameter 1 is not of type 'Element'."); }
+			disconnect() {}
+		});
+		Object.assign(document, { body: null, readyState: "loading" });
+		new Function(readFileSync(new URL("../../resources/static/js/common.js", import.meta.url), "utf8"))();
+		document.documentElement.scrollHeight = 4495;
+		grow();
+		assert.deepEqual(calls, [], "15px 모자라면 기다린다");
+		document.documentElement.scrollHeight = 4555;
+		document.querySelector = (selector) => (selector === ".htmx-request" ? {} : null);
+		grow();
+		assert.deepEqual(calls, [], "조각이 오는 중이면 기다린다");
+		document.querySelector = () => null;
+		grow();
+		assert.deepEqual(calls, [3646]);
+		grow();
+		assert.deepEqual(calls, [3646, 3646], "복원한 뒤 늘어난 높이에 밀리면 다시 맞춘다");
+	} finally {
+		for (const [name, value] of Object.entries(kept)) set(name, value);
+		Object.assign(document, { body, readyState, querySelector });
+	}
 });

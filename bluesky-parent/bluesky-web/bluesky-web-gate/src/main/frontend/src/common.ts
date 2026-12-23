@@ -375,6 +375,10 @@ document.addEventListener("click", (event) => {
 		} catch (e) {
 			// localStorage 불가 환경에서는 저장 없이 전환만
 		}
+		// 다음 조회는 주소의 뷰를 저장값보다 먼저 따른다(resolveActivityViewForRequest) - 주소를 그대로 두면 기간을 바꿀 때 옛 뷰로 돌아간다.
+		const url = new URL(globalThis.location.href);
+		url.searchParams.set("activityView", mode);
+		globalThis.history.replaceState(globalThis.history.state, "", url);
 		// 서버가 보이는 뷰 하나만 그리므로, 아직 없는 뷰는 받아와야 한다.
 		// (activityView=all 로 3종을 다 받은 경우엔 그대로 즉시 전환된다)
 		if (root.querySelector("#" + ACTIVITY_VIEW_PANEL_ID[mode])) {
@@ -1005,7 +1009,8 @@ document.addEventListener("htmx:beforeSwap", (event: any) => {
 
 // 가로로 넘치는 표 래퍼(.overflow-x-auto)는 키보드로도 스크롤할 수 있어야 한다(axe scrollable-region-focusable).
 // 실제로 넘칠 때만 tabindex="0" 을 준다 - 데스크톱에서 넘치지 않는 표까지 탭 정지가 되면 안 된다.
-// 실측 2026-09-09: 375px 에서 매매·시뮬레이터·종목 상세의 표 래퍼가 걸렸다. 창 크기·조각 교체 때마다 다시 잰다.
+// 실측 2026-09-09: 375px 에서 매매·시뮬레이터·종목 상세의 표 래퍼가 걸렸다. 창 크기·조각 교체 때마다 alignTooltips 가 끝에 부른다 -
+// 먼저 재면 끝 열의 숨은 설명 풍선이 상자 밖으로 나온 폭(62~71px)까지 세어, 넘치지 않는 표에 탭 정지가 남았다(2026-12-23).
 function syncScrollableFocus(root: ParentNode = document) {
 	root.querySelectorAll<HTMLElement>(".overflow-x-auto").forEach((el) => {
 		const scrolls = el.scrollWidth > el.clientWidth + 1;
@@ -1019,13 +1024,6 @@ function syncScrollableFocus(root: ParentNode = document) {
 		}
 	});
 }
-document.addEventListener("DOMContentLoaded", () => syncScrollableFocus());
-document.addEventListener("htmx:afterSettle", () => syncScrollableFocus());
-let scrollFocusTimer: ReturnType<typeof setTimeout> | undefined;
-globalThis.addEventListener("resize", () => {
-	clearTimeout(scrollFocusTimer);
-	scrollFocusTimer = setTimeout(() => syncScrollableFocus(), 150);
-});
 (globalThis as any).__scrollFocusInternals = { syncScrollableFocus, applyPanelTabs, applyActivityView, restorePanelTabs };
 
 // 가로로 스크롤하는 탭 줄(.tabs-scroll, 글자가 안 들어가면 탭을 줄이지 않고 스크롤 - 2026-09-17)에서 지금 탭이 줄 밖에 있으면
@@ -1473,6 +1471,7 @@ function alignTooltips(root: ParentNode = document): number {
 	targets.forEach(resetTooltip);
 	const measured = targets.map((el) => measureTooltip(el, vw));
 	targets.forEach((el, i) => applyTooltip(el, measured[i]));
+	syncScrollableFocus();
 	return targets.length;
 }
 let tooltipAlignTimer: any = null;
@@ -1979,11 +1978,32 @@ globalThis.addEventListener("pagehide", () => saveScrollMemo());
 if (isBackForwardNavigation()) {
 	const savedScrollY = readScrollMemo();
 	if (!restoreScrollIfTall(savedScrollY)) {
+		const inputs = ["wheel", "touchstart", "pointerdown", "keydown"];
+		let restored = false;
+		const stop = () => {
+			document.removeEventListener("htmx:afterSettle", onSettle);
+			inputs.forEach((type) => document.removeEventListener(type, stop));
+			growth.disconnect();
+		};
 		const onSettle = () => {
-			if (restoreScrollIfTall(savedScrollY)) document.removeEventListener("htmx:afterSettle", onSettle);
+			// 오는 중인 조각이 있으면 기다린다. 먼저 복원하면 그 조각이 들어온 만큼 밀린다(2026-12-23, 자산 성장 휴대폰 폭 1,700px).
+			if (document.querySelector(".htmx-request")) return;
+			if (restored) {
+				// 복원한 뒤 위쪽 그래프의 범례가 늘면 그만큼 밀린다 - 잠시만 같은 자리로 되돌린다
+				globalThis.scrollTo(0, savedScrollY);
+			} else if (restoreScrollIfTall(savedScrollY)) {
+				restored = true;
+				if (globalThis.scrollY > savedScrollY + 1) stop();
+				else setTimeout(stop, 2000);
+			}
 		};
 		document.addEventListener("htmx:afterSettle", onSettle);
-		setTimeout(() => document.removeEventListener("htmx:afterSettle", onSettle), 10000);
+		// 사용자가 손을 대면 그 뒤로는 자리를 바꾸지 않는다
+		inputs.forEach((type) => document.addEventListener(type, stop, { passive: true }));
+		// 그래프 범례처럼 정착한 뒤에 늘어나는 높이도 있다. 그만큼 모자라면 다음 정착이 없어 맨 위에 남았다(2026-12-23, 자산 성장 15px).
+		const growth = new ResizeObserver(onSettle);
+		growth.observe(document.documentElement); // head 에서 돌 때는 body 가 아직 없다
+		setTimeout(stop, 10000);
 	}
 }
 (globalThis as any).__scrollRestoreInternals = { scrollMemoKey, saveScrollMemo, readScrollMemo, isBackForwardNavigation, restoreScrollIfTall };
@@ -2581,9 +2601,12 @@ function markCurrentSection(nav: HTMLElement, sections: Element[]): void {
 	let current = 0;
 	// 막대 밑에 붙은 제목(.sticky-card-title)도 지금 구역이다. 막대는 칩이 넘치면 11px 커져 고정값 120 을 넘는다.
 	const line = Math.max(120, nav.getBoundingClientRect().bottom + 8);
-	for (let i = 0; i < sections.length; i++) {
-		const top = sections[i].getBoundingClientRect().top;
-		if (top <= line) current = i;
+	const tops = sections.map((section) => section.getBoundingClientRect().top);
+	// 두 열 화면은 문서 순서와 위아래 순서가 다르다. 막대에 가장 가까운 구역이 지금 구역이다(2026-12-23, 관리 월배당 기준 데이터).
+	for (let i = 0; i < tops.length; i++) if (tops[i] <= line && (tops[current] > line || tops[i] >= tops[current])) current = i;
+	// 나란히 놓인 구역은 높이가 같아 늘 오른쪽이 뽑힌다. 같은 줄이면 방금 고른 구역이 지금 구역이다.
+	for (let i = 0; i < current; i++) {
+		if (location.hash && links[i].href.endsWith(location.hash) && Math.abs(tops[i] - tops[current]) < 4) current = i;
 	}
 	// 페이지 끝의 짧은 구역은 막대 밑까지 올라오지 못한다. 끝에 닿으면 방금 고른 구역, 없으면 마지막 구역이 지금 구역이다.
 	if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
@@ -2636,6 +2659,7 @@ function sectionsContainer(sections: Element[], fallback: Element): Element {
 }
 
 let sectionScrollHandler: (() => void) | null = null;
+let sectionNavTargets: Element[] = [];
 
 /** 구역 막대를 만들어 본문 맨 앞(화면 제목이 있으면 그 아래)에 둔다. 만들었으면 true. */
 function renderSectionNav(): boolean {
@@ -2643,16 +2667,24 @@ function renderSectionNav(): boolean {
 	const tallEnough = (document.body ? document.body.scrollHeight : 0) > viewport * SECTION_NAV_MIN_SCROLL;
 	const main = document.getElementById("mainContent");
 	if (!main) return false;
-	const old = main.querySelector("[data-page-section-nav]");
+	const old = main.querySelector<HTMLElement>("[data-page-section-nav]");
+	const sections = pageSections(main);
+	const label = main.getAttribute("data-section-nav-label") || "Sections";
+	const nav = tallEnough ? buildSectionNav(sections, label) : null;
+	// 칩이 뛰어가는 자리로 센다. 제목으로 세면 카드 안쪽 여백만큼 내려가 있어 뛴 뒤에도 앞 구역이 지금 구역으로 남았다(2026-12-23, 매매 내역)
+	const targets = sections.map(sectionJumpTarget);
+	// 구역이 그대로면 막대도 그대로 둔다. 조각마다 뺐다 끼우면 배치를 두 번 다시 계산해 배당(전체 기간)에서 약 120ms 멈췄고,
+	// 칩에 있던 포커스도 사라졌다(2026-12-23).
+	if (old && nav && old.textContent === nav.textContent && targets.length === sectionNavTargets.length && targets.every((t, i) => t === sectionNavTargets[i])) {
+		markCurrentSection(old, targets);
+		return true;
+	}
 	if (old) old.remove();
 	if (sectionScrollHandler) {
 		window.removeEventListener("scroll", sectionScrollHandler);
 		window.removeEventListener("hashchange", sectionScrollHandler);
 		sectionScrollHandler = null;
 	}
-	const sections = pageSections(main);
-	const label = main.getAttribute("data-section-nav-label") || "Sections";
-	const nav = tallEnough ? buildSectionNav(sections, label) : null;
 	if (!nav) return false;
 	const host = sectionsContainer(sections, main);
 	// 배당 화면은 구역의 공통 조상이 화면 제목까지 담아 막대가 제목 위에 놓였다(2026-12-22)
@@ -2662,8 +2694,9 @@ function renderSectionNav(): boolean {
 	const tabs = titleAt < 0 ? undefined : children[titleAt + 1];
 	const lead = tabs && tabs.querySelector(".tabs a, a.tab") ? tabs : children[titleAt];
 	host.insertBefore(nav, lead ? lead.nextSibling : host.firstChild);
-	markCurrentSection(nav, sections);
-	sectionScrollHandler = () => markCurrentSection(nav, sections);
+	sectionNavTargets = targets;
+	markCurrentSection(nav, targets);
+	sectionScrollHandler = () => markCurrentSection(nav, targets);
 	window.addEventListener("scroll", sectionScrollHandler, { passive: true });
 	// 이미 페이지 끝이면 다른 칩을 눌러도 스크롤이 일어나지 않는다
 	window.addEventListener("hashchange", sectionScrollHandler);
@@ -2778,10 +2811,11 @@ function stickyTitleHeight(title: HTMLElement): number {
 	const top = parseFloat(style.marginTop) || 0;
 	const bottom = parseFloat(style.marginBottom) || 0;
 	const pad = Math.min(8, Math.max(0, bottom));
+	const height = title.offsetHeight + 8 + pad;
 	title.style.setProperty("--sticky-title-mt", top - 8 + "px");
 	title.style.setProperty("--sticky-title-mb", bottom - pad + "px");
 	title.style.setProperty("--sticky-title-pb", pad + "px");
-	return title.offsetHeight + 8 + pad;
+	return height;
 }
 
 /**
@@ -2801,6 +2835,8 @@ function markStickyTables(): void {
 		}
 	});
 	const titles = new Set<Element>();
+	// 모두 잰 다음 한꺼번에 쓴다. 표마다 쓰고 재면 긴 표의 배치를 표 수만큼 다시 계산한다(2026-12-23 매매 전체 기간: 표 둘에 190ms).
+	const writes: (() => void)[] = [];
 	main.querySelectorAll<HTMLTableElement>("table").forEach((table) => {
 		const box = table.parentElement;
 		const head = table.tHead;
@@ -2826,19 +2862,23 @@ function markStickyTables(): void {
 			headRows: head.rows.length,
 			overflows: table.offsetWidth > box.clientWidth + 1,
 		});
-		box.classList.toggle("table-title-sticky", mode !== "none");
-		box.classList.toggle("is-fit", mode === "fit");
-		if (mode === "none") {
-			head.style.transform = "";
-			return;
-		}
+		writes.push(() => {
+			box.classList.toggle("table-title-sticky", mode !== "none");
+			box.classList.toggle("is-fit", mode === "fit");
+			if (mode === "none") head.style.transform = "";
+		});
+		if (mode === "none") return;
 		// 단추가 여러 줄로 접힌 제목 줄은 화면을 너무 가려 붙이지 않는다.
 		const titleHeight = title && !titleClipped ? stickyTitleHeight(title) : 0;
 		const stickTitle = titleHeight > 0 && titleHeight <= 88;
 		if (stickTitle) titles.add(title!);
-		box.style.setProperty("--sticky-title-height", (stickTitle ? titleHeight : 0) + "px");
-		box.style.setProperty("--sticky-thead-height", head.offsetHeight + "px");
+		const headHeight = head.offsetHeight;
+		writes.push(() => {
+			box.style.setProperty("--sticky-title-height", (stickTitle ? titleHeight : 0) + "px");
+			box.style.setProperty("--sticky-thead-height", headHeight + "px");
+		});
 	});
+	writes.forEach((write) => write());
 	main.querySelectorAll(".sticky-card-title").forEach((el) => {
 		if (!titles.has(el)) el.classList.remove("sticky-card-title");
 	});

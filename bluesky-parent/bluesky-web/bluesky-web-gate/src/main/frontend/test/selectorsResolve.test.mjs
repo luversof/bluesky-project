@@ -65,7 +65,9 @@ const templateBlob = walk(JTE, ".jte")
 function definedInTemplates(name) {
 	if (name.startsWith("data-")) return templateBlob.includes(name);
 	return (
-		templateBlob.includes(`id="${name}"`) || templateBlob.includes(`id = "${name}"`)
+		templateBlob.includes(`id="${name}"`) || templateBlob.includes(`id = "${name}"`) ||
+		// 컴포넌트에 넘기는 id(legendId = "donutLegend")
+		templateBlob.includes(`Id = "${name}"`)
 	);
 }
 

@@ -13,11 +13,10 @@ import org.junit.jupiter.api.Test;
 /**
  * 실현손익 두 표는 어떤 기준의 값인지 적어야 한다.
  *
- * <p>두 표의 열은 매도원가 · 매도 금액 · 실현손익 · 수익률이라 빼서 맞춰 보게 되는데, {@code 매도금액 - 매도원가} 는 실현손익이 되지 않는다. 실측
- * 2026-09-11(전체 기간): 종목별 37 행 <b>전부</b> 차이가 그 종목의 거래세와 정확히 같았고, 합은 N 로 화면의 거래세와 일치했다 (수수료 N 은 빠지지
- * 않는다). 예: 한 종목 N − N = N 인데 실현손익은 138,569,333, 차이 N = 그 종목의 거래세.
+ * <p>두 표의 열은 매도원가 · 매도 금액 · 실현손익 · 수익률이라 빼서 맞춰 보게 되는데, {@code 매도금액 - 매도원가} 는 실현손익이 되지 않는다. 차이는 거래세와
+ * 매도 수수료다(실측 2026-12-23: 매도 56 건 전부 2 원 이내. 2026-10 까지 가져온 기록은 거래세만 뺀 값이었다).
  *
- * <p>표에 거래세 열이 없어 화면에서 검산할 수 없으므로 기준을 한 줄로 적는다. 값은 그대로 둔다 &mdash; 증권사 기록값을 쓰는 것은 이 화면의 규약이고, 다른
+ * <p>표에 두 열이 없어 화면에서 검산할 수 없으므로 기준을 한 줄로 적는다. 값은 그대로 둔다 &mdash; 증권사 기록값을 쓰는 것은 이 화면의 규약이고, 다른
  * 화면(연도별 매매)은 이미 거래세 열을 따로 보여 준다.
  */
 class RealizedBasisNoteTest {
@@ -63,11 +62,11 @@ class RealizedBasisNoteTest {
     Properties en = messages("src/main/resources/uiMessage.properties");
 
     assertThat(ko.getProperty("stock.realized.basis.note"))
-        .as("무엇이 빠졌는지(거래세) 와 무엇이 안 빠졌는지(수수료) 를 모두 말해야 한다")
-        .contains("거래세")
-        .contains("수수료");
+        .as("무엇이 빠졌는지(거래세 · 매도 수수료) 와 무엇이 안 빠졌는지(살 때 낸 수수료) 를 모두 말해야 한다")
+        .contains("거래세 · 매도 수수료를 뺀")
+        .contains("살 때 낸 수수료는 빠지지 않");
     assertThat(en.getProperty("stock.realized.basis.note"))
-        .contains("transaction tax")
-        .contains("Fees");
+        .contains("transaction tax and selling fees")
+        .contains("Buying fees are not deducted");
   }
 }

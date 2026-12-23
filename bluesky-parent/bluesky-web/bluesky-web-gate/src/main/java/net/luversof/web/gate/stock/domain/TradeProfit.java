@@ -1,5 +1,7 @@
 package net.luversof.web.gate.stock.domain;
 
+import static net.luversof.web.gate.stock.util.StockAmountUtil.nz;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -113,6 +115,23 @@ public record TradeProfit(
         totalProfitNet,
         currentPriceDate,
         null);
+  }
+
+  /** 이 행에서 판 것의 원가. 식은 {@link #soldCost(BigDecimal, BigDecimal, BigDecimal, BigDecimal)}. */
+  public BigDecimal soldCost() {
+    return soldCost(totalSellAmount, totalSellTax, totalSellFee, realizedProfit);
+  }
+
+  /**
+   * 판 것의 원가 = 매도 금액 - 거래세 - 매도 수수료 - 기록된 실현 손익. 기록된 실현 손익이 이미 뺀 것을 여기서 빼지 않으면 원가가 그만큼 부풀고 수익률이 낮게
+   * 나온다.
+   *
+   * <p>2026-10 까지 가져온 기록은 거래세만 뺀 값이었는데 그 뒤 기록은 매도 수수료까지 뺀 값이다(실측 2026-12-23: 매도 56 건 전부 이 식과 2 원
+   * 이내, 합계 오차 0 원). api-stock 의 {@code costOfGoodsSold} 와 같은 식이다.
+   */
+  public static BigDecimal soldCost(
+      BigDecimal sellAmount, BigDecimal sellTax, BigDecimal sellFee, BigDecimal realizedProfit) {
+    return nz(sellAmount).subtract(nz(sellTax)).subtract(nz(sellFee)).subtract(nz(realizedProfit));
   }
 
   // --- 팩토리 메서드 ---

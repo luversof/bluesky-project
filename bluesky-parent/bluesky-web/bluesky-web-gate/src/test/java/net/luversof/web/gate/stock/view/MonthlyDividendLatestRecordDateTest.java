@@ -200,7 +200,7 @@ class MonthlyDividendLatestRecordDateTest {
             java.text.MessageFormat.format(
                 MessageUtil.getMessage(
                     "stock.page.dividend.monthly.reference.profile.latest.record.date.days.ago"),
-                "13"))
+                13))
         .doesNotContain("badge-warning");
     String oldCell = cell(html, "2026-08-15");
     assertThat(oldCell)
@@ -259,7 +259,7 @@ class MonthlyDividendLatestRecordDateTest {
             java.text.MessageFormat.format(
                 MessageUtil.getMessage(
                     "stock.page.dividend.monthly.reference.profile.latest.record.date.days.ahead"),
-                "2"))
+                2))
         .doesNotContain("-2");
     assertThat(cell(html, TODAY.toString()))
         .contains(

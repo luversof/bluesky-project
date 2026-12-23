@@ -41,8 +41,7 @@
 	String selectionCountTemplate = MessageUtil.getMessage("stock.analytics.selection.count");
 	String selectionClearLabel = MessageUtil.getMessage("stock.analytics.selection.clear");
 	// 두 표의 열은 매도원가·매도금액·실현손익·수익률인데, 매도금액 - 매도원가 는 실현손익이 되지 않는다.
-	// 실측 2026-09-11(전체 기간): 차이가 종목 37 행 전부 그 종목의 거래세와 정확히 같았고 합은 N 이다
-	// (수수료 100,671 은 빠지지 않는다). 화면에 거래세 열이 없어 빼서 맞춰 볼 수 없으므로 기준을 적어 둔다.
+	// 차이는 거래세와 매도 수수료다. 화면에 두 열이 없어 빼서 맞춰 볼 수 없으므로 기준을 적어 둔다.
 	String realizedBasisNote = MessageUtil.getMessage("stock.realized.basis.note");
 	String totalLabel = MessageUtil.getMessage("common.label.total");
 	// 합계 줄. 같은 화면의 연도별/월별 매매 표와 상세 목록은 이미 tfoot 합계를 보여 주는데 이 두 표만 없었다
@@ -55,17 +54,18 @@
 	BigDecimal accTotalSoldCost = accRows.stream().map(r -> zeroIfNull.apply(r.soldCost())).reduce(BigDecimal.ZERO, BigDecimal::add);
 	BigDecimal accTotalSell = accRows.stream().map(r -> zeroIfNull.apply(r.sellAmount())).reduce(BigDecimal.ZERO, BigDecimal::add);
 	BigDecimal accTotalNet = accRows.stream().map(r -> zeroIfNull.apply(r.realizedNet())).reduce(BigDecimal.ZERO, BigDecimal::add);
-	BigDecimal stockTotalSoldCost = stockRows.stream()
-		.map(i -> zeroIfNull.apply(i.totalSellAmount()).subtract(zeroIfNull.apply(i.totalSellTax())).subtract(zeroIfNull.apply(i.realizedProfit())))
-		.reduce(BigDecimal.ZERO, BigDecimal::add);
+	BigDecimal stockTotalSoldCost = stockRows.stream().map(TradeProfit::soldCost).reduce(BigDecimal.ZERO, BigDecimal::add);
 	BigDecimal stockTotalSell = stockRows.stream().map(i -> zeroIfNull.apply(i.totalSellAmount())).reduce(BigDecimal.ZERO, BigDecimal::add);
 	BigDecimal stockTotalNet = stockRows.stream().map(i -> zeroIfNull.apply(i.realizedProfit())).reduce(BigDecimal.ZERO, BigDecimal::add);
 }
 
+	<%-- 넓은 화면은 두 표를 나란히 - 다섯 열짜리 표가 한 줄을 다 쓰면 이름과 금액 사이가 600px 넘게 벌어졌다(2026-12-23).
+	     종목이 많은 기간('전체' 40여 종목)은 계좌 표 아래가 길게 비어 위아래로 둔다. --%>
+	<div class="grid grid-cols-[minmax(0,1fr)] gap-x-4 ${stockRows.size() <= 12 ? "2xl:grid-cols-2" : ""}">
 	@if(accountRealizedList != null && !accountRealizedList.isEmpty())
 	<%-- 계좌별 실현손익 --%>
 	<div class="mb-4" data-trade-realized-section>
-		<h2 data-page-section>${byAccountSectionLabel}</h2>
+		<h2 class="mb-2" data-page-section>${byAccountSectionLabel}</h2>
 		<div class="selection-reveal"><div>
 		<div class="rounded-box border border-info/15 bg-info/5 px-4 py-3 mb-3"
 			 data-trade-realized-summary
@@ -82,19 +82,19 @@
 			<div class="mt-3 grid gap-3 sm:grid-cols-4">
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${soldCostLabel}</div>
-					<div class="mt-1 font-mono font-semibold amount-value" data-trade-realized-sel-sold-cost>0</div>
+					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-sold-cost>0</div>
 				</div>
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${sellAmountLabel}</div>
-					<div class="mt-1 font-mono font-semibold amount-value" data-trade-realized-sel-sell>0</div>
+					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-sell>0</div>
 				</div>
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${realizedProfitLabel}</div>
-					<div class="mt-1 font-mono font-semibold amount-value" data-trade-realized-sel-net>0</div>
+					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-net>0</div>
 				</div>
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${returnRateLabel}</div>
-					<div class="mt-1 font-mono font-semibold tooltip" data-trade-realized-sel-rate data-tip="${rateNoneLabel}"><span aria-hidden="true">-</span><span class="sr-only">${rateNoneLabel}</span></div>
+					<div class="mt-1 tabular-nums font-semibold tooltip" data-trade-realized-sel-rate data-tip="${rateNoneLabel}"><span aria-hidden="true">-</span><span class="sr-only">${rateNoneLabel}</span></div>
 				</div>
 			</div>
 		</div>
@@ -193,19 +193,19 @@
 			<div class="mt-3 grid gap-3 sm:grid-cols-4">
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${soldCostLabel}</div>
-					<div class="mt-1 font-mono font-semibold amount-value" data-trade-realized-sel-sold-cost>0</div>
+					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-sold-cost>0</div>
 				</div>
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${sellAmountLabel}</div>
-					<div class="mt-1 font-mono font-semibold amount-value" data-trade-realized-sel-sell>0</div>
+					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-sell>0</div>
 				</div>
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${realizedProfitLabel}</div>
-					<div class="mt-1 font-mono font-semibold amount-value" data-trade-realized-sel-net>0</div>
+					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-net>0</div>
 				</div>
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${returnRateLabel}</div>
-					<div class="mt-1 font-mono font-semibold tooltip" data-trade-realized-sel-rate data-tip="${rateNoneLabel}"><span aria-hidden="true">-</span><span class="sr-only">${rateNoneLabel}</span></div>
+					<div class="mt-1 tabular-nums font-semibold tooltip" data-trade-realized-sel-rate data-tip="${rateNoneLabel}"><span aria-hidden="true">-</span><span class="sr-only">${rateNoneLabel}</span></div>
 				</div>
 			</div>
 		</div>
@@ -220,11 +220,7 @@
 				@for(TradeProfit item : stockRealizedList)
 					<%-- 실현손익은 거래에 기록된 값(증권사 기준)으로 통일한다. 계좌별 표·헤드라인·거래목록과 같은 기준이라야 합이 맞는다. --%>
 					!{BigDecimal itemNet = item.realizedProfit() != null ? item.realizedProfit() : BigDecimal.ZERO;}
-					<%-- 매도 원가 = 매도금액 - 증권거래세 - 기록된 실현손익. 기록된 실현손익은 증권사가 세금까지
-						 뺀 뒤의 값이라 세금을 빼지 않으면 원가가 부풀고, 아래 선택 합계의 수익률(net/soldCost)도
-						 그만큼 낮게 나온다. 계좌별 표와 같은 식을 쓴다. --%>
-					!{BigDecimal itemSellTax = item.totalSellTax() != null ? item.totalSellTax() : BigDecimal.ZERO;}
-					!{BigDecimal itemSoldCost = item.totalSellAmount() != null ? item.totalSellAmount().subtract(itemSellTax).subtract(itemNet) : BigDecimal.ZERO;}
+					!{BigDecimal itemSoldCost = item.soldCost();}
 					!{boolean itemHasRate = itemSoldCost.compareTo(BigDecimal.ZERO) > 0;}
 					!{double itemRate = itemHasRate ? itemNet.doubleValue() / itemSoldCost.doubleValue() * 100 : 0.0;}
 					<tr class="cursor-pointer"
@@ -268,6 +264,7 @@
 		@template._components.emptyState(message = MessageUtil.getMessage("stock.realized.empty.by.stock"), boxed = true, padding = "py-6", action = widenRangeAction ? @`@template._components.ui.widenRangeButton()` : null)
 	</div>
 	@endif
+	</div>
 
 	<script nonce="${CspNonceHolder.getNonce()}">
 	(function() {

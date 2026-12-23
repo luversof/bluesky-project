@@ -187,11 +187,7 @@
 			title = buyConcentrationTitle,
 			canvasId = "tradeDonutChart",
 			legendId = "tradeDonutLegend",
-			titleId = "tradeDonutTitle",
-			metricProfitId = "tradeDonutMetricProfit",
-			metricBuyId = "tradeDonutMetricBuy",
-			tabStockId = "tradeDonutTabStock",
-			tabAccountId = "tradeDonutTabAccount"
+			titleId = "tradeDonutTitle"
 		)
 
 		@template.stock.htmx.fragments.components.barShell(
@@ -252,29 +248,16 @@
 
 		window.tradeMonthlyChartInst = null;
 		window.tradeDonutChartInst = null;
-		window.currentMetric = 'buy';
-		window.currentGroupBy = 'stock';
 
-		window.switchTradeDonut = function(metric, groupBy) {
-			if (metric) window.currentMetric = metric;
-			if (groupBy) window.currentGroupBy = groupBy;
-			var elProfit = document.getElementById('tradeDonutMetricProfit');
-			var elBuy = document.getElementById('tradeDonutMetricBuy');
-			var elStock = document.getElementById('tradeDonutTabStock');
-			var elAccount = document.getElementById('tradeDonutTabAccount');
-			if (elProfit) elProfit.classList.toggle('tab-active', window.currentMetric === 'profit');
-			if (elBuy) elBuy.classList.toggle('tab-active', window.currentMetric === 'buy');
-			if (elStock) elStock.classList.toggle('tab-active', window.currentGroupBy === 'stock');
-			if (elAccount) elAccount.classList.toggle('tab-active', window.currentGroupBy === 'account');
-
+		window.switchTradeDonut = function() {
 			window.ensureStockCharts(function() {
 				if (!window.StockCharts) return;
 				window.tradeDonutChartInst = window.StockCharts.initDonutFromData(tradeData, {
 					canvasId: 'tradeDonutChart',
 					legendId: 'tradeDonutLegend',
 					titleId: 'tradeDonutTitle',
-					metric: window.currentMetric,
-					groupBy: window.currentGroupBy,
+					metric: window.stockViewChoice('tradeDonutMetric', 'buy'),
+					groupBy: window.stockViewChoice('tradeDonutGroup', 'stock'),
 					tooltipId: 'tradeDonutTooltipEl'
 				}, window.tradeDonutChartInst);
 			});
@@ -284,14 +267,7 @@
 			window.ensureStockCharts(function() {
 				if (!window.StockCharts) return;
 				window.tradeMonthlyChartInst = window.StockCharts.initMonthlyFromData(tradeData, 'tradeMonthlyChart', window.tradeMonthlyChartInst);
-				window.tradeDonutChartInst = window.StockCharts.initDonutFromData(tradeData, {
-					canvasId: 'tradeDonutChart',
-					legendId: 'tradeDonutLegend',
-					titleId: 'tradeDonutTitle',
-					metric: window.currentMetric,
-					groupBy: window.currentGroupBy,
-					tooltipId: 'tradeDonutTooltipEl'
-				}, window.tradeDonutChartInst);
+				window.switchTradeDonut();
 			});
 		}
 
@@ -334,14 +310,6 @@
 			fit(window.tradeMonthlyChartInst);
 			fit(window.tradeDonutChartInst);
 		}, 200);
-
-		const detail = document.getElementById('tradeDetailSection');
-		if (detail) {
-			const arrow = detail.querySelector('.detail-arrow');
-			detail.addEventListener('toggle', function() {
-				if (arrow) arrow.style.transform = detail.open ? 'rotate(90deg)' : '';
-			});
-		}
 
 	})();
 	</script>

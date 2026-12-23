@@ -1,5 +1,6 @@
 @import net.luversof.web.gate.util.CspNonceHolder
 @import java.time.LocalDate
+@import net.luversof.web.gate.stock.util.StockPeriodTextUtil
 @import io.github.luversof.boot.context.support.MessageUtil
 
 @param String pickerName
@@ -41,6 +42,11 @@
 	String oneYearCompactLabel = MessageUtil.getMessage("stock.range.one.year.compact");
 	String threeYearsCompactLabel = MessageUtil.getMessage("stock.range.three.years.compact");
 	String allCompactLabel = MessageUtil.getMessage("stock.label.period.all.compact");
+	// "3개월" 처럼 길이가 이름인 단추를 고르면 단추가 이미 말한다. 전체 · 올해 · 직접 고른 기간만 날짜 뒤에 길이를 적는다.
+	boolean lengthInButton = rangeMode != null && rangeMode.matches("\\d+");
+	String rangeLength = lengthInButton ? "" : startDate != null || endDate != null
+		? StockPeriodTextUtil.between(startDate, endDate)
+		: StockPeriodTextUtil.between(coveredStartDate, coveredEndDate == null ? null : coveredEndDate.plusDays(1));
 	boolean useCompactEnglishLabels = "en".equalsIgnoreCase(org.springframework.context.i18n.LocaleContextHolder.getLocale().getLanguage());
 }
 
@@ -64,14 +70,14 @@
 		<span class="badge badge-sm font-medium text-base-content/80 ml-1 badge-outline" data-range-text>
 			<%-- 배지는 flex 라 글자 · 날짜 상자가 따로 놓이면 줄을 못 바꾼다(실측 2026-09-30 320px/200%: 391px 로 문서 111px 넘침).
 			     한 상자에 담아 flex 칸을 하나로 - 그 안에서 물결표 앞뒤로 줄이 바뀌고 날짜는 한 덩어리로 남는다. --%>
-			<span class="min-w-0"><span class="whitespace-nowrap date-whole">${startDate != null ? startDate.toString() : "?"}</span> ~ <span class="whitespace-nowrap date-whole">${endDate != null ? endDate.minusDays(1).toString() : "?"}</span></span>
+			<span class="min-w-0"><span class="whitespace-nowrap date-whole">${startDate != null ? startDate.toString() : "?"}</span> ~ <span class="whitespace-nowrap date-whole">${endDate != null ? endDate.minusDays(1).toString() : "?"}</span>@if(!rangeLength.isEmpty()) · <span class="whitespace-nowrap" data-range-length>${rangeLength}</span>@endif</span>
 		</span>
 	@elseif(showRangeText && (coveredStartDate != null || coveredEndDate != null))
 		<%-- '전체' 는 날짜를 안 보내므로 위 배지가 그릴 값이 없다. 그렇다고 비워 두면 그 구간이 몇 년치인지
 			 화면 어디에서도 알 수 없다(종목마다 첫 거래일이 다르다). 조회된 자료의 구간을 대신 적되,
 			 기간 필터로 오해하지 않게 '전체' 라고 앞에 붙인다. --%>
 		<span class="badge badge-sm font-medium text-base-content/60 ml-1 badge-outline" data-covered-range>
-			<span class="min-w-0">${allLabel} · <span class="whitespace-nowrap date-whole">${coveredStartDate != null ? coveredStartDate.toString() : "?"}</span> ~ <span class="whitespace-nowrap date-whole">${coveredEndDate != null ? coveredEndDate.toString() : "?"}</span></span>
+			<span class="min-w-0">${allLabel} · <span class="whitespace-nowrap date-whole">${coveredStartDate != null ? coveredStartDate.toString() : "?"}</span> ~ <span class="whitespace-nowrap date-whole">${coveredEndDate != null ? coveredEndDate.toString() : "?"}</span>@if(!rangeLength.isEmpty()) · <span class="whitespace-nowrap" data-range-length>${rangeLength}</span>@endif</span>
 		</span>
 	@endif
 </div>

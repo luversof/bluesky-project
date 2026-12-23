@@ -12,7 +12,7 @@ public final class StockIndexComparisonLabelUtil {
   public static String period(int months) {
     return months > 12 && months % 12 == 0
         ? StockViewSupport.msg("stock.indexComparison.years", String.valueOf(months / 12))
-        : StockViewSupport.msg("stock.indexComparison.months", String.valueOf(months));
+        : StockViewSupport.msg("stock.indexComparison.months", months);
   }
 
   public static String kind(String kind) {

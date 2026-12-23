@@ -53,6 +53,26 @@ class StockFormatUtilTest {
     assertThat(StockFormatUtil.compactKrw(-2_310_000, EN)).isEqualTo("-2.3M");
   }
 
+  /** 연도별 표의 좁은 칸: 1 억부터는 억 단위 소수 둘째 자리로 줄이고, 그 밑은 만 단위 그대로. */
+  @Test
+  void 짧은_부호_금액은_1억부터_소수로_줄인다() {
+    try {
+      org.springframework.context.i18n.LocaleContextHolder.setLocale(KO);
+      assertThat(shortSigned(431_362_381)).isEqualTo("+4.31억");
+      assertThat(shortSigned(-176_115_056)).isEqualTo("-1.76억");
+      assertThat(shortSigned(41_684_620)).isEqualTo("+4,168만");
+      assertThat(shortSigned(0)).isEqualTo("0");
+      org.springframework.context.i18n.LocaleContextHolder.setLocale(EN);
+      assertThat(shortSigned(431_362_381)).isEqualTo("+431.4M");
+    } finally {
+      org.springframework.context.i18n.LocaleContextHolder.resetLocaleContext();
+    }
+  }
+
+  private static String shortSigned(long won) {
+    return StockFormatUtil.shortSignedKrw(java.math.BigDecimal.valueOf(won));
+  }
+
   /** 끝자리가 0 이면 소수점을 떼어 1.0B 대신 1B 로 쓴다. */
   @Test
   void 영어_표기는_끝의_0을_떼어낸다() {

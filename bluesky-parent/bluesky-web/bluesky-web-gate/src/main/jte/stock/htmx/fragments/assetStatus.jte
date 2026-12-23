@@ -81,10 +81,6 @@
 	// (실측 2026-09-10: 11 열 최소폭 1,063px, 1340px 부터 넘침 0).
 	String holdingPeriodLabel = MessageUtil.getMessage("stock.asset.status.col.holding.period");
 	String holdingPeriodUnknownLabel = MessageUtil.getMessage("stock.asset.status.col.holding.period.unknown");
-	String holdingYearsPattern = MessageUtil.getMessage("stock.asset.status.cell.holding.years");
-	String holdingYearsOnlyPattern = MessageUtil.getMessage("stock.asset.status.cell.holding.years.only");
-	String holdingMonthsPattern = MessageUtil.getMessage("stock.asset.status.cell.holding.months");
-	String holdingDaysPattern = MessageUtil.getMessage("stock.asset.status.cell.holding.days");
 	String holdingSincePattern = MessageUtil.getMessage("stock.asset.status.cell.holding.since");
 	String annualizedNameLabel = MessageUtil.getMessage("stock.asset.status.cell.annualized.name");
 	String annualizedPattern = MessageUtil.getMessage("stock.asset.status.cell.annualized");
@@ -145,7 +141,7 @@
 		</div>
 		@if(accountTotalMap != null && !accountTotalMap.isEmpty())
 			<div class="mb-3 flex flex-col gap-3">
-				<p class="text-xs text-base-content/60">${accountSelectionHelpLabel}</p>
+				<p class="text-xs text-base-content/60 print:hidden">${accountSelectionHelpLabel}</p>
 				<div class="selection-reveal"><div>
 				<div class="rounded-box border border-secondary/15 bg-secondary/5 px-4 py-3"
 					 data-asset-status-account-selection-summary
@@ -162,29 +158,29 @@
 					<div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${buyAmountLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value" data-account-selection-buy-amount>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-buy-amount>0</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${evaluationAmountLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value text-principal" data-account-selection-evaluation-amount>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value text-principal" data-account-selection-evaluation-amount>0</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${evaluationProfitLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value" data-account-selection-evaluation-profit>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-evaluation-profit>0</div>
 							<div class="text-xs text-base-content/60" data-account-selection-profit-rate>(0.0%)</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${principalLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value" data-account-selection-principal>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-principal>0</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${principalReturnLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value" data-account-selection-principal-return>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-principal-return>0</div>
 							<div class="text-xs text-base-content/60" data-account-selection-principal-return-rate>(0.0%)</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${weightLabel}</div>
-							<div class="mt-1 font-mono font-semibold" data-account-selection-weight>0.0%</div>
+							<div class="mt-1 tabular-nums font-semibold" data-account-selection-weight>0.0%</div>
 						</div>
 					</div>
 				</div>
@@ -250,12 +246,14 @@
 						data-weight="${accountWeightPct.toPlainString()}"
 						data-detail-row-id="${detailRowId}">
 						<th scope="row">
+							<%-- 넓은 화면에서는 버튼을 이름 옆에 둔다 - 아래에 두면 줄마다 15px 씩 높아진다. --%>
+							<div class="min-[1440px]:flex min-[1440px]:items-center min-[1440px]:gap-2">
 							<div class="font-semibold"><a href="${StockDetailLinkUtil.account(entry.getKey() != null ? entry.getKey().toString() : "")}" class="link link-hover">${entry.getValue().accountName()}</a></div>
 							@if(holdings.isEmpty())
 								<div class="text-xs text-base-content/60">${noHoldingsLabel}</div>
 							@else
 								<button type="button"
-										class="btn btn-xs h-auto min-h-6 px-1 mt-1 text-xs text-base-content/60 hover:text-base-content btn-outline"
+										class="btn btn-xs h-auto min-h-6 px-1 mt-1 min-[1440px]:mt-0 text-xs text-base-content/60 hover:text-base-content btn-outline"
 										data-account-detail-toggle="${detailRowId}"
 										aria-controls="${detailRowId}"
 										aria-expanded="false"
@@ -269,6 +267,7 @@
 									<span data-icon class="opacity-85">▼</span>
 								</button>
 							@endif
+							</div>
 						</th>
 						<td class="text-right amount-value text-base-content/60">
 							${String.format("%,d", StockFormatUtil.displayWon(buyAmount))}
@@ -349,11 +348,14 @@
 														<%-- 금액만 가린다 - 수익률(%)은 금액 숨김에도 보여야 한다(사용자 요청 2026-09-23). --%>
 														<td class="text-right font-semibold ${StockFormatUtil.amountTone(holding.evaluationProfit())}">
 															<span class="amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(holding.evaluationProfit()))}</span>
-															<span class="text-xs">(${StockFormatUtil.signedPct(holding.evaluationProfitRatePct() != null ? holding.evaluationProfitRatePct().doubleValue() : 0.0, 1)})</span>
+															<span class="text-xs print:block">(${StockFormatUtil.signedPct(holding.evaluationProfitRatePct() != null ? holding.evaluationProfitRatePct().doubleValue() : 0.0, 1)})</span>
 														</td>
 														<td class="text-right hidden xl:table-cell print:table-cell">
-															<div class="text-xs text-base-content/70">${accountWeightLabel} ${holdingWeightLabelById.getOrDefault(holding.stockItemId(), StockFormatUtil.pct(holding.accountWeightPct() != null ? holding.accountWeightPct().doubleValue() : 0.0, 1))}</div>
-															<div class="text-xs text-base-content/60">${totalWeightLabel} ${StockFormatUtil.pct(holding.totalWeightPct() != null ? holding.totalWeightPct().doubleValue() : 0.0, 1)}</div>
+															<%-- 넓은 화면에서는 두 비중을 한 줄에 둔다. 종이와 좁은 화면은 두 줄. --%>
+															<div class="min-[1440px]:flex min-[1440px]:justify-end min-[1440px]:gap-2 print:block">
+																<div class="whitespace-nowrap date-whole text-xs text-base-content/70">${accountWeightLabel} ${holdingWeightLabelById.getOrDefault(holding.stockItemId(), StockFormatUtil.pct(holding.accountWeightPct() != null ? holding.accountWeightPct().doubleValue() : 0.0, 1))}</div>
+																<div class="whitespace-nowrap date-whole text-xs text-base-content/60">${totalWeightLabel} ${StockFormatUtil.pct(holding.totalWeightPct() != null ? holding.totalWeightPct().doubleValue() : 0.0, 1)}</div>
+															</div>
 														</td>
 													</tr>
 												@endfor
@@ -414,7 +416,7 @@
 		<h2 class="mb-3" data-page-section="${stockSectionTitle}">${stockSectionTitle} <span class="text-xs font-normal text-base-content/60">(${allAccountsLabel})</span></h2>
 		@if(stockAggregated != null && !stockAggregated.isEmpty())
 			<div class="mb-3 flex flex-col gap-3">
-				<p class="text-xs text-base-content/60">${stockSelectionHelpLabel}</p>
+				<p class="text-xs text-base-content/60 print:hidden">${stockSelectionHelpLabel}</p>
 				<%-- 이 표에는 보유 중인 종목만 나온다. 실현손익·배당을 열로 넣으면서 밝히지 않으면
 					 합계를 전체 누적으로 오해한다(실측 2026-09-03: 이미 다 판 34 종목에
 					 실현 N · 배당 N 이 더 있다). --%>
@@ -438,35 +440,35 @@
 					<div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${buyAmountLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value" data-selection-buy-amount>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-selection-buy-amount>0</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${evaluationAmountLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value text-principal" data-selection-evaluation-amount>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value text-principal" data-selection-evaluation-amount>0</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${evaluationProfitLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value" data-selection-evaluation-profit>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-selection-evaluation-profit>0</div>
 							<div class="text-xs text-base-content/60" data-selection-profit-rate>(0.0%)</div>
 						</div>
 						<%-- 표의 열과 같은 차례로 실현손익 · 누적 배당 · 합산 손익(사용자 요청 2026-10-27). 값은 행의 data-realized-profit ·
 						     data-dividend-total · data-combined-profit 을 더한다 - 합산 손익 = 평가손익 + 실현손익 + 배당(행마다 서버가 낸 값의 합). --%>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${realizedProfitLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value" data-selection-realized-profit>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-selection-realized-profit>0</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${dividendTotalLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value text-dividend" data-selection-dividend-total>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value text-dividend" data-selection-dividend-total>0</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${combinedProfitLabel}</div>
-							<div class="mt-1 font-mono font-semibold amount-value" data-selection-combined-profit>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-selection-combined-profit>0</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${stockSelectionWeightLabel}</div>
 							<%-- 비중은 금액이 아니라 비율이다 - 금액 숨김에도 보인다(사용자 결정 2026-09-23, 계좌 쪽 선택 합산과 같게). --%>
-							<div class="mt-1 font-mono font-semibold" data-selection-weight>0.0%</div>
+							<div class="mt-1 tabular-nums font-semibold" data-selection-weight>0.0%</div>
 						</div>
 					</div>
 				</div>
@@ -503,7 +505,7 @@
 			<table class="table data-table w-full print-dense" data-sortable-table data-asset-status-stock-table aria-label="${stockSectionTitle}">
 				<thead>
 					<tr>
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "stockName", sortType = "text", label = stockNameLabel, cellClass = "max-sm:px-1.5 max-sm:text-xs", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "stockName", sortType = "text", label = stockNameLabel, cellClass = "max-sm:px-1.5 max-sm:text-xs min-[1440px]:min-w-48", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						<%-- 보유 기간은 종목 이름 다음에 온다 - "이 종목을 언제부터 들고 있나" 는 이름 바로 옆에서 읽힌다.
 						     정렬 값은 행의 data-holding-days(일수)다. '6년 6개월' 같은 표시 문자열로 정렬하면 6개월이 6년보다 뒤에 온다. --%>
 						<th scope="col" class="hidden xl:table-cell">
@@ -559,14 +561,7 @@
 							!{String stockDetailRowId = "asset-status-stock-detail-" + (item.stockItemId() != null ? item.stockItemId().toString() : "stock");}
 							!{String stockRowName = item.stockItemName() != null ? item.stockItemName() : "";}
 							!{var holdingReturn = StockHoldingReturnUtil.of(firstBuyDate, holdingBasisDate, cashFlowsByStockItem == null ? null : cashFlowsByStockItem.get(item.stockItemId()), item.evaluationAmount(), item.evaluationProfit(), breakdown.dividendTotal());}
-							!{String holdingPeriodText = !holdingReturn.hasPeriod() ? ""
-								: (holdingReturn.daysOnly()
-									? MessageFormat.format(holdingDaysPattern, String.valueOf(holdingReturn.holdingDays()))
-									: (holdingReturn.years() == 0
-										? MessageFormat.format(holdingMonthsPattern, String.valueOf(holdingReturn.months()))
-										: (holdingReturn.months() == 0
-											? MessageFormat.format(holdingYearsOnlyPattern, String.valueOf(holdingReturn.years()))
-											: MessageFormat.format(holdingYearsPattern, String.valueOf(holdingReturn.years()), String.valueOf(holdingReturn.months())))));}
+							!{String holdingPeriodText = holdingReturn.periodText();}
 							<%-- 배당 상쇄율은 평가손익이 마이너스일 때만 뜻이 있다 - 덮을 것이 없으면 적지 않는다. --%>
 							!{String coverageText = holdingReturn.coveragePct() == null || breakdown.dividendTotal().signum() <= 0 ? ""
 								: (holdingReturn.coveragePct() >= 100 ? coverageAllLabel : MessageFormat.format(coveragePattern, String.valueOf(holdingReturn.coveragePct())));}
@@ -605,7 +600,7 @@
 									<%-- 계좌 표의 "보유 종목 보기" 와 같은 모양 · 같은 여닫기(assetStatus.ts). 이름에 종목을 넣는다 - 줄마다 같은 글자면 버튼끼리 갈리지 않는다. --%>
 									@if(!holdingAccounts.isEmpty())
 										<button type="button"
-												class="btn btn-xs h-auto min-h-6 max-w-full whitespace-normal text-left px-1 mt-1 text-xs font-normal text-base-content/60 hover:text-base-content btn-outline"
+												class="btn btn-xs h-auto min-h-6 max-w-full whitespace-normal min-[1440px]:whitespace-nowrap text-left px-1 mt-1 text-xs font-normal text-base-content/60 hover:text-base-content btn-outline"
 												data-stock-detail-toggle="${stockDetailRowId}"
 												aria-controls="${stockDetailRowId}"
 												aria-expanded="false"
@@ -647,7 +642,8 @@
 								</td>
 								<td class="text-right font-semibold hidden sm:table-cell print:table-cell ${StockFormatUtil.amountTone(item.evaluationProfit())}">
 									<span class="amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(item.evaluationProfit()))}</span>
-									<span class="text-xs">(${StockFormatUtil.signedPct(evalProfitRate.doubleValue(), 1)})</span>
+									<%-- 비율은 계좌 표처럼 늘 아랫줄에 둔다 - 옆에 두면 칸이 넓어져 1536px 에서 종목명이 세 줄로 눌렸고, 줄마다 옆 · 아래가 섞였다. --%>
+									<div class="text-xs">(${StockFormatUtil.signedPct(evalProfitRate.doubleValue(), 1)})</div>
 								@if(!coverageText.isEmpty())
 									<%-- 배당이 이 평가손실의 얼마를 덮었나. 자산 현황에 따로 있던 카드가 막대 두 개로 말하던 값인데, 막대는 줄 안에서 정규화돼 늘 한쪽이 100%였다(=배지와 같은 말). --%>
 									<div class="text-xs font-normal text-dividend break-keep" data-dividend-coverage data-coverage-pct="${holdingReturn.coveragePct()}">${coverageText}</div>
@@ -718,11 +714,14 @@
 																<%-- 금액만 가린다 - 수익률(%)은 금액 숨김에도 보여야 한다(사용자 요청 2026-09-23). --%>
 																<td class="text-right font-semibold max-sm:px-1 max-sm:text-xs ${StockFormatUtil.amountTone(holdingAccount.evaluationProfit())}">
 																	<span class="amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(holdingAccount.evaluationProfit()))}</span>
-																	<span class="text-xs">(${StockFormatUtil.signedPct(holdingAccount.evaluationProfitRatePct() != null ? holdingAccount.evaluationProfitRatePct().doubleValue() : 0.0, 1)})</span>
+																	<span class="text-xs print:block">(${StockFormatUtil.signedPct(holdingAccount.evaluationProfitRatePct() != null ? holdingAccount.evaluationProfitRatePct().doubleValue() : 0.0, 1)})</span>
 																</td>
 																<td class="text-right hidden xl:table-cell print:table-cell">
-																	<div class="text-xs text-base-content/70">${stockWeightInStockLabel} ${accountShareShown.get(accountIndex)}</div>
-																	<div class="text-xs text-base-content/60">${totalWeightLabel} ${StockFormatUtil.pct(holdingAccount.totalWeightPct() != null ? holdingAccount.totalWeightPct().doubleValue() : 0.0, 1)}</div>
+																	<%-- 넓은 화면에서는 두 비중을 한 줄에 둔다. 종이와 좁은 화면은 두 줄. --%>
+																	<div class="min-[1440px]:flex min-[1440px]:justify-end min-[1440px]:gap-2 print:block">
+																		<div class="whitespace-nowrap date-whole text-xs text-base-content/70">${stockWeightInStockLabel} ${accountShareShown.get(accountIndex)}</div>
+																		<div class="whitespace-nowrap date-whole text-xs text-base-content/60">${totalWeightLabel} ${StockFormatUtil.pct(holdingAccount.totalWeightPct() != null ? holdingAccount.totalWeightPct().doubleValue() : 0.0, 1)}</div>
+																	</div>
 																</td>
 															</tr>
 														@endfor
@@ -747,7 +746,7 @@
 						<td class="text-right hidden sm:table-cell print:table-cell amount-value text-base-content/60">${String.format("%,d", StockFormatUtil.displayWon(totalStockBuyAmount))}</td>
 						<td class="hidden lg:table-cell print:table-cell print:portrait:hidden"></td>
 						<td class="text-right amount-value text-principal max-sm:px-1 max-sm:text-xs">${String.format("%,d", StockFormatUtil.displayWon(totalEvaluationAmount))}</td>
-						<td class="text-right font-semibold amount-value hidden sm:table-cell print:table-cell ${StockFormatUtil.amountTone(totalEvaluationProfit)}">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(totalEvaluationProfit))}</td>
+						<td class="text-right font-semibold amount-value hidden sm:table-cell print:table-cell ${StockFormatUtil.amountTone(totalEvaluationProfit)}">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(totalEvaluationProfit))}<div class="text-xs">(${StockFormatUtil.signedPct(StockAssetStatusUtil.ratePct(totalEvaluationProfit, totalStockBuyAmount), 1)})</div></td>
 						<td class="text-right hidden min-[1440px]:table-cell print:table-cell ${StockFormatUtil.amountTone(stockProfitBreakdownTotal.realizedProfit())}"><span class="amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(stockProfitBreakdownTotal.realizedProfit()))}</span></td>
 						<td class="text-right hidden min-[1440px]:table-cell print:table-cell"><span class="amount-value text-dividend">${String.format("%,d", StockFormatUtil.displayWon(stockProfitBreakdownTotal.dividendTotal()))}</span></td>
 						<td class="text-right font-semibold max-sm:px-1 max-sm:text-xs ${StockFormatUtil.amountTone(stockProfitBreakdownTotal.combinedProfit())}">@template.stock.htmx.fragments.components.totalProfitCell(breakdown = stockProfitBreakdownTotal)</td>

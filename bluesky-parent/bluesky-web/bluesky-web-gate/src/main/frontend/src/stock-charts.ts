@@ -4,6 +4,7 @@ declare const Chart: any;
 interface StockChartsAPI {
 	/** 지수(원값)를 고른 칸 = 0% 로 맞춘 등락률(검증용). */
 	rebasedValues?: (values: (number | null)[], from: number, to: number) => number[];
+	periodLength?: (from: string, to: string, locale: string) => string;
 	/** 선 끝 이름표를 겹치지 않게 벌린 세로 자리(검증용). */
 	spreadLabels?: (ys: number[], gap: number, top: number, bottom: number) => number[];
 	/** Chart.js 전역 애니메이션 기본값을 다시 적용한다(검증·재초기화용). */
@@ -52,6 +53,7 @@ interface StockChartsAPI {
 	formatCompactNumber?: (value: any) => string;
 	moneyTick?: (value: any, index?: number, ticks?: { value: number }[]) => string;
 	extremeGapText?: (lastV: number, extreme: number) => string;
+	canvasFont?: (px: number, weight?: string) => string;
 	extremeLabelText?: (isMax: boolean, label: string, extreme: number, lastV: number, gapAmount: boolean) => string;
 	candleBuckets?: (series: any, maxCandles?: number) => any;
 	splitTooltipLine?: (line: string) => string[];
@@ -180,9 +182,23 @@ function areaStyle(color: string, fill: any = "origin", extra?: any) {
 /** 막대 두께 상한. 36 은 11px 글자 옆에서 뭉툭했다(2026-12-03 실측: 월별 12~13 칸이 25px) - 12px 이 글자와 균형이 맞다. */
 const BAR_MAX_THICKNESS = 12;
 
+/**
+ * 나란한 막대(매수 | 매도)가 칸에서 차지하는 비율. 두께 상한만 두면 칸이 넓을 때 막대는 그대로인데 자리만 벌어져
+ * 짝이 안 맞아 보이고, 한 달만 고르면 막대가 눈금에서 벗어나 섰다(2026-12-23, 1536px) - 막대가 꽉 차는 만큼만 쓴다.
+ */
+function barGroupShare(ctx: any): number {
+	const chart = ctx.chart;
+	const slots = chart.data.labels ? chart.data.labels.length : 0;
+	// 묶이지 않은 막대(두 칸 차트 · 실현 손익)는 혼자 칸 가운데에 선다
+	if (!chart.chartArea || !slots || (ctx.dataset && ctx.dataset.grouped === false)) return 0.8;
+	const bars = chart.data.datasets.filter((d: any, i: number) => d.grouped !== false && chart.isDatasetVisible(i)).length;
+	const length = chart.options.indexAxis === "y" ? chart.chartArea.height : chart.chartArea.width;
+	return Math.min(0.8, (bars * BAR_MAX_THICKNESS) / 0.9 / (length / slots));
+}
+
 /** 막대. 둥근 모서리 2 · 두께 상한 BAR_MAX_THICKNESS(쌓은 막대도 같은 2 - 칸마다 둥글어진다). */
 function barStyle(color: any, extra?: any) {
-	return Object.assign({ backgroundColor: color, borderRadius: 2, maxBarThickness: BAR_MAX_THICKNESS }, extra || {});
+	return Object.assign({ backgroundColor: color, borderRadius: 2, maxBarThickness: BAR_MAX_THICKNESS, categoryPercentage: barGroupShare }, extra || {});
 }
 
 /** 이보다 좁은 그래프는 간략하게 그린다(휴대폰은 300px 안팎). 화면 폭이 아니라 그래프 폭이라 PC 의 좁은 카드에도 맞는다. */
@@ -248,7 +264,7 @@ function xAxisStyle(extra?: any) {
 }
 
 /** 세로축: 가로 격자만 옅게, 축선 · 눈금 막대 없음. 눈금 수는 Chart.js 가 높이로 정한다 - 6 개로 묶었더니 간격이 2억 -> 5억으로 벌어져 위가 비었다(2026-12-02).
- * 낮은 그래프(240px 이하)는 8 개로, 좁은 그래프만 6 개로 묶고 축 제목(세로로 눕힌 글자)을 뺀다 - 300px 폭에서 제목이 그림 폭을 먹었다. */
+ * 낮은 그래프(300px 이하)는 8 개로, 좁은 그래프만 6 개로 묶고 축 제목(세로로 눕힌 글자)을 뺀다 - 300px 폭에서 제목이 그림 폭을 먹었다. */
 function yAxisStyle(extra?: any) {
 	const e = extra || {};
 	const title = e.title && e.title.display
@@ -261,8 +277,8 @@ function yAxisStyle(extra?: any) {
 			{ font: { size: 11 }, padding: 8, maxTicksLimit: (ctx: any) => {
 				const chart = ctx && ctx.chart;
 				if (isCompactChart(chart)) return 6;
-				// 활동 내역 실현 손익(240px)에 눈금 11 줄이 붙어 빽빽했다. 6 개면 시뮬레이터 축이 ±6억 -> ±10억으로 벌어진다(2026-12-22)
-				return chart && chart.height <= 240 ? 8 : 11;
+				// 활동 내역 실현 손익(240 ~ 251px)에 눈금 11 줄이 붙어 빽빽했다. 6 개면 시뮬레이터 축이 ±6억 -> ±10억으로 벌어진다(2026-12-22)
+				return chart && chart.height <= 300 ? 8 : 11;
 			} },
 			e.ticks || {},
 		),
@@ -298,6 +314,8 @@ function legendStyle(extra?: any) {
 							pointStyle: type === "line" ? "line" : "rectRounded",
 							fillStyle: solid,
 							strokeStyle: type === "line" ? solid : item.strokeStyle,
+							// 점 모양 범례는 Chart.js 가 점선을 넘겨주지 않아 실선과 같아 보인다
+							lineDash: type === "line" && ds.borderDash?.length ? [4, 2] : [],
 						});
 					});
 				},
@@ -857,7 +875,7 @@ const sliceLabelPlugin = {
 		if (!total) return;
 		const ctx = chart.ctx;
 		ctx.save();
-		ctx.font = "600 12px " + getComputedStyle(document.body).fontFamily;
+		ctx.font = canvasFont(12, "600");
 		ctx.textAlign = "center";
 		ctx.textBaseline = "middle";
 		ctx.fillStyle = "#fff";
@@ -946,7 +964,8 @@ StockCharts.donutLegendHtml = donutLegendHtml;
 
 interface SeriesChartData {
 	labels: string[];
-	series: { label: string; values: any[]; type: "bar" | "line"; dashed?: boolean; color?: number; colors?: number[] }[];
+	/** off: 견줄 수 있지만 처음에는 꺼 두는 계열. 범례의 접힌 목록에 들어가고, 켠 것은 이 브라우저가 기억한다(appendSeriesLegend). */
+	series: { label: string; values: any[]; type: "bar" | "line"; dashed?: boolean; off?: boolean; color?: number; colors?: number[] }[];
 	/** 막대끼리 쌓기(선은 따로). */
 	stacked?: boolean;
 	/** 값이 % - 축 · 툴팁. */
@@ -979,19 +998,44 @@ function rebasedValues(values: (number | null)[], from: number, to: number): num
 }
 StockCharts.rebasedValues = rebasedValues;
 
+/** 두 날(yyyy-MM-dd) 사이를 "1년 2개월 3일" 로. 날짜가 아닌 칸 이름이면 빈 글자. */
+function periodLength(from: string, to: string, locale: string): string {
+	const [a, b] = [from, to].map((day) => new Date(day + "T00:00:00Z"));
+	if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return "";
+	let months = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth();
+	let days = b.getUTCDate() - a.getUTCDate();
+	if (days < 0) {
+		months--;
+		// 1월 31일 + 1개월은 2월 말일이다 - 그 달의 끝을 넘겨 빼지 않는다
+		const monthEnd = new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), 0)).getUTCDate();
+		days = b.getUTCDate() + Math.max(0, monthEnd - a.getUTCDate());
+	}
+	return ([[Math.floor(months / 12), "year"], [months % 12, "month"], [days, "day"]] as [number, string][])
+		.filter(([n]) => n > 0)
+		.map(([n, unit]) => new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "long" } as any).format(n))
+		.join(" ");
+}
+StockCharts.periodLength = periodLength;
+
 /**
  * 그래프 아래 기간 막대: 왼쪽 손잡이 = 0% 로 맞출 날, 오른쪽 = 끝 날. 끌면 모든 선이 그날 0% 에서 다시 출발하고, 범례에 끝 값이 붙는다.
- * 글자는 canvas 의 data-range-from · -to(손잡이 이름) · -title(제목, {0} = 고른 날) · -missing(빠진 계열 안내, {0} = 이름들)로 받는다.
- * 같은 구역(section)의 [data-range-start="칸 이름"] 단추는 그 칸 ~ 끝으로 옮기는 지름길이다.
+ * 두 날짜 사이에는 고른 기간의 길이를 적는다.
+ * 글자는 canvas 의 data-range-from · -to(손잡이 이름) · -title(제목, {0} = 고른 날) · -missing(켰는데 빠진 계열 안내, {0} = 이름들) ·
+ * -since(값이 늦게 시작하는 계열의 범례, {0} = 첫날)로 받는다.
+ * 같은 구역(section)의 [data-range-start="칸 이름"] 단추는 그 칸 ~ 끝으로 옮기는 지름길이고, [data-range-common] 단추는 켜 둔 계열이 모두
+ * 값을 가진 첫 칸 ~ 끝으로 옮긴다 - 눌러 둔 채 계열을 켜고 끄면 따라간다.
  */
-function appendRangeBar(box: Element, canvas: HTMLCanvasElement, chart: any, data: SeriesChartData): void {
+function appendRangeBar(box: Element, canvas: HTMLCanvasElement, chart: any, data: SeriesChartData, names: HTMLButtonElement[]): void {
 	const text = canvas.dataset;
 	const last = data.labels.length - 1;
 	const section = canvas.closest("section");
 	const heading = section?.querySelector("h2");
 	const shortcuts = Array.from(section?.querySelectorAll<HTMLElement>("[data-range-start]") ?? []);
-	const names = Array.from(box.nextElementSibling?.querySelectorAll<HTMLButtonElement>("button:not(.series-legend-all)") ?? []);
-	const percent = new Intl.NumberFormat(resolveLocale().replace("_", "-"), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+	const common = section?.querySelector<HTMLElement>("[data-range-common]");
+	const locale = resolveLocale().replace("_", "-");
+	const percent = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+	const firsts = data.series.map((x) => x.values.findIndex((v) => v != null));
+	const commonStart = () => Math.min(Math.max(...firsts.filter((_, i) => chart.isDatasetVisible(i)), 0), last - RANGE_MIN_STEPS);
 
 	const bar = document.createElement("div");
 	bar.className = "range-bar";
@@ -1012,6 +1056,8 @@ function appendRangeBar(box: Element, canvas: HTMLCanvasElement, chart: any, dat
 		dates.append(date);
 		return { input, show: (day: string) => { input.setAttribute("aria-valuetext", day); date.textContent = `${name} ${day}`; } };
 	});
+	const length = document.createElement("strong");
+	dates.insertBefore(length, dates.lastElementChild);
 	const values = names.map((button) => button.appendChild(document.createElement("span")));
 
 	const show = (start: number, end: number) => {
@@ -1019,6 +1065,7 @@ function appendRangeBar(box: Element, canvas: HTMLCanvasElement, chart: any, dat
 		to.input.value = String(end);
 		from.show(data.labels[start]);
 		to.show(data.labels[end]);
+		length.textContent = periodLength(data.labels[start], data.labels[end], locale);
 		track.style.setProperty("--from", String(start / last));
 		track.style.setProperty("--to", String(end / last));
 		// 둘이 오른쪽 끝에 모이면 위에 놓인 끝 손잡이가 시작 손잡이를 덮어 되돌릴 수 없다
@@ -1028,34 +1075,52 @@ function appendRangeBar(box: Element, canvas: HTMLCanvasElement, chart: any, dat
 		data.series.forEach((x, i) => {
 			const points = rebasedValues(x.values, start, end);
 			chart.data.datasets[i].data = points;
-			names[i].hidden = !points.length;
-			if (!points.length) absent.push(x.label);
+			if (!points.length && chart.isDatasetVisible(i)) absent.push(x.label);
 			const change = points[points.length - 1];
-			values[i].textContent = (change > 0 ? "+" : "") + percent.format(change ?? 0) + "%";
+			values[i].textContent = points.length
+				? (change > 0 ? "+" : "") + percent.format(change) + "%"
+				: (text.rangeSince || "").replace("{0}", data.labels[firsts[i]] ?? "");
 		});
 		missing.hidden = !absent.length;
 		missing.textContent = (text.rangeMissing || "").replace("{0}", absent.join(", "));
 		const title = (text.rangeTitle || "").replace("{0}", data.labels[start]);
 		if (heading && title) heading.textContent = title;
 		if (title) canvas.setAttribute("aria-label", title);
-		shortcuts.forEach((button) => {
-			const on = end === last && button.dataset.rangeStart === data.labels[start];
+		const press = (button: HTMLElement, on: boolean) => {
 			button.setAttribute("aria-pressed", String(on));
 			button.classList.toggle("btn-primary", on);
 			button.classList.toggle("btn-outline", !on);
-		});
+		};
+		shortcuts.forEach((button) => press(button, end === last && button.dataset.rangeStart === data.labels[start]));
+		if (common) press(common, end === last && start === commonStart());
 	};
 	const move = (start: number, end: number) => {
 		show(start, end);
 		// 첫 등장 애니메이션이 도는 중이면 옛 값으로 끝난다
 		chart.stop();
 		chart.update("none");
+		rememberChart("session", "chartRange", text.chartKeep, {
+			from: data.labels[start],
+			to: end === last ? null : data.labels[end],
+			common: common?.getAttribute("aria-pressed") === "true",
+		});
 	};
 	from.input.addEventListener("input", () => move(Math.min(Number(from.input.value), Number(to.input.value) - RANGE_MIN_STEPS), Number(to.input.value)));
 	to.input.addEventListener("input", () => move(Number(from.input.value), Math.max(Number(to.input.value), Number(from.input.value) + RANGE_MIN_STEPS)));
 	shortcuts.forEach((button) => button.addEventListener("click", () => move(data.labels.indexOf(button.dataset.rangeStart!), last)));
+	common?.addEventListener("click", () => move(commonStart(), last));
+	// 범례 단추의 처리기가 먼저 켜고 끈 뒤 여기로 올라온다
+	box.nextElementSibling?.addEventListener("click", () => {
+		if (common?.getAttribute("aria-pressed") === "true") move(commonStart(), last);
+		else show(Number(from.input.value), Number(to.input.value));
+	});
 	box.after(bar);
-	show(data.labels.indexOf(data.rebase!), last);
+	const kept = recallChart("session", "chartRange", text.chartKeep);
+	const end = kept?.to ? data.labels.indexOf(kept.to) : last;
+	const start = kept?.common ? commonStart() : data.labels.indexOf(kept?.from);
+	// 배당을 뺀 지수처럼 자료가 늦게 시작하면 골랐던 날이 없다 - 처음 기간으로 연다
+	if (start >= 0 && end - start >= RANGE_MIN_STEPS) move(start, end);
+	else show(data.labels.indexOf(data.rebase!), last);
 }
 
 /** 선에 올리면 그 선만 또렷하게 두고 나머지를 흐리게 그린다 - 선이 여럿이면 색만으로는 어느 종목인지 가리기 어렵다. */
@@ -1074,13 +1139,17 @@ const focusLinePlugin = {
  * 계열이 많은 차트의 범례를 그림 밖에 단추로 둔다. 그림 안 범례는 좁은 화면에서 네 개만 남기고 잘려(COMPACT_LEGEND_ITEMS)
  * 어느 선이 무엇인지 알 수 없고, 넓은 화면에서도 그래프 자리를 먹는다. 누르면 켜고 끄고, 올리면 그 계열을 또렷하게 한다.
  * canvas 에 data-legend-none · data-legend-all 을 주면 한 번에 끄고 켜는 단추가 붙는다 - 첫 계열(기준)은 남겨, 아홉 중 하나만 견줄 때 일곱 번 끄지 않는다.
+ * off 계열은 data-legend-more 이름의 접힌 목록에 둔다. 한 번에 켜는 단추는 이 계열을 켜지 않는다.
  */
-function appendSeriesLegend(box: Element, chart: any, text: DOMStringMap): void {
+function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, text: DOMStringMap): HTMLButtonElement[] {
 	while (box.nextElementSibling?.matches(".series-legend, .range-bar")) box.nextElementSibling.remove();
 	const legend = document.createElement("div");
 	legend.className = "series-legend";
 	const all = document.createElement("button");
 	const items: HTMLButtonElement[] = [];
+	const more = document.createElement("details");
+	more.className = "series-legend-more";
+	more.appendChild(document.createElement("summary")).textContent = text.legendMore ?? "";
 	const show = (i: number, on: boolean) => {
 		chart.setDatasetVisibility(i, on);
 		items[i].setAttribute("aria-pressed", String(on));
@@ -1088,16 +1157,22 @@ function appendSeriesLegend(box: Element, chart: any, text: DOMStringMap): void 
 	const othersShown = () => items.some((_, i) => i > 0 && chart.isDatasetVisible(i));
 	const redraw = () => {
 		all.textContent = (othersShown() ? text.legendNone : text.legendAll) ?? "";
+		rememberChart("local", "chartPicked", text.chartKeep, data.series.filter((x, i) => x.off && chart.isDatasetVisible(i)).map((x) => x.label));
+		rememberChart("session", "chartHidden", text.chartKeep, data.series.filter((x, i) => !x.off && !chart.isDatasetVisible(i)).map((x) => x.label));
 		chart.setActiveElements([]);
 		chart.update();
 	};
 	chart.data.datasets.forEach((ds: any, i: number) => {
 		const button = document.createElement("button");
 		button.type = "button";
-		button.setAttribute("aria-pressed", "true");
+		const shown = chart.isDatasetVisible(i);
+		const { off, dashed, color } = data.series[i];
+		const ink = paletteColor(color ?? i);
+		button.setAttribute("aria-pressed", String(shown));
+		if (off && shown) more.open = true;
 		const swatch = document.createElement("span");
 		swatch.className = ds.type === "line" ? "series-legend-line" : "series-legend-box";
-		swatch.style.backgroundColor = ds.borderColor;
+		swatch.style.background = dashed ? `repeating-linear-gradient(90deg, ${ink} 0 4px, transparent 4px 6px)` : ink;
 		button.append(swatch, ds.label);
 		button.addEventListener("click", () => {
 			show(i, !chart.isDatasetVisible(i));
@@ -1110,20 +1185,42 @@ function appendSeriesLegend(box: Element, chart: any, text: DOMStringMap): void 
 		button.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") focus(true); });
 		button.addEventListener("pointerleave", () => focus(false));
 		items.push(button);
-		legend.appendChild(button);
+		(off ? more : legend).appendChild(button);
 	});
+	if (data.series.some((x) => x.off)) legend.appendChild(more);
 	if (text.legendNone) {
 		all.type = "button";
 		all.className = "series-legend-all";
-		all.textContent = text.legendNone;
+		all.textContent = (othersShown() ? text.legendNone : text.legendAll) ?? "";
 		all.addEventListener("click", () => {
 			const on = !othersShown();
-			items.forEach((_, i) => i > 0 && show(i, on));
+			items.forEach((_, i) => i > 0 && !(on && data.series[i].off) && show(i, on));
 			redraw();
 		});
 		legend.prepend(all);
 	}
 	box.after(legend);
+	return items;
+}
+
+/**
+ * 고른 선과 기간을 canvas 의 data-chart-keep 이름으로 기억한다. local 은 다음에 열어도(골라 넣은 비교 대상), session 은 이 탭에서만
+ * (끈 선 · 기간 - 배당 포함/제외처럼 화면을 새로 여는 단추를 눌러도 보던 그대로).
+ */
+function recallChart(store: "local" | "session", name: string, key?: string): any {
+	try {
+		return key ? JSON.parse((globalThis as any)[store + "Storage"].getItem(name + ":" + key)) : null;
+	} catch (e) {
+		return null;
+	}
+}
+
+function rememberChart(store: "local" | "session", name: string, key: string | undefined, value: unknown): void {
+	try {
+		if (key) (globalThis as any)[store + "Storage"].setItem(name + ":" + key, JSON.stringify(value));
+	} catch (e) {
+		// 저장이 막혀도 켜고 끄기는 된다
+	}
 }
 
 /** 이름표의 세로 자리: 높은 순서를 지키며 서로 gap 이상 떨어뜨리고 top ~ bottom 안에 둔다. */
@@ -1151,15 +1248,17 @@ const END_LABEL_GAP = 14;
 const endLabelPlugin = {
 	id: "endLabel",
 	font(chart: any, bold = false) {
-		chart.ctx.font = `${bold ? "bold " : ""}11px ${(window as any).Chart?.defaults?.font?.family ?? "sans-serif"}`;
+		chart.ctx.font = canvasFont(11, bold ? "bold" : "");
 	},
-	name(chart: any, label: string) {
-		return isCompactChart(chart) ? label.slice(label.indexOf(" ") + 1) : label;
+	name(chart: any, label: string, i: number) {
+		// 첫 계열(기준)의 첫 낱말은 운용사가 아니다 - 빼면 "KOSPI 200" 이 "200" 이 된다
+		return i && isCompactChart(chart) ? label.slice(label.indexOf(" ") + 1) : label;
 	},
 	beforeLayout(chart: any) {
 		chart.ctx.save();
 		this.font(chart, true);
-		const longest = Math.max(...chart.data.datasets.map((ds: any) => chart.ctx.measureText(this.name(chart, ds.label) + " +000.0%").width));
+		const longest = Math.max(...chart.data.datasets.map((ds: any, i: number) =>
+			chart.isDatasetVisible(i) ? chart.ctx.measureText(this.name(chart, ds.label, i) + " +000.0%").width : 0));
 		chart.ctx.restore();
 		// 값 자릿수가 바뀌어도 그림 폭이 흔들리지 않게 가장 넓은 값으로 자리를 잡는다
 		chart.options.layout.padding = { right: Math.min(Math.ceil(longest) + 22, Math.round(chart.width * 0.38)) };
@@ -1190,7 +1289,7 @@ const endLabelPlugin = {
 			// 첫 계열은 견주는 기준이다
 			this.font(chart, i === 0 || focused);
 			const room = chart.width - x - ctx.measureText(text).width;
-			let name = this.name(chart, ds.label);
+			let name = this.name(chart, ds.label, i);
 			if (ctx.measureText(name).width > room) {
 				while (name && ctx.measureText(name + "\u2026").width > room) name = name.slice(0, -1);
 				name += "\u2026";
@@ -1218,6 +1317,8 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 	const split = data.lower !== undefined;
 	const start = data.rebase ? data.labels.indexOf(data.rebase) : 0;
 	const onlyLines = data.series.every((x) => x.type === "line");
+	const picked: string[] = recallChart("local", "chartPicked", canvas.dataset?.chartKeep) ?? [];
+	const switchedOff: string[] = recallChart("session", "chartHidden", canvas.dataset?.chartKeep) ?? [];
 	const legendBox = data.rebase || data.series.length > COMPACT_LEGEND_ITEMS ? canvas.closest(".chart-box") : null;
 	const valueTicks = { callback: (v: number, _i: number, ticks: { value: number }[]) => (data.percent ? v + "%" : moneyTick(v, _i, ticks)) };
 	const scales: Record<string, any> = data.horizontal ? {
@@ -1265,7 +1366,8 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 			stacked: !!data.stacked,
 			min: floorMin,
 			beginAtZero: floorMin === undefined && (data.zero || !onlyLines),
-			ticks: valueTicks,
+			// 위 칸은 전체 높이의 3/5 다. 그대로 두면 눈금을 넘치게 만든 뒤 하나씩 건너뛰어, 손실이 섞이면 0 이 빠졌다(가계부 통계, 2026-12-23)
+			ticks: split ? { ...valueTicks, maxTicksLimit: 6 } : valueTicks,
 		}),
 	};
 	const chart = new Chart(canvas, {
@@ -1278,9 +1380,11 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 				return Object.assign(line ? {} : barStyle(color), {
 					type: line ? "line" : "bar",
 					label: x.label,
+					hidden: x.off ? !picked.includes(x.label) : switchedOff.includes(x.label),
 					data: data.rebase ? rebasedValues(x.values, start, data.labels.length - 1) : x.values,
 					backgroundColor: x.colors ? x.colors.map(paletteColor) : color,
-					borderColor: color,
+					// 막대는 공통 테두리(applyChartTheme)를 따른다 - 선 색을 주면 테마를 바꾼 뒤에만 회색이 되고, 막대마다 색이 다르면(colors) 테두리만 딴 색이었다
+					borderColor: line ? color : undefined,
 					borderDash: x.dashed ? [6, 4] : undefined,
 					// 점이 촘촘하면 선을 덮는다(주간 1 년 = 52 점)
 					pointRadius: line ? (c: any) => (c.chart.data.labels.length > 40 ? 0 : 2) : undefined,
@@ -1313,8 +1417,8 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 						},
 						// 선을 하나 꺼 두면 뺄 짝이 없다
 						footer: (items: any[]) => {
-							if (!data.gap || items.length !== 2) return "";
-							const [mine, other] = [0, 1].map((i) => items.find((x) => x.datasetIndex === i).parsed.y);
+							const [mine, other] = [0, 1].map((i) => items.find((x) => x.datasetIndex === i)?.parsed.y);
+							if (!data.gap || mine == null || other == null) return "";
 							return data.gap + ": " + new Intl.NumberFormat(locale, { maximumFractionDigits: 2, signDisplay: "exceptZero" } as any).format(mine - other) + (data.percent ? "%p" : "");
 						},
 					},
@@ -1324,8 +1428,8 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 		},
 		plugins: [...(onlyLines && !data.gap && data.series.length > 1 ? [focusLinePlugin] : []), ...(data.rebase ? [endLabelPlugin] : [])],
 	});
-	if (legendBox) appendSeriesLegend(legendBox, chart, canvas.dataset);
-	if (legendBox && data.rebase) appendRangeBar(legendBox, canvas, chart, data);
+	const legend = legendBox ? appendSeriesLegend(legendBox, chart, data, canvas.dataset) : [];
+	if (legendBox && data.rebase) appendRangeBar(legendBox, canvas, chart, data, legend);
 	return chart;
 }
 StockCharts.createSeriesChart = createSeriesChart;
@@ -1709,6 +1813,15 @@ StockCharts.initDonutFromData = function (
 	);
 	if (oldTip) oldTip.style.opacity = "0";
 	const isProfitMode = metric === "profit";
+	const titleEl = opts.titleId ? document.getElementById(opts.titleId) : null;
+	if (titleEl)
+		// 레이아웃이 data-stock-chart-title-* 로 실어 보내는 제목을 쓴다(영어 화면 대응).
+		setSectionTitle(
+			titleEl,
+			isProfitMode
+				? appMessage("stockChartTitleProfitContribution", "Profit Contribution")
+				: appMessage("stockChartTitleBuyConcentration", "Buy Concentration"),
+		);
 	const legendEl = opts.legendId
 		? document.getElementById(opts.legendId)
 		: null;
@@ -1745,15 +1858,6 @@ StockCharts.initDonutFromData = function (
 			},
 		},
 	});
-	const titleEl = opts.titleId ? document.getElementById(opts.titleId) : null;
-	if (titleEl)
-		// 레이아웃이 data-stock-chart-title-* 로 실어 보내는 제목을 쓴다(영어 화면 대응).
-		setSectionTitle(
-			titleEl,
-			isProfitMode
-				? appMessage("stockChartTitleProfitContribution", "Profit Contribution")
-				: appMessage("stockChartTitleBuyConcentration", "Buy Concentration"),
-		);
 	if (legendEl) {
 		// 손익 부호 색은 표와 같은 테마 토큰(text-error/text-info)으로. 인라인 rgba(239,68,68,.9)+opacity .75 는
 		// 라이트에서 2.52:1 이었다(axe 실측 2026-09-09, 매매 화면 '실현손익' 도넛 범례 7개 전부).
@@ -1789,6 +1893,7 @@ StockCharts.createChart = function (
 			datasets.forEach((d: any) => {
 				if ((chartIsBar || d.type === "bar") && d.maxBarThickness == null) {
 					d.maxBarThickness = BAR_MAX_THICKNESS;
+					if (d.categoryPercentage == null) d.categoryPercentage = barGroupShare;
 				}
 			});
 		}
@@ -1935,7 +2040,7 @@ StockCharts.holdingsChartConfig = function (series: any, texts: any, opts?: any)
 				const py = yAxis.getPixelForValue(v);
 				const text = extremeLabelText(isMax, label, v, lastV, extremeGapAmount, isCompactChart(chart));
 				ctx.save();
-				ctx.font = "11px sans-serif";
+				ctx.font = canvasFont(11);
 				const w = ctx.measureText(text).width;
 				let tx = px - w / 2;
 				if (tx < area.left + 2) tx = area.left + 2;
@@ -2477,7 +2582,7 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 			const text = (t.avgLabel || "Average cost") + " " + fmt(yRange.lastAvg) + (yRange.side === "above" ? " \u25b2" : " \u25bc");
 			const ctx = chart.ctx;
 			ctx.save();
-			ctx.font = "10px sans-serif";
+			ctx.font = canvasFont(10);
 			ctx.textAlign = "right";
 			ctx.textBaseline = yRange.side === "above" ? "top" : "bottom";
 			ctx.fillStyle = "rgba(120,120,120,0.95)";
@@ -2530,7 +2635,7 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 				const gap = extremeGapText(lastClose, v);
 				const text = label + " " + fmt(v) + (gap && !isCompactChart(chart) ? " (" + gap + ")" : "");
 				ctx.save();
-				ctx.font = "11px sans-serif";
+				ctx.font = canvasFont(11);
 				const w = ctx.measureText(text).width;
 				let tx = px - w / 2;
 				if (tx < area.left + 2) tx = area.left + 2;
@@ -2940,6 +3045,27 @@ function applyChartLocaleDefault(chartLib: any = (globalThis as any).Chart) {
 }
 StockCharts.applyChartLocaleDefault = applyChartLocaleDefault;
 
+/**
+ * 그래프 글자(축 · 범례 · 표시 글자)의 글꼴을 본문과 맞춘다. Chart.js 기본값(Helvetica/Arial)은 한글이 맑은 고딕으로 떨어져
+ * 같은 화면의 표 · 카드(Pretendard)와 글자 모양이 달랐다(2026-12-23).
+ */
+function applyChartFontDefault(chartLib: any = (globalThis as any).Chart) {
+	if (!chartLib?.defaults) return null;
+	let family = "";
+	try {
+		family = getComputedStyle(document.documentElement).fontFamily;
+	} catch (e) {}
+	if (!family) return null;
+	chartLib.defaults.font = { ...(chartLib.defaults.font || {}), family };
+	return family;
+}
+
+/** 캔버스에 직접 쓰는 글자의 글꼴. 축 · 범례와 같은 글꼴을 쓴다. */
+function canvasFont(px: number, weight = ""): string {
+	return `${weight} ${px}px ${(globalThis as any).Chart?.defaults?.font?.family ?? "sans-serif"}`.trim();
+}
+StockCharts.canvasFont = canvasFont;
+
 function resolveCssColor(css: string): [number, number, number] | null {
 	try {
 		const cv = document.createElement("canvas") as HTMLCanvasElement;
@@ -3069,6 +3195,11 @@ function applyChartTheme(chartLib: any = (globalThis as any).Chart): string | nu
 applyChartTheme();
 applyChartAnimationDefaults();
 applyChartLocaleDefault();
+applyChartFontDefault();
+// 본문 글꼴은 글자 묶음별 파일로 나뉘어 늦게 온다. 캔버스는 글꼴이 와도 스스로 다시 그리지 않아 한 번 그려 준다.
+document.fonts?.addEventListener?.("loadingdone", () => {
+	for (const chart of Object.values((globalThis as any).Chart?.instances || {}) as any[]) chart.draw();
+});
 try {
 	(globalThis as any).Chart?.register?.(entryAnimationPlugin);
 } catch (e) {}

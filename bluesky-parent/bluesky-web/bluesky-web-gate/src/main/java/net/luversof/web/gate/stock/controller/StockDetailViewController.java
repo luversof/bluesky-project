@@ -427,12 +427,10 @@ public class StockDetailViewController {
     // realizedProfitNet 을 쓰면 같은 화면의 거래 행 합계와 어긋난다(실측 2026-08-23: 28 종목이 달랐고
     // 합계 차이 0.11%). 매도 54 건 전부 기록값이 있어 잃는 값은 없다.
     BigDecimal realizedProfit = sumTradeProfit(profits, TradeProfit::realizedProfit);
-    // 실현 손익 카드의 수익률 분모 - 판 주식의 원가(매도 금액 - 기록 실현손익). 실현손익과 같은 기간 행에서 구해야 기간을 바꿔도
+    // 실현 손익 카드의 수익률 분모 - 판 주식의 원가. 실현손익과 같은 기간 행에서 구해야 기간을 바꿔도
     // 분자와 분모가 같은 매도를 말한다(사용자 선택 2026-09-17 "카드마다 그 원금 대비"). 이 기간에 판 적이 없으면 0 이고 카드는 비율 대신
     // 사유를 적는다.
-    BigDecimal periodSellAmount = sumTradeProfit(profits, TradeProfit::totalSellAmount);
-    BigDecimal realizedCostBasis =
-        periodSellAmount.signum() > 0 ? periodSellAmount.subtract(realizedProfit) : BigDecimal.ZERO;
+    BigDecimal realizedCostBasis = sumTradeProfit(profits, TradeProfit::soldCost);
 
     // 보유 스냅샷(수량·평균단가·현재가·평가)은 기간 미적용 호출로 구한다.
     // API 의 totalBuyCost 는 "기간 내 매수원가"이고 holdingQuantity 는 전체 누적 보유량이라
@@ -834,17 +832,13 @@ public class StockDetailViewController {
     // 종목 단위 기준이라 36 종목 전부 값의 0.009% 안에서 맞는다.
     BigDecimal realizedProfitOwnBasis = sumTradeProfit(profits, TradeProfit::realizedProfitNet);
     model.addAttribute("realizedProfitOwnBasis", realizedProfitOwnBasis);
-    // 실현 손익 카드의 수익률 분모 - 종목 상세와 같은 규칙(판 주식의 원가 = 매도 금액 - 기록 실현손익, 같은 기간 행).
+    // 실현 손익 카드의 수익률 분모 - 종목 상세와 같은 규칙(판 주식의 원가, 같은 기간 행).
     // 기록값이 계좌를 합친 원가를 따르므로 '이 계좌 기준' 줄에는 그 기준의 분모를 따로 둔다 - 이 계좌 매매로 다시 계산한 원가
     // (매도 총수령액 - 이 계좌 기준 실현손익). 실측 2026-09-17 연금 계좌: 기록 +N / N = N%,
     // 이 계좌 기준 +2,063,739 / 6,139,752 = +33.6% (사용자 선택: 카드 금액 기준 + 차이 줄에 그 기준 비율).
     // 이 기간에 판 적이 없으면 둘 다 0 이고 카드는 비율 대신 사유를 적는다.
     BigDecimal periodSellAmount = sumTradeProfit(profits, TradeProfit::totalSellAmount);
-    model.addAttribute(
-        "realizedCostBasis",
-        periodSellAmount.signum() > 0
-            ? periodSellAmount.subtract(realizedProfit)
-            : BigDecimal.ZERO);
+    model.addAttribute("realizedCostBasis", sumTradeProfit(profits, TradeProfit::soldCost));
     model.addAttribute(
         "realizedOwnCostBasis",
         periodSellAmount.signum() > 0

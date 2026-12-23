@@ -20,8 +20,9 @@ import net.luversof.web.gate.stock.dto.view.DividendYieldGroupView;
  *       원금. 지금 들고 있지 않으면 없다(null).
  *   <li>실현 손익 = 판 것에서 난 손익({@code TradeProfit.realizedProfit} - 자산현황 합산 손익과 같은 값). 판 적이 없으면 null.
  *   <li>합산 손익 = 평가 + 실현 + 이 행의 세후 배당. 다 판 종목도 값이 있다(실현 + 배당).
- *   <li>합산 수익률 = 합산 손익 / 지금까지 산 총액({@code totalBuyCost} - 매수 수수료 포함). 지금 원금으로 나누면 예전에 판 분량의 수익까지 지금
- *       원금에 얹혀 부풀고(한 종목 N% &rarr; 약 N%), 다 판 종목은 원금이 없어 낼 수 없다.
+ *   <li>합산 수익률 = 합산 손익 / 그 손익을 낸 돈({@code investedCost}). 전체 기간이면 지금까지 산 총액(매수 수수료 포함)이다. 지금 원금으로
+ *       나누면 예전에 판 분량의 수익까지 지금 원금에 얹혀 부풀고(한 종목 N% &rarr; 약 N%), 다 판 종목은 원금이 없어 낼 수 없다. 기간을 고르면 실현
+ *       손익이 그 기간 매도뿐이라 분모도 지금 원금 + 그 기간에 판 것의 원가다.
  * </ul>
  */
 public final class DividendHoldingProfitUtil {
@@ -36,7 +37,7 @@ public final class DividendHoldingProfitUtil {
       BigDecimal evaluationProfitPct,
       BigDecimal realizedProfit,
       BigDecimal dividend,
-      BigDecimal totalBuyCost,
+      BigDecimal investedCost,
       BigDecimal combinedProfit,
       BigDecimal combinedProfitPct) {
 
@@ -53,21 +54,21 @@ public final class DividendHoldingProfitUtil {
    * @param evaluationProfit 평가 손익
    * @param realizedProfit 실현 손익(판 적이 없으면 null 또는 0)
    * @param netDividend 이 행의 세후 배당
-   * @param totalBuyCost 지금까지 산 총액(매수 기록이 없으면 null)
+   * @param investedCost 합산 수익률의 분모(없으면 null)
    */
   public static HoldingProfit of(
       BigDecimal currentValue,
       BigDecimal evaluationProfit,
       BigDecimal realizedProfit,
       BigDecimal netDividend,
-      BigDecimal totalBuyCost) {
+      BigDecimal investedCost) {
     boolean held = currentValue != null && currentValue.signum() > 0;
     BigDecimal evaluation = held ? nz(evaluationProfit) : null;
     BigDecimal principal = held ? currentValue.subtract(evaluation) : null;
     BigDecimal realized =
         realizedProfit != null && realizedProfit.signum() != 0 ? realizedProfit : null;
     BigDecimal dividend = nz(netDividend);
-    BigDecimal buy = totalBuyCost != null && totalBuyCost.signum() > 0 ? totalBuyCost : null;
+    BigDecimal buy = investedCost != null && investedCost.signum() > 0 ? investedCost : null;
     BigDecimal combined = nz(evaluation).add(nz(realized)).add(dividend);
     return new HoldingProfit(
         held ? currentValue : null,
@@ -87,7 +88,7 @@ public final class DividendHoldingProfitUtil {
       Map<UUID, BigDecimal> currentValues,
       Map<UUID, BigDecimal> evaluationProfits,
       Map<UUID, BigDecimal> realizedProfits,
-      Map<UUID, BigDecimal> totalBuyCosts) {
+      Map<UUID, BigDecimal> investedCosts) {
     if (row == null || row.groupId() == null) {
       return null;
     }
@@ -97,7 +98,7 @@ public final class DividendHoldingProfitUtil {
         get(evaluationProfits, id),
         get(realizedProfits, id),
         row.totalNetAmount(),
-        get(totalBuyCosts, id));
+        get(investedCosts, id));
   }
 
   /**
@@ -109,7 +110,7 @@ public final class DividendHoldingProfitUtil {
       Map<UUID, BigDecimal> currentValues,
       Map<UUID, BigDecimal> evaluationProfits,
       Map<UUID, BigDecimal> realizedProfits,
-      Map<UUID, BigDecimal> totalBuyCosts) {
+      Map<UUID, BigDecimal> investedCosts) {
     if (rows == null || rows.isEmpty()) {
       return null;
     }
@@ -120,7 +121,7 @@ public final class DividendHoldingProfitUtil {
     BigDecimal buy = BigDecimal.ZERO;
     for (DividendYieldGroupView row : rows) {
       HoldingProfit one =
-          ofRow(row, currentValues, evaluationProfits, realizedProfits, totalBuyCosts);
+          ofRow(row, currentValues, evaluationProfits, realizedProfits, investedCosts);
       if (one == null) {
         continue;
       }
@@ -130,7 +131,7 @@ public final class DividendHoldingProfitUtil {
       }
       realized = realized.add(nz(one.realizedProfit()));
       dividend = dividend.add(one.dividend());
-      buy = buy.add(nz(one.totalBuyCost()));
+      buy = buy.add(nz(one.investedCost()));
     }
     return of(
         value.signum() > 0 ? value : null,

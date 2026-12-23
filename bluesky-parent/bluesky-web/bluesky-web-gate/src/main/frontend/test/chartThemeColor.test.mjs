@@ -25,7 +25,7 @@ globalThis.document = {
 	body: { dataset: {} },
 	documentElement: { lang: "ko" },
 };
-globalThis.getComputedStyle = () => ({ getPropertyValue: () => cssVar });
+globalThis.getComputedStyle = () => ({ getPropertyValue: () => cssVar, fontFamily: "Body Font, sans-serif" });
 globalThis.window = globalThis;
 const instance = { options: { scales: { x: { ticks: {}, title: {} }, y: { ticks: {} } }, plugins: { legend: { labels: {} } } }, updated: null, animationDuringUpdate: "unset", update(mode) { this.updated = mode; this.animationDuringUpdate = this.options.animation; } };
 globalThis.Chart = { defaults: { color: "#666" }, instances: { 1: instance } };
@@ -44,6 +44,12 @@ test("모듈이 뜨면서 Chart.defaults.color 를 테마 본문색으로 바꾼
 	assert.equal(instance.options.scales.x.ticks.color, "rgba(220,225,235,0.75)", "눈금은 캐시된 값이 남으니 직접 써 넣는다");
 	assert.equal(instance.options.scales.x.title.color, "rgba(220,225,235,0.75)");
 	assert.equal(instance.options.plugins.legend.labels.color, "rgba(220,225,235,0.75)");
+});
+
+test("그래프 글자는 본문 글꼴을 쓴다", () => {
+	assert.equal(globalThis.Chart.defaults.font.family, "Body Font, sans-serif");
+	assert.equal(globalThis.StockCharts.canvasFont(11), "11px Body Font, sans-serif");
+	assert.equal(globalThis.StockCharts.canvasFont(12, "600"), "600 12px Body Font, sans-serif");
 });
 
 test("테마가 바뀌면 다시 계산한다", () => {

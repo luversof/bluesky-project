@@ -13,6 +13,8 @@
 	   글꼴이 커지면 배지 하나가 창보다 넓어진다 - 실측 2026-09-16(320px·글꼴 200%): 배지 394px, 창 320px.
 	   이 두 배지만 줄을 바꾸게 하고 높이도 따라 늘린다(기본 글꼴에서는 198x20 그대로다). */
 	.badge[data-range-text], .badge[data-covered-range] { white-space: normal; height: auto; }
+	/* 안내 줄 배지는 빠진 달을 모두 적어 길다 - 가계부 자산 현황이 375px 창에서 843px 로 밀렸다(2026-12-23). */
+	[role="status"] > .badge { white-space: normal; height: auto; }
 	.badge-xs { height: 1rem; padding-inline: 0.375rem; font-size: 0.6875rem; }
 	.badge-lg { height: 1.75rem; padding-inline: 0.75rem; font-size: 0.875rem; }
 	/* outline 배지가 글자색과 같은 굵기의 테두리를 두르면 작은 칩이 시끄럽다

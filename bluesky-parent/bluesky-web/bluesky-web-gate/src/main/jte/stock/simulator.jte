@@ -195,7 +195,6 @@
 						seriesTotalWealth: '${MessageUtil.getMessage("stock.simulator.table.header.total.wealth")}',
 						seriesMarketValue: '${MessageUtil.getMessage("stock.simulator.table.header.market.value")}',
 						seriesCashReserve: '${MessageUtil.getMessage("stock.simulator.metric.cash.reserve")}',
-						chartAxisYear: '${MessageUtil.getMessage("stock.simulator.chart.axis.year")}',
 						chartYearTitle: '${MessageUtil.getMessage("stock.simulator.chart.year.title")}',
 						timelinePhaseStable: '${MessageUtil.getMessage("stock.simulator.timeline.phase.stable")}',
 						timelinePhaseDeficit: '${MessageUtil.getMessage("stock.simulator.timeline.phase.deficit")}',
@@ -372,7 +371,7 @@
 								<h3 class="card-title">${cashFlowTitle}</h3>
 								<p class="text-sm leading-6 text-base-content/60">${cashFlowDescription}</p>
 							</div>
-							<div class="chart-box h-80 w-full rounded-field bg-base-100 p-2">
+							<div class="chart-box h-80 w-full">
 								<canvas id="stockSimulatorCashFlowChart" role="img" aria-label="${cashFlowTitle}" class="amount-chart"></canvas>
 							</div>
 					`)
@@ -381,7 +380,7 @@
 								<h3 class="card-title">${assetTitle}</h3>
 								<p class="text-sm leading-6 text-base-content/60">${assetDescription}</p>
 							</div>
-							<div class="chart-box h-80 w-full rounded-field bg-base-100 p-2">
+							<div class="chart-box h-80 w-full">
 								<canvas id="stockSimulatorAssetChart" role="img" aria-label="${assetTitle}" class="amount-chart"></canvas>
 							</div>
 					`)
@@ -420,7 +419,7 @@
 			@template._components.card(bodyClass = "gap-4", cssClass = "", body = @`
 					<div class="space-y-2">
 						<h2 class="card-title" data-page-section>${yearlyTitle}</h2>
-						<p class="text-sm leading-6 text-base-content/60">${yearlyDescription}</p>
+						<p class="text-sm leading-6 text-base-content/60 print:hidden">${yearlyDescription}</p>
 					</div>
 					<div class="overflow-x-auto">
 						<table class="table data-table table-pin-rows [&_:is(th,td):not(:first-child)]:text-right" data-sustain-yearly-table aria-label="${yearlyTitle}">

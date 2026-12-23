@@ -71,6 +71,18 @@ class ChartSeriesJsTest {
     assertThat(js)
         .isEqualTo(
             "{labels:[\"2026-09-10\",\"\"],value:[1234568,0],cost:[1000000,0],buyCount:[1,0],dailyRealized:[1501,0]}");
+    assertThat(p1.holding()).isTrue();
+    assertThat(p2.holding()).isFalse();
+  }
+
+  /** 보유가 없던 기간에도 점은 날마다 온다. 목록이 비었는지만 보면 안내 대신 0 원짜리 평평한 선을 그린다. */
+  @Test
+  void 보유가_없던_기간은_추이_대신_안내를_보인다() throws IOException {
+    for (String name : List.of("accountDetailContent", "stockItemDetailContent")) {
+      assertThat(Files.readString(Path.of("src/main/jte/stock/htmx/" + name + ".jte")))
+          .as(name)
+          .contains("timeSeries.stream().anyMatch(TradeProfitTimeSeriesPoint::holding)");
+    }
   }
 
   @Test

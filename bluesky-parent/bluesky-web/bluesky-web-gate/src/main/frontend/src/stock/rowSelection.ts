@@ -19,8 +19,8 @@
 		row.setAttribute("aria-selected", selected ? "true" : "false");
 	}
 
-	/** summary 안 sel 칸에 원화 금액을 쓴다. signed 면 부호와 손익 색을 붙인다. */
-	function putAmount(summary: ParentNode, sel: string, value: number, signed: boolean) {
+	/** summary 안 sel 칸에 원화 금액을 쓴다. signed 면 부호와 손익 색을 붙인다. 원화 기호를 쓰지 않는 표 옆이면 symbol 을 "" 로 넘긴다. */
+	function putAmount(summary: ParentNode, sel: string, value: number, signed: boolean, symbol = "₩") {
 		const el = summary.querySelector<HTMLElement>(sel);
 		if (!el) return;
 		const abs = Math.abs(Math.round(value));
@@ -29,7 +29,7 @@
 		const sign = rounded > 0 ? "+" : rounded < 0 ? "-" : "";
 		// 로케일은 앱이 정한다(common.js 의 appLocale) - 인자를 빼면 브라우저 로케일을 따라
 		// 같은 화면 안에서 자릿수 구분이 갈린다(실측 2026-09-15).
-		el.textContent = (signed ? sign : "") + "₩" + abs.toLocaleString(win.appLocale());
+		el.textContent = (signed ? sign : "") + symbol + abs.toLocaleString(win.appLocale());
 		if (signed) {
 			// 색도 반올림 뒤 값으로 - -0.4 가 "₩0" 인데 손실색이었다(검토 지적 2026-10-29).
 			el.classList.toggle("text-profit", rounded > 0);

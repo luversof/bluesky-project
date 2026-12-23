@@ -24,7 +24,7 @@
 							@template.bookkeeping.fragments.assetForm(action = base + "/" + a.id(), currencies = currencies, kind = a.kind(), name = a.name(), currency = a.currency(), openingBalance = BookkeepingView.plainAmount(a.openingBalance()), paymentDay = a.paymentDay(), hidden = a.hidden(), editing = true, cancelHref = base, banks = assets.stream().map(x -> x.asset()).filter(x -> x.kind() == AssetKind.BANK && !x.hidden()).toList(), linkedAssetId = a.linkedAssetId())
 						@else
 							<div class="flex flex-wrap items-center gap-2">
-								<span class="min-w-0 flex-1 text-sm wrap-anywhere ${a.hidden() ? "text-base-content/50" : ""}">
+								<span class="min-w-0 flex-1 text-sm wrap-anywhere ${a.hidden() ? "text-base-content/60" : ""}">
 									<span class="text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.assetKind." + a.kind().name())}</span>
 									${a.name()} (${a.currency()})
 									@if(a.hidden())<span class="badge badge-sm badge-ghost ml-1">${BookkeepingView.msg("bookkeeping.settings.hidden")}</span>@endif

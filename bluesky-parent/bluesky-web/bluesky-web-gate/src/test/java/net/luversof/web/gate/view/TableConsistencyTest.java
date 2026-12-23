@@ -92,23 +92,42 @@ class TableConsistencyTest {
   }
 
   @Test
-  void 표_안_숫자는_고정폭_글꼴을_쓰지_않는다() throws IOException {
-    // N1: 본문 글꼴 + 자릿수 맞춤(.table 의 tabular-nums). font-mono 가 섞이면 같은 표 안에서 숫자 글꼴이 둘이 된다.
+  void 숫자는_고정폭_글꼴을_쓰지_않는다() throws IOException {
+    // N1: 본문 글꼴 + 자릿수 맞춤(tabular-nums). 표만 지키고 카드는 고정폭이라, 한 화면에 숫자 글꼴이 둘이었다(2026-12-23 대시보드 · 배당 ·
+    // 시뮬레이터).
+    // 명령어(code)와 붙여넣는 원문(textarea)은 숫자가 아니라 글자를 그대로 보는 칸이라 예외다.
     List<String> offenders = new ArrayList<>();
-    for (Table t : tables()) {
-      if (t.tag().contains(LAYOUT_TABLE_MARK)) {
-        continue;
-      }
-      if (Pattern.compile("(?<![\\w-])font-mono(?![\\w-])").matcher(t.region()).find()) {
-        offenders.add(t.file() + ":" + t.line());
+    Pattern mono = Pattern.compile("(?<![\\w-])font-mono(?![\\w-])");
+    try (Stream<Path> walk = Files.walk(JTE)) {
+      for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
+        if (mono.matcher(Files.readString(p).replaceAll("<(code|textarea)\\b[^>]*>", "")).find()) {
+          offenders.add(p.toString());
+        }
       }
     }
+    assertThat(Files.readString(Path.of("src/main/frontend/main.css")))
+        .as("공용 카드 값(.stat-card-value)")
+        .doesNotContain("font-family: var(--font-mono");
     // 표를 TS 가 그리는 화면(시뮬레이터)은 위 검사에 안 걸린다. 적립식 복리 표가 그렇게 남아 있었다(2026-12-22).
     try (Stream<Path> scripts = Files.walk(Path.of("src/main/frontend/src/stock"))) {
       for (Path script : scripts.filter(p -> p.toString().endsWith(".ts")).toList()) {
         if (Files.readString(script).contains("font-mono")) {
           offenders.add(script.toString());
         }
+      }
+    }
+    assertThat(offenders).isEmpty();
+  }
+
+  @Test
+  void 칸_안_글자는_표_글자보다_크지_않다() throws IOException {
+    // 표 글자는 13px 인데 보조 줄에 text-sm(14px)이 남아 "평균 ₩40" 이 그 위의 주된 값보다 컸다(2026-12-23).
+    Pattern bigger = Pattern.compile("(?<![\\w:-])text-(sm|base|lg|xl)(?![\\w-])");
+    List<String> offenders = new ArrayList<>();
+    for (Table t : tables()) {
+      String cells = t.region().replaceAll("(?s)<caption.*?</caption>", "");
+      if (!t.tag().contains(LAYOUT_TABLE_MARK) && bigger.matcher(cells).find()) {
+        offenders.add(t.file() + ":" + t.line());
       }
     }
     assertThat(offenders).isEmpty();
