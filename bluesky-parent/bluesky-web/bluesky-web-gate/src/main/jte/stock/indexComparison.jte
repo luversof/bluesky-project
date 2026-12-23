@@ -36,7 +36,7 @@
 	pageTitle = MessageUtil.getMessage("stock.indexComparison.title"),
 	ctx = ctx,
 	contentStock = @`
-		<div class="space-y-6">
+		<div id="indexComparison" class="space-y-6">
 			@template._components.pageHeader(title = MessageUtil.getMessage("stock.indexComparison.title"), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends)`, description = MessageUtil.getMessage("stock.indexComparison.description") + " " + dividendNote + (comparison == null || comparison.asOf() == null ? "" : " " + StockViewSupport.msg("stock.indexComparison.note", comparison.asOf().toString())))
 
 			@if(loadError || comparison == null)
@@ -77,8 +77,8 @@
 
 				<div id="indexMoney">
 				!{String moneyChartTitle = MessageUtil.getMessage("stock.indexComparison.money.chart");}
-				@template._components.ui.chartCard(id = "indexMoneyChart", title = moneyChartTitle, nav = MessageUtil.getMessage("stock.indexComparison.money.nav"), tip = MessageUtil.getMessage("stock.indexComparison.money.chart.tip") + " " + dividendNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, anchor = "#indexMoneyChart")`, boxClass = "chart-box-full h-96", chart = @`<canvas data-rate-only data-bk-chart="bar" data-bk-data="${jsonMapper.writeValueAsString(IndexComparisonViewSupport.moneyChart(comparison.items(), MessageUtil.getMessage("stock.indexComparison.money.totalAll"), MessageUtil.getMessage("stock.indexComparison.money.mine"), MessageUtil.getMessage("stock.indexComparison.index")))}" role="img" aria-label="${moneyChartTitle}"></canvas>`)
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.money.help") + " " + dividendNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, anchor = "#indexMoneyTable")`, id = "indexMoneyTable", bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.chartCard(id = "indexMoneyChart", title = moneyChartTitle, nav = MessageUtil.getMessage("stock.indexComparison.money.nav"), tip = MessageUtil.getMessage("stock.indexComparison.money.chart.tip") + " " + dividendNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyChart")`, boxClass = "chart-box-full h-96", chart = @`<canvas data-rate-only data-bk-chart="bar" data-bk-data="${jsonMapper.writeValueAsString(IndexComparisonViewSupport.moneyChart(comparison.items(), MessageUtil.getMessage("stock.indexComparison.money.totalAll"), MessageUtil.getMessage("stock.indexComparison.money.mine"), MessageUtil.getMessage("stock.indexComparison.index")))}" role="img" aria-label="${moneyChartTitle}"></canvas>`)
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.money.help") + " " + dividendNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyTable")`, id = "indexMoneyTable", bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<%-- 배당 제외면 손익이 곧 시세 손익이라 시세 손익 · 받은 배당 열이 없다 --%>
 					@if(dividends)
@@ -161,14 +161,14 @@
 				@if(moneyFlow != null)
 					<div>
 						!{String moneyFlowTitle = MessageUtil.getMessage("stock.indexComparison.moneyFlow.title");}
-						@template._components.ui.chartCard(id = "indexMoneyFlow", title = moneyFlowTitle, nav = MessageUtil.getMessage("stock.indexComparison.moneyFlow.nav"), tip = MessageUtil.getMessage("stock.indexComparison.moneyFlow.tip") + " " + dividendNote + " " + StockViewSupport.msg("stock.indexComparison.moneyFlow.tip.dashed", otherLabel), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, anchor = "#indexMoneyFlow")`, chart = @`<canvas class="amount-chart" data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(moneyFlow)}" role="img" aria-label="${moneyFlowTitle}"></canvas>`)
+						@template._components.ui.chartCard(id = "indexMoneyFlow", title = moneyFlowTitle, nav = MessageUtil.getMessage("stock.indexComparison.moneyFlow.nav"), tip = MessageUtil.getMessage("stock.indexComparison.moneyFlow.tip") + " " + dividendNote + " " + StockViewSupport.msg("stock.indexComparison.moneyFlow.tip.dashed", otherLabel), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyFlow")`, chart = @`<canvas class="amount-chart" data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(moneyFlow)}" role="img" aria-label="${moneyFlowTitle}"></canvas>`)
 					</div>
 				@endif
 
 				<div>
 					@if(trend != null)
 						!{String trendTitle = StockViewSupport.msg("stock.indexComparison.trend.title", trend.start().toString());}
-						@template._components.ui.chartCard(id = "indexTrend", title = trendTitle, nav = MessageUtil.getMessage("stock.indexComparison.trend.nav"), tip = MessageUtil.getMessage("stock.indexComparison.trend.tip") + " " + reinvestNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, anchor = "#indexTrend")`, controls = @`
+						@template._components.ui.chartCard(id = "indexTrend", title = trendTitle, nav = MessageUtil.getMessage("stock.indexComparison.trend.nav"), tip = MessageUtil.getMessage("stock.indexComparison.trend.tip") + " " + reinvestNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexTrend")`, controls = @`
 					<div class="flex flex-wrap items-center gap-2" role="group" aria-label="${MessageUtil.getMessage("stock.indexComparison.trend.period")}">
 						@for(var entry : trend.starts().entrySet())
 							<button type="button" class="btn btn-sm ${entry.getValue().equals(trend.start()) ? "btn-primary" : "btn-outline"}" aria-pressed="${entry.getValue().equals(trend.start()) ? "true" : "false"}" data-range-start="${entry.getValue().toString()}">${StockIndexComparisonLabelUtil.period(entry.getKey())}</button>
@@ -188,6 +188,7 @@
 					</div>
 					<div id="indexReturns-period" role="tabpanel" data-panel-group="indexReturns" data-panel="period">
 						@template.stock.fragments.indexReturnTable(
+							key = "period",
 							title = MessageUtil.getMessage("stock.indexComparison.period.title"),
 							help = MessageUtil.getMessage("stock.indexComparison.period.help") + " " + returnsHelp,
 							dividends = dividends,
@@ -199,6 +200,7 @@
 					</div>
 					<div id="indexReturns-year" role="tabpanel" data-panel-group="indexReturns" data-panel="year" class="hidden">
 						@template.stock.fragments.indexReturnTable(
+							key = "year",
 							title = MessageUtil.getMessage("stock.indexComparison.year.title"),
 							help = MessageUtil.getMessage("stock.indexComparison.year.help") + " " + returnsHelp,
 							dividends = dividends,
@@ -212,7 +214,7 @@
 				</div>
 
 				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.follow.help") + " " + reinvestNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, anchor = "#indexFollow")`, bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.follow.help") + " " + reinvestNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexFollow")`, bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.up"), tip = MessageUtil.getMessage("stock.indexComparison.follow.up.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.down"), tip = MessageUtil.getMessage("stock.indexComparison.follow.down.tip"))
@@ -294,9 +296,9 @@
 					<p class="mt-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.indexComparison.payout.note")}</p>
 					</div>
 				@endif
-
-				@template.bookkeeping.fragments.charts()
 			@endif
 		</div>
+		<%-- 배당 단추가 위 상자를 바꿔 끼워도 차트 라이브러리를 다시 싣지 않게 밖에 둔다 --%>
+		@template.bookkeeping.fragments.charts()
 	`
 )

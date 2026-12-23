@@ -11,9 +11,14 @@
 		var color = StockCharts.style.paletteColor;
 		// 숨긴 칸(통계의 기간 칸 · hidden) 안의 차트는 그 칸을 열 때 bkDrawPending 으로 만든다 - 통계 화면은 차트 42개 중
 		// 36개가 숨은 칸이라 진입 때 한꺼번에 만들고 있었다(2026-12-08).
-		document.querySelectorAll("canvas[data-bk-chart]").forEach(function (canvas) {
-			if (canvas.closest("[hidden]")) canvas.setAttribute("data-bk-pending", ""); else draw(canvas);
-		});
+		function drawNew() {
+			document.querySelectorAll("canvas[data-bk-chart]:not([data-bk-pending])").forEach(function (canvas) {
+				if (Chart.getChart(canvas)) return;
+				if (canvas.closest("[hidden]")) canvas.setAttribute("data-bk-pending", ""); else draw(canvas);
+			});
+		}
+		drawNew();
+		document.addEventListener("htmx:afterSettle", drawNew); // 바꿔 끼운 본문의 새 캔버스
 		window.bkDrawPending = function (root) {
 			root.querySelectorAll("canvas[data-bk-pending]").forEach(function (canvas) {
 				canvas.removeAttribute("data-bk-pending");

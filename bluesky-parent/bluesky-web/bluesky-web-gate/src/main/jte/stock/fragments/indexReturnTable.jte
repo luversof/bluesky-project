@@ -8,6 +8,8 @@
 @import net.luversof.web.gate.stock.support.StockViewSupport
 @import net.luversof.web.gate.stock.util.StockFormatUtil
 
+<%-- 배당 단추의 이름. 기간별 · 연도별 표가 한 화면에 함께 있어 서로 달라야 한다 --%>
+@param String key
 @param String title
 @param String help
 @param List<String> columns
@@ -30,7 +32,7 @@
      손익 색은 차이에만 쓴다: 수익률 자체를 색칠하면 지수에 진 종목도 빨갛게 보여 이긴 것으로 읽힌다(2026-12-21 사용자) --%>
 @template._components.ui.tableCard(title = title, help = help, actions = @`@if(!others.isEmpty())<label class="label cursor-pointer gap-2 text-xs text-base-content/70"><input type="checkbox" class="toggle toggle-xs" data-persist-checked="indexReturnOthers" data-other-rows-toggle>${MessageUtil.getMessage("stock.indexComparison.returns.others")}</label>@endif
 	@if(dividends)@template.stock.fragments.returnDetailToggle()@endif
-	@template.stock.fragments.dividendSwitch(dividends = dividends, anchor = "#indexReturns")`, bodyClass = "p-4", cssClass = "", note = note,
+	@template.stock.fragments.dividendSwitch(dividends = dividends, key = key)`, bodyClass = "p-4", cssClass = "", note = note,
 	intro = @`<p class="mb-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.indexComparison.returns.legend")}</p>`,
 	head = @`
 	<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>

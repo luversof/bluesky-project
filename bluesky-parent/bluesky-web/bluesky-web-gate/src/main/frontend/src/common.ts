@@ -1919,7 +1919,12 @@ document.addEventListener("htmx:beforeSwap", (event: any) => {
 // outerHTML 교체에서는 afterSwap 의 target 이 떨어져 나간 옛 요소일 수 있다 - 선택자로 새 요소를 찾는다.
 document.addEventListener("htmx:afterSwap", (event: any) => {
 	const cfg = event.detail?.requestConfig;
-	for (const m of swapAnchorMemos.splice(0)) if (m.cfg === cfg) restoreSwapAnchor(m.memo);
+	for (const m of swapAnchorMemos.splice(0)) {
+		if (m.cfg !== cfg) continue;
+		restoreSwapAnchor(m.memo);
+		// 뒤이어 도는 처리기(구역 막대 · 차트)가 기준 요소 위에 무언가를 끼우면 또 밀린다 - 모두 끝난 뒤, 그리기 전에 한 번 더 맞춘다.
+		queueMicrotask(() => restoreSwapAnchor(m.memo));
+	}
 });
 (globalThis as any).__swapAnchorInternals = { rememberSwapAnchor, restoreSwapAnchor };
 
