@@ -169,6 +169,18 @@ class RetirementPlanCalculatorTest {
   }
 
   @Test
+  void 매달_팔_주식_수는_올림해_납부금이_모자라지_않는다() {
+    var plan =
+        RetirementPlanCalculator.salePlan(
+            input(1_000, 0, 0, 0, event(2030, 4, Kind.STOCK_SALE, 2_007_000)));
+
+    // 2 ~ 3월에 달마다 1,003,500원 = 100.35주. 100주씩이면 200만 원이라 7,000원이 모자란다
+    assertThat(plan.phases()).hasSize(1);
+    assertThat(plan.phases().get(0).monthlyQuantity()).isEqualTo(101);
+    assertThat(plan.phases().get(0).quantityLeft()).as("1,000 - 101 x 2").isEqualTo(798);
+  }
+
+  @Test
   void 코앞의_납부금은_첫_달에_한꺼번에_팔고_낼_돈이_없으면_일정도_없다() {
     var plan =
         RetirementPlanCalculator.salePlan(

@@ -244,6 +244,7 @@ public final class RetirementPlanCalculator {
     YearMonth next = input.now().plusMonths(1);
     YearMonth from = sales.get(0).month().isAfter(next) ? next : input.now();
     double raised = input.reservedCash();
+    double sold = 0;
     while (raised < due - 1) {
       double needed = 0;
       double best = 0;
@@ -260,14 +261,17 @@ public final class RetirementPlanCalculator {
           bestTo = to;
         }
       }
-      raised += best * (ChronoUnit.MONTHS.between(from, bestTo) + 1);
-      double sold = (raised - input.reservedCash()) / input.stockPrice();
+      long months = ChronoUnit.MONTHS.between(from, bestTo) + 1;
+      raised += best * months;
+      // 한 주 단위로만 팔 수 있어 올린다 - 반올림하면 납부금이 모자란다. 1e-6 은 딱 떨어지는 수가 실수 오차로 한 주 늘지 않게 한다.
+      double monthlyQuantity = Math.ceil(best / input.stockPrice() - 1e-6);
+      sold += monthlyQuantity * months;
       phases.add(
           new SalePhase(
               from,
               bestTo,
               (long) Math.ceil(best),
-              best / input.stockPrice(),
+              monthlyQuantity,
               Math.max(0, input.stockQuantity() - sold)));
       from = bestTo.plusMonths(1);
     }
