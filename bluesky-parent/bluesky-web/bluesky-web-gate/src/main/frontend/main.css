@@ -1033,7 +1033,7 @@ html.hide-amounts .amount-chart { filter: blur(15px); opacity: 0.3; user-select:
    손잡이는 누르는 자리 24px(2.5.8) 안에 16px 로 그린다. 고른 구간만 진한 줄이다. */
 .range-bar { margin-top: 0.5rem; font-size: 0.75rem; color: color-mix(in oklab, var(--color-base-content) 70%, transparent); }
 .range-bar-track { position: relative; height: 1.5rem; --thumb: 1.5rem; }
-.range-bar-track::before, .range-bar-track::after { content: ""; position: absolute; top: calc(50% - 0.125rem); height: 0.25rem; border-radius: 999px; forced-color-adjust: none; }
+.range-bar-track::before, .range-bar-track::after { content: ""; position: absolute; top: calc(50% - 0.125rem); height: 0.25rem; border-radius: 999px; forced-color-adjust: none; pointer-events: none; }
 .range-bar-track::before { inset-inline: 0; background-color: var(--color-base-300); }
 .range-bar-track::after {
 	inset-inline-start: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--from));
