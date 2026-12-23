@@ -1179,7 +1179,7 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 			redraw();
 		});
 		const focus = (on: boolean) => {
-			chart.setActiveElements(on && chart.isDatasetVisible(i) ? [{ datasetIndex: i, index: ds.data.length - 1 }] : []);
+			chart.setActiveElements(on && ds.data.length && chart.isDatasetVisible(i) ? [{ datasetIndex: i, index: ds.data.length - 1 }] : []);
 			chart.draw();
 		};
 		button.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") focus(true); });
