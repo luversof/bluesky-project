@@ -54,6 +54,24 @@ class IndexComparisonTest {
   }
 
   @Test
+  void 차트_점에는_기간의_시작일도_있다() {
+    // 04-05 의 한 달 전은 그 주의 끝(03-07)이 아니라 03-05 다. 12개월 전은 이력이 없어 더하지 않는다.
+    NavigableMap<LocalDate, Double> series =
+        new TreeMap<>(
+            Map.of(
+                LocalDate.parse("2025-03-03"), 1.0,
+                LocalDate.parse("2025-03-05"), 1.1,
+                LocalDate.parse("2025-03-07"), 1.2,
+                LocalDate.parse("2025-04-05"), 1.3));
+
+    assertThat(
+            IndexComparisonCalculator.chartPoints(
+                series, LocalDate.parse("2025-04-05"), List.of(1, 12)))
+        .extracting(point -> point.date().toString())
+        .containsExactly("2025-03-05", "2025-03-07", "2025-04-05");
+  }
+
+  @Test
   void 총수익률을_시세와_배당으로_나눈다() {
     // 1,000 원 -> 배당 100 원 뒤 900 원 -> 990 원. 시세 -1%, 배당 +10%, 총수익 +10%(재투자 몫 +1%).
     var prices = prices("2025-01-08", 1000, "2025-01-09", 900, "2025-01-10", 990);

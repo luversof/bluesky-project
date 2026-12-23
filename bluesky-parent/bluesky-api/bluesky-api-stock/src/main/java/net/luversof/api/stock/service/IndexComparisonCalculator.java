@@ -12,7 +12,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
+import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.BiFunction;
 
 import net.luversof.api.stock.domain.StockDailyClosePrice;
@@ -314,8 +317,17 @@ final class IndexComparisonCalculator {
     return indexSum == 0 ? null : pct(itemSum / indexSum);
   }
 
-  static List<Point> weeklyPoints(NavigableMap<LocalDate, Double> series) {
-    return weekEnds(series).stream()
+  /**
+   * 주마다 한 점에 months 개월 전 시작일을 더한다 - 주말 점만 있으면 "12개월" 선이 며칠 앞에서 출발해 {@link #periods} 의 수익률과 어긋난다.
+   */
+  static List<Point> chartPoints(
+      NavigableMap<LocalDate, Double> series, LocalDate today, List<Integer> months) {
+    Set<LocalDate> dates = new TreeSet<>(weekEnds(series));
+    months.stream()
+        .map(count -> series.floorKey(today.minusMonths(count)))
+        .filter(Objects::nonNull)
+        .forEach(dates::add);
+    return dates.stream()
         .map(date ->
             new Point(
                 date, BigDecimal.valueOf(series.get(date) * 100).setScale(2, RoundingMode.HALF_UP)))

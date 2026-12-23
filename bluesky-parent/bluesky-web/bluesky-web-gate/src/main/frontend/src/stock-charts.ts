@@ -1179,6 +1179,8 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 			redraw();
 		});
 		const focus = (on: boolean) => {
+			// 구역을 갈아 끼우는 동안 차트는 이미 없앴는데 범례는 아직 화면에 있다
+			if (!chart.ctx) return;
 			chart.setActiveElements(on && ds.data.length && chart.isDatasetVisible(i) ? [{ datasetIndex: i, index: ds.data.length - 1 }] : []);
 			chart.draw();
 		};

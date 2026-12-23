@@ -29,8 +29,8 @@
 				!{String valueText = "steady".equals(top.basis().param())
 				    ? MessageFormat.format(StockPickBasisLabelUtil.comparePattern("steady"), top.candidate().payoutCutCount(), top.candidate().payoutCutPairs())
 				    : MessageFormat.format(StockPickBasisLabelUtil.comparePattern(top.basis().param()), percentFormat.format(top.value()));}
-				<li class="flex flex-wrap gap-x-2 ${same ? "font-medium text-base-content" : "text-base-content/70"}" data-compare-row="${top.basis().param()}" data-compare-symbol="${top.candidate().symbol()}">
-					<span class="break-keep">${StockPickBasisLabelUtil.label(top.basis())}</span>
+				<li class="flex gap-x-2 ${same ? "font-medium text-base-content" : "text-base-content/70"}" data-compare-row="${top.basis().param()}" data-compare-symbol="${top.candidate().symbol()}">
+					<span class="min-w-12 shrink-0">${StockPickBasisLabelUtil.label(top.basis())}</span>
 					<span class="min-w-0 wrap-anywhere">
 						@if(same)
 							${MessageUtil.getMessage("stock.pick.compare.this")}
@@ -44,8 +44,8 @@
 			<%-- 값을 못 낸 기준도 줄을 둔다(2026-10-08) - 말없이 빼면 "왜 세 줄뿐인가" 를 알 수 없다. 총수익은 이력 12 개월, 꾸준함은 지급 6 회가 있어야 낸다. --%>
 			@for(var basis : MonthlyContributionPickSupport.Basis.values())
 				@if(pick.tops().stream().noneMatch(top -> top.basis() == basis))
-					<li class="flex flex-wrap gap-x-2 text-base-content/60" data-compare-row="${basis.param()}" data-compare-missing>
-						<span class="break-keep">${StockPickBasisLabelUtil.label(basis)}</span>
+					<li class="flex gap-x-2 text-base-content/60" data-compare-row="${basis.param()}" data-compare-missing>
+						<span class="min-w-12 shrink-0">${StockPickBasisLabelUtil.label(basis)}</span>
 						<span class="min-w-0 wrap-anywhere">${MessageUtil.getMessage("stock.pick.compare.missing")}</span>
 					</li>
 				@endif

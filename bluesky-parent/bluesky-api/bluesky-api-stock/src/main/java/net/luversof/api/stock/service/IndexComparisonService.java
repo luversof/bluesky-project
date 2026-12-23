@@ -271,7 +271,7 @@ public class IndexComparisonService {
                   IndexComparisonCalculator.years(series, indexSeries, splitOf),
                   IndexComparisonCalculator.periods(
                       series, longIndexSeries, asOf, PERIOD_MONTHS, splitOf),
-                  IndexComparisonCalculator.weeklyPoints(series),
+                  IndexComparisonCalculator.chartPoints(series, asOf, PERIOD_MONTHS),
                   money));
     }
     items.sort(
@@ -283,7 +283,7 @@ public class IndexComparisonService {
     return new IndexComparisonResponse(
         asOf,
         IndexComparisonCalculator.years(indexSeries, indexSeries, (from, to) -> null),
-        IndexComparisonCalculator.weeklyPoints(indexSeries),
+        IndexComparisonCalculator.chartPoints(indexSeries, asOf, PERIOD_MONTHS),
         moneyPoints(positions, indexSeries),
         items,
         others);

@@ -239,7 +239,7 @@
 						data-prev="${ch.previousNet().toPlainString()}"
 						data-current="${ch.currentNet().toPlainString()}"
 						data-delta="${ch.delta().toPlainString()}">
-						<th scope="row" class="w-full max-w-0"><span class="flex items-center gap-x-1 max-sm:flex-wrap"><span class="min-w-0 tooltip" data-tip="${ch.stockName()}"><span class="block truncate">@if(ch.stockItemId() != null)<a href="${StockDetailLinkUtil.item(ch.stockItemId().toString())}" class="link link-hover">${ch.stockName()}</a>@else${ch.stockName()}@endif</span></span>
+						<th scope="row" class="w-full max-w-0"><span class="flex items-center gap-x-1 max-sm:flex-wrap"><span class="min-w-0 tooltip" data-tip="${ch.stockName()}"><span class="block truncate max-sm:whitespace-normal">@if(ch.stockItemId() != null)<a href="${StockDetailLinkUtil.item(ch.stockItemId().toString())}" class="link link-hover">${ch.stockName()}</a>@else${ch.stockName()}@endif</span></span>
 							@if(isNew)
 							<span class="badge shrink-0 badge-sm badge-outline">${changeNewLabel}</span>
 							@elseif(stopped)

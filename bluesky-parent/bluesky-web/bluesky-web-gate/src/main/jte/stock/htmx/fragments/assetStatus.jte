@@ -253,7 +253,7 @@
 								<div class="text-xs text-base-content/60">${noHoldingsLabel}</div>
 							@else
 								<button type="button"
-										class="btn btn-xs h-auto min-h-6 px-1 mt-1 min-[1440px]:mt-0 text-xs text-base-content/60 hover:text-base-content btn-outline"
+										class="btn btn-xs h-auto min-h-6 max-w-full whitespace-normal text-left px-1 mt-1 min-[1440px]:mt-0 min-[1440px]:whitespace-nowrap text-xs text-base-content/60 hover:text-base-content btn-outline"
 										data-account-detail-toggle="${detailRowId}"
 										aria-controls="${detailRowId}"
 										aria-expanded="false"
