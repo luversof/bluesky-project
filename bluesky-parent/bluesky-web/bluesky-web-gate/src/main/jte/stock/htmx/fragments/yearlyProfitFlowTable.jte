@@ -32,7 +32,7 @@
 	int older = Math.max(0, flow.years().size() - 10);
 }
 <div class="overflow-x-auto">
-	<table class="table data-table" data-flow-table aria-label="${label}">
+	<table class="table data-table" data-flow-table data-sortable aria-label="${label}">
 		<thead>
 			<tr>
 				<%-- 폭을 정해 두어야 위아래로 놓인 계좌 표와 종목 표의 연도가 같은 줄에 선다. --%>
@@ -45,7 +45,7 @@
 		</thead>
 		<tbody>
 			@for(Row row : flow.rows())
-				<tr>
+				<tr data-sort-pin="${row.id() == null ? "last" : null}">
 					<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-medium">
 						@if(row.id() == null)
 							<span class="text-base-content/70">${row.name()}</span>
@@ -54,9 +54,9 @@
 						@endif
 					</th>
 					@for(int i = 0; i < row.cells().size(); i++)
-						<td class="whitespace-nowrap text-right tabular-nums ${i < older ? "print:hidden" : ""}">${amount.apply(row.cells().get(i))}</td>
+						<td class="whitespace-nowrap text-right tabular-nums ${i < older ? "print:hidden" : ""}" data-sort-value="${row.cells().get(i).total().toPlainString()}">${amount.apply(row.cells().get(i))}</td>
 					@endfor
-					<td class="whitespace-nowrap text-right font-semibold tabular-nums">${amount.apply(row.sum())}</td>
+					<td class="whitespace-nowrap text-right font-semibold tabular-nums" data-sort-value="${row.sum().total().toPlainString()}">${amount.apply(row.sum())}</td>
 				</tr>
 			@endfor
 		</tbody>

@@ -12,7 +12,7 @@
 	"../../../../bluesky-web-ui/components/table.css": "f458d7ae177e2ce52c55143fb22ad132d8c7b006766bb9fa3dc6b9d5f4511a80",
 	"../../../../bluesky-web-ui/components/text.css": "051022d79076b5f6d5efbea8751c4d3c63ef3b24e7927c5d1a7f5339b97de471",
 	"../../../../bluesky-web-ui/tokens.css": "c9d32df201cf8c5765a491f4dab195b67a33a1722c31c7b1cf8e1093a4536d4f",
-	"main.css": "e63e1a841aff34c5b4c363d4ca4cde26cd6a0a177578c0108e1af813accc1290",
+	"main.css": "a646655bb5e49871a5672cd7820e34970143e8be4e33205c2b5fd4b9cbcf24f8",
 	"package.json": "f7b041b93be3f9706302fd0fccc2c9a6e3eaeba85598edd5df870336e5d8f53f",
 	"src/board/board.ts": "5ceb7e5b5de3ec1b33582f0436630dc735236d8d7b5be3d6c2c532025524eb6e",
 	"src/common.ts": "1386a04485cb27d68296b3792d897a1e547b9e941095d74b051b598af3e27b5e",
@@ -41,7 +41,7 @@
 	"src/stock/selectionStorage.ts": "d3a4eef7a0d62b2cb6a308654fb58cbdf3043384d32dd3143f245207b225465f",
 	"src/stock/stockSimulator.ts": "ba068580c57b8603d348f207c3fa0876f849c49d15a7a836b7991fc58959737e",
 	"src/stock/submitOverlay.ts": "35e9bd1317e976a85ae9101a45f27893033b5d7dcb627cb5fd96087c67e93384",
-	"src/stock/tableSort.ts": "6d24c3182e85806f91c7b4deb48e3bc44143c428cbf1505313813a7590c9b686",
+	"src/stock/tableSort.ts": "db6b423b1b949e55b35f4296b555d25d6fbc990f5fead96e9d3010ae85076001",
 	"src/stock/tagFilterChips.ts": "00f70501a0b5c0a757502d4c5758d6a419857159485c59626ca4099199ef5462",
 	"tailwind.config.js": "d0dc7af88f846426d1f9e6ded036cb6a31087ab8ab7871c8131a895a644bcdbf",
 	"tsconfig.json": "a0f76662325278524d7d6796fde2eb36ffdf7201bb0b654c67d3e19676c9bc4c"

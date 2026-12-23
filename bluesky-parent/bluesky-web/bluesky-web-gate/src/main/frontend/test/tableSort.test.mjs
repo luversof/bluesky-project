@@ -133,7 +133,7 @@ function fakeTable(name, labels, rows) {
 			closest: () => table,
 		};
 	});
-	const body = { rows: rows.map((cells) => ({ children: cells.map((textContent) => ({ textContent })), hasAttribute: (n) => n === cells.mark })) };
+	const body = { rows: rows.map((cells) => ({ children: cells.map((textContent) => ({ textContent })), hasAttribute: (n) => n === cells.mark || (n === "data-sort-pin" && cells.last), getAttribute: (n) => (n === "data-sort-pin" && cells.last ? "last" : null) })) };
 	body.appendChild = (r) => { body.rows = [...body.rows.filter((x) => x !== r), r]; };
 	const sorted = () => headRow.children.filter((h) => h.attrs["data-sort-dir"]);
 	return Object.assign(table, {
@@ -201,5 +201,16 @@ test("글자 열도 값 없는 줄은 어느 쪽으로 정렬해도 끝에 둔�
 	assert.deepEqual(table.first(), ["다", "나", "가"]);
 	t.sortTable(table, table.headRow.children[1]);
 	assert.deepEqual(table.first(), ["나", "다", "가"]);
-	assert.equal(table.headRow.children[1].textContent, "비고▼");
+	assert.equal(table.headRow.children[1].textContent, "비고\u00a0▼");
+});
+
+test("나머지를 접은 줄은 늘 맨 아래, 화면 읽기용 풀이가 붙은 '-' 는 값 없음", () => {
+	const table = fakeTable("기여", ["종목", "실현"], [
+		["가", "-값이 0 입니다"], ["나", "-₩1,000"], ["다", "+₩2,000"],
+		Object.assign(["그 외 3종목", "+₩9,000"], { last: true }),
+	]);
+	t.sortTable(table, table.headRow.children[1]);
+	assert.deepEqual(table.first(), ["다", "나", "가", "그 외 3종목"]);
+	t.sortTable(table, table.headRow.children[1]);
+	assert.deepEqual(table.first(), ["나", "다", "가", "그 외 3종목"]);
 });

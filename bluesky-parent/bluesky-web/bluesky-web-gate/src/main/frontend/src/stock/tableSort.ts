@@ -21,20 +21,24 @@
 	// 표시 언어와 무관하게 종목명 자체가 한국어이므로, 이미 배포된 다수(2/3)와 같은 'ko' 로 맞춘다.
 	var TEXT_COLLATION_LOCALE = "ko";
 
+	/** 값 없음: "-" 혼자이거나, 뒤에 화면 읽기용 풀이("-값이 없습니다")가 붙은 칸. 음수와 가른다. */
+	var NO_VALUE = /^-(?!\s*[\d.₩]).*$/;
+
 	/** 보이는 글자로는 순서를 알 수 없는 칸(판정 배지, "9종 중 8위")이 따로 적어 둔 정렬 값. */
 	function sortValue(cell: Element | undefined): string | null {
 		return cell && typeof cell.getAttribute === "function" ? cell.getAttribute("data-sort-value") : null;
 	}
 
-	/** 제목 칸의 화살표. 누르기 전에도 ↕ 로 자리를 잡아 둔다 - 누를 때 처음 붙이면 제목이 다음 줄로 밀려 표가 움직였다. */
+	/** 제목 칸의 화살표. 누르기 전에도 ↕ 로 자리를 잡아 둔다 - 누를 때 처음 붙이면 제목이 다음 줄로 밀려 표가 움직였다.
+	 * 줄바꿈 없는 빈칸으로 제목 글자에 붙인다. 떨어져 있으면 좁은 열에서 화살표만 다음 줄에 남는다. */
 	function arrowOf(th: HTMLElement): HTMLElement {
 		var arrow = th.querySelector(".sort-arrow") as HTMLElement | null;
 		if (!arrow) {
 			arrow = document.createElement("span");
 			arrow.className = "sort-arrow";
 			arrow.setAttribute("aria-hidden", "true");
-			arrow.textContent = "↕";
-			th.appendChild(arrow);
+			arrow.textContent = "\u00a0↕";
+			(th.querySelector(".th-label") || th).appendChild(arrow);
 		}
 		return arrow;
 	}
@@ -43,7 +47,7 @@
 	function firstLine(cell: Element | undefined): string {
 		var given = sortValue(cell);
 		if (given !== null) return given;
-		return ((cell ? cell.textContent : "") || "").trim().split("\n")[0].trim();
+		return ((cell ? cell.textContent : "") || "").trim().split("\n")[0].trim().replace(NO_VALUE, "-");
 	}
 
 	function leadingNumericText(text: string): string {
@@ -96,18 +100,21 @@
 		ths.forEach(function (h: HTMLElement) {
 			h.removeAttribute("data-sort-dir");
 			var a = h.querySelector(".sort-arrow");
-			if (a) a.textContent = "↕";
+			if (a) a.textContent = "\u00a0↕";
 		});
 		th.setAttribute("data-sort-dir", dir);
 		ths.forEach(function (h: HTMLElement) {
 			h.setAttribute("aria-sort", "none");
 		});
 		th.setAttribute("aria-sort", dir === "asc" ? "ascending" : "descending");
-		arrowOf(th).textContent = dir === "asc" ? "▲" : "▼";
+		arrowOf(th).textContent = dir === "asc" ? "\u00a0▲" : "\u00a0▼";
 
 		var rows: HTMLTableRowElement[] = [];
 		var details = new Map<HTMLTableRowElement, HTMLTableRowElement[]>();
+		/** "그 외 N개" 처럼 나머지를 접은 줄: 어떻게 정렬해도 맨 아래. */
+		var lasts: HTMLTableRowElement[] = [];
 		Array.prototype.slice.call(tbody.rows).forEach(function (r: HTMLTableRowElement) {
+			if (r.getAttribute("data-sort-pin") === "last") lasts.push(r);
 			if (r.hasAttribute("data-sort-pin")) return;
 			if (r.hasAttribute("data-row-detail") && rows.length) details.get(rows[rows.length - 1])!.push(r);
 			else {
@@ -128,8 +135,8 @@
 			} else {
 				var ta = cellText(ca);
 				var tb = cellText(cb);
-				var ea = !ta || ta === "-";
-				var eb = !tb || tb === "-";
+				var ea = !ta || NO_VALUE.test(ta);
+				var eb = !tb || NO_VALUE.test(tb);
 				if (ea || eb) return ea === eb ? 0 : ea ? 1 : -1;
 				cmp = ta.localeCompare(tb, TEXT_COLLATION_LOCALE, {
 					numeric: true,
@@ -142,6 +149,9 @@
 			details.get(r)!.forEach(function (d) {
 				tbody.appendChild(d);
 			});
+		});
+		lasts.forEach(function (r) {
+			tbody.appendChild(r);
 		});
 	}
 

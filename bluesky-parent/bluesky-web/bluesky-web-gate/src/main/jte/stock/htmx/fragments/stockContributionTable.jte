@@ -49,7 +49,7 @@
 				<p class="text-xs text-base-content/60">${description}</p>
 			</div>
 			<div class="overflow-x-auto">
-				<table class="table data-table" data-stock-contribution aria-label="${title}">
+				<table class="table data-table" data-stock-contribution data-sortable aria-label="${title}">
 					<%-- 열은 계산 흐름대로 평가 변동 · 실현 손익 · 기간 배당 · 기여(셋의 합) · 비중(2026-10-28 - 예전엔 합인 기여가 맨 앞이었다). 좁은 화면에서 숨는 칸은 앞 셋이라 보이는 칸(종목 · 기여 · 비중) 차례는 그대로. --%>
 					<thead>
 						<tr>
@@ -129,7 +129,7 @@
 												.divide(totalContribution, 6, RoundingMode.HALF_UP).doubleValue()
 										: null;
 							}
-							<tr class="text-base-content/70" data-stock-contribution-others>
+							<tr class="text-base-content/70" data-stock-contribution-others data-sort-pin="last">
 								<th scope="row">${othersLabel}</th>
 								<td class="text-right tabular-nums hidden md:table-cell">@if(stockContributionOthers.unrealizedDelta().signum() != 0)<span class="amount-value ${StockFormatUtil.amountTone(stockContributionOthers.unrealizedDelta())}">${othersDeltaUp ? "+" : "-"}&#8361;${amountFormat.format(stockContributionOthers.unrealizedDelta().abs())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
 								<td class="text-right tabular-nums hidden lg:table-cell print:table-cell">@if(stockContributionOthers.realizedProfit().signum() != 0)<span class="amount-value ${StockFormatUtil.amountTone(stockContributionOthers.realizedProfit())}">${othersRealizedUp ? "+" : "-"}&#8361;${amountFormat.format(stockContributionOthers.realizedProfit().abs())}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@endif</td>
