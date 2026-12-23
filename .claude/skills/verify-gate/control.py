@@ -3,6 +3,7 @@
 
 Standard library only. Usage (PowerShell or Git Bash):
   python control.py launch [--port 40199] [--run NAME] [--build-frontend] [--mvn-extra "..."]
+                           [--stock-api http://localhost:30134]
   python control.py doctor [--port 40199]
   python control.py stop   [--port 40199]
 
@@ -26,7 +27,7 @@ from pathlib import Path
 
 SHARED_PORT = 40122
 DEFAULT_PORT = 40199
-STOCK_API = "https://dev.bluesky.local:40134/actuator/health"
+STOCK_API = "https://dev.bluesky.local:40134"  # what localdev calls unless launch --stock-api says otherwise
 HOST = "dev.bluesky.local"
 
 SKILL_DIR = Path(__file__).resolve().parent
@@ -123,7 +124,7 @@ def cmd_launch(a):
         f"-Dserver.port={port}",
         # a second gate must not register as BLUESKY-WEB-GATE next to the shared one
         "-Deureka.client.register-with-eureka=false",
-    ])
+    ] + ([f"-Dspring.http.serviceclient.client-stock.base-url={a.stock_api}"] if a.stock_api != STOCK_API else []))
     extra = a.mvn_extra if a.mvn_extra is not None else os.environ.get("VERIFY_GATE_MVN_EXTRA", "")
     cmd = f'mvn -o {extra} spring-boot:run -Dspring-boot.run.profiles=localdev "-Dspring-boot.run.jvmArguments={jvm}"'
     log = open(log_file(port), "w", encoding="utf-8", errors="replace")
@@ -132,7 +133,8 @@ def cmd_launch(a):
     proc = subprocess.Popen(cmd, cwd=MODULE, shell=True, stdout=log, stderr=subprocess.STDOUT, creationflags=flags)
     started = time.time()
     st = {"port": port, "run": run, "launcher_pid": proc.pid, "app_pid": None,
-          "started_at": started, "evidence": str(evidence), "log": str(log_file(port)), "cmd": cmd}
+          "started_at": started, "evidence": str(evidence), "log": str(log_file(port)), "cmd": cmd,
+          "stock_api": a.stock_api}
     state_file(port).write_text(json.dumps(st, indent=2), encoding="utf-8")
     print(f"launching on {port} (log {log_file(port)}) ...", flush=True)
 
@@ -175,9 +177,11 @@ def cmd_doctor(a):
     ws = re.findall(r"WARN .*stock view failed: (\S+).*?(Connect to \S+ failed|I/O error)", log)
     if ws:
         problems.append(f"{len(ws)} 'stock view failed' (api-stock unreachable?) e.g. {ws[0][0]}")
-    api = http_status(STOCK_API)
+    stock_api = st.get("stock_api", STOCK_API)
+    api = http_status(f"{stock_api}/actuator/health")
     if api != 200:
-        problems.append(f"api-stock health {STOCK_API} -> {api} (stock screens will show '불러오지 못했습니다')")
+        problems.append(f"api-stock health {stock_api} -> {api} (stock screens will show '불러오지 못했습니다'; "
+                        "stop, then launch --stock-api <a running one>)")
     stale = []
     for rel in WATCHED:
         base = MODULE / rel
@@ -203,7 +207,7 @@ def cmd_doctor(a):
         for n in notes:
             print("   ", n)
         sys.exit(1)
-    print(f"doctor ok https://{HOST}:{port}/ · app pid {owner} · api-stock 200 · " + "; ".join(notes))
+    print(f"doctor ok https://{HOST}:{port}/ · app pid {owner} · api-stock {stock_api} 200 · " + "; ".join(notes))
     print("   auth is checked by drive.cjs (exit 3 = login expired, see SKILL.md Login)")
 
 
@@ -245,6 +249,7 @@ def main():
             s.add_argument("--run")
             s.add_argument("--build-frontend", action="store_true")
             s.add_argument("--mvn-extra")
+            s.add_argument("--stock-api", default=STOCK_API)
             s.add_argument("--timeout", type=int, default=300)
     a = p.parse_args()
     {"launch": cmd_launch, "doctor": cmd_doctor, "stop": cmd_stop}[a.cmd](a)

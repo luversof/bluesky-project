@@ -1,32 +1,40 @@
 # 시뮬레이터
 
-배당 지속가능성 시뮬레이터. 가정(초기 보유 · 배당 · 지출 · 물가)을 넣으면 시나리오별로 연도별 수입 · 지출 흐름과 자산 변화 흐름 차트, 시나리오 비교, 연도별 표가 다시 계산된다. 탭으로 복리 계산기 등 다른 도구로 옮긴다. 계산은 브라우저에서만 하고 입력은 이 브라우저 localStorage 에 남는다(서버 저장 없음).
+탭 네 개(`#simulatorTabs`): 지속가능성(기본) · 은퇴 계획 · 월배당 · 적립식 복리. 지속가능성은 가정(초기 보유 · 배당 · 지출 · 물가)을 넣으면 시나리오별로 연도별 수입 · 지출 흐름과 자산 변화 흐름 차트, 시나리오 비교, 연도별 표가 다시 계산된다. 지속가능성과 적립식 복리는 브라우저에서만 계산하고 입력을 localStorage 에 둔다. **은퇴 계획과 월배당은 서버가 실제 보유로 계산하고, 폼을 보내면 DB 에 저장된다.**
 
 ## Sub-features
 
 - `sim-cashflow` 수입과 지출 흐름(`#stockSimulatorCashFlowChart`, 선 셋 - 연간 배당 · 연 소비 · 연간 수지 점선).
 - `sim-asset` 자산 변화 흐름(`#stockSimulatorAssetChart`, 총 자산 넓은 띠 · 평가금액 · 현금 잔고 점선, 사건 표시선).
-- `sim-scenario` 시나리오 단추(`[data-scenario-id]`)로 차트가 그 시나리오가 된다.
-- `sim-compound` 복리 계산기 탭의 쌓은 막대(`#stockCompoundGrowthChart`).
+- `sim-scenario` 시나리오 단추(`#stockSimulatorScenarioList [data-scenario-id]`)로 차트가 그 시나리오가 된다.
+- `sim-retirement` 은퇴 계획 탭(`[data-retirement-form]`, 결과 줄 `[data-retirement-year]`).
+- `sim-monthly` 월배당 탭(`#monthlyDividendResults`).
+- `sim-compound` 적립식 복리 탭의 쌓은 막대(`#stockCompoundGrowthChart`).
 
 ## How to get to it (user POV)
 
 - 사이드바 "시뮬레이터" -> `/stock/simulator`.
-- 화면 위 탭 링크(`aria-current="page"` 가 지금 탭)로 다른 계산기.
+- 화면 위 탭 링크(`aria-current="page"` 가 지금 탭)로 다른 도구. 주소는 `?tab=sustainability|retirement|monthly-dividend|compound`.
 
 ## Driving it with drive.cjs
 
 Preconditions:
 
-- `doctor ok`, 검증 프로필 로그인됨. 보유 데이터와 무관하게 기본 가정으로 그려진다.
+- `doctor ok`, 검증 프로필 로그인됨. 지속가능성 · 적립식 복리는 보유 데이터와 무관하다(저장된 입력이 없으면 기본 가정, 시나리오 하나).
+- 은퇴 계획 · 월배당은 보유 종목과 api-stock 이 필요하다. 폼은 보내지 않는다.
 
 - **열기.** `node drive.cjs open --port 40199 --path stock/simulator --out $E --name sim-open --scroll "#stockSimulatorAssetChart" --wait 5000`. 차트 두 개가 보인다.
-- **선 모양.** `--eval "['stockSimulatorCashFlowChart','stockSimulatorAssetChart'].map(id=>{const c=Chart.getChart(id);return id+':'+c.data.datasets.map(d=>d.borderWidth+'/'+d.tension).join(',')+' legend='+c.options.plugins.legend.position})"` -> 선 `2/0.25`(총 자산 띠는 `6/0.25`), `legend=bottom`.
-- **시나리오 바꾸기.** `--eval "document.querySelectorAll('[data-scenario-id]')[1]?.click(); Chart.getChart('stockSimulatorAssetChart').data.datasets[0].data.slice(-1)[0]"` - 첫 시나리오로 연 값과 다르면 바뀐 것. 두 시나리오 값을 같은 실행 안에서 비교한다(단계마다 새 창이라 입력은 기본값으로 돌아오지 않고 이 프로필 localStorage 를 따른다).
+- **선 모양.** `--eval "['stockSimulatorCashFlowChart','stockSimulatorAssetChart'].map(id=>{const c=Chart.getChart(id);return id+':'+c.data.datasets.map(d=>d.borderWidth+'/'+d.tension).join(',')+' legend='+c.options.plugins.legend.position})"` -> 선 `2/0`(총 자산 띠는 `6/0`), `legend=bottom`.
+- **시나리오 바꾸기.** 기본값으로 돌린 뒤 복제하고 연 소비를 바꿔 두 시나리오를 한 실행 안에서 견준다. 저장된 입력은 끝에 되돌린다.
+  `--eval "(()=>{const k='stock.dividendGrowthSimulator.v1',raw=localStorage.getItem(k),q=s=>document.querySelector(s),v=()=>{const c=Chart.getChart('stockSimulatorAssetChart');return [c.data.labels.length,Math.round(c.data.datasets[0].data.at(-1))]};q('#stockSimulatorResetStorage').click();const one=v();q('#stockSimulatorDuplicateScenario').click();const e=q('#stockSimulatorForm [name=annualSpending]');e.value='40000000';e.dispatchEvent(new Event('change',{bubbles:true}));const two=v();q('#stockSimulatorScenarioList [data-scenario-id]').click();const back=v();raw===null?localStorage.removeItem(k):localStorage.setItem(k,raw);return {one,two,back}})()"` -> `one` 과 `back` 이 같고 `two` 는 다르다.
+- **적립식 복리.** `--path "stock/simulator?tab=compound" --scroll "#stockCompoundGrowthChart" --eval "Chart.getChart('stockCompoundGrowthChart').data.datasets.map(d=>d.stack)"` -> `["total","total"]`.
+- **은퇴 계획.** `--path "stock/simulator?tab=retirement" --full --eval "[!!document.querySelector('[data-retirement-form]'),document.querySelectorAll('[data-retirement-year]').length]"` -> `[true, 1 이상]`.
+- **월배당.** `--path "stock/simulator?tab=monthly-dividend" --full --eval "document.querySelector('#monthlyDividendResults')?.innerText.slice(0,80)"` -> "개요 · 등록 종목 수" 로 시작한다.
 - **증거.** `sim-open.png` · eval `.json`.
 
 ## Gotchas
 
-- 이 화면은 Chart.js 와 stock-charts.js 를 직접 불러온다(다른 화면처럼 늦게 불러오지 않는다).
-- 시나리오 두 번째가 없으면 `[data-scenario-id]` 가 하나뿐이다 - 그때는 시나리오 단계를 실패로 보고한다.
-- 입력값은 localStorage 에 남는다 - 이 프로필 안에서만. 사용자 Chrome 으로 대신 몰았다면 되돌린다.
+- 지속가능성 · 적립식 복리 탭만 Chart.js 와 stock-charts.js 를 직접 불러온다. 은퇴 계획 · 월배당 탭에는 `Chart` 가 없다.
+- `[data-scenario-id]` 는 시나리오마다 둘(목록 단추 · 비교 카드)이다 - 목록 단추는 `#stockSimulatorScenarioList` 안에서 찾는다.
+- 은퇴 계획은 주식 DB 의 `RetirementPlan` 테이블이 있어야 한다. 없으면 "은퇴 계획을 불러오지 못했습니다" 만 나온다(`[false, 0]`) - 그 PC 에서는 "못 감 · 테이블 없음" 으로 보고한다.
+- 입력값은 localStorage(`stock.dividendGrowthSimulator.v1` · `stock.compoundSimulator.v1`)에 남는다 - 이 프로필 안에서만. 사용자 Chrome 으로 대신 몰았다면 되돌린다.

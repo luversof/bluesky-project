@@ -1,6 +1,6 @@
 # 자산 성장
 
-기간을 고르면 그 기간의 손익 요약과 자산 추이(총 평가액 선 · 투자원금 점선 · 수익/손실 면)와 손익 분석(누적 결산 손익 + 누적 배당) 차트가 그 기간으로 다시 그려진다. 요약의 지표 설명은 제목 옆 ⓘ 툴팁에 있다.
+기간을 고르면 그 기간의 손익 요약과 자산 추이(총 평가액 선 · 투자원금 점선 · 수익/손실 면)와 쌓인 실현 손익과 배당 차트가 그 기간으로 다시 그려진다. 요약의 지표 설명은 제목 옆 ⓘ 툴팁에 있다.
 
 ## Sub-features
 
@@ -8,7 +8,8 @@
 - `ag-summary` 기간 손익 금액 · 손익률, 수익률 셋, 기간 중 움직임, 평가손익 한 줄 - 설명은 각 제목 옆 ⓘ.
 - `ag-chart` 자산 추이 차트: 청록 선(평가액) · 회색 점선(원금) · 원금 위 빨강 / 아래 파랑 그라데이션 면, 매수 ▲ · 매도 ▼ 표시, 최고 · 최저 주석.
 - `ag-scale` 세로 눈금 일반 ↔ 로그 전환.
-- `ag-profit` 손익 분석 차트: 누적 결산 손익(남색 면) + 누적 배당(녹색 면).
+- `ag-profit` "쌓인 실현 손익과 배당" 차트(`#dividendChart`): 누적 실현 손익 선과 그 위 "실현 + 배당 합계" 선 - 두 선 사이가 배당이다.
+- `ag-tabs` 표 탭(`[data-panel-tab]`: 월별 성과 · 종목별 기여 · 연도별 성과 · 연도별 세금·비용, 자료 있는 것만)과 매매 내역.
 
 ## How to get to it (user POV)
 
@@ -25,8 +26,10 @@ Preconditions:
 
 - **기간 6개월로 열기.** `node drive.cjs open --port 40199 --path "stock/asset-growth?rangeMode=6" --out $E --name ag-6m --full`. `ag-6m.txt` 에 "기간 손익" 과 기간 범위 날짜가 있다.
 - **요약 ⓘ.** `node drive.cjs open ... --name ag-tip --hover "[role=note][aria-label]" --eval "[...document.querySelectorAll('main [role=note]')].slice(0,8).map(n=>n.getAttribute('aria-label').slice(0,30))"`. eval 결과에 기간 손익 · 수익률 설명 문구가 있고, 스크린샷에 말풍선이 보인다.
-- **차트 모양.** `--scroll "#assetGrowthChart" --eval "(()=>{const c=Chart.getChart('assetGrowthChart');return c.data.datasets.map(d=>({label:d.label,border:d.borderColor,width:d.borderWidth,dash:d.borderDash,tension:d.tension,area:!!d.areaFill}))})()"`. 원금 `width 1.5 · dash [5,5]`, 평가액 `area true · tension 0.25`.
+- **차트 모양.** `--scroll "#assetGrowthChart" --eval "(()=>{const c=Chart.getChart('assetGrowthChart');return c.data.datasets.map(d=>({label:d.label,border:d.borderColor,width:d.borderWidth,dash:d.borderDash,tension:d.tension,area:!!d.areaFill}))})()"`. 원금 `width 1.5 · dash [5,5]`, 평가액 `width 2 · area true · tension 0`(점 사이는 곧은 선).
 - **그라데이션 면.** 같은 eval 에 `typeof Chart.getChart('assetGrowthChart').data.datasets[1].fill.above` 를 더한다 - `"object"`(CanvasGradient)면 그려진 뒤 면이 그라데이션이다.
+- **손익과 배당.** `--scroll "#dividendChart" --eval "Chart.getChart('dividendChart').data.datasets.map(d=>d.label+' '+d.borderWidth+'/'+d.tension+' '+!!d.areaFill)"` -> `누적 실현 손익 2/0 true` · `실현 + 배당 합계 2/0 true`.
+- **기간 단추.** `--settle 7000 --eval "[...document.querySelectorAll('.asset-range-btn')].find(b=>b.textContent.trim()==='1년').click()"` -> 스크린샷과 `.txt` 의 기간 범위(`[data-range-text]`)가 1년으로 바뀐다.
 - **눈금 전환.** `--scroll "[data-chart-scale-for=assetGrowthChart]" --eval "document.querySelector('[data-chart-scale-for=assetGrowthChart] [data-chart-scale=logarithmic]').click(); Chart.getChart('assetGrowthChart').scales.y.type"` -> `"logarithmic"`. 끝나면 같은 방식으로 `linear` 를 눌러 되돌린다(이 프로필에 저장된다).
 - **다크.** 위 단계를 `--theme dark` 로 한 번 더. 격자 · 축 글자가 어두운 바탕에서 보이는지 스크린샷으로.
 - **증거.** `ag-6m.png` · `ag-tip.png` · 차트 eval `.json` 들.
@@ -35,5 +38,5 @@ Preconditions:
 
 - 주소에 `rangeMode=` 를 주지 않으면 이 프로필에 저장된 지난 기간으로 열린다.
 - 차트는 htmx 조각 + 늦게 불러오는 Chart.js 라 `--wait` 를 6초 아래로 줄이면 `Chart.getChart` 가 undefined 다.
-- 세로 눈금 개수를 묶으면 간격이 벌어져 위가 빈다(2026-12-02) - 축 범위(`scales.y.min/max`)도 함께 남겨 두면 회귀를 잡는다.
+- 세로 눈금은 상한이 있다(큰 차트 11개, 낮거나 좁으면 더 적게) - 간격이 벌어져 위가 비지 않는지 축 범위(`scales.y.min/max`)도 함께 남겨 두면 회귀를 잡는다.
 - 수익/손실 색은 한국 관례(빨강 = 수익, 파랑 = 손실)다. 반대로 보이면 결함이다.
