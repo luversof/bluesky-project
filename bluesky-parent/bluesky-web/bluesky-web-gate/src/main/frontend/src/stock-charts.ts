@@ -1176,7 +1176,10 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 		rememberChart("local", "chartPicked", text.chartKeep, data.series.filter((x, i) => x.off && chart.isDatasetVisible(i)).map((x) => x.label));
 		rememberChart("session", "chartHidden", text.chartKeep, data.series.filter((x, i) => !x.off && !chart.isDatasetVisible(i)).map((x) => x.label));
 		chart.setActiveElements([]);
+		const top = legend.getBoundingClientRect().top;
 		chart.update();
+		// 선 수에 따라 그래프 높이가 바뀌어도 방금 누른 단추는 손 밑에 남는다
+		window.scrollBy({ top: legend.getBoundingClientRect().top - top, behavior: "instant" });
 	};
 	chart.data.datasets.forEach((ds: any, i: number) => {
 		const button = document.createElement("button");
