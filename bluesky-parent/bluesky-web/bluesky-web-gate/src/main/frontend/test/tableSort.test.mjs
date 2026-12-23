@@ -16,7 +16,7 @@ globalThis.document = {
 	readyState: "complete",
 	addEventListener: (type, fn) => listeners.push([type, fn]),
 	querySelectorAll: () => [],
-	createElement: () => ({ className: "", textContent: "" }),
+	createElement: () => ({ className: "", textContent: "", setAttribute() {} }),
 };
 
 await import("../../resources/static/js/stock/tableSort.js");
@@ -182,4 +182,24 @@ test("숫자 열은 큰 값부터, 기준 줄은 맨 위에, 딸린 줄은 주�
 	assert.deepEqual(table.first(), ["지수", "다", "다 배당", "가", "가 배당", "나"]);
 	t.sortTable(table, table.headRow.children[1]);
 	assert.deepEqual(table.first(), ["지수", "가", "가 배당", "다", "다 배당", "나"]);
+});
+
+test("칸에 적어 둔 정렬 값이 보이는 글자를 이긴다", () => {
+	const table = fakeTable("점검", ["종목", "순위"], [["가", ""], ["나", ""], ["다", ""]]);
+	["8", "-", "2"].forEach((value, i) => {
+		table.tBodies[0].rows[i].children[1] = { textContent: "9종 중 몇 위", getAttribute: (n) => (n === "data-sort-value" ? value : null) };
+	});
+	t.sortTable(table, table.headRow.children[1]);
+	assert.deepEqual(table.first(), ["가", "다", "나"]);
+	t.sortTable(table, table.headRow.children[1]);
+	assert.deepEqual(table.first(), ["다", "가", "나"]);
+});
+
+test("글자 열도 값 없는 줄은 어느 쪽으로 정렬해도 끝에 둔다", () => {
+	const table = fakeTable("메모", ["종목", "비고"], [["가", "-"], ["나", "하"], ["다", "라"]]);
+	t.sortTable(table, table.headRow.children[1]);
+	assert.deepEqual(table.first(), ["다", "나", "가"]);
+	t.sortTable(table, table.headRow.children[1]);
+	assert.deepEqual(table.first(), ["나", "다", "가"]);
+	assert.equal(table.headRow.children[1].textContent, "비고▼");
 });

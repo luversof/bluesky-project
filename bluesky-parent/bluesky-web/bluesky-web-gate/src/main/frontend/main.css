@@ -689,7 +689,7 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	thead [data-sort-key] {
 		display: contents !important;
 	}
-	thead th:not([aria-sort="ascending"], [aria-sort="descending"]) [data-sort-indicator] {
+	thead th:not([aria-sort="ascending"], [aria-sort="descending"]) :is([data-sort-indicator], .sort-arrow) {
 		display: none;
 	}
 }
@@ -1065,7 +1065,7 @@ html.hide-amounts .amount-chart { filter: blur(15px); opacity: 0.3; user-select:
 /* 클라이언트 정렬 테이블 */
 table[data-sortable] thead th { cursor: pointer; user-select: none; }
 table[data-sortable] thead th:hover { background-color: var(--color-base-300); }
-.sort-arrow { font-size: 0.7em; opacity: 0.7; }
+.sort-arrow { display: inline-block; width: 1em; margin-inline-start: 0.25em; text-align: center; font-size: 0.7em; opacity: 0.7; }
 
 /* 접이식 사이드바 — 라벨은 absolute(흐름 밖)라 접을 때 아이콘 x 가 라벨 길이에 흔들리지 않는다.
    아이콘은 링크의 padding 트랜지션으로만 좌→중앙으로 부드럽게 이동하고, 라벨은 opacity 로만 사라진다.

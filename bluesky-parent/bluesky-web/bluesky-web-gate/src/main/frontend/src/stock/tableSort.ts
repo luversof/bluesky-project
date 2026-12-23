@@ -21,8 +21,28 @@
 	// 표시 언어와 무관하게 종목명 자체가 한국어이므로, 이미 배포된 다수(2/3)와 같은 'ko' 로 맞춘다.
 	var TEXT_COLLATION_LOCALE = "ko";
 
+	/** 보이는 글자로는 순서를 알 수 없는 칸(판정 배지, "9종 중 8위")이 따로 적어 둔 정렬 값. */
+	function sortValue(cell: Element | undefined): string | null {
+		return cell && typeof cell.getAttribute === "function" ? cell.getAttribute("data-sort-value") : null;
+	}
+
+	/** 제목 칸의 화살표. 누르기 전에도 ↕ 로 자리를 잡아 둔다 - 누를 때 처음 붙이면 제목이 다음 줄로 밀려 표가 움직였다. */
+	function arrowOf(th: HTMLElement): HTMLElement {
+		var arrow = th.querySelector(".sort-arrow") as HTMLElement | null;
+		if (!arrow) {
+			arrow = document.createElement("span");
+			arrow.className = "sort-arrow";
+			arrow.setAttribute("aria-hidden", "true");
+			arrow.textContent = "↕";
+			th.appendChild(arrow);
+		}
+		return arrow;
+	}
+
 	/** 칸의 대표 값: 첫 줄. 둘째 줄 보조 설명까지 이어 읽으면 숫자로 안 보여 글자 순으로 섞였다(2026-12-22 지수 비교). */
 	function firstLine(cell: Element | undefined): string {
+		var given = sortValue(cell);
+		if (given !== null) return given;
 		return ((cell ? cell.textContent : "") || "").trim().split("\n")[0].trim();
 	}
 
@@ -55,6 +75,8 @@
 		return isNaN(n) ? null : n;
 	}
 	function cellText(cell: Element | undefined): string {
+		var given = sortValue(cell);
+		if (given !== null) return given;
 		return ((cell ? cell.textContent : "") || "").trim();
 	}
 
@@ -74,20 +96,14 @@
 		ths.forEach(function (h: HTMLElement) {
 			h.removeAttribute("data-sort-dir");
 			var a = h.querySelector(".sort-arrow");
-			if (a) a.textContent = "";
+			if (a) a.textContent = "↕";
 		});
 		th.setAttribute("data-sort-dir", dir);
 		ths.forEach(function (h: HTMLElement) {
 			h.setAttribute("aria-sort", "none");
 		});
 		th.setAttribute("aria-sort", dir === "asc" ? "ascending" : "descending");
-		var arrow = th.querySelector(".sort-arrow") as HTMLElement | null;
-		if (!arrow) {
-			arrow = document.createElement("span");
-			arrow.className = "sort-arrow";
-			th.appendChild(arrow);
-		}
-		arrow.textContent = dir === "asc" ? " ▲" : " ▼";
+		arrowOf(th).textContent = dir === "asc" ? "▲" : "▼";
 
 		var rows: HTMLTableRowElement[] = [];
 		var details = new Map<HTMLTableRowElement, HTMLTableRowElement[]>();
@@ -110,7 +126,12 @@
 				if (na === null || nb === null) return na === nb ? 0 : na === null ? 1 : -1;
 				cmp = na - nb;
 			} else {
-				cmp = cellText(ca).localeCompare(cellText(cb), TEXT_COLLATION_LOCALE, {
+				var ta = cellText(ca);
+				var tb = cellText(cb);
+				var ea = !ta || ta === "-";
+				var eb = !tb || tb === "-";
+				if (ea || eb) return ea === eb ? 0 : ea ? 1 : -1;
+				cmp = ta.localeCompare(tb, TEXT_COLLATION_LOCALE, {
 					numeric: true,
 				});
 			}
@@ -139,6 +160,7 @@
 				if (cell.tagName !== "TH" || cell.hasAttribute("tabindex")) continue;
 				cell.setAttribute("tabindex", "0");
 				if (!cell.hasAttribute("aria-sort")) cell.setAttribute("aria-sort", "none");
+				arrowOf(cell);
 			}
 		}
 	}
@@ -155,7 +177,7 @@
 	type SortMemo = { table: string; column: string; dir: string };
 
 	function headerLabel(th: Element): string {
-		return firstLine(th.querySelector(".th-label") || th).replace(/\s*[▲▼]$/, "");
+		return firstLine(th.querySelector(".th-label") || th).replace(/\s*[▲▼↕]$/, "");
 	}
 
 	function rememberSorts(target: any): SortMemo[] {
