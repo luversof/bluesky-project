@@ -6,6 +6,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { WORK_DIR, npm } from "./paths.mjs";
+import { verifyOrRollBack } from "./pob-verified.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -34,38 +35,7 @@ const steps = ["extract.mjs", "transform.mjs", "parse-uniques.mjs", "rare-names.
 // ⚠ timeless-bin.mjs 는 여기 두면 안 된다 — PoB 소스보다 **먼저** 돌아 갱신된 .zip 을 못 보고 옛 .bin 을 남긴다
 //    (= 스펙 임포트가 조용히 깨져 사이온 빈 빌드 수치). 소스 갱신·패치 뒤로 옮겼다.
 
-for (const step of steps) {
-	console.log(`\n===== ${step} =====`);
-	// PATH 의존 없이 현재 node 바이너리로 실행 (JVM 경유 실행 대비)
-	execSync(`"${process.execPath}" "${path.join(here, step)}"`, { stdio: "inherit", cwd: here });
-}
-
-// 거래소 스탯 사전 (결과 레어 → 거래소 검색 링크용) — 네트워크 단계라 비치명 처리.
-console.log("\n===== trade-stats.mjs (거래소 스탯 사전, 비치명) =====");
-try {
-	execSync(`"${process.execPath}" "${path.join(here, "trade-stats.mjs")}"`, { stdio: "inherit", cwd: here });
-} catch (e) {
-	console.warn("거래소 스탯 사전 갱신 실패 — 기존 파일로 계속:", e.message);
-}
-
-// 고유 로어(플레이버)·요구 레벨 — 위키(poewiki.net) + 게임 FlavourText(영·한) 매칭. 고유 JSON 을 다시 쓰는 단계(parse-uniques·unique-icons)
-//   **뒤**여야 덮이지 않는다. 네트워크 단계라 비치명 — 실패하면 위키 캐시(work/wiki-uniques-cache.json)로, 그것도 없으면 로어 없이 계속.
-console.log("\n===== wiki-uniques.mjs (고유 로어·요구 레벨, 비치명) =====");
-try {
-	execSync(`"${process.execPath}" "${path.join(here, "wiki-uniques.mjs")}"`, { stdio: "inherit", cwd: here });
-} catch (e) {
-	console.warn("고유 로어·요구 레벨 채우기 실패 — 로어 없이 계속:", e.message);
-}
-
-// poe.ninja 실빌드 시드 (최적화기 balanced 목표치의 아키타입 근거) — **네트워크 단계**라 비치명 처리.
-//   인자 없이 호출하면 현재 빌드 리그를 자동 감지한다. 사이트 불가/리그 변경 시에도 데이터 파이프라인은 계속.
-console.log("\n===== fetch-ninja-builds.mjs (poe.ninja 시드, 비치명) =====");
-try {
-	execSync(`"${process.execPath}" "${path.join(here, "fetch-ninja-builds.mjs")}"`, { stdio: "inherit", cwd: here });
-} catch (e) {
-	console.warn("poe.ninja 시드 갱신 실패 — 기존 시드/정적 floor 로 계속(오프라인/사이트 변경?):", e.message);
-}
-
+// PoB 소스와 거래소 사전은 고유 파서(parse-uniques)의 입력이라 파서보다 **먼저** 받는다 — 뒤에 두면 새 리그 고유가 다음 갱신에야 나온다
 // PoB 엔진 소스 (빌드 재계산/시뮬레이터용) — 갱신 실행 한 번으로 **항상 쓸 수 있는 상태**가 돼야 한다.
 //   사용자가 따로 알아야 하는 수동 절차가 남으면 그건 설계 실패다(타 PC 사고의 교훈).
 const pobSrc = path.join(WORK_DIR, "pob-src");
@@ -110,6 +80,38 @@ try {
 	console.warn("PoB 소스 패치 실패 — 계속:", e.message);
 }
 
+// 거래소 스탯 사전 (결과 레어 → 거래소 검색 링크용) — 네트워크 단계라 비치명 처리.
+console.log("\n===== trade-stats.mjs (거래소 스탯 사전, 비치명) =====");
+try {
+	execSync(`"${process.execPath}" "${path.join(here, "trade-stats.mjs")}"`, { stdio: "inherit", cwd: here });
+} catch (e) {
+	console.warn("거래소 스탯 사전 갱신 실패 — 기존 파일로 계속:", e.message);
+}
+
+for (const step of steps) {
+	console.log(`\n===== ${step} =====`);
+	// PATH 의존 없이 현재 node 바이너리로 실행 (JVM 경유 실행 대비)
+	execSync(`"${process.execPath}" "${path.join(here, step)}"`, { stdio: "inherit", cwd: here });
+}
+
+// 고유 로어(플레이버)·요구 레벨 — 위키(poewiki.net) + 게임 FlavourText(영·한) 매칭. 고유 JSON 을 다시 쓰는 단계(parse-uniques·unique-icons)
+//   **뒤**여야 덮이지 않는다. 네트워크 단계라 비치명 — 실패하면 위키 캐시(work/wiki-uniques-cache.json)로, 그것도 없으면 로어 없이 계속.
+console.log("\n===== wiki-uniques.mjs (고유 로어·요구 레벨, 비치명) =====");
+try {
+	execSync(`"${process.execPath}" "${path.join(here, "wiki-uniques.mjs")}"`, { stdio: "inherit", cwd: here });
+} catch (e) {
+	console.warn("고유 로어·요구 레벨 채우기 실패 — 로어 없이 계속:", e.message);
+}
+
+// poe.ninja 실빌드 시드 (최적화기 balanced 목표치의 아키타입 근거) — **네트워크 단계**라 비치명 처리.
+//   인자 없이 호출하면 현재 빌드 리그를 자동 감지한다. 사이트 불가/리그 변경 시에도 데이터 파이프라인은 계속.
+console.log("\n===== fetch-ninja-builds.mjs (poe.ninja 시드, 비치명) =====");
+try {
+	execSync(`"${process.execPath}" "${path.join(here, "fetch-ninja-builds.mjs")}"`, { stdio: "inherit", cwd: here });
+} catch (e) {
+	console.warn("poe.ninja 시드 갱신 실패 — 기존 시드/정적 floor 로 계속(오프라인/사이트 변경?):", e.message);
+}
+
 // 망령 목록 — ModCache 와 같은 이유로 **PoB 소스 갱신·패치 뒤에** 뽑는다.
 //   최적화기가 망령을 고르려면 후보 목록이 필요하다(안 그러면 spectreList 가 비어 미니언이 아예 안 생긴다).
 console.log("\n===== parse-spectres.mjs (망령 목록) =====");
@@ -148,7 +150,9 @@ try {
 //   여기서 안 잡으면 사용자가 나중에 시뮬을 돌리다 "스펙 임포트 실패"로 처음 알게 된다.
 console.log("\n===== verify-engine.mjs (엔진 점검) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "verify-engine.mjs")}"`, { stdio: "inherit", cwd: here });
+	const run = (file) => () => execSync(`"${process.execPath}" "${path.join(here, file)}"`, { stdio: "inherit", cwd: here });
+	if (fs.existsSync(pobSrc)) verifyOrRollBack(pobSrc, run("patch-pob.mjs"), run("verify-engine.mjs"));
+	else run("verify-engine.mjs")();
 } catch (e) {
 	// ⚠ 여기서 exitCode 를 1 로 두면 안 된다 — 앱(PoeExtractService)은 exit≠0 을 "파이프라인 실패"로 보고
 	//    **재로드 체인을 통째로 건너뛴다**. 그러면 방금 추출한 새 데이터가 버려져 엔진 문제 하나로 갱신 전체가 헛돈다.

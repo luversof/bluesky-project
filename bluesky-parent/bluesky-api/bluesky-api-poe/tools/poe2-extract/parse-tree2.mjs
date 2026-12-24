@@ -143,7 +143,7 @@ for (const name of DESC_FILES) {
 	}
 	fs.writeFileSync(path.join(CLEAN_DIR, name), Buffer.from("﻿" + out.join("\r\n"), "utf16le"));
 }
-const describe = createStatDescriber(CLEAN_DIR, DESC_FILES);
+const describe = createStatDescriber(CLEAN_DIR, DESC_FILES, { keepLinks: true });
 
 // ---- 게임 테이블 조인 ----
 const statsTable = loadTable("English", "Stats");

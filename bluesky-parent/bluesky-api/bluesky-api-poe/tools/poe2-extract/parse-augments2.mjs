@@ -89,5 +89,5 @@ const kindRank = (k) => (KIND_ORDER.indexOf(k) < 0 ? KIND_ORDER.length : KIND_OR
 items.sort((a, b) => kindRank(a.kind) - kindRank(b.kind) || a.kind.localeCompare(b.kind) || a.level - b.level || a.name.localeCompare(b.name));
 const file = writeJson("augments.json", { patch: loadConfig().patch, items });
 const by = items.reduce((m, x) => ((m[x.kind] = (m[x.kind] || 0) + 1), m), {});
-const untranslated = items.reduce((n, x) => n + x.effects.filter((e) => e.linesKo.join() === e.lines.join()).length, 0);
+const untranslated = items.reduce((n, x) => n + x.effects.filter((e) => e.lines.length && e.linesKo.join() === e.lines.join()).length, 0);
 console.log(`[poe2 augments] ${items.length}개 → ${file}`, by, `효과 한국어 미번역 ${untranslated}`);

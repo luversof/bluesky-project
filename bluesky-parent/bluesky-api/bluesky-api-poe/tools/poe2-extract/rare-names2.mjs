@@ -33,15 +33,16 @@ enBases.forEach((b) => {
 	(b.Tags || []).forEach((t) => enTags[t] && set.add(enTags[t].Id));
 });
 // 종류 상속 태그 — 베이스 Tags 엔 gloves · armour 같은 종류 태그가 없다(PoE1 과 같음, 게임은 베이스 종류 파일 상속으로 붙임).
-//   종류 이름(snake) · 마지막 낱말(mace · sword …) · 방어구/무기. 버클러는 방패 낱말을 쓴다(Words 에 buckler 태그가 없음)
+//   종류 이름(snake) · 마지막 낱말(mace · sword …) · 방어구/무기. 방패 네 종류는 방패 낱말을 쓴다(Words 엔 shield 태그뿐)
 function inherited(id) {
-	const ARMOUR = new Set(["Gloves", "Boots", "Helmet", "Body Armour", "Shield", "Buckler", "Focus"]);
+	const SHIELDS = ["TowerShield", "Targe", "CrestShield", "Buckler"];
+	const ARMOUR = new Set(["Gloves", "Boots", "Helmet", "Body Armour", ...SHIELDS, "Focus"]);
 	const WEAPON = new Set(["Bow", "Crossbow", "Claw", "Dagger", "Flail", "One Hand Axe", "Two Hand Axe", "One Hand Mace", "Two Hand Mace", "One Hand Sword", "Two Hand Sword", "Sceptre", "Spear", "Staff", "Warstaff", "Wand", "Talisman"]);
 	const words = id.split(" ");
 	const out = [id.toLowerCase().replace(/ /g, "_"), words[words.length - 1].toLowerCase()];
 	if (ARMOUR.has(id)) out.push("armour");
 	if (WEAPON.has(id)) out.push("weapon", id.startsWith("Two") || ["Bow", "Crossbow", "Staff", "Warstaff", "Spear"].includes(id) ? "two_hand_weapon" : "one_hand_weapon");
-	if (id === "Buckler") out.push("shield");
+	if (SHIELDS.includes(id)) out.push("shield");
 	return out;
 }
 const allowed = (w, tags) => {

@@ -8,6 +8,7 @@ import os from "node:os";
 import net from "node:net";
 import path from "node:path";
 import { npm } from "../poe-extract/paths.mjs";
+import { verifyOrRollBack } from "../poe-extract/pob-verified.mjs";
 import { DAT_LIB, POE1_TOOLS, REPO_DIR, WORK_DIR } from "./paths.mjs";
 
 // 추출 라이브러리는 PoE1 폴더 node_modules 를 같이 쓴다. k8s 파드는 이미지에 node_modules 가 없어(git 밖) PoE1 갱신 전엔 비어 있다 → 없으면 먼저 받는다
@@ -91,7 +92,6 @@ step("경로석 옵션", "parse-waystone-mods2.mjs");
 step("증강물(룬·영혼 핵)", "parse-augments2.mjs");
 // 빌드 엔진(PoB-PoE2) 소스 — 빌드 재계산뿐 아니라 고유 파서도 쓴다(Lua 코드로 만들어지는 고유 8종을 엔진이 덤프) → 파서보다 먼저.
 //   실패해도 계속 간다(고유는 파일에서 읽은 것만, 빌드 재계산만 안 된다).
-let engineReady = false;
 try {
 	const t0 = Date.now();
 	console.log("\n=== 빌드 엔진(PoB-PoE2) 소스 · 고유 DB 덤프 ===");
@@ -105,9 +105,15 @@ try {
 	const n = (out.match(/@@DUMP@@(\d+)/) || [])[1];
 	if (!n) throw new Error("고유 DB 덤프 결과 없음");
 	console.log(`고유 DB 덤프 ${n}종 (${((Date.now() - t0) / 1000).toFixed(1)}초)`);
-	engineReady = true;
 } catch (e) {
 	console.warn(`[poe2] ⚠ 빌드 엔진 준비 실패 — 고유는 파일에서 읽은 것만, 빌드 재계산은 안 된다: ${String(e.message).split("\n")[0]}`);
+}
+// 거래소 스탯 사전 · 지금 리그(빌드 화면 아이템 → 거래소 검색 링크, 10-08) — 네트워크 단계라 비치명(실패하면 기존 파일로).
+try {
+	console.log("\n=== 거래소 스탯 사전 ===");
+	execFileSync(process.execPath, [path.join(REPO_DIR, "trade-stats2.mjs")], { stdio: "inherit", cwd: REPO_DIR });
+} catch (e) {
+	console.warn(`[poe2] ⚠ 거래소 스탯 사전 갱신 실패 — 기존 파일로 계속: ${String(e.message).split("\n")[0]}`);
 }
 for (const [name, file] of [["고유 아이템", "parse-uniques2.mjs"], ["패시브 트리", "parse-tree2.mjs"], ["아틀라스 트리", "parse-atlas2.mjs"]]) {
 	if (fs.existsSync(path.join(REPO_DIR, file))) step(name, file);
@@ -127,13 +133,6 @@ try {
 } catch (e) {
 	console.warn(`[poe2] ⚠ 고유 로어·요구 레벨 채우기 실패 — 로어 없이 계속: ${String(e.message).split("\n")[0]}`);
 }
-// 거래소 스탯 사전 · 지금 리그(빌드 화면 아이템 → 거래소 검색 링크, 10-08) — 네트워크 단계라 비치명(실패하면 기존 파일로).
-try {
-	console.log("\n=== 거래소 스탯 사전 ===");
-	execFileSync(process.execPath, [path.join(REPO_DIR, "trade-stats2.mjs")], { stdio: "inherit", cwd: REPO_DIR });
-} catch (e) {
-	console.warn(`[poe2] ⚠ 거래소 스탯 사전 갱신 실패 — 기존 파일로 계속: ${String(e.message).split("\n")[0]}`);
-}
 // 제작 화면(/poe2/craft) — 옵션 · 징조 · 화폐 · 에센스(parse-craft2), 화폐 그림, 화폐 시세. 제작 화면에만 쓰여 비치명
 for (const [name, file] of [["제작 데이터", "parse-craft2.mjs"], ["제작 화폐 그림", "currency-icons2.mjs"], ["화폐 시세(poe.ninja)", "fetch-ninja-prices2.mjs"]]) {
 	try {
@@ -147,8 +146,8 @@ for (const [name, file] of [["제작 데이터", "parse-craft2.mjs"], ["제작 �
 try {
 	const t0 = Date.now();
 	console.log("\n=== 빌드 엔진(PoB-PoE2) 점검 ===");
-	if (!engineReady) throw new Error("엔진 준비 단계가 실패했다");
-	execFileSync(process.execPath, [path.join(REPO_DIR, "verify-engine2.mjs")], { stdio: "inherit", cwd: REPO_DIR });
+	const run = (file) => () => execFileSync(process.execPath, [path.join(REPO_DIR, file)], { stdio: "inherit", cwd: REPO_DIR });
+	verifyOrRollBack(path.join(WORK_DIR, "pob2-src"), run("patch-pob2.mjs"), run("verify-engine2.mjs"));
 	console.log(`(엔진 점검 ${((Date.now() - t0) / 1000).toFixed(1)}초)`);
 } catch (e) {
 	console.warn(`[poe2] ⚠ 빌드 엔진 단계 실패 — 데이터는 정상, 빌드 재계산만 안 된다: ${String(e.message).split("\n")[0]}`);

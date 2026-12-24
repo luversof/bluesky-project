@@ -7,7 +7,7 @@
 // 사용법: node patch-pob.mjs
 import fs from "node:fs";
 import path from "node:path";
-import { desugarSafeNav, outsideStrings } from "./lua-desugar.mjs";
+import { desugarConst, desugarLambda, desugarSafeNav, outsideStrings } from "./lua-desugar.mjs";
 import { WORK_DIR } from "./paths.mjs";
 
 // POB_SRC: 다른 PoB 소스(PoE2 = ~/.poe-gamedata/poe2/work/pob2-src/src)에도 같은 패치를 입힐 때 — poe2-extract/pob2-engine.mjs 가 쓴다
@@ -148,30 +148,32 @@ console.log(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 안전 탐색 되돌리기 (`a?.b` → `(a and a.b)`, 규칙은 lua-desugar.mjs)
+// 나머지 포크 문법 되돌리기 — 안전 탐색 `a?.b` · 짧은 함수 `|v| -> v * 2` · 상수 선언 `const a = 1`(규칙은 lua-desugar.mjs)
 //
-// 같은 이유 — PoB 의 LuaJIT 포크는 `?.` 를 읽지만 표준 LuaJIT 은 파싱 단계에서 죽는다(2026-12-05 상류
-// CompareBuySimilar.lua:80 `(… or tradeName)?.:lower()` 가 들어온 뒤 엔진 점검 실패).
-let safeNavLines = 0;
+// 같은 이유 — PoB 의 LuaJIT 포크는 읽지만 표준 LuaJIT 은 파싱 단계에서 죽는다(12-05 CompareBuySimilar.lua `?.`,
+// 12-25 CalcOffence.lua `const` 가 들어온 뒤 엔진 점검 실패).
+const desugarLine = (line) => desugarConst(desugarLambda(outsideStrings(line, desugarSafeNav)));
+let forkLines = 0;
 for (const file of luaFiles(SRC)) {
 	const before = fs.readFileSync(file, "utf8");
-	if (!before.includes("?.")) continue;
+	if (!/\?\.|\|\s*->|\bconst\s/.test(before)) continue;
 	let changed = 0;
 	const after = before
 		.split("\n")
 		.map((raw) => {
-			const fixed = outsideStrings(raw, desugarSafeNav);
-			if (fixed !== raw) changed++;
-			return fixed;
+			const [line, cr] = stripCr(raw);
+			const fixed = desugarLine(line);
+			if (fixed !== line) changed++;
+			return fixed + cr;
 		})
 		.join("\n");
 	if (changed) {
 		fs.writeFileSync(file, after);
-		safeNavLines += changed;
-		console.log(`  안전 탐색 ${changed}줄 변환: ${path.relative(SRC, file)}`);
+		forkLines += changed;
+		console.log(`  안전 탐색 · 짧은 함수 · 상수 선언 ${changed}줄 변환: ${path.relative(SRC, file)}`);
 	}
 }
-if (safeNavLines) console.log(`안전 탐색 되돌리기: ${safeNavLines}줄 (표준 LuaJIT 이 못 읽는 문법)`);
+if (forkLines) console.log(`포크 문법 되돌리기: ${forkLines}줄 (표준 LuaJIT 이 못 읽는 문법)`);
 
 // 자기 검증 — 변환이 **정말** 끝났는지 여기서 확인한다.
 //   첫 구현은 CRLF 를 못 넘겨 0건을 하고도 "대상 없음"이라고 성공처럼 보고했고, 그 상태로 파이프라인이
@@ -181,12 +183,12 @@ for (const file of luaFiles(SRC)) {
 	const lines = fs.readFileSync(file, "utf8").split("\n");
 	for (let i = 0; i < lines.length; i++) {
 		const [line] = stripCr(lines[i]);
-		if (COMPOUND_RE.test(line) || outsideStrings(line, (code) => (code.includes("?.") ? "\u0000" : "")).includes("\u0000")) {
+		if (COMPOUND_RE.test(line) || desugarLine(line) !== line) {
 			leftovers.push(`${path.relative(SRC, file)}:${i + 1}: ${line.trim()}`);
 		}
 	}
 }
 if (leftovers.length) {
-	console.warn(`  ⚠ 포크 문법(복합 대입 · 안전 탐색) ${leftovers.length}줄이 남았습니다 — 엔진이 로드 단계에서 죽습니다:`);
+	console.warn(`  ⚠ 포크 문법(복합 대입 · 안전 탐색 · 짧은 함수 · 상수 선언) ${leftovers.length}줄이 남았습니다 — 엔진이 로드 단계에서 죽습니다:`);
 	for (const l of leftovers.slice(0, 5)) console.warn("    " + l);
 }

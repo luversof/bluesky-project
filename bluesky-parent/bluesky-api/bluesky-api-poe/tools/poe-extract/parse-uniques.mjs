@@ -7,6 +7,8 @@ import os from "node:os";
 import path from "node:path";
 import { DATA_DIR, FILES_DIR, POB_DIR, WORK_DIR, findLuaJit, loadConfig, loadTable } from "./paths.mjs";
 import { createModTranslator, createReminderIndex, parsedBlocks } from "./statDescriptions.mjs";
+import { createVariantPicker, groupSelectionOf, selectorsOf } from "./pob-variants.mjs";
+import { createTradeLineKo } from "./trade-lines.mjs";
 
 // 여러 줄짜리 게임 문장("…\n…")을 PoB 는 줄마다 나눠 담는다(히네코라 허리띠 7줄 목록 · 직업 시작점 주얼 목록 등) — 줄 번역기가 못 맞춰
 // 영어로 남았다(10-13 C291, 16,726줄 중 32줄). 영어/한국어 조각을 줄 단위로 짝지은 보조 설명 파일을 만들어 번역기 맨 끝에 붙인다
@@ -84,6 +86,16 @@ const CONQUERED_KO = {
 	"Passives in radius are Conquered by the Templars": "반경 내 패시브 스킬은 템플러의 지배를 받음",
 	"Passives in radius are Conquered by the Eternal Empire": "반경 내 패시브 스킬은 영원한 제국의 지배를 받음",
 	"Passives in radius are Conquered by the Kalguur": "반경 내 패시브 스킬이 칼구르의 지배를 받음",
+	"Passives affected are Conquered by the Abyssal": "영향을 받는 패시브들이 심연의 존재에 정복당함",
+};
+// 3.30 부터 번역 틀이 이름을 변수로 바꿔("Grants Level {0} …" · "… in the name of {2}") 번역기가 못 맞추는 줄은 공식 거래소 문구로
+const tradeLineKo = createTradeLineKo(path.join(DATA_DIR, "trade-stats.json"), path.join(DATA_DIR, "work", "pob-src", "src", "Data", "TradeSiteStats.lua"));
+// 하나만 쓰는 소환수 종류(maximum_number_of_X_minion_type_doubled) — 영어 틀은 종류를 변수로 받고 한국어 틀은 종류마다 따로 있다
+const DOUBLED_MINION_KO = {
+	"Animated Weapons": "기동된 무기", "Summoned Golems": "소환된 골렘", "Summoned Raging Spirits": "소환된 격노의 유령", "Raised Spectres": "소환한 망령",
+	"Raised Spiders": "소환한 거미", "Raised Zombies": "소환한 좀비", "Summoned Reapers": "소환된 수확자", "Sentinels of Absolution": "면죄의 파수꾼",
+	"Sentinels of Dominance": "지배의 파수꾼", "Sentinels of Purity": "정화의 파수꾼", "Summoned Holy Relics": "소환된 신성한 유물", "Summoned Phantasms": "소환된 환영",
+	"Summoned Skeletons": "소환된 해골", "Summoned Spectral Wolves": "소환된 영체 늑대", "Living Lightning": "살아 있는 번개", "Holy Armaments": "신성한 병기",
 };
 // 불가능한 탈출 줄 — 게임 설명(local_unique_jewel_disconnected_passives_can_be_allocated_around_keystone_hash)은 핵심 노드를 passive_hash
 //   인자로 받아 번역기가 틀을 못 맞춘다(영어 그대로 49줄, 10-03 C76). 게임 한국어 원문 "반경 {} 내 패시브 스킬이 트리와 연결되지 않아도 할당 가능"에
@@ -112,6 +124,10 @@ const PARAM_LINE_KO = [
 	[/^Gain an Endurance Charge every second if you've been Hit Recently$/, () => "최근 4초 이내 피격된 경우 1초마다 인내 충전 1개 획득"],
 	[/^(\(\d+-\d+\)|\d+)% chance that if you would gain Endurance Charges, you instead gain up to your maximum number of Endurance Charges$/, (m) => `인내 충전 획득 시 ${m[1]}%의 확률로 인내 충전 최대치 획득`],
 	// "This item can be anointed by Cassia"(PoB 원문) = 게임 local_can_be_anointed "Can be Anointed" — 한국어 "성유 바를 수 있음"(10-09 C210)
+	[/^Maximum number of (.+) is Doubled$/, (m) => DOUBLED_MINION_KO[m[1]] && `${DOUBLED_MINION_KO[m[1]]} 최대 수 2배`],
+	[/^Cannot have Minions other than (.+)$/, (m) => DOUBLED_MINION_KO[m[1]] && `${DOUBLED_MINION_KO[m[1]]} 외의 다른 소환수 보유 불가`],
+	[/^Grants Level (\S+) (.+), which will be used by Shaper Memory$/, (m) => activeSkillKo.get(m[2]) && `쉐이퍼의 기억이 사용하는 ${m[1]}레벨 ${activeSkillKo.get(m[2])} 사용 가능`],
+	[/^Grants Level (\S+) (.+)$/, (m) => activeSkillKo.get(m[2]) && `${m[1]}레벨 ${activeSkillKo.get(m[2])} 부여`],
 	[/^This item can be anointed by Cassia$/, () => "성유 바를 수 있음"],
 	[/^Action Speed cannot be Slowed below Base Value if you've cast Temporal Chains in the past 10 seconds$/, () => "최근 10초 이내 시간의 사슬을 시전한 경우 동작 속도가 기본 수치 밑으로 내려가지 않음"],
 ];
@@ -169,7 +185,7 @@ function toKo(lines) {
 		// 핵심 노드 이름 한 줄(군주의 가죽 "Roiling Tempest" — 전직 핵심이라 게임 keystone_* 설명이 없다, C78)은 패시브 이름으로
 		// 번역기가 못 옮긴(영어 그대로인) 줄에만 이름 인자 틀 · 패시브 이름을 쓴다 — 번역기가 게임의 전용 설명으로 옮긴 줄을 덮지 않게
 		//   (실측 C78: 모조 칼리사의 품격 "…촉발 보조 젬 효과 적용"이 일반 틀 "…촉발 보조 효과 적용"으로 덮였다)
-		const fallback = !/[가-힣]/.test(line) ? paramLineKo(line) || passiveKoByEn.get(line) : undefined;
+		const fallback = !/[가-힣]/.test(line) ? tradeLineKo(line) || paramLineKo(line) || passiveKoByEn.get(line) : undefined;
 		if (fallback) {
 			fixed.push(fallback);
 			continue;
@@ -277,7 +293,7 @@ for (const [en, ko] of baseKoByEn) if (ko && !baseKoByFold.has(foldName(en))) ba
 
 // 블록 메타데이터로 취급하는 접두사 (모드 라인이 아님)
 const META_PREFIXES = [
-	"Variant:", "League:", "Source:", "Upgrade:", "Selected Variant:", "Selected Alt Variant",
+	"Variant:", "Version:", "League:", "Source:", "Upgrade:", "Selected Variant:", "Selected Version:", "Selected Variant Group:", "Selected Alt Variant",
 	"Has Alt Variant", "Talisman Tier:", "Requires ", "LevelReq:", "Implicits:",
 	"Elder Item", "Shaper Item", "Crusader Item", "Redeemer Item", "Hunter Item", "Warlord Item",
 	"Sockets:", "Limited to:", "Radius:", "Grants Skill:", "Cluster Jewel",
@@ -371,6 +387,14 @@ const ascPassiveKoByEn = new Map();
 // 시간의 주얼 핵심 노드 영→한(게임 AlternatePassiveSkills — "Dance with Death" → "죽음의 춤"). 정복된 작은 노드 이름도 섞여 있어
 //   변형 라벨 괄호 안(인물의 핵심 노드)에만 쓴다(10-02 C18, 3.29.3.3 갱신 뒤 추출 — 옛 패치는 CDN 이 번들을 안 줬다).
 const altPassiveKoByEn = new Map();
+// 부여 스킬 이름 영→한(ActiveSkills)
+const activeSkillKo = new Map();
+{
+	const ko = load("Korean", "ActiveSkills");
+	load("English", "ActiveSkills").forEach((skill, i) => {
+		if (skill.DisplayedName && ko[i]?.DisplayedName && !activeSkillKo.has(skill.DisplayedName)) activeSkillKo.set(skill.DisplayedName, ko[i].DisplayedName);
+	});
+}
 {
 	const en = load("English", "AlternatePassiveSkills");
 	const ko = load("Korean", "AlternatePassiveSkills");
@@ -554,6 +578,9 @@ function parseBlock(block, category) {
 	const bodyLines = lines.filter((_, i) => i > 0 && (i < baseAt || i >= afterBase));
 
 	const variantNames = [];
+	let versionCount = 0;
+	let selectedVersion = null;
+	const groupSelection = new Map();
 	let selectedVariant = null;
 	let hasAlt = false;
 	const altSelected = []; // Selected Alt Variant / Two / Three …(10-30 R13)
@@ -569,6 +596,10 @@ function parseBlock(block, category) {
 	for (const line of bodyLines) {
 		if (line.startsWith("Variant:")) { variantNames.push(line.slice(8).trim()); continue; }
 		if (line.startsWith("Selected Variant:")) { selectedVariant = Number(line.slice(17).trim()) || null; continue; }
+		if (line.startsWith("Version:")) { versionCount++; continue; }
+		if (line.startsWith("Selected Version:")) { selectedVersion = Number(line.slice(17).trim()) || null; continue; }
+		const groupPick = groupSelectionOf(line);
+		if (groupPick) { groupSelection.set(...groupPick); continue; }
 		if (line.startsWith("Has Alt Variant")) hasAlt = true; // 칸을 따로 고르는 아이템(무덤주먹 · 감시자의 눈 등) — 아래 메타 줄 처리는 그대로
 		if (line.startsWith("Selected Alt Variant")) {
 			const v = Number(line.slice(line.indexOf(":") + 1).trim());
@@ -595,10 +626,11 @@ function parseBlock(block, category) {
 	}
 
 	const variantCount = variantNames.length;
+	const picker = createVariantPicker({ lines: modSection.map(selectorsOf), variantCount, versionCount, selectedVersion, groupSelection });
 	// 지금 게임에 존재하는 변형만 (임프레션스 물리/화염/…, 도리아니의 망상 9종 등)
 	const liveVariants = variantNames
 		.map((vName, i) => ({ index: i + 1, name: normalizeVariantName(vName) }))
-				.filter((v, i) => !isHistoricalVariant(variantNames[i], variantNames));
+				.filter((v, i) => !isHistoricalVariant(variantNames[i], variantNames) && picker.selectable(v.index));
 
 	// 기본으로 보여줄 변형. PoB 규칙(Selected Variant 우선, 없으면 마지막)을 따르되,
 	// 그 기본이 과거분이면 **현재분 중 마지막**으로 당긴다 — 아니면 인게임에 없는 롤이 대표로 나간다.
@@ -614,15 +646,9 @@ function parseBlock(block, category) {
 			? (baseLines.find((b) => defaultVariant != null && b.variants.has(defaultVariant)) || baseLines[baseLines.length - 1]).base
 			: lines[baseAt]);
 
-	// {variant:...} 필터 + {tags:...}/{range:...} 등 마크업 제거
-	// active = 변형 번호 하나 또는 켜진 변형 집합(Alt 아이템은 주 변형 + Alt 선택들, 10-30 R13)
-	function cleanLine(raw, active) {
-		const variantMatch = raw.match(/\{variant:([\d,]+)\}/);
-		if (variantMatch && active != null) {
-			const variants = variantMatch[1].split(",").map(Number);
-			const on = active instanceof Set ? active : new Set([active]);
-			if (!variants.some((v) => on.has(v))) return null;
-		}
+	// 표식({variant:..} · {version:..} · {group:..})으로 거르고 마크업 제거. active = 켜진 변형 집합(Alt 아이템은 주 변형 + Alt 선택들, 10-30 R13)
+	function cleanLine(raw, active, groupSel) {
+		if (!picker.includes(selectorsOf(raw), active, groupSel)) return null;
 		const text = raw.replace(/\{[^}]*\}/g, "").trim();
 		return text.length ? text : null;
 	}
@@ -637,16 +663,18 @@ function parseBlock(block, category) {
 	//   TinctureToxicityRateUnique__2 는 -35~35) → "(-35-35)%"(10-23 Q44). 부호를 괄호 밖에 둔 "-(30-20)%" 관례는 그대로
 	const applyOverride = (line) => (overrides[line] || line).replace(/\ban (Frenzy|Power) Charge/g, "a $1 Charge").replace(/\ba Endurance Charge/g, "an Endurance Charge")
 		.replace(/\((\d+(?:\.\d+)?)--(\d+(?:\.\d+)?)\)/g, "(-$2-$1)");
-	const linesFor = (variant) => ({
-		implicits: implicitRaw.map((l) => cleanLine(l, variant)).filter(Boolean).map(applyOverride),
-		explicits: explicitRaw.map((l) => cleanLine(l, variant)).filter(Boolean).map(applyOverride),
+	const select = (active, groupSel) => ({
+		implicits: implicitRaw.map((l) => cleanLine(l, active, groupSel)).filter(Boolean).map(applyOverride),
+		explicits: explicitRaw.map((l) => cleanLine(l, active, groupSel)).filter(Boolean).map(applyOverride),
 	});
+	// 변형 하나를 고른 완성품(그룹 아이템은 기본 선택에서 그 변형의 그룹만 바꿔 끼운다)
+	const linesFor = (variant) => select(new Set([variant]), picker.groupsWith(variant));
 
 	// 고유 자체의 기본 줄 — Alt 아이템은 주 변형에 Alt 선택(없으면 마지막)을 함께 켠다(10-30 R13 — PoB 'Selected Alt Variant*', PoE2 parse-uniques2 와 같음.
 	//   예전엔 주 변형 하나만이라 감시자의 눈 오라 줄 1개 · 메갈로매니악 특출 1개 · 무덤주먹 1줄이었다)
 	const defaultActive = new Set(defaultVariant != null ? [defaultVariant] : []);
 	if (hasAlt) for (const v of altSelected.length ? altSelected : [variantCount]) if (v >= 1 && v <= variantCount) defaultActive.add(v);
-	const { implicits, explicits } = linesFor(defaultActive.size ? defaultActive : defaultVariant);
+	const { implicits, explicits } = select(defaultActive, picker.defaultGroups);
 	// 모든 변형에 똑같이 있는 줄 — 변형 이름을 그 변형만의 줄로 지을 때 뺀다(감시자의 눈 공통 3줄 등, C78)
 	const commonLines = liveVariants.length > 1
 		? liveVariants.map((v) => new Set(linesFor(v.index).explicits)).reduce((a, b) => new Set([...a].filter((x) => b.has(x))))
@@ -682,7 +710,7 @@ function parseBlock(block, category) {
 
 	return {
 		variants,
-		defaultVariant: variants ? defaultVariant : null,
+		defaultVariant: variants ? (picker.grouped ? (picker.defaultGroups.values().next().value ?? null) : defaultVariant) : null,
 		name,
 		nameKo: nameKoByEn.get(name) || nameKoOverrides[name] || null,
 		slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),

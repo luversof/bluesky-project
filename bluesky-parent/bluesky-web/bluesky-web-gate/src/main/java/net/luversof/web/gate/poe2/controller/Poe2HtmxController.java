@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import net.luversof.web.gate.poe2.Poe2View;
 import net.luversof.web.gate.poe2.dto.Poe2;
 import net.luversof.web.gate.poe2.httpexchange.Poe2DataClient;
 
@@ -142,12 +143,7 @@ public class Poe2HtmxController {
       @RequestParam(required = false, defaultValue = "0") int limit,
       Model model) {
     var items = client.searchBases(blankToNull(q), blankToNull(itemClass), null);
-    boolean armourClass =
-        itemClass != null
-            && switch (itemClass) {
-              case "Helmet", "Body Armour", "Gloves", "Boots", "Shield" -> true;
-              default -> false;
-            };
+    boolean armourClass = itemClass != null && Poe2View.ARMOUR_CLASSES.contains(itemClass);
     if (armourClass && !"all".equals(attr)) {
       items = items.stream().filter(it -> matchesAttr(it.armour(), attr)).toList();
     }

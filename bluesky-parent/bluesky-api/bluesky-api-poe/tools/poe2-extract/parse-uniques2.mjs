@@ -8,7 +8,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR, FILES_DIR, WORK_DIR, loadConfig, loadTable, writeJson } from "./paths.mjs";
 import { createModTranslator } from "../poe-extract/statDescriptions.mjs";
-import { createKeywordIndex, loadKeywords } from "./common2.mjs";
+import { createVariantPicker, groupSelectionOf, selectorsOf } from "../poe-extract/pob-variants.mjs";
+import { createTradeLineKo } from "../poe-extract/trade-lines.mjs";
+import { createKeywordIndex, loadKeywords, pobItemTypes } from "./common2.mjs";
 
 const PATCH = loadConfig().patch;
 // 공식 베이스 보정(10-08 C176, PoE1 unique-base-overrides.json 짝) — PoB-PoE2 원문의 베이스가 게임과 다른 고유(영문 고유 이름 → PoB Bases 에 있는 영문 베이스).
@@ -24,11 +26,7 @@ const baseOverrides = (() => {
 })();
 const POB_DIR = path.join(WORK_DIR, "pob-uniques");
 const POB_BRANCH = "dev";
-const POB_FILES = [
-	"amulet", "axe", "belt", "body", "boots", "bow", "claw", "crossbow", "dagger", "fishing", "flail", "flask",
-	"focus", "gloves", "helmet", "incursionlimb", "jewel", "mace", "quiver", "ring", "sceptre", "shield",
-	"soulcore", "spear", "staff", "sword", "talisman", "tincture", "traptool", "wand",
-];
+const POB_FILES = await pobItemTypes();
 
 // ─── PoB 원본 내려받기 ───────────────────────────────────────────────────────────
 // 매 실행 최신본을 받는다(PoE1 에서 existsSync 캐시가 신규 고유를 영원히 막은 적이 있다).
@@ -392,6 +390,8 @@ function charmSlotFirst(lines) {
 	const charm = (l) => !grant(l) && /Charm Slot/.test(l);
 	return [...lines.filter(grant), ...lines.filter(charm), ...lines.filter((l) => !grant(l) && !charm(l))];
 }
+// 번역 틀이 이름을 변수로 바꿔 번역기가 못 맞추는 줄("Grants Lesser Arcana Affinity" 300여 줄)은 공식 거래소 문구로
+const tradeLineKo = createTradeLineKo(path.join(DATA_DIR, "trade-stats.json"), path.join(WORK_DIR, "pob2-src", "src", "Data", "TradeSiteStats.lua"));
 function toKo(lines) {
 	const sentinels = new Map();
 	let seq = 0;
@@ -415,7 +415,8 @@ function toKo(lines) {
 	const flush = () => {
 		if (!chunk.length) return;
 		for (const ko of toKoRaw(chunk)) {
-			out.push(originalByPrepared.has(ko) ? originalByPrepared.get(ko) : restore(ko));
+			const orig = originalByPrepared.get(ko);
+			out.push(orig === undefined ? restore(ko) : tradeLineKo(orig) || orig);
 		}
 		chunk = [];
 	};
@@ -550,13 +551,11 @@ const normalizeVariantName = (name) =>
 const META_PREFIXES = [
 	"Variant:", "Version:", "League:", "Source:", "Upgrade:", "Selected Variant:", "Selected Version:",
 	"Selected Variant Group:", "Selected Alt Variant", "Has Alt Variant", "Allow Duplicate Variants:",
-	"Base Variant:", "Selected Base Variant:", "Talisman Tier:", "Requires ", "LevelReq:", "Implicits:",
+	"Base Variant:", "Selected Base Variant:", "Base Type Id:", "Talisman Tier:", "Requires ", "LevelReq:", "Implicits:",
 	"Sockets:", "Limited to:", "Radius:", "Crafted:", "Item Level:", "Quality:",
 ];
 const tagsOf = (raw) => ({
-	variants: raw.match(/\{variant:([^}]*)\}/) ? parseIdSpec(raw.match(/\{variant:([^}]*)\}/)[1]) : null,
-	versions: raw.match(/\{version:([^}]*)\}/) ? parseIdSpec(raw.match(/\{version:([^}]*)\}/)[1]) : null,
-	groups: raw.match(/\{group:([^}]*)\}/) ? parseIdSpec(raw.match(/\{group:([^}]*)\}/)[1]) : null,
+	...selectorsOf(raw),
 	text: stripMarkup(raw.replace(/\{[^}]*\}/g, "")).replace(/\s+/g, " ").trim(),
 });
 // 베이스 줄 판정 — PoB 도 "알려진 베이스 이름과 같은 줄"을 베이스로 본다. 변형별 베이스({variant:1}Plated Mace)나
@@ -566,13 +565,6 @@ const isBaseLine = (raw) => {
 	return !!base && !base.junk;
 };
 
-const parseIdSpec = (spec) => new Set((spec || "").split(",").map((s) => Number(s.trim())).filter((n) => Number.isFinite(n)));
-
-// PoB Item.lua 의 CheckModLineVariant 규칙을 그대로 옮긴다:
-//   - {version:..}: 선택 버전(기본 = 마지막 = Current)에 없으면 제외
-//   - {group:..} 이 있는 아이템: 줄의 그룹 중 하나라도 그 그룹의 선택 변형이 줄 variant 목록에 있으면 포함,
-//     그룹 없는 variant 줄은 제외
-//   - 그 외: variant 없음 → 포함, 있으면 활성 변형(주 변형 + Alt 변형들) 중 하나와 겹치면 포함
 function parseBlock(block, category) {
 	const lines = block.split("\n").map((l) => l.trim()).filter((l) => l.length && !l.startsWith("--"));
 	if (lines.length < 2) return null;
@@ -606,11 +598,8 @@ function parseBlock(block, category) {
 		if (line.startsWith("Version:")) { versionNames.push(line.slice(8).trim()); return; }
 		if (line.startsWith("Selected Variant:")) { selectedVariant = Number(line.slice(17).trim()) || null; return; }
 		if (line.startsWith("Selected Version:")) { selectedVersion = Number(line.slice(17).trim()) || null; return; }
-		if (line.startsWith("Selected Variant Group:")) {
-			const m = line.slice(23).match(/^\s*(\d+)\s*=\s*(\d+)/);
-			if (m) groupSelectionSpec.set(Number(m[1]), Number(m[2]));
-			return;
-		}
+		const groupPick = groupSelectionOf(line);
+		if (groupPick) { groupSelectionSpec.set(...groupPick); return; }
 		if (line.startsWith("Selected Alt Variant")) {
 			const v = Number(line.split(":")[1]);
 			if (v) altSelected.push(v);
@@ -642,59 +631,8 @@ function parseBlock(block, category) {
 	parsed.forEach((l, i) => { l.implicit = i < implicitCount; });
 
 	const variantCount = variantNames.length;
-	const version = versionNames.length ? Math.max(1, Math.min(versionNames.length, selectedVersion || versionNames.length)) : null;
-	const versionOk = (l) => !l.versions || (version != null && l.versions.has(version));
-
-	// 변형 그룹: 그룹 → 변형 → 가능한 버전(0 = 전 버전)
-	const groups = new Map();
-	for (const l of parsed) {
-		if (!l.groups || !l.variants) continue;
-		for (const g of l.groups) {
-			if (!groups.has(g)) groups.set(g, new Map());
-			for (const v of l.variants) {
-				if (v < 1 || v > variantCount) continue;
-				const versions = groups.get(g).get(v) || new Set();
-				if (l.versions) for (const ver of l.versions) versions.add(ver);
-				else versions.add(0);
-				groups.get(g).set(v, versions);
-			}
-		}
-	}
-	const grouped = groups.size > 0;
-	const eligible = (g, v) => {
-		const versions = groups.get(g)?.get(v);
-		return !!versions && (versions.has(0) || (version != null && versions.has(version)));
-	};
-	// PoB NormaliseVariantSelections: 지정 선택이 유효하면 쓰고, 아니면 그룹별 첫 가능 변형(다른 그룹과 중복 없이)
-	const defaultGroupSel = new Map();
-	if (grouped) {
-		const used = new Set();
-		const pending = [];
-		for (const g of [...groups.keys()].sort((a, b) => a - b)) {
-			const sel = groupSelectionSpec.get(g);
-			if (sel && eligible(g, sel) && !used.has(sel)) { defaultGroupSel.set(g, sel); used.add(sel); } else pending.push(g);
-		}
-		for (const g of pending) {
-			for (let v = 1; v <= variantCount; v++) {
-				if (eligible(g, v) && !used.has(v)) { defaultGroupSel.set(g, v); used.add(v); break; }
-			}
-		}
-	}
-
-	const includeLine = (l, active, groupSel) => {
-		if (!versionOk(l)) return false;
-		if (grouped) {
-			if (l.groups) {
-				if (!l.variants) return false;
-				for (const g of l.groups) if (groupSel.has(g) && l.variants.has(groupSel.get(g))) return true;
-				return false;
-			}
-			return !l.variants;
-		}
-		if (!l.variants) return true;
-		for (const v of active) if (l.variants.has(v)) return true;
-		return false;
-	};
+	const picker = createVariantPicker({ lines: parsed, variantCount, versionCount: versionNames.length, selectedVersion, groupSelection: groupSelectionSpec });
+	const { grouped, defaultGroups: defaultGroupSel, includes: includeLine } = picker;
 	const linesFor = (active, groupSel) => {
 		const picked = parsed.filter((l) => includeLine(l, active, groupSel));
 		// 변형별 베이스: 선택에 맞는 첫 베이스 줄 (없으면 첫 줄)
@@ -740,16 +678,9 @@ function parseBlock(block, category) {
 		variants = liveVariants
 			// 칸을 따로 고르는(Alt) 아이템의 "Current" 는 늘 켜지는 바탕 변형이라 칩으로 내지 않는다(10-29 R12 — Morior Invictus)
 			.filter((v) => !(hasAlt && /^Current$/i.test(v.name)))
-			.filter((v) => !grouped || [...groups.keys()].some((g) => eligible(g, v.index)))
+			.filter((v) => picker.selectable(v.index))
 			.map((v) => {
-				let set;
-				if (grouped) {
-					const sel = new Map(defaultGroupSel);
-					for (const g of groups.keys()) if (eligible(g, v.index)) sel.set(g, v.index);
-					set = linesFor(new Set(), sel);
-				} else {
-					set = linesFor(new Set([v.index]), defaultGroupSel);
-				}
+				const set = linesFor(new Set([v.index]), picker.groupsWith(v.index));
 				const variant = {
 					index: v.index,
 					name: v.name,

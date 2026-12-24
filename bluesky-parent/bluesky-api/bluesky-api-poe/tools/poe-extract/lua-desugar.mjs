@@ -40,3 +40,29 @@ export function outsideStrings(line, fn) {
 	}
 	return out + (quote ? buf : fn(buf));
 }
+
+/** 상수 선언 `const a, b = …` → `local a, b = …`(12-25 상류 CalcOffence.lua · Item.lua). 문자열 · 주석은 건드리지 않는다. */
+export const desugarConst = (line) => outsideStrings(line, (code) => code.replace(new RegExp(`(^|[^\\w.:])const(\\s+)(?=function\\b|${ID}\\s*(?:[,=]|$))`, "g"), "$1local$2"));
+
+const LAMBDA_HEAD = /\|((?:\s*[A-Za-z_][A-Za-z0-9_]*\s*(?:,\s*[A-Za-z_][A-Za-z0-9_]*\s*)*)?)\|\s*->\s*/;
+/**
+ * 짧은 함수 `|a, b| -> expr` → `function(a, b) return expr end`. 본문은 깊이 0 의 `,` `}` `)` `]` · 주석 · 줄 끝까지.
+ * 본문에 문자열이 들 수 있어(`|v| -> string.format("Hit: %d", v)`) 문자열을 같은 길이로 가린 사본에서 자리를 찾는다.
+ */
+export function desugarLambda(line) {
+	for (;;) {
+		const masked = line.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|--.*/g, (s) => (s.startsWith("--") ? "\n" : "_").repeat(s.length));
+		const head = LAMBDA_HEAD.exec(masked);
+		if (!head) return line;
+		const start = head.index + head[0].length;
+		let end = start;
+		for (let depth = 0; end < masked.length; end++) {
+			const ch = masked[end];
+			if (ch === "\n" || (depth === 0 && ",)]}".includes(ch))) break;
+			if ("([{".includes(ch)) depth++;
+			else if (")]}".includes(ch)) depth--;
+		}
+		const body = line.slice(start, end).trimEnd();
+		line = `${line.slice(0, head.index)}function(${head[1].trim()}) return ${body} end${line.slice(start + body.length)}`;
+	}
+}

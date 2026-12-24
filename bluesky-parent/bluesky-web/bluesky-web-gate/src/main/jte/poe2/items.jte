@@ -1,5 +1,6 @@
 @import java.util.List
 @import net.luversof.web.gate.poe2.dto.Poe2
+@import net.luversof.web.gate.poe2.Poe2View
 @import net.luversof.web.gate.poe.PoeText
 @import io.github.luversof.boot.context.support.MessageUtil
 @import net.luversof.web.gate.util.CspNonceHolder
@@ -36,9 +37,9 @@
 				</form>
 				@template.poe2.classChips(classes = classes, target = "#poe2ItemFilter", activeClass = activeClass)
 				<%-- 방어구 속성 베이스 필터 — PoE1 베이스 목록(poe/items.jte)과 같은 칩·문구(10-01: PoE2 에 없었다). 힘=방어도 · 민첩=회피 · 지능=에너지 보호막.
-				     방어구 부위(투구 · 갑옷 · 장갑 · 장화 · 방패)를 골랐을 때만 보인다(아래 스크립트). 거르는 건 서버(Poe2HtmxController.items) --%>
+				     방어구 부위(Poe2View.ARMOUR_CLASSES)를 골랐을 때만 보인다(아래 스크립트). 거르는 건 서버(Poe2HtmxController.items) --%>
 				!{ boolean itemsKo = PoeText.isKorean(); String[][] attrChips = {{"all", "전체", "All"}, {"str", "힘", "STR"}, {"dex", "민첩", "DEX"}, {"int", "지능", "INT"}, {"strdex", "힘·민첩", "STR/DEX"}, {"strint", "힘·지능", "STR/INT"}, {"dexint", "민첩·지능", "DEX/INT"}, {"strdexint", "힘·민첩·지능", "STR/DEX/INT"}}; }
-				<div id="poe2ItemAttrRow" class="flex flex-wrap gap-1.5 items-center border-t border-base-200 pt-2" style="display:none" data-attr-row>
+				<div id="poe2ItemAttrRow" class="flex flex-wrap gap-1.5 items-center border-t border-base-200 pt-2" style="display:none" data-attr-row data-classes="${String.join(",", Poe2View.ARMOUR_CLASSES)}">
 					<span class="text-xs font-semibold text-base-content/60 mr-1">${itemsKo ? "방어구 속성" : "Defence base"}</span>
 					@for(String[] a : attrChips)
 						<button type="button" data-attr="${a[0]}" class="btn btn-xs ${"all".equals(a[0]) ? "btn-primary" : "btn-outline"}">${itemsKo ? a[1] : a[2]}</button>
@@ -51,7 +52,6 @@
 			<script src="/js/poe/filterUrl.js" defer></script>
 			<script nonce="${CspNonceHolder.getNonce()}">
 				(function () {
-					var ARMOUR = { Helmet: 1, "Body Armour": 1, Gloves: 1, Boots: 1, Shield: 1 };
 					var form = document.getElementById("poe2ItemFilter");
 					var row = document.getElementById("poe2ItemAttrRow");
 					if (!form || !row) return;
@@ -74,7 +74,7 @@
 					// 방어구가 아닌 부위로 바꾸면 숨기고 attr 를 되돌린다(무기에 "힘" 이 남아 빈 목록이 되지 않게)
 					function sync() {
 						var el = form.querySelector("input[name=itemClass]");
-						var show = el && ARMOUR[el.value];
+						var show = el && row.dataset.classes.split(",").includes(el.value);
 						row.style.display = show ? "flex" : "none";
 						if (!show && attr.value !== "all") { attr.value = "all"; mark("all"); }
 					}

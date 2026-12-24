@@ -37,7 +37,7 @@ if (!fs.existsSync(SRC)) {
 }
 if (ref) console.log(`[pob2] PoB-PoE2 ${ref}: ${execFileSync("git", ["-C", ROOT, "log", "-1", "--format=%h %cs %s"]).toString().trim()}`);
 
-// ① 복합 대입 · ② 안전 탐색 — PoE1 스크립트 재사용
+// ① 복합 대입 · ② 안전 탐색 · 짧은 함수 · 상수 선언 — PoE1 스크립트 재사용
 execFileSync(process.execPath, [path.join(POE1_TOOLS, "patch-pob.mjs")], { stdio: "inherit", env: { ...process.env, POB_SRC: SRC } });
 // PoB 자체 시험(spec/)도 같은 문법을 쓴다 — pob2-spec-runner.lua 로 우리 엔진을 검증할 때 읽히도록 같이 되돌린다(엔진 동작과 무관)
 const SPEC = path.join(ROOT, "spec");
@@ -187,43 +187,3 @@ for (const file of allLuaFiles()) {
 	}
 }
 if (contCount) console.log(`[pob2] continue → goto: ${contCount}곳`);
-
-// ④ 짧은 함수 `|a, b| -> expr` (포크 전용, 09-30 기준 1곳) → `function(a, b) return expr end`
-//    본문은 깊이 0 의 `,` `}` `)` `]` 또는 줄 끝까지.
-const LAMBDA_HEAD = /\|((?:\s*[A-Za-z_][A-Za-z0-9_]*\s*(?:,\s*[A-Za-z_][A-Za-z0-9_]*\s*)*)?)\|\s*->\s*/g;
-function desugarLambda(code) {
-	let out = "";
-	let last = 0;
-	LAMBDA_HEAD.lastIndex = 0;
-	let m;
-	while ((m = LAMBDA_HEAD.exec(code))) {
-		let j = LAMBDA_HEAD.lastIndex, depth = 0;
-		for (; j < code.length; j++) {
-			const ch = code[j];
-			if ("([{".includes(ch)) depth++;
-			else if (")]}".includes(ch)) {
-				if (depth === 0) break;
-				depth--;
-			} else if (ch === "," && depth === 0) break;
-		}
-		const body = code.slice(LAMBDA_HEAD.lastIndex, j).trimEnd();
-		out += code.slice(last, m.index) + `function(${m[1].trim()}) return ${body} end` + code.slice(LAMBDA_HEAD.lastIndex + body.length, j);
-		last = j;
-		LAMBDA_HEAD.lastIndex = j;
-	}
-	return out + code.slice(last);
-}
-let lambdaCount = 0;
-for (const file of allLuaFiles()) {
-	const before = fs.readFileSync(file, "utf8");
-	if (!/\|\s*->/.test(before)) continue;
-	const after = before
-		.split("\n")
-		.map((line) => outsideStrings(line, (code) => (/\|\s*->/.test(code) ? (lambdaCount++, desugarLambda(code)) : code)))
-		.join("\n");
-	if (after !== before) {
-		fs.writeFileSync(file, after);
-		console.log(`  짧은 함수 변환: ${path.relative(SRC, file)}`);
-	}
-}
-if (lambdaCount) console.log(`[pob2] 짧은 함수 → function: ${lambdaCount}줄`);

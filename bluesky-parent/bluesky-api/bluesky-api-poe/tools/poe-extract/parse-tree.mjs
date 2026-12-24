@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR, FILES_DIR, WORK_DIR, loadTable } from "./paths.mjs";
-import { createModTranslator, createStatDescriber } from "./statDescriptions.mjs";
+import { createModTranslator, createStatDescriber, showLinks } from "./statDescriptions.mjs";
 import { alignKoToGameOrder, buildKoreanMap, buildTree, joinReminderKo } from "./tree-common.mjs";
 import { createTemplateTranslator } from "./ko-templates.mjs";
 import { applyOfficialReminderKo, loadKakaoTree } from "./kakao-tree.mjs";
@@ -26,7 +26,8 @@ try {
 	console.warn("트리 다운로드 실패 — 기존 캐시로 폴백:", e.message);
 }
 
-const tree = JSON.parse(fs.readFileSync(RAW, "utf8"));
+// 게임 링크 표기 "[Blind]" 는 읽을 때 걷어 낸다 — 서술기 영문(이미 정리됨)과 글자가 같아야 한국어 줄 순서가 맞는다(alignKoToGameOrder)
+const tree = showLinks(JSON.parse(fs.readFileSync(RAW, "utf8")));
 
 // 한국어: 게임 데이터 PassiveSkills(이름) + 스탯 문장 파서(스탯 라인).
 // GGG 트리 익스포트는 영어 전용이라 PassiveSkillGraphId 로 조인해 결합한다.
@@ -211,18 +212,6 @@ if (fs.existsSync(PREV)) {
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 // 게임 링크 표기 "[BifurcatedCrit|Bifurcates]" → 보이는 글자(10-23 Q55 — 노드 3개 툴팁에 그대로 나왔다, 젬 Q50 과 같은 규칙).
-//   노드 글자 전부(스탯 · 리마인더 · 숙련 효과 · 플레이버) — 이름 · id 엔 이 표기가 없다. "[DNT]" 같은 단독 괄호는 남긴다
-{
-	const unlink = (v) =>
-		typeof v === "string"
-			? v.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2")
-			: Array.isArray(v)
-				? v.map(unlink)
-				: v && typeof v === "object"
-					? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unlink(x)]))
-					: v;
-	result.nodes = result.nodes.map(unlink);
-}
 fs.writeFileSync(OUT, JSON.stringify(result));
 console.log(`nodes ${result.nodes.length}, edges ${result.edges.length}, groups ${Object.keys(result.groups).length} → ${OUT}`);
 console.log("size:", (fs.statSync(OUT).size / 1024 / 1024).toFixed(1) + "MB");
