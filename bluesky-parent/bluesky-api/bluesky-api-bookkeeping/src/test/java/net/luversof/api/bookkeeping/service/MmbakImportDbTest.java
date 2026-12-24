@@ -136,6 +136,8 @@ class MmbakImportDbTest {
     assertThat(again.assets()).isEqualTo(new Counts(0, 0, 0, 0, 0, 2));
     assertThat(again.categories()).isEqualTo(new Counts(0, 0, 0, 0, 0, 2));
     assertThat(again.entries()).isEqualTo(new Counts(0, 0, 0, 0, 0, 3));
+    assertThat(first.changes()).hasSize(3).allMatch(c -> c.before() == null);
+    assertThat(again.changes()).isEmpty();
     assertThat(entryService.search(book.id(), owner, ALL))
         .hasSize(4)
         .anySatisfy(e ->
@@ -159,6 +161,15 @@ class MmbakImportDbTest {
     var result = mmbakImportService.importFile(book.id(), owner, fixture.file(), false);
 
     assertThat(result.entries()).isEqualTo(new Counts(0, 0, 1, 0, 1, 1));
+    assertThat(result.changes()).hasSize(2);
+    var deleted = result.changes().get(0);
+    assertThat(deleted.after()).isNull();
+    assertThat(deleted.before().category()).isEqualTo("급여");
+    assertThat(deleted.before().asset()).isEqualTo("바뀐 은행");
+    var updated = result.changes().get(1);
+    assertThat(updated.before().amount()).isEqualByComparingTo("1500");
+    assertThat(updated.after().amount()).isEqualByComparingTo("1800");
+    assertThat(updated.after().content()).isEqualTo("과자");
     assertThat(result.categories().hidden()).isEqualTo(1);
     assertThat(result.assets().updated()).isEqualTo(1);
     var after = entryService.search(book.id(), owner, ALL);

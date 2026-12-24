@@ -2,7 +2,10 @@ package net.luversof.api.bookkeeping.service;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -14,6 +17,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
@@ -27,6 +31,7 @@ import io.github.luversof.boot.exception.BlueskyException;
 import io.github.luversof.boot.uuid.UuidGenerator;
 import net.luversof.api.bookkeeping.constant.AssetKind;
 import net.luversof.api.bookkeeping.constant.BookkeepingErrorCode;
+import net.luversof.api.bookkeeping.constant.EntryType;
 import net.luversof.api.bookkeeping.domain.Asset;
 import net.luversof.api.bookkeeping.domain.Book;
 import net.luversof.api.bookkeeping.domain.Category;
@@ -49,9 +54,34 @@ public class MmbakImportService {
   public record Counts(
       int created, int linked, int updated, int hidden, int deleted, int unchanged) {}
 
-  /** 기준일이 바뀌었을 때만 monthStartDay(전 → 후), 아니면 null. */
+  /** 기준일이 바뀌었을 때만 monthStartDay(전 → 후), 아니면 null. changes 는 삭제 → 바뀜 → 추가 순. */
   public record MmbakImportResult(
-      boolean dryRun, Counts assets, Counts categories, Counts entries, DayChange monthStartDay) {}
+      boolean dryRun,
+      Counts assets,
+      Counts categories,
+      Counts entries,
+      DayChange monthStartDay,
+      List<EntryChange> changes) {}
+
+  /** 내역 하나의 변화. 추가면 before, 삭제면 after 가 null. */
+  public record EntryChange(EntryLine before, EntryLine after) {}
+
+  /** 이름을 붙인 내역 한 줄. */
+  public record EntryLine(
+      EntryType type,
+      LocalDate entryDate,
+      LocalTime entryTime,
+      BigDecimal amount,
+      BigDecimal toAmount,
+      String asset,
+      String toAsset,
+      String category,
+      String content,
+      String memo,
+      Integer installmentMonths) {}
+
+  /** 종류(삭제 · 바뀜 · 추가)마다 돌려주는 최대 줄 수. 전체 개수는 Counts 에 있다. */
+  static final int CHANGE_LIMIT = 50;
 
   public record DayChange(int from, int to) {}
 
@@ -105,11 +135,16 @@ public class MmbakImportService {
     var categoryCounts = new Tally();
     var categories = syncCategories(bookId, data.categories(), categoryCounts);
     var entryCounts = new Tally();
-    syncEntries(bookId, userId, data.entries(), assets, categories, entryCounts);
+    var changes = syncEntries(bookId, userId, data.entries(), assets, categories, entryCounts);
     var dayChange = syncMonthStartDay(bookId, data.monthStartDay());
 
     return new MmbakImportResult(
-        dryRun, assetCounts.counts(), categoryCounts.counts(), entryCounts.counts(), dayChange);
+        dryRun,
+        assetCounts.counts(),
+        categoryCounts.counts(),
+        entryCounts.counts(),
+        dayChange,
+        changes);
   }
 
   /** 기준일도 원본이 이긴다(2026-12-06 사용자). 원본에 없으면 그대로 둔다. */
@@ -329,7 +364,7 @@ public class MmbakImportService {
 
   // ---- 내역
 
-  private void syncEntries(
+  private List<EntryChange> syncEntries(
       UUID bookId,
       UUID userId,
       List<Mmbak.SourceEntry> sources,
@@ -399,14 +434,60 @@ public class MmbakImportService {
     var deletes =
         existing.entrySet().stream()
             .filter(e -> !seen.contains(e.getKey()))
-            .map(e -> e.getValue().id())
+            .map(Map.Entry::getValue)
             .toList();
-    externalIdQuery.deleteEntries(bookId, deletes);
+    externalIdQuery.deleteEntries(bookId, deletes.stream().map(Entry::id).toList());
     externalIdQuery.updateEntries(updates);
     externalIdQuery.insertEntries(inserts);
     tally.created += inserts.size();
     tally.updated += updates.size();
     tally.deleted += deletes.size();
+
+    var lines = new LineNames(bookId);
+    var byId = existing.values().stream().collect(Collectors.toMap(Entry::id, Function.identity()));
+    return Stream.of(
+            latest(deletes).map(e -> new EntryChange(lines.of(e), null)),
+            latest(updates).map(e -> new EntryChange(lines.of(byId.get(e.id())), lines.of(e))),
+            latest(inserts.stream().map(ImportedEntry::entry).toList())
+                .map(e -> new EntryChange(null, lines.of(e))))
+        .flatMap(Function.identity())
+        .toList();
+  }
+
+  private static Stream<Entry> latest(List<Entry> entries) {
+    return entries.stream()
+        .sorted(Comparator.comparing(Entry::entryDate).reversed())
+        .limit(CHANGE_LIMIT);
+  }
+
+  /** 내역의 자산 · 분류 id 를 이름으로 바꾼다. */
+  private final class LineNames {
+    private final Map<UUID, String> assets;
+    private final Map<UUID, String> categories;
+
+    LineNames(UUID bookId) {
+      assets =
+          assetRepository.findByBookIdOrderByDisplayOrder(bookId).stream()
+              .collect(Collectors.toMap(Asset::id, Asset::name));
+      categories =
+          categoryRepository.findByBookIdOrderByDisplayOrder(bookId).stream()
+              .collect(Collectors.toMap(Category::id, Category::name));
+    }
+
+    EntryLine of(Entry e) {
+      return new EntryLine(
+          e.type(),
+          e.entryDate(),
+          e.entryTime(),
+          e.amount(),
+          e.toAmount(),
+          assets.get(e.assetId()),
+          assets.get(e.toAssetId()),
+          categories.get(e.categoryId()),
+          e.content(),
+          e.memo(),
+          e.installmentMonths());
+    }
   }
 
   /** id · 기록자 · 기록 시각을 뺀 내용이 같은지. 금액은 자릿수(scale)를 무시한다. */
