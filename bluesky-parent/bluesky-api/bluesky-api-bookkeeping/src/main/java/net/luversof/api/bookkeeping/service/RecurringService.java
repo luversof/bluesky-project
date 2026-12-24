@@ -192,9 +192,14 @@ public class RecurringService {
     return result;
   }
 
-  /** 그 회차를 내역으로 넣는다. 회차가 아니면 NOT_RECURRING_OCCURRENCE, 이미 넣었으면 RECURRING_ALREADY_DONE. */
+  /**
+   * 그 회차를 내역으로 넣는다. 회차가 아니면 NOT_RECURRING_OCCURRENCE, 이미 넣었으면 RECURRING_ALREADY_DONE.
+   *
+   * @param amount 이번만 다른 금액, null 이면 틀의 금액. 틀은 바뀌지 않는다
+   */
   @Transactional(transactionManager = "bookkeepingTransactionManager")
-  public Entry confirm(UUID bookId, UUID userId, UUID recurringId, LocalDate date) {
+  public Entry confirm(
+      UUID bookId, UUID userId, UUID recurringId, LocalDate date, BigDecimal amount) {
     bookAccess.requireMember(bookId, userId);
     var r = openOccurrence(bookId, recurringId, date);
     var entry =
@@ -204,8 +209,13 @@ public class RecurringService {
             entryCommand(
                 new RecurringCommand(
                     r.type(),
-                    r.amount(),
-                    r.toAmount(),
+                    amount == null ? r.amount() : amount,
+                    // 같은 통화 이체는 받는 금액도 보낸 금액을 따른다(null 이면 그렇게 채운다)
+                    amount != null
+                            && r.toAmount() != null
+                            && r.toAmount().compareTo(r.amount()) == 0
+                        ? null
+                        : r.toAmount(),
                     r.assetId(),
                     r.toAssetId(),
                     r.categoryId(),

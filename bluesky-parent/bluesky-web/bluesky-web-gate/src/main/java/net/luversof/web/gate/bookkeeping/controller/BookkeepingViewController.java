@@ -1476,12 +1476,17 @@ public class BookkeepingViewController {
       @PathVariable UUID bookId,
       @PathVariable UUID recurringId,
       @RequestParam String date,
+      @RequestParam(required = false) String amount,
       Back back,
       HttpServletResponse response,
       Model model) {
     return recurringOccurrence(
         bookId,
-        userId -> recurringClient.confirm(bookId, recurringId, userId, date),
+        userId -> {
+          var changed = number(amount);
+          recurringClient.confirm(
+              bookId, recurringId, userId, date, changed == null ? null : changed.toPlainString());
+        },
         back,
         response,
         model);
@@ -1511,6 +1516,10 @@ public class BookkeepingViewController {
       action.accept(userId);
     } catch (BlueskyException e) {
       failed(e, response, model);
+      return monthView(bookId, userId, back.query(), null, response, model);
+    } catch (NumberFormatException e) {
+      response.setStatus(HttpStatus.BAD_REQUEST.value());
+      model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
       return monthView(bookId, userId, back.query(), null, response, model);
     }
     return "redirect:" + back.url(bookId);

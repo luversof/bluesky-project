@@ -1137,7 +1137,8 @@ class BookkeepingDbTest {
         .extracting(d -> d.date().toString())
         .containsExactly("2026-02-28", "2026-03-31");
 
-    var entry = recurringService.confirm(book.id(), owner, monthly.id(), LocalDate.of(2026, 2, 28));
+    var entry =
+        recurringService.confirm(book.id(), owner, monthly.id(), LocalDate.of(2026, 2, 28), null);
     assertThat(entry.entryDate()).isEqualTo(LocalDate.of(2026, 2, 28));
     assertThat(entry.content()).isEqualTo("월세");
     assertThat(
@@ -1146,11 +1147,26 @@ class BookkeepingDbTest {
         .extracting(d -> d.date().toString())
         .containsExactly("2026-03-31");
     assertError(
-        () -> recurringService.confirm(book.id(), owner, monthly.id(), LocalDate.of(2026, 2, 28)),
+        () ->
+            recurringService.confirm(
+                book.id(), owner, monthly.id(), LocalDate.of(2026, 2, 28), null),
         BookkeepingErrorCode.RECURRING_ALREADY_DONE);
     assertError(
-        () -> recurringService.confirm(book.id(), owner, monthly.id(), LocalDate.of(2026, 2, 27)),
+        () ->
+            recurringService.confirm(
+                book.id(), owner, monthly.id(), LocalDate.of(2026, 2, 27), null),
         BookkeepingErrorCode.NOT_RECURRING_OCCURRENCE);
+
+    // 이번만 다른 금액으로 넣는다 - 틀은 그대로
+    var september = LocalDate.of(2026, 9, 30);
+    var other =
+        recurringService.confirm(
+            book.id(), owner, monthly.id(), september, new BigDecimal("123456"));
+    assertThat(other.amount()).isEqualByComparingTo("123456");
+    assertThat(recurringService.list(book.id(), owner))
+        .filteredOn(r -> r.id().equals(monthly.id()))
+        .singleElement()
+        .satisfies(r -> assertThat(r.amount()).isEqualByComparingTo(monthly.amount()));
 
     // 건너뛰면 내역 없이 그 회차만 빠지고, 다시 넣거나 건너뛸 수 없다
     var april = LocalDate.of(2026, 4, 30);
@@ -1159,7 +1175,7 @@ class BookkeepingDbTest {
         .extracting(d -> d.date().toString())
         .containsExactly("2026-05-31");
     assertError(
-        () -> recurringService.confirm(book.id(), owner, monthly.id(), april),
+        () -> recurringService.confirm(book.id(), owner, monthly.id(), april, null),
         BookkeepingErrorCode.RECURRING_ALREADY_DONE);
     assertError(
         () -> recurringService.skip(book.id(), owner, monthly.id(), april),
@@ -1266,7 +1282,7 @@ class BookkeepingDbTest {
         () -> recurringService.list(book.id(), UUID.randomUUID()),
         BookkeepingErrorCode.NOT_BOOK_MEMBER);
 
-    recurringService.confirm(book.id(), owner, monthly.id(), LocalDate.of(2026, 3, 31));
+    recurringService.confirm(book.id(), owner, monthly.id(), LocalDate.of(2026, 3, 31), null);
     bookService.delete(book.id(), owner);
     assertThat(
             bookkeepingJdbcClient

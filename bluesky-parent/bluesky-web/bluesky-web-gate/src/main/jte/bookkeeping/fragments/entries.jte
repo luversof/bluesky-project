@@ -43,15 +43,26 @@
 					<li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-base-content/70">
 						<span class="badge badge-sm badge-outline shrink-0">${BookkeepingView.msg("bookkeeping.recurring.planned")}</span>
 						<span class="min-w-32 flex-1 truncate text-sm">${RecurringView.title(r, page.assetsById(), page.categoriesById())}</span>
-						<span class="shrink-0 text-sm font-semibold amount-value">${sign}${BookkeepingView.amount(r.amount(), currency, page.book().baseCurrency())}</span>
-						<span class="ml-auto flex shrink-0 gap-2">
+						<%-- 금액은 이번만 고쳐 넣을 수 있다(전기요금처럼 달마다 다른 것). 통화가 다른 이체는 받는 금액도 있어야 해 글자로 둔다. --%>
+						!{ boolean editable = r.toAssetId() == null || currency.equals(BookkeepingView.assetCurrency(page.assetsById(), r.toAssetId())); }
+						@if(!editable)
+							<span class="shrink-0 text-sm font-semibold amount-value">${sign}${BookkeepingView.amount(r.amount(), currency, page.book().baseCurrency())}</span>
+						@endif
+						<span class="ml-auto flex shrink-0 items-center gap-2">
 							@for(var action : List.of("confirm", "skip"))
 								!{ boolean skip = action.equals("skip"); }
-								<form method="post" action="/bookkeeping/${book.id().toString()}/recurrings/${r.id().toString()}/${action}" data-confirm="${skip ? BookkeepingView.msg("bookkeeping.recurring.skip.ask", d.date().toString()) : null}">
+								<form method="post" action="/bookkeeping/${book.id().toString()}/recurrings/${r.id().toString()}/${action}" data-confirm="${skip ? BookkeepingView.msg("bookkeeping.recurring.skip.ask", d.date().toString()) : null}" class="flex items-center gap-2">
 									<input type="hidden" name="date" value="${d.date().toString()}" />
 									@for(int i = 0; i + 1 < page.back().length; i += 2)
 										<input type="hidden" name="${page.back()[i]}" value="${page.back()[i + 1]}" />
 									@endfor
+									@if(editable && !skip)
+										<span class="text-sm font-semibold">${sign}</span>
+										@template._components.ui.moneyInput(name = "amount", label = BookkeepingView.msg("bookkeeping.recurring.amount.label", RecurringView.title(r, page.assetsById(), page.categoriesById())), value = BookkeepingView.plainAmount(r.amount()), decimal = true, required = true, cssClass = "w-28 text-right")
+										@if(!currency.equals(page.book().baseCurrency()))
+											<span class="text-sm">${currency}</span>
+										@endif
+									@endif
 									<button type="submit" class="btn btn-xs ${skip ? "btn-ghost" : "btn-primary"}">${BookkeepingView.msg("bookkeeping.recurring." + action)}</button>
 								</form>
 							@endfor
