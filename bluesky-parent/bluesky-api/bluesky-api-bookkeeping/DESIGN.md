@@ -138,7 +138,7 @@
 | `/api/books/{bookId}/entries/{id}` | PUT · DELETE | MEMBER | 수정 · 삭제 |
 | `/api/books/{bookId}/stats/month` | GET `?month=2026-11` | MEMBER | 기간, 일별 수입·지출 합, 분류별 합(통화별) |
 | `/api/books/{bookId}/stats/trend` | GET `?months=12` 또는 `?start&end` | MEMBER | 월별 수입·지출 합(통화별) |
-| `/api/books/{bookId}/stats/categories` | GET `?start&end[&assetId][&q]` | MEMBER | 월 · 분류 · 통화별 합(최대 240개월). `assetId` 는 은행이면 연결된 체크카드 내역까지, `q` 는 내용 · 메모 부분 일치 또는 금액 일치 |
+| `/api/books/{bookId}/stats/categories` | GET `?start&end[&assetId][&q][&endDays]` | MEMBER | 월 · 분류 · 통화별 합(최대 240개월). `endDays` 를 주면 `end` 달은 앞에서 그만큼의 날만. `assetId` 는 은행이면 연결된 체크카드 내역까지, `q` 는 내용 · 메모 부분 일치 또는 금액 일치 |
 | `/api/books/{bookId}/stats/balances` | GET `?start&end` | MEMBER | 달마다 그 달 끝의 자산별 잔액(은행은 연결된 체크카드 사용을 뺀다) |
 
 - `q` 는 내용·메모를 부분 일치(`ILIKE`)로 찾는다.

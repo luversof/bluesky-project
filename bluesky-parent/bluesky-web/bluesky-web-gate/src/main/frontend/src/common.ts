@@ -1245,6 +1245,16 @@ function revealActiveTabs(root: ParentNode = document) {
 // 저장된 패널 탭 복원(restorePanelTabs) 뒤에 등록돼 있어 복원된 탭을 기준으로 옮긴다.
 document.addEventListener("DOMContentLoaded", () => revealActiveTabs());
 document.addEventListener("htmx:afterSettle", () => revealActiveTabs());
+// 달 · 해가 옆으로 늘어선 표는 최근 칸이 오른쪽 끝이다. [data-scroll-end] 상자는 처음 한 번 끝까지 밀어 최근 칸부터 보인다(그 뒤에는 사용자가 옮긴 자리를 지킨다).
+function scrollToEnd(root: ParentNode = document) {
+	root.querySelectorAll<HTMLElement>("[data-scroll-end]").forEach((box) => {
+		if (box.dataset["scrollEnd"] === "done" || box.scrollWidth <= box.clientWidth) return;
+		box.scrollLeft = box.scrollWidth;
+		box.dataset["scrollEnd"] = "done";
+	});
+}
+document.addEventListener("DOMContentLoaded", () => scrollToEnd());
+document.addEventListener("htmx:afterSettle", () => scrollToEnd());
 // 가로로 스크롤하는 상자(탭 줄 · 표 래퍼) 안에서 키보드 포커스를 받은 요소가 일부만 보이면 그 상자만 옆으로 옮겨 온전히 보이게 한다.
 // 브라우저는 포커스 요소가 조금이라도 보이면 상자를 스크롤하지 않는다 - 실측 2026-09-17: 탭 줄 5 줄(tabs-scroll-keyboard.js, 기본 글꼴 375px
 // 자산 성장 "연도별 세금·비용" 이 절반 잘린 채 포커스), 표 상자 375px 15 개에서 포커스 514 번 중 114 번(table-scroll-keyboard.js - 자산 성장
@@ -1301,7 +1311,7 @@ function revealFocused(target: EventTarget | null) {
 	if (Math.abs(next - box.scrollLeft) >= 1) box.scrollLeft = next;
 }
 document.addEventListener("focusin", (event) => revealFocused(event.target));
-(globalThis as any).__tabScrollInternals = { tabScrollLeftFor, focusScrollLeftFor, revealTab, revealActiveTabs, revealFocused, firstColumnCell, stickyFirstCellInset };
+(globalThis as any).__tabScrollInternals = { scrollToEnd, tabScrollLeftFor, focusScrollLeftFor, revealTab, revealActiveTabs, revealFocused, firstColumnCell, stickyFirstCellInset };
 (globalThis as any).__activityTabInternals = { linkActivityTabToPanel };
 
 // 탭 패널 이름 붙이기(aria-labelledby=탭 id). 실측 2026-09-09: role=tabpanel 8개 중 aria-labelledby 0. 탭에 id 가 없는 그룹이 있어

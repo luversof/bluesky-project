@@ -304,10 +304,15 @@ public final class StatsView {
   /**
    * 내용(가게) 한 줄. name 이 null 이면 내용을 적지 않은 내역.
    *
-   * @param change 견주는 기간 대비 증감률(%), 견줄 것이 없으면 null
+   * @param before 견주는 기간의 금액, 견줄 것이 없으면 null
    */
   public record ContentSlice(
-      String name, int count, BigDecimal amount, BigDecimal percent, BigDecimal change) {
+      String name, int count, BigDecimal amount, BigDecimal percent, BigDecimal before) {
+
+    /** 증감률(%), 견줄 것이 없으면 null. */
+    public BigDecimal change() {
+      return StatsView.change(amount, before);
+    }
 
     public String percentText() {
       return StatsView.percentText(amount, percent);
@@ -348,7 +353,7 @@ public final class StatsView {
                     counts.get(e.getKey()),
                     e.getValue(),
                     percent(e.getValue(), total),
-                    prior == null ? null : change(e.getValue(), before.get(e.getKey()))))
+                    prior == null ? null : before.get(e.getKey())))
             .sorted(
                 java.util.Comparator.comparing(ContentSlice::amount)
                     .reversed()
@@ -360,7 +365,7 @@ public final class StatsView {
         all.subList(0, all.size() - rest.size()),
         rest.size(),
         rest.isEmpty() ? null : contentSum(rest, total, null),
-        contentSum(all, total, change(total, beforeTotal)));
+        contentSum(all, total, beforeTotal));
   }
 
   private static Map<String, BigDecimal> contentAmounts(
@@ -375,14 +380,14 @@ public final class StatsView {
   }
 
   private static ContentSlice contentSum(
-      List<ContentSlice> slices, BigDecimal total, BigDecimal change) {
+      List<ContentSlice> slices, BigDecimal total, BigDecimal before) {
     var amount = slices.stream().map(ContentSlice::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
     return new ContentSlice(
         null,
         slices.stream().mapToInt(ContentSlice::count).sum(),
         amount,
         percent(amount, total),
-        change);
+        before);
   }
 
   /**

@@ -673,9 +673,10 @@ public class BookkeepingStatsViewController {
                     cats,
                     categories,
                     full);
+    var monthCall = loader.async(() -> yearMode ? null : clip.apply(current.minusMonths(1)));
     var yearClip = clip.apply(current.minusYears(1));
     var yearRows = yearClip == null ? full : yearClip;
-    var monthClip = yearMode ? null : clip.apply(current.minusMonths(1));
+    var monthClip = monthCall.join(); // 실패는 sameDays 가 null 로 바꾼다
     var kinds =
         kindViews(
             yearRows.categories(),
