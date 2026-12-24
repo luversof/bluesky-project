@@ -428,12 +428,14 @@ class BookkeepingStatsScreenTest {
             BookkeepingScreenTest.render(
                 "bookkeeping/stats.jte",
                 Map.of("page", screen, "enteredUntil", LocalDate.of(2026, 11, 2))))
-        .contains("2026년 · 11월 2일 (월)까지 입력");
+        .contains("2026년 · 11월 2일 (월)까지 입력")
+        .doesNotContain("최근 내역");
     assertThat(
             BookkeepingScreenTest.render(
                 "bookkeeping/stats.jte",
                 Map.of("page", screen, "enteredUntil", LocalDate.of(2025, 11, 2))))
-        .doesNotContain("까지 입력");
+        .doesNotContain("까지 입력")
+        .containsPattern("year=2025[^>]*>최근 내역</a>"); // 해 단추는 내역이 든 마지막 해로
     // 내용(가게)별: 이름은 따옴표 검색(똑같은 내용만)으로 간다
     assertThat(html)
         .contains("data-page-section=\"내용(가게)별 지출\"")

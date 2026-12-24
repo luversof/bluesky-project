@@ -20,6 +20,8 @@
 !{ String cur = page.base(); }
 !{ String title = BookkeepingView.msg("bookkeeping.title.stats"); }
 !{ var current = Period.currentMonth(book.monthStartDay()); }
+<%-- 해 단추는 내역이 든 마지막 해로 간다. 새 해가 막 열린 가계부의 올해는 0 뿐이다 --%>
+!{ var latest = Period.filling(current, enteredUntil, book.monthStartDay()); }
 !{ String label = BookkeepingView.msg("bookkeeping.stats.mode.balance") + " · " + (yearUnit ? BookkeepingView.msg("bookkeeping.stats.balance.year") : BookkeepingView.msg("bookkeeping.nav.yearOption", String.valueOf(page.year()))); }
 @template._layout.bookkeepingLayout(
 	title = book.name() + " " + title + " " + label,
@@ -37,7 +39,7 @@
 				<a class="join-item btn btn-sm ${yearUnit ? "btn-primary" : "btn-outline"}" aria-current="${yearUnit ? "page" : null}" href="${page.href(true, page.year())}">${BookkeepingView.msg("bookkeeping.stats.balance.year")}</a>
 			</nav>
 			@if(!yearUnit)
-				@template.bookkeeping.fragments.monthNav(action = "/bookkeeping/" + book.id() + "/stats", years = page.years(), year = page.year(), prevHref = page.href(false, page.year() - 1), nextHref = page.href(false, page.year() + 1), todayHref = page.year() == current.getYear() ? null : page.href(false, current.getYear()), todayLabel = BookkeepingView.msg("bookkeeping.nav.thisYear"), keep = page.navKeep(), yearName = "year")
+				@template.bookkeeping.fragments.monthNav(action = "/bookkeeping/" + book.id() + "/stats", years = page.years(), year = page.year(), prevHref = page.href(false, page.year() - 1), nextHref = page.href(false, page.year() + 1), todayHref = page.year() == latest.getYear() ? null : page.href(false, latest.getYear()), todayLabel = BookkeepingView.msg(latest.getYear() == current.getYear() ? "bookkeeping.nav.thisYear" : "bookkeeping.nav.latest"), keep = page.navKeep(), yearName = "year")
 			@endif
 		</div>
 
