@@ -29,7 +29,7 @@
 	"src/stock/assetStatus.ts": "8338cf03e612f07ce3a44365ee23ff02203e2356d08f6815389b585aa5345471",
 	"src/stock/clientTableSort.ts": "299c5d05e25345b44079878aa876343a49222fa0fecdef71e84816116582a825",
 	"src/stock/compoundSimulator.ts": "2fb89cbd52202202e8b5debf33a6d38ed87e270d929bb57d289f9e012a617f9a",
-	"src/stock/detailFilterState.ts": "4b6bad1e77940ba131bb7b6e1a1aa9b766ada9c7b7a4b6c83009b7e3c30631fb",
+	"src/stock/detailFilterState.ts": "6b1dbe729e4e4b2983fdf10babc03486b6ae79781722e5ae5aa8889b46fed015",
 	"src/stock/dividendHistory.ts": "6db3c3d52bb17ea4547748e98f16394cc47c52ad5873eab323b75ebb3f369557",
 	"src/stock/globalDateRange.ts": "b1a09b48b594ef092bf05a37288b40669c5197990e2d6151c3b33d912e4f34c4",
 	"src/stock/monthlyDividendPayoutPeek.ts": "14038d50150f027eacc5d41788aaf59d93c6619ee072bb618ea1b2ee3ba89a4f",
