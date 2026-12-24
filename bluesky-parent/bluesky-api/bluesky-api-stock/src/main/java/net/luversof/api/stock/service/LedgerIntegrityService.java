@@ -111,7 +111,7 @@ public class LedgerIntegrityService {
    */
   private static final BigDecimal WITHHOLDING_RATE = new BigDecimal("0.154");
 
-  /** 증권사가 평균 단가를 원 단위로 끊어 생기는 차이. 산 금액의 0.1% 까지는 넘긴다. */
+  /** 단가를 반올림해 생기는 차이. 산 금액의 0.1% 까지는 넘긴다. */
   private static final BigDecimal REALIZED_PROFIT_TOLERANCE = new BigDecimal("0.001");
 
   /**
@@ -1380,8 +1380,9 @@ public class LedgerIntegrityService {
   }
 
   /**
-   * 다 판 계좌 x 종목의 저장된 실현손익 합이 판 금액 - 산 금액과 다르다(TRADE_REALIZED_PROFIT_MISMATCH). 실현손익은 증권사 값을 옮긴 것이라
-   * 거래 기록이 다른 계좌에 들어가면 어긋난다. 수수료 · 세금을 뺀 값인지는 증권사마다 달라 그만큼은 넘긴다. 마지막 매도를 예시로 든다.
+   * 다 판 계좌 x 종목의 저장된 실현손익 합이 판 금액 - 산 금액과 다르다(TRADE_REALIZED_PROFIT_MISMATCH). 실현손익은 원장 시트의 값인데,
+   * 시트가 여러 계좌를 합친 평균 단가로 계산해 같은 종목을 두 계좌 이상에서 팔면 계좌별 손익과 어긋난다(실측 2026-12-24: 매도 56 건이 모두 합친 평균 단가와
+   * 같았고 13 건이 계좌별 값과 달랐다). 마지막 매도를 예시로 든다.
    */
   private void checkRealizedProfitAgainstTrades(RuleContext ctx, List<Trade> trades) {
     Map<List<UUID>, List<Trade>> byPosition =
