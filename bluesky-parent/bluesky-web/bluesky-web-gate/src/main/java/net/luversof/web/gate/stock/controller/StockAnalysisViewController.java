@@ -30,7 +30,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import io.github.luversof.boot.security.access.prepost.BlueskyPreAuthorize;
 import jakarta.servlet.http.HttpServletRequest;
-import net.luversof.client.user.util.UserUtil;
 import net.luversof.core.calendar.KrxTradingDays;
 import net.luversof.web.common.menu.domain.Pagination;
 import net.luversof.web.gate.stock.httpexchange.StockAnalysisClient;
@@ -124,9 +123,8 @@ public class StockAnalysisViewController {
     model.addAttribute("periods", PERIODS);
     model.addAttribute("onlyDisagree", onlyDisagree);
     // 서로 기다릴 필요가 없는 호출은 동시에 던진다(2026-12-22: 차례로 부르면 0.5초).
-    var userId = UserUtil.getUserId();
     var releasesFuture = stockAsyncSupport.supply(() -> stockAnalysisClient.releases());
-    var inputFuture = stockAsyncSupport.supply(() -> stockAnalysisClient.input(userId));
+    var inputFuture = stockAsyncSupport.supply(() -> stockAnalysisClient.input());
     StockAnalysisClient.ReleaseNotes releases = null;
     try {
       // 버전 기록(사용자 요청 2026-11-21): 따로 받는다 - 못 받아도 나머지 화면은 그린다.
@@ -212,7 +210,6 @@ public class StockAnalysisViewController {
         input =
             new StockAnalysisClient.AnalysisInput(
                 input.generatedAt(),
-                input.market(),
                 items.stream().filter(i -> i.symbol().equals(selected)).toList());
       }
       model.addAttribute("input", input);

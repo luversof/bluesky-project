@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import net.luversof.api.stock.service.analysis.AnalysisSlot;
+import net.luversof.api.stock.service.analysis.MarketContextService;
 import net.luversof.api.stock.service.analysis.MarketDailyCollectService;
 import net.luversof.api.stock.service.analysis.StockAnalysisService;
 import net.luversof.api.stock.service.analysis.StockNewsCollectService;
@@ -154,6 +155,19 @@ public class StockAnalysisController {
         input.market(),
         input.items().subList(from, Math.min(from + size, input.items().size())),
         input.investorFlows());
+  }
+
+  /**
+   * 시장 상황 조회
+   *
+   * <p>지금 시점의 공통 지표(간밤 미국 · 변동성 · 금리 · 환율 · 국내 지수). /input 의 market 과 같은 값이다.
+   *
+   * @param userId KIS 설정을 읽을 사용자
+   * @return 시장 상황
+   */
+  @GetMapping("/market")
+  public MarketContextService.MarketContext market(@RequestParam UUID userId) {
+    return stockAnalysisService.market(userId);
   }
 
   /**

@@ -422,6 +422,11 @@ public class StockAnalysisService {
     return buildInput(userId, null);
   }
 
+  /** 지금 시장 상황만. 캐시가 비면 KIS 를 지표마다 차례로 불러 몇 초 걸려, 화면은 이 표만 따로 받는다. */
+  public MarketContextService.MarketContext market(UUID userId) {
+    return marketContextService.fetch(userId);
+  }
+
   /**
    * asOf: 리플레이 - 그 거래일 저녁(20:00 KST)에 분석했다면 보였을 것만으로 입력을 만든다(시세 · 분배 이력 · 뉴스 · 시장 상황). null 이면 지금.
    * 프롬프트 · 입력을 고친 뒤 실제 채점(1 ~ 5 거래일)을 기다리지 않고 지난 날들로 바로 비교하려는 것(사용자 요청 2026-11-10).
