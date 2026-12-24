@@ -57,20 +57,13 @@ class RangeHistoryPushOnceTest {
         .doesNotContain(squash("const userChange = Date.now() - rangePickerTouchedAt"));
   }
 
-  @Test
-  void 뒤로_앞으로_때는_주소대로_다시_그린다() throws IOException {
-    assertThat(squash(Files.readString(SOURCE, StandardCharsets.UTF_8)))
-        .as("같은 문서라 다시 부르지 않으면 주소만 들어올 때 기간이고 표는 마지막 기간 그대로다")
-        .contains(squash("globalThis.addEventListener(\"popstate\", () => {"))
-        .contains(squash("if (rangeHistoryPushed) { globalThis.location.reload(); }"));
-  }
+  // 뒤로 · 앞으로 때 다시 그리는지는 빌드된 파일을 돌려 본다: frontend/test/rangeHistory.test.mjs
 
   @Test
   void 배포본에도_들어_있다() throws IOException {
     // 메이븐은 프론트엔드를 빌드하지 않는다 - 커밋된 산출물이 배포본이다.
     assertThat(Files.readString(BUILT, StandardCharsets.UTF_8))
         .contains("pushState({gateSyncUrl:!0},\"\",nextUrl)")
-        .contains("popstate\",()=>{rangeHistoryPushed&&globalThis.location.reload()")
         .contains("isTrusted&&")
         .contains("[RANGE_USER_CHANGE_FLAG])===!0&&!rangeHistoryPushed")
         .contains(

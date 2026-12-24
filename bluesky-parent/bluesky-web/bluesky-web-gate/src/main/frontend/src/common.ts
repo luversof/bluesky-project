@@ -646,7 +646,8 @@ document.addEventListener("htmx:afterRequest", (event: any) => {
 
 // 쌓은 칸과 들어올 때의 칸은 같은 문서라 뒤로/앞으로가 페이지를 다시 그리지 않는다 - 주소만 바뀌고
 // 화면은 마지막 기간 그대로 남는다. 그래서 이 문서가 한 칸을 쌓은 뒤의 이동은 다시 불러 주소대로 그린다.
-let rangeHistoryPushed = false;
+// 다른 화면에 다녀오면 문서가 새로 만들어져 변수는 사라지지만 칸의 상태(gateSyncUrl)는 남는다 - 그래서 거기서 읽는다(2026-12-24).
+let rangeHistoryPushed = globalThis.history.state?.gateSyncUrl === true;
 let rangePickerTouchedAt = 0;
 // 선택기를 누른 뒤 조각 요청을 보내기까지의 여유(보내는 것은 거의 즉시다).
 const RANGE_PICKER_INTENT_MS = 8000;
@@ -670,8 +671,8 @@ document.addEventListener("htmx:beforeRequest", (event: any) => {
 	const xhr = event.detail?.xhr;
 	if (xhr) xhr[RANGE_USER_CHANGE_FLAG] = Date.now() - rangePickerTouchedAt < RANGE_PICKER_INTENT_MS;
 });
-globalThis.addEventListener("popstate", () => {
-	if (rangeHistoryPushed) {
+globalThis.addEventListener("popstate", (event: PopStateEvent) => {
+	if (rangeHistoryPushed || event.state?.gateSyncUrl === true) {
 		globalThis.location.reload();
 	}
 });
