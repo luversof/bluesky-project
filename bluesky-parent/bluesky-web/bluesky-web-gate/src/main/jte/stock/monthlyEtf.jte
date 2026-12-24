@@ -459,8 +459,8 @@
 									!{String windowLabel = "MID_MONTH".equals(row.payoutWindow()) ? midMonthLabel : ("MONTH_END".equals(row.payoutWindow()) ? monthEndLabel : ("OTHER".equals(row.payoutWindow()) ? otherWindowLabel : unknownWindowLabel));}
 									<tr data-monthly-etf-row data-symbol="${row.stockItemSymbol()}">
 										<th scope="row" class="align-top font-medium">
-											<div class="flex items-center gap-2 whitespace-nowrap">
-												<span>${row.stockItemSymbol()}</span>
+											<div class="flex items-center gap-2 whitespace-nowrap print:flex-wrap print:gap-x-1 print:gap-y-0">
+												<span class="date-whole">${row.stockItemSymbol()}</span>
 												@if(row.held())
 													<span class="badge badge-primary tooltip badge-sm badge-outline" data-held-badge data-tip="${MessageUtil.getMessage("stock.monthly.etf.table.cell.held.title")}">${MessageUtil.getMessage("stock.monthly.etf.table.cell.held")}<span class="sr-only"> ${MessageUtil.getMessage("stock.monthly.etf.table.cell.held.title")}</span></span>
 												@endif

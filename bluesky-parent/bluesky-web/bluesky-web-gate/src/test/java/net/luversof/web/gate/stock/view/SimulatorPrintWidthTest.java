@@ -102,6 +102,9 @@ class SimulatorPrintWidthTest {
     String template =
         Files.readString(Path.of("src/main/jte/stock/monthlyEtf.jte"), StandardCharsets.UTF_8);
     assertThat(template).contains("print-tight\" data-monthly-etf-table");
+    assertThat(template)
+        .as("종목코드가 종이에서 두 줄로 끊기지 않는다")
+        .contains("<span class=\"date-whole\">${row.stockItemSymbol()}</span>");
     assertThat(template.split("print:portrait:hidden", -1))
         .as("머리글 둘과 칸 둘이 짝이 맞아야 열이 밀리지 않는다")
         .hasSize(5);
