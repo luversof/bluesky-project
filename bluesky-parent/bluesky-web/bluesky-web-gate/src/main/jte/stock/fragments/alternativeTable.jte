@@ -27,7 +27,7 @@
 !{var alternatives = IndexComparisonViewSupport.alternatives(comparison, columns, MessageUtil.getMessage("stock.indexComparison.index"));}
 @if(!alternatives.isEmpty())
 	<div id="indexAlternatives" data-page-section="${MessageUtil.getMessage("stock.indexComparison.alternatives.nav")}">
-	@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.alternatives.title"), sortable = true, tableClass = "table data-table print-tight phone-tight", help = MessageUtil.getMessage("stock.indexComparison.alternatives.help"), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexAlternatives")`, bodyClass = "p-4", cssClass = "", head = @`
+	@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.alternatives.title"), sortable = true, tableClass = "table data-table print-tight phone-tight", help = MessageUtil.getMessage("stock.indexComparison.alternatives.help"), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexAlternatives")`, bodyClass = "p-4", cssClass = "", intro = @`<p class="mb-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.indexComparison.alternatives.legend")}</p>`, head = @`
 		<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 		@for(int i = 0; i < labels.size(); i++)
 			<th scope="col" class="whitespace-nowrap text-right" data-sort-dir="${i == 0 ? "desc" : null}" aria-sort="${i == 0 ? "descending" : "none"}">${labels.get(i)}</th>

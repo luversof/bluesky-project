@@ -129,10 +129,6 @@
 					@endfor
 				`)
 
-				@if(effect != null)
-					@template.stock.fragments.dividendEffect(effect = effect, ofPaid = ofPaid)
-				@endif
-
 				<div id="indexMoney">
 				!{String moneyChartTitle = MessageUtil.getMessage("stock.indexComparison.money.chart");}
 				@template._components.ui.chartCard(id = "indexMoneyChart", title = moneyChartTitle, nav = MessageUtil.getMessage("stock.indexComparison.money.nav"), tip = MessageUtil.getMessage("stock.indexComparison.money.chart.tip") + " " + dividendNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyChart")`, boxClass = "chart-box-full h-96", chart = @`<canvas data-rate-only data-bk-chart="bar" data-bk-data="${jsonMapper.writeValueAsString(IndexComparisonViewSupport.moneyChart(moneyItems, MessageUtil.getMessage("stock.indexComparison.money.totalAll"), MessageUtil.getMessage("stock.indexComparison.money.mine"), MessageUtil.getMessage("stock.indexComparison.index")))}" role="img" aria-label="${moneyChartTitle}"></canvas>`)
@@ -211,6 +207,11 @@
 						!{String moneyFlowTitle = MessageUtil.getMessage("stock.indexComparison.moneyFlow.title");}
 						@template._components.ui.chartCard(id = "indexMoneyFlow", title = moneyFlowTitle, nav = MessageUtil.getMessage("stock.indexComparison.moneyFlow.nav"), tip = MessageUtil.getMessage("stock.indexComparison.moneyFlow.tip") + " " + dividendNote + " " + StockViewSupport.msg("stock.indexComparison.moneyFlow.tip.dashed", otherLabel), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyFlow")`, chart = @`<canvas class="amount-chart" data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(moneyFlow)}" role="img" aria-label="${moneyFlowTitle}"></canvas>`)
 					</div>
+				@endif
+
+				<%-- 결론(내 손익 · 다른 ETF · 흐름) 다음에 그 까닭인 배당을 놓는다 --%>
+				@if(effect != null)
+					@template.stock.fragments.dividendEffect(effect = effect, ofPaid = ofPaid)
 				@endif
 
 				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
