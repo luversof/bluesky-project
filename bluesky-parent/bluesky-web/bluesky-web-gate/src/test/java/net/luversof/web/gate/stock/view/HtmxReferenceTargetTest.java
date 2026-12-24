@@ -184,7 +184,8 @@ class HtmxReferenceTargetTest {
 
   /** {@code ?} 와 {@code ${} 앞에서 자른 고정 부분. 마지막 칸이 통째로 변수면 한 칸을 채운다. */
   private static String staticPath(String url) {
-    String path = url.split("[?]")[0];
+    // 가운데 칸이 통째로 변수면 한 칸으로 채운다 - 자르면 그 뒤 경로를 견주지 못한다.
+    String path = url.replaceAll("(?<=/)[$][{][^}]*[}](?=/)", "X").split("[?]")[0];
     int at = path.indexOf("${");
     boolean hadVariable = at >= 0;
     if (hadVariable) {
