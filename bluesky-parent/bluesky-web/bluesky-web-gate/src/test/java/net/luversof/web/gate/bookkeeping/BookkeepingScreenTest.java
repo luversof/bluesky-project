@@ -718,6 +718,8 @@ class BookkeepingScreenTest {
     // 펼쳐야 실제 삭제 단추가 보인다(되돌릴 수 없어서)
     assertThat(html)
         .contains("<details class=\"mt-2\">")
+        // 잘못 고른 종류를 지우지 않고 바꾼다
+        .contains("edit=" + coffee.id() + "&amp;type=INCOME\" data-bk-carry")
         .contains(">이 내역 삭제</summary>")
         .contains("지우면 되돌릴 수 없습니다.")
         .contains("/entries/" + coffee.id() + "/delete");

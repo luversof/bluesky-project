@@ -38,15 +38,12 @@
 				@endfor
 			</div>
 		@endif
-		@if(!editing)
-			<div class="join mb-4" role="group" aria-label="${BookkeepingView.msg("bookkeeping.field.type")}">
-				@for(var t : EntryType.values())
-					<a href="${recurringOnly ? page.here("new", "1", "type", t.name(), "date", f.date(), "recurring", "1") : page.here("new", "1", "type", t.name(), "date", f.date())}" data-bk-carry class="btn btn-sm join-item ${t == f.type() ? "btn-primary" : ""}" aria-current="${t == f.type() ? "true" : null}">${BookkeepingView.msg("bookkeeping.type." + t.name())}</a>
-				@endfor
-			</div>
-		@else
-			<p class="mb-4"><span class="badge">${BookkeepingView.msg("bookkeeping.type." + f.type().name())}</span></p>
-		@endif
+		<div class="join mb-4" role="group" aria-label="${BookkeepingView.msg("bookkeeping.field.type")}">
+			@for(var t : EntryType.values())
+				!{ String typeHref = editing ? page.here("edit", f.entryId().toString(), "type", t.name()) : recurringOnly ? page.here("new", "1", "type", t.name(), "date", f.date(), "recurring", "1") : page.here("new", "1", "type", t.name(), "date", f.date()); }
+				<a href="${typeHref}" data-bk-carry class="btn btn-sm join-item ${t == f.type() ? "btn-primary" : ""}" aria-current="${t == f.type() ? "true" : null}">${BookkeepingView.msg("bookkeeping.type." + t.name())}</a>
+			@endfor
+		</div>
 
 		<form method="post" action="/bookkeeping/${book.id().toString()}/entries" class="grid gap-3">
 			<input type="hidden" name="type" value="${f.type().name()}" />

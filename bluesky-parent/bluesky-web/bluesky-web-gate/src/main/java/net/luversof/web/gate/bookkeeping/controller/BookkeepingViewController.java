@@ -856,7 +856,8 @@ public class BookkeepingViewController {
                 "");
       }
     }
-    if (form.open() && mq.type() != null && form.entryId() == null) {
+    // 고치는 내역도 종류를 바꿀 수 있다: 막아 두어 잘못 고른 종류를 고치려면 지우고 다시 써야 했다(2026-12-25)
+    if (form.open() && mq.type() != null && mq.type() != form.type()) {
       form = withType(form, mq.type());
     }
     var filtered = search || span != null || !categoryIds.isEmpty() || !assetIds.isEmpty();
