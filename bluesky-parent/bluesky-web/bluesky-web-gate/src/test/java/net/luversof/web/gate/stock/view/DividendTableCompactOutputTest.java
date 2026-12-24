@@ -123,7 +123,8 @@ class DividendTableCompactOutputTest {
     }
     StringOutput output = new StringOutput();
     TemplateEngine.createPrecompiled(ContentType.Html).render(TEMPLATE, model, output);
-    return output.toString();
+    // CRLF 로 받은 작업 폴더에서는 줄마다 한 자씩 늘어 크기 시험이 깨진다(2026-12-25)
+    return output.toString().replace("\r\n", "\n");
   }
 
   @Test
