@@ -37,13 +37,15 @@
 	ctx = ctx,
 	contentStock = @`
 		<div id="indexComparison" class="space-y-6">
-			@template._components.pageHeader(title = MessageUtil.getMessage("stock.indexComparison.title"), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends)`, description = MessageUtil.getMessage("stock.indexComparison.description") + " " + dividendNote + (comparison == null || comparison.asOf() == null ? "" : " " + StockViewSupport.msg("stock.indexComparison.note", StockViewSupport.unbrokenDate(comparison.asOf()))))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.indexComparison.title"), description = MessageUtil.getMessage("stock.indexComparison.description") + " " + dividendNote + (comparison == null || comparison.asOf() == null ? "" : " " + StockViewSupport.msg("stock.indexComparison.note", StockViewSupport.unbrokenDate(comparison.asOf()))))
 			@template.stock.fragments.stockCompareTabs(current = "compare")
 
 			@if(loadError || comparison == null)
 				@template._components.alert(message = MessageUtil.getMessage("stock.indexComparison.loadError"), tone = "warning", cssClass = "")
 			@elseif(comparison.asOf() == null)
 				@template._components.alert(message = dividends ? MessageUtil.getMessage("stock.indexComparison.empty") : MessageUtil.getMessage("stock.indexComparison.dividends.excluded.empty"), tone = "info", cssClass = "")
+				<%-- 자료가 없으면 구역마다 있는 단추도 없다. 배당 포함으로 돌아갈 길을 남긴다 --%>
+				@template.stock.fragments.dividendSwitch(dividends = dividends)
 			@else
 				@if(!dividends && excludedSince != null)
 					@template._components.alert(message = StockViewSupport.msg("stock.indexComparison.dividends.excluded.since", excludedSince.toString()), tone = "info", cssClass = "")
