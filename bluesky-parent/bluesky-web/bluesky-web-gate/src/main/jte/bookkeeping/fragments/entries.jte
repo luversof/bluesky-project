@@ -68,7 +68,7 @@
 							</span>
 							<span class="shrink-0 text-right text-sm font-semibold amount-value">
 								@if(page.ledger() != null)
-									<%-- 자산 하나만 볼 때: 그 자산에서 늘고 준 금액과 그 뒤 잔액(통장처럼) --%>
+									<%-- 자산을 골라 볼 때: 그 자산에서 늘고 준 금액과 그 뒤 잔액(통장처럼) --%>
 									${page.ledger().flowText(e.id(), page.book().baseCurrency())}
 									<span class="block text-xs font-normal text-base-content/60">${BookkeepingView.msg("bookkeeping.ledger.after", BookkeepingView.amount(page.ledger().after().get(e.id()), page.ledger().currency()))}</span>
 								@else

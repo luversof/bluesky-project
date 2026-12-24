@@ -865,12 +865,12 @@ public class BookkeepingViewController {
                     || currency != null
                     || truncated
                     || !categoryIds.isEmpty()
-                    || assetIds.size() != 1
+                    || assetIds.isEmpty()
                 ? null
                 : ledger(
                     bookId,
                     userId,
-                    assetsById.get(assetIds.get(0)).asset(),
+                    assetIds.stream().map(id -> assetsById.get(id).asset()).toList(),
                     entries,
                     assetFilter,
                     (span == null ? range : span).month())));
@@ -999,22 +999,28 @@ public class BookkeepingViewController {
     return result;
   }
 
-  /** 자산 하나의 이체 · 잔액. 카드는 잔액이 사용 누적이라 뺀다. 곁가지 - 못 불러오면 null(잔액 없이 그린다). */
+  /**
+   * 고른 자산(여럿이면 합쳐서)의 이체 · 잔액. 카드가 있거나 통화가 섞이면 null - 카드 잔액은 사용 누적이고, 다른 통화는 더할 수 없다. 곁가지 - 못 불러오면
+   * null(잔액 없이 그린다).
+   */
   private AssetLedger ledger(
       UUID bookId,
       UUID userId,
-      AssetClient.Asset asset,
+      List<AssetClient.Asset> assets,
       List<Entry> entries,
       List<UUID> sources,
       YearMonth last) {
-    if (!asset.kind().inNetWorth()) {
+    var currency = assets.get(0).currency();
+    if (!assets.stream().allMatch(a -> a.kind().inNetWorth() && a.currency().equals(currency))) {
       return null;
     }
+    var ids = assets.stream().map(AssetClient.Asset::id).toList();
     try {
       return statsClient.balances(bookId, userId, last.toString(), last.toString()).stream()
-          .filter(b -> b.assetId().equals(asset.id()))
-          .findFirst()
-          .map(b -> AssetLedger.of(asset.currency(), entries, sources, b.balance()))
+          .filter(b -> ids.contains(b.assetId()))
+          .map(StatsClient.AssetMonthBalance::balance)
+          .reduce(BigDecimal::add)
+          .map(closing -> AssetLedger.of(currency, entries, sources, closing))
           .orElse(null);
     } catch (RuntimeException e) {
       log.warn("bookkeeping asset balance unavailable", e);

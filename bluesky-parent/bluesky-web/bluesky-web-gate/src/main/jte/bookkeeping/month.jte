@@ -69,7 +69,7 @@
 					@endfor
 				</div>
 			@endif
-			<%-- 자산 하나만 볼 때: 합계에 안 드는 이체와, 그래서 남은 잔액. --%>
+			<%-- 자산을 골라 볼 때: 합계에 안 드는 이체와, 그래서 남은 잔액. --%>
 			@if(page.ledger() != null)
 				!{ var ledger = page.ledger(); }
 				<div class="mt-2">
