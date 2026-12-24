@@ -46,11 +46,11 @@
 				<p class="text-xs text-base-content/60">${description}</p>
 			</div>
 			<div class="overflow-x-auto">
-				<table class="table data-table" data-trade-breakdown="${unit}" aria-label="${title}">
+				<table class="table data-table phone-tight" data-trade-breakdown="${unit}" aria-label="${title}">
 					<thead>
 						<tr>
 							<th scope="col">${periodLabel}</th>
-							<th scope="col" class="text-right">${countLabel}</th>
+							<%-- 건수는 기간 아래의 매수 · 매도 수와 같은 값이라 휴대폰에서는 빼고 매도 금액까지 보이게 한다. --%><th scope="col" class="text-right hidden sm:table-cell print:table-cell">${countLabel}</th>
 							<th scope="col" class="text-right">${buyLabel}</th>
 							<th scope="col" class="text-right">${sellLabel}</th>
 							<th scope="col" class="text-right">${feeLabel}</th>
@@ -68,11 +68,11 @@
 								<th scope="row" class="font-medium">
 									${row.label()}
 									<%-- 매수만 있었는지 팔기만 했는지가 그 구간을 읽는 첫 단서다. 넓은 화면에서는 기간 옆에 붙여 한 줄로 둔다. --%>
-									<div class="text-2xs font-normal leading-4 text-base-content/60 whitespace-nowrap lg:ml-1.5 lg:inline">
-										${buyLabel} ${String.valueOf(row.buyCount())} · ${sellLabel} ${String.valueOf(row.sellCount())}
+									<div class="text-2xs font-normal leading-4 text-base-content/60 sm:whitespace-nowrap lg:ml-1.5 lg:inline">
+										<span class="whitespace-nowrap">${buyLabel} ${String.valueOf(row.buyCount())} ·</span> <span class="whitespace-nowrap">${sellLabel} ${String.valueOf(row.sellCount())}</span>
 									</div>
 								</th>
-								<td class="text-right tabular-nums">${String.valueOf(row.count())}</td>
+								<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">${String.valueOf(row.count())}</td>
 								<td class="text-right tabular-nums">
 									@if(row.buyAmount().signum() != 0)
 										<span class="amount-value text-base-content/70">&#8361;${amountFormat.format(row.buyAmount())}</span>
@@ -122,11 +122,11 @@
 						<tr class="border-t-2 border-base-content/20 font-semibold" data-trade-breakdown-total>
 							<th scope="row">
 								${sumLabel}
-								<div class="text-2xs font-normal leading-4 text-base-content/60 whitespace-nowrap lg:ml-1.5 lg:inline">
-									${buyLabel} ${String.valueOf(totals.buyCount())} · ${sellLabel} ${String.valueOf(totals.sellCount())}
+								<div class="text-2xs font-normal leading-4 text-base-content/60 sm:whitespace-nowrap lg:ml-1.5 lg:inline">
+									<span class="whitespace-nowrap">${buyLabel} ${String.valueOf(totals.buyCount())} ·</span> <span class="whitespace-nowrap">${sellLabel} ${String.valueOf(totals.sellCount())}</span>
 								</div>
 							</th>
-							<td class="text-right tabular-nums">${String.valueOf(totals.count())}</td>
+							<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">${String.valueOf(totals.count())}</td>
 							<%-- 0 이면 '-' 로 둔다 - 줄과 같은 규칙이어야 한 열이 위아래로 다르게 읽히지 않는다. --%>
 							<td class="text-right tabular-nums">
 								@if(totals.buyAmount().signum() != 0)

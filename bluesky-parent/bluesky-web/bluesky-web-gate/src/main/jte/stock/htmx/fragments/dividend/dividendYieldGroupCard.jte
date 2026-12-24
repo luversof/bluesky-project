@@ -208,7 +208,7 @@
 					     125% 배율로 쓸 때의 폭이라 흔하다. 2026-09-10 에 헤더 정렬 버튼을 접히게 한 뒤 이 표의 최소폭이
 					     1,300px -> 840px 로 줄어, 1680px 이 아니라 1150px 부터 넘침 0 이다(1120px 10 · 1150px 0).
 					     Tailwind 테마에 3xl 을 넣으면 .container 최대폭까지 같이 바뀌어(게시판 화면 사용) 임의 분기점을 쓴다. --%>
-						<table class="table data-table w-full" data-dividend-yield-selection-table data-dividend-yield-sortable-table aria-label="${sectionLabel}">
+						<table class="table data-table phone-tight w-full" data-dividend-yield-selection-table data-dividend-yield-sortable-table aria-label="${sectionLabel}">
 							<thead>
 								<tr class="text-base-content/60">
 									@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "label", sortType = "text", label = nameLabel, buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 w-full justify-start px-1 text-xs text-base-content/60 hover:text-base-content")

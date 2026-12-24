@@ -45,7 +45,7 @@
 				<p class="text-xs text-base-content/60">${description}</p>
 			</div>
 			<div class="overflow-x-auto">
-				<table class="table data-table" data-period-breakdown="${periodBreakdown.get(0).unit()}" aria-label="${title}">
+				<table class="table data-table phone-tight" data-period-breakdown="${periodBreakdown.get(0).unit()}" aria-label="${title}">
 					<thead>
 						<tr>
 							<th scope="col">${periodLabel}</th>

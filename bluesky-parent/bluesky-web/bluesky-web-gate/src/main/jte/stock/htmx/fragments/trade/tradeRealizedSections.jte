@@ -98,7 +98,7 @@
 			</div>
 		</div>
 		</div></div>
-		@template._components.ui.tableCard(label = byAccountSectionLabel, cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", sortable = true, scrollClass = "", tableClass = "table data-table w-full", head = @`
+		@template._components.ui.tableCard(label = byAccountSectionLabel, cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", sortable = true, scrollClass = "", tableClass = "table data-table phone-tight w-full", head = @`
 						<th scope="col">${accountLabel}</th>
 						@template._components.ui.numberHeader(label = realizedProfitLabel, tip = realizedBasisNote)
 						@template._components.ui.numberHeader(label = returnRateLabel, tip = MessageUtil.getMessage("stock.realized.rate.tip"))
@@ -195,7 +195,7 @@
 			</div>
 		</div>
 		</div></div>
-		@template._components.ui.tableCard(label = byStockSectionLabel, cssClass = "overflow-x-auto table-head-sticky-xl", bodyClass = "p-0 gap-0", sortable = true, scrollClass = "", tableClass = "table data-table w-full", head = @`
+		@template._components.ui.tableCard(label = byStockSectionLabel, cssClass = "overflow-x-auto table-head-sticky-xl", bodyClass = "p-0 gap-0", sortable = true, scrollClass = "", tableClass = "table data-table phone-tight w-full", head = @`
 						<th scope="col">${stockLabel}</th>
 						@template._components.ui.numberHeader(label = realizedProfitLabel, tip = realizedBasisNote)
 						@template._components.ui.numberHeader(label = returnRateLabel, tip = MessageUtil.getMessage("stock.realized.rate.tip"))

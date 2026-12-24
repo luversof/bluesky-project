@@ -51,13 +51,13 @@
 				<p class="text-sm text-base-content/60 py-4">${emptyLabel}</p>
 			@else
 				<div class="overflow-x-auto">
-					<table class="table data-table w-full" aria-label="${title} ${yearTabLabel}">
+					<table class="table data-table phone-tight w-full" aria-label="${title} ${yearTabLabel}">
 						<thead>
 							<tr>
 								<th scope="col">${periodLabel}</th>
 								<th scope="col" class="text-right">${countLabel}</th>
 								<th scope="col" class="text-right">${grossLabel}</th>
-								<th scope="col" class="text-right">${taxLabel}</th>
+								<th scope="col" class="text-right hidden sm:table-cell print:table-cell">${taxLabel}</th>
 								<th scope="col" class="text-right">${netLabel}</th>
 							</tr>
 						</thead>
@@ -78,7 +78,7 @@
 									</th>
 									<td class="text-right tabular-nums">${decimalFormat.format(row.count())}</td>
 									<td class="text-right amount-value">${decimalFormat.format(StockFormatUtil.displayWon(row.grossAmount()))}</td>
-									<td class="text-right amount-value">@if(row.tax() == null || row.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(StockFormatUtil.displayWon(row.tax()))}@endif</td>
+									<td class="text-right amount-value hidden sm:table-cell print:table-cell">@if(row.tax() == null || row.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(StockFormatUtil.displayWon(row.tax()))}@endif</td>
 									<td class="text-right amount-value ${row.netAmount().signum() == 0 ? "" : "font-semibold text-dividend"}">${decimalFormat.format(StockFormatUtil.displayWon(row.netAmount()))}</td>
 								</tr>
 							@endfor
@@ -91,7 +91,7 @@
 									<th scope="row">${totalLabel}</th>
 									<td class="text-right tabular-nums">${decimalFormat.format(yearlyTotal.count())}</td>
 									<td class="text-right amount-value">${decimalFormat.format(StockFormatUtil.displayWon(yearlyTotal.grossAmount()))}</td>
-									<td class="text-right amount-value">@if(yearlyTotal.tax() == null || yearlyTotal.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(StockFormatUtil.displayWon(yearlyTotal.tax()))}@endif</td>
+									<td class="text-right amount-value hidden sm:table-cell print:table-cell">@if(yearlyTotal.tax() == null || yearlyTotal.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(StockFormatUtil.displayWon(yearlyTotal.tax()))}@endif</td>
 									<td class="text-right font-semibold amount-value text-dividend">${decimalFormat.format(StockFormatUtil.displayWon(yearlyTotal.netAmount()))}</td>
 								</tr>
 						</tfoot>
@@ -107,13 +107,13 @@
 				<p class="text-sm text-base-content/60 py-4">${emptyLabel}</p>
 			@else
 				<div class="overflow-x-auto">
-					<table class="table data-table w-full" aria-label="${title} ${monthTabLabel}">
+					<table class="table data-table phone-tight w-full" aria-label="${title} ${monthTabLabel}">
 						<thead>
 							<tr>
 								<th scope="col">${periodLabel}</th>
 								<th scope="col" class="text-right">${countLabel}</th>
 								<th scope="col" class="text-right">${grossLabel}</th>
-								<th scope="col" class="text-right">${taxLabel}</th>
+								<th scope="col" class="text-right hidden sm:table-cell print:table-cell">${taxLabel}</th>
 								<th scope="col" class="text-right">${netLabel}</th>
 							</tr>
 						</thead>
@@ -123,7 +123,7 @@
 									<th scope="row" class="font-medium whitespace-nowrap date-whole">${row.label()}</th>
 									<td class="text-right tabular-nums">${decimalFormat.format(row.count())}</td>
 									<td class="text-right amount-value">${decimalFormat.format(StockFormatUtil.displayWon(row.grossAmount()))}</td>
-									<td class="text-right amount-value">@if(row.tax() == null || row.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(StockFormatUtil.displayWon(row.tax()))}@endif</td>
+									<td class="text-right amount-value hidden sm:table-cell print:table-cell">@if(row.tax() == null || row.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(StockFormatUtil.displayWon(row.tax()))}@endif</td>
 									<td class="text-right amount-value ${row.netAmount().signum() == 0 ? "" : "font-semibold text-dividend"}">${decimalFormat.format(StockFormatUtil.displayWon(row.netAmount()))}</td>
 								</tr>
 							@endfor
@@ -136,7 +136,7 @@
 									<th scope="row">${totalLabel}</th>
 									<td class="text-right tabular-nums">${decimalFormat.format(monthlyTotal.count())}</td>
 									<td class="text-right amount-value">${decimalFormat.format(StockFormatUtil.displayWon(monthlyTotal.grossAmount()))}</td>
-									<td class="text-right amount-value">@if(monthlyTotal.tax() == null || monthlyTotal.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(StockFormatUtil.displayWon(monthlyTotal.tax()))}@endif</td>
+									<td class="text-right amount-value hidden sm:table-cell print:table-cell">@if(monthlyTotal.tax() == null || monthlyTotal.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(StockFormatUtil.displayWon(monthlyTotal.tax()))}@endif</td>
 									<td class="text-right font-semibold amount-value text-dividend">${decimalFormat.format(StockFormatUtil.displayWon(monthlyTotal.netAmount()))}</td>
 								</tr>
 						</tfoot>
