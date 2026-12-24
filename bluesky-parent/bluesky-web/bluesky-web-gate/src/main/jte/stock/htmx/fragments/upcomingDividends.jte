@@ -79,7 +79,7 @@
 		@for(MonthlyDividendSnapshotResponse row : topDividendSnapshots)
 			<%-- 줄 금액도 최근 기준(2026-10-13 사용자 선택 "최근을 우선으로" - 배당 내역 다가올 배당의 종목 줄과 같은 값). --%>
 			!{BigDecimal rowLatest = MonthlyDividendCalculator.latestMonthlyDividend(row);}
-			<div class="flex items-center justify-between text-sm py-1.5 border-b border-base-200 last:border-0">
+			<div class="flex items-center justify-between gap-2 text-sm py-1.5 border-b border-base-200 last:border-0">
 				<span class="flex items-center gap-2 min-w-0">
 					<span class="badge badge-sm w-5 h-5 p-0 flex justify-center shrink-0 badge-outline">${upcomingRank++}</span>
 					@template.stock.fragments.stockItemLinkTruncated(stockItemId = row.stockItemId(), name = row.stockItemName() != null ? row.stockItemName() : row.stockItemSymbol())
