@@ -59,7 +59,13 @@
 	@endfor
 	@if(dates.isEmpty())
 		!{ String allTime = page.allTimeHref(); String widen = allTime != null ? allTime : page.previousMonthHref(); }
-		@template._components.emptyState(message = BookkeepingView.msg(page.search() || page.filtered() ? "bookkeeping.search.empty" : "bookkeeping.entries.empty"), boxed = true, action = widen == null ? null : @`<a href="${widen}" class="btn btn-sm btn-outline">${BookkeepingView.msg(allTime != null ? "bookkeeping.search.allTime" : "bookkeeping.entries.previousMonth")}</a>`)
+		@template._components.emptyState(message = BookkeepingView.msg(page.search() || page.filtered() ? "bookkeeping.search.empty" : "bookkeeping.entries.empty"), boxed = true, action = widen == null ? null : @`<div class="flex flex-wrap justify-center gap-2">
+			<a href="${widen}" class="btn btn-sm btn-outline">${BookkeepingView.msg(allTime != null ? "bookkeeping.search.allTime" : "bookkeeping.entries.previousMonth")}</a>
+			<%-- 동기화로 채우는 가계부가 비었으면 다음 할 일은 백업 올리기다(설정 · 데이터 · 편한가계부로 세 번 들어가던 곳) --%>
+			@if(synced && allTime == null)
+				<a href="/bookkeeping/${book.id().toString()}/import/mmbak" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.mmbak.title")}</a>
+			@endif
+		</div>`)
 	@else
 		@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`<ul class="divide-y divide-base-200">
 			@for(var date : dates)

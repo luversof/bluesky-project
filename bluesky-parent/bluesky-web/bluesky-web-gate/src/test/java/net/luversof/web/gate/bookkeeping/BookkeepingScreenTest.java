@@ -537,6 +537,11 @@ class BookkeepingScreenTest {
         .contains("이전 달 보기")
         .contains(
             "href=\"/bookkeeping/" + BOOK + "?month=2026-10\" class=\"btn btn-sm btn-outline\"");
+    var sync = "href=\"/bookkeeping/" + BOOK + "/import/mmbak\"";
+    assertThat(render("bookkeeping/month.jte", Map.of("page", new Month().build(), "synced", true)))
+        .contains(sync);
+    assertThat(render("bookkeeping/month.jte", Map.of("page", new Month().build())))
+        .doesNotContain(sync);
     for (var page :
         List.of(
             new Month().categoryIds(List.of(FOOD.id())).build(),

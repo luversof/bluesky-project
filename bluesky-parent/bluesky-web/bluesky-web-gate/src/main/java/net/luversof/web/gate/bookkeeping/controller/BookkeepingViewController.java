@@ -979,7 +979,8 @@ public class BookkeepingViewController {
             due == null ? 0 : due.size() - dueSince(due, range.from()).size()));
     model.addAttribute(
         "synced",
-        (search || (form.open() && form.entryId() != null)) && mmbakClient.synced(bookId, userId));
+        (search || entries.isEmpty() || (form.open() && form.entryId() != null))
+            && mmbakClient.synced(bookId, userId));
     return "bookkeeping/month";
   }
 
