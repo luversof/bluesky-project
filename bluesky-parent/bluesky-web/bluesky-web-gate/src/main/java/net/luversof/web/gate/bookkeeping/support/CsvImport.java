@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -28,7 +29,7 @@ public final class CsvImport {
 
   private static final int COLUMNS = CsvExport.HEADER_KEYS.size();
 
-  /** line 은 파일의 줄 번호(머리글 = 1). command 는 오류가 없을 때만. */
+  /** line 은 파일의 줄 번호(머리글 = 1, 칸 안의 줄바꿈도 센다). command 는 오류가 없을 때만. */
   public record Row(int line, EntryCommand command, String summary) {}
 
   public record RowError(int line, String message) {}
@@ -62,9 +63,11 @@ public final class CsvImport {
     }
     var rows = new ArrayList<Row>();
     var errors = new ArrayList<RowError>();
+    int next = 1 + lines(header);
     for (int i = 1; i < records.size(); i++) {
       var r = records.get(i);
-      int line = i + 1;
+      int line = next;
+      next += lines(r);
       if (r.size() == 1 && r.get(0).isBlank()) {
         continue; // 빈 줄
       }
@@ -78,6 +81,11 @@ public final class CsvImport {
       return fileError("bookkeeping.import.error.empty");
     }
     return new Result(rows, errors, null);
+  }
+
+  /** 기록 하나가 파일에서 차지하는 줄 수. */
+  private static int lines(List<String> record) {
+    return 1 + (int) record.stream().flatMapToInt(String::chars).filter(c -> c == '\n').count();
   }
 
   private static Row row(
@@ -94,8 +102,8 @@ public final class CsvImport {
     } catch (DateTimeParseException e) {
       throw new RowException("bookkeeping.import.error.date", (r.get(0) + " " + r.get(1)).strip());
     }
-    var asset = asset(assets, unguard(r.get(5)), "bookkeeping.import.error.asset");
     var currency = r.get(9).strip();
+    var asset = asset(assets, unguard(r.get(5)), currency, "bookkeeping.import.error.asset");
     if (!currency.isEmpty() && !currency.equals(asset.asset().currency())) {
       throw new RowException(
           "bookkeeping.import.error.currency", currency, asset.asset().currency());
@@ -108,7 +116,8 @@ public final class CsvImport {
     BigDecimal toAmount = null;
     UUID categoryId = null;
     if (type == EntryType.TRANSFER) {
-      toAssetId = asset(assets, unguard(r.get(6)), "bookkeeping.import.error.toAsset").asset().id();
+      toAssetId =
+          asset(assets, unguard(r.get(6)), "", "bookkeeping.import.error.toAsset").asset().id();
       toAmount = r.get(8).isBlank() ? null : amount(r.get(8));
     } else {
       categoryId = category(categories, type, unguard(r.get(3)), unguard(r.get(4))).id();
@@ -159,10 +168,14 @@ public final class CsvImport {
     throw new RowException("bookkeeping.import.error.type", value);
   }
 
-  private static AssetBalance asset(List<AssetBalance> assets, String name, String errorKey) {
+  /** 이름이 같은 자산이 여럿이면 통화가 맞는 것, 그다음 숨기지 않은 것. */
+  private static AssetBalance asset(
+      List<AssetBalance> assets, String name, String currency, String errorKey) {
     return assets.stream()
         .filter(a -> a.asset().name().equals(name))
-        .findFirst()
+        .min(
+            Comparator.comparing((AssetBalance a) -> !a.asset().currency().equals(currency))
+                .thenComparing(a -> a.asset().hidden()))
         .orElseThrow(() -> new RowException(errorKey, name));
   }
 

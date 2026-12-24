@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import net.luversof.web.gate.bookkeeping.constant.EntryType;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingImportController.ImportPage;
+import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.Asset;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.CsvExport;
@@ -126,6 +127,45 @@ class BookkeepingCsvImportTest {
             "7:통화(USD)가 자산의 통화(KRW)와 다릅니다.",
             "8:종류를 알 수 없습니다: 뭐지",
             "9:열이 12개여야 합니다(3개).");
+  }
+
+  @Test
+  void sameNameAssetIsPickedByCurrency() {
+    var usd = BookkeepingScreenTest.USD;
+    var twin =
+        new Asset(
+            usd.id(),
+            usd.bookId(),
+            usd.kind(),
+            "현금",
+            "USD",
+            usd.openingBalance(),
+            null,
+            null,
+            9,
+            false);
+    var assets =
+        List.of(
+            BookkeepingScreenTest.balance(BookkeepingScreenTest.CASH),
+            BookkeepingScreenTest.balance(twin));
+    var csv =
+        "날짜,시간,종류,대분류,소분류,자산,받는 자산,금액,받는 금액,통화,내용,메모\r\n"
+            + "2026-11-01,,지출,식비,,현금,,5,,USD,,\r\n"
+            + "2026-11-01,,지출,식비,,현금,,5,,KRW,,\r\n";
+    assertThat(CsvImport.read(csv, assets, CATS).rows())
+        .extracting(r -> r.command().assetId())
+        .containsExactly(usd.id(), BookkeepingScreenTest.CASH.id());
+  }
+
+  @Test
+  void lineNumbersCountLineBreaksInsideCells() {
+    var csv =
+        "날짜,시간,종류,대분류,소분류,자산,받는 자산,금액,받는 금액,통화,내용,메모\r\n"
+            + "2026-11-01,,지출,식비,,현금,,5,,KRW,,\"줄1\n줄2\"\r\n"
+            + "2026-11-02,,지출,없는분류,,현금,,5,,KRW,,\r\n";
+    assertThat(CsvImport.read(csv, ASSETS, CATS).errors())
+        .extracting(CsvImport.RowError::line)
+        .containsExactly(4);
   }
 
   @Test

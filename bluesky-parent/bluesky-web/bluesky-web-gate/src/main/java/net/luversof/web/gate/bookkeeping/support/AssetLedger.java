@@ -11,8 +11,8 @@ import net.luversof.web.gate.bookkeeping.constant.EntryType;
 import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.Entry;
 
 /**
- * 자산 하나만 볼 때의 통장 모양: 내역마다 그 자산에서 늘고 준 금액과 그 뒤 잔액. 수입 · 지출 합계는 이체를 빼고 세므로 그것만으로는 잔액이 왜 변했는지 알 수
- * 없다(2026-12-24).
+ * 자산을 골라 볼 때의 통장 모양(여럿이면 합쳐서, 그 사이 이체는 0): 내역마다 그 자산에서 늘고 준 금액과 그 뒤 잔액. 수입 · 지출 합계는 이체를 빼고 세므로
+ * 그것만으로는 잔액이 왜 변했는지 알 수 없다(2026-12-24).
  *
  * @param flows 내역 → 그 자산의 증감(부호 그대로, 자산 통화)
  * @param after 내역 → 그 내역까지 반영한 잔액

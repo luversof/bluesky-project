@@ -39,7 +39,7 @@
 				<button type="submit" class="btn btn-xs btn-ghost" disabled="${sibs.get(sibs.size() - 1).equals(c.id())}" aria-label="${BookkeepingView.msg("bookkeeping.settings.down", c.name())}">↓</button>
 			</form>
 			<a href="/bookkeeping/${page.book().id().toString()}/settings/categories?editCategory=${c.id().toString()}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.edit")}</a>
-			<form method="post" action="${base}/delete" class="contents">
+			<form method="post" action="${base}/delete" class="contents" data-confirm="${BookkeepingView.msg("bookkeeping.settings.delete.confirmUsed", c.name())}">
 				<button type="submit" class="btn btn-xs btn-ghost text-error">${BookkeepingView.msg("bookkeeping.settings.delete")}</button>
 			</form>
 		</div>

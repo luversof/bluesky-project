@@ -69,4 +69,16 @@ class BookkeepingLedgerTest {
                     .build()));
     assertThat(html).contains("-1,500").contains("잔액 1,500").contains("기간 끝 잔액");
   }
+
+  @Test
+  void transferBetweenChosenAssetsIsZero() {
+    var a = UUID.randomUUID();
+    var b = UUID.randomUUID();
+    var move =
+        BookkeepingScreenTest.entry(
+            EntryType.TRANSFER, LocalDate.of(2026, 11, 3), "700", "700", a, b, null, null);
+    var ledger = AssetLedger.of("KRW", List.of(move), List.of(a, b), new BigDecimal("900"));
+    assertThat(ledger.opening()).isEqualByComparingTo("900");
+    assertThat(ledger.flowText(move.id(), "KRW")).isEqualTo("0");
+  }
 }

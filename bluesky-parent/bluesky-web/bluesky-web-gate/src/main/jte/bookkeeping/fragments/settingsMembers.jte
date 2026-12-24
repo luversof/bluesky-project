@@ -15,7 +15,7 @@
 				</span>
 				<span class="badge badge-sm">${BookkeepingView.msg("bookkeeping.role." + m.role().name())}</span>
 				@if(m.role() != BookRole.OWNER && (m.me() || page.owner()))
-					<form method="post" action="${base}/members/${m.userId().toString()}/remove" class="contents">
+					<form method="post" action="${base}/members/${m.userId().toString()}/remove" class="contents" data-confirm="${BookkeepingView.msg(m.me() ? "bookkeeping.settings.member.leave.confirm" : "bookkeeping.settings.member.remove.confirm", m.name())}">
 						<button type="submit" class="btn btn-xs btn-ghost text-error">${BookkeepingView.msg(m.me() ? "bookkeeping.settings.member.leave" : "bookkeeping.settings.member.remove")}</button>
 					</form>
 				@endif

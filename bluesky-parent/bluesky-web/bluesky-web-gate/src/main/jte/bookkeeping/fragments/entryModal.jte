@@ -70,7 +70,7 @@
 			<label class="form-control">
 				<span class="label-text mb-1">${BookkeepingView.msg(f.type() == EntryType.INCOME ? "bookkeeping.field.asset.income" : f.type() == EntryType.EXPENSE ? "bookkeeping.field.asset.expense" : "bookkeeping.field.asset.from")}</span>
 				<select name="assetId" required class="select select-bordered select-sm w-full">
-					@for(var o : BookkeepingView.assetOptions(page.assets(), f.assetId(), page.book().baseCurrency()))
+					@for(var o : BookkeepingView.assetOptions(page.assets(), java.util.Collections.singleton(f.assetId()), page.book().baseCurrency()))
 						<option value="${o.id().toString()}" selected="${o.id().equals(f.assetId())}" data-credit="${credit.contains(o.id())}" data-currency="${currencyOf.get(o.id())}">${o.label()}</option>
 					@endfor
 				</select>
@@ -80,7 +80,7 @@
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.asset.to")}</span>
 					<select name="toAssetId" required class="select select-bordered select-sm w-full">
-						@for(var o : BookkeepingView.assetOptions(page.assets(), f.toAssetId(), page.book().baseCurrency()))
+						@for(var o : BookkeepingView.assetOptions(page.assets(), java.util.Collections.singleton(f.toAssetId()), page.book().baseCurrency()))
 							<option value="${o.id().toString()}" selected="${o.id().equals(f.toAssetId())}" data-currency="${currencyOf.get(o.id())}">${o.label()}</option>
 						@endfor
 					</select>
@@ -95,7 +95,7 @@
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.category")}</span>
 					<select name="${kind == CategoryKind.INCOME ? "incomeCategoryId" : "expenseCategoryId"}" required class="select select-bordered select-sm w-full">
-						@for(var o : BookkeepingView.categoryOptions(page.categories(), kind, f.categoryId()))
+						@for(var o : BookkeepingView.categoryOptions(page.categories(), kind, java.util.Collections.singleton(f.categoryId())))
 							<option value="${o.id().toString()}" selected="${o.id().equals(f.categoryId())}">${o.child() ? "  · " + o.label() : o.label()}</option>
 						@endfor
 					</select>

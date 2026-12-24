@@ -37,7 +37,6 @@
 				<h2 id="bk-mmbak-preview" class="sr-only">${BookkeepingView.msg("bookkeeping.import.previewTitle")}</h2>
 				<div id="bk-mmbak-result"></div>
 			</section>
-			<p class="mt-4 text-sm"><a href="/bookkeeping/${book.id().toString()}/import" class="link tap-target-24">${BookkeepingView.msg("bookkeeping.import.link")}</a></p>
 		</div>
 	`
 )

@@ -25,7 +25,7 @@
 						<span class="block text-xs text-base-content/60">${RecurringView.cycleLabel(r)} · ${BookkeepingView.msg("bookkeeping.recurring.period", r.startDate().toString(), r.endDate() == null ? "" : r.endDate().toString())}</span>
 					</span>
 					<span class="shrink-0 text-sm amount-value">${BookkeepingView.amount(r.amount(), currency)}</span>
-					<form method="post" action="${base}/recurrings/${r.id().toString()}/delete">
+					<form method="post" action="${base}/recurrings/${r.id().toString()}/delete" data-confirm="${BookkeepingView.msg("bookkeeping.settings.delete.confirm", RecurringView.title(r, assets, categories))}">
 						<button type="submit" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.recurring.delete")}</button>
 					</form>
 				</li>

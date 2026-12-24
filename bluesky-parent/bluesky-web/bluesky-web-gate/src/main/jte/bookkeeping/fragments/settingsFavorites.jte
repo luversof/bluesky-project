@@ -15,7 +15,7 @@
 			@for(var fav : page.favorites())
 				<li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
 					<span class="text-sm"><span class="badge badge-sm mr-2">${BookkeepingView.msg("bookkeeping.type." + fav.type().name())}</span>${fav.name()}</span>
-					<form method="post" action="${base}/favorites/${fav.id().toString()}/delete">
+					<form method="post" action="${base}/favorites/${fav.id().toString()}/delete" data-confirm="${BookkeepingView.msg("bookkeeping.settings.delete.confirm", fav.name())}">
 						<button type="submit" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.favorite.delete")}</button>
 					</form>
 				</li>
