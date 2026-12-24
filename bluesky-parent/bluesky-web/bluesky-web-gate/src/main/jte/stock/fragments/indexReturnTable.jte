@@ -42,7 +42,7 @@
 !{List<Item> allItems = IndexComparisonViewSupport.bestFirst(Stream.of(items, heldStocks, others, stocks, markets).flatMap(List::stream).distinct().toList(), cellsOf, sortColumn);}
 <%-- 지수 비교 수익률 표: 종목마다 한 줄(수익률, 그 아래 코스피200 과의 차이). 전에는 종목마다 일곱 줄이라 표 하나가 두 화면이었다(2026-12-22).
      손익 색은 차이에만 쓴다: 수익률 자체를 색칠하면 지수에 진 종목도 빨갛게 보여 이긴 것으로 읽힌다(2026-12-21 사용자) --%>
-@template._components.ui.tableCard(title = title, sortable = true, tableClass = "table data-table print-tight phone-tight", help = help, actions = @`@if(!others.isEmpty())<label class="label cursor-pointer gap-2 text-xs text-base-content/70"><input type="checkbox" class="toggle toggle-xs" data-persist-checked="indexReturnOthers" data-other-rows-toggle>${MessageUtil.getMessage("stock.indexComparison.returns.others")}</label>@endif
+@template._components.ui.tableCard(title = title, sortable = true, tableClass = "table data-table print-tight phone-tight", help = help, actions = @`@if(!others.isEmpty())@template.stock.fragments.otherRowsSwitch(key = "indexReturnOthers")@endif
 	@if(stocks.size() > heldStocks.size())<label class="label cursor-pointer gap-2 text-xs text-base-content/70"><input type="checkbox" class="toggle toggle-xs" checked data-persist-checked="indexReturnStocks" data-stock-rows-toggle>${MessageUtil.getMessage("stock.indexComparison.returns.stocks")}</label>@endif
 	@if(markets.size() > stocks.size())<label class="label cursor-pointer gap-2 text-xs text-base-content/70"><input type="checkbox" class="toggle toggle-xs" checked data-persist-checked="indexReturnMarkets" data-market-rows-toggle>${MessageUtil.getMessage("stock.indexComparison.returns.markets")}</label>@endif
 	@if(dividends)@template.stock.fragments.returnDetailToggle()@endif

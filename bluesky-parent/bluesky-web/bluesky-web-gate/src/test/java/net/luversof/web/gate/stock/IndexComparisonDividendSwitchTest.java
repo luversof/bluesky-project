@@ -23,6 +23,15 @@ class IndexComparisonDividendSwitchTest {
   }
 
   @Test
+  void 미보유_줄이_있는_표에는_켜는_스위치가_있다() throws IOException {
+    String page = Files.readString(STOCK.resolve("indexComparison.jte"));
+    assertThat(page.split("data-other-row=", -1))
+        .as("스위치가 없는 카드의 미보유 줄은 볼 길이 없다")
+        .hasSizeGreaterThan(1)
+        .hasSameSizeAs(page.split("otherRowsSwitch\\(", -1));
+  }
+
+  @Test
   void 차트_스크립트는_바꿔_끼우는_상자_밖에_있다() throws IOException {
     String page = Files.readString(STOCK.resolve("indexComparison.jte"));
     int box = page.indexOf("<div id=\"indexComparison\"");

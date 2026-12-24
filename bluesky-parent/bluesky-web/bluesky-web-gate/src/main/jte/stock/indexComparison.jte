@@ -215,7 +215,7 @@
 				@endif
 
 				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, tableClass = "table data-table phone-tight print-tight", help = MessageUtil.getMessage("stock.indexComparison.follow.help") + " " + reinvestNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexFollow")`, bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, tableClass = "table data-table phone-tight print-tight", help = MessageUtil.getMessage("stock.indexComparison.follow.help") + " " + reinvestNote, actions = @`@if(!comparison.others().isEmpty())@template.stock.fragments.otherRowsSwitch(key = "indexFollowOthers")@endif@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexFollow")`, bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.up"), tip = MessageUtil.getMessage("stock.indexComparison.follow.up.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.down"), tip = MessageUtil.getMessage("stock.indexComparison.follow.down.tip"))
@@ -223,9 +223,12 @@
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.current"), tip = MessageUtil.getMessage("stock.indexComparison.follow.current.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.hold"), tip = MessageUtil.getMessage("stock.indexComparison.follow.hold.tip"))
 				`, rows = @`
-					@for(var item : comparison.items())
-						<tr>
-							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-50">@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</th>
+					@for(var item : Stream.concat(comparison.items().stream(), comparison.others().stream()).toList())
+						<tr data-other-row="${item.money() == null ? "" : null}">
+							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-50">
+								<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>
+								<div class="text-xs text-base-content/60">@if(item.money() == null)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.not.held")} · @endif<span class="whitespace-nowrap">${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</span></div>
+							</th>
 							<td class="text-right tabular-nums">${perTen.apply(item.upCapturePct())}</td>
 							<td class="text-right tabular-nums">${perTen.apply(item.downCapturePct() == null ? null : item.downCapturePct().negate())}</td>
 							<td class="sm:whitespace-nowrap text-right tabular-nums">
@@ -249,10 +252,10 @@
 				`)
 				</div>
 
-				!{var paying = comparison.items().stream().filter(item -> item.payoutChange() != null).toList();}
+				!{var paying = Stream.concat(comparison.items().stream(), comparison.others().stream()).filter(item -> item.payoutChange() != null).toList();}
 				@if(!paying.isEmpty())
 					<div id="indexPayout" data-page-section="${MessageUtil.getMessage("stock.indexComparison.payout.nav")}">
-					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.payout.title"), sortable = true, tableClass = "table data-table phone-tight print-tight", help = MessageUtil.getMessage("stock.indexComparison.payout.help"), bodyClass = "p-4", cssClass = "", head = @`
+					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.payout.title"), sortable = true, tableClass = "table data-table phone-tight print-tight", help = MessageUtil.getMessage("stock.indexComparison.payout.help"), actions = @`@if(paying.stream().anyMatch(item -> item.money() == null))@template.stock.fragments.otherRowsSwitch(key = "indexPayoutOthers")@endif`, bodyClass = "p-4", cssClass = "", head = @`
 						<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.year"), tip = MessageUtil.getMessage("stock.indexComparison.payout.year.tip"))
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.recent"), tip = MessageUtil.getMessage("stock.indexComparison.payout.recent.tip"))
@@ -262,10 +265,10 @@
 						@for(var item : paying)
 							!{var change = item.payoutChange();}
 							!{Long net = IndexComparisonViewSupport.netMonthlyOfHundredMillion(item);}
-							<tr>
+							<tr data-other-row="${item.money() == null ? "" : null}">
 								<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-50">
 									<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>
-									<div class="whitespace-nowrap text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.latest", item.latestPayoutDate().toString())}</div>
+									<div class="text-xs text-base-content/60">@if(item.money() == null)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.not.held")} · @endif<span class="whitespace-nowrap">${StockViewSupport.msg("stock.indexComparison.payout.latest", item.latestPayoutDate().toString())}</span></div>
 								</th>
 								<td class="whitespace-nowrap text-right tabular-nums">
 									@if(change.yearChangePct() != null)
