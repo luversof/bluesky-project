@@ -58,26 +58,49 @@ function Wait-Api {
 }
 
 # Same job as the admin screen's "price history update". If one is already running it is reused.
-# IDLE while polling means api-stock restarted mid-job (the status lives in memory, e.g. a deploy):
-# start it again, up to twice (2026-11-18 evening failed with "price history update IDLE").
+# IDLE (or no answer) while polling means api-stock restarted mid-job (the status lives in memory, e.g. a
+# deploy): start it again until the deadline. A limit of two failed on days with a deploy every few minutes
+# (2026-12-24 evening, 2026-12-25 morning).
 function Update-PriceHistory {
     $status = Invoke-Api POST "/api/stock/admin/price-histories?userId=$UserId"
     $deadline = (Get-Date).AddMinutes(40)
-    $restarts = 0
-    while ($status.status -eq 'RUNNING' -or ($status.status -eq 'IDLE' -and $restarts -lt 2)) {
+    while ($status.status -eq 'RUNNING' -or $status.status -eq 'IDLE') {
         if ((Get-Date) -gt $deadline) { throw 'price history update did not finish in 40 minutes' }
         if ($status.status -eq 'IDLE') {
-            $restarts++
             Write-Log 'price history job lost (api-stock restarted?) - starting it again'
             Wait-Api
             $status = Invoke-Api POST "/api/stock/admin/price-histories?userId=$UserId"
             continue
         }
         Start-Sleep -Seconds 5
-        $status = Invoke-Api GET '/api/stock/admin/price-histories/status'
+        try { $status = Invoke-Api GET '/api/stock/admin/price-histories/status' }
+        catch { $status = @{ status = 'IDLE' } }
     }
     if ($status.status -ne 'DONE') { throw "price history update $($status.status): $($status.failureReason)" }
     Write-Log ("prices: {0} symbols, failed [{1}]" -f $status.targetSymbolCount, ($status.failedSymbols -join ','))
+}
+
+# Prices of the analyzed symbols only (about a second each). The reference date is the last stored close, so
+# without it a run after a missed evening judges a day that is already over (2026-12-17 05:05). Non-fatal.
+function Update-AnalysisPrices {
+    $analyzed = if ($env:BLUESKY_ANALYSIS_SYMBOLS) { $env:BLUESKY_ANALYSIS_SYMBOLS } else { '005930' }
+    if ($analyzed -eq 'all') { return }
+    foreach ($symbol in $analyzed.Split(',') | ForEach-Object { $_.Trim() }) {
+        try {
+            [void](Invoke-Api POST "/api/stock/admin/price-histories/${symbol}?userId=$UserId")
+            Write-Log "price ${symbol}: updated"
+        } catch { Write-Log "price $symbol skipped: $_" }
+    }
+}
+
+# All prices; if that fails, at least the analyzed symbols, so grading and the analysis still run.
+function Update-Prices {
+    try { Update-PriceHistory }
+    catch {
+        Write-Log "all prices failed, analyzed symbols only: $_"
+        Wait-Api
+        Update-AnalysisPrices
+    }
 }
 
 # Only the analyzed symbols (BLUESKY_ANALYSIS_SYMBOLS, default Samsung Electronics, 'all' = every target):
