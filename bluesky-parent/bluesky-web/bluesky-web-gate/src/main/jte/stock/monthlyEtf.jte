@@ -518,7 +518,7 @@
 										!{boolean periodKnown = row.periodPriceReturnPct() != null && row.periodTotalReturnPct() != null;}
 										<td class="align-top text-right">
 											@if(periodKnown)
-												<div class="font-semibold ${row.periodPriceReturnPct().signum() > 0 ? "text-profit" : (row.periodPriceReturnPct().signum() < 0 ? "text-loss" : "text-base-content/60")}" data-period-price>${percentFormat.format(row.periodPriceReturnPct())}%</div>
+												<div class="font-semibold ${row.periodPriceReturnPct().signum() > 0 ? "text-profit" : (row.periodPriceReturnPct().signum() < 0 ? "text-loss" : "text-base-content/60")}" data-period-price>${StockFormatUtil.signedPct(row.periodPriceReturnPct(), 2)}</div>
 												@if(row.periodBaseDate() != null)
 													
 													<div class="break-keep text-2xs text-base-content/60" data-period-base>${periodBaseParts[0]}<span class="whitespace-nowrap date-whole">${String.valueOf(row.periodBaseDate())}</span><wbr>${periodBaseParts[1]}</div>
@@ -529,7 +529,7 @@
 										</td>
 										<td class="align-top text-right">
 											@if(periodKnown)
-												<div class="font-semibold ${row.periodTotalReturnPct().signum() > 0 ? "text-profit" : (row.periodTotalReturnPct().signum() < 0 ? "text-loss" : "text-base-content/60")}" data-period-total>${percentFormat.format(row.periodTotalReturnPct())}%</div>
+												<div class="font-semibold ${row.periodTotalReturnPct().signum() > 0 ? "text-profit" : (row.periodTotalReturnPct().signum() < 0 ? "text-loss" : "text-base-content/60")}" data-period-total>${StockFormatUtil.signedPct(row.periodTotalReturnPct(), 2)}</div>
 											@else
 												<div class="text-base-content/60">-</div>
 											@endif
