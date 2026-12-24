@@ -166,7 +166,7 @@
 				@if(!stocks.isEmpty())
 					<h4 class="mt-3 text-sm font-semibold">${MessageUtil.getMessage("stock.dividend.tax.calc.stocks.title")}</h4>
 					<div class="mt-2 overflow-x-auto">
-						<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.dividend.tax.calc.stocks.title")}" data-tax-calc-stocks>
+						<table class="table data-table phone-tight" aria-label="${MessageUtil.getMessage("stock.dividend.tax.calc.stocks.title")}" data-tax-calc-stocks>
 							<thead>
 								<tr>
 									<th scope="col">${MessageUtil.getMessage("stock.dividend.tax.col.stock")}</th>
@@ -252,7 +252,7 @@
 				<details class="mt-4">
 					<summary class="cursor-pointer text-sm font-medium">${StockViewSupport.msg("stock.dividend.tax.rows.title", String.valueOf(report.rows().size()))}</summary>
 					<div class="mt-2 overflow-x-auto">
-						<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.dividend.tax.rows.label")}" data-tax-rows>
+						<table class="table data-table phone-tight" aria-label="${MessageUtil.getMessage("stock.dividend.tax.rows.label")}" data-tax-rows>
 							<thead>
 								<tr>
 									<th scope="col">${MessageUtil.getMessage("stock.dividend.tax.col.account")}</th>

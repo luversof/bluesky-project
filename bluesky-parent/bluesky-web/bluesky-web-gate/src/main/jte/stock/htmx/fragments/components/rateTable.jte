@@ -15,7 +15,7 @@
 	<p class="text-sm opacity-70">${MessageUtil.getMessage("stock.analysis.empty")}</p>
 @else
 	<div class="overflow-x-auto">
-		<table class="table data-table w-full" aria-label="${label}">
+		<table class="table data-table phone-tight w-full" aria-label="${label}">
 			<thead><tr>
 				<th scope="col">${MessageUtil.getMessage("stock.analysis.col.group")}</th>
 				<th scope="col">${MessageUtil.getMessage("stock.analysis.col.horizon")}</th>

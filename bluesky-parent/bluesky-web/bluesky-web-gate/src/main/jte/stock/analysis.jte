@@ -165,7 +165,7 @@
 							<%-- 확신 높은 날만(사용자 요청 2026-11-23): 확신도 기준 이상인 날만 따르면 몇 일을 따르고 얼마나 맞나. 위 표와 같은 버전 · 기간. --%>
 							@if(dailyHits != null && confidenceCuts != null && confidenceCuts.size() > 1)
 								<div class="overflow-x-auto mb-4">
-									<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.cut.title")}">
+									<table class="table data-table phone-tight" aria-label="${MessageUtil.getMessage("stock.analysis.cut.title")}">
 										<caption class="text-left text-sm font-semibold">${MessageUtil.getMessage("stock.analysis.cut.title")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.analysis.cut.note"))</caption>
 										<thead><tr>
 											<th scope="col">${MessageUtil.getMessage("stock.analysis.cut.col.min")}</th>
@@ -194,7 +194,7 @@
 								</div>
 							@endif
 							<div class="overflow-x-auto">
-								<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.daily.title")}">
+								<table class="table data-table phone-tight" aria-label="${MessageUtil.getMessage("stock.analysis.daily.title")}">
 									<thead><tr>
 										<th scope="col">${MessageUtil.getMessage("stock.analysis.col.baseDate")}</th>
 										<th scope="col" class="hidden text-right sm:table-cell print:table-cell">${MessageUtil.getMessage("stock.analysis.col.basePrice")}</th>
@@ -333,7 +333,7 @@
 				@if(releases != null && releases.releases() != null && !releases.releases().isEmpty())
 				@template._components.card(title = MessageUtil.getMessage("stock.analysis.release.title"), help = MessageUtil.getMessage("stock.analysis.release.note"), bodyClass = "p-4", cssClass = "", body = @`
 							<div class="overflow-x-auto">
-								<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.release.title")}">
+								<table class="table data-table phone-tight" aria-label="${MessageUtil.getMessage("stock.analysis.release.title")}">
 									<thead><tr>
 										<th scope="col">${MessageUtil.getMessage("stock.analysis.release.col.version")}</th>
 										<th scope="col" class="max-lg:w-full">
@@ -369,7 +369,7 @@
 							@if(releases.next() != null && !releases.next().isEmpty())
 								<h3 class="text-sm font-semibold mt-5 mb-2">${MessageUtil.getMessage("stock.analysis.release.next")}</h3>
 								<div class="overflow-x-auto">
-									<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.release.next")}">
+									<table class="table data-table phone-tight" aria-label="${MessageUtil.getMessage("stock.analysis.release.next")}">
 										<thead><tr>
 											<th scope="col">${MessageUtil.getMessage("stock.analysis.release.col.priority")}</th>
 											<th scope="col">${MessageUtil.getMessage("stock.analysis.release.col.candidate")}</th>
@@ -418,7 +418,7 @@
 							<button type="submit" class="btn btn-sm btn-outline">${MessageUtil.getMessage("stock.analysis.runs.show")}</button>
 						</form>
 						<div class="overflow-x-auto">
-							<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.runs.title")}">
+							<table class="table data-table phone-tight" aria-label="${MessageUtil.getMessage("stock.analysis.runs.title")}">
 								<thead><tr>
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.col.stock")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.col.horizon")}</th>
@@ -476,7 +476,7 @@
 							<p class="text-sm opacity-70">${MessageUtil.getMessage("stock.analysis.empty")}</p>
 						@else
 							<div class="overflow-x-auto">
-								<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.items.title")}">
+								<table class="table data-table phone-tight" aria-label="${MessageUtil.getMessage("stock.analysis.items.title")}">
 									<thead><tr>
 										<th scope="col">${MessageUtil.getMessage("stock.analysis.col.stock")}</th>
 										<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.close")}</th>

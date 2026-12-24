@@ -8,7 +8,7 @@
 
 
 @if(market != null && !market.lines().isEmpty())
-	@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.market.title"), bodyClass = "p-4", cssClass = "", head = @`
+	@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.market.title"), bodyClass = "p-4", cssClass = "", tableClass = "table data-table phone-tight", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.analysis.market.col.indicator")}</th>
 					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.close")}</th>
 					<th scope="col" class="text-right">D-1</th>
@@ -26,7 +26,7 @@
 					@endfor
 	`, after = @`
 		@if(!market.unavailable().isEmpty())
-			<p class="mt-2 text-xs text-base-content/60">${StockViewSupport.msg("stock.analysis.market.unavailable", String.join(", ", market.unavailable()))}</p>
+			<p class="mt-2 text-xs text-base-content/60">${StockViewSupport.msg("stock.analysis.market.unavailable", market.unavailable().stream().map(key -> key.startsWith("NXT_") ? StockViewSupport.msg("stock.analysis.market.unavailable.premarket", key.substring(4)) : "K200NF".equals(key) ? MessageUtil.getMessage("stock.analysis.market.unavailable.night") : key).collect(java.util.stream.Collectors.joining(", ")))}</p>
 		@endif
 	`)
 @else

@@ -223,7 +223,7 @@
 				@endif
 
 				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.indexComparison.follow.help") + " " + reinvestNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexFollow")`, bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, tableClass = "table data-table phone-tight print-tight", help = MessageUtil.getMessage("stock.indexComparison.follow.help") + " " + reinvestNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexFollow")`, bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.up"), tip = MessageUtil.getMessage("stock.indexComparison.follow.up.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.down"), tip = MessageUtil.getMessage("stock.indexComparison.follow.down.tip"))
@@ -236,15 +236,15 @@
 							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-50">@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</th>
 							<td class="text-right tabular-nums">${perTen.apply(item.upCapturePct())}</td>
 							<td class="text-right tabular-nums">${perTen.apply(item.downCapturePct() == null ? null : item.downCapturePct().negate())}</td>
-							<td class="whitespace-nowrap text-right tabular-nums">
+							<td class="sm:whitespace-nowrap text-right tabular-nums">
 								<div>${StockFormatUtil.signedPct(item.maxDrawdownPct().doubleValue(), 1)}</div>
 								@if(item.indexMaxDrawdownPct() != null)<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.cell.index", StockFormatUtil.signedPct(item.indexMaxDrawdownPct().doubleValue(), 1))}</div>@endif
 							</td>
-							<td class="whitespace-nowrap text-right tabular-nums">
+							<td class="sm:whitespace-nowrap text-right tabular-nums">
 								<div>${item.currentDrawdownPct() != null ? StockFormatUtil.signedPct(item.currentDrawdownPct().doubleValue(), 1) : "-"}</div>
 								@if(item.indexCurrentDrawdownPct() != null)<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.cell.index", StockFormatUtil.signedPct(item.indexCurrentDrawdownPct().doubleValue(), 1))}</div>@endif
 							</td>
-							<td class="whitespace-nowrap text-right tabular-nums">
+							<td class="sm:whitespace-nowrap text-right tabular-nums">
 								@if(item.holdYear() != null)
 									<div>${StockFormatUtil.pct(100.0 * item.holdYear().wins() / item.holdYear().starts(), 0)}</div>
 									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.follow.holdDetail", String.valueOf(item.holdYear().starts()), String.valueOf(item.holdYear().wins()), StockFormatUtil.signedPct(item.holdYear().medianGapPct().doubleValue(), 1))}</div>
@@ -260,7 +260,7 @@
 				!{var paying = comparison.items().stream().filter(item -> item.payoutChange() != null).toList();}
 				@if(!paying.isEmpty())
 					<div id="indexPayout" data-page-section="${MessageUtil.getMessage("stock.indexComparison.payout.nav")}">
-					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.payout.title"), sortable = true, tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.indexComparison.payout.help"), bodyClass = "p-4", cssClass = "", head = @`
+					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.payout.title"), sortable = true, tableClass = "table data-table phone-tight print-tight", help = MessageUtil.getMessage("stock.indexComparison.payout.help"), bodyClass = "p-4", cssClass = "", head = @`
 						<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.year"), tip = MessageUtil.getMessage("stock.indexComparison.payout.year.tip"))
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.recent"), tip = MessageUtil.getMessage("stock.indexComparison.payout.recent.tip"))
