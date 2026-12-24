@@ -59,7 +59,7 @@ class ContributionShareRoundingTest {
 
   @Test
   void 두_자리로_미리_반올림하면_틀린다() {
-    assertThat(shareText(1_957_337L, 1_271_376_178L, 2)).isEqualTo("0.1%");
+    // 0.15 가 "0.1%" 로 내려가던 쪽은 2026-12-25 공용 반올림(roundForDisplay)을 고쳐 없어졌다.
     assertThat(shareText(829_796_539L, 900_512_673L, 2)).isEqualTo("92.2%");
   }
 

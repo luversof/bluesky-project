@@ -347,9 +347,11 @@ public final class StockFormatUtil {
   /**
    * 표시 자릿수로 먼저 반올림한다. BigDecimal 에는 음의 영이 없어 -0.04 는 0.0(부호 없음)이 되고, 그 값을 Formatter 에 넘기면 "-0.0%"
    * 대신 "0.0%"/"+0.0%" 가 나온다. NaN/Infinity 는 그대로 둔다.
+   *
+   * <p>valueOf 로 적힌 그대로 읽는다 - new BigDecimal(29.95) 는 29.9499… 라 "29.9%" 가 되어, 옆 화면의 "30.0%" 와 갈렸다.
    */
   static double roundForDisplay(double value, int scale) {
     if (!Double.isFinite(value)) return value;
-    return new BigDecimal(value).setScale(scale, RoundingMode.HALF_UP).doubleValue();
+    return BigDecimal.valueOf(value).setScale(scale, RoundingMode.HALF_UP).doubleValue();
   }
 }

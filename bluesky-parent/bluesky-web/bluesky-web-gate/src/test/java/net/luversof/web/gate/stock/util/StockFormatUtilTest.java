@@ -2,6 +2,7 @@ package net.luversof.web.gate.stock.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
 import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
@@ -328,5 +329,13 @@ class StockFormatUtilTest {
     assertThat(StockFormatUtil.signedPct(new java.math.BigDecimal("1.0620"), 2))
         .isEqualTo("+1.06%");
     assertThat(StockFormatUtil.signedPct((java.math.BigDecimal) null, 2)).isEqualTo("-");
+  }
+
+  /** 이진 소수로는 29.95 가 29.9499… 다 - 적힌 값대로 올려야 화면마다 같은 비율이 나온다. */
+  @Test
+  void 비율은_적힌_값대로_반올림한다() {
+    assertThat(StockFormatUtil.signedPct(new BigDecimal("29.95"), 1)).isEqualTo("+30.0%");
+    assertThat(StockFormatUtil.signedPct(-29.95, 1)).isEqualTo("-30.0%");
+    assertThat(StockFormatUtil.pct(1.005, 2)).isEqualTo("1.01%");
   }
 }
