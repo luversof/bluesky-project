@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import net.luversof.web.gate.bookkeeping.constant.EntryType;
+import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.Back;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.EntryForm;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage;
@@ -80,6 +81,38 @@ class BookkeepingReturnTest {
     assertThat(filtered.revealing(UUID.randomUUID(), bank, null)).isEqualTo(filtered);
     assertThat(filtered.revealing(UUID.randomUUID(), null, food).url(BOOK))
         .endsWith("?month=2026-11");
+  }
+
+  @Test
+  void filteredCalendarSumsOnlyTheShownEntries() {
+    var day = LocalDate.of(2026, 11, 3);
+    var cash = BookkeepingScreenTest.CASH;
+    var entries =
+        List.of(
+            BookkeepingScreenTest.entry(
+                EntryType.EXPENSE, day, "1000", null, cash.id(), null, null, null),
+            BookkeepingScreenTest.entry(
+                EntryType.EXPENSE, day, "500", null, cash.id(), null, null, null),
+            BookkeepingScreenTest.entry(
+                EntryType.TRANSFER,
+                day.plusDays(1),
+                "700",
+                "700",
+                cash.id(),
+                cash.id(),
+                null,
+                null));
+    var daily =
+        BookkeepingViewController.dailyTotals(
+            entries,
+            java.util.Map.of(
+                cash.id(),
+                new net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance(
+                    cash, java.math.BigDecimal.ZERO)));
+    assertThat(daily).hasSize(1);
+    assertThat(daily.get(0).date()).isEqualTo(day);
+    assertThat(daily.get(0).currency()).isEqualTo("KRW");
+    assertThat(daily.get(0).expense()).isEqualByComparingTo("1500");
   }
 
   @Test

@@ -749,8 +749,8 @@ public class BookkeepingViewController {
     var categoryIds = known(mq.categoryIds(), categoriesById.keySet());
     var assetIds = known(mq.assetIds(), assetsById.keySet());
     var shown = span == null ? range : span;
-    var from = search ? null : (selectedDay == null ? shown.from() : selectedDay).toString();
-    var to = search ? null : (selectedDay == null ? shown.to() : selectedDay).toString();
+    var from = search ? null : shown.from().toString();
+    var to = search ? null : shown.to().toString();
     var categoryFilter = categoryIds.isEmpty() ? null : categoryIds;
     var assetFilter = assetIds.isEmpty() ? null : withLinkedDebitCards(assetIds, assets);
     // 여러 달 보기는 해마다(최근부터) 나눠 부른다 - API 는 한 번에 SEARCH_LIMIT 건까지라 긴 기간은 오래된 내역과 합계가
@@ -768,13 +768,19 @@ public class BookkeepingViewController {
     }
     // 통계에서 고른 통화: 그 통화 자산의 내역만(통계도 자산 통화로 나눈다). FX(환산)면 모두 두고 합계만 기준통화로
     var currency = currency(mq.currency(), assets, book.baseCurrency());
-    var entries =
+    var inRange =
         currency == null || StatsView.CONVERTED.equals(currency)
             ? found
             : found.stream()
                 .filter(
                     e -> currency.equals(BookkeepingView.assetCurrency(assetsById, e.assetId())))
                 .toList();
+    // 달력에서 고른 날은 목록만 좁힌다 - 합계와 달력 칸은 달 전체 그대로
+    var onlyDay = selectedDay;
+    var entries =
+        onlyDay == null
+            ? inRange
+            : inRange.stream().filter(e -> onlyDay.equals(e.entryDate())).toList();
 
     var form = forced;
     if (form == null) {
@@ -813,7 +819,7 @@ public class BookkeepingViewController {
     var filtered = search || span != null || !categoryIds.isEmpty() || !assetIds.isEmpty();
     var quickDate = BookkeepingView.parseDate(mq.quickDate());
     var fxMissing = new java.util.TreeSet<String>();
-    var counted = BookkeepingView.countedInStats(entries, categoriesById);
+    var counted = BookkeepingView.countedInStats(inRange, categoriesById);
     model.addAttribute(
         "page",
         new MonthPage(
@@ -832,7 +838,9 @@ public class BookkeepingViewController {
                 : filtered || currency != null
                     ? entryTotals(counted, assetsById)
                     : BookkeepingView.totals(stats.daily()),
-            BookkeepingView.calendar(range, stats.daily()),
+            BookkeepingView.calendar(
+                range,
+                filtered || currency != null ? dailyTotals(counted, assetsById) : stats.daily()),
             entries,
             selectedDay,
             query == null ? "" : query,
@@ -978,6 +986,20 @@ public class BookkeepingViewController {
                     && banks.contains(a.linkedAssetId())))
         .map(AssetClient.Asset::id)
         .toList();
+  }
+
+  /** 필터를 건 달력의 날짜별 합 - API 의 날짜별 합은 그 달 전체라 필터를 따르지 않는다. */
+  public static List<StatsClient.DailyTotal> dailyTotals(
+      List<Entry> entries, Map<UUID, AssetBalance> assets) {
+    var result = new java.util.ArrayList<StatsClient.DailyTotal>();
+    entries.stream()
+        .collect(java.util.stream.Collectors.groupingBy(Entry::entryDate))
+        .forEach((date, list) ->
+            entryTotals(list, assets)
+                .forEach(t ->
+                    result.add(
+                        new StatsClient.DailyTotal(date, t.currency(), t.income(), t.expense()))));
+    return result;
   }
 
   /** 보이는 내역의 통화별 수입 · 지출(통화는 자산 통화, 이체는 빠진다 - 합계 = 수입 - 지출). */
