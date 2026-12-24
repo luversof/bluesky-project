@@ -12,10 +12,7 @@
 @param UpcomingDividendScheduleView upcomingSchedule = null
 @param LocalDate upcomingAsOfOldest = null
 @param LocalDate upcomingAsOfNewest = null
-@param long upcomingStaleQuantityCount = 0L
 @param boolean upcomingCurrentQuantityUnavailable = false
-@param BigDecimal upcomingCurrentQuantityTotal = BigDecimal.ZERO
-@param BigDecimal upcomingCurrentQuantityLatestTotal = BigDecimal.ZERO
 @param List<String> shortHistorySymbols = List.of()
 @param FinancialIncomeThresholdView financialIncome = null
 
@@ -48,10 +45,7 @@
 				schedule = upcomingSchedule,
 				asOfOldest = upcomingAsOfOldest,
 				asOfNewest = upcomingAsOfNewest,
-				staleQuantityCount = upcomingStaleQuantityCount,
 				currentQuantityUnavailable = upcomingCurrentQuantityUnavailable,
-				currentQuantityTotal = upcomingCurrentQuantityTotal,
-				currentQuantityLatestTotal = upcomingCurrentQuantityLatestTotal,
 				shortHistorySymbols = shortHistorySymbols)
 
 			<%-- 올해 금융소득 종합과세 기준(2026-10-20) - 다가올 배당처럼 기간 · 필터와 무관한 한 해 단위. 조회 실패면 숨는다. --%>

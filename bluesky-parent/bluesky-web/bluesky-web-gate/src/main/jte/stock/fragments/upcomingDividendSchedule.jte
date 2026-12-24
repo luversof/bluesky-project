@@ -9,17 +9,13 @@
 
 <%-- 다가올 배당 - 이번 달 남은 날과 다음 달에 받을 것으로 예상되는 월배당(사용자 결정 2026-09-17: 캘린더 탭을 실수령 배당에 통합하고
      '앞으로' 는 화면 위 이 구역으로, 범위는 이번 달 남은 날 + 다음 달).
-     금액은 월배당 기준 데이터(스냅샷) x 지금 스냅샷 수량이라, 옛 캘린더 탭 위에 있던 예상치 안내(기준일 · 수량 어긋남 · 원장 조회 실패 ·
+     금액은 월배당 기준 데이터(스냅샷)의 1주당 배당 x 원장의 현재 수량이다(2026-12-24). 옛 캘린더 탭 위에 있던 예상치 안내(기준일 · 원장 조회 실패 ·
      짧은 이력)가 이 구역으로 따라왔다 - 같은 숫자가 화면에 따라 밝혀지기도 하고 조용히 나가기도 하면 안 된다(실측 2026-08-23). --%>
 @param boolean hasRows = false
 @param UpcomingDividendScheduleView schedule = null
 @param LocalDate asOfOldest = null
 @param LocalDate asOfNewest = null
-@param long staleQuantityCount = 0L
 @param boolean currentQuantityUnavailable = false
-@param BigDecimal currentQuantityTotal = BigDecimal.ZERO
-<%-- 같은 안내의 최근 기준 합계 - 카드가 최근을 앞에 두므로 안내도 최근 · 평균을 함께(2026-10-13). --%>
-@param BigDecimal currentQuantityLatestTotal = BigDecimal.ZERO
 @param List<String> shortHistorySymbols = List.of()
 
 !{
@@ -45,13 +41,6 @@
 		<%-- 조회가 실패하면 어긋난 줄이 0 이라 아래 안내가 사라진다 - 안내 없는 화면은 "원장과 같다" 로 읽힌다. --%>
 		@if(currentQuantityUnavailable)
 			<div class="mt-1 text-2xs text-warning" data-ledger-unavailable="true">${MessageUtil.getMessage("stock.holdings.ledger.unavailable")}</div>
-		@endif
-		@if(staleQuantityCount > 0)
-			<div class="mt-1 text-2xs text-warning amount-value" data-upcoming-stale-quantity="${staleQuantityCount}" data-stale-quantity-notice>
-				${StockViewSupport.msg("stock.summary.upcoming.dividend.stale.quantity.both", staleQuantityCount,
-					StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentQuantityLatestTotal)),
-					StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentQuantityTotal)))}
-			</div>
 		@endif
 		<%-- "평균" 기준은 최근 12 건을 평균한다. 이력이 그보다 짧은 종목은 그만큼 짧은 평균이다(실측 2026-08-23: 8 종목 중 2 종목이 10 건). --%>
 		@if(shortHistorySymbols != null && !shortHistorySymbols.isEmpty())

@@ -166,4 +166,25 @@ class MonthlyDividendCurrentQuantityTest {
     assertThat(summary.totalAtCurrentQuantity()).isEqualByComparingTo("4600");
     assertThat(summary.latestTotalAtCurrentQuantity()).isEqualByComparingTo("7700");
   }
+
+  /** 다가올 배당: 더 산 종목은 지금 수량으로, 다 판 종목은 빼고, 원장에 없는 종목은 저장한 값으로. */
+  @Test
+  void 다가올_배당용_행은_현재_수량으로_다시_센다() {
+    UUID unknown = UUID.randomUUID();
+    List<MonthlyDividendSnapshotResponse> rows =
+        MonthlyDividendCalculator.atCurrentQuantity(
+            List.of(
+                rowWithLatest(ITEM_A, 100, "20", "30", "3000"),
+                row(ITEM_B, 50, "20", "1000"),
+                row(unknown, 10, "5", "50")),
+            Map.of(ITEM_A, 150, ITEM_B, 0));
+
+    assertThat(rows)
+        .extracting(MonthlyDividendSnapshotResponse::stockItemId)
+        .containsExactly(ITEM_A, unknown);
+    assertThat(rows.get(0).expectedMonthlyDividend()).isEqualByComparingTo("4500");
+    assertThat(MonthlyDividendCalculator.latestMonthlyDividend(rows.get(0)))
+        .isEqualByComparingTo("3000");
+    assertThat(rows.get(1).expectedMonthlyDividend()).isEqualByComparingTo("50");
+  }
 }

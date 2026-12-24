@@ -579,16 +579,23 @@ public class StockSummaryHtmxController extends StockBaseHtmxController {
     var payoutsFuture =
         supplyRemote(() ->
             emptyIfNull(monthlyDividendPayoutClient.findPayouts(new LinkedMultiValueMap<>())));
-    // 스냅샷의 보유 수량은 사람이 갱신한 시점의 값이다. 원장의 현재 수량은 항상 정확하므로 함께 읽어
-    // 두 값이 어긋난 종목을 화면에서 짚어 준다(실측 2026-08-23: 8종목 중 7종목이 어긋났고 그 몫이
-    // 표시 합계의 80.2%였다).
+    // 스냅샷의 보유 수량은 사람이 갱신한 시점의 값이다. 예상 금액은 원장의 현재 수량으로 센다.
     MultiValueMap<String, String> holdingParams = new LinkedMultiValueMap<>();
     holdingParams.add("userId", userId.toString());
     holdingParams.add("groupBy", TradeProfitRequestGroup.STOCKITEM.name());
     var holdingsFuture =
         supplyRemote(() -> emptyIfNull(tradeProfitClient.calculateProfit(holdingParams)));
 
-    List<MonthlyDividendSnapshotResponse> snapshots = joinRemote(snapshotsFuture);
+    Map<UUID, Integer> currentQuantityByStockItem = new HashMap<>();
+    for (TradeProfit profit : joinRemote(holdingsFuture)) {
+      if (profit.stockItemId() != null) {
+        currentQuantityByStockItem.merge(
+            profit.stockItemId(), profit.holdingQuantity(), Integer::sum);
+      }
+    }
+    List<MonthlyDividendSnapshotResponse> snapshots =
+        MonthlyDividendCalculator.atCurrentQuantity(
+            joinRemote(snapshotsFuture), currentQuantityByStockItem);
     model.addAttribute("hasSnapshots", !snapshots.isEmpty());
 
     // 심볼 -> 지급 시기(MID_MONTH/MONTH_END)
@@ -710,26 +717,7 @@ public class StockSummaryHtmxController extends StockBaseHtmxController {
     model.addAttribute("topDividendSnapshots", windowRows.stream().limit(5).toList());
     model.addAttribute("upcomingDividendHiddenCount", Math.max(0, windowRows.size() - 5));
 
-    // 스냅샷 수량 vs 원장의 현재 수량. 1주당 배당(평균 1년)은 스냅샷 그대로 두고 수량만 현재 값으로
-    // 바꿔 합계를 다시 낸다 — 스냅샷의 expectedMonthlyDividend 가 정확히
-    // averageMonthlyDividendPerShare1y x heldQuantity 임을 실측으로 확인했다(8건 전부 일치).
-    Map<UUID, Integer> currentQuantityByStockItem = new HashMap<>();
-    for (TradeProfit profit : joinRemote(holdingsFuture)) {
-      if (profit.stockItemId() != null) {
-        currentQuantityByStockItem.merge(
-            profit.stockItemId(), profit.holdingQuantity(), Integer::sum);
-      }
-    }
-    var currentQuantitySummary =
-        MonthlyDividendCalculator.currentQuantitySummary(windowRows, currentQuantityByStockItem);
-    model.addAttribute("staleQuantityCount", currentQuantitySummary.staleCount());
-    model.addAttribute("currentQuantityTotal", currentQuantitySummary.totalAtCurrentQuantity());
-    model.addAttribute(
-        "currentQuantityLatestTotal", currentQuantitySummary.latestTotalAtCurrentQuantity());
-    // 이 카드의 예상 배당은 저장된 기준 데이터(스냅샷)로 계산된다. 스냅샷은 사람이 갱신해야 하고
-    // 종목마다 시점이 다르다(실측 2026-08-22: 2026-07-20 ~ 2026-08-04 로 최대 33 일 지연, 그만큼
-    // 보유 수량이 옛날 값이라 예상 월배당이 1.66% 낮게 잡혔다). 어느 시점 데이터인지 밝히지 않으면
-    // 사용자는 이 숫자를 현재값으로 읽는다.
+    // 1주당 배당은 저장된 기준 데이터(스냅샷)의 값이라 종목마다 시점이 다르다. 어느 시점 데이터인지 밝힌다.
     // 화면에 넘기는 목록은 상위 5 개뿐이라 합계를 만든 전체 행에서 구한다.
     model.addAttribute(
         "dividendAsOfOldest",

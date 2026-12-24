@@ -4,6 +4,7 @@ import static net.luversof.web.gate.stock.util.StockAmountUtil.nz;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -139,6 +140,28 @@ public class MonthlyDividendCalculator {
       total = total.add(perShare.multiply(BigDecimal.valueOf(currentQuantity)));
     }
     return new CurrentQuantitySummary(staleCount, total, latestTotal);
+  }
+
+  /**
+   * 1주당 배당은 스냅샷 그대로 두고 수량과 그 수량에서 나온 금액을 원장의 현재 보유로 바꾼 행들. 다가올 배당은 실제로 들어올 돈을 말하므로 저장해 둔 수량이 아니라 지금
+   * 수량으로 센다(2026-12-24: 저장 뒤 더 산 종목이 있어 예상이 실제보다 15% 낮았다). 시뮬레이터는 사용자가 넣은 수량을 시험하는 곳이라 쓰지 않는다.
+   *
+   * <p>다 판 종목(원장 수량 0)은 뺀다. 원장에 없는 종목 · 원장을 못 읽은 때(빈 맵)는 저장한 값을 그대로 둔다.
+   */
+  public static List<MonthlyDividendSnapshotResponse> atCurrentQuantity(
+      List<MonthlyDividendSnapshotResponse> rows, Map<UUID, Integer> currentQuantityByStockItem) {
+    List<MonthlyDividendSnapshotResponse> result = new ArrayList<>();
+    for (MonthlyDividendSnapshotResponse row : rows) {
+      Integer current = currentQuantityByStockItem.get(row.stockItemId());
+      if (current != null && current == 0) {
+        continue;
+      }
+      result.add(
+          current == null || row.heldQuantity() == null || current.equals(row.heldQuantity())
+              ? row
+              : row.withHeldQuantity(current));
+    }
+    return result;
   }
 
   /**

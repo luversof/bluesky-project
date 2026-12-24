@@ -39,7 +39,7 @@
 				@for(var r : shown)
 					<%-- 표본이 적으면 흐리게: 적중률이 우연에 크게 흔들린다. --%>
 					<tr class="${r.graded() < 20 ? "text-base-content/60" : null}">
-						<td class="${r.group().contains(" ") ? null : "whitespace-nowrap"}">${r.group()}</td>
+						<td class="${r.group().contains(" ") ? null : "whitespace-nowrap"}">${r.group().replace("@am", " " + MessageUtil.getMessage("stock.analysis.rate.morning"))}</td>
 						<td>D+${r.horizonDays()}</td>
 						<td class="text-right font-semibold">${rate.apply(r.hitRatePct())}</td>
 						<td class="text-right font-semibold ${r.graded() < 20 ? "" : StockFormatUtil.rateTone(r.edgePct(), 1)}">${r.edgePct() == null ? "-" : (r.edgePct().signum() > 0 ? "+" : "") + r.edgePct().toPlainString() + "%p"}</td>

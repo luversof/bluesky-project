@@ -240,9 +240,8 @@ public class StockDividendViewController {
   }
 
   /**
-   * '다가올 배당' 구역의 모델. 옛 캘린더 탭 위에 있던 예상치 안내(기준일 · 수량 어긋남 · 원장 조회 실패 · 짧은 이력)는 이제 이 구역의 예정 금액을 설명한다
-   * &mdash; 금액이 같은 스냅샷에서 나오므로 같은 안내가 따라온다. 월 · 연 예상 합계 카드는 옮기지 않았다(사용자 결정: 같은 합계가 월배당 시뮬레이터 요약에
-   * 있다).
+   * '다가올 배당' 구역의 모델. 옛 캘린더 탭 위에 있던 예상치 안내(기준일 · 원장 조회 실패 · 짧은 이력)는 이제 이 구역의 예정 금액을 설명한다 &mdash; 금액이
+   * 같은 스냅샷에서 나오므로 같은 안내가 따라온다. 월 · 연 예상 합계 카드는 옮기지 않았다(사용자 결정: 같은 합계가 월배당 시뮬레이터 요약에 있다).
    */
   private void populateUpcomingDividendModel(UUID userId, Model model) {
     List<MonthlyDividendSnapshotResponse> rows =
@@ -264,17 +263,11 @@ public class StockDividendViewController {
     var receivedFuture =
         stockAsync.supply(() -> loadReceivedStockItemIdsQuietly(userId, YearMonth.from(today)));
 
-    // 스냅샷 수량은 사람이 갱신한 시점의 값이라 원장과 어긋난다(실측 2026-08-23: 8 종목 중 7 종목, 1.66% 낮다).
-    // 요약 카드 · 월배당 시뮬레이터와 같은 계산 · 같은 문구를 쓴다.
+    // 예상 금액은 저장해 둔 수량이 아니라 원장의 현재 수량으로 센다(대시보드의 다가올 배당과 같은 계산).
     var currentHoldings = StockAsyncSupport.join(holdingsFuture);
-    var quantityBasis =
-        MonthlyDividendCalculator.currentQuantitySummary(rows, currentHoldings.quantities());
-    model.addAttribute("upcomingStaleQuantityCount", quantityBasis.staleCount());
-    // 조회가 실패해도 빈 맵이면 어긋난 줄이 0 이 되어 안내가 사라진다 - 안내가 없는 화면은 "수량이 원장과 같다" 로 읽힌다.
+    rows = MonthlyDividendCalculator.atCurrentQuantity(rows, currentHoldings.quantities());
+    // 원장을 못 읽었으면 저장한 수량 그대로라고 밝힌다.
     model.addAttribute("upcomingCurrentQuantityUnavailable", currentHoldings.unavailable());
-    model.addAttribute("upcomingCurrentQuantityTotal", quantityBasis.totalAtCurrentQuantity());
-    model.addAttribute(
-        "upcomingCurrentQuantityLatestTotal", quantityBasis.latestTotalAtCurrentQuantity());
     // 스냅샷은 종목마다 시점이 다르다 - 가장 이른 것과 늦은 것을 함께 적는다.
     model.addAttribute(
         "upcomingAsOfOldest",
@@ -305,8 +298,8 @@ public class StockDividendViewController {
    * 이번 달 남은 날 + 다음 달의 예정 지급.
    *
    * <p>날짜는 그 달 지급 이력이 이미 있으면(운용사가 발표한 지급일) 그 날, 없으면 종목별 최빈 지급일이다({@link
-   * MonthlyDividendPayDayUtil}). 이력이 없는 종목은 날짜를 지어내지 않고 따로 적는다. 금액은 월배당 기준 데이터(최근 · 평균 주당 배당 x 지금
-   * 스냅샷 수량)다.
+   * MonthlyDividendPayDayUtil}). 이력이 없는 종목은 날짜를 지어내지 않고 따로 적는다. 금액은 월배당 기준 데이터(최근 · 평균 주당 배당 x 원장의
+   * 현재 수량)다.
    *
    * <p>이번 달에 원장이 이미 받았다고 말하는 종목은 이번 달 예정에서 뺀다 &mdash; 받은 돈은 아래 실수령 배당이 말한다. 원장을 못 읽었으면(null) 아무것도
    * 빼지 않는다. 이번 달 예정일이 지났는데 받은 기록이 없는 종목은 조용히 버리지 않고 {@code overdue} 로 밝힌다.

@@ -18,7 +18,6 @@
 @param List<MonthlyDividendSnapshotResponse> topDividendSnapshots = List.of()
 @param LocalDate dividendAsOfOldest = null
 @param LocalDate dividendAsOfNewest = null
-<%-- 스냅샷의 보유 수량이 원장의 현재 수량과 어긋난 종목 수와, 현재 수량으로 다시 낸 합계. --%>
 <%-- 예상일은 지급 이력의 최빈일 하나다. 실제 지급일이 퍼져 있으면 그 폭을 함께 적는다
      (실측 2026-09-11: 월중 17일x39 · 19일x20 · 18일x10 · 20일x9, 최근 두 달은 19·20일). --%>
 @param int payDaySpreadFrom = 0
@@ -26,10 +25,6 @@
 <%-- 규칙 날짜가 종목마다 다를 때 그 달 안의 범위(2026-10-20). --%>
 @param int payDayRangeFrom = 0
 @param int payDayRangeTo = 0
-@param long staleQuantityCount = 0L
-@param BigDecimal currentQuantityTotal = BigDecimal.ZERO
-<%-- 같은 안내의 최근 기준 합계(2026-10-13 - 카드가 최근을 앞에 둔다). --%>
-@param BigDecimal currentQuantityLatestTotal = BigDecimal.ZERO
 @param int upcomingDividendHiddenCount = 0
 <%-- 다음 분배금 매수 마감(2026-10-20) - 적립하는 날을 정할 때 본다. 계산은 KrxRecordDateUtil. --%>
 @param List<RecordDateBuyByView> upcomingBuyBy = List.of()
@@ -55,10 +50,7 @@
 		</div>
 		<a href="/stock/dividend" class="link link-hover text-xs shrink-0 tap-target-24">${dividendMenuLabel} <span aria-hidden="true">→</span></a>
 	</div>
-<%-- 예상 배당은 저장된 기준 데이터(스냅샷)로 계산된다. 스냅샷은 사람이 갱신해야 하고 종목마다 시점이 달라
-	 실제로 뒤처진다(실측 2026-08-22: 2026-07-20 ~ 2026-08-04, 최대 33 일 - 그만큼 보유 수량이 옛 값이라
-	 예상 월배당이 1.66% 낮게 잡혔다). 어느 시점 데이터인지 밝히지 않으면 사용자는 현재값으로 읽는다.
-	 문구는 월배당 시뮬레이터와 같은 키를 쓴다. --%>
+<%-- 1주당 배당은 저장된 기준 데이터(스냅샷)의 값이라 종목마다 시점이 다르다 - 어느 시점 데이터인지 밝힌다. 수량은 원장의 현재 보유다. --%>
 	@if(dividendAsOfOldest != null)
 	@if(payDayRangeFrom > 0 && payDayRangeTo > payDayRangeFrom)
 	<div class="text-2xs text-base-content/60 mb-2" data-payday-range="${payDayRangeFrom}-${payDayRangeTo}">
@@ -73,13 +65,6 @@
 	<div class="text-2xs text-base-content/60 mb-2">
 		${MessageUtil.getMessage("stock.simulator.monthly.summary.as.of.date")}
 		<span class="tabular-nums"><span class="whitespace-nowrap date-whole">${dividendAsOfOldest.toString()}</span>@if(dividendAsOfNewest != null && !dividendAsOfNewest.equals(dividendAsOfOldest)) ~ <span class="whitespace-nowrap date-whole">${dividendAsOfNewest.toString()}</span>@endif</span>
-	</div>
-	@endif
-	@if(staleQuantityCount > 0)
-	<div data-stale-quantity="${staleQuantityCount}" class="text-2xs text-warning mb-2 amount-value" data-stale-quantity-notice>
-		${StockViewSupport.msg("stock.summary.upcoming.dividend.stale.quantity.both", staleQuantityCount,
-			StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentQuantityLatestTotal)),
-			StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentQuantityTotal)))}
 	</div>
 	@endif
 	<%-- 합계는 다음 지급일 하루(예: 월말 · 10월 2일)에 받을 종목들의 평균이다. "평균 N / 월" 이라 적었더니 한 달 전체 배당(배당 내역의 이번 달

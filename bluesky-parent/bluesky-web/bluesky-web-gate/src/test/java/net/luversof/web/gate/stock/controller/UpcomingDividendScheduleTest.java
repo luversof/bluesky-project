@@ -247,8 +247,6 @@ class UpcomingDividendScheduleTest {
     model.put("schedule", view);
     model.put("asOfOldest", LocalDate.parse("2026-09-02"));
     model.put("asOfNewest", LocalDate.parse("2026-09-17"));
-    model.put("staleQuantityCount", 7L);
-    model.put("currentQuantityTotal", new BigDecimal("1234567"));
     model.put("currentQuantityUnavailable", true);
     model.put("shortHistorySymbols", List.of("SHORT(11)"));
     String html = renderSection(model);
@@ -264,7 +262,6 @@ class UpcomingDividendScheduleTest {
         .contains("data-daycard-month")
         .contains("data-upcoming-overdue=\"1\"")
         .contains("data-upcoming-undated=\"1\"")
-        .contains("data-upcoming-stale-quantity=\"7\"")
         .contains("data-ledger-unavailable")
         .contains("data-short-history-count=\"1\"")
         .contains(
@@ -464,28 +461,5 @@ class UpcomingDividendScheduleTest {
     assertThat(html)
         .contains("data-upcoming-this-month-total>" + latest)
         .contains("data-upcoming-this-month-average-total>" + average);
-  }
-
-  /** 수량 어긋남 안내도 최근 · 평균을 함께, 최근이 앞(2026-10-13 - 카드와 같은 순서 · 같은 두 기준). */
-  @Test
-  void 수량_어긋남_안내도_최근과_평균을_함께_적는다() {
-    UpcomingDividendScheduleView view = schedule(ledger(List.of()));
-    Map<String, Object> model = new HashMap<>();
-    model.put("hasRows", true);
-    model.put("schedule", view);
-    model.put("staleQuantityCount", 2L);
-    model.put("currentQuantityTotal", new BigDecimal("4600"));
-    model.put("currentQuantityLatestTotal", new BigDecimal("7700"));
-    String html = renderSection(model);
-
-    String expected =
-        java.text.MessageFormat.format(
-            MessageUtil.getMessage("stock.summary.upcoming.dividend.stale.quantity.both"),
-            2,
-            StockFormatUtil.fullKrw(7700L),
-            StockFormatUtil.fullKrw(4600L));
-    assertThat(expected).contains("7,700").contains("4,600");
-    assertThat(expected.indexOf("7,700")).isLessThan(expected.indexOf("4,600"));
-    assertThat(html).contains("data-upcoming-stale-quantity=\"2\"").contains(expected);
   }
 }

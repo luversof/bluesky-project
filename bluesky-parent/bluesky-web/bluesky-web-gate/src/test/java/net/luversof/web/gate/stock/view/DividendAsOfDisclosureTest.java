@@ -53,20 +53,27 @@ class DividendAsOfDisclosureTest {
   }
 
   private String renderCard(LocalDate oldest, LocalDate newest) {
-    return renderCard(oldest, newest, 0, java.math.BigDecimal.ZERO);
-  }
-
-  private String renderCard(
-      LocalDate oldest, LocalDate newest, long staleQuantityCount, java.math.BigDecimal total) {
     Map<String, Object> params = new HashMap<>();
     params.put("hasSnapshots", false);
     params.put("dividendAsOfOldest", oldest);
     params.put("dividendAsOfNewest", newest);
-    params.put("staleQuantityCount", staleQuantityCount);
-    params.put("currentQuantityTotal", total);
     StringOutput output = new StringOutput();
     TemplateEngine.createPrecompiled(ContentType.Html).render(CARD, params, output);
     return output.toString();
+  }
+
+  /** 다가올 배당은 두 화면(대시보드 · 배당 내역) 모두 원장의 현재 수량으로 센다(2026-12-24 - 예전에는 저장한 수량으로 세고 어긋남만 안내했다). */
+  @Test
+  void 다가올_배당은_두_화면_모두_현재_수량으로_센다() throws IOException {
+    for (String controller :
+        List.of("StockSummaryHtmxController.java", "StockDividendViewController.java")) {
+      assertThat(
+              Files.readString(
+                  Path.of("src/main/java/net/luversof/web/gate/stock/controller", controller),
+                  StandardCharsets.UTF_8))
+          .as(controller)
+          .contains("MonthlyDividendCalculator.atCurrentQuantity(");
+    }
   }
 
   @Test
@@ -96,47 +103,6 @@ class DividendAsOfDisclosureTest {
 
     assertThat(html).doesNotContain("Data as of");
     assertThat(html).doesNotContain("2026-");
-  }
-
-  /**
-   * 스냅샷 수량이 원장과 어긋났다는 안내는 <b>같은 숫자를 보여 주는 화면 전부</b>에 있어야 한다.
-   *
-   * <p>실측 2026-08-23: 8 종목 중 7 종목의 수량이 어긋나 예상 월배당이 1.66% 낮았다. 그런데 안내는 요약 카드와 월배당 시뮬레이터에만 있었고 <b>배당
-   * 달력에는 없었다</b> &mdash; 같은 숫자가 화면에 따라 밝혀지기도 하고 아무 말 없이 나가기도 했다.
-   */
-  @Test
-  void 스냅샷_수량_안내가_있어야_할_화면에_다_있다() throws IOException {
-    for (String template :
-        List.of(
-            "src/main/jte/stock/htmx/fragments/upcomingDividends.jte",
-            "src/main/jte/stock/fragments/monthlyDividendSimulator.jte",
-            "src/main/jte/stock/fragments/upcomingDividendSchedule.jte")) {
-      String source = Files.readString(Path.of(template), StandardCharsets.UTF_8);
-      assertThat(source)
-          .as("%s 에 스냅샷 수량 안내가 없다 - 같은 숫자인데 이 화면만 조용하다", template)
-          .contains("stock.summary.upcoming.dividend.stale.quantity");
-    }
-  }
-
-  /** 어긋난 종목이 없으면 안내를 내지 않는다. 항상 켜져 있으면 경고가 무뎌진다. */
-  @Test
-  void 달력은_어긋난_수량이_없으면_안내를_내지_않는다() throws IOException {
-    String source =
-        Files.readString(
-            Path.of("src/main/jte/stock/fragments/upcomingDividendSchedule.jte"),
-            StandardCharsets.UTF_8);
-    assertThat(source).as("조건 없이 항상 그리면 어긋나지 않을 때도 경고가 뜬다").contains("@if(staleQuantityCount > 0)");
-  }
-
-  /** 달력 화면에 넘길 값을 컨트롤러가 실제로 만드는지. 템플릿만 고치면 값이 늘 0 이라 안내가 영영 안 뜬다. */
-  @Test
-  void 컨트롤러가_달력용_수량_기준을_만든다() throws IOException {
-    String source = StockControllerSources.all();
-    assertThat(source).contains("upcomingStaleQuantityCount");
-    assertThat(source).contains("upcomingCurrentQuantityTotal");
-    // 요약 카드와 같은 계산을 써야 두 화면의 숫자가 갈리지 않는다.
-    int at = source.indexOf("upcomingStaleQuantityCount");
-    assertThat(source.substring(Math.max(0, at - 600), at)).contains("currentQuantitySummary(");
   }
 
   @Test
@@ -178,79 +144,6 @@ class DividendAsOfDisclosureTest {
           .as(bundle + " 에 " + KEY + " 이 없다")
           .contains(KEY);
     }
-  }
-
-  /**
-   * 기준일만으로는 무엇이 낡았는지 알 수 없다.
-   *
-   * <p>스냅샷이 낡으면 <b>보유 수량</b>이 옛 값이라 예상 배당이 실제보다 낮게(또는 높게) 잡힌다. 원장의 현재 수량은 항상 정확하므로, 어긋난 종목 수와 현재
-   * 수량으로 다시 낸 합계를 같이 적어 사용자가 갱신할지 판단할 수 있게 한다.
-   *
-   * <p>실측 2026-08-23: 스냅샷 8 종목 중 <b>7 종목</b>의 수량이 현재와 달랐고(전부 현재가 더 많았다), 그 7 종목이 표시 합계의 80.2% 를
-   * 차지했다. 표시 합계는 현재 수량 기준보다 1.66% 낮게 잡혀 있었다.
-   */
-  @Test
-  void 수량이_어긋나면_현재_수량_기준_합계를_같이_적는다() {
-    String html =
-        renderCard(
-            LocalDate.parse("2026-07-20"),
-            LocalDate.parse("2026-08-04"),
-            7,
-            new java.math.BigDecimal("1234567"));
-
-    // "7" 만 찾으면 항상 통과한다(실측: 4로 바꿔도 통과했다).
-    assertThat(html).as("어긋난 종목 수를 적지 않는다").contains("data-stale-quantity=\"7\"");
-    assertThat(html).as("현재 수량으로 다시 낸 합계를 적지 않는다").contains("1,234,567");
-  }
-
-  /** 어긋난 종목이 없으면 아무 말도 하지 않는다. 늘 뜨는 경고는 곧 무시된다. */
-  @Test
-  void 수량이_모두_맞으면_경고하지_않는다() {
-    String html =
-        renderCard(
-            LocalDate.parse("2026-08-04"),
-            LocalDate.parse("2026-08-04"),
-            0,
-            new java.math.BigDecimal("1234567"));
-
-    assertThat(html).doesNotContain("1,234,567");
-  }
-
-  /**
-   * 현재 수량 기준 합계가 스냅샷 수량이 아니라 <b>원장 수량</b>으로 계산되는지.
-   *
-   * <p>스냅샷의 {@code expectedMonthlyDividend} 는 정확히 {@code averageMonthlyDividendPerShare1y x
-   * heldQuantity} 다(실측 8 건 전부 일치). 그래서 1 주당 값은 그대로 두고 수량만 원장 값으로 바꿔 다시 곱해야 한다.
-   *
-   * <p>계산은 {@code MonthlyDividendCalculator.currentQuantitySummary} 한 곳에 있다 &mdash; 예전에는 이 컨트롤러
-   * 본문에만 있었고, 같은 스냅샷 수량으로 계산되는 월배당 시뮬레이터의 합계 카드는 안내 없이 옛 수량 기준 값을 내보냈다. 값 자체는 {@code
-   * MonthlyDividendCurrentQuantityTest} 가 고정하고, 여기서는 컨트롤러가 그 규칙을 직접 다시 구현하지 않는지 본다.
-   */
-  @Test
-  void 현재_수량_합계는_공용_규칙으로_계산한다() throws IOException {
-    String calculator =
-        Files.readString(
-            Path.of(
-                "src/main/java/net/luversof/web/gate/stock/service/MonthlyDividendCalculator.java"),
-            StandardCharsets.UTF_8);
-    assertThat(calculator)
-        .as("1 주당 값(평균 1년)에 원장 수량을 곱해야 한다")
-        .contains("perShare.multiply(BigDecimal.valueOf(currentQuantity))");
-
-    String source =
-        Files.readString(
-            Path.of(
-                "src/main/java/net/luversof/web/gate/stock/controller/StockSummaryHtmxController.java"),
-            StandardCharsets.UTF_8);
-    assertThat(source)
-        .as("컨트롤러는 공용 규칙을 불러야 한다")
-        .contains("MonthlyDividendCalculator.currentQuantitySummary(");
-    assertThat(source)
-        .as("규칙을 컨트롤러에 다시 적으면 두 화면이 갈린다")
-        .doesNotContain("perShare.multiply(BigDecimal.valueOf(currentQuantity))");
-    assertThat(source)
-        .as("원장 수량은 종목 단위로 묶어 읽어야 한다")
-        .contains("TradeProfitRequestGroup.STOCKITEM.name()");
   }
 
   /** 시뮬레이터 합계 카드도 같은 규칙을 쓰고 안내 문구를 낸다. */
