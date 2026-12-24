@@ -13,8 +13,6 @@
 @param Double periodProfitRatePct = null
 <%-- 세 몫(평가 변동 · 실현 · 배당)의 비율 분모(사용자 요청 2026-09-17 "수익률 퍼센트도") - 합산 비율과 같은 분모라야 셋을 더한 값이 합산 비율이 된다. --%>
 @param BigDecimal periodCapitalBase = null
-<%-- 상자 아래에 붙일 화면별 줄(종목 상세의 배당 상쇄 줄). --%>
-@param gg.jte.Content extra = null
 
 !{
 	BigDecimal unrealizedDelta = periodUnrealizedDelta != null ? periodUnrealizedDelta : BigDecimal.ZERO;
@@ -66,5 +64,4 @@
 		@if(componentRateAvailable)<span class="text-dividend" data-component-rate="dividend">(${StockFormatUtil.signedPct(dividendRatePct, 2)})</span>@endif
 	</p>
 	<p class="mt-0.5 text-2xs leading-4 text-base-content/60">${MessageUtil.getMessage("stock.item.detail.combined.note")}</p>
-	@if(extra != null)${extra}@endif
 </div>

@@ -29,6 +29,8 @@
 @param Map<UUID, TradeProfit> accountTotalMap
 @param Map<UUID, BigDecimal> accountProfitBasisMap
 @param Set<UUID> manualPrincipalAccountIds = Set.of()
+<%-- 계좌별 총손익(평가 + 실현 + 배당). 원금을 입력한 계좌와 아닌 계좌를 같은 잣대로 견주는 값이다. --%>
+@param Map<UUID, StockCombinedProfitUtil.Breakdown> accountProfitBreakdown = Map.of()
 @param Map<UUID, List<AssetStatusAccountHoldingView>> accountHoldingMap
 <%-- 종목마다 그 종목을 가진 계좌 - 종목 줄의 "보유 계좌 보기" 가 펼친다(사용자 요청 2026-09-17). --%>
 @param Map<UUID, List<AssetStatusStockAccountView>> stockHoldingAccountMap = Map.of()
@@ -175,6 +177,10 @@
 							<div class="text-xs text-base-content/60" data-account-selection-profit-rate>(0.0%)</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
+							<div class="text-xs text-base-content/60">${combinedProfitLabel}</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-combined-profit>0</div>
+						</div>
+						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${principalLabel}</div>
 							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-principal>0</div>
 						</div>
@@ -214,7 +220,8 @@
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "account", sortType = "text", label = accountLabel, buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "buyAmount", sortType = "number", label = buyAmountLabel, cellClass = "text-right hidden sm:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.buy.amount"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationAmount", sortType = "number", label = evaluationAmountLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationProfit", sortType = "number", label = evaluationProfitLabel, cellClass = "text-right", hint = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationProfit", sortType = "number", label = evaluationProfitLabel, cellClass = "text-right hidden sm:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "combinedProfit", sortType = "number", label = combinedProfitLabel, sub = MessageUtil.getMessage("stock.asset.status.col.combined.profit.sub"), cellClass = "text-right", hint = MessageUtil.getMessage("stock.asset.status.tip.combined.profit.account"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "principal", sortType = "number", label = principalLabel, cellClass = "text-right hidden min-[850px]:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.principal"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "principalReturn", sortType = "number", label = principalReturnLabel, cellClass = "text-right", hint = MessageUtil.getMessage("stock.asset.status.tip.principal.return"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "weight", sortType = "number", label = weightLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
@@ -234,6 +241,7 @@
 					!{BigDecimal profitBasis = accountRow.principal();}
 					!{BigDecimal principalReturnAmount = accountRow.principalReturn();}
 					!{double rate = accountRow.principalReturnRate();}
+					!{var accountBreakdown = accountProfitBreakdown.getOrDefault(entry.getKey(), StockCombinedProfitUtil.Breakdown.ZERO);}
 					!{String detailRowId = "asset-status-account-detail-" + (entry.getKey() != null ? entry.getKey().toString() : "account");}
 					<tr
 						data-account-selectable-row
@@ -246,6 +254,7 @@
 						data-buy-amount="${buyAmount.toPlainString()}"
 						data-evaluation-amount="${evaluationAmount.toPlainString()}"
 						data-evaluation-profit="${evaluationProfitAmount.toPlainString()}"
+						data-combined-profit="${accountBreakdown.combinedProfit().toPlainString()}"
 						data-principal="${profitBasis.toPlainString()}"
 						data-principal-return="${principalReturnAmount.toPlainString()}"
 						data-weight="${accountWeightPct.toPlainString()}"
@@ -280,7 +289,7 @@
 						<td class="text-right font-semibold amount-value text-principal">
 							${String.format("%,d", StockFormatUtil.displayWon(evaluationAmount))}
 						</td>
-						<td class="text-right">
+						<td class="text-right hidden sm:table-cell print:table-cell">
 							<div class="font-semibold amount-value ${StockFormatUtil.amountTone(evaluationProfitAmount)}">
 								${StockFormatUtil.signedWon(StockFormatUtil.displayWon(evaluationProfitAmount))}
 							</div>
@@ -288,6 +297,7 @@
 								(${StockFormatUtil.signedPct(evaluationProfitRate, 1)})
 							</div>
 						</td>
+						<td class="text-right font-semibold ${StockFormatUtil.amountTone(accountBreakdown.combinedProfit())}" data-account-total-profit>@template.stock.htmx.fragments.components.totalProfitCell(breakdown = accountBreakdown, evaluationRate = StockFormatUtil.signedPct(evaluationProfitRate, 1), alwaysBreakdown = true)</td>
 						<%-- 원금이 계좌 설정의 수동 입력값이면 그 사실을 드러낸다. 표시가 없으면 계산 원가와
 							 구분되지 않아, 그 설정이 사라져도 수익률만 조용히 달라진다. --%>
 						!{boolean manualPrincipal = manualPrincipalAccountIds != null && manualPrincipalAccountIds.contains(entry.getKey());}
@@ -311,7 +321,7 @@
 					</tr>
 					@if(!holdings.isEmpty())
 						<tr id="${detailRowId}" class="hidden bg-base-200/40" data-account-detail-row>
-							<td colspan="7" class="p-0">
+							<td colspan="8" class="p-0">
 								<%-- 휴대폰: 펼친 표가 바깥 표의 구르는 폭을 따라가 평가 손익이 잘렸다. 보이는 폭에 맞춰 붙여 둔다. --%>
 								<div class="px-3 py-3 max-sm:sticky max-sm:left-0 max-sm:w-[calc(100vw-2.125rem)]">
 									<div class="text-xs font-semibold text-base-content/60 mb-2">${accountHoldingsDetailLabel}</div>
@@ -391,7 +401,7 @@
 						<td class="text-right amount-value text-principal">
 							${String.format("%,d", StockFormatUtil.displayWon(totalAccountEvaluationAmount))}
 						</td>
-						<td class="text-right ${StockFormatUtil.amountTone(totalAccountEvaluationProfit)}">
+						<td class="text-right hidden sm:table-cell print:table-cell ${StockFormatUtil.amountTone(totalAccountEvaluationProfit)}">
 							<div class="font-semibold amount-value">
 								${StockFormatUtil.signedWon(StockFormatUtil.displayWon(totalAccountEvaluationProfit))}
 							</div>
@@ -399,6 +409,8 @@
 								(${StockFormatUtil.signedPct(totalEvaluationProfitRate, 1)})
 							</div>
 						</td>
+						!{var accountBreakdownTotal = StockCombinedProfitUtil.total(accountProfitBreakdown);}
+						<td class="text-right font-semibold ${StockFormatUtil.amountTone(accountBreakdownTotal.combinedProfit())}">@template.stock.htmx.fragments.components.totalProfitCell(breakdown = accountBreakdownTotal, evaluationRate = StockFormatUtil.signedPct(totalEvaluationProfitRate, 1), alwaysBreakdown = true)</td>
 						<td class="text-right hidden min-[850px]:table-cell print:table-cell amount-value text-base-content/60">
 							${String.format("%,d", StockFormatUtil.displayWon(totalPrincipal))}
 						</td>

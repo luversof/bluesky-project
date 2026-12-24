@@ -131,27 +131,41 @@ public class DividendService {
    * <p>합계는 {@code sumNetAmount} 와 같아야 한다 - 값들의 합이 곧 그 값이다.
    */
   public Map<UUID, BigDecimal> sumNetAmountByStockItem(DividendSearchRequest request) {
+    return sumNetAmountBy("stockItem_id", request);
+  }
+
+  /** 계좌별 세후 배당 합계. 종목별 합계와 같은 조건 · 같은 식이라 두 합계의 총합이 같다. */
+  public Map<UUID, BigDecimal> sumNetAmountByAccount(DividendSearchRequest request) {
+    return sumNetAmountBy("account_id", request);
+  }
+
+  /** column 은 이 클래스가 넘기는 고정 열 이름이다(요청 값이 아니다). */
+  private Map<UUID, BigDecimal> sumNetAmountBy(String column, DividendSearchRequest request) {
     requireUser(request);
     Map<String, Object> params = new HashMap<>();
     String where = buildDividendWhere(request, params);
     String sql =
-        "SELECT d.\"stockItem_id\" AS stock_item_id, "
+        "SELECT d.\""
+            + column
+            + "\", "
             + NET_AMOUNT_SUM
             + " AS net_total"
             + " FROM \"Dividend\" d"
             + " JOIN \"Account\" a ON d.\"account_id\" = a.\"id\""
             + where
-            + " GROUP BY d.\"stockItem_id\"";
+            + " GROUP BY d.\""
+            + column
+            + "\"";
     Map<UUID, BigDecimal> result = new LinkedHashMap<>();
     jdbcClient
         .sql(sql)
         .params(params)
         .query((rs, rowNum) -> {
-          UUID stockItemId = rs.getObject(1, UUID.class);
-          if (stockItemId != null) {
-            result.put(stockItemId, rs.getBigDecimal(2));
+          UUID id = rs.getObject(1, UUID.class);
+          if (id != null) {
+            result.put(id, rs.getBigDecimal(2));
           }
-          return stockItemId;
+          return id;
         })
         .list();
     return result;

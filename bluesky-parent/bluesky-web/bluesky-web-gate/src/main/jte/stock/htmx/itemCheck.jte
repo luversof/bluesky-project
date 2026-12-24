@@ -13,7 +13,7 @@
 	@template._components.alert(message = MessageUtil.getMessage("stock.etf.check.loadError"), tone = "warning", cssClass = "mb-3")
 @elseif(check != null)
 	<div class="mb-3 rounded-box border border-base-300/60 bg-base-100/80 px-4 py-3" data-item-check>
-		<div class="mb-2 text-sm font-semibold text-base-content/70">${MessageUtil.getMessage("stock.item.detail.compare.title")} <span class="text-xs font-normal text-base-content/60" data-item-check-basis>${MessageUtil.getMessage("stock.etf.check.dashboard.caption")}</span></div>
+		<div class="mb-2 text-sm font-semibold text-base-content/70">${MessageUtil.getMessage("stock.item.detail.compare.title")} <span class="max-sm:block text-xs font-normal text-base-content/60" data-item-check-basis>${MessageUtil.getMessage("stock.etf.check.dashboard.caption")}</span></div>
 		@template.stock.fragments.etfCheckVerdict(check = check)
 		<dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
 			!{var labels = new String[] {"stock.etf.check.year", "stock.etf.check.quarter"};}

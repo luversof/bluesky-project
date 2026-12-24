@@ -51,6 +51,7 @@ test("계좌 선택 합계: 원금대비 수익률은 기준원금으로 나눈�
 				evaluationProfit: "200",
 				principal: "1000",
 				principalReturn: "200",
+				combinedProfit: "350",
 			},
 			// 수동 원금이 매수금액(3,000)과 다른 계좌(4,000). 두 분모가 갈라진다.
 			{
@@ -59,6 +60,7 @@ test("계좌 선택 합계: 원금대비 수익률은 기준원금으로 나눈�
 				evaluationProfit: "-300",
 				principal: "4000",
 				principalReturn: "-1300",
+				combinedProfit: "-50",
 			},
 		],
 		{ totalEvaluationAmount: "7800", countTemplate: "{0}" },
@@ -68,6 +70,7 @@ test("계좌 선택 합계: 원금대비 수익률은 기준원금으로 나눈�
 	assert.equal(written["data-account-selection-profit-rate"], "(-2.5%)");
 	// 원금대비: (200 − 1,300) / (1,000 + 4,000) = −22.0%. 매수금액으로 나누면 −27.5% 가 된다.
 	assert.equal(written["data-account-selection-principal-return-rate"], "(-22.0%)");
+	assert.equal(written["data-account-selection-combined-profit"], "+300");
 	assert.equal(written["data-account-selection-principal"], "5,000");
 	assert.equal(written["data-account-selection-buy-amount"], "4,000");
 	// 비중: 선택한 평가액 3,900 / 전체 7,800

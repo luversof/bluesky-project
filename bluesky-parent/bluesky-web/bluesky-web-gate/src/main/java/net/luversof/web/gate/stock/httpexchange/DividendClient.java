@@ -33,6 +33,12 @@ public interface DividendClient {
       @org.springframework.web.bind.annotation.RequestParam
           org.springframework.util.MultiValueMap<String, String> request);
 
+  /** 계좌별 세후 배당 합계. */
+  @GetExchange("/totalByAccount")
+  Map<UUID, BigDecimal> findDividendTotalByAccount(
+      @org.springframework.web.bind.annotation.RequestParam
+          org.springframework.util.MultiValueMap<String, String> request);
+
   /** 배당 메타(최초 기준일 + 배당 보유 종목 ID). 전 기간 배당 이력을 내려받던 것을 대체한다. */
   @GetExchange("/meta")
   DividendMetaResponse findDividendMeta(

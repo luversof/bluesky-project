@@ -217,7 +217,9 @@ class TableColumnBreakpointTest {
     assertThat(yearly).as("연도별 표의 예전 열(머리 · 본문 · 합계)").isGreaterThanOrEqualTo(15);
   }
 
-  /** 자산 현황 종목 표의 총손익은 휴대폰 폭에서도 보인다(사용자 요청 2026-12-18) - 머리 · 종목 줄 · 합계 줄 어디에도 숨김이 없어야 한다. */
+  /**
+   * 자산 현황 두 표(계좌 · 종목)의 총손익은 휴대폰 폭에서도 보인다(사용자 요청 2026-12-18) - 머리 · 종목 줄 · 합계 줄 어디에도 숨김이 없어야 한다.
+   */
   @Test
   void totalProfitColumnIsNeverHidden() throws IOException {
     List<String> lines =
@@ -233,7 +235,7 @@ class TableColumnBreakpointTest {
       }
     }
 
-    assertThat(cells).as("머리 · 종목 줄 · 합계 줄").hasSize(3);
+    assertThat(cells).as("두 표의 머리 · 줄 · 합계 줄").hasSize(6);
     assertThat(cells).noneMatch(cell -> cell.contains("hidden"));
   }
 }

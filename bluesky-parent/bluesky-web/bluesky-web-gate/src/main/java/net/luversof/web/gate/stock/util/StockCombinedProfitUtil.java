@@ -3,6 +3,7 @@ package net.luversof.web.gate.stock.util;
 import static net.luversof.web.gate.stock.util.StockAmountUtil.nz;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -81,6 +82,34 @@ public final class StockCombinedProfitUtil {
               nz(profit.evaluationProfit()).add(realized).add(dividend),
               nz(totalBuyCostByStockItem.get(profit.stockItemId()))));
     }
+    return result;
+  }
+
+  /**
+   * 계좌별 총손익. 원금을 직접 입력하지 않은 계좌의 '원금 대비 손익' 은 평가손익과 같아 배당 · 실현이 빠지므로, 계좌끼리는 이 값으로 견준다.
+   *
+   * @param rows 계좌 x 종목 손익 행. 이미 다 판 종목(수량 0)도 넣는다 - 계좌 상세 '전체' 기간의 총손익과 같아야 한다
+   */
+  public static Map<UUID, Breakdown> byAccount(
+      List<TradeProfit> rows, Map<UUID, BigDecimal> dividendByAccount) {
+    Map<UUID, List<TradeProfit>> rowsByAccount = new LinkedHashMap<>();
+    for (TradeProfit row : rows) {
+      if (row.accountId() != null) {
+        rowsByAccount.computeIfAbsent(row.accountId(), id -> new ArrayList<>()).add(row);
+      }
+    }
+    Map<UUID, Breakdown> result = new LinkedHashMap<>();
+    rowsByAccount.forEach((accountId, list) -> {
+      BigDecimal realized = StockAmountUtil.sum(list, TradeProfit::realizedProfit);
+      BigDecimal dividend = nz(dividendByAccount.get(accountId));
+      result.put(
+          accountId,
+          new Breakdown(
+              realized,
+              dividend,
+              StockAmountUtil.sum(list, TradeProfit::evaluationProfit).add(realized).add(dividend),
+              StockAmountUtil.sum(list, TradeProfit::totalBuyCost)));
+    });
     return result;
   }
 

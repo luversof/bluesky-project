@@ -11,6 +11,8 @@
 @param boolean shortTerm = false
 <%-- 평가 손익률("-3.1%"). 평가 손익 열이 숨는 sm 아래에서만 내역에 적는다. --%>
 @param String evaluationRate = ""
+<%-- 실현 손익 · 누적 배당 열이 따로 없는 표(계좌 표)는 넓은 화면에서도 내역을 적는다. --%>
+@param boolean alwaysBreakdown = false
 
 !{
 	var pct = breakdown.combinedProfitPct();
@@ -22,7 +24,7 @@
 	<span class="text-xs tooltip min-[1440px]:block" data-combined-rate data-annualized-return="${annualizedText.isEmpty() ? null : annualizedText}" data-short-term="${annualizedText.isEmpty() ? null : String.valueOf(shortTerm)}" data-tip="${rateTip}">(${StockFormatUtil.signedPct(pct.doubleValue(), 1)})<span class="sr-only">, ${rateTip}</span></span>
 @endif
 <%-- 실현 손익 · 누적 배당 열이 숨는 폭에서만, 무엇을 더한 값인지 적는다. --%>
-<div class="text-xs max-sm:text-2xs font-normal text-base-content/60 min-[1440px]:hidden print:hidden" data-combined-breakdown>
+<div class="text-xs max-sm:text-2xs font-normal text-base-content/60 ${alwaysBreakdown ? "" : "min-[1440px]:hidden"} print:hidden" data-combined-breakdown>
 	<span class="block whitespace-nowrap">${MessageUtil.getMessage("stock.asset.status.cell.breakdown.evaluation")} <span class="amount-value">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(breakdown.evaluationProfit()))}</span>@if(!evaluationRate.isEmpty())<span class="block sm:hidden">(${evaluationRate})</span>@endif</span>
 	<span class="block whitespace-nowrap">${MessageUtil.getMessage("stock.asset.status.cell.breakdown.realized")} <span class="amount-value">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(breakdown.realizedProfit()))}</span></span>
 	<span class="block whitespace-nowrap">${MessageUtil.getMessage("stock.asset.status.cell.breakdown.dividend")} <span class="amount-value">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(breakdown.dividendTotal()))}</span></span>

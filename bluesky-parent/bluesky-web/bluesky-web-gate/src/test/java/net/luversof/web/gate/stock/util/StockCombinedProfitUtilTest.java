@@ -90,6 +90,56 @@ class StockCombinedProfitUtilTest {
     assertThat(byStock).hasSize(1).containsKey(A);
   }
 
+  private static TradeProfit accountStock(
+      UUID accountId, int quantity, String evaluationProfit, String realized, String buyCost) {
+    return new TradeProfit(
+        A,
+        null,
+        accountId,
+        null,
+        null,
+        null,
+        0,
+        null,
+        null,
+        bd(realized),
+        quantity,
+        null,
+        null,
+        evaluationProfit == null ? null : bd(evaluationProfit),
+        null,
+        null,
+        null,
+        null,
+        bd(buyCost),
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null);
+  }
+
+  /** 계좌별 총손익은 이미 다 판 종목(수량 0)의 실현 손익과 분모까지 센다 - 계좌 상세 '전체' 와 같아야 한다. */
+  @Test
+  void 계좌별로는_다_판_종목까지_더한다() {
+    var byAccount =
+        StockCombinedProfitUtil.byAccount(
+            List.of(
+                accountStock(A, 10, "-300", "0", "1000"),
+                accountStock(A, 0, null, "100", "500"),
+                accountStock(B, 5, "40", "0", "200")),
+            Map.of(A, bd("50")));
+
+    var row = byAccount.get(A);
+    assertThat(row.combinedProfit()).as("-300 + 100 + 50").isEqualByComparingTo(bd("-150"));
+    assertThat(row.evaluationProfit()).isEqualByComparingTo(bd("-300"));
+    assertThat(row.combinedProfitPct()).as("-150 / 1,500").isEqualByComparingTo(bd("-10"));
+    assertThat(byAccount.get(B).combinedProfit()).as("배당이 없는 계좌").isEqualByComparingTo(bd("40"));
+  }
+
   /** 합계는 세 값을 각각 더한 것이다. */
   @Test
   void 합계는_세_값을_각각_더한다() {

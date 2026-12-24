@@ -73,6 +73,12 @@ public class DividendController {
     return dividendService.sumNetAmountByStockItem(request);
   }
 
+  /** 계좌별 세후 배당 합계(자산 현황 계좌 표의 총손익). */
+  @GetMapping("/totalByAccount")
+  public Map<UUID, BigDecimal> findDividendTotalByAccount(DividendSearchRequest request) {
+    return dividendService.sumNetAmountByAccount(request);
+  }
+
   /**
    * 배당 메타 조회
    *

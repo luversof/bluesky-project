@@ -49,11 +49,12 @@ class NoHoldingPlaceholderTest {
   void 모르는_비율은_적지_않는다() throws IOException {
     // 두 상세 카드는 2026-09-17 부터 비율 옆에 기준(보유 원가 대비)을 적는다 - 카드마다 원금이 달라서(사용자 선택, 계좌 상세도 같은 날
     // 같게). 모르면 비우는 규칙은 같다.
-    String expected =
-        "sub = evalRateKnown ? StockFormatUtil.signedPct(evalProfitRatePct, 1) + \" · \" + holdingBasisLabel : \"\",";
+    String known =
+        "sub = evalRateKnown ? StockFormatUtil.signedPct(evalProfitRatePct, 1) + \" · \" + holdingBasisLabel";
 
-    assertThat(read(ITEM)).contains(expected);
-    assertThat(read(ACCOUNT)).contains(expected);
+    // 종목 상세는 배당 상쇄율을 이어 붙인다.
+    assertThat(read(ITEM)).contains(known + " + holdingOffsetText : \"\",");
+    assertThat(read(ACCOUNT)).contains(known + " : \"\",");
   }
 
   /** 알면 예전 그대로 적는다 - 값이 있는 화면까지 비우면 정보가 준다. */

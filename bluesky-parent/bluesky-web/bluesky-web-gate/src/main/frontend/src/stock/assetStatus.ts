@@ -151,6 +151,7 @@ export {};
         var totalEvaluationProfitValue = 0;
         var totalPrincipalValue = 0;
         var totalPrincipalReturnValue = 0;
+        var totalCombinedProfitValue = 0;
 
         for (var i = 0; i < selectedRows.length; i++) {
             var row = selectedRows[i];
@@ -159,6 +160,7 @@ export {};
             totalEvaluationProfitValue += Number(row.dataset.evaluationProfit || '0');
             totalPrincipalValue += Number(row.dataset.principal || '0');
             totalPrincipalReturnValue += Number(row.dataset.principalReturn || '0');
+            totalCombinedProfitValue += Number(row.dataset.combinedProfit || '0');
         }
 
         var totalEvaluationAmount = Number(summary.dataset.totalEvaluationAmount || '0');
@@ -209,6 +211,13 @@ export {};
         var principalLabelEl = summary.querySelector<HTMLElement>('[data-account-selection-principal]');
         if (principalLabelEl) {
             principalLabelEl.textContent = formatAssetStatusNumber(totalPrincipalValue, 0);
+        }
+
+        var combinedProfitLabelEl = summary.querySelector<HTMLElement>('[data-account-selection-combined-profit]');
+        if (combinedProfitLabelEl) {
+            combinedProfitLabelEl.textContent = formatAssetStatusSignedNumber(totalCombinedProfitValue, 0);
+            combinedProfitLabelEl.classList.toggle('text-profit', Math.round(totalCombinedProfitValue) > 0);
+            combinedProfitLabelEl.classList.toggle('text-loss', Math.round(totalCombinedProfitValue) < 0);
         }
 
         var principalReturnLabelEl = summary.querySelector<HTMLElement>('[data-account-selection-principal-return]');

@@ -94,6 +94,10 @@
 
 	// 보유 전체 기준 보유 기간 · 연평균. 지금 보유하지 않는 종목에는 '보유 기간' 이 없다(자산 현황도 보유 종목만 적는다).
 	boolean holdingReturnShown = holdingReturn != null && holdingReturn.hasPeriod() && holdingQuantity > 0 && holdingFirstBuyDate != null;
+	// 받은 배당이 평가손실을 얼마나 덮었는지는 보유 전체 기준이라 평가 손익 카드에 붙인다 - 기간 손익 상자에 두면 이익 난 달에도 "상쇄" 가 남았다.
+	String holdingOffsetText = !holdingReturnShown || holdingReturn.coveragePct() == null || holdingReturn.coveragePct() <= 0 ? ""
+		: " · " + (holdingReturn.coveragePct() >= 100 ? MessageUtil.getMessage("stock.asset.status.cell.coverage.all")
+			: StockViewSupport.msg("stock.asset.status.cell.coverage", String.valueOf(holdingReturn.coveragePct())));
 	String holdingPeriodText = holdingReturnShown ? holdingReturn.periodText() : "";
 	// 카드 값은 비율만 적는다 - 라벨이 이미 '연평균 수익률' 이라 "연 +3.4%" 의 '연' 은 겹치고, 큰 숫자 글꼴 안에서 한 글자만 다른 글꼴로 떠 보였다.
 	String holdingAnnualizedText = !holdingReturnShown || holdingReturn.annualizedPct() == null ? ""
@@ -152,15 +156,7 @@
 	@if(priceBasisDate != null)
 		<p class="mb-2 text-xs text-base-content/60">${StockPriceBasisUtil.basisText(priceBasisIntradayTime, priceBasisDate)}</p>
 	@endif
-	@template.stock.fragments.combinedProfitBox(periodUnrealizedDelta = periodUnrealizedDelta, realizedProfit = realizedProfit, totalDividend = totalDividend, periodProfitRatePct = periodProfitRatePct, periodCapitalBase = periodCapitalBase, extra = @`
-		<%-- 보유 전체 기준 보유 기간 · 연평균은 아래 카드 줄로 옮겼다(사용자 선택 2026-09-17 - 이 자리의 작은 줄은 눈에 띄지 않았다).
-		     배당이 지금 평가손실을 얼마나 덮었는지만 여기 남긴다. --%>
-		@if(holdingReturnShown && holdingReturn.coveragePct() != null && holdingReturn.coveragePct() > 0)
-			<p class="mt-2 border-t border-base-300/60 pt-2 text-2xs leading-4" data-holding-coverage-line>
-				<span class="text-dividend" data-holding-coverage="${holdingReturn.coveragePct()}">${holdingReturn.coveragePct() >= 100 ? MessageUtil.getMessage("stock.asset.status.cell.coverage.all") : StockViewSupport.msg("stock.asset.status.cell.coverage", String.valueOf(holdingReturn.coveragePct()))}</span>
-			</p>
-		@endif
-	`)
+	@template.stock.fragments.combinedProfitBox(periodUnrealizedDelta = periodUnrealizedDelta, realizedProfit = realizedProfit, totalDividend = totalDividend, periodProfitRatePct = periodProfitRatePct, periodCapitalBase = periodCapitalBase)
 
 	@if(stockItem != null && holdingQuantity > 0)
 		<div hx-get="/stock/htmx/item-check?stockItemId=${String.valueOf(stockItem.id())}" hx-trigger="load" hx-swap="outerHTML">
@@ -224,7 +220,7 @@
 			label = MessageUtil.getMessage("stock.profit.unrealized"),
 			value = StockFormatUtil.signedWon(StockFormatUtil.displayWon(evaluationProfit)),
 			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(evaluationProfit)),
-			sub = evalRateKnown ? StockFormatUtil.signedPct(evalProfitRatePct, 1) + " · " + holdingBasisLabel : "",
+			sub = evalRateKnown ? StockFormatUtil.signedPct(evalProfitRatePct, 1) + " · " + holdingBasisLabel + holdingOffsetText : "",
 			tone = evalColor)
 		<%-- 판 적이 없으면 비율이 없다(0 / 0) - 그 사실을 적고, 0 을 이득처럼 칠하지 않는다. --%>
 		@template._components.ui.statCard(

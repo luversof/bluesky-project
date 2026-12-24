@@ -148,7 +148,7 @@ class ItemDetailCardRatesTest {
   }
 
   @Test
-  void 연평균은_보유_전체_기준_카드로_보이고_합산_상자에는_상쇄율만_남는다() {
+  void 연평균은_보유_전체_기준_카드로_보이고_상쇄율은_평가_손익_카드에_붙는다() {
     String html = render(held());
     int cardAt = html.indexOf("data-holding-return");
     assertThat(cardAt).as("연평균 카드가 없다").isGreaterThan(0);
@@ -177,12 +177,16 @@ class ItemDetailCardRatesTest {
         .isGreaterThan(
             html.indexOf("stat-card-label\">" + message("stock.item.detail.period.dividend")));
 
+    assertThat(row.coveragePct()).as("시험 값은 배당이 평가손실보다 크다").isGreaterThanOrEqualTo(100);
+    String offset = message("stock.asset.status.cell.coverage.all");
     int box = html.indexOf("data-combined-breakdown");
     int cards = html.indexOf("stat-card-label");
     assertThat(html.substring(box, cards))
         .as("합산 상자에서 보유 기간 줄은 빠졌다")
         .doesNotContain("data-holding-period")
-        .contains("data-holding-coverage-line");
+        .as("보유 전체 기준인 상쇄율이 기간 손익 상자에 없다")
+        .doesNotContain(offset);
+    assertThat(html.substring(cards)).contains(" · " + offset);
   }
 
   private static String flatten(String path) throws java.io.IOException {

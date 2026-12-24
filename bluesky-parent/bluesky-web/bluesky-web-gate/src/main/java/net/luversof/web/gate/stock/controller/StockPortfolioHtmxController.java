@@ -133,6 +133,10 @@ public class StockPortfolioHtmxController extends StockBaseHtmxController {
         emptyAccountSelection
             ? null
             : async.supply(() -> dividendClient.findDividendTotalByStockItem(profitParams));
+    var dividendByAccountFuture =
+        emptyAccountSelection
+            ? null
+            : async.supply(() -> dividendClient.findDividendTotalByAccount(profitParams));
     var rawStockGroupedFuture =
         emptyAccountSelection
             ? null
@@ -170,6 +174,13 @@ public class StockPortfolioHtmxController extends StockBaseHtmxController {
                 ? List.<TradeProfit>of()
                 : enrichTradeProfits(
                     StockAsyncSupport.join(rawProfitFuture), userId, tradeProfitNames));
+    // 계좌별 총손익은 이미 다 판 종목의 실현 · 배당까지 센다 - 걸러내기 전에 만든다.
+    Map<UUID, StockCombinedProfitUtil.Breakdown> accountProfitBreakdown =
+        StockCombinedProfitUtil.byAccount(
+            enrichedList,
+            dividendByAccountFuture == null
+                ? Map.<UUID, BigDecimal>of()
+                : emptyIfNullMap(StockAsyncSupport.join(dividendByAccountFuture)));
     enrichedList.removeIf(tp -> tp.holdingQuantity() == 0);
     BigDecimal totalEvaluationAmount =
         enrichedList.stream()
@@ -228,6 +239,9 @@ public class StockPortfolioHtmxController extends StockBaseHtmxController {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
     model.addAttribute("accountTotalMap", accountTotalMap);
+    // 표에 있는(지금 보유가 있는) 계좌만 남겨 합계 줄이 줄들의 합과 같게 한다.
+    accountProfitBreakdown.keySet().retainAll(accountTotalMap.keySet());
+    model.addAttribute("accountProfitBreakdown", accountProfitBreakdown);
     model.addAttribute("accountProfitBasisMap", accountProfitBasisMap);
     // 수동 원금이 적용된 계좌를 화면이 표시할 수 있게 넘긴다. 표시가 없으면 그 값이
     // 사라져도(계좌 설정에는 갱신 UI 가 없다) 수익률만 조용히 달라진다.
