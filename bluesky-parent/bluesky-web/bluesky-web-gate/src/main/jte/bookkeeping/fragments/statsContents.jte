@@ -38,7 +38,7 @@
 					<td class="text-right amount-value">${BookkeepingView.amount(s.amount(), cur)}</td>
 					<td class="text-right text-xs">${s.percentText()}</td>
 					@if(column.compareLabel() != null)
-						@template.bookkeeping.fragments.changeCell(change = s.change())
+						@template.bookkeeping.fragments.changeCell(now = s.amount(), before = s.before(), currency = cur)
 					@endif
 				</tr>
 			@endfor
@@ -49,7 +49,7 @@
 					<td class="text-right amount-value">${BookkeepingView.amount(view.other().amount(), cur)}</td>
 					<td class="text-right text-xs">${view.other().percentText()}</td>
 					@if(column.compareLabel() != null)
-						@template.bookkeeping.fragments.changeCell(change = view.other().change())
+						@template.bookkeeping.fragments.changeCell(now = view.other().amount(), before = view.other().before(), currency = cur)
 					@endif
 				</tr>
 			@endif
@@ -61,7 +61,7 @@
 			<td class="text-right font-semibold amount-value">${BookkeepingView.amount(view.total().amount(), cur)}</td>
 			<td></td>
 			@if(column.compareLabel() != null)
-				@template.bookkeeping.fragments.changeCell(change = view.total().change())
+				@template.bookkeeping.fragments.changeCell(now = view.total().amount(), before = view.total().before(), currency = cur)
 			@endif
 		</tr>
 	`)

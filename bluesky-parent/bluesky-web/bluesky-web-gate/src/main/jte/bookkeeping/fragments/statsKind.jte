@@ -41,14 +41,13 @@
 	`,
 	rows = @`
 		@for(var s : view.slices())
-			!{ BigDecimal change = StatsView.change(s.amount(), view.prior().get(s.categoryId())); }
 			<tr>
 				!{ String href = page.categoryHref(s.categoryId(), column.key()); }
 				<td class="min-w-24 break-keep wrap-anywhere">@if(href != null)<a href="${href}" class="link link-hover">${s.name()}</a>@else${s.name()}@endif</td>
 				<td class="text-right amount-value">${BookkeepingView.amount(s.amount(), cur)}</td>
 				<td class="text-right text-xs">${s.percentText()}</td>
 				@if(column.compareLabel() != null)
-					@template.bookkeeping.fragments.changeCell(change = change, upIsBad = expense)
+					@template.bookkeeping.fragments.changeCell(now = s.amount(), before = view.prior().get(s.categoryId()), currency = cur, upIsBad = expense)
 				@endif
 				@if(view.budgets() != null)
 					!{ var b = view.budgets().of(s.categoryId()); }
@@ -63,7 +62,7 @@
 			<td class="text-right font-semibold amount-value">${BookkeepingView.amount(total, cur)}</td>
 			<td></td>
 			@if(column.compareLabel() != null)
-				@template.bookkeeping.fragments.changeCell(change = StatsView.change(total, view.priorTotal()), upIsBad = expense)
+				@template.bookkeeping.fragments.changeCell(now = total, before = view.priorTotal(), currency = cur, upIsBad = expense)
 			@endif
 			@if(view.budgets() != null)
 				<td class="text-right amount-value">${view.budgets().total() == null ? "-" : BookkeepingView.amount(view.budgets().total(), cur)}</td>
