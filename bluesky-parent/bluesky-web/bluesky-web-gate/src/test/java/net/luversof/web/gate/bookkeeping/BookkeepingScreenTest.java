@@ -352,7 +352,8 @@ class BookkeepingScreenTest {
     assertThat(inMonth)
         .doesNotContain("2026년 11월 ~")
         .contains("name=\"until\" value=\"2026-11\"")
-        .containsPattern("href=\"[^\"]*\\?month=2026-11\"[^>]*>월별 내역으로");
+        .containsPattern("href=\"[^\"]*\\?month=2026-11\"[^>]*>월별 내역으로")
+        .containsPattern("href=\"[^\"]*\\?q=[^\"&]*\"[^>]*>전체 기간에서 보기");
     // 칩 · 수정 링크 · 검색 폼이 끝 달(until)을 지킨다
     assertThat(html).contains("until=2026-12&amp;edit=" + e.id());
     assertThat(html).contains("name=\"until\" value=\"2026-12\"");

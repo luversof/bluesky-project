@@ -35,6 +35,10 @@
 				<a href="${page.without("q", null)}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.backToMonth")}</a>
 			@elseif(page.spanned())
 				<a href="${BookkeepingView.href(book.id(), page.span().month(), page.keepFilters())}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.backToMonth")}</a>
+				@if(page.q() != null && !page.q().isBlank())
+					<%-- 기간 안 검색(통계의 가게 → 내역)을 전체 기간으로 --%>
+					<a href="${BookkeepingView.href(book.id(), null, page.keep())}" class="btn btn-sm btn-outline me-auto">${BookkeepingView.msg("bookkeeping.search.allTime")}</a>
+				@endif
 			@else
 				@template.bookkeeping.fragments.monthNav(action = base, years = page.years(), year = month.getYear(), month = month.getMonthValue(), prevHref = BookkeepingView.href(book.id(), month.minusMonths(1), keepNav), nextHref = BookkeepingView.href(book.id(), month.plusMonths(1), keepNav), todayHref = month.equals(current) ? null : BookkeepingView.href(book.id(), current, keepNav), todayLabel = BookkeepingView.msg("bookkeeping.nav.thisMonth"), keep = keepNav)
 				<nav class="tabs tabs-box" aria-label="${BookkeepingView.msg("bookkeeping.view.label")}">
