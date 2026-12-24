@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -605,6 +606,14 @@ public class StockDetailViewController {
 
     model.addAttribute("trades", trades);
     model.addAttribute("dividends", dividends);
+    // 여러 계좌에 든 종목은 같은 날 배당 · 매매가 계좌마다 한 줄이다 - 계좌 이름이 없으면 줄을 구분할 수 없다.
+    long rowAccounts =
+        Stream.concat(
+                trades.stream().map(TradeResponse::accountId),
+                dividends.stream().map(DividendResponse::accountId))
+            .distinct()
+            .count();
+    model.addAttribute("accountNameById", rowAccounts > 1 ? accountNameById : null);
     return "stock/htmx/stockItemDetailContent";
   }
 
