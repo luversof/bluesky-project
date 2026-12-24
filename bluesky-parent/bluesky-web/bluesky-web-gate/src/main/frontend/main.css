@@ -255,7 +255,7 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	.stat-card:has(.stat-card-cover:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 	.stat-card-link:hover .stat-card-go { opacity: 1; }
 	.stat-card-sub {
-		align-self: flex-start; padding: 0.1875rem 0.5rem; border-radius: 999px;
+		align-self: flex-start; padding: 0.1875rem 0.5rem; border-radius: 0.75rem;
 		font-size: 0.75rem; font-weight: 500; font-variant-numeric: tabular-nums;
 		/* 보조 문구는 값에 딸린 꼬리표다 - 알약 바탕을 깔아 값과 구분한다(현재 글자색을 옅게 깐다). */
 		background-color: color-mix(in oklch, currentColor 6%, transparent);

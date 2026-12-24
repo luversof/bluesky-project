@@ -52,6 +52,7 @@
 	// 이번 매수 탭(view=contribution)은 살 종목만 다룬다 - 목록의 요약 · 좁히기 폼 · 눈여겨볼 종목은 전체 목록 탭에만 둔다(2026-12-23).
 	boolean buying = "contribution".equals(monthlyEtfView);
 	DecimalFormat percentFormat = new DecimalFormat("#,##0.00");
+	DecimalFormat expenseFormat = new DecimalFormat("0.00##");
 	String referenceManageUrl = "/stock/admin?tab=monthly-reference";
 	String simulatorUrl = "/stock/simulator?tab=monthly-dividend";
 	// 머리칸 정렬 링크는 화면의 필터를 함께 싣는다 - 안 그러면 정렬 한 번에 검색어 · 필터가 조용히 풀린다
@@ -510,7 +511,7 @@
 										<td class="align-top text-right print:portrait:hidden">
 											<div class="space-y-1 tabular-nums">
 												@if(row.totalExpenseRatioPct() != null)
-													<div data-expense-ratio>${row.totalExpenseRatioPct().stripTrailingZeros().toPlainString()}%</div>
+													<div data-expense-ratio>${expenseFormat.format(row.totalExpenseRatioPct())}%</div>
 												@else
 													<div class="text-base-content/60" data-expense-missing>${MessageUtil.getMessage("stock.monthly.etf.table.cell.expense.unknown")}</div>
 												@endif

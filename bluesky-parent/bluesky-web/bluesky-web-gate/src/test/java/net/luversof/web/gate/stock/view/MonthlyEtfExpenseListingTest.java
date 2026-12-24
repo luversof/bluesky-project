@@ -45,9 +45,10 @@ class MonthlyEtfExpenseListingTest {
         .contains("sort=expense-ratio")
         .contains("stock.monthly.etf.table.header.expense.ratio.desc")
         .contains(
-            "<divdata-expense-ratio>${row.totalExpenseRatioPct().stripTrailingZeros().toPlainString()}%</div>")
+            "<divdata-expense-ratio>${expenseFormat.format(row.totalExpenseRatioPct())}%</div>")
         .contains(
             "@else<divclass=\"text-base-content/60\"data-expense-missing>${MessageUtil.getMessage(\"stock.monthly.etf.table.cell.expense.unknown\")}</div>")
+        .contains("newDecimalFormat(\"0.00##\")")
         .contains("data-listing-date>");
     // 두 자리로 자르면 0.0795% 와 0.08% 가 같아 보인다 - 퍼센트 서식기를 쓰지 않는다.
     assertThat(template).doesNotContain("percentFormat.format(row.totalExpenseRatioPct()");
