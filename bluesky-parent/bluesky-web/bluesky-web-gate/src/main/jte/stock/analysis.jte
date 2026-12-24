@@ -118,7 +118,7 @@
 											<td data-keep-line class="sm:whitespace-nowrap"><span class="whitespace-nowrap">${r.createdDate() == null ? "-" : runTime.format(r.createdDate())}</span>
 												<span class="badge badge-sm badge-outline ${r.live() ? "badge-primary" : "badge-info"}">${MessageUtil.getMessage(r.live() ? "stock.analysis.upcoming.live" : "stock.analysis.upcoming.backfill")}</span>
 												<%-- 시점 · 버전은 시각 아래에 - 따로 열이면 휴대폰 폭에서 예측 열이 화면 밖으로 나갔다. --%>
-												<div class="text-xs text-base-content/60">${StockAnalysisLabelUtil.slot(r.slot())} · ${r.version()}</div>
+												<div class="text-xs text-base-content/60">${StockAnalysisLabelUtil.slot(r.slot())} <span class="max-sm:hidden">·</span> ${r.version()}</div>
 											</td>
 											@for(var p : java.util.Arrays.asList(r.d1(), r.d5()))
 												<td data-keep-line class="sm:whitespace-nowrap">
@@ -208,7 +208,7 @@
 												<td data-keep-line class="sm:whitespace-nowrap"><span class="whitespace-nowrap">${String.valueOf(row.baseDate())}</span>
 													<%-- 휴대폰에서는 기준가 열을 빼고 여기에 적는다 - 네 열이면 D+1 결과부터 화면 밖으로 나갔다. --%>
 													@if(run.basePrice() != null)<div class="text-xs sm:hidden">${MessageUtil.getMessage("stock.analysis.col.basePrice")} ${String.format("%,d", run.basePrice().setScale(0, java.math.RoundingMode.HALF_UP).longValue())}</div>@endif
-													<div class="text-xs text-base-content/60"><span class="whitespace-nowrap">${MessageUtil.getMessage("stock.analysis.daily.run")} ${run.createdDate() == null ? "-" : runTime.format(run.createdDate())}</span> · ${run.promptVersion()}</div>
+													<div class="text-xs text-base-content/60"><span class="whitespace-nowrap">${MessageUtil.getMessage("stock.analysis.daily.run")} ${run.createdDate() == null ? "-" : runTime.format(run.createdDate())}</span> <span class="max-sm:hidden">·</span> ${run.promptVersion()}</div>
 													@if(run.replay() != null)
 														<span class="badge badge-sm badge-outline badge-info">${MessageUtil.getMessage("stock.analysis.runs.replay")} ${run.replay()}</span>
 													@endif

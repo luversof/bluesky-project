@@ -10,18 +10,18 @@
 @if(market != null && !market.lines().isEmpty())
 	@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.market.title"), bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col">${MessageUtil.getMessage("stock.analysis.market.col.indicator")}</th>
-					<th scope="col">${MessageUtil.getMessage("stock.analysis.col.baseDate")}</th>
 					<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.close")}</th>
 					<th scope="col" class="text-right">D-1</th>
 					<th scope="col" class="text-right">D-5</th>
+					<th scope="col">${MessageUtil.getMessage("stock.analysis.col.baseDate")}</th>
 	`, rows = @`
 					@for(var line : market.lines())
 						<tr>
 							<th scope="row" class="font-medium">${line.name()}</th>
-							<td>${line.lastDate() != null ? line.lastDate().toString() : "-"}</td>
 							<td class="text-right">${StockFormatUtil.quote(line.close())}</td>
 							<td class="text-right ${StockFormatUtil.rateTone(line.change1dPct(), 2)}">${StockFormatUtil.signedPct(line.change1dPct(), 2)}</td>
 							<td class="text-right ${StockFormatUtil.rateTone(line.change5dPct(), 2)}">${StockFormatUtil.signedPct(line.change5dPct(), 2)}</td>
+							<td>${line.lastDate() != null ? line.lastDate().toString() : "-"}</td>
 						</tr>
 					@endfor
 	`, after = @`
