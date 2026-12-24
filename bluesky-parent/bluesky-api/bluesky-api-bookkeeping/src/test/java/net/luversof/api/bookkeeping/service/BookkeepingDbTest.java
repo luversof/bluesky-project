@@ -1220,6 +1220,9 @@ class BookkeepingDbTest {
     assertThat(favoriteService.list(book.id(), owner))
         .extracting(f -> f.name() + ":" + f.displayOrder())
         .containsExactly("점심:0", "빈 틀:1");
+    // 즐겨찾기가 쓰는 자산 · 분류는 지우지 않고 숨긴다(지우면 입력 창이 다른 것을 골라 놓는다)
+    assertThat(assetService.delete(book.id(), owner, cash.id())).isFalse();
+    assertThat(categoryService.delete(book.id(), owner, food.id())).isFalse();
 
     assertError(
         () ->
