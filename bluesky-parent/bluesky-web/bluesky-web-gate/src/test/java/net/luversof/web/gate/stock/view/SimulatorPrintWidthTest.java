@@ -95,4 +95,20 @@ class SimulatorPrintWidthTest {
     assertThat(template).contains("min-w-[6.5rem]");
     assertThat(template).contains("min-w-[7.5rem]");
   }
+
+  /** 휴대폰 가로 스크롤용 최소 폭이 A4 세로에도 걸려, 월배당 ETF 목록의 오른쪽 열들이 종이 밖으로 나갔다(718px: 970 &gt; 637). */
+  @Test
+  void 월배당_ETF_목록은_세로_종이에서_최소_폭을_풀고_두_열을_뺀다() throws IOException {
+    String template =
+        Files.readString(Path.of("src/main/jte/stock/monthlyEtf.jte"), StandardCharsets.UTF_8);
+    assertThat(template).contains("print-dense\" data-monthly-etf-table");
+    assertThat(template.split("print:portrait:hidden", -1))
+        .as("머리글 둘과 칸 둘이 짝이 맞아야 열이 밀리지 않는다")
+        .hasSize(5);
+
+    String built =
+        Files.readString(Path.of("src/main/resources/static/main.css"), StandardCharsets.UTF_8);
+    assertThat(built).contains("table.print-dense :is(th,td){min-width:0}");
+    assertThat(built).contains("table[data-monthly-etf-table] :is(th,td)");
+  }
 }

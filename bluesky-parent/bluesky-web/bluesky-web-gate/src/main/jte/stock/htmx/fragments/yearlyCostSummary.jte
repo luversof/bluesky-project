@@ -36,7 +36,7 @@
 				<p class="text-xs text-base-content/60">${description}</p>
 			</div>
 			<div class="overflow-x-auto">
-				<table class="table data-table" data-yearly-cost aria-label="${title}">
+				<table class="table data-table print-dense" data-yearly-cost aria-label="${title}">
 					<thead>
 						<tr>
 							<th scope="col">${yearLabel}</th>

@@ -608,6 +608,15 @@ html.poe-theme [data-theme-toggle] { display: none; }
 		padding-left: 2px;
 		padding-right: 2px;
 	}
+	/* 휴대폰 가로 스크롤용 최소 폭(max-lg:min-w-*)은 A4 세로에도 걸린다. 종이에는 스크롤이 없으니 푼다.
+	   월배당 ETF 목록은 열이 13 개라, 세로 종이에서는 두 열(총보수 · 지급 이력)도 뺀다(실측 2026-12-24, 718px: 970 > 637). */
+	table.print-dense :is(th, td) {
+		min-width: 0;
+	}
+	table[data-monthly-etf-table] :is(th, td) {
+		font-size: 0.65rem;
+		padding-inline: 0.15rem;
+	}
 	/* 월배당 시뮬레이터의 선택 표는 열마다 최소 폭(7.5rem · 6.5rem x 4 · 6rem)을 못박아 두어, 글자를 줄여도
 	   폭이 거의 그대로다 - 실측 2026-09-11(816px, print): 988px -> print-dense 만으로는 973px 로 지면(=816)을
 	   한참 넘어 오른쪽 두 열(평단 기준 수익률 · 예상 합산)이 통째로 잘렸다. 최소 폭을 풀면 787px, print-dense 와

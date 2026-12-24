@@ -366,7 +366,7 @@
 					@endif
 
 					<div class="overflow-x-auto table-head-sticky">
-						<table class="table data-table print-dense" aria-label="${MessageUtil.getMessage("stock.monthly.etf.section.table.title")}">
+						<table class="table data-table print-dense" data-monthly-etf-table aria-label="${MessageUtil.getMessage("stock.monthly.etf.section.table.title")}">
 							<%-- 오른쪽 정렬 머리글의 링크는 상자(inline-flex)로 두지 않는다 - 두 줄 이름이면 설명 아이콘이 혼자 셋째 줄로 떨어진다(2026-12-22). --%>
 							<thead hx-boost="true" data-swap-anchor-key="etf-thead">
 								<tr>
@@ -396,7 +396,7 @@
 										</a>
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.taxable.help"))
 									</th>
-									<th scope="col" class="align-bottom text-right" aria-sort="${"expense-ratio".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
+									<th scope="col" class="align-bottom text-right print:portrait:hidden" aria-sort="${"expense-ratio".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=expense-ratio&direction=${"expense-ratio".equals(monthlyEtfSort) && "asc".equals(monthlyEtfDirection) ? "desc" : "asc"}" class="link link-hover">
 											@if("expense-ratio".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio")}</span>
 										</a>
@@ -447,7 +447,7 @@
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.period.total.help"))
 										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.period.total.desc")}</div>
 									</th>
-									<th scope="col" class="align-bottom text-right" aria-sort="${"payout-count".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
+									<th scope="col" class="align-bottom text-right print:portrait:hidden" aria-sort="${"payout-count".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=payout-count&direction=${"payout-count".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
 											@if("payout-count".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.history")}</span>
 										</a>
@@ -505,7 +505,7 @@
 										</td>
 										<%-- 총보수(연) · 상장일(2026-09-28). 운용사가 적은 자릿수 그대로(0.09% · 0.0795%) - 두 자리로 자르면 서로 다른 보수가 같아 보인다.
 										     모르면 0% 가 아니라 "미확인" 이다(0 은 보수 없음으로 읽힌다). --%>
-										<td class="align-top text-right">
+										<td class="align-top text-right print:portrait:hidden">
 											<div class="space-y-1 tabular-nums">
 												@if(row.totalExpenseRatioPct() != null)
 													<div data-expense-ratio>${row.totalExpenseRatioPct().stripTrailingZeros().toPlainString()}%</div>
@@ -602,7 +602,7 @@
 												<div class="text-base-content/60">-</div>
 											@endif
 										</td>
-										<td class="align-top text-right">
+										<td class="align-top text-right print:portrait:hidden">
 											<div class="space-y-1 tabular-nums">
 												<div>${StockViewSupport.msg("stock.monthly.etf.table.cell.payout.count", row.payoutCount())}</div>
 												@if(row.latestPayDate() != null)
