@@ -895,7 +895,7 @@ public class BookkeepingSettingsViewController {
   private Map<String, BigDecimal> budgetHints(
       UUID bookId, UUID userId, Book book, List<Category> categories) {
     var before =
-        BudgetView.averageBefore(
+        Period.filling(
             Period.currentMonth(book.monthStartDay()),
             entryClient.enteredUntil(bookId, userId),
             book.monthStartDay());

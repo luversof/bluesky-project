@@ -404,6 +404,17 @@ class BookkeepingStatsScreenTest {
                     2)));
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2026년 · Bluesky 가계부</title>");
+    // 내역이 어디까지 들어왔는지 적는다. 그날이 이 해가 아니면 적지 않는다
+    assertThat(
+            BookkeepingScreenTest.render(
+                "bookkeeping/stats.jte",
+                Map.of("page", screen, "enteredUntil", LocalDate.of(2026, 11, 2))))
+        .contains("2026년 · 11월 2일 (월)까지 입력");
+    assertThat(
+            BookkeepingScreenTest.render(
+                "bookkeeping/stats.jte",
+                Map.of("page", screen, "enteredUntil", LocalDate.of(2025, 11, 2))))
+        .doesNotContain("까지 입력");
     // 내용(가게)별: 이름은 따옴표 검색(똑같은 내용만)으로 간다
     assertThat(html)
         .contains("data-page-section=\"내용(가게)별 지출\"")

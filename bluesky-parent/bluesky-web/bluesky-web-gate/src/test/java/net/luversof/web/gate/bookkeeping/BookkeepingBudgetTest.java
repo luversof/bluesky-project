@@ -71,11 +71,16 @@ class BookkeepingBudgetTest {
   @Test
   void averageLeavesOutTheMonthStillBeingFilled() {
     var current = java.time.YearMonth.of(2027, 1);
-    assertThat(BudgetView.averageBefore(current, java.time.LocalDate.of(2026, 12, 2), 25))
+    assertThat(
+            net.luversof.web.gate.bookkeeping.support.Period.filling(
+                current, java.time.LocalDate.of(2026, 12, 2), 25))
         .isEqualTo(java.time.YearMonth.of(2026, 12));
-    assertThat(BudgetView.averageBefore(current, java.time.LocalDate.of(2026, 12, 25), 25))
+    assertThat(
+            net.luversof.web.gate.bookkeeping.support.Period.filling(
+                current, java.time.LocalDate.of(2026, 12, 25), 25))
         .isEqualTo(current);
-    assertThat(BudgetView.averageBefore(current, null, 25)).isEqualTo(current);
+    assertThat(net.luversof.web.gate.bookkeeping.support.Period.filling(current, null, 25))
+        .isEqualTo(current);
   }
 
   @Test
