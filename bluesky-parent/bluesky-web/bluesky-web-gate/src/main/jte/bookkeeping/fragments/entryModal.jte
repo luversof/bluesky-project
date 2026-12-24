@@ -5,6 +5,7 @@
 @import net.luversof.web.gate.util.CspNonceHolder
 @param MonthPage page
 @param String error = null
+@param boolean recurringOpen = false
 
 <%-- 내역 입력 · 수정 모달(드문 칸까지 다 있는 "자세히"). ?new=1 / ?edit= 로 서버가 열어 그린다(JS 없음). 종류 버튼은 같은 모달을 그 종류로 다시 연다 -
      종류마다 받는 칸이 달라서다(수입 · 지출 = 분류, 이체 = 받는 자산 · 받는 금액). 닫기는 모달 없는 같은 화면 주소. --%>
@@ -114,7 +115,7 @@
 			<%-- 반복으로 저장: 시작일 = 위 날짜, 주기의 일 · 요일 · 월도 그 날짜에서 딴다. 필수 칸 검사는 그대로(금액 · 자산 필요). --%>
 			!{ var cycleDate = BookkeepingView.parseDate(f.date()); }
 			@if(cycleDate != null)
-				<details>
+				<details open="${recurringOpen}">
 					<summary class="tap-target-24 cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.saveAs")}</summary>
 					<div class="mt-2 flex flex-wrap items-end gap-2">
 						<label class="form-control">

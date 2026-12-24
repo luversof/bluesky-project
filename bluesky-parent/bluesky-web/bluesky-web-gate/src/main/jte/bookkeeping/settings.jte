@@ -5,6 +5,7 @@
 @param SettingsPage page
 @param List<String> currencies
 @param java.util.Map<String, java.math.BigDecimal> budgetHints = null
+@param java.util.List<net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.Entry> recurringSuggestions = java.util.List.of()
 @param String error = null
 @param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
@@ -33,7 +34,7 @@
 			<div class="grid gap-x-6 xl:grid-cols-2 items-start">
 				@template.bookkeeping.fragments.settingsBudgets(page = page, hints = budgetHints)
 				<div class="min-w-0">
-					@template.bookkeeping.fragments.settingsRecurrings(page = page)
+					@template.bookkeeping.fragments.settingsRecurrings(page = page, suggestions = recurringSuggestions)
 					@template.bookkeeping.fragments.settingsFavorites(page = page)
 				</div>
 			</div>

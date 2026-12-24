@@ -1,8 +1,10 @@
 @import net.luversof.web.gate.bookkeeping.constant.EntryType
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
+@import net.luversof.web.gate.bookkeeping.support.Period
 @import net.luversof.web.gate.bookkeeping.support.RecurringView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage
 @param SettingsPage page
+@param java.util.List<net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.Entry> suggestions = java.util.List.of()
 
 <%-- 반복 내역: 만들기는 입력 모달의 "반복으로 저장", 여기서는 보기 · 고치기(?editRow=) · 지우기(이미 넣은 내역은 남는다) · 건너뛴 회차 되돌리기. --%>
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings"; }
@@ -52,5 +54,25 @@
 				</li>
 			@endfor
 		</ul>`)
+	@endif
+	@if(!suggestions.isEmpty())
+		<%-- 매달 나오는데 반복에 없는 내역. 누르면 다음 회차 날짜로 베낀 입력 창이 "반복으로 저장"을 펼친 채 열린다. --%>
+		<details class="mt-2">
+			<summary class="tap-target-24 cursor-pointer text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.suggest", suggestions.size())}</summary>
+			<p class="mt-1 text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.suggest.hint", RecurringView.SUGGEST_MONTHS)}</p>
+			<ul class="divide-y divide-base-200">
+				@for(var e : suggestions)
+					<li class="flex flex-wrap items-center gap-3 px-3 py-2">
+						<span class="badge badge-sm">${BookkeepingView.msg("bookkeeping.type." + e.type().name())}</span>
+						<span class="min-w-0 flex-1 text-sm">
+							<span class="block truncate">${RecurringView.title(e, assets, categories)}</span>
+							<span class="block text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.suggest.last", e.entryDate().toString())}</span>
+						</span>
+						<span class="shrink-0 text-sm amount-value">${BookkeepingView.amount(e.amount(), BookkeepingView.assetCurrency(assets, e.assetId()))}</span>
+						<a href="/bookkeeping/${page.book().id().toString()}?month=${Period.monthOf(e.entryDate(), page.book().monthStartDay()).toString()}&new=1&edit=${e.id().toString()}&date=${e.entryDate().plusMonths(1).toString()}&recurring=1" class="btn btn-xs btn-ghost" aria-label="${BookkeepingView.msg("bookkeeping.recurring.suggest.make.label", e.content().strip())}">${BookkeepingView.msg("bookkeeping.recurring.suggest.make")}</a>
+					</li>
+				@endfor
+			</ul>
+		</details>
 	@endif
 </section>
