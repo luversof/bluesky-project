@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createVariantPicker, groupSelectionOf, selectorsOf } from "./pob-variants.mjs";
+import { createVariantPicker, ownLinesKo, groupSelectionOf, selectorsOf } from "./pob-variants.mjs";
 
 const pick = (raws, options, active = []) => {
 	const picker = createVariantPicker({ lines: raws.map(selectorsOf), variantCount: 0, versionCount: 0, ...options });
@@ -18,6 +18,10 @@ test("그룹: 원문이 지정한 변형, 없으면 그룹마다 겹치지 않�
 	const { picker, kept } = pick(raws, options);
 	assert.deepEqual(kept, ["가", "나"]);
 	assert.equal(picker.selectable(3), false);
+	assert.equal(picker.ownLines(2).length, 1);
+	assert.equal(picker.ownLines(3).length, 0); // 옛 판의 줄
+	assert.equal(ownLinesKo(["하위 용암 친화력 부여"]), "하위 용암 친화력 부여");
+	assert.equal(ownLinesKo(["Grants 친화력"]), null);
 	assert.deepEqual(pick(raws, { ...options, groupSelection: new Map([groupSelectionOf("Selected Variant Group: 1=2")]) }).picker.defaultGroups, new Map([[1, 2], [2, 1]]));
 });
 

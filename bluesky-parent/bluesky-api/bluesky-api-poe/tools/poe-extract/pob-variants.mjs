@@ -69,6 +69,8 @@ export function createVariantPicker({ lines, variantCount, versionCount, selecte
 			for (const g of groups.keys()) if (eligible(g, v)) sel.set(g, v);
 			return sel;
 		},
+		/** 그 변형 하나에만 붙은 지금 판의 줄 — 라벨을 못 옮긴 변형의 이름으로 쓴다(ownLinesKo) */
+		ownLines: (v) => lines.filter((l) => l.variants?.size === 1 && l.variants.has(v) && versionOk(l)),
 		includes: (l, active, groupSel = defaultGroups) => {
 			if (!versionOk(l)) return false;
 			if (grouped) {
@@ -79,3 +81,7 @@ export function createVariantPicker({ lines, variantCount, versionCount, selecte
 		},
 	};
 }
+
+/** 변형만의 줄(한국어)이 한두 줄이고 다 옮겨졌으면 이어서 이름으로, 아니면 null */
+export const ownLinesKo = (ko) =>
+	ko.length >= 1 && ko.length <= 2 && ko.every((l) => /[가-힣]/.test(l) && !/[A-Za-z]{3,}/.test(l)) ? ko.join(" · ") : null;

@@ -603,6 +603,10 @@ public class PoeViewController {
       // PoE2 목록과 짝 · 메뉴 '삿된 고유 속성'의 데이터(10-25 Q217)
       {"rare-name-words.json", "poe2.admin.data.rarenames"},
       {"foulborn-mods.json", "layout.menu.poe.foulborn"},
+      {"craft-mods.json", "poe.admin.data.craftmods"},
+      {"craft-currencies.json", "poe.admin.data.craftcurrencies"},
+      {"watchers-eye.json", "poe.admin.data.watcherseye"},
+      {"spectres.json", "poe.admin.data.spectres"},
     };
     return dataArtifacts(dataDir, files);
   }

@@ -226,6 +226,7 @@ export function createStatDescriber(fileDir, extraFiles = [], options = {}) {
 			const block = blockByStat.get(statId);
 			if (!block) { consumed.add(statId); continue; }
 			block.stats.forEach((s) => consumed.add(s));
+			if (block.variants.English?.length && block.variants.English.every((v) => isDevText(v.text))) continue;
 			const values = block.stats.map((s) => statValues.get(s) ?? 0);
 			if (values.every((v) => v === 0)) continue;
 			const variants = block.variants[lang]?.length
@@ -237,9 +238,14 @@ export function createStatDescriber(fileDir, extraFiles = [], options = {}) {
 			const pool = gemQuality === "skip" ? (nonQuality.length ? nonQuality : variants)
 				: gemQuality === "prefer" ? [...variants.filter((v) => v.quality), ...variants.filter((v) => !v.quality)]
 				: variants;
-			const variant = pool.find((v) =>
-				v.conditions.every((c, idx) => conditionMatches(c, values[idx])),
-			);
+			const pick = (list) => list.find((v) => v.conditions.every((c, idx) => conditionMatches(c, values[idx])));
+			let variant = pick(pool);
+			if (!variant && lang !== "English") {
+				// 한국어 파일 오류로 줄이 통째로 사라지지 않게 — 영어엔 줄이 있으면: 퀄리티 표식이 엉뚱한 변형에 붙은 것(PoE2 연발 사격
+				//   "반복 시 주는 피해 50% 감폭")은 표식을 무시하고 고르고, 조건 자체가 틀린 것(그림자 습격)은 영어 줄을 쓴다
+				const english = pick(block.variants.English.filter((v) => gemQuality !== "skip" || !v.quality));
+				variant = english && (pick(variants) || english);
+			}
 			if (!variant) continue;
 			const display = [...values];
 			for (const h of variant.handlers) {
@@ -298,6 +304,9 @@ export function showLinks(value) {
 	if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, showLinks(v)]));
 	return value;
 }
+
+/** 게임에 안 나오는 개발용 글("[DNT] Supports bla" · "DNT-UNUSED …" · "DNT Maximum 15 Mushrooms")인가 */
+export const isDevText = (text) => /^\[?DNT\b/.test(text || "");
 
 /** 게임 원문 마크업 "[Id|보이는 글자]" → 보이는 글자, "[Id]" → Id(10-09 C210). */
 export function unmark(text) {

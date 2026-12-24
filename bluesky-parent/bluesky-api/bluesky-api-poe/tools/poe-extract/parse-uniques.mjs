@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { DATA_DIR, FILES_DIR, POB_DIR, WORK_DIR, findLuaJit, loadConfig, loadTable } from "./paths.mjs";
 import { createModTranslator, createReminderIndex, parsedBlocks } from "./statDescriptions.mjs";
-import { createVariantPicker, groupSelectionOf, selectorsOf } from "./pob-variants.mjs";
+import { createVariantPicker, ownLinesKo, groupSelectionOf, selectorsOf } from "./pob-variants.mjs";
 import { createTradeLineKo } from "./trade-lines.mjs";
 
 // 여러 줄짜리 게임 문장("…\n…")을 PoB 는 줄마다 나눠 담는다(히네코라 허리띠 7줄 목록 · 직업 시작점 주얼 목록 등) — 줄 번역기가 못 맞춰
@@ -355,7 +355,7 @@ const VARIANT_WORD_KO = {
 	"ES": "에너지 보호막", "Gems": "젬", "Chance to Freeze": "빙결 확률",
 	"Quantity": "수량", "Attributes": "속성", "Accuracy": "정확도",
 	// 한국어 없던 변형 라벨 3개(10-30 R28 — 강철의 군주 · 집어삼키는 왕관 · 비빈섹트). 낱말은 그 변형 줄의 게임 한국어(압도 · 소환수 최대 생명력 · 집중 시 주변의 적 감전)
-	//   'Holy Armaments'(어둠의 군주)는 게임 낱말 근거가 없어 영어 그대로
+	"Holy Armaments": "신성한 병기", // minion_doubling_type 16
 	"Impale Overwhelm": "꿰뚫기 압도", "Additional Minions": "추가 소환수", "Minion Life": "소환수 생명력",
 	"Focus Shock Nearby Enemies": "집중 시 주변의 적 감전",
 	// 금단의 샤코 "Added Chaos Damage (Low Level)" — 보조 젬 레벨 1~10 / 11~20(C78)
@@ -435,7 +435,7 @@ const NAME_SLOT_TEMPLATES = [
 	[/while wielding an? (.+)$/, /([^\s]+) 장착 시/], // 힘과 영향력(무기 종류)
 	// 10-02 C36: 장미의 유산(쉐이퍼의 기억이 쓰는 스킬) · 이리엘의 양육(흉포한 소환수) · 목소리(소형 패시브 수 — 라벨은 줄 앞부분)
 	[/Grants Level \d+ (.+?), which will be used by Shaper Memory$/, /사용하는 \d+레벨 (.+?) 사용 가능/],
-	[/Summon Bestial (\S+) Skill$/, /흉포한 (\S+) 소환/],
+	[/Summon Bestial (\S+)(?: Skill)?$/, /흉포한 (\S+) 소환/],
 	[/^Adds (\d+) Small Passive Skills? which grants? nothing$/, /(소형 패시브 스킬 \d+개 추가)/, (m) => `Adds ${m[1]} Small Passive Skill${m[1] === "1" ? "" : "s"}`],
 	// 10-13 C304: 모조품 용송곳니의 비상(젬 이름 변형) — 낱말 사전이 "Frenzy" 를 광란 충전 쪽 "격노" 로 옮겨 줄("모든 격분 젬 레벨 +3")과 어긋났다 → 그 줄의 젬 이름
 	[/^\+\d+ to Level of all (.+) Gems$/, /모든 ((?:(?!모든 ).)+?) 젬 레벨/], // 줄을 이어 붙인 문장이라 앞줄 "모든 능력치 …" 부터 잡지 않게
@@ -626,7 +626,7 @@ function parseBlock(block, category) {
 	}
 
 	const variantCount = variantNames.length;
-	const picker = createVariantPicker({ lines: modSection.map(selectorsOf), variantCount, versionCount, selectedVersion, groupSelection });
+	const picker = createVariantPicker({ lines: modSection.map((raw) => ({ ...selectorsOf(raw), text: raw.replace(/\{[^}]*\}/g, "").trim() })), variantCount, versionCount, selectedVersion, groupSelection });
 	// 지금 게임에 존재하는 변형만 (임프레션스 물리/화염/…, 도리아니의 망상 9종 등)
 	const liveVariants = variantNames
 		.map((vName, i) => ({ index: i + 1, name: normalizeVariantName(vName) }))
@@ -699,7 +699,8 @@ function parseBlock(block, category) {
 					|| variantNameKo(name, v.name)
 					|| generatedVariantNameKo(v.name)
 					|| distinctLinesKo(set.explicits, explicitsKo, commonLines)
-					|| distinctLinesKo(set.implicits, implicitsKo, commonImplicits),
+					|| distinctLinesKo(set.implicits, implicitsKo, commonImplicits)
+					|| ownLinesKo(toKo(picker.ownLines(v.index).map((l) => l.text))),
 				implicits: set.implicits,
 				implicitsKo,
 				explicits: set.explicits,

@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { showLinks } from "./statDescriptions.mjs";
+import { isDevText, showLinks } from "./statDescriptions.mjs";
 
 test("게임 링크 표기를 보이는 글자로 바꾸고 개발 표식 · 여러 낱말 대괄호는 남긴다", () => {
 	assert.equal(showLinks("[PlayerItemRarity|아이템 희귀도] +30%"), "아이템 희귀도 +30%");
 	assert.equal(showLinks("15% chance to [Blind] Enemies"), "15% chance to Blind Enemies");
 	assert.equal(showLinks("[DNT] [UNUSED] [Vial of Fate]"), "[DNT] [UNUSED] [Vial of Fate]");
 	assert.deepEqual(showLinks({ id: 1, stats: ["[Poison|중독]"], none: null }), { id: 1, stats: ["중독"], none: null });
+});
+
+test("개발용 글만 가려낸다", () => {
+	for (const text of ["[DNT] Supports bla", "DNT-UNUSED Break Armour", "DNT Maximum 15 Mushrooms", "[DNT-UNUSED] x"]) assert.equal(isDevText(text), true, text);
+	for (const text of ["Supports Skills", "", null, "DNTX 1"]) assert.equal(isDevText(text), false, String(text));
 });

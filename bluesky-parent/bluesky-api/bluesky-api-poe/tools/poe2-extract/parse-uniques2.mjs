@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR, FILES_DIR, WORK_DIR, loadConfig, loadTable, writeJson } from "./paths.mjs";
 import { createModTranslator } from "../poe-extract/statDescriptions.mjs";
-import { createVariantPicker, groupSelectionOf, selectorsOf } from "../poe-extract/pob-variants.mjs";
+import { createVariantPicker, ownLinesKo, groupSelectionOf, selectorsOf } from "../poe-extract/pob-variants.mjs";
 import { createTradeLineKo } from "../poe-extract/trade-lines.mjs";
 import { createKeywordIndex, loadKeywords, pobItemTypes } from "./common2.mjs";
 
@@ -702,7 +702,7 @@ function parseBlock(block, category) {
 		// 이름을 못 지은 변형은 그 변형만의 한국어 줄로(C80) — 공통 줄은 모든 변형의 옵션 교집합
 		if (variants) {
 			const common = variants.map((v) => new Set(v.explicits)).reduce((a, b) => new Set([...a].filter((x) => b.has(x))));
-			for (const v of variants) if (!v.nameKo) v.nameKo = distinctLinesKo(v.explicits, v.explicitsKo, common);
+			for (const v of variants) if (!v.nameKo) v.nameKo = distinctLinesKo(v.explicits, v.explicitsKo, common) || ownLinesKo(toKo(picker.ownLines(v.index).map((l) => l.text)));
 		}
 	}
 	const defaultIndexes = grouped ? [...defaultGroupSel.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v) : [...defaultActive];
