@@ -74,6 +74,39 @@
 	boolean hasChanges = hasComparison && dividendChangeContributors != null && !dividendChangeContributors.isEmpty();
 }
 
+	<%-- 전기 대비 카드가 없으면 짧은 월평균 카드에 담는다 - 첫 카드에 두면 옆 카드의 아래 절반이 비었다(2026-12-24). --%>
+	!{gg.jte.Content windowSplit = @`
+				<%-- 월중/월말 배당 구분(세후): 종목 태그(월중배당/월말배당) 기준. 태그 없는 종목은 기타. --%>
+				@if(hasWindowSplit)
+				<div class="mt-2 pt-2 border-t border-base-200 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+					<%-- 무엇으로 가르는지 밝힌다. 2026-09-12 까지 이 세 항목에는 title 도 aria-label 도 없었고
+						 화면 어디에도 근거가 없었다(실측: 본문 전체에 "태그" 라는 말이 필터 드롭다운 말고는 없다).
+						 "기타 N원 3건" 만 보고는 그것이 월중도 월말도 아닌 무엇인지 알 수 없다. --%>
+					<span data-window-basis>@template._components.ui.infoTip(desc = windowBasisLabel)</span>
+					<span class="inline-flex items-baseline gap-1">
+						<span class="inline-block w-1.5 h-1.5 rounded-full bg-info"></span>
+						<span class="text-base-content/60">${midMonthLabel}</span>
+						<span class="font-semibold text-base-content/80 amount-value">₩${decimalFormat.format(midMonthNetAmount)}</span>
+						<span class="text-base-content/60 whitespace-nowrap">${windowCount.apply(midMonthCount)}</span>
+					</span>
+					<span class="inline-flex items-baseline gap-1">
+						<span class="inline-block w-1.5 h-1.5 rounded-full bg-secondary"></span>
+						<span class="text-base-content/60">${monthEndLabel}</span>
+						<span class="font-semibold text-base-content/80 amount-value">₩${decimalFormat.format(monthEndNetAmount)}</span>
+						<span class="text-base-content/60 whitespace-nowrap">${windowCount.apply(monthEndCount)}</span>
+					</span>
+					@if(otherWindowCount > 0)
+					<span class="inline-flex items-baseline gap-1">
+						<span class="inline-block w-1.5 h-1.5 rounded-full bg-base-content/25"></span>
+						<span class="text-base-content/60">${otherWindowLabel}</span>
+						<span class="font-semibold text-base-content/80 amount-value">₩${decimalFormat.format(otherWindowNetAmount)}</span>
+						<span class="text-base-content/60 whitespace-nowrap">${windowCount.apply(otherWindowCount)}</span>
+					</span>
+					@endif
+				</div>
+				@endif
+	`;}
+
 	<%-- 넓은 화면은 요약 카드 옆에 변동 요인 표 - 따로 한 줄씩이면 카드 둘은 반이 비고 표는 이름과 금액이 900px 벌어졌다(2026-12-23). --%>
 	<div class="${hasChanges ? "2xl:grid 2xl:grid-cols-2 2xl:gap-x-4" : ""}">
 	<%-- Row 1: Summary Cards — 전기 대비가 불가능하면 카드를 빼고 2열로 렌더한다 --%>
@@ -111,35 +144,7 @@
 					${deductionLabel} = ${taxLabel} <span class="amount-value">₩${decimalFormat.format(safeAllTax)}</span>
 					+ ${deductionOtherLabel} <span class="amount-value">₩${decimalFormat.format(allOtherDeduction)}</span>@template._components.ui.srExact(text = calcNoteLabel, visible = decimalFormat.format(allOtherDeduction))
 				</div>
-				<%-- 월중/월말 배당 구분(세후): 종목 태그(월중배당/월말배당) 기준. 태그 없는 종목은 기타. --%>
-				@if(hasWindowSplit)
-				<div class="mt-2 pt-2 border-t border-base-200 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-					<%-- 무엇으로 가르는지 밝힌다. 2026-09-12 까지 이 세 항목에는 title 도 aria-label 도 없었고
-						 화면 어디에도 근거가 없었다(실측: 본문 전체에 "태그" 라는 말이 필터 드롭다운 말고는 없다).
-						 "기타 N원 3건" 만 보고는 그것이 월중도 월말도 아닌 무엇인지 알 수 없다. --%>
-					<span data-window-basis>@template._components.ui.infoTip(desc = windowBasisLabel)</span>
-					<span class="inline-flex items-baseline gap-1">
-						<span class="inline-block w-1.5 h-1.5 rounded-full bg-info"></span>
-						<span class="text-base-content/60">${midMonthLabel}</span>
-						<span class="font-semibold text-base-content/80 amount-value">₩${decimalFormat.format(midMonthNetAmount)}</span>
-						<span class="text-base-content/60 whitespace-nowrap">${windowCount.apply(midMonthCount)}</span>
-					</span>
-					<span class="inline-flex items-baseline gap-1">
-						<span class="inline-block w-1.5 h-1.5 rounded-full bg-secondary"></span>
-						<span class="text-base-content/60">${monthEndLabel}</span>
-						<span class="font-semibold text-base-content/80 amount-value">₩${decimalFormat.format(monthEndNetAmount)}</span>
-						<span class="text-base-content/60 whitespace-nowrap">${windowCount.apply(monthEndCount)}</span>
-					</span>
-					@if(otherWindowCount > 0)
-					<span class="inline-flex items-baseline gap-1">
-						<span class="inline-block w-1.5 h-1.5 rounded-full bg-base-content/25"></span>
-						<span class="text-base-content/60">${otherWindowLabel}</span>
-						<span class="font-semibold text-base-content/80 amount-value">₩${decimalFormat.format(otherWindowNetAmount)}</span>
-						<span class="text-base-content/60 whitespace-nowrap">${windowCount.apply(otherWindowCount)}</span>
-					</span>
-					@endif
-				</div>
-				@endif
+				@if(hasComparison)${windowSplit}@endif
 		`)
 
 		<%-- Card 2: 전기 대비 --%>
@@ -174,6 +179,7 @@
 				<div class="text-xs text-base-content/60 mb-1">${monthlyAverageLabel}</div>
 				<div class="text-xl font-semibold"><span id="avgAmountDisplay" class="amount-value">-</span></div>
 				<div class="text-xs text-base-content/60 mt-1" id="avgAmountDesc"></div>
+				@if(!hasComparison)${windowSplit}@endif
 		`)
 
 	</div>

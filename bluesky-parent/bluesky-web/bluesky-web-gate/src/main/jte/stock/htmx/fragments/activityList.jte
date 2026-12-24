@@ -144,7 +144,7 @@
 	<%-- Summary Cards --%>
 	<%-- 자동 검사가 짚을 자리를 준다(달 카드 · 달력 항목과 같은 관례). 이 카드의 "건" 은 묶인 줄 수를 센 적이 있다. --%>
 	<%-- 매매 내역 카드와 같이 화면이 아니라 자리 폭으로 세 칸을 정한다(2026-12-24 실측 640px: 큰 금액이 숫자 중간에서 끊겼다) --%>
-	<div class="@container mb-4"><div class="grid grid-cols-1 @3xl:grid-cols-3 gap-3" data-activity-summary="true">
+	<div class="@container mb-4"><div class="summary-cards" data-activity-summary="true">
 
 		<%-- Card 1: 매매 현황 --%>
 		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`

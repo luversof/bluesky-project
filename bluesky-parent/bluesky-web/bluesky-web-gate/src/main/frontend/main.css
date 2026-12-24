@@ -938,6 +938,16 @@ header.navbar *, .page-section-nav * { scroll-margin-top: calc(-1 * var(--sticky
 	background-color: var(--color-base-100);
 	box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
 }
+/* 요약 카드 셋: 자리 폭(@container)에 따라 한 칸 -> 첫 카드 한 줄 + 둘 -> 세 칸. */
+.summary-cards { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 32rem) {
+	.summary-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.summary-cards > :first-child { grid-column: 1 / -1; }
+}
+@container (min-width: 48rem) {
+	.summary-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.summary-cards > :first-child { grid-column: auto; }
+}
 .filter-grid { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
 /* 실측 2026-09-10(qa/ag-join.cjs, 320px): date 입력은 고유 폭 125px(텍스트 간격 덧입히면 141px)이라 둘을 나란히 두면 트랙이
    253~285px 로 자라 자산성장 필터(details 안, 214px)가 문서를 18px 넘겼다. 360px 미만에선 시작/종료일을 세로로 잇는다. */

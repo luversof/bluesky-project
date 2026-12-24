@@ -61,9 +61,7 @@ class NumberStaysWholeTest {
                 Files.readString(
                     Path.of("src/main/jte/stock/htmx/fragments/trade/tradeSummaryCards.jte"),
                     StandardCharsets.UTF_8)))
-        .contains(
-            squash(
-                "<div class=\"@container mb-4\"><div class=\"grid grid-cols-1 @3xl:grid-cols-3 gap-3\">"));
+        .contains(squash("<div class=\"@container mb-4\"><div class=\"summary-cards\">"));
     assertThat(
             Files.readString(
                 Path.of("src/main/jte/stock/htmx/tradeHistory.jte"), StandardCharsets.UTF_8))
