@@ -304,6 +304,17 @@ public class StockAnalysisViewController {
         : predictions.stream().filter(p -> slot.equals(p.slot())).toList();
   }
 
+  /**
+   * 화면에 적는 분석 시각. 장전가 뒤 재분석은 다음 거래일 장전가를 보는데 저장된 시각은 기준일 다음 날 08:30 이라, 금요일 기준이면 장이 없는 토요일로 보였다. 다음
+   * 거래일 08:30 으로 적는다.
+   */
+  public static Instant shownAt(RecentPrediction p) {
+    if (p.replay() == null || p.createdDate() == null || !"PREMARKET".equals(p.slot())) {
+      return p.createdDate();
+    }
+    return KrxTradingDays.plusTradingDays(p.baseDate(), 1).atTime(8, 30).atZone(KST).toInstant();
+  }
+
   public record SlotHits(String slot, DailyHits hits) {}
 
   /** 버전 하나의 시점별 적중(사용자 결정 2026-11-27: 언제 돌린 예측이 얼마나 맞나). 채점된 날이 없는 시점은 뺀다. */
@@ -371,7 +382,7 @@ public class StockAnalysisViewController {
               RecentPrediction first = run.get(0);
               return new UpcomingRun(
                   run.stream()
-                      .map(RecentPrediction::createdDate)
+                      .map(StockAnalysisViewController::shownAt)
                       .filter(Objects::nonNull)
                       .max(Comparator.naturalOrder())
                       .orElse(null),

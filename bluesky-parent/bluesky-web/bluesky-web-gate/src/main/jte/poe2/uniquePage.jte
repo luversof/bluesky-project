@@ -91,7 +91,7 @@
 									<tr><td class="text-base-content/60">${MessageUtil.getMessage("poe.gems.detail.required.level")}</td><td>${item.requiredLevel()}</td></tr>
 								@endif
 								@if(item.league() != null && !item.league().isBlank())
-									<tr><td class="text-base-content/60">${MessageUtil.getMessage("poe.uniques.info.league")}</td><td>${item.league()}</td></tr>
+									<tr><td class="text-base-content/60">${MessageUtil.getMessage("poe.uniques.info.league")}</td><td>${net.luversof.web.gate.poe.PoeLeagues.name(item.league())}</td></tr>
 								@endif
 								<%-- 획득 가능 여부(10-30 R12 — PoE1 고유 상세와 같은 줄) --%>
 								@if(Boolean.TRUE.equals(item.legacy()))

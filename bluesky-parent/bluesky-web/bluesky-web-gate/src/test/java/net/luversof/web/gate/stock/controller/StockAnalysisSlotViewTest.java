@@ -82,6 +82,22 @@ class StockAnalysisSlotViewTest {
   }
 
   @Test
+  void 장전가_뒤_재분석의_시각은_장전가가_나온_다음_거래일로_적는다() {
+    String saturday = "2026-12-11T23:30:00Z";
+    assertThat(
+            StockAnalysisViewController.shownAt(
+                pred("2026-12-11", 1, "재분석 v10", saturday, 1, null, null, "PREMARKET")))
+        .as("금요일 기준이면 토요일이 아니라 월요일 08:30")
+        .isEqualTo(Instant.parse("2026-12-13T23:30:00Z"));
+    for (var asStored :
+        List.of(
+            pred("2026-12-11", 1, null, "2026-12-13T23:39:00Z", 1, null, null, "PREMARKET"),
+            pred("2026-12-11", 1, "재분석 v10", "2026-12-11T20:00:00Z", 1, null, null, "NIGHT"))) {
+      assertThat(StockAnalysisViewController.shownAt(asStored)).isEqualTo(asStored.createdDate());
+    }
+  }
+
+  @Test
   void 시점을_고르면_그_시점_회차만_all_이면_전부() {
     assertThat(StockAnalysisViewController.ofSlot(PREDS, "CLOSE")).hasSize(3);
     assertThat(StockAnalysisViewController.ofSlot(PREDS, "all")).hasSize(PREDS.size());
