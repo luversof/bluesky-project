@@ -66,7 +66,7 @@
 			@endif
 			<%-- 신청해야만 기준 아래인 해(2026-12-25): 맨 아래 "신청 기준입니다" 한 줄로는 할 일이 있다는 것을 알 수 없었다. --%>
 			@if(view.exceededIfNotSeparated())
-				<p class="mt-2 text-xs" data-financial-income-must-separate data-amount-scope><span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content">${StockViewSupport.msg("stock.dividend.financial.income.must.separate", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.ytdIfNotSeparated())), String.valueOf(view.year() + 1))}</span> <a href="/stock/dividend/tax?taxYear=${view.year()}" class="link link-hover">${MessageUtil.getMessage("stock.dividend.financial.income.must.separate.link")}</a></p>
+				<p class="mt-2 text-xs" data-financial-income-must-separate><span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content" data-amount-scope>${StockViewSupport.msg("stock.dividend.financial.income.must.separate", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.ytdIfNotSeparated())), String.valueOf(view.year() + 1))}</span> <a href="/stock/dividend/tax?taxYear=${view.year()}" class="link link-hover">${MessageUtil.getMessage("stock.dividend.financial.income.must.separate.link")}</a></p>
 			@endif
 		</div>
 

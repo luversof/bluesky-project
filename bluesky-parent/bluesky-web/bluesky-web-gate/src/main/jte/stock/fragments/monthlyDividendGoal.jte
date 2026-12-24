@@ -33,7 +33,7 @@
 		</form>
 		@if(goal != null)
 			@if(goal.reached())
-				<p class="mt-3 text-sm" data-monthly-goal-reached>${StockViewSupport.msg("stock.simulator.monthly.goal.reached", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.goalMonthly())))}</p>
+				<p class="mt-3 text-sm" data-monthly-goal-reached data-amount-scope>${StockViewSupport.msg("stock.simulator.monthly.goal.reached", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.goalMonthly())))}</p>
 			@else
 				<%-- 계산 흐름대로: 모자란 월배당 → 한 번에 더 살 금액 → 매달 적립하면 걸리는 기간. --%>
 				<dl class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3" data-monthly-goal-result>
@@ -46,10 +46,10 @@
 						<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-monthly-goal-additional>${goal.additionalCapital() != null ? StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.additionalCapital())) : "-"}</dd>
 					</div>
 					<div class="min-w-0 rounded-field bg-base-200/60 p-3">
-						<dt class="text-xs text-base-content/60">${StockViewSupport.msg("stock.simulator.monthly.goal.months", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.monthlyContribution())))}</dt>
+						<dt class="text-xs text-base-content/60" data-amount-scope>${StockViewSupport.msg("stock.simulator.monthly.goal.months", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.monthlyContribution())))}</dt>
 						@if(goal.monthsToGoal() != null)
 							<dd class="mt-1 tabular-nums text-lg font-semibold" data-monthly-goal-months="${goal.monthsToGoal()}">${StockViewSupport.msg("stock.simulator.monthly.goal.duration", String.valueOf(goal.years()), String.valueOf(goal.remainderMonths()))}</dd>
-							<dd class="mt-0.5 text-2xs text-base-content/60 wrap-anywhere" data-monthly-goal-at>${StockViewSupport.msg("stock.simulator.monthly.goal.at", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.capitalAtGoal())), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.contributedAtGoal())))}</dd>
+							<dd class="mt-0.5 text-2xs text-base-content/60 wrap-anywhere" data-monthly-goal-at data-amount-scope>${StockViewSupport.msg("stock.simulator.monthly.goal.at", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.capitalAtGoal())), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(goal.contributedAtGoal())))}</dd>
 						@else
 							<dd class="mt-1 text-sm" data-monthly-goal-months="none">${MessageUtil.getMessage("stock.simulator.monthly.goal.never")}</dd>
 						@endif

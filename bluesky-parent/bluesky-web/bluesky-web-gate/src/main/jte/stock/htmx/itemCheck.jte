@@ -29,7 +29,7 @@
 			@if(check.sinceBuy() != null)
 				<div class="flex flex-wrap gap-x-1.5">
 					<dt class="text-base-content/60">${MessageUtil.getMessage("stock.etf.check.sinceBuy")}</dt>
-					<dd><span class="font-semibold ${StockFormatUtil.amountTone(check.sinceBuy())}">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(check.sinceBuy()))}</span> <span class="text-base-content/60">(${StockIndexComparisonLabelUtil.ofPaid(check.sinceBuy(), check.item().money().paid())})</span></dd>
+					<dd><span class="font-semibold amount-value ${StockFormatUtil.amountTone(check.sinceBuy())}">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(check.sinceBuy()))}</span> <span class="text-base-content/60">(${StockIndexComparisonLabelUtil.ofPaid(check.sinceBuy(), check.item().money().paid())})</span></dd>
 				</div>
 			@endif
 			@if(check.rank() > 0)
