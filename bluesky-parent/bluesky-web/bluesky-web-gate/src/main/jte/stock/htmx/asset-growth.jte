@@ -266,7 +266,9 @@
 
 					 탭은 내용이 있는 것만 낸다 - 표마다 안 그리는 조건이 달라서(구간이 하나뿐이거나,
 					 그 해에 아무 일도 없었거나) 빈 탭이 생기면 눌렀을 때 아무것도 안 나온다.
-					 조건은 각 조각의 것과 같아야 하며, 어긋나면 아래 렌더 검사가 잡는다. --%>
+					 조건은 각 조각의 것과 같아야 하며, 어긋나면 아래 렌더 검사가 잡는다.
+
+					 월별 표를 못 내는 기간('전체' 등 3년 초과)이면 안내문뿐인 월별 탭 대신 연도별 탭을 먼저 연다. --%>
 				!{
 					boolean hasBreakdownPanel = (periodBreakdown != null && periodBreakdown.size() > 1)
 							|| (periodBreakdownNote != null && !periodBreakdownNote.isEmpty());
@@ -280,7 +282,7 @@
 
 				@if(panelCount > 1)
 					<%-- 탭이 하나뿐이면 고를 것이 없어 자리만 차지한다. --%>
-					<div role="tablist" class="tabs tabs-scroll tabs-box w-full bg-base-200/70 p-1 mb-4" data-panel-tab-group="assetGrowthTables" data-page-section="${MessageUtil.getMessage("stock.asset.growth.tables.section")}">
+					<div role="tablist" class="tabs tabs-scroll tabs-box w-full bg-base-200/70 p-1 mb-4" data-panel-tab-group="assetGrowthTables" data-panel-tab-default="${hasYearlyPanel && (periodBreakdown == null || periodBreakdown.size() <= 1) ? "yearly" : null}" data-page-section="${MessageUtil.getMessage("stock.asset.growth.tables.section")}">
 						@if(hasBreakdownPanel)
 							<a role="tab" data-panel-tab="breakdown" aria-controls="assetGrowthPanel-breakdown" class="tab flex-1 cursor-pointer text-base-content/60 hover:text-base-content" tabindex="0">${MessageUtil.getMessage("stock.asset.growth.monthly.title")}</a>
 						@endif

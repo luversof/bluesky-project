@@ -190,4 +190,18 @@ class YearlySummaryGapRenderTest {
         .doesNotContain("data-yearly-total")
         .doesNotContain(MessageUtil.getMessage("stock.asset.growth.total.row"));
   }
+
+  /** 휴대폰 폭에서는 원금 변동 · 기말 평가액 열을 접고 손익 아래에 적는다 - 투자 수익률이 화면 밖이었다. */
+  @Test
+  void 좁은_화면은_접은_두_열을_손익_아래에_적는다() {
+    String html =
+        render(
+            List.of(
+                yearWith(2026, "12000000", "300000", "500000", 20.0d),
+                yearWith(2025, "9000000", "-100000", "300000", -10.0d)));
+
+    assertThat(html.split("data-narrow-parts", -1)).as("두 해와 전체 기간 줄").hasSize(3 + 1);
+    assertThat(html.split("hidden sm:table-cell", -1)).as("제목 · 두 해 · 전체 줄의 두 열씩").hasSize(8 + 1);
+    assertThat(html).contains(">+50만<").contains(">1,200만<").contains(">+80만<");
+  }
 }

@@ -25,6 +25,7 @@
 	String periodLabel = MessageUtil.getMessage("stock.item.detail.breakdown.col.period");
 	String profitLabel = MessageUtil.getMessage("stock.item.detail.breakdown.col.profit");
 	String unrealizedDeltaLabel = MessageUtil.getMessage("stock.item.detail.breakdown.col.unrealized.delta");
+	String evaluationShortLabel = MessageUtil.getMessage("stock.asset.status.cell.breakdown.evaluation");
 	String realizedDividendLabel = MessageUtil.getMessage("stock.item.detail.breakdown.col.realized.dividend");
 	String returnLabel = MessageUtil.getMessage("stock.item.detail.breakdown.col.return");
 	String returnBasisNote = MessageUtil.getMessage("stock.item.detail.breakdown.return.basis");
@@ -98,7 +99,7 @@
 								</td>
 								<td class="text-right tabular-nums">
 									<span class="amount-value font-semibold ${StockFormatUtil.amountTone(profit)}">${profit.signum() == 0 ? "" : (profitUp ? "+" : "-")}&#8361;${amountFormat.format(profit.abs())}</span>
-									@template.stock.htmx.fragments.components.profitPartsNarrow(unrealizedDelta = unrealizedDelta, realizedAndDividend = realizedAndDividend)
+									@template.stock.htmx.fragments.components.narrowCellParts(firstLabel = evaluationShortLabel, firstText = StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(unrealizedDelta)), secondLabel = realizedDividendLabel, secondText = StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(realizedAndDividend)))
 								</td>
 								<td class="text-right tabular-nums" aria-label="${rate == null ? rateNoneTitle : null}">
 									@if(rate != null)
@@ -124,7 +125,7 @@
 							<th scope="row">${totalLabel}</th>
 							<td class="text-right tabular-nums hidden sm:table-cell"><span class="amount-value ${StockFormatUtil.amountTone(totals.unrealizedDelta())}">${totals.unrealizedDelta().signum() == 0 ? "" : (totalDeltaUp ? "+" : "-")}&#8361;${amountFormat.format(totals.unrealizedDelta().abs())}</span></td>
 							<td class="text-right tabular-nums hidden sm:table-cell"><span class="amount-value ${StockFormatUtil.amountTone(totals.realizedAndDividend())}">${totals.realizedAndDividend().signum() == 0 ? "" : (totalIncomeUp ? "+" : "-")}&#8361;${amountFormat.format(totals.realizedAndDividend().abs())}</span></td>
-							<td class="text-right tabular-nums"><span class="amount-value ${StockFormatUtil.amountTone(totals.profit())}">${totals.profit().signum() == 0 ? "" : (totalProfitUp ? "+" : "-")}&#8361;${amountFormat.format(totals.profit().abs())}</span>@template.stock.htmx.fragments.components.profitPartsNarrow(unrealizedDelta = totals.unrealizedDelta(), realizedAndDividend = totals.realizedAndDividend())</td>
+							<td class="text-right tabular-nums"><span class="amount-value ${StockFormatUtil.amountTone(totals.profit())}">${totals.profit().signum() == 0 ? "" : (totalProfitUp ? "+" : "-")}&#8361;${amountFormat.format(totals.profit().abs())}</span>@template.stock.htmx.fragments.components.narrowCellParts(firstLabel = evaluationShortLabel, firstText = StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(totals.unrealizedDelta())), secondLabel = realizedDividendLabel, secondText = StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(totals.realizedAndDividend())))</td>
 							<td class="text-right tabular-nums" aria-label="${totals.chainedReturnPct() == null ? rateNoneTitle : null}">
 								@if(totals.chainedReturnPct() != null)
 									<span class="${StockFormatUtil.rateTone(totals.chainedReturnPct(), 2)}">${StockFormatUtil.signedPct(totals.chainedReturnPct(), 2)}</span>

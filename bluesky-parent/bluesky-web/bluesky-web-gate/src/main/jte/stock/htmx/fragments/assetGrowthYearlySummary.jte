@@ -34,14 +34,14 @@
 				<p class="text-xs text-base-content/60">${description}</p>
 			</div>
 			<div class="overflow-x-auto">
-				<table class="table data-table" aria-label="${title}">
+				<table class="table data-table phone-tight" aria-label="${title}">
 					<%-- 열은 계산 흐름대로 원금 변동 · 손익 · 기말 평가액(= 전년 기말 + 원금 변동 + 손익) · 투자 수익률(2026-10-28 - 예전엔 수익률 · 손익 · 원금 변동 · 기말). --%>
 					<thead>
 						<tr>
 							<th scope="col">${yearLabel}</th>
-							@template._components.ui.numberHeader(label = principalLabel, tip = MessageUtil.getMessage("stock.asset.growth.yearly.tip.principal"))
+							@template._components.ui.numberHeader(label = principalLabel, tip = MessageUtil.getMessage("stock.asset.growth.yearly.tip.principal"), cssClass = "hidden sm:table-cell")
 							@template._components.ui.numberHeader(label = profitLabel, tip = MessageUtil.getMessage("stock.asset.growth.summary.period.profit.desc"))
-							@template._components.ui.numberHeader(label = closingLabel, tip = MessageUtil.getMessage("stock.asset.growth.yearly.tip.closing"))
+							@template._components.ui.numberHeader(label = closingLabel, tip = MessageUtil.getMessage("stock.asset.growth.yearly.tip.closing"), cssClass = "hidden sm:table-cell")
 							@template._components.ui.numberHeader(label = twrLabel, tip = MessageUtil.getMessage("stock.asset.growth.summary.twr.desc"))
 						</tr>
 					</thead>
@@ -70,7 +70,7 @@
 								String principalNoneTitle = principal == null ? noValueTitle : zeroAmountTitle;
 							}
 							<tr>
-								<th scope="row" class="font-medium">
+								<th scope="row" class="min-w-20 break-keep font-medium">
 									${String.valueOf(row.year())}
 									@if(!row.fullYear() && row.fromDate() != null && row.toDate() != null)
 										<%-- 조회 기간에 잘린 해. 구간을 밝히지 않으면 그 해 전체 성과로 오해한다. --%>
@@ -79,7 +79,7 @@
 										</div>
 									@endif
 								</th>
-								<td class="text-right tabular-nums">
+								<td class="text-right tabular-nums hidden sm:table-cell">
 									@if(principal != null && principal.signum() != 0)
 										<span class="amount-value text-base-content/60">${principal.signum() == 0 ? "" : (principalUp ? "+" : "-")}₩${amountFormat.format(principal.abs())}</span>
 									@else
@@ -89,11 +89,12 @@
 								<td class="text-right tabular-nums">
 									@if(profit != null)
 										<span class="amount-value ${StockFormatUtil.amountTone(profit)}">${profit.signum() == 0 ? "" : (profitUp ? "+" : "-")}₩${amountFormat.format(profit.abs())}</span>
+										@template.stock.htmx.fragments.components.narrowCellParts(firstLabel = principalLabel, firstText = principal == null ? "-" : StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(principal)), secondLabel = closingLabel, secondText = closing == null ? "-" : StockFormatUtil.compactKrw(StockFormatUtil.displayWon(closing)))
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${noValueTitle}">-</span><span class="sr-only">${noValueTitle}</span>
 									@endif
 								</td>
-								<td class="text-right tabular-nums">
+								<td class="text-right tabular-nums hidden sm:table-cell">
 									@if(closing != null)
 										<span class="amount-value text-base-content/70">₩${amountFormat.format(closing)}</span>
 									@else
@@ -124,15 +125,15 @@
 						<tfoot>
 							<tr class="border-t-2 border-base-content/20 font-semibold" data-yearly-total>
 								<th scope="row">${totalLabel}</th>
-								<td class="text-right tabular-nums">
+								<td class="text-right tabular-nums hidden sm:table-cell">
 									@if(totals.principalDelta().signum() != 0)
 										<span class="amount-value text-base-content/60">${totals.principalDelta().signum() == 0 ? "" : (totalPrincipalUp ? "+" : "-")}₩${amountFormat.format(totals.principalDelta().abs())}</span>
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>
 									@endif
 								</td>
-								<td class="text-right tabular-nums"><span class="amount-value ${StockFormatUtil.amountTone(totals.profit())}">${totals.profit().signum() == 0 ? "" : (totalProfitUp ? "+" : "-")}₩${amountFormat.format(totals.profit().abs())}</span></td>
-								<td class="text-right tabular-nums">
+								<td class="text-right tabular-nums"><span class="amount-value ${StockFormatUtil.amountTone(totals.profit())}">${totals.profit().signum() == 0 ? "" : (totalProfitUp ? "+" : "-")}₩${amountFormat.format(totals.profit().abs())}</span>@template.stock.htmx.fragments.components.narrowCellParts(firstLabel = principalLabel, firstText = StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(totals.principalDelta())), secondLabel = closingLabel, secondText = latestClosing == null ? "-" : StockFormatUtil.compactKrw(StockFormatUtil.displayWon(latestClosing)))</td>
+								<td class="text-right tabular-nums hidden sm:table-cell">
 									@if(latestClosing != null)
 										<span class="amount-value text-base-content/70">₩${amountFormat.format(latestClosing)}</span>
 									@else

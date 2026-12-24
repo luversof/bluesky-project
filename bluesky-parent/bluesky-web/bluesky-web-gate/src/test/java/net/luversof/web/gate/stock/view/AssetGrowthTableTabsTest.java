@@ -119,4 +119,12 @@ class AssetGrowthTableTabsTest {
     assertThat(script)
         .contains("preferred && names.indexOf(preferred) >= 0 ? preferred : names[0]");
   }
+
+  /** '전체' 처럼 월별 표를 못 내는 기간이면 안내문뿐인 월별 탭 대신 연도별 탭이 먼저 열려야 한다. */
+  @Test
+  void 월별_표가_없으면_연도별_탭을_먼저_연다() throws IOException {
+    assertThat(read(PAGE))
+        .contains(
+            "data-panel-tab-default=\"${hasYearlyPanel && (periodBreakdown == null || periodBreakdown.size() <= 1) ? \"yearly\" : null}\"");
+  }
 }
