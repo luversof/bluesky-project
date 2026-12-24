@@ -56,17 +56,19 @@ class NumberStaysWholeTest {
   /** 매매 요약 카드(자산 성장 · 매매 화면): 1280px · 글꼴 200% 에서 sm:grid-cols-3 가 세 칸으로 눌러 금액이 갈렸다. */
   @Test
   void 매매_요약_카드는_자리_폭으로_세_칸을_정한다() throws IOException {
-    for (String path :
-        java.util.List.of(
-            "src/main/jte/stock/htmx/tradeHistory.jte",
-            "src/main/jte/stock/htmx/fragments/trade/tradeSummaryCards.jte")) {
-      assertThat(squash(Files.readString(Path.of(path), StandardCharsets.UTF_8)))
-          .as(path)
-          .contains(
-              squash(
-                  "<div class=\"@container mb-4\"><div class=\"grid grid-cols-1 @3xl:grid-cols-3 gap-3\">"))
-          .doesNotContain(squash("sm:grid-cols-3 gap-3 mb-4"));
-    }
+    assertThat(
+            squash(
+                Files.readString(
+                    Path.of("src/main/jte/stock/htmx/fragments/trade/tradeSummaryCards.jte"),
+                    StandardCharsets.UTF_8)))
+        .contains(
+            squash(
+                "<div class=\"@container mb-4\"><div class=\"grid grid-cols-1 @3xl:grid-cols-3 gap-3\">"));
+    assertThat(
+            Files.readString(
+                Path.of("src/main/jte/stock/htmx/tradeHistory.jte"), StandardCharsets.UTF_8))
+        .as("자산 성장도 같은 카드 조각을 쓴다")
+        .contains("fragments.trade.tradeSummaryCards(");
   }
 
   @Test

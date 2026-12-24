@@ -41,18 +41,18 @@ class TradeCountLabelTest {
         Files.readString(
             Path.of("src/main/jte/stock/htmx/tradeHistory.jte"), StandardCharsets.UTF_8);
     assertThat(flatten(template))
-        .contains(
-            "${MessageUtil.getMessage(\"stock.activity.label.trade\")} ${countMessage.apply(totalItems)}");
+        .as("매매 화면과 같은 카드 조각을 쓴다")
+        .contains("fragments.trade.tradeSummaryCards( ");
   }
 
   /** 매도 건수를 적는 자리는 그대로여야 한다 - 그쪽까지 총건수로 바꾸면 반대로 틀린다. */
   @Test
   void 실현손익_카드는_매도_건수를_그대로_적는다() throws IOException {
     String template =
-        Files.readString(
-            Path.of("src/main/jte/stock/htmx/fragments/trade/tradeSummaryCards.jte"),
-            StandardCharsets.UTF_8);
-    assertThat(flatten(template)).contains("${sellLabel} ${countMessage.apply(sellCount)}");
+        Files.readString(Path.of("src/main/jte/stock/htmx/tradeList.jte"), StandardCharsets.UTF_8);
+    assertThat(flatten(template))
+        .contains("sellCountLabel = sellLabel + ")
+        .contains("t.type() == TradeType.SELL");
   }
 
   @Test

@@ -1,14 +1,12 @@
 @import net.luversof.web.gate.stock.util.StockFormatUtil
-@import java.util.List
 @import java.math.BigDecimal
 @import java.text.DecimalFormat
-@import net.luversof.web.gate.stock.dto.response.TradeResponse
 @import io.github.luversof.boot.context.support.MessageUtil
 @import java.time.LocalDate
 @import java.util.function.Function
-@import net.luversof.web.gate.stock.constant.TradeType
 
-@param List<TradeResponse> allTradeList
+<%-- 실현 손익 카드 아래 "매도 N건". 자산 성장은 한 쪽만 센 값이면 "페이지 기준" 을 붙인다. --%>
+@param String sellCountLabel
 @param int totalItems
 @param BigDecimal totalAllBuyAmount
 @param BigDecimal totalAllSellAmount
@@ -54,8 +52,8 @@
 					<span class="text-xl font-semibold amount-value">&#8361;${decimalFormat.format(safeBuy)}</span>
 					<span class="text-xs text-base-content/60">${buyLabel}</span>
 				</div>
-				<div class="flex gap-4 text-xs text-base-content/60">
-					<span>${sellLabel} <span class="font-medium amount-value">&#8361;${decimalFormat.format(safeSell)}</span></span>
+				<div class="flex flex-wrap gap-x-4 text-xs text-base-content/60">
+					<span class="whitespace-nowrap">${sellLabel} <span class="font-medium amount-value">&#8361;${decimalFormat.format(safeSell)}</span></span>
 					<%-- 라벨을 붙인다. 이 수는 매수+매도 전체 건수인데 같은 줄 왼쪽이 "매도" 라, 라벨이 없으면
 						 매도 건수로 읽힌다 - 실측 2026-09-12(올해): 이 자리가 98건(매수 91 + 매도 7)인데
 						 바로 옆 실현손익 카드는 "매도 7건" 이라, 한 화면이 매도를 98건과 7건 둘로 말했다.
@@ -74,12 +72,7 @@
 				<div class="text-xl font-semibold ${StockFormatUtil.amountTone(safeRp)} amount-value">
 					${safeRp.signum() == 0 ? "" : (rpPositive ? "+" : "-")}&#8361;${decimalFormat.format(safeRp.abs())}
 				</div>
-				!{
-					long sellCount = allTradeList != null ? allTradeList.stream()
-						.filter(t -> t.type() == TradeType.SELL)
-						.count() : 0L;
-				}
-				<div class="text-xs text-base-content/60 mt-1">${sellLabel} ${countMessage.apply(sellCount)}</div>
+				<div class="text-xs text-base-content/60 mt-1">${sellCountLabel}</div>
 				<%-- 전기(직전 같은 길이 · 배당 내역 "전기 대비" 와 같은 구간) 실현 손익 - 이 기간 숫자만으로는 많은지 적은지 몰랐다(2026-10-28). --%>
 				@if(previousRealizedProfit != null && previousStartDate != null && previousEndDate != null)
 				<div class="text-xs text-base-content/60 mt-0.5" data-trade-previous-realized>${MessageUtil.getMessage("stock.dividend.summary.previous.period")} <span class="whitespace-nowrap date-whole">${previousStartDate.toString()}</span> ~ <span class="whitespace-nowrap date-whole">${previousEndDate.toString()}</span> <span class="whitespace-nowrap amount-value ${StockFormatUtil.displayWon(previousRealizedProfit) == 0 ? "" : (StockFormatUtil.displayWon(previousRealizedProfit) > 0 ? "text-profit" : "text-loss")}">${StockFormatUtil.displayWon(previousRealizedProfit) > 0 ? "+" : (StockFormatUtil.displayWon(previousRealizedProfit) < 0 ? "-" : "")}&#8361;${decimalFormat.format(previousRealizedProfit.abs())}</span></div>
@@ -93,9 +86,9 @@
 		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${tradingCostLabel}</div>
 				<div class="text-xl font-semibold amount-value">&#8361;${decimalFormat.format(safeFee.add(safeTax))}</div>
-				<div class="flex gap-4 text-xs text-base-content/60 mt-1">
-					<span>${feeLabel} <span class="font-medium text-base-content/70 amount-value">&#8361;${decimalFormat.format(safeFee)}</span></span>
-					<span>${tradingTaxLabel} <span class="font-medium text-base-content/70 amount-value">&#8361;${decimalFormat.format(safeTax)}</span></span>
+				<div class="flex flex-wrap gap-x-4 text-xs text-base-content/60 mt-1">
+					<span class="whitespace-nowrap">${feeLabel} <span class="font-medium text-base-content/70 amount-value">&#8361;${decimalFormat.format(safeFee)}</span></span>
+					<span class="whitespace-nowrap">${tradingTaxLabel} <span class="font-medium text-base-content/70 amount-value">&#8361;${decimalFormat.format(safeTax)}</span></span>
 				</div>
 		`)
 

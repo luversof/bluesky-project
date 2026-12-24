@@ -49,12 +49,6 @@ String noDataTitle = MessageUtil.getMessage("common.message.no.data");
 String safeFrom = from != null ? from : "";
 String safeTo = to != null ? to : "";
 String safeFilterQuery = tradeHistoryFilterQuery != null ? tradeHistoryFilterQuery : "";
-BigDecimal safeBuy = totalBuy != null ? totalBuy : BigDecimal.ZERO;
-BigDecimal safeSell = totalSell != null ? totalSell : BigDecimal.ZERO;
-BigDecimal safeRp = totalRealizedProfit != null ? totalRealizedProfit : BigDecimal.ZERO;
-BigDecimal safeFee = totalFee != null ? totalFee : BigDecimal.ZERO;
-BigDecimal safeTax = totalTax != null ? totalTax : BigDecimal.ZERO;
-boolean rpPositive = safeRp.compareTo(BigDecimal.ZERO) >= 0;
 // 이 카드의 금액(실현손익)은 기간 전체다. 건수도 같은 범위여야 한다 - 예전에는 현재 페이지의 행만 세어
 // 자산성장 화면이 "실현손익 +N · 매도 0건(페이지 기준)" 을 보여줬다(실측 2026-09-10).
 // 1페이지가 최근 매수로만 차 있으면 0 이 나온다. 매매 화면은 같은 카드를 "매도 55건" 으로 보여준다.
@@ -66,11 +60,9 @@ long sellCount = sellCountIsPeriod ? totalSellCount : pageSellCount;
 Function<Object, String> countMessage = value -> StockViewSupport.msg("common.count", value);
 String historyTitle = MessageUtil.getMessage("stock.page.trade.title");
 String noTradeInPeriodLabel = MessageUtil.getMessage("stock.trade.message.no.period.data");
-String periodStatusLabel = MessageUtil.getMessage("stock.trade.label.period.status");
 String buyLabel = MessageUtil.getMessage("stock.trade.label.buy");
 String sellLabel = MessageUtil.getMessage("stock.trade.label.sell");
 String realizedProfitLabel = MessageUtil.getMessage("stock.trade.label.realized.profit");
-String tradingCostLabel = MessageUtil.getMessage("stock.trade.label.trading.cost");
 String feeLabel = MessageUtil.getMessage("stock.trade.label.fee");
 String tradingTaxLabel = MessageUtil.getMessage("stock.trade.label.trading.tax");
 String dateLabel = MessageUtil.getMessage("common.label.date");
@@ -104,37 +96,22 @@ ${historyTitle}
      그래서 다음 행동(기간 넓히기)도 이 자리에 둔다. 공용 컴포넌트를 쓰면 아이콘 · 여백도 형제 화면과 같아진다. --%>
 @template._components.emptyState(message = noTradeInPeriodLabel, padding = "py-6", action = !safeFrom.isEmpty() || !safeTo.isEmpty() ? @`@template._components.ui.widenRangeButton()` : null)
 @else
-<%-- 세 칸은 화면 폭이 아니라 자리 폭(@3xl = 48rem, 글꼴을 키우면 같이 커진다)으로 정한다(2026-09-30 실측: 1280px · 글꼴 200% 에서
-     sm:grid-cols-3 가 세 칸으로 눌러 "1,500,470|,942" 처럼 금액이 갈렸다). 카드 금액은 15 글자까지 들어간다. --%>
-<div class="@container mb-4"><div class="grid grid-cols-1 @3xl:grid-cols-3 gap-3">
-@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
-<div class="text-xs text-base-content/60 mb-1">${periodStatusLabel}</div>
-<div class="flex flex-wrap items-baseline gap-1 mb-2">
-<span class="text-xl font-semibold amount-value">&#x20A9;${df.format(safeBuy)}</span>
-<span class="text-xs text-base-content/60">${buyLabel}</span>
-</div>
-<div class="flex gap-4 text-xs text-base-content/60">
-<span>${sellLabel} <span class="font-medium amount-value">&#x20A9;${df.format(safeSell)}</span></span>
-<%-- 매수+매도 전체 건수다. 라벨이 없으면 왼쪽의 "매도" 건수로 읽힌다(실측 2026-09-12: 98건 = 매수 91 + 매도 7). --%>
-<span class="ml-auto">${MessageUtil.getMessage("stock.activity.label.trade")} ${countMessage.apply(totalItems)}</span>
-</div>
-`)
-@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
-<div class="text-xs text-base-content/60 mb-1">${realizedProfitLabel}</div>
-<div class="text-xl font-semibold ${StockFormatUtil.amountTone(safeRp)} amount-value">
-${safeRp.signum() == 0 ? "" : (rpPositive ? "+" : "-")}&#x20A9;${df.format(safeRp.abs())}
-</div>
-<div class="text-xs text-base-content/60 mt-1">${sellCountPageLabel}</div>
-`)
-@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
-<div class="text-xs text-base-content/60 mb-1">${tradingCostLabel}</div>
-<div class="text-xl font-semibold amount-value">&#x20A9;${df.format(safeFee.add(safeTax))}</div>
-<div class="flex gap-4 text-xs text-base-content/60 mt-1">
-<span>${feeLabel} <span class="font-medium text-base-content/70 amount-value">&#x20A9;${df.format(safeFee)}</span></span>
-<span>${tradingTaxLabel} <span class="font-medium text-base-content/70 amount-value">&#x20A9;${df.format(safeTax)}</span></span>
-</div>
-`)
-</div></div>
+@template.stock.htmx.fragments.trade.tradeSummaryCards(
+	sellCountLabel = sellCountPageLabel,
+	totalItems = totalItems,
+	totalAllBuyAmount = totalBuy,
+	totalAllSellAmount = totalSell,
+	totalAllFee = totalFee,
+	totalAllTax = totalTax,
+	totalAllRealizedProfit = totalRealizedProfit,
+	decimalFormat = df,
+	countMessage = countMessage,
+	buyLabel = buyLabel,
+	sellLabel = sellLabel,
+	realizedProfitLabel = realizedProfitLabel,
+	feeLabel = feeLabel,
+	tradingTaxLabel = tradingTaxLabel
+)
 
 <div class="overflow-x-auto">
 <table class="table data-table w-full table-pin-rows pin-top-nav" aria-label="${historyTitle}">

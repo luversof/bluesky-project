@@ -157,7 +157,7 @@
 					@for(var item : comparison.items())
 						<tr>
 							<th scope="row" class="sticky left-0 z-1 min-w-26 bg-base-100 font-normal sm:min-w-40">
-								<div>${item.name()}</div>
+								<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>
 								<div class="text-xs text-base-content/60 max-sm:hidden">${String.join(", ", item.money().accountNames())}</div>
 							</th>
 							@template._components.ui.amountCell(value = item.money().profit(), signed = true, bold = true, note = ofPaid.apply(item.money().profit(), item.money().paid()))
@@ -232,7 +232,7 @@
 				`, rows = @`
 					@for(var item : comparison.items())
 						<tr>
-							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">${item.name()}</th>
+							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</th>
 							<td class="text-right tabular-nums">${perTen.apply(item.upCapturePct())}</td>
 							<td class="text-right tabular-nums">${perTen.apply(item.downCapturePct() == null ? null : item.downCapturePct().negate())}</td>
 							<td class="whitespace-nowrap text-right tabular-nums">
@@ -271,7 +271,7 @@
 							!{Long net = IndexComparisonViewSupport.netMonthlyOfHundredMillion(item);}
 							<tr>
 								<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">
-									<div>${item.name()}</div>
+									<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>
 									<div class="whitespace-nowrap text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.latest", item.latestPayoutDate().toString())}</div>
 								</th>
 								<td class="whitespace-nowrap text-right tabular-nums">

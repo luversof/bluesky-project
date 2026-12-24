@@ -5,6 +5,7 @@
 @import java.time.Instant
 @import java.time.ZoneId
 @import java.math.BigDecimal
+@import net.luversof.web.gate.stock.constant.TradeType
 @import net.luversof.web.gate.stock.dto.response.TradeResponse
 @import net.luversof.web.gate.stock.domain.Account
 @import net.luversof.web.gate.stock.domain.StockItem
@@ -159,7 +160,7 @@
 	)
 
 	@template.stock.htmx.fragments.trade.tradeSummaryCards(
-		allTradeList = allTradeList,
+		sellCountLabel = sellLabel + " " + countMessage.apply(allTradeList != null ? allTradeList.stream().filter(t -> t.type() == TradeType.SELL).count() : 0L),
 		totalItems = totalItems,
 		totalAllBuyAmount = totalAllBuyAmount,
 		totalAllSellAmount = totalAllSellAmount,
