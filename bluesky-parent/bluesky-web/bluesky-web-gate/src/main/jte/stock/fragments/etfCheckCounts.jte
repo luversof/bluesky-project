@@ -1,0 +1,20 @@
+@import io.github.luversof.boot.context.support.MessageUtil
+@import java.util.List
+@import net.luversof.web.gate.stock.service.EtfCheckSupport
+@import net.luversof.web.gate.stock.support.StockViewSupport
+@import net.luversof.web.gate.stock.util.StockEtfCheckLabelUtil
+
+<%-- 내 주식 점검의 결과별 종목 수와 평가액 비중. 점검 탭과 대시보드가 같이 쓴다. --%>
+@param List<EtfCheckSupport.EtfCheck> checks
+@param boolean inline = false
+
+!{var total = checks.stream().map(check -> check.item().money().value()).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);}
+!{java.util.function.Function<java.math.BigDecimal, String> weight = value -> total.signum() <= 0 ? "" : StockViewSupport.msg("stock.etf.check.weight", String.format("%.1f", 100 * value.doubleValue() / total.doubleValue()));}
+
+@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-4", inline = inline, content = @`
+	@for(var verdict : EtfCheckSupport.Verdict.values())
+		!{var group = checks.stream().filter(check -> check.verdict() == verdict).toList();}
+		!{int count = group.size();}
+		@template._components.ui.statCard(label = StockEtfCheckLabelUtil.verdict(verdict), value = String.valueOf(count), amount = false, sub = count == 0 ? "" : weight.apply(group.stream().map(check -> check.item().money().value()).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add)), tone = verdict == EtfCheckSupport.Verdict.BEHIND && count > 0 ? "warning" : "")
+	@endfor
+`)

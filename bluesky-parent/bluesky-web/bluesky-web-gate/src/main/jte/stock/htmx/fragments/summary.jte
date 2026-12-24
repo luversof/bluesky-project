@@ -203,6 +203,10 @@
 		@endif
 	</div>
 
+	<div class="mb-4" hx-get="/stock/htmx/holdings-check" hx-trigger="load" hx-swap="innerHTML">
+		<div class="h-24 animate-pulse rounded-box bg-base-200" aria-hidden="true"></div>
+	</div>
+
 	<%-- 보조 지표 --%>
 	<div class="grid stat-card-grid grid-cols-2 lg:grid-cols-4 gap-3">
 	<%-- 카드가 집계한 기간을 링크에 실어 보낸다. 안 실으면 마지막으로 보던 기간이 복원돼, 카드에 적힌 수와

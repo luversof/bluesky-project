@@ -81,6 +81,8 @@ class EmptyDataRenderTest {
       List.of(
           // 견줄 자료가 없는 종목은 종목 상세에 점검 줄을 붙이지 않는다
           "stock/htmx/itemCheck.jte",
+          // 가진 주식이 없으면 대시보드에 점검 요약을 놓지 않는다
+          "stock/htmx/holdingsCheck.jte",
           "stock/htmx/fragments/adminActions.jte",
           "stock/htmx/fragments/assetGrowthYearlySummary.jte",
           // 구간이 하나뿐이면 바로 위의 '합산 손익' 을 그대로 되풀이할 뿐이라 그리지 않는다.

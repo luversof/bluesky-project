@@ -37,9 +37,12 @@ class ItemCheckRenderTest {
   }
 
   private static String render(Map<String, Object> model) {
+    return render("stock/htmx/itemCheck.jte", model);
+  }
+
+  private static String render(String template, Map<String, Object> model) {
     StringOutput output = new StringOutput();
-    TemplateEngine.createPrecompiled(ContentType.Html)
-        .render("stock/htmx/itemCheck.jte", model, output);
+    TemplateEngine.createPrecompiled(ContentType.Html).render(template, model, output);
     return output.toString();
   }
 
@@ -70,6 +73,13 @@ class ItemCheckRenderTest {
   @Test
   void 불러오지_못하면_그렇다고_적는다() {
     assertThat(render(Map.of("loadError", true)))
+        .contains(MessageUtil.getMessage("stock.etf.check.loadError"));
+  }
+
+  @Test
+  void 대시보드는_가진_것이_없으면_그리지_않고_못_불러오면_그렇다고_적는다() {
+    assertThat(render("stock/htmx/holdingsCheck.jte", Map.of("checks", List.of()))).isBlank();
+    assertThat(render("stock/htmx/holdingsCheck.jte", Map.of("loadError", true)))
         .contains(MessageUtil.getMessage("stock.etf.check.loadError"));
   }
 }

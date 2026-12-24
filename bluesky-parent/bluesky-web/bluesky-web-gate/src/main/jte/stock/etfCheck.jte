@@ -3,7 +3,6 @@
 @import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient
 @import net.luversof.web.gate.stock.service.EtfCheckSupport
 @import net.luversof.web.gate.stock.support.StockViewSupport
-@import net.luversof.web.gate.stock.util.StockEtfCheckLabelUtil
 @import net.luversof.web.gate.stock.util.StockFormatUtil
 @import net.luversof.web.gate.stock.util.StockIndexComparisonLabelUtil
 
@@ -29,13 +28,7 @@
 			@elseif(checks.isEmpty())
 				@template._components.alert(message = MessageUtil.getMessage("stock.etf.check.empty"), tone = "info", cssClass = "")
 			@else
-				@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-4", content = @`
-					@for(var verdict : EtfCheckSupport.Verdict.values())
-						!{var group = checks.stream().filter(check -> check.verdict() == verdict).toList();}
-						!{int count = group.size();}
-						@template._components.ui.statCard(label = StockEtfCheckLabelUtil.verdict(verdict), value = String.valueOf(count), amount = false, sub = count == 0 ? "" : weight.apply(group.stream().map(check -> check.item().money().value()).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add)), tone = verdict == EtfCheckSupport.Verdict.BEHIND && count > 0 ? "warning" : "")
-					@endfor
-				`)
+				@template.stock.fragments.etfCheckCounts(checks = checks)
 
 				@template._components.ui.tableCard(id = "etfCheckTable", title = MessageUtil.getMessage("stock.etf.check.title"), sortable = true, tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.etf.check.help"), bodyClass = "p-4", cssClass = "", note = MessageUtil.getMessage("stock.etf.check.note"), head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
