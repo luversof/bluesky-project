@@ -138,6 +138,24 @@ public class EntryController {
     return new ImportResult(entryService.importAll(bookId, userId, commands));
   }
 
+  /** 분류를 바꿀 내역과 새 분류. */
+  public record CategoryChange(List<UUID> entryIds, UUID categoryId) {}
+
+  /** 분류를 바꾼 건수. */
+  public record CategoryChangeResult(int count) {}
+
+  /**
+   * 내역 분류 일괄 변경
+   *
+   * <p>최대 2000건. 하나라도 실패하면 아무것도 바꾸지 않는다.
+   */
+  @PostMapping("/category")
+  public CategoryChangeResult changeCategory(
+      @PathVariable UUID bookId, @RequestParam UUID userId, @RequestBody CategoryChange command) {
+    return new CategoryChangeResult(
+        entryService.changeCategory(bookId, userId, command.entryIds(), command.categoryId()));
+  }
+
   /**
    * 내역 수정
    *

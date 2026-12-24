@@ -1,3 +1,4 @@
+@import net.luversof.web.gate.bookkeeping.constant.CategoryKind
 @import java.util.List
 @import net.luversof.web.gate.bookkeeping.constant.EntryType
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
@@ -30,6 +31,30 @@
 			<span class="text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.confirmAll.hint")}</span>
 		</form>
 	@endif
+	@for(var bulk : page.bulkCategories())
+		!{ String bulkType = BookkeepingView.msg("bookkeeping.type." + bulk.type().name()); }
+		!{ int bulkCount = bulk.entryIds().size(); }
+		<details class="mb-2">
+			<summary class="tap-target-24 cursor-pointer text-sm">${BookkeepingView.msg("bookkeeping.bulkCategory.title", bulkType, bulkCount)}</summary>
+			<form method="post" action="/bookkeeping/${book.id().toString()}/entries/category" class="mt-2 flex flex-wrap items-end gap-2">
+				<input type="hidden" name="entryIds" value="${bulk.entryIds().stream().map(Object::toString).collect(java.util.stream.Collectors.joining(","))}" />
+				@for(int i = 0; i + 1 < page.back().length; i += 2)
+					<input type="hidden" name="${page.back()[i]}" value="${page.back()[i + 1]}" />
+				@endfor
+				<label class="form-control">
+					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.bulkCategory.to")}</span>
+					<select name="newCategoryId" required class="select select-bordered select-sm">
+						<option value="">${BookkeepingView.msg("bookkeeping.field.category")}</option>
+						@for(var o : BookkeepingView.categoryOptions(page.categories(), CategoryKind.valueOf(bulk.type().name()), java.util.Set.of()))
+							<option value="${o.id().toString()}">${o.child() ? "  · " + o.label() : o.label()}</option>
+						@endfor
+					</select>
+				</label>
+				<button type="submit" class="btn btn-sm btn-primary">${BookkeepingView.msg("bookkeeping.bulkCategory.apply", bulkCount)}</button>
+				<span class="w-full text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.bulkCategory.hint", bulkType, bulkCount)}</span>
+			</form>
+		</details>
+	@endfor
 	@if(dates.isEmpty())
 		!{ String allTime = page.allTimeHref(); }
 		@template._components.emptyState(message = BookkeepingView.msg(page.search() || page.filtered() ? "bookkeeping.search.empty" : "bookkeeping.entries.empty"), boxed = true, action = allTime == null ? null : @`<a href="${allTime}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.allTime")}</a>`)

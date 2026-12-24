@@ -37,4 +37,24 @@ public record Entry(
     String memo,
     @Column("installmentMonths") Integer installmentMonths,
     @Column("createdBy") UUID createdBy,
-    @Column("createdDate") Instant createdDate) {}
+    @Column("createdDate") Instant createdDate) {
+
+  public Entry withCategoryId(UUID categoryId) {
+    return new Entry(
+        id,
+        bookId,
+        type,
+        entryDate,
+        entryTime,
+        amount,
+        toAmount,
+        assetId,
+        toAssetId,
+        categoryId,
+        content,
+        memo,
+        installmentMonths,
+        createdBy,
+        createdDate);
+  }
+}

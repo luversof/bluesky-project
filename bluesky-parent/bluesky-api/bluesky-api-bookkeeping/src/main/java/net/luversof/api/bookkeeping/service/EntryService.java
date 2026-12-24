@@ -2,7 +2,9 @@ package net.luversof.api.bookkeeping.service;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.context.MessageSource;
@@ -146,6 +148,35 @@ public class EntryService {
       jdbcAggregateOperations.insert(entry);
     }
     return commands.size();
+  }
+
+  /** 여러 내역의 분류만 한 번에 바꾼다(최대 2000 건). 하나라도 없거나 종류가 분류와 다르면 아무것도 바꾸지 않는다. */
+  @Transactional(transactionManager = "bookkeepingTransactionManager")
+  public int changeCategory(UUID bookId, UUID userId, List<UUID> entryIds, UUID categoryId) {
+    bookAccess.requireMember(bookId, userId);
+    if (isEmpty(entryIds) || entryIds.size() > SEARCH_LIMIT) {
+      throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+    }
+    var category = category(bookId, categoryId);
+    if (category == null) {
+      throw BookkeepingErrorCode.NOT_EXIST_CATEGORY.exception();
+    }
+    var ids = Set.copyOf(entryIds);
+    var changed = new ArrayList<Entry>();
+    for (var e : entryRepository.findAllById(ids)) {
+      if (!e.bookId().equals(bookId)) {
+        throw BookkeepingErrorCode.NOT_EXIST_ENTRY.exception();
+      }
+      if (e.type().categoryKind() != category.kind()) {
+        throw BookkeepingErrorCode.CATEGORY_KIND_MISMATCH.exception();
+      }
+      changed.add(e.withCategoryId(categoryId));
+    }
+    if (changed.size() != ids.size()) {
+      throw BookkeepingErrorCode.NOT_EXIST_ENTRY.exception();
+    }
+    entryRepository.saveAll(changed);
+    return changed.size();
   }
 
   /** 기록자 · 기록 시각은 처음 값을 유지한다. */

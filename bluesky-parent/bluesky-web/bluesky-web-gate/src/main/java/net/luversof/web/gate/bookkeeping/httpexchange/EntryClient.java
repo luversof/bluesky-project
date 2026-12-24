@@ -100,6 +100,15 @@ public interface EntryClient {
       @RequestParam UUID userId,
       @RequestBody List<EntryCommand> commands);
 
+  record CategoryChange(List<UUID> entryIds, UUID categoryId) {}
+
+  record CategoryChangeResult(int count) {}
+
+  /** 여러 내역의 분류만 한 번에(하나라도 틀리면 아무것도 바꾸지 않는다). */
+  @PostExchange("/category")
+  CategoryChangeResult changeCategory(
+      @PathVariable UUID bookId, @RequestParam UUID userId, @RequestBody CategoryChange command);
+
   @PostExchange
   Entry create(
       @PathVariable UUID bookId, @RequestParam UUID userId, @RequestBody EntryCommand command);

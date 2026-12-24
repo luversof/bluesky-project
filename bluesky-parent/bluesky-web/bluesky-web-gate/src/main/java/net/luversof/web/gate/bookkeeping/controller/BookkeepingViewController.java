@@ -258,6 +258,19 @@ public class BookkeepingViewController {
           : recurringDue.stream().filter(d -> d.date().equals(date)).toList();
     }
 
+    /** 분류를 한 번에 바꿀 수 있는 묶음: 검색 결과에서 같은 종류가 둘 이상일 때. 이체에는 분류가 없다. */
+    public List<BulkCategory> bulkCategories() {
+      if (!search) {
+        return List.of();
+      }
+      return java.util.stream.Stream.of(EntryType.EXPENSE, EntryType.INCOME)
+          .map(type ->
+              new BulkCategory(
+                  type, entries.stream().filter(e -> e.type() == type).map(Entry::id).toList()))
+          .filter(b -> b.entryIds().size() > 1)
+          .toList();
+    }
+
     /** 한 번에 넣을 수 있는 회차: 날이 된 것이 둘 이상일 때만(하나면 그 줄의 "넣기"로 충분하다). 달력에서 하루를 골랐으면 없다. */
     public List<Due> dueByToday() {
       if (recurringDue == null || day != null) {
@@ -331,6 +344,9 @@ public class BookkeepingViewController {
 
   /** 빠른 입력 줄의 처음 값: 종류 · 날짜 · 자산(저장한 뒤에는 직전 값). */
   public record QuickForm(EntryType type, String date, UUID assetId) {}
+
+  /** 분류를 한 번에 바꿀 같은 종류의 내역들. */
+  public record BulkCategory(EntryType type, List<UUID> entryIds) {}
 
   /** 입력 모달의 값. open 이 false 면 모달을 그리지 않는다. 저장이 실패하면 받은 값 그대로 다시 그린다. */
   public record EntryForm(
@@ -1567,6 +1583,26 @@ public class BookkeepingViewController {
     } catch (NumberFormatException e) {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
+      return monthView(bookId, userId, back.query(), null, response, model);
+    }
+    return "redirect:" + back.url(bookId);
+  }
+
+  /** 검색 결과에 보이던 내역들의 분류를 한 번에 바꾼다. */
+  @PostMapping("/{bookId}/entries/category")
+  public String changeCategory(
+      @PathVariable UUID bookId,
+      @RequestParam List<UUID> entryIds,
+      @RequestParam UUID newCategoryId,
+      Back back,
+      HttpServletResponse response,
+      Model model) {
+    var userId = UserUtil.requireUserId();
+    try {
+      entryClient.changeCategory(
+          bookId, userId, new EntryClient.CategoryChange(entryIds, newCategoryId));
+    } catch (BlueskyException e) {
+      failed(e, response, model);
       return monthView(bookId, userId, back.query(), null, response, model);
     }
     return "redirect:" + back.url(bookId);

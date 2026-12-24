@@ -862,6 +862,71 @@ class BookkeepingDbTest {
     bookService.delete(book.id(), owner);
   }
 
+  @Test
+  void changeCategoryOfManyAllOrNothing() {
+    var owner = UUID.randomUUID();
+    var book = newBook(owner, 1);
+    var cash = assetService.list(book.id(), owner).get(0).asset();
+    var categories = categoryService.list(book.id(), owner);
+    var expense = categories.stream().filter(c -> c.kind() == CategoryKind.EXPENSE).toList();
+    var income =
+        categories.stream().filter(c -> c.kind() == CategoryKind.INCOME).findFirst().orElseThrow();
+    var command =
+        new EntryCommand(
+            EntryType.EXPENSE,
+            LocalDate.of(2026, 11, 1),
+            null,
+            new BigDecimal("1000"),
+            null,
+            cash.id(),
+            null,
+            expense.get(0).id(),
+            "a",
+            "m");
+    var a = entryService.create(book.id(), owner, command);
+    var b = entryService.create(book.id(), owner, command);
+    var target = expense.get(1).id();
+    var all = new EntrySearch(null, null, null, null, null);
+
+    assertError(
+        () ->
+            entryService.changeCategory(
+                book.id(), owner, List.of(a.id(), UUID.randomUUID()), target),
+        BookkeepingErrorCode.NOT_EXIST_ENTRY);
+    assertError(
+        () -> entryService.changeCategory(book.id(), owner, List.of(a.id()), income.id()),
+        BookkeepingErrorCode.CATEGORY_KIND_MISMATCH);
+    assertError(
+        () -> entryService.changeCategory(book.id(), owner, List.of(a.id()), UUID.randomUUID()),
+        BookkeepingErrorCode.NOT_EXIST_CATEGORY);
+    assertError(
+        () -> entryService.changeCategory(book.id(), owner, List.of(), target),
+        BookkeepingErrorCode.INVALID_REQUEST);
+    // 다른 가계부의 내역은 건드리지 못한다
+    var otherOwner = UUID.randomUUID();
+    var other = newBook(otherOwner, 1);
+    var otherCategory =
+        categoryService.list(other.id(), otherOwner).stream()
+            .filter(c -> c.kind() == CategoryKind.EXPENSE)
+            .findFirst()
+            .orElseThrow();
+    assertError(
+        () ->
+            entryService.changeCategory(
+                other.id(), otherOwner, List.of(a.id()), otherCategory.id()),
+        BookkeepingErrorCode.NOT_EXIST_ENTRY);
+    assertThat(entryService.search(book.id(), owner, all))
+        .allMatch(e -> e.categoryId().equals(expense.get(0).id()));
+
+    assertThat(entryService.changeCategory(book.id(), owner, List.of(a.id(), b.id()), target))
+        .isEqualTo(2);
+    assertThat(entryService.search(book.id(), owner, all))
+        .hasSize(2)
+        .allMatch(e -> e.categoryId().equals(target) && "m".equals(e.memo()));
+    bookService.delete(book.id(), owner);
+    bookService.delete(other.id(), otherOwner);
+  }
+
   // ---- 환율
 
   @Test

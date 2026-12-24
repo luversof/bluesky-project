@@ -714,6 +714,26 @@ class BookkeepingScreenTest {
         .contains("value=\"" + USD.id() + "\" selected data-currency=\"USD\">");
   }
 
+  @Test
+  void searchResultChangesCategoriesAtOnce() {
+    var date = LocalDate.of(2026, 11, 3);
+    var a = entry(EntryType.EXPENSE, date, "5000", null, CASH.id(), null, COFFEE.id(), "커피");
+    var b = entry(EntryType.EXPENSE, date, "4000", null, CASH.id(), null, COFFEE.id(), "커피");
+    var one = entry(EntryType.INCOME, date, "1000", null, CASH.id(), null, SALARY.id(), "커피");
+    var html =
+        render(
+            "bookkeeping/month.jte",
+            Map.of("page", new Month().q("커피").entries(a, b, one).build()));
+    // 같은 종류가 둘 이상일 때만, 그 종류의 내역만 싣는다
+    assertThat(html)
+        .contains("지출 2건 분류 한 번에 바꾸기")
+        .contains("name=\"entryIds\" value=\"" + a.id() + "," + b.id() + "\"")
+        .doesNotContain("수입 1건 분류");
+    // 달 화면에는 없다
+    assertThat(render("bookkeeping/month.jte", Map.of("page", new Month().entries(a, b).build())))
+        .doesNotContain("분류 한 번에 바꾸기");
+  }
+
   /** 지출을 수입으로 바꿔 고치면 옛 분류가 목록에 없다 - 첫 분류를 말없이 고르지 않고 비워 둔다. */
   @Test
   void changingTheTypeAsksForTheCategoryAgain() {
