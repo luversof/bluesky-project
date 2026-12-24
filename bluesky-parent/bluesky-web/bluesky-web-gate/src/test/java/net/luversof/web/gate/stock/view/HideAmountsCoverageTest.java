@@ -72,4 +72,35 @@ class HideAmountsCoverageTest {
 
     assertThat(template).contains("text-warning amount-value");
   }
+
+  /** 주식 비교의 "다른 ETF 를 샀다면" 표는 내가 산 돈으로 셈한 손익이다 - 가리기를 켜도 모두 보였다(2026-12-25). */
+  @Test
+  void 주식_비교의_다른_ETF_표와_판_금액도_가린다() throws IOException {
+    String table = read("src/main/jte/stock/fragments/alternativeTable.jte");
+    assertThat(table.lines().filter(l -> l.contains("displayWon(")).toList())
+        .hasSize(3)
+        .allMatch(l -> l.contains("amount-value"));
+
+    String page = read("src/main/jte/stock/indexComparison.jte");
+    assertThat(page.lines().filter(l -> l.contains("note = soldNote.apply(")).toList())
+        .hasSize(3)
+        .allMatch(l -> l.contains("noteAmount = true"));
+  }
+
+  /** 문장 속 금액은 흐리지 않고 글자만 바꾼다(common.ts maskAmountBasis 의 data-amount-scope). */
+  @Test
+  void 세금_안내_문장의_금액도_가린다() throws IOException {
+    assertThat(read("src/main/jte/stock/fragments/dividendTaxCalc.jte"))
+        .contains("<ol class=\"space-y-2 text-xs leading-relaxed\" data-amount-scope");
+    String threshold = read("src/main/jte/stock/fragments/financialIncomeThreshold.jte");
+    assertThat(
+            threshold
+                .lines()
+                .filter(l ->
+                    l.contains("fullKrw(") && !l.contains("amount-value") && !l.contains("String "))
+                .toList())
+        .hasSize(6)
+        .allMatch(l -> l.contains("data-amount-scope"));
+    assertThat(read("src/main/resources/static/js/common.js")).contains("[data-amount-scope]");
+  }
 }

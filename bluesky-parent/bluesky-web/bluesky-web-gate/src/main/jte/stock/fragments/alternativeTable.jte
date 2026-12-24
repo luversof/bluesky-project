@@ -36,7 +36,7 @@
 		<tr data-sort-pin>
 			<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-semibold sm:min-w-50">${MessageUtil.getMessage("stock.indexComparison.alternatives.mine")}</th>
 			@for(BigDecimal profit : mine)
-				<td class="whitespace-nowrap text-right font-semibold tabular-nums">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(profit))}</td>
+				<td class="whitespace-nowrap text-right font-semibold tabular-nums amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(profit))}</td>
 			@endfor
 		</tr>
 		@for(var row : alternatives)
@@ -52,8 +52,8 @@
 							-
 						@else
 							!{BigDecimal gap = profit.subtract(mine.get(i));}
-							<div>${StockFormatUtil.signedWon(StockFormatUtil.displayWon(profit))}</div>
-							<div class="text-xs font-semibold ${StockFormatUtil.amountTone(gap)}">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(gap))}</div>
+							<div class="amount-value">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(profit))}</div>
+							<div class="text-xs font-semibold amount-value ${StockFormatUtil.amountTone(gap)}">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(gap))}</div>
 						@endif
 					</td>
 				@endfor

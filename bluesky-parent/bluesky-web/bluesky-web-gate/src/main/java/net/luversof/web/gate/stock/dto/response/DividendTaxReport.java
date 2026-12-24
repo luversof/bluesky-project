@@ -41,6 +41,20 @@ public record DividendTaxReport(
         : withoutSeparation;
   }
 
+  /** 분리과세를 신청하면 5월에 덜 내는 세금(지방세 포함). 신청이 유리하지 않거나 어느 쪽이든 계산할 수 없으면 null. */
+  public BigDecimal separationSaving() {
+    if (!WITH.equals(recommendation)
+        || withSeparation == null
+        || withoutSeparation == null
+        || withSeparation.additionalTotalTax() == null
+        || withoutSeparation.additionalTotalTax() == null) {
+      return null;
+    }
+    BigDecimal saving =
+        withoutSeparation.additionalTotalTax().subtract(withSeparation.additionalTotalTax());
+    return saving.signum() > 0 ? saving : null;
+  }
+
   /** 과세 계좌 종목 하나(계좌를 합친 값) - 계산 과정의 종목별 구성 표. */
   public record StockTotal(
       String stockItemName, String category, BigDecimal taxableAmount, boolean grossUpEligible) {}

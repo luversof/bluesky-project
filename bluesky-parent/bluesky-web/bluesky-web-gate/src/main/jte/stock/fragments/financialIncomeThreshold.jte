@@ -22,7 +22,7 @@
 
 		<%-- 작년 몫 신고(1 ~ 5월) - 올해 숫자보다 먼저 할 일이라 맨 위에 둔다. --%>
 		@if(view.lastYearFilingDue())
-			<p class="mt-2 text-xs" data-financial-income-filing-due><span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content">${view.lastYearIfNotSeparated() != null ? StockViewSupport.msg("stock.dividend.financial.income.filing.due.separate", String.valueOf(view.year() - 1), String.valueOf(view.year()), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.lastYearIfNotSeparated()))) : StockViewSupport.msg("stock.dividend.financial.income.filing.due", String.valueOf(view.year() - 1), String.valueOf(view.year()))}</span> <a href="/stock/dividend/tax?taxYear=${view.year() - 1}" class="link link-hover">${MessageUtil.getMessage("stock.dividend.financial.income.must.separate.link")}</a></p>
+			<p class="mt-2 text-xs" data-financial-income-filing-due data-amount-scope><span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content">${view.lastYearIfNotSeparated() != null ? StockViewSupport.msg("stock.dividend.financial.income.filing.due.separate", String.valueOf(view.year() - 1), String.valueOf(view.year()), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.lastYearIfNotSeparated()))) : StockViewSupport.msg("stock.dividend.financial.income.filing.due", String.valueOf(view.year() - 1), String.valueOf(view.year()))}</span> <a href="/stock/dividend/tax?taxYear=${view.year() - 1}" class="link link-hover">${MessageUtil.getMessage("stock.dividend.financial.income.must.separate.link")}</a></p>
 		@endif
 
 		<dl class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -34,9 +34,9 @@
 				<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.financial.income.rest")}</dt>
 				<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-financial-income-rest>${restText}</dd>
 				<%-- 종목마다 나눠 센다(2026-10-20 검토): 달마다 나오는 종목은 최근 흐름, 분기 · 연 배당은 작년 같은 차례의 금액을 요즘 수량으로. --%>
-				<dd class="mt-0.5 text-2xs text-base-content/60 wrap-anywhere" data-financial-income-rest-basis>${view.monthlyCount() == 0 ? MessageUtil.getMessage("stock.dividend.financial.income.rest.basis.none") : StockViewSupport.msg("stock.dividend.financial.income.rest.basis", view.monthlyCount(), String.valueOf(view.recentWindowDays()), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.monthlyRest())))}</dd>
+				<dd class="mt-0.5 text-2xs text-base-content/60 wrap-anywhere" data-financial-income-rest-basis data-amount-scope>${view.monthlyCount() == 0 ? MessageUtil.getMessage("stock.dividend.financial.income.rest.basis.none") : StockViewSupport.msg("stock.dividend.financial.income.rest.basis", view.monthlyCount(), String.valueOf(view.recentWindowDays()), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.monthlyRest())))}</dd>
 				@if(view.periodicCount() > 0)
-					<dd class="text-2xs text-base-content/60 wrap-anywhere" data-financial-income-rest-periodic>${StockViewSupport.msg("stock.dividend.financial.income.rest.periodic", view.periodicCount(), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.periodicRest())))}</dd>
+					<dd class="text-2xs text-base-content/60 wrap-anywhere" data-financial-income-rest-periodic data-amount-scope>${StockViewSupport.msg("stock.dividend.financial.income.rest.periodic", view.periodicCount(), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.periodicRest())))}</dd>
 				@endif
 			</div>
 			<div class="min-w-0 rounded-field bg-base-200/60 p-3">
@@ -44,7 +44,7 @@
 				<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-financial-income-projected>${projectedText}</dd>
 				<dd class="mt-0.5 text-2xs text-base-content/60" data-financial-income-projected-pct>${StockViewSupport.msg("stock.dividend.financial.income.pct.of.threshold", view.projectedPct().toPlainString())}</dd>
 				@if(view.projectedToExceed() && view.projectedIfSeparated() != null)
-					<dd class="text-2xs text-base-content/60 wrap-anywhere" data-financial-income-if-separated>${StockViewSupport.msg("stock.dividend.financial.income.if.separated", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.projectedIfSeparated())))}</dd>
+					<dd class="text-2xs text-base-content/60 wrap-anywhere" data-financial-income-if-separated data-amount-scope>${StockViewSupport.msg("stock.dividend.financial.income.if.separated", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.projectedIfSeparated())))}</dd>
 				@endif
 			</div>
 		</dl>
@@ -53,7 +53,7 @@
 			<div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
 				<span><span class="text-base-content/60">${MessageUtil.getMessage("stock.dividend.financial.income.threshold")}</span> <span class="tabular-nums amount-value">${thresholdText}</span> <span class="text-base-content/60">·</span> <span class="tabular-nums font-semibold" data-financial-income-used-pct>${view.usedPct().toPlainString()}%</span></span>
 				@if(view.exceeded())
-					<span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content" data-financial-income-over>${StockViewSupport.msg("stock.dividend.financial.income.over", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.over())))}</span>
+					<span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content" data-financial-income-over data-amount-scope>${StockViewSupport.msg("stock.dividend.financial.income.over", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.over())))}</span>
 				@else
 					<span class="text-base-content/70" data-financial-income-remaining>${MessageUtil.getMessage("stock.dividend.financial.income.remaining")} <span class="tabular-nums amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.remaining()))}</span></span>
 				@endif
@@ -66,7 +66,7 @@
 			@endif
 			<%-- 신청해야만 기준 아래인 해(2026-12-25): 맨 아래 "신청 기준입니다" 한 줄로는 할 일이 있다는 것을 알 수 없었다. --%>
 			@if(view.exceededIfNotSeparated())
-				<p class="mt-2 text-xs" data-financial-income-must-separate><span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content">${StockViewSupport.msg("stock.dividend.financial.income.must.separate", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.ytdIfNotSeparated())), String.valueOf(view.year() + 1))}</span> <a href="/stock/dividend/tax?taxYear=${view.year()}" class="link link-hover">${MessageUtil.getMessage("stock.dividend.financial.income.must.separate.link")}</a></p>
+				<p class="mt-2 text-xs" data-financial-income-must-separate data-amount-scope><span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content">${StockViewSupport.msg("stock.dividend.financial.income.must.separate", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.ytdIfNotSeparated())), String.valueOf(view.year() + 1))}</span> <a href="/stock/dividend/tax?taxYear=${view.year()}" class="link link-hover">${MessageUtil.getMessage("stock.dividend.financial.income.must.separate.link")}</a></p>
 			@endif
 		</div>
 

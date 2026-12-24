@@ -2380,6 +2380,8 @@ function resyncChartSummaries(root: ParentNode = document): number {
 // 숫자에 바로 붙은 "원" 도 같이 삼킨다 - 안 그러면 "N원" 이 "가림원" 이 된다(실측 2026-09-12).
 // 띄어쓰기가 있으면 삼키지 않는다("N 원금" 의 원금이 깨지지 않게).
 const AMOUNT_IN_TEXT = /₩?-?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?:원)?/g;
+// 글자마다 원문을 기억해 두었다가 되돌린다(data-amount-scope). 바꿔 끼운 조각의 글자는 저절로 버려진다.
+const amountScopeOriginal = new WeakMap<Text, string>();
 function maskAmountBasis(root: ParentNode = document): number {
 	const hidden = chartSummaryAmountsHidden();
 	const ko = (document.documentElement.lang || "").toLowerCase().startsWith("ko");
@@ -2421,6 +2423,20 @@ function maskAmountBasis(root: ParentNode = document): number {
 			if (el.getAttribute("data-amount-sr") === null) el.setAttribute("data-amount-sr", keptSr);
 			const nextSr = hidden ? keptSr.replace(AMOUNT_IN_TEXT, mask) : keptSr;
 			if (srExact.textContent !== nextSr) srExact.textContent = nextSr;
+		}
+		n++;
+	});
+	// data-amount-scope: 문장 속에 금액이 여럿 섞인 구역(계산 과정 · 안내문) - 흐림을 걸면 문장까지 못 읽으니 금액 글자만 바꾼다(2026-12-25).
+	root.querySelectorAll("[data-amount-scope]").forEach((el) => {
+		const walker = document.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */);
+		for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+			if (node.parentElement?.closest(".amount-value, [data-amount-basis]")) continue;
+			const original = amountScopeOriginal.get(node) ?? node.data;
+			const next = hidden ? original.replace(AMOUNT_IN_TEXT, mask) : original;
+			if (next !== node.data) {
+				amountScopeOriginal.set(node, original);
+				node.data = next;
+			}
 		}
 		n++;
 	});
