@@ -40,6 +40,7 @@ import net.luversof.web.gate.stock.util.StockAmountUtil;
  * @param periodicCount 그 예상에 든 지급 횟수(작년 같은 때 기준)
  * @param separationApplied 지금까지 합과 예상이 고배당 분리과세 신청 기준이다(신청이 유리할 때)
  * @param projectedIfSeparated 아직 신청 기준이 아닐 때, 분리과세를 신청했다면의 연말 예상. 고배당기업 종목이 없으면 null
+ * @param ytdIfNotSeparated 신청 기준일 때, 신청하지 않았다면의 지금까지 합. 신청 기준이 아니면 null
  */
 public record FinancialIncomeThresholdView(
     int year,
@@ -55,7 +56,8 @@ public record FinancialIncomeThresholdView(
     BigDecimal periodicRest,
     int periodicCount,
     boolean separationApplied,
-    BigDecimal projectedIfSeparated) {
+    BigDecimal projectedIfSeparated,
+    BigDecimal ytdIfNotSeparated) {
 
   /**
    * 지금까지 합 · 빈 과세금액 수 · 작년 합을 종소세 신고 자료(api-stock)의 판정 금액으로 바꾼 사본(2026-11-28). 판정 금액은 신고 자료 화면과 같은
@@ -66,7 +68,8 @@ public record FinancialIncomeThresholdView(
       long unknown,
       BigDecimal lastYear,
       boolean separation,
-      BigDecimal projectedIfSeparated) {
+      BigDecimal projectedIfSeparated,
+      BigDecimal ytdIfNotSeparated) {
     return new FinancialIncomeThresholdView(
         year,
         asOf,
@@ -81,7 +84,13 @@ public record FinancialIncomeThresholdView(
         periodicRest,
         periodicCount,
         separation,
-        projectedIfSeparated);
+        projectedIfSeparated,
+        ytdIfNotSeparated);
+  }
+
+  /** 분리과세를 신청하지 않으면 지금까지 받은 것만으로 기준을 넘는가 - 신청을 잊으면 안 되는 해. */
+  public boolean exceededIfNotSeparated() {
+    return ytdIfNotSeparated != null && ytdIfNotSeparated.compareTo(threshold) > 0;
   }
 
   /** 금융소득 종합과세 기준 금액(이자 · 배당 합 2,000 만 원 초과분이 다른 소득과 합산된다). */

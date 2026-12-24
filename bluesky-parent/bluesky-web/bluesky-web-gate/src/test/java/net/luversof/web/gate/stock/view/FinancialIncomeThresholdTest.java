@@ -342,6 +342,28 @@ class FinancialIncomeThresholdTest {
     assertThat(render(null)).doesNotContain("data-financial-income");
   }
 
+  /** 신청해야만 기준 아래인 해(2026-12-25): 할 일이 있다고 막대 아래에 적고 세금 화면으로 잇는다. */
+  @Test
+  void 분리과세를_신청해야_기준_아래면_경고와_길을_적는다() {
+    FinancialIncomeThresholdView view = compute(List.of());
+    String must =
+        render(
+            view.withJudgement(
+                new BigDecimal("3000000"), 0, null, true, null, new BigDecimal("31000000")));
+    assertThat(must)
+        .contains("data-financial-income-must-separate", "31,000,000")
+        .contains("/stock/dividend/tax?taxYear=" + view.year())
+        .doesNotContain("data-financial-income-separation");
+
+    String fine =
+        render(
+            view.withJudgement(
+                new BigDecimal("3000000"), 0, null, true, null, new BigDecimal("15000000")));
+    assertThat(fine)
+        .contains("data-financial-income-separation")
+        .doesNotContain("data-financial-income-must-separate");
+  }
+
   @Test
   void 지금까지_더_받을_예상_연말_예상_순으로_그린다() {
     List<DividendResponse> rows = new ArrayList<>(quarterlyPayer(UUID.randomUUID()));

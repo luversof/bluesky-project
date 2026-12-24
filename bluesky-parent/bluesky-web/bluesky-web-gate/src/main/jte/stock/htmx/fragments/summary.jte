@@ -296,7 +296,7 @@
 					tip = MessageUtil.getMessage("stock.summary.tip.dividend"),
 					value = StockFormatUtil.compactKrw(StockFormatUtil.displayWon(periodSummary.dividendNet())),
 					valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(periodSummary.dividendNet())),
-					sub = periodCount.apply(periodSummary.dividendCount()) + (financialIncome != null ? " · " + StockViewSupport.msg("stock.summary.financial.income.pct", financialIncome.usedPct().toPlainString()) : ""),
+					sub = periodCount.apply(periodSummary.dividendCount()) + (financialIncome != null ? " · " + StockViewSupport.msg(financialIncome.exceededIfNotSeparated() ? "stock.summary.financial.income.pct.separated" : "stock.summary.financial.income.pct", financialIncome.usedPct().toPlainString()) : ""),
 					subBefore = previousPeriodSummary != null ? MessageUtil.getMessage("stock.summary.period.previous.year") + " " : "",
 					subAmount = previousPeriodSummary != null && previousPeriodSummary.dividendNet() != null ? StockFormatUtil.compactKrw(StockFormatUtil.displayWon(previousPeriodSummary.dividendNet())) : "",
 					subAfter = previousPeriodSummary != null && previousPeriodSummary.dividendNet() != null && periodSummary.dividendNet() != null && StockAmountUtil.percentOrNull(periodSummary.dividendNet().subtract(previousPeriodSummary.dividendNet()), previousPeriodSummary.dividendNet(), 1) != null ? " (" + StockFormatUtil.signedPct(StockAmountUtil.percentOrNull(periodSummary.dividendNet().subtract(previousPeriodSummary.dividendNet()), previousPeriodSummary.dividendNet(), 1).doubleValue(), 1) + ")" : "",
