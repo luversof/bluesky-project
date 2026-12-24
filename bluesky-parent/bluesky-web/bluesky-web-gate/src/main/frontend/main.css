@@ -381,6 +381,8 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	   (130px 로 주면 끊김이 사라져 행 63px·페이지 7,247px 로 체크박스가 없던 때보다도 짧아진다). */
 	/* 본문 줄에만 준다 - 머리글이 두 줄인 표에서 둘째 줄의 첫 칸은 표의 첫 열이 아니다("주당 월배당금" 이 내용 65px 에 130px 을 차지했다, 2026-12-23). */
 	table:has(tr[data-row-select]) tbody tr > :first-child { min-width: 8.125rem; }
+	/* 360px 에서는 130px 이 자산 현황 종목별 표를 상자보다 9px 넓혀 총손익 끝을 잘랐다. */
+	@media (max-width: 39.99rem) { table:has(tr[data-row-select]) tbody tr > :first-child { min-width: 7.5rem; } }
 	/* ---- 활동 달력 날짜 칸 ---- 유틸리티 묶음(min-h-14 rounded-lg p-1 text-[11px] text-center border)과 같은 토큰.
 	   칸이 전체 기간에 2,625개라 클래스 문자열이 조각의 1/4 이었다(실측 2026-09-09). 테두리 색·투명도는 유틸리티(border-primary, opacity-30)가 덧입힌다. */
 	.cal-day { min-height: calc(var(--spacing) * 14); border-radius: var(--radius-lg); padding: calc(var(--spacing) * 1);
