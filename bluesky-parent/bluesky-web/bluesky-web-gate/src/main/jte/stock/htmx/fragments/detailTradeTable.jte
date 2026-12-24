@@ -14,9 +14,11 @@
 @param String rangeMode
 @param String emptyKey
 @param Map<UUID, String> stockNameById = null
+@param Map<UUID, String> accountNameById = null
 
 <%-- 계좌 · 종목 상세의 매매 내역 표. 두 상세가 거의 같은 표를 한 벌씩 들고 있었고 계좌 쪽에만 수수료 · 실현 손익 열이 없었다(2026-12-13 하나로).
-     stockNameById: 주면 종목 열을 더한다(계좌 상세 - 여러 종목이 섞인다). 이때 좁은 화면에서는 단가를 숨겨 열 수를 맞춘다. --%>
+     stockNameById: 주면 종목 열을 더한다(계좌 상세 - 여러 종목이 섞인다). 이때 좁은 화면에서는 단가를 숨겨 열 수를 맞춘다.
+     accountNameById: 주면 계좌 열을 더한다(여러 계좌에 든 종목의 상세). 좁은 화면에서는 열 대신 날짜 아래에 적는다. --%>
 <%-- 매매 내역 --%>
 <div>
 	<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.page.trade.title")}</h2>
@@ -30,6 +32,9 @@
 						@if(stockNameById != null)
 							<th scope="col">${MessageUtil.getMessage("stock.account.detail.col.stock")}</th>
 						@endif
+						@if(accountNameById != null)
+							<th scope="col" class="hidden sm:table-cell">${MessageUtil.getMessage("common.label.account")}</th>
+						@endif
 						<th scope="col">${MessageUtil.getMessage("stock.item.detail.col.type")}</th>
 						<th scope="col" class="text-right">${MessageUtil.getMessage("common.label.quantity")}</th>
 						<th scope="col" class="text-right ${stockNameById != null ? "hidden sm:table-cell" : ""}">${MessageUtil.getMessage("stock.item.detail.col.price")}</th>
@@ -41,9 +46,12 @@
 						!{boolean isBuy = trade.type() == TradeType.BUY;}
 						!{long fees = (trade.fee() != null ? trade.fee().longValue() : 0) + (trade.tax() != null ? trade.tax().longValue() : 0);}
 						<tr>
-							<td class="tabular-nums whitespace-nowrap date-whole">${trade.tradeDate() != null ? StockZoneUtil.recordedDate(trade.tradeDate(), zone).toString() : "-"}</td>
+							<td class="tabular-nums whitespace-nowrap date-whole">${trade.tradeDate() != null ? StockZoneUtil.recordedDate(trade.tradeDate(), zone).toString() : "-"}@if(accountNameById != null)<div class="sm:hidden text-2xs whitespace-normal text-base-content/60">${accountNameById.getOrDefault(trade.accountId(), "-")}</div>@endif</td>
 							@if(stockNameById != null)
 								<td class="font-semibold"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName() != null ? trade.stockItemName() : stockNameById.getOrDefault(trade.stockItemId(), "-")}</a></td>
+							@endif
+							@if(accountNameById != null)
+								<td class="hidden sm:table-cell">${accountNameById.getOrDefault(trade.accountId(), "-")}</td>
 							@endif
 							<td><span class="badge badge-sm badge-outline ${isBuy ? "badge-error badge-outline" : "badge-info badge-outline"}">${isBuy ? MessageUtil.getMessage("stock.trade.label.buy") : MessageUtil.getMessage("stock.trade.label.sell")}</span></td>
 							<td class="text-right amount-value">${String.format("%,d", trade.quantity())}</td>

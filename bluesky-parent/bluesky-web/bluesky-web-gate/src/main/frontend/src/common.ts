@@ -2218,7 +2218,8 @@ function chartSummaryText(chart: any, lang: string = document.documentElement.la
 	const shownDatasets = datasets.slice(0, CHART_SUMMARY_MAX_DATASETS);
 	const restDatasets = datasets.length - shownDatasets.length;
 	const body = shownDatasets.map((ds: any) => {
-		const pts = ds.data.map((point: unknown, i: number) => ({ v: chartSummaryValue(point), l: chartSummaryLabel(labels[i] ?? (point && typeof point === "object" ? (point as any).x : undefined), locale) })).filter((x: any) => x.v != null);
+		// 평균 단가 선은 축 밖이면 축 끝에 붙여 그린다 - 요약은 그린 자리가 아니라 실제 값(avgActual)을 읽는다.
+		const pts = (ds.avgActual || ds.data).map((point: unknown, i: number) => ({ v: chartSummaryValue(point), l: chartSummaryLabel(labels[i] ?? (point && typeof point === "object" ? (point as any).x : undefined), locale) })).filter((x: any) => x.v != null);
 		if (!pts.length) return "";
 		let hi = pts[0], lo = pts[0];
 		for (const x of pts) { if (x.v > hi.v) hi = x; if (x.v < lo.v) lo = x; }

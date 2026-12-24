@@ -13,11 +13,12 @@
 @param String rangeMode
 @param String emptyKey
 @param Map<UUID, String> stockNameById = null
+@param Map<UUID, String> accountNameById = null
 
 !{
 	String zeroAmountTitle = MessageUtil.getMessage("stock.dividend.zero.amount.title");
 }
-<%-- 계좌 · 종목 상세의 배당 내역 표(2026-12-13 하나로). stockNameById: 주면 종목 열을 더한다(계좌 상세). --%>
+<%-- 계좌 · 종목 상세의 배당 내역 표(2026-12-13 하나로). stockNameById: 주면 종목 열을 더한다(계좌 상세). accountNameById: 주면 계좌 열을 더한다(여러 계좌에 든 종목의 상세). --%>
 <%-- 배당 내역 --%>
 <div>
 	<h2 class="section-title mb-2" data-page-section>${MessageUtil.getMessage("stock.page.dividend.title")}</h2>
@@ -31,6 +32,9 @@
 						@if(stockNameById != null)
 							<th scope="col">${MessageUtil.getMessage("stock.account.detail.col.stock")}</th>
 						@endif
+						@if(accountNameById != null)
+							<th scope="col">${MessageUtil.getMessage("common.label.account")}</th>
+						@endif
 						<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.item.detail.div.gross")}</th>
 						<th scope="col" class="text-right hidden sm:table-cell">${MessageUtil.getMessage("stock.item.detail.div.tax")}</th>
 						<th scope="col" class="text-right">${MessageUtil.getMessage("stock.item.detail.div.net")}</th>
@@ -41,6 +45,9 @@
 							<td class="tabular-nums whitespace-nowrap date-whole">${dividend.payDate() != null ? StockZoneUtil.recordedDate(dividend.payDate(), zone).toString() : "-"}</td>
 							@if(stockNameById != null)
 								<td class="font-semibold"><a href="${StockDetailLinkUtil.item(dividend.stockItemId() != null ? dividend.stockItemId().toString() : "")}" class="link link-hover">${dividend.stockItemName() != null ? dividend.stockItemName() : stockNameById.getOrDefault(dividend.stockItemId(), "-")}</a></td>
+							@endif
+							@if(accountNameById != null)
+								<td>${accountNameById.getOrDefault(dividend.accountId(), "-")}</td>
 							@endif
 							<td class="text-right amount-value hidden sm:table-cell opacity-70">${String.format("%,d", StockFormatUtil.displayWon(dividend.grossAmount()))}</td>
 							<td class="text-right amount-value hidden sm:table-cell opacity-60 tooltip" data-tip="${dividendTaxZero ? zeroAmountTitle : null}" aria-label="${dividendTaxZero ? zeroAmountTitle : null}">${dividendTaxZero ? "-" : String.format("%,d", StockFormatUtil.displayWon(dividend.tax()))}</td>

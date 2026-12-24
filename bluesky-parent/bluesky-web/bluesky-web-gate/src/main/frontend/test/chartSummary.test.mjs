@@ -124,6 +124,12 @@ test("동기화: 캔버스 뒤에 sr-only 요약을 만들고 aria-describedby �
 	assert.equal(mod.syncChartSummary({ canvas: null }), null, "캔버스 없는 차트는 무시");
 });
 
+// 2026-12-25 종목 상세 1개월: 축 끝에 붙인 9,000 을 평균 단가로 읽었다(실제 12,000).
+test("축 끝에 붙여 그린 평균 단가는 실제 값으로 읽는다", () => {
+	const chart = { config: { type: "bar" }, data: { labels: ["2026-01", "2026-02"], datasets: [{ type: "line", label: "평균 단가", data: [9000, 9000], avgActual: [12000, 12000] }] } };
+	assert.equal(mod.chartSummaryText(chart, "ko-KR"), "평균 단가: 2개 지점, 모두 12,000");
+});
+
 // 금액 가리기를 켜면 요약에서도 금액을 뺀다.
 //
 // 실측 2026-09-11(가리기를 켠 채 9 화면): sr-only 요약 14곳이 금액을 그대로 담고 있었다 - 화면은 흐려지는데

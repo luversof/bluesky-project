@@ -5,6 +5,8 @@
 @import java.math.BigDecimal
 @import java.time.ZoneId
 @import java.util.List
+@import java.util.Map
+@import java.util.UUID
 @import net.luversof.web.gate.stock.domain.StockItem
 @import net.luversof.web.gate.stock.domain.TradeProfit
 @import net.luversof.web.gate.stock.dto.response.TradeResponse
@@ -41,6 +43,7 @@
 @param BigDecimal totalDividend = BigDecimal.ZERO
 @param List<TradeResponse> trades = List.of()
 @param List<DividendResponse> dividends = List.of()
+@param Map<UUID, String> accountNameById = null
 @param List<TradeProfitTimeSeriesPoint> timeSeries = List.of()
 @param DateTimeFormatter chartFormatter = null
 @param LocalDate filterStartLocal = null
@@ -462,10 +465,10 @@
 	<%-- 넓은 화면은 매매 | 배당 나란히(열 수에 맞춰 3:2) - 네 열짜리 배당 표가 1,600px 를 다 썼다(2026-12-23). --%>
 	<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 	<%-- 매매 내역 --%>
-	@template.stock.htmx.fragments.detailTradeTable(trades = trades, zone = zone, rangeMode = rangeMode, emptyKey = "stock.item.detail.empty.trades")
+	@template.stock.htmx.fragments.detailTradeTable(trades = trades, zone = zone, rangeMode = rangeMode, emptyKey = "stock.item.detail.empty.trades", accountNameById = accountNameById)
 
 	<%-- 배당 내역 --%>
-	@template.stock.htmx.fragments.detailDividendTable(dividends = dividends, zone = zone, rangeMode = rangeMode, emptyKey = "stock.item.detail.empty.dividends")
+	@template.stock.htmx.fragments.detailDividendTable(dividends = dividends, zone = zone, rangeMode = rangeMode, emptyKey = "stock.item.detail.empty.dividends", accountNameById = accountNameById)
 	</div>
 @endif
 </div>

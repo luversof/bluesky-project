@@ -3,6 +3,7 @@ package net.luversof.web.gate.stock.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -21,8 +22,11 @@ import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import io.github.luversof.boot.context.support.MessageUtil;
+import net.luversof.web.gate.stock.constant.TradeType;
 import net.luversof.web.gate.stock.domain.StockItem;
+import net.luversof.web.gate.stock.dto.response.DividendResponse;
 import net.luversof.web.gate.stock.dto.response.StockCashFlowResponse;
+import net.luversof.web.gate.stock.dto.response.TradeResponse;
 import net.luversof.web.gate.stock.util.StockHoldingReturnUtil;
 
 /**
@@ -88,6 +92,59 @@ class ItemDetailCardRatesTest {
 
   private static Map<String, Object> held() {
     return model(13000, "56000000", "-4300000", "37500000");
+  }
+
+  /** 여러 계좌에 든 종목은 같은 날 배당이 계좌마다 한 줄이다 - 이름이 없으면 줄을 구분할 수 없다(2026-12-25). */
+  @Test
+  void 여러_계좌에_든_종목은_매매와_배당에_계좌를_적는다() {
+    UUID first = UUID.randomUUID();
+    UUID second = UUID.randomUUID();
+    Instant day = Instant.parse("2026-09-01T03:00:00Z");
+    Map<String, Object> model = held();
+    model.put("dividends", List.of(dividend(first, day), dividend(second, day)));
+    model.put("trades", List.of(trade(first, day), trade(second, day)));
+
+    assertThat(render(model)).doesNotContain("계좌 가").doesNotContain("계좌 나");
+    model.put("accountNameById", Map.of(first, "계좌 가", second, "계좌 나"));
+    // 배당 열 하나, 매매는 넓은 화면의 열과 좁은 화면의 날짜 아래 둘.
+    assertThat(render(model).split("계좌 가", -1)).hasSize(3 + 1);
+    assertThat(render(model).split("계좌 나", -1)).hasSize(3 + 1);
+  }
+
+  private static DividendResponse dividend(UUID accountId, Instant day) {
+    BigDecimal amount = new BigDecimal("1000");
+    return new DividendResponse(
+        UUID.randomUUID(),
+        accountId,
+        UUID.randomUUID(),
+        "TIGER REIT",
+        "CASH",
+        10,
+        BigDecimal.TEN,
+        null,
+        amount,
+        null,
+        null,
+        null,
+        amount,
+        day,
+        day);
+  }
+
+  private static TradeResponse trade(UUID accountId, Instant day) {
+    return new TradeResponse(
+        UUID.randomUUID(),
+        accountId,
+        UUID.randomUUID(),
+        "TIGER REIT",
+        TradeType.BUY,
+        10,
+        BigDecimal.TEN,
+        null,
+        null,
+        new BigDecimal("100"),
+        null,
+        day);
   }
 
   private static String render(Map<String, Object> model) {
