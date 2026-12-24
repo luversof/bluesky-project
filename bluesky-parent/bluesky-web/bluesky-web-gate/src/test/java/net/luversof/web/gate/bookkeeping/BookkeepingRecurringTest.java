@@ -18,6 +18,7 @@ import net.luversof.web.gate.bookkeeping.constant.EntryType;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.EntryForm;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage;
+import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.Entry;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Recurring;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Skip;
@@ -61,6 +62,84 @@ class BookkeepingRecurringTest {
   @Test
   void cycleLabels() {
     assertThat(RecurringView.cycleLabel(RENT)).isEqualTo("매월 31일");
+  }
+
+  static Entry monthly(String content, String date) {
+    return BookkeepingScreenTest.entry(
+        EntryType.EXPENSE,
+        LocalDate.parse(date),
+        "17000",
+        null,
+        BookkeepingScreenTest.CASH.id(),
+        null,
+        BookkeepingScreenTest.FOOD.id(),
+        content);
+  }
+
+  @Test
+  void suggestsWhatCameOnceAMonthAndIsNotRecurringYet() {
+    var latest = monthly("음악 <구독>", "2026-12-07");
+    var entries =
+        List.of(
+            latest, // 이달 것이 있으면 그것이 최근 내역
+            monthly("음악 <구독> ", "2026-11-07"),
+            monthly("음악 <구독>", "2026-10-08"),
+            monthly("음악 <구독>", "2026-09-07"),
+            // 한 달에 두 번
+            monthly("김밥", "2026-11-03"),
+            monthly("김밥", "2026-11-04"),
+            monthly("김밥", "2026-10-03"),
+            monthly("김밥", "2026-09-03"),
+            // 날짜가 들쭉날쭉
+            monthly("미용실", "2026-11-02"),
+            monthly("미용실", "2026-10-20"),
+            monthly("미용실", "2026-09-11"),
+            // 두 달만
+            monthly("책", "2026-11-05"),
+            monthly("책", "2026-10-05"),
+            // 이미 반복에 있음
+            monthly("월세 <집>", "2026-11-30"),
+            monthly("월세 <집>", "2026-10-31"),
+            monthly("월세 <집>", "2026-09-30"));
+
+    var suggestions =
+        RecurringView.suggestions(entries, List.of(RENT), java.time.YearMonth.of(2026, 12));
+    assertThat(suggestions).containsExactly(latest);
+
+    var page = settings(List.of(RENT), null, List.of());
+    var html =
+        BookkeepingScreenTest.render(
+            "bookkeeping/settings.jte",
+            Map.of(
+                "page",
+                page,
+                "currencies",
+                net.luversof.web.gate.bookkeeping.support.BookkeepingView.CURRENCIES,
+                "recurringSuggestions",
+                suggestions));
+    assertThat(html)
+        .contains("매달 나오는데 반복에 없는 내역 1건")
+        .contains("음악 &lt;구독&gt;")
+        .contains("edit=" + latest.id() + "&date=2027-01-07&recurring=1");
+    assertThat(BookkeepingSettingsScreenTest.render(page)).doesNotContain("반복에 없는 내역");
+  }
+
+  @Test
+  void entryModalOpensSaveAsRecurringWhenAsked() {
+    var form = EntryForm.copy(monthly("음악", "2026-11-07"), LocalDate.of(2026, 12, 7));
+    var page = with(form, List.of());
+    var opened =
+        BookkeepingScreenTest.render(
+            "bookkeeping/month.jte", Map.of("page", page, "recurringOpen", true));
+    assertThat(opened).containsPattern("<details open>\\s*<summary[^>]*>반복으로 저장");
+    // 반복 저장만 있는 창: 일반 저장 단추가 없고 닫으면 설정으로
+    assertThat(opened)
+        .contains("name=\"recurring\" value=\"1\"")
+        .contains("id=\"bk-entry-close\" href=\"/bookkeeping/" + BOOK + "/settings/plan\"")
+        .doesNotContain("저장 후 계속 입력")
+        .doesNotContain("즐겨찾기로 저장");
+    assertThat(render(page)).contains("저장 후 계속 입력").doesNotContain("name=\"recurring\"");
+    assertThat(render(page)).doesNotContainPattern("<details open>\\s*<summary[^>]*>반복으로 저장");
   }
 
   @Test

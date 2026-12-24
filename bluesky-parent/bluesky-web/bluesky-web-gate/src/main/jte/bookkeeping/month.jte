@@ -4,6 +4,7 @@
 @import net.luversof.web.gate.view.PageContext
 @param MonthPage page
 @param String error = null
+@param boolean recurringOpen = false
 @param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 내역(가계부 첫 화면, docs/design/bookkeeping-ui-v3.md): 한 칸 세로 배치 - 월 이동 → 수입 · 지출 · 합계 → 빠른 입력 줄 → 검색 · 필터 →
@@ -106,7 +107,7 @@
 		@template.bookkeeping.fragments.entries(page = page)
 
 		@if(page.form().open())
-			@template.bookkeeping.fragments.entryModal(page = page, error = error)
+			@template.bookkeeping.fragments.entryModal(page = page, error = error, recurringOpen = recurringOpen)
 		@endif
 		@template.bookkeeping.fragments.entryCarry()
 		@template.bookkeeping.fragments.categoryFill(bookId = book.id())

@@ -41,6 +41,8 @@ import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient.BudgetCommand
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.CategoryCommand;
+import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.Entry;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.Favorite;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.FavoriteCommand;
@@ -56,6 +58,7 @@ import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.BudgetView;
 import net.luversof.web.gate.bookkeeping.support.FxView;
 import net.luversof.web.gate.bookkeeping.support.Period;
+import net.luversof.web.gate.bookkeeping.support.RecurringView;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 
 /**
@@ -137,6 +140,7 @@ public class BookkeepingSettingsViewController {
   private final BudgetClient budgetClient;
   private final FavoriteClient favoriteClient;
   private final RecurringClient recurringClient;
+  private final EntryClient entryClient;
   private final FxRateClient fxRateClient;
   private final StatsClient statsClient;
   private final BoardUserInfoService userInfoService;
@@ -149,6 +153,7 @@ public class BookkeepingSettingsViewController {
       BudgetClient budgetClient,
       FavoriteClient favoriteClient,
       RecurringClient recurringClient,
+      EntryClient entryClient,
       FxRateClient fxRateClient,
       StatsClient statsClient,
       BoardUserInfoService userInfoService) {
@@ -159,6 +164,7 @@ public class BookkeepingSettingsViewController {
     this.budgetClient = budgetClient;
     this.favoriteClient = favoriteClient;
     this.recurringClient = recurringClient;
+    this.entryClient = entryClient;
     this.fxRateClient = fxRateClient;
     this.statsClient = statsClient;
     this.userInfoService = userInfoService;
@@ -706,6 +712,10 @@ public class BookkeepingSettingsViewController {
     if (plan) {
       model.addAttribute("budgetHints", budgetHints(bookId, userId, book, categories));
     }
+    var recurrings = plan ? recurringsOrNull(bookId, userId) : List.<Recurring>of();
+    if (plan && recurrings != null) {
+      model.addAttribute("recurringSuggestions", recurringSuggestions(bookId, userId, recurrings));
+    }
     model.addAttribute(
         "page",
         new SettingsPage(
@@ -720,7 +730,7 @@ public class BookkeepingSettingsViewController {
             notice,
             plan ? budgets(bookId, userId) : List.of(),
             plan ? favoritesOrNull(bookId, userId) : List.of(),
-            plan ? recurringsOrNull(bookId, userId) : List.of(),
+            recurrings,
             "fx".equals(tab) ? fx(bookId, userId, book, assets, req.month()) : null,
             "books".equals(tab) ? bookClient.list(userId) : List.of(),
             plan ? skips(bookId, userId) : List.of()));
@@ -798,6 +808,22 @@ public class BookkeepingSettingsViewController {
     } catch (RuntimeException e) {
       log.warn("bookkeeping favorites unavailable", e);
       return null;
+    }
+  }
+
+  /** 반복으로 만들 만한 내역도 곁가지 - 못 불러오면 안 보인다. */
+  private List<Entry> recurringSuggestions(UUID bookId, UUID userId, List<Recurring> recurrings) {
+    var today = LocalDate.now();
+    var month = YearMonth.from(today);
+    var from = month.minusMonths(RecurringView.SUGGEST_MONTHS).atDay(1);
+    try {
+      return RecurringView.suggestions(
+          entryClient.search(bookId, userId, from.toString(), today.toString(), null, null, null),
+          recurrings,
+          month);
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping recurring suggestions unavailable", e);
+      return List.of();
     }
   }
 
