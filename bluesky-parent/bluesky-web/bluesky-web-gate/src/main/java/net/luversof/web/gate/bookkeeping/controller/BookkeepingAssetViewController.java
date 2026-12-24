@@ -109,6 +109,7 @@ public class BookkeepingAssetViewController {
                     paymentDay,
                     linkedAssetId,
                     null)),
+        null,
         response,
         model);
   }
@@ -142,6 +143,7 @@ public class BookkeepingAssetViewController {
                     paymentDay,
                     linkedAssetId,
                     hidden != null)),
+        assetId,
         response,
         model);
   }
@@ -153,7 +155,7 @@ public class BookkeepingAssetViewController {
       HttpServletResponse response,
       Model model) {
     return act(
-        bookId, null, userId -> assetClient.delete(bookId, assetId, userId), response, model);
+        bookId, null, userId -> assetClient.delete(bookId, assetId, userId), null, response, model);
   }
 
   @PostMapping("/{assetId}/move")
@@ -167,17 +169,26 @@ public class BookkeepingAssetViewController {
         bookId,
         null,
         userId -> assetClient.move(bookId, assetId, userId, direction),
+        assetId,
         response,
         model);
   }
 
-  /** 성공하면 자산 관리를 연 채로 돌아간다. 실패하면 editing(고치던 자산)의 폼을 열어 둔다. */
+  /** 성공하면 자산 관리를 연 채 row(손댄 자산)의 줄로, 없으면 관리 구역 머리로 돌아간다. 실패하면 editing(고치던 자산)의 폼을 열어 둔다. */
   private String act(
-      UUID bookId, UUID editing, Action action, HttpServletResponse response, Model model) {
+      UUID bookId,
+      UUID editing,
+      Action action,
+      UUID row,
+      HttpServletResponse response,
+      Model model) {
     var userId = UserUtil.requireUserId();
     try {
       action.run(userId);
-      return "redirect:/bookkeeping/" + bookId + "/assets?manage=1#bk-asset-manage";
+      return "redirect:/bookkeeping/"
+          + bookId
+          + "/assets?manage=1#"
+          + (row == null ? "bk-asset-manage" : "bk-row-" + row);
     } catch (NumberFormatException e) {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(
