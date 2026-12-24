@@ -47,7 +47,7 @@
 			<span class="text-lg font-semibold ${combinedColor}">
 				${StockFormatUtil.signedPct(combinedRatePct, 2)}
 			</span>
-			<span class="text-2xs text-base-content/60">${MessageUtil.getMessage("stock.item.detail.combined.basis")}</span>
+			<span class="inline-flex items-center gap-1 text-2xs text-base-content/60">${MessageUtil.getMessage("stock.item.detail.combined.basis")}@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.item.detail.combined.basis.tip"))</span>
 		@endif
 	</div>
 	<%-- 셋을 그대로 적어 화면에서 더해 볼 수 있게 한다. --%>

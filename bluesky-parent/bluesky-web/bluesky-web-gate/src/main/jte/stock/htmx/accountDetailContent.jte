@@ -147,7 +147,7 @@
 	<%-- 보유/손익 요약 --%>
 	<%-- 기간 매수·실현 손익·기간 배당은 고른 기간의 값이고, 평가 금액·평가 손익·보유 종목 수는 지금 보유분이다.
 	     라벨이 축을 말해야 나란히 놓인 값끼리 검산이 된다 - 종목 상세와 같은 이유(실측 2026-09-11). --%>
-	@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-3", content = @`
+	@template._components.ui.statStrip(cols = "grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3", content = @`
 		@template._components.ui.statCard(
 			label = MessageUtil.getMessage("stock.profit.evaluation.amount"),
 			value = String.format("%,d", StockFormatUtil.displayWon(evaluationAmount)),
