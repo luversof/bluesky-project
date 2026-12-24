@@ -25,6 +25,9 @@
 		<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.contents.count")}</th>
 		<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.field.amount")}</th>
 		<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.share")}</th>
+		@if(column.compareLabel() != null)
+			<th scope="col" class="text-right">${column.compareLabel()}</th>
+		@endif
 	`,
 	rows = @`
 			@for(var s : view.top())
@@ -34,6 +37,9 @@
 					<td class="text-right">${s.count()}</td>
 					<td class="text-right amount-value">${BookkeepingView.amount(s.amount(), cur)}</td>
 					<td class="text-right text-xs">${s.percentText()}</td>
+					@if(column.compareLabel() != null)
+						@template.bookkeeping.fragments.changeCell(change = s.change())
+					@endif
 				</tr>
 			@endfor
 			@if(view.other() != null)
@@ -42,6 +48,9 @@
 					<td class="text-right">${view.other().count()}</td>
 					<td class="text-right amount-value">${BookkeepingView.amount(view.other().amount(), cur)}</td>
 					<td class="text-right text-xs">${view.other().percentText()}</td>
+					@if(column.compareLabel() != null)
+						@template.bookkeeping.fragments.changeCell(change = view.other().change())
+					@endif
 				</tr>
 			@endif
 	`,
@@ -51,6 +60,9 @@
 			<td class="text-right font-semibold">${view.total().count()}</td>
 			<td class="text-right font-semibold amount-value">${BookkeepingView.amount(view.total().amount(), cur)}</td>
 			<td></td>
+			@if(column.compareLabel() != null)
+				@template.bookkeeping.fragments.changeCell(change = view.total().change())
+			@endif
 		</tr>
 	`)
 @endif

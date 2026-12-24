@@ -301,8 +301,13 @@ public final class StatsView {
     return result;
   }
 
-  /** 내용(가게) 한 줄. name 이 null 이면 내용을 적지 않은 내역. */
-  public record ContentSlice(String name, int count, BigDecimal amount, BigDecimal percent) {
+  /**
+   * 내용(가게) 한 줄. name 이 null 이면 내용을 적지 않은 내역.
+   *
+   * @param change 견주는 기간 대비 증감률(%), 견줄 것이 없으면 null
+   */
+  public record ContentSlice(
+      String name, int count, BigDecimal amount, BigDecimal percent, BigDecimal change) {
 
     public String percentText() {
       return StatsView.percentText(amount, percent);
@@ -314,18 +319,23 @@ public final class StatsView {
    *
    * @param top 많이 쓴 순
    * @param others top 에 들지 못한 내용의 수(0 이면 other 는 null)
-   * @param other 그 합
+   * @param other 그 합(때마다 드는 내용이 달라 증감률이 없다)
    */
   public record ContentView(
       List<ContentSlice> top, int others, ContentSlice other, ContentSlice total) {}
 
-  /** 기간 안 달의 지출을 내용끼리 더한다. 행의 통화는 하나여야 한다(고른 통화 또는 환산). */
-  public static ContentView contents(List<MonthContentTotal> rows, Period period, int limit) {
-    var amounts = new java.util.HashMap<String, BigDecimal>();
+  /**
+   * 기간 안 달의 지출을 내용끼리 더한다. 행의 통화는 하나여야 한다(고른 통화 또는 환산).
+   *
+   * @param prior 견주는 기간, 없으면 null
+   */
+  public static ContentView contents(
+      List<MonthContentTotal> rows, Period period, Period prior, int limit) {
+    var amounts = contentAmounts(rows, period);
+    var before = prior == null ? Map.<String, BigDecimal>of() : contentAmounts(rows, prior);
     var counts = new java.util.HashMap<String, Integer>();
     for (var t : rows) {
       if (period.contains(t.month())) {
-        amounts.merge(t.content(), t.amount(), BigDecimal::add);
         counts.merge(t.content(), t.count(), Integer::sum);
       }
     }
@@ -334,24 +344,45 @@ public final class StatsView {
         amounts.entrySet().stream()
             .map(e ->
                 new ContentSlice(
-                    e.getKey(), counts.get(e.getKey()), e.getValue(), percent(e.getValue(), total)))
+                    e.getKey(),
+                    counts.get(e.getKey()),
+                    e.getValue(),
+                    percent(e.getValue(), total),
+                    prior == null ? null : change(e.getValue(), before.get(e.getKey()))))
             .sorted(
                 java.util.Comparator.comparing(ContentSlice::amount)
                     .reversed()
                     .thenComparing(s -> s.name() == null ? "" : s.name()))
             .toList();
     var rest = all.subList(Math.min(limit, all.size()), all.size());
+    var beforeTotal = before.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
     return new ContentView(
         all.subList(0, all.size() - rest.size()),
         rest.size(),
-        rest.isEmpty() ? null : contentSum(rest, total),
-        contentSum(all, total));
+        rest.isEmpty() ? null : contentSum(rest, total, null),
+        contentSum(all, total, change(total, beforeTotal)));
   }
 
-  private static ContentSlice contentSum(List<ContentSlice> slices, BigDecimal total) {
+  private static Map<String, BigDecimal> contentAmounts(
+      List<MonthContentTotal> rows, Period period) {
+    var amounts = new java.util.HashMap<String, BigDecimal>();
+    for (var t : rows) {
+      if (period.contains(t.month())) {
+        amounts.merge(t.content(), t.amount(), BigDecimal::add);
+      }
+    }
+    return amounts;
+  }
+
+  private static ContentSlice contentSum(
+      List<ContentSlice> slices, BigDecimal total, BigDecimal change) {
     var amount = slices.stream().map(ContentSlice::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
     return new ContentSlice(
-        null, slices.stream().mapToInt(ContentSlice::count).sum(), amount, percent(amount, total));
+        null,
+        slices.stream().mapToInt(ContentSlice::count).sum(),
+        amount,
+        percent(amount, total),
+        change);
   }
 
   /** 내용별 지출을 달마다 그 달 환율로 기준통화로. 환율이 없는 통화 · 달은 뺀다(배지는 분류별이 이미 낸다). */

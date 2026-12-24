@@ -84,19 +84,23 @@ class BookkeepingStatsScreenTest {
             content("2026-11", null, "2000", 1),
             content("2026-11", "빵집", "1000", 1),
             content("2026-11", "\"서점\" 본점", "1000", 1),
-            content("2025-11", "작년", "9000", 1));
+            content("2025-11", "작년", "9000", 1),
+            content("2025-11", "김밥", "1000", 1));
     var year =
         new Period(Period.CUSTOM, YearMonth.of(2026, 1), YearMonth.of(2026, 12), Period.Unit.MONTH);
-    var view = StatsView.contents(rows, year, 2);
+    var view = StatsView.contents(rows, year, year.previous(), 2);
     assertThat(view.top())
         .extracting(s -> s.name() + " " + s.count() + " " + s.amount() + " " + s.percentText())
         .containsExactly("김밥 3 4000 50.0%", "null 1 2000 25.0%");
+    assertThat(view.top().get(0).change()).isEqualByComparingTo("300");
+    assertThat(view.top().get(1).change()).isNull();
+    assertThat(view.total().change()).isEqualByComparingTo("-20"); // 10,000 → 8,000
     assertThat(view.others()).isEqualTo(2);
     assertThat(view.other().amount()).isEqualByComparingTo("2000");
     assertThat(view.total().amount()).isEqualByComparingTo("8000");
     assertThat(view.total().count()).isEqualTo(6);
-    assertThat(StatsView.contents(rows, year, 9).other()).isNull();
-    assertThat(StatsView.contents(List.of(), year, 9).top()).isEmpty();
+    assertThat(StatsView.contents(rows, year, null, 9).other()).isNull();
+    assertThat(StatsView.contents(List.of(), year, null, 9).top()).isEmpty();
   }
 
   @Test
@@ -375,6 +379,7 @@ class BookkeepingStatsScreenTest {
                         content("2026-11", null, "2000", 1),
                         content("2026-11", "빵집", "1000", 1)),
                     stats.period(),
+                    null,
                     2)));
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2026년 · Bluesky 가계부</title>");
