@@ -2,12 +2,15 @@ package net.luversof.api.bookkeeping.repository;
 
 import java.time.LocalDate;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+
+import net.luversof.api.bookkeeping.service.RecurringService.Skip;
 
 /** 반복 틀에서 넣은 회차(PK recurring_id + occurrenceDate). 복합 PK 라 JdbcClient 로 다룬다. */
 @Repository
@@ -46,6 +49,33 @@ public class RecurringDoneRepository {
             VALUES (?, ?, ?)
             """)
         .params(recurringId, date, entryId)
+        .update();
+  }
+
+  /** 이 가계부에서 건너뛴 회차, 최근 것부터. */
+  public List<Skip> findSkips(UUID bookId) {
+    return jdbcClient
+        .sql(
+            """
+            SELECT d."recurring_id", d."occurrenceDate" FROM "RecurringDone" d
+            JOIN "BookRecurring" r ON r."id" = d."recurring_id"
+            WHERE r."book_id" = ? AND d."entry_id" = ?
+            ORDER BY d."occurrenceDate" DESC
+            """)
+        .params(bookId, SKIPPED)
+        .query((rs, i) -> new Skip(rs.getObject(1, UUID.class), rs.getObject(2, LocalDate.class)))
+        .list();
+  }
+
+  /** 건너뛴 회차만 지운다(내역으로 넣은 회차는 건드리지 않는다). */
+  public int deleteSkip(UUID recurringId, LocalDate date) {
+    return jdbcClient
+        .sql(
+            """
+            DELETE FROM "RecurringDone"
+            WHERE "recurring_id" = ? AND "occurrenceDate" = ? AND "entry_id" = ?
+            """)
+        .params(recurringId, date, SKIPPED)
         .update();
   }
 

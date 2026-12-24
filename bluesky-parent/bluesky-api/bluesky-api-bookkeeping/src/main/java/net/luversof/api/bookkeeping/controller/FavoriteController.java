@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -58,6 +59,26 @@ public class FavoriteController {
   public BookFavorite create(
       @PathVariable UUID bookId, @RequestParam UUID userId, @RequestBody FavoriteCommand command) {
     return favoriteService.create(bookId, userId, command);
+  }
+
+  /**
+   * 즐겨찾기 수정
+   *
+   * <p>종류는 바꾸지 않는다(보내도 무시한다).
+   *
+   * @param bookId 가계부 id
+   * @param favoriteId 즐겨찾기 id
+   * @param userId 요청한 사용자
+   * @param command 바꿀 값
+   * @return 바꾼 즐겨찾기
+   */
+  @PutMapping("/{favoriteId}")
+  public BookFavorite update(
+      @PathVariable UUID bookId,
+      @PathVariable UUID favoriteId,
+      @RequestParam UUID userId,
+      @RequestBody FavoriteCommand command) {
+    return favoriteService.update(bookId, userId, favoriteId, command);
   }
 
   /**

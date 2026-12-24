@@ -2,6 +2,8 @@ package net.luversof.web.gate.bookkeeping;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -181,6 +183,23 @@ class BookkeepingCsvImportTest {
     assertThat(CsvImport.read(csv, ASSETS, CATS).errors())
         .extracting(CsvImport.RowError::line)
         .containsExactly(4);
+  }
+
+  @Test
+  void decodesUtf8AndKoreanExcelEncoding() {
+    var text = "날짜,점심 김밥\n똠방각하";
+    assertThat(CsvImport.decode(text.getBytes(StandardCharsets.UTF_8))).isEqualTo(text);
+    assertThat(CsvImport.decode(text.getBytes(Charset.forName("MS949")))).isEqualTo(text);
+    // UTF-16 은 읽지 않는다
+    assertThat(CsvImport.decode(text.getBytes(StandardCharsets.UTF_16))).isNull();
+  }
+
+  @Test
+  void yearsOutOfRangeAreIgnored() {
+    assertThat(BookkeepingView.validYear(2026)).isTrue();
+    assertThat(BookkeepingView.validYear(Integer.MAX_VALUE)).isFalse();
+    assertThat(BookkeepingView.validYear(null)).isFalse();
+    assertThat(BookkeepingView.parseMonth("+999999-01")).isNull();
   }
 
   @Test

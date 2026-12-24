@@ -20,6 +20,7 @@ import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.En
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Recurring;
+import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Skip;
 import net.luversof.web.gate.bookkeeping.support.RecurringView;
 
 /** 반복: 주기 문구 · 모달 반복으로 저장 · 설정 목록(내역의 "예정" 줄은 BookkeepingScreenTest). */
@@ -86,7 +87,39 @@ class BookkeepingRecurringTest {
     assertThat(BookkeepingSettingsScreenTest.render(settings(null))).contains("반복 내역을 불러오지 못했습니다.");
   }
 
+  @Test
+  void settingsEditsOneRecurringInPlace() {
+    var html = BookkeepingSettingsScreenTest.render(settings(List.of(RENT), RENT.id(), List.of()));
+    assertThat(html)
+        .contains("action=\"/bookkeeping/" + BOOK + "/settings/recurrings/" + RENT.id() + "\"")
+        .contains("id=\"bk-row-" + RENT.id() + "\"")
+        .contains("value=\"500,000\"")
+        .contains("name=\"expenseCategoryId\" required")
+        // 메모는 여러 줄일 수 있다 - 한 줄 칸이면 저장할 때 줄바꿈이 사라진다
+        .contains("<textarea name=\"memo\"")
+        .contains("name=\"endDate\" value=\"\" min=\"2026-01-31\"")
+        // 할부 · 즐겨찾기 이름은 반복에 없다
+        .doesNotContain("name=\"installmentMonths\"")
+        .doesNotContain("/recurrings/" + RENT.id() + "/delete");
+  }
+
+  @Test
+  void settingsListsSkippedOccurrencesWithUndo() {
+    var skip = new Skip(RENT.id(), LocalDate.of(2026, 4, 30));
+    assertThat(BookkeepingSettingsScreenTest.render(settings(List.of(RENT), null, List.of(skip))))
+        .contains("건너뛴 회차 1")
+        .contains("/settings/recurrings/" + RENT.id() + "/unskip")
+        .contains("name=\"date\" value=\"2026-04-30\"");
+    assertThat(BookkeepingSettingsScreenTest.render(settings(List.of(RENT))))
+        .doesNotContain("건너뛴 회차")
+        .contains("/settings/plan?editRow=" + RENT.id());
+  }
+
   static SettingsPage settings(List<Recurring> recurrings) {
+    return settings(recurrings, null, List.of());
+  }
+
+  static SettingsPage settings(List<Recurring> recurrings, UUID editRow, List<Skip> skips) {
     var p = BookkeepingSettingsScreenTest.page("plan", BookRole.MEMBER, null, null, null);
     return new SettingsPage(
         p.tab(),
@@ -95,14 +128,15 @@ class BookkeepingRecurringTest {
         p.categories(),
         p.assets(),
         p.members(),
-        null,
+        editRow,
         null,
         null,
         List.of(),
         List.of(),
         recurrings,
         null,
-        List.of());
+        List.of(),
+        skips);
   }
 
   static MonthPage with(EntryForm form, List<Due> due) {

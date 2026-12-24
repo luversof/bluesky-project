@@ -1,7 +1,9 @@
 package net.luversof.web.gate.bookkeeping.controller;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -41,11 +43,14 @@ import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.CategoryCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.Favorite;
+import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.FavoriteCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient.FxRateCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.MemberClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Recurring;
+import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.RecurringCommand;
+import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Skip;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.BudgetView;
@@ -95,8 +100,8 @@ public class BookkeepingSettingsViewController {
   public record MemberRow(UUID userId, String name, BookRole role, boolean me) {}
 
   /**
-   * 설정 화면 한 장. tab 이 고른 탭 - 그 탭에 필요한 것만 채운다(나머지는 빈 목록 · null). editCategory 는 그 줄을 수정 폼으로 그린다.
-   * inviteUrl 은 방금 만든 초대 링크. budgets · favorites · recurrings 가 null 이면 불러오지 못했다.
+   * 설정 화면 한 장. tab 이 고른 탭 - 그 탭에 필요한 것만 채운다(나머지는 빈 목록 · null). editRow 는 그 줄을 수정 폼으로 그린다. inviteUrl
+   * 은 방금 만든 초대 링크. budgets · favorites · recurrings 가 null 이면 불러오지 못했다.
    */
   public record SettingsPage(
       String tab,
@@ -105,14 +110,15 @@ public class BookkeepingSettingsViewController {
       List<Category> categories,
       List<AssetBalance> assets,
       List<MemberRow> members,
-      UUID editCategory,
+      UUID editRow,
       String inviteUrl,
       String notice,
       List<Budget> budgets,
       List<Favorite> favorites,
       List<Recurring> recurrings,
       FxForm fx,
-      List<BookSummary> books) {
+      List<BookSummary> books,
+      List<Skip> skips) {
 
     public boolean owner() {
       return myRole == BookRole.OWNER;
@@ -162,7 +168,7 @@ public class BookkeepingSettingsViewController {
   public String settings(
       @PathVariable UUID bookId,
       @PathVariable(required = false) String tab,
-      @RequestParam(required = false) UUID editCategory,
+      @RequestParam(required = false) UUID editRow,
       @RequestParam(required = false) String month,
       @RequestParam(required = false) String notice,
       HttpServletRequest request,
@@ -177,7 +183,7 @@ public class BookkeepingSettingsViewController {
     }
     return view(
         new Req(bookId, UserUtil.requireUserId(), tab, month),
-        editCategory,
+        editRow,
         null,
         notice(notice),
         response,
@@ -263,13 +269,15 @@ public class BookkeepingSettingsViewController {
     return act(
         bookId,
         "categories",
+        null,
+        categoryId,
         userId -> {
           categoryClient.update(
               bookId,
               categoryId,
               userId,
               new CategoryCommand(null, null, name, hidden != null, statsExcluded != null));
-          return backToRow(bookId, categoryId);
+          return backToRow(bookId, "categories", categoryId);
         },
         response,
         model);
@@ -305,13 +313,56 @@ public class BookkeepingSettingsViewController {
         "categories",
         userId -> {
           categoryClient.move(bookId, categoryId, userId, direction);
-          return backToRow(bookId, categoryId);
+          return backToRow(bookId, "categories", categoryId);
         },
         response,
         model);
   }
 
   // ---- 즐겨찾기
+
+  /** 종류는 바꾸지 않는다. */
+  @PostMapping("/favorites/{favoriteId}")
+  public String updateFavorite(
+      @PathVariable UUID bookId,
+      @PathVariable UUID favoriteId,
+      @RequestParam String name,
+      @RequestParam(required = false) String amount,
+      @RequestParam(required = false) String toAmount,
+      @RequestParam(required = false) UUID assetId,
+      @RequestParam(required = false) UUID toAssetId,
+      @RequestParam(required = false) UUID incomeCategoryId,
+      @RequestParam(required = false) UUID expenseCategoryId,
+      @RequestParam(required = false) String content,
+      @RequestParam(required = false) String memo,
+      HttpServletResponse response,
+      Model model) {
+    return act(
+        bookId,
+        "plan",
+        null,
+        favoriteId,
+        userId -> {
+          favoriteClient.update(
+              bookId,
+              favoriteId,
+              userId,
+              new FavoriteCommand(
+                  name,
+                  null,
+                  number(amount),
+                  BookkeepingViewController.transferToAmount(
+                      assetClient, bookId, userId, assetId, toAssetId, toAmount),
+                  assetId,
+                  toAssetId,
+                  incomeCategoryId != null ? incomeCategoryId : expenseCategoryId,
+                  content,
+                  memo));
+          return backToRow(bookId, "plan", favoriteId);
+        },
+        response,
+        model);
+  }
 
   @PostMapping("/favorites/{favoriteId}/delete")
   public String deleteFavorite(
@@ -331,6 +382,73 @@ public class BookkeepingSettingsViewController {
   }
 
   // ---- 반복
+
+  /** 종류 · 주기 · 시작일은 바꾸지 않는다. */
+  @PostMapping("/recurrings/{recurringId}")
+  public String updateRecurring(
+      @PathVariable UUID bookId,
+      @PathVariable UUID recurringId,
+      @RequestParam(required = false) String amount,
+      @RequestParam(required = false) String toAmount,
+      @RequestParam(required = false) UUID assetId,
+      @RequestParam(required = false) UUID toAssetId,
+      @RequestParam(required = false) UUID incomeCategoryId,
+      @RequestParam(required = false) UUID expenseCategoryId,
+      @RequestParam(required = false) String content,
+      @RequestParam(required = false) String memo,
+      @RequestParam(required = false) String endDate,
+      HttpServletResponse response,
+      Model model) {
+    return act(
+        bookId,
+        "plan",
+        null,
+        recurringId,
+        userId -> {
+          recurringClient.update(
+              bookId,
+              recurringId,
+              userId,
+              new RecurringCommand(
+                  null,
+                  number(amount),
+                  BookkeepingViewController.transferToAmount(
+                      assetClient, bookId, userId, assetId, toAssetId, toAmount),
+                  assetId,
+                  toAssetId,
+                  incomeCategoryId != null ? incomeCategoryId : expenseCategoryId,
+                  content,
+                  memo,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  endDate == null || endDate.isBlank() ? null : LocalDate.parse(endDate)));
+          return backToRow(bookId, "plan", recurringId);
+        },
+        response,
+        model);
+  }
+
+  /** 건너뛴 회차를 다시 예정으로 돌린다. */
+  @PostMapping("/recurrings/{recurringId}/unskip")
+  public String unskipRecurring(
+      @PathVariable UUID bookId,
+      @PathVariable UUID recurringId,
+      @RequestParam String date,
+      HttpServletResponse response,
+      Model model) {
+    return act(
+        bookId,
+        "plan",
+        userId -> {
+          recurringClient.unskip(bookId, recurringId, userId, date);
+          return backToRow(bookId, "plan", recurringId);
+        },
+        response,
+        model);
+  }
 
   @PostMapping("/recurrings/{recurringId}/delete")
   public String deleteRecurring(
@@ -509,7 +627,7 @@ public class BookkeepingSettingsViewController {
 
   private String act(
       UUID bookId, String tab, Action action, HttpServletResponse response, Model model) {
-    return act(bookId, tab, null, action, response, model);
+    return act(bookId, tab, null, null, action, response, model);
   }
 
   private String act(
@@ -519,22 +637,34 @@ public class BookkeepingSettingsViewController {
       Action action,
       HttpServletResponse response,
       Model model) {
+    return act(bookId, tab, month, null, action, response, model);
+  }
+
+  /** editRow 는 실패했을 때 수정 폼을 연 채로 둘 줄. */
+  private String act(
+      UUID bookId,
+      String tab,
+      String month,
+      UUID editRow,
+      Action action,
+      HttpServletResponse response,
+      Model model) {
     var userId = UserUtil.requireUserId();
     try {
       return action.run(userId);
-    } catch (NumberFormatException e) {
+    } catch (NumberFormatException | DateTimeParseException e) {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(
           BookkeepingViewController.ERROR, BookkeepingView.msg("bookkeeping.error.input"));
     } catch (BlueskyException e) {
       BookkeepingViewController.failed(e, response, model);
     }
-    return view(new Req(bookId, userId, tab, month), null, null, null, response, model);
+    return view(new Req(bookId, userId, tab, month), editRow, null, null, response, model);
   }
 
   private String view(
       Req req,
-      UUID editCategory,
+      UUID editRow,
       String inviteUrl,
       String notice,
       HttpServletResponse response,
@@ -585,14 +715,15 @@ public class BookkeepingSettingsViewController {
             categories,
             assets,
             "book".equals(tab) ? rows : List.of(),
-            editCategory,
+            editRow,
             inviteUrl,
             notice,
             plan ? budgets(bookId, userId) : List.of(),
             plan ? favoritesOrNull(bookId, userId) : List.of(),
             plan ? recurringsOrNull(bookId, userId) : List.of(),
             "fx".equals(tab) ? fx(bookId, userId, book, assets, req.month()) : null,
-            "books".equals(tab) ? bookClient.list(userId) : List.of()));
+            "books".equals(tab) ? bookClient.list(userId) : List.of(),
+            plan ? skips(bookId, userId) : List.of()));
     model.addAttribute("currencies", BookkeepingView.CURRENCIES);
     return "bookkeeping/settings";
   }
@@ -670,6 +801,16 @@ public class BookkeepingSettingsViewController {
     }
   }
 
+  /** 건너뛴 회차도 곁가지 - 못 불러오면 안 보인다. */
+  private List<Skip> skips(UUID bookId, UUID userId) {
+    try {
+      return recurringClient.skips(bookId, userId);
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping recurring skips unavailable", e);
+      return List.of();
+    }
+  }
+
   private static String back(UUID bookId, String tab, String notice) {
     return "redirect:/bookkeeping/"
         + bookId
@@ -678,9 +819,9 @@ public class BookkeepingSettingsViewController {
         + (notice == null ? "" : "?notice=" + notice);
   }
 
-  /** 손댄 분류의 줄로 돌아간다 - 맨 위로 가면 여러 칸 옮길 때마다 다시 내려와야 했다. 바뀐 것은 그 줄에 보인다. */
-  private static String backToRow(UUID bookId, UUID categoryId) {
-    return back(bookId, "categories", null) + "#bk-row-" + categoryId;
+  /** 손댄 줄로 돌아간다 - 맨 위로 가면 여러 칸 옮길 때마다 다시 내려와야 했다. 바뀐 것은 그 줄에 보인다. */
+  private static String backToRow(UUID bookId, String tab, UUID rowId) {
+    return back(bookId, tab, null) + "#bk-row-" + rowId;
   }
 
   /** 알림 키는 정해진 것만 받는다(주소로 아무 문구나 띄우지 못하게). */

@@ -1,6 +1,7 @@
 package net.luversof.api.bookkeeping.service;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -27,7 +28,7 @@ import net.luversof.api.bookkeeping.repository.CategoryRepository;
 import net.luversof.api.bookkeeping.repository.RecurringDoneRepository;
 
 /**
- * 반복 내역: 틀 목록 · 추가 · 삭제, 기간 안의 아직 안 넣은 회차, 회차 넣기. MEMBER 이상.
+ * 반복 내역: 틀 목록 · 추가 · 수정 · 삭제, 기간 안의 아직 안 넣은 회차, 회차 넣기. MEMBER 이상.
  *
  * <p>자동으로 넣지 않는다. 넣은 회차는 RecurringDone 에 남고, 그 내역을 지우면 회차가 다시 보인다. 틀을 지워도 이미 넣은 내역은 남는다.
  */
@@ -52,6 +53,9 @@ public class RecurringService {
 
   /** 아직 넣지 않은 회차 하나. */
   public record Due(BookRecurring recurring, LocalDate date) {}
+
+  /** 건너뛴 회차 하나. */
+  public record Skip(UUID recurringId, LocalDate date) {}
 
   private final BookRecurringRepository bookRecurringRepository;
   private final RecurringDoneRepository recurringDoneRepository;
@@ -90,6 +94,40 @@ public class RecurringService {
   @Transactional(transactionManager = "bookkeepingTransactionManager")
   public BookRecurring create(UUID bookId, UUID userId, RecurringCommand c) {
     bookAccess.requireMember(bookId, userId);
+    return jdbcAggregateOperations.insert(
+        build(uuidGenerator.create(), bookId, c, userId, Timestamps.now()));
+  }
+
+  /** 금액 · 자산 · 분류 · 내용 · 메모 · 종료일을 바꾼다. 종류 · 주기 · 시작일은 이미 넣은 회차와 맞물려 그대로 둔다. 이미 넣은 내역은 바뀌지 않는다. */
+  @Transactional(transactionManager = "bookkeepingTransactionManager")
+  public BookRecurring update(UUID bookId, UUID userId, UUID recurringId, RecurringCommand c) {
+    bookAccess.requireMember(bookId, userId);
+    var r = find(bookId, recurringId);
+    return jdbcAggregateOperations.update(
+        build(
+            r.id(),
+            bookId,
+            new RecurringCommand(
+                r.type(),
+                c.amount(),
+                c.toAmount(),
+                c.assetId(),
+                c.toAssetId(),
+                c.categoryId(),
+                c.content(),
+                c.memo(),
+                r.cycle(),
+                r.dayOfMonth(),
+                r.dayOfWeek(),
+                r.monthOfYear(),
+                r.startDate(),
+                c.endDate()),
+            r.createdBy(),
+            r.createdDate()));
+  }
+
+  private BookRecurring build(
+      UUID id, UUID bookId, RecurringCommand c, UUID createdBy, Instant createdDate) {
     if (c.startDate() == null || (c.endDate() != null && c.endDate().isBefore(c.startDate()))) {
       throw BookkeepingErrorCode.INVALID_REQUEST.exception();
     }
@@ -102,26 +140,25 @@ public class RecurringService {
             asset(bookId, c.assetId()),
             asset(bookId, c.toAssetId()),
             category(bookId, c.categoryId()));
-    return jdbcAggregateOperations.insert(
-        new BookRecurring(
-            uuidGenerator.create(),
-            bookId,
-            c.type(),
-            c.amount(),
-            toAmount,
-            c.assetId(),
-            c.toAssetId(),
-            c.categoryId(),
-            blankToNull(c.content()),
-            blankToNull(c.memo()),
-            c.cycle(),
-            cycle[0],
-            cycle[1],
-            cycle[2],
-            c.startDate(),
-            c.endDate(),
-            userId,
-            Timestamps.now()));
+    return new BookRecurring(
+        id,
+        bookId,
+        c.type(),
+        c.amount(),
+        toAmount,
+        c.assetId(),
+        c.toAssetId(),
+        c.categoryId(),
+        blankToNull(c.content()),
+        blankToNull(c.memo()),
+        c.cycle(),
+        cycle[0],
+        cycle[1],
+        cycle[2],
+        c.startDate(),
+        c.endDate(),
+        createdBy,
+        createdDate);
   }
 
   /** 틀만 지운다. 이미 넣은 내역은 남는다. */
@@ -191,6 +228,21 @@ public class RecurringService {
     bookAccess.requireMember(bookId, userId);
     var r = openOccurrence(bookId, recurringId, date);
     markDone(r.id(), date, RecurringDoneRepository.SKIPPED);
+  }
+
+  /** 건너뛴 회차, 최근 것부터. */
+  public List<Skip> skips(UUID bookId, UUID userId) {
+    bookAccess.requireMember(bookId, userId);
+    return recurringDoneRepository.findSkips(bookId);
+  }
+
+  /** 건너뛴 회차를 다시 예정으로 돌린다. 건너뛴 회차가 아니면 NOT_RECURRING_OCCURRENCE(내역으로 넣은 회차는 내역을 지워야 돌아온다). */
+  @Transactional(transactionManager = "bookkeepingTransactionManager")
+  public void unskip(UUID bookId, UUID userId, UUID recurringId, LocalDate date) {
+    bookAccess.requireMember(bookId, userId);
+    if (recurringDoneRepository.deleteSkip(find(bookId, recurringId).id(), date) == 0) {
+      throw BookkeepingErrorCode.NOT_RECURRING_OCCURRENCE.exception();
+    }
   }
 
   /** 아직 넣지도 건너뛰지도 않은 회차의 틀. */

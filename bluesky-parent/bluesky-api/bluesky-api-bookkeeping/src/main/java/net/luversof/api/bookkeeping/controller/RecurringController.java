@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,6 +21,7 @@ import net.luversof.api.bookkeeping.domain.Entry;
 import net.luversof.api.bookkeeping.service.RecurringService;
 import net.luversof.api.bookkeeping.service.RecurringService.Due;
 import net.luversof.api.bookkeeping.service.RecurringService.RecurringCommand;
+import net.luversof.api.bookkeeping.service.RecurringService.Skip;
 
 /**
  * 가계부 반복 내역
@@ -64,6 +66,55 @@ public class RecurringController {
   public BookRecurring create(
       @PathVariable UUID bookId, @RequestParam UUID userId, @RequestBody RecurringCommand command) {
     return recurringService.create(bookId, userId, command);
+  }
+
+  /**
+   * 반복 내역 수정
+   *
+   * <p>종류 · 주기 · 시작일은 바꾸지 않는다(보내도 무시한다). 이미 넣은 내역은 그대로다.
+   *
+   * @param bookId 가계부 id
+   * @param recurringId 반복 내역 id
+   * @param userId 요청한 사용자
+   * @param command 바꿀 값
+   * @return 바꾼 반복 내역
+   */
+  @PutMapping("/{recurringId}")
+  public BookRecurring update(
+      @PathVariable UUID bookId,
+      @PathVariable UUID recurringId,
+      @RequestParam UUID userId,
+      @RequestBody RecurringCommand command) {
+    return recurringService.update(bookId, userId, recurringId, command);
+  }
+
+  /**
+   * 건너뛴 회차 목록 조회
+   *
+   * @param bookId 가계부 id
+   * @param userId 요청한 사용자
+   * @return 건너뛴 회차, 최근 것부터
+   */
+  @GetMapping("/skips")
+  public List<Skip> skips(@PathVariable UUID bookId, @RequestParam UUID userId) {
+    return recurringService.skips(bookId, userId);
+  }
+
+  /**
+   * 건너뛴 회차 되돌리기
+   *
+   * @param bookId 가계부 id
+   * @param recurringId 반복 내역 id
+   * @param userId 요청한 사용자
+   * @param date 되돌릴 회차 날짜
+   */
+  @PostMapping("/{recurringId}/unskip")
+  public void unskip(
+      @PathVariable UUID bookId,
+      @PathVariable UUID recurringId,
+      @RequestParam UUID userId,
+      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+    recurringService.unskip(bookId, userId, recurringId, date);
   }
 
   /**

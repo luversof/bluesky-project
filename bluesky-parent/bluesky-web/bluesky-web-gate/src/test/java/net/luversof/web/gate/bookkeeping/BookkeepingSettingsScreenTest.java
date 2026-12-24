@@ -135,14 +135,15 @@ class BookkeepingSettingsScreenTest {
                 List.of(flagged, COFFEE),
                 p.assets(),
                 p.members(),
-                p.editCategory(),
+                p.editRow(),
                 p.inviteUrl(),
                 p.notice(),
                 p.budgets(),
                 p.favorites(),
                 p.recurrings(),
                 p.fx(),
-                p.books()));
+                p.books(),
+                List.of()));
     // 표시한 대분류는 목록에 배지, 고치는 소분류의 칸은 꺼진 채(소분류 자신은 표시가 없다)
     assertThat(html).contains("badge-ghost ml-1\">통계에서 빼기</span>");
     String id = "cat-" + COFFEE.id() + "-statsExcluded";
@@ -205,7 +206,8 @@ class BookkeepingSettingsScreenTest {
                 null,
                 List.of(
                     new BookSummary(p.book(), BookRole.OWNER),
-                    new BookSummary(other, BookRole.MEMBER))));
+                    new BookSummary(other, BookRole.MEMBER)),
+                List.of()));
     assertThat(html)
         .contains("href=\"/bookkeeping/" + other.id() + "\"")
         .contains("멤버 · USD")
@@ -236,6 +238,7 @@ class BookkeepingSettingsScreenTest {
                 List.of(),
                 List.of(),
                 null,
+                List.of(),
                 List.of()));
     // 대분류 식비 · 교통 · 주거: 맨 앞 ↑ 와 맨 뒤 ↓ 만 꺼진다. 혼자인 소분류(커피)는 둘 다 꺼진다.
     assertThat(html)
@@ -262,18 +265,19 @@ class BookkeepingSettingsScreenTest {
         p.categories(),
         p.assets(),
         p.members(),
-        p.editCategory(),
+        p.editRow(),
         p.inviteUrl(),
         p.notice(),
         p.budgets(),
         p.favorites(),
         p.recurrings(),
         fx,
-        p.books());
+        p.books(),
+        List.of());
   }
 
   static SettingsPage page(
-      String tab, BookRole myRole, UUID editCategory, String inviteUrl, String notice) {
+      String tab, BookRole myRole, UUID editRow, String inviteUrl, String notice) {
     var owner = myRole == BookRole.OWNER;
     var members =
         List.of(
@@ -286,13 +290,14 @@ class BookkeepingSettingsScreenTest {
         List.of(FOOD, COFFEE),
         List.of(new AssetBalance(CARD, new BigDecimal("-5000"))),
         members,
-        editCategory,
+        editRow,
         inviteUrl,
         notice,
         List.of(),
         List.of(),
         List.of(),
         null,
+        List.of(),
         List.of());
   }
 }

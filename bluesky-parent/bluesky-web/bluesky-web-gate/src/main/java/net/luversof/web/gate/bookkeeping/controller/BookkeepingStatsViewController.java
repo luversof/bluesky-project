@@ -532,7 +532,7 @@ public class BookkeepingStatsViewController {
     // month=yyyy-MM 은 내역 · 옛 링크에서 온다 - 그 달의 해로 본다. 연별 · 연말에서는 월별 · 월말 탭이 갈 해다
     var yearMode = "year".equals(mode);
     int shownYear =
-        year != null && !yearMode
+        BookkeepingView.validYear(year) && !yearMode
             ? year
             : parsed != null && !yearMode
                 ? parsed.getYear()

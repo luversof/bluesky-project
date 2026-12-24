@@ -1115,8 +1115,13 @@ public class BookkeepingViewController {
    * TRANSFER_AMOUNT_MISMATCH 로 거절했다(2026-12-08). 같은 통화면 창에서 칸도 숨긴다(main.css). 자산을 못 불러오면 받은 값을 그대로
    * 둔다.
    */
-  private BigDecimal transferToAmount(
-      UUID bookId, UUID userId, UUID assetId, UUID toAssetId, String toAmount) {
+  static BigDecimal transferToAmount(
+      AssetClient assetClient,
+      UUID bookId,
+      UUID userId,
+      UUID assetId,
+      UUID toAssetId,
+      String toAmount) {
     var value = number(toAmount);
     if (value == null || toAssetId == null) {
       return value;
@@ -1195,7 +1200,7 @@ public class BookkeepingViewController {
               entryTime == null || entryTime.isBlank() ? null : LocalTime.parse(entryTime),
               number(amount),
               type == EntryType.TRANSFER
-                  ? transferToAmount(bookId, userId, assetId, toAssetId, toAmount)
+                  ? transferToAmount(assetClient, bookId, userId, assetId, toAssetId, toAmount)
                   : null,
               assetId,
               type == EntryType.TRANSFER ? toAssetId : null,
@@ -1280,7 +1285,9 @@ public class BookkeepingViewController {
               favoriteName,
               type,
               number(amount),
-              transfer ? transferToAmount(bookId, userId, assetId, toAssetId, toAmount) : null,
+              transfer
+                  ? transferToAmount(assetClient, bookId, userId, assetId, toAssetId, toAmount)
+                  : null,
               assetId,
               transfer ? toAssetId : null,
               categoryId,
@@ -1350,7 +1357,9 @@ public class BookkeepingViewController {
           new RecurringCommand(
               type,
               number(amount),
-              transfer ? transferToAmount(bookId, userId, assetId, toAssetId, toAmount) : null,
+              transfer
+                  ? transferToAmount(assetClient, bookId, userId, assetId, toAssetId, toAmount)
+                  : null,
               assetId,
               transfer ? toAssetId : null,
               categoryId,
