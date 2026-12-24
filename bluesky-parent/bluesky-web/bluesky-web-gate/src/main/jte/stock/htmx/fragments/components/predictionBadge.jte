@@ -24,6 +24,6 @@
 <div class="text-xs">
 	@template._components.ui.tooltip(text = rationale == null ? direction : rationale, placement = "top", content = @`<span>${MessageUtil.getMessage("stock.analysis.hit.expected")} <b>${StockAnalysisLabelUtil.direction(direction)}</b> <span class="opacity-60">· ${StockViewSupport.msg("stock.analysis.hit.confidence", String.valueOf(confidence))}</span></span>`)
 	@if(actualDirection != null)
-		<span class="opacity-80">→ ${MessageUtil.getMessage("stock.analysis.hit.actual")} <b>${StockAnalysisLabelUtil.direction(actualDirection)}</b> ${pct.apply(actualChangePct)}</span>
+		<span class="opacity-80 max-xl:block">→ ${MessageUtil.getMessage("stock.analysis.hit.actual")} <b>${StockAnalysisLabelUtil.direction(actualDirection)}</b> ${pct.apply(actualChangePct)}</span>
 	@endif
 </div>

@@ -206,7 +206,7 @@
 												<td class="whitespace-nowrap">${String.valueOf(row.baseDate())}</td>
 												<td class="whitespace-nowrap">${run.createdDate() == null ? "-" : runTime.format(run.createdDate())} <span class="opacity-60 text-xs">${run.promptVersion()}</span>
 													@if(run.replay() != null)
-														<span class="badge badge-sm badge-outline badge-info">${MessageUtil.getMessage("stock.analysis.runs.replay")} ${run.replay()}</span>
+														<span class="badge badge-sm badge-outline badge-info max-xl:flex max-xl:w-fit">${MessageUtil.getMessage("stock.analysis.runs.replay")} ${run.replay()}</span>
 													@endif
 												</td>
 												<td class="whitespace-nowrap text-right">${run.basePrice() == null ? "-" : String.format("%,d", run.basePrice().setScale(0, java.math.RoundingMode.HALF_UP).longValue())}</td>
@@ -291,7 +291,7 @@
 
 				<%-- 확신도 · 프롬프트 버전별 적중률은 개선이 나아졌는지 보는 데 쓴다(사용자 결정 2026-11-20). 회차별 · 기간별은 표본이 너무 작아 뺐다.
 				     야간선물 변동 구간별(사용자 요청 2026-11-21): 리플레이에서 0.5% 미만인 날만 50% 아래였던 것이 운영 · 재분석에서도 그런지. --%>
-				<div class="grid gap-6 lg:grid-cols-2">
+				<div class="grid gap-6 grid-cols-[minmax(0,1fr)] min-[100rem]:grid-cols-2">
 					@for(var section : List.of(
 							List.of("stock.analysis.rate.confidence", summary.byConfidence()),
 							List.of("stock.analysis.rate.version", summary.byPromptVersion()),
