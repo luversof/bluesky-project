@@ -597,6 +597,27 @@ document.addEventListener(
 	true,
 );
 
+// 저장 폼(method=post)을 보내는 동안 다시 누르면 막는다 - 응답을 기다리다 한 번 더 누르면 같은 내역이 두 건 들어갔다(2026-12-25).
+// 다른 모듈의 공용 ui.js 와 같은 규칙. GET(검색 · 내보내기)은 여러 번 보내도 되고 화면에 남을 수 있어 막지 않는다.
+// htmx · 스크립트가 직접 보내는 폼은 화면을 떠나지 않아 표시가 남으므로 뺀다.
+document.addEventListener("submit", (event) => {
+	const form = event.target as HTMLFormElement | null;
+	if (event.defaultPrevented || form?.getAttribute("method")?.toLowerCase() !== "post") return;
+	if (["hx-post", "hx-put", "hx-delete", "hx-get"].some((name) => form.hasAttribute(name))) return;
+	if (form.dataset.submitting) {
+		event.preventDefault();
+		return;
+	}
+	form.dataset.submitting = "true";
+});
+// 뒤로 가기로 되살아난 화면(bfcache)에서는 다시 보낼 수 있어야 한다.
+globalThis.addEventListener("pageshow", (event) => {
+	if (!event.persisted) return;
+	document.querySelectorAll<HTMLFormElement>("form[data-submitting]").forEach((form) => {
+		delete form.dataset.submitting;
+	});
+});
+
 // [data-reload-after-request]: htmx 요청 성공 시 페이지 새로고침 (관리 데이터 갱신 버튼 등)
 document.addEventListener("htmx:afterRequest", (event: any) => {
 	const el = (event.target as HTMLElement)?.closest?.(
