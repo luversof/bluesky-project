@@ -117,4 +117,16 @@ public class StatsController {
       @RequestParam(required = false) String q) {
     return statsService.categories(bookId, userId, start, end, assetIds, q);
   }
+
+  /** 월 · 내용(가게) · 분류 · 통화별 지출 합과 건수. 조건은 /categories 와 같다. */
+  @GetMapping("/contents")
+  public List<StatsService.MonthContentTotal> contents(
+      @PathVariable UUID bookId,
+      @RequestParam UUID userId,
+      @RequestParam YearMonth start,
+      @RequestParam YearMonth end,
+      @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
+      @RequestParam(required = false) String q) {
+    return statsService.contents(bookId, userId, start, end, assetIds, q);
+  }
 }

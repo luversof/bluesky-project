@@ -41,6 +41,15 @@ public class StatsService {
       YearMonth month, UUID categoryId, CategoryKind kind, String currency, BigDecimal amount) {}
 
   /** 가계부 월 끝의 자산 잔액(자산 통화). 숨긴 자산도 낸다 - 지난 달에는 쓰였다. */
+  /** 달 · 내용 · 분류 · 통화별 지출 합과 건수. 내용이 없는 내역은 content 가 null. */
+  public record MonthContentTotal(
+      YearMonth month,
+      String content,
+      UUID categoryId,
+      String currency,
+      BigDecimal amount,
+      int count) {}
+
   public record AssetMonthBalance(YearMonth month, UUID assetId, BigDecimal balance) {}
 
   private final BookRepository bookRepository;
@@ -98,26 +107,8 @@ public class StatsService {
   public List<MonthCategoryTotal> categories(
       UUID bookId, UUID userId, YearMonth start, YearMonth end, List<UUID> assetIds, String q) {
     bookAccess.requireMember(bookId, userId);
-    List<UUID> sources = null;
-    if (assetIds != null && !assetIds.isEmpty()) {
-      var byAsset =
-          AssetService.balanceSources(assetRepository.findByBookIdOrderByDisplayOrder(bookId));
-      var union = new java.util.LinkedHashSet<UUID>();
-      for (var assetId : assetIds) {
-        var ids = byAsset.get(assetId);
-        if (ids == null) {
-          throw BookkeepingErrorCode.INVALID_REQUEST.exception();
-        }
-        union.addAll(ids);
-      }
-      sources = List.copyOf(union);
-    }
-    if (start == null
-        || end == null
-        || start.isAfter(end)
-        || ChronoUnit.MONTHS.between(start, end) + 1 > MAX_TREND_MONTHS) {
-      throw BookkeepingErrorCode.INVALID_REQUEST.exception();
-    }
+    var sources = sources(bookId, assetIds);
+    requireRange(start, end);
     int startDay = startDay(bookId);
     var first = MonthRange.of(start, startDay);
     var last = MonthRange.of(end, startDay);
@@ -132,6 +123,61 @@ public class StatsService {
                   a.month(), a.categoryId(), a.kind(), a.currency(), a.amount().add(b.amount())));
     }
     return new ArrayList<>(sums.values());
+  }
+
+  /** 내용(가게)별 지출. 조건은 {@link #categories} 와 같다. */
+  public List<MonthContentTotal> contents(
+      UUID bookId, UUID userId, YearMonth start, YearMonth end, List<UUID> assetIds, String q) {
+    bookAccess.requireMember(bookId, userId);
+    var sources = sources(bookId, assetIds);
+    requireRange(start, end);
+    int startDay = startDay(bookId);
+    var first = MonthRange.of(start, startDay);
+    var last = MonthRange.of(end, startDay);
+    var sums = new java.util.LinkedHashMap<List<Object>, MonthContentTotal>();
+    for (var d : entryQuery.contentDailyTotals(bookId, first.from(), last.to(), sources, q)) {
+      var month = MonthRange.monthOf(d.date(), startDay);
+      sums.merge(
+          java.util.Arrays.asList(month, d.content(), d.categoryId(), d.currency()),
+          new MonthContentTotal(
+              month, d.content(), d.categoryId(), d.currency(), d.amount(), d.count()),
+          (a, b) ->
+              new MonthContentTotal(
+                  a.month(),
+                  a.content(),
+                  a.categoryId(),
+                  a.currency(),
+                  a.amount().add(b.amount()),
+                  a.count() + b.count()));
+    }
+    return new ArrayList<>(sums.values());
+  }
+
+  /** 고른 자산과 연결된 체크카드. 고르지 않았으면 null. */
+  private List<UUID> sources(UUID bookId, List<UUID> assetIds) {
+    if (assetIds == null || assetIds.isEmpty()) {
+      return null;
+    }
+    var byAsset =
+        AssetService.balanceSources(assetRepository.findByBookIdOrderByDisplayOrder(bookId));
+    var union = new java.util.LinkedHashSet<UUID>();
+    for (var assetId : assetIds) {
+      var ids = byAsset.get(assetId);
+      if (ids == null) {
+        throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+      }
+      union.addAll(ids);
+    }
+    return List.copyOf(union);
+  }
+
+  private static void requireRange(YearMonth start, YearMonth end) {
+    if (start == null
+        || end == null
+        || start.isAfter(end)
+        || ChronoUnit.MONTHS.between(start, end) + 1 > MAX_TREND_MONTHS) {
+      throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+    }
   }
 
   /**

@@ -61,6 +61,36 @@ class BookkeepingStatsScreenTest {
     BookkeepingScreenTest.reset();
   }
 
+  private static StatsClient.MonthContentTotal content(
+      String month, String name, String amount, int count) {
+    return new StatsClient.MonthContentTotal(
+        YearMonth.parse(month), name, FOOD.id(), "KRW", new BigDecimal(amount), count);
+  }
+
+  @Test
+  void contentsAddUpSameDescriptionAndFoldTheRest() {
+    var rows =
+        List.of(
+            content("2026-10", "김밥", "1000", 1),
+            content("2026-11", "김밥", "3000", 2),
+            content("2026-11", null, "2000", 1),
+            content("2026-11", "빵집", "1000", 1),
+            content("2026-11", "\"서점\" 본점", "1000", 1),
+            content("2025-11", "작년", "9000", 1));
+    var year =
+        new Period(Period.CUSTOM, YearMonth.of(2026, 1), YearMonth.of(2026, 12), Period.Unit.MONTH);
+    var view = StatsView.contents(rows, year, 2);
+    assertThat(view.top())
+        .extracting(s -> s.name() + " " + s.count() + " " + s.amount() + " " + s.percentText())
+        .containsExactly("김밥 3 4000 50.0%", "null 1 2000 25.0%");
+    assertThat(view.others()).isEqualTo(2);
+    assertThat(view.other().amount()).isEqualByComparingTo("2000");
+    assertThat(view.total().amount()).isEqualByComparingTo("8000");
+    assertThat(view.total().count()).isEqualTo(6);
+    assertThat(StatsView.contents(rows, year, 9).other()).isNull();
+    assertThat(StatsView.contents(List.of(), year, 9).top()).isEmpty();
+  }
+
   @Test
   void rollsChildrenUpToParentAndSortsBySize() {
     var slices = StatsView.slices(TOTALS, CATS, "KRW", CategoryKind.EXPENSE, null);
@@ -327,9 +357,25 @@ class BookkeepingStatsScreenTest {
                 "{\"zero\":true,\"labels\":[],\"series\":[]}",
                 YearMonth.of(2026, 11)),
             BookkeepingStatsScreenTest.columns(stats, false),
-            null);
+            null,
+            List.of(),
+            Map.of(
+                "",
+                StatsView.contents(
+                    List.of(
+                        content("2026-11", "역 앞 김밥", "3000", 2),
+                        content("2026-11", null, "2000", 1),
+                        content("2026-11", "빵집", "1000", 1)),
+                    stats.period(),
+                    2)));
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2026년 · Bluesky 가계부</title>");
+    // 내용(가게)별: 이름은 따옴표 검색(똑같은 내용만)으로 간다
+    assertThat(html)
+        .contains("data-page-section=\"내용(가게)별 지출\"")
+        .containsPattern("q=%22[^\"]*%22[^\"]*\"[^>]*>역 앞 김밥</a>")
+        .contains("내용 없음")
+        .contains("그 외 1개");
     assertThat(html).contains("합계").contains("전년 ").doesNotContain("순수입");
     assertThat(html).contains("+100.0%"); // 택시 30,000 → 60,000(전년 대비)
     assertThat(html).contains(">예산</th>").contains("550,000"); // 식비 월 예산 50,000 × 11달

@@ -117,6 +117,27 @@ class BookkeepingStatsLoader {
         currency -> all.stream().filter(t -> t.currency().equals(currency)).toList());
   }
 
+  /** 조건을 건 월 · 내용(가게)별 지출을 이미 고른 통화로. 곁가지라 못 받으면 null(구역을 뺀다). */
+  List<StatsClient.MonthContentTotal> contents(
+      UUID bookId,
+      UUID userId,
+      Book book,
+      YearMonth start,
+      YearMonth end,
+      String currency,
+      List<UUID> assetIds,
+      String q) {
+    try {
+      var all = statsClient.contents(bookId, userId, start.toString(), end.toString(), assetIds, q);
+      return StatsView.CONVERTED.equals(currency)
+          ? StatsView.convertContents(all, book.baseCurrency(), rates(bookId, userId, start, end))
+          : all.stream().filter(t -> t.currency().equals(currency)).toList();
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping contents unavailable: {} ~ {}", start, end, e);
+      return null;
+    }
+  }
+
   private interface Converter<T> {
     List<T> convert(Map<YearMonth, Map<String, BigDecimal>> rates, TreeSet<String> missing);
   }
