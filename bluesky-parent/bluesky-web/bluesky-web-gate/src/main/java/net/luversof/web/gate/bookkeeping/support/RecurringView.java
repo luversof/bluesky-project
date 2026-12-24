@@ -16,6 +16,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.Entry;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Recurring;
+import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.RecurringCommand;
 
 /** 반복 내역 표시: 주기 문구 · 제목 · 모달의 주기 선택지. */
 public final class RecurringView {
@@ -95,6 +96,26 @@ public final class RecurringView {
             Comparator.comparing((Entry e) -> e.entryDate().getDayOfMonth())
                 .thenComparing(Entry::content))
         .toList();
+  }
+
+  /** 반복 후보를 그대로 매월 반복으로: 금액은 마지막 내역, 시작은 그다음 달 같은 날(이미 넣은 회차가 예정에 다시 나오지 않게). */
+  public static RecurringCommand monthlyFrom(Entry e) {
+    var start = e.entryDate().plusMonths(1);
+    return new RecurringCommand(
+        e.type(),
+        e.amount(),
+        e.toAmount(),
+        e.assetId(),
+        e.toAssetId(),
+        e.categoryId(),
+        e.content(),
+        e.memo(),
+        "MONTHLY",
+        e.entryDate().getDayOfMonth(),
+        null,
+        null,
+        start,
+        null);
   }
 
   private static boolean monthly(List<Entry> same, YearMonth thisMonth) {

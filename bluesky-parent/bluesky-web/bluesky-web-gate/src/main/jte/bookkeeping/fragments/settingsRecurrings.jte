@@ -59,23 +59,30 @@
 		<a href="/bookkeeping/${page.book().id().toString()}?new=1&recurring=1" class="btn btn-sm mt-2">${BookkeepingView.msg("bookkeeping.recurring.add")}</a>
 	@endif
 	@if(!suggestions.isEmpty())
-		<%-- 매달 나오는데 반복에 없는 내역. 누르면 다음 회차 날짜로 베낀 입력 창이 "반복으로 저장"을 펼친 채 열린다. --%>
+		<%-- 매달 나오는데 반복에 없는 내역. 골라서 한 번에 만들거나, 하나씩 입력 창에서 고쳐 만든다. --%>
 		<details class="mt-2">
 			<summary class="tap-target-24 cursor-pointer text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.suggest", suggestions.size())}</summary>
 			<p class="mt-1 text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.suggest.hint", RecurringView.SUGGEST_MONTHS)}</p>
-			<ul class="divide-y divide-base-200">
-				@for(var e : suggestions)
-					<li class="flex flex-wrap items-center gap-3 px-3 py-2">
-						<span class="badge badge-sm">${BookkeepingView.msg("bookkeeping.type." + e.type().name())}</span>
-						<span class="min-w-0 flex-1 text-sm">
-							<span class="block truncate">${RecurringView.title(e, assets, categories)}</span>
-							<span class="block text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.suggest.last", e.entryDate().toString())}</span>
-						</span>
-						<span class="shrink-0 text-sm amount-value">${BookkeepingView.amount(e.amount(), BookkeepingView.assetCurrency(assets, e.assetId()))}</span>
-						<a href="/bookkeeping/${page.book().id().toString()}?month=${Period.monthOf(e.entryDate(), page.book().monthStartDay()).toString()}&new=1&edit=${e.id().toString()}&date=${e.entryDate().plusMonths(1).toString()}&recurring=1" class="btn btn-xs btn-ghost" aria-label="${BookkeepingView.msg("bookkeeping.recurring.suggest.make.label", e.content().strip())}">${BookkeepingView.msg("bookkeeping.recurring.suggest.make")}</a>
-					</li>
-				@endfor
-			</ul>
+			<form method="post" action="${base}/recurrings/suggested" class="group">
+				<ul class="divide-y divide-base-200">
+					@for(var e : suggestions)
+						<li class="flex flex-wrap items-center gap-3 px-3 py-2">
+							<label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-sm">
+								<input type="checkbox" name="entryId" value="${e.id().toString()}" class="checkbox checkbox-sm" />
+								<span class="badge badge-sm">${BookkeepingView.msg("bookkeeping.type." + e.type().name())}</span>
+								<span class="min-w-0 flex-1">
+									<span class="block truncate">${RecurringView.title(e, assets, categories)}</span>
+									<span class="block text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.suggest.last", e.entryDate().toString())}</span>
+								</span>
+								<span class="shrink-0 amount-value">${BookkeepingView.amount(e.amount(), BookkeepingView.assetCurrency(assets, e.assetId()))}</span>
+							</label>
+							<a href="/bookkeeping/${page.book().id().toString()}?month=${Period.monthOf(e.entryDate(), page.book().monthStartDay()).toString()}&new=1&edit=${e.id().toString()}&date=${e.entryDate().plusMonths(1).toString()}&recurring=1" class="btn btn-xs btn-ghost" aria-label="${BookkeepingView.msg("bookkeeping.recurring.suggest.make.label", e.content().strip())}">${BookkeepingView.msg("bookkeeping.recurring.suggest.make")}</a>
+						</li>
+					@endfor
+				</ul>
+				<%-- 하나라도 골라야 보인다: 빈 채로 누를 일이 없다. --%>
+				<button type="submit" class="btn btn-sm btn-primary mt-2 hidden group-has-checked:inline-flex">${BookkeepingView.msg("bookkeeping.recurring.suggest.makeAll")}</button>
+			</form>
 		</details>
 	@endif
 </section>
