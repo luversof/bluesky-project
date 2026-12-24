@@ -103,4 +103,31 @@ class HideAmountsCoverageTest {
         .allMatch(l -> l.contains("data-amount-scope"));
     assertThat(read("src/main/resources/static/js/common.js")).contains("[data-amount-scope]");
   }
+
+  /**
+   * 태그 바로 안에 원화 금액을 적으면 그 태그에 가림 표시가 있어야 한다. 화면마다 하나씩 빠뜨려 온 자리다(2026-12-25: 종목 상세 · 내 주식 점검 · 월배당
+   * 목표).
+   */
+  @Test
+  void 태그_안의_원화_금액에는_가림_표시가_있다() throws IOException {
+    var amountInTag =
+        java.util.regex.Pattern.compile(
+            "<[a-z]+\\b((?:\\$\\{[^}]*\\}|[^<>$])*)>\\$\\{(?:StockViewSupport\\.msg\\([^<]*?)?StockFormatUtil\\.(?:signedWon|signedCompactKrw|compactKrw|fullKrw)\\(");
+    var missing = new java.util.ArrayList<String>();
+    int checked = 0;
+    try (var files = Files.walk(Path.of("src/main/jte/stock"))) {
+      for (Path file : files.filter(f -> f.toString().endsWith(".jte")).toList()) {
+        var matcher = amountInTag.matcher(Files.readString(file, StandardCharsets.UTF_8));
+        while (matcher.find()) {
+          checked++;
+          String attributes = matcher.group(1);
+          if (!attributes.contains("amount-value") && !attributes.contains("data-amount-")) {
+            missing.add(file.getFileName() + ": " + matcher.group());
+          }
+        }
+      }
+    }
+    assertThat(checked).as("찾은 자리가 없으면 정규식이 낡은 것이다").isGreaterThan(20);
+    assertThat(missing).isEmpty();
+  }
 }

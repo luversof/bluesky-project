@@ -58,7 +58,7 @@
 									<div class="mt-1 text-xs text-base-content/70 min-[30rem]:hidden print:hidden" data-check-year>
 										<div>${MessageUtil.getMessage("stock.etf.check.year")} <span class="whitespace-nowrap font-semibold tabular-nums ${StockFormatUtil.rateTone(check.year().returnPct(), 1)}">${StockFormatUtil.signedPct(check.year().returnPct().doubleValue(), 1)}</span></div>
 										@if(check.year().indexReturnPct() != null)<div class="tabular-nums">${StockViewSupport.msg("stock.etf.check.gap", StockFormatUtil.signedPct(check.year().returnPct().subtract(check.year().indexReturnPct()).doubleValue(), 1))}</div>@endif
-										@if(gap != null)<div>${MessageUtil.getMessage("stock.etf.check.sinceBuy")} <span class="whitespace-nowrap font-semibold tabular-nums ${StockFormatUtil.amountTone(gap)}">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(gap))}</span></div>@endif
+										@if(gap != null)<div>${MessageUtil.getMessage("stock.etf.check.sinceBuy")} <span class="whitespace-nowrap font-semibold tabular-nums amount-value ${StockFormatUtil.amountTone(gap)}">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(gap))}</span></div>@endif
 									</div>
 								@endif
 							</td>
