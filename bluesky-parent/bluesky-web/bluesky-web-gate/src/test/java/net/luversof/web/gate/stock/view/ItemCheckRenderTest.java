@@ -16,6 +16,7 @@ import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import io.github.luversof.boot.context.support.MessageUtil;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.EtfCheck;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.Standing;
@@ -70,6 +71,33 @@ class ItemCheckRenderTest {
         .doesNotContain(MessageUtil.getMessage("stock.etf.check.quarter"))
         .doesNotContain(MessageUtil.getMessage("stock.etf.check.sinceBuy"))
         .contains("href=\"/stock/index-comparison/check\"");
+  }
+
+  private static Item item(String name) {
+    return new Item(
+        null, name, name, "REIT", null, null, null, null, null, null, null, null, null, null, null,
+        null, null, null, List.of(), List.of(), List.of(), null);
+  }
+
+  @Test
+  void 같은_종류의_1위는_내_종목과_겹쳐_보는_차트로_잇는다() {
+    EtfCheck check =
+        new EtfCheck(
+            item("내 A&B"),
+            null,
+            null,
+            2,
+            3,
+            item("1위"),
+            new BigDecimal("12"),
+            Standing.UNKNOWN,
+            Standing.UNKNOWN,
+            List.of(),
+            Verdict.UNKNOWN);
+
+    assertThat(render("stock/fragments/etfCheckBest.jte", Map.of("check", check)))
+        .contains("href=\"/stock/index-comparison?show=%EB%82%B4+A%26B&amp;show=1%EC%9C%84\"")
+        .contains(MessageUtil.getMessage("stock.etf.check.best.overlay"));
   }
 
   @Test
