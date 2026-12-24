@@ -73,7 +73,7 @@
 									<span class="text-base-content/60" data-req-level>${MessageUtil.getMessage("poe.gems.detail.required.level")} ${u.requiredLevel()}</span>
 								@endif
 								@if(u.league() != null && !u.league().isBlank())
-									<span class="badge badge-ghost badge-xs" data-league title="${MessageUtil.getMessage("poe.uniques.league.title")}">${u.league()}</span>
+									<span class="badge badge-ghost badge-xs" data-league title="${MessageUtil.getMessage("poe.uniques.league.title")}">${net.luversof.web.gate.poe.PoeLeagues.name(u.league())}</span>
 								@endif
 								<%-- 레거시 — 더는 얻을 수 없는 고유(PoB 'No longer obtainable', 10-30 R12 — PoE1 목록과 같은 배지 · 문구) --%>
 								@if(Boolean.TRUE.equals(u.legacy()))

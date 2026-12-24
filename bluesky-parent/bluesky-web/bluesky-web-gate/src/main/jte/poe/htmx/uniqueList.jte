@@ -85,7 +85,7 @@
 						<%-- 리그 출처 — 444종이 특정 리그 기제에서만 나온다(하이스트 122, 브리치 34 …).
 						     이게 없으면 "지금 파밍할 수 있는 것"과 "그 리그 콘텐츠를 돌아야 하는 것"이 구분되지 않는다. --%>
 						@if(item.league() != null && !item.league().isBlank())
-							<span class="badge badge-ghost badge-xs" title="${MessageUtil.getMessage("poe.uniques.league.title")}">${item.league()}</span>
+							<span class="badge badge-ghost badge-xs" title="${MessageUtil.getMessage("poe.uniques.league.title")}">${net.luversof.web.gate.poe.PoeLeagues.name(item.league())}</span>
 						@endif
 						<%-- 레거시 — 지금 리그에선 못 얻는 고유(레이스 보상 데미갓, 예언 전용 Fated, 삭제된 주얼).
 						     게임의 고유 수집 탭이 챌린지 리그/스탠다드 어디에도 칸을 안 보여주는 것들이다.

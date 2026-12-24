@@ -81,9 +81,9 @@
 						@endif
 						<span class="badge badge-xs badge-ghost ml-auto shrink-0">${displayClass}</span>
 					</div>
-					<div class="flex items-center gap-2 text-sm text-base-content/70">
+					<div class="flex items-center flex-wrap gap-x-2 text-sm text-base-content/70">
 						<span class="font-mono min-w-0" data-card-summary>${summary.toString()}</span>
-						<span class="ml-auto shrink-0 text-base-content/60">${MessageUtil.getMessage("poe.gems.detail.required.level")} ${item.requiredLevel()}</span>
+						@template.poe.cardRequirements(level = item.requiredLevel(), str = item.reqStr(), dex = item.reqDex(), intel = item.reqInt())
 					</div>
 					@if(!item.implicits().isEmpty())
 						@for(var implicit : item.implicits())
