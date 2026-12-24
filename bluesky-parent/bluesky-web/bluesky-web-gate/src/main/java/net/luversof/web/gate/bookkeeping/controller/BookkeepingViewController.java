@@ -222,6 +222,16 @@ public class BookkeepingViewController {
           Period.with(keepFilters(), new String[] {"until", range.month().toString()}));
     }
 
+    /** 새 달이 막 열려 비었을 때 "이전 달 보기". 검색 · 여러 달 · 필터 · 고른 날이면 null(까닭이 달이 아니다). */
+    public String previousMonthHref() {
+      return search || span != null || filtered() || day != null
+          ? null
+          : BookkeepingView.href(
+              book.id(),
+              range.month().minusMonths(1),
+              Period.with(keepFilters(), "view", calendar() ? "calendar" : null));
+    }
+
     /** 기준통화 환산인가. */
     public boolean converted() {
       return StatsView.CONVERTED.equals(currency);

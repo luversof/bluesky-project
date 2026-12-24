@@ -530,6 +530,21 @@ class BookkeepingScreenTest {
     assertThat(html).contains("조건에 맞는 내역이 없습니다.");
   }
 
+  /** 새 달이 막 열려 비었으면 이전 달로 가는 단추를 준다. 필터나 고른 날 때문에 비었으면 주지 않는다. */
+  @Test
+  void emptyMonthOffersThePreviousMonth() {
+    assertThat(render("bookkeeping/month.jte", Map.of("page", new Month().build())))
+        .contains("이전 달 보기")
+        .contains(
+            "href=\"/bookkeeping/" + BOOK + "?month=2026-10\" class=\"btn btn-sm btn-outline\"");
+    for (var page :
+        List.of(
+            new Month().categoryIds(List.of(FOOD.id())).build(),
+            new Month().view("calendar").day(LocalDate.of(2026, 11, 3)).build())) {
+      assertThat(render("bookkeeping/month.jte", Map.of("page", page))).doesNotContain("이전 달 보기");
+    }
+  }
+
   @Test
   void dueRecurringShowsAsPlannedRowOnItsDate() {
     var rent =

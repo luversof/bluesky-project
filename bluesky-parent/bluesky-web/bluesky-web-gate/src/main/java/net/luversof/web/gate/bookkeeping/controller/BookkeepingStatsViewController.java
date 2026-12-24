@@ -584,7 +584,8 @@ public class BookkeepingStatsViewController {
             ? new Period(
                 Period.CUSTOM,
                 YearMonth.of(years.stream().min(Integer::compare).orElse(current.getYear()), 1),
-                YearMonth.of(current.getYear(), 12),
+                // 새해 첫 내역을 넣기 전에는 빈 해가 끝에 붙어 그래프가 0 으로 떨어졌다
+                YearMonth.of(shownYear, 12),
                 Period.Unit.YEAR)
             : new Period(Period.CUSTOM, shown, shown.plusMonths(11), Period.Unit.MONTH);
     var previous = yearMode ? null : period.previous();
