@@ -85,11 +85,12 @@ class LargeFontTabsAndCardGridTest {
         .isGreaterThan(out.indexOf(".tabs{"));
   }
 
-  /** 글자 폭이 넉넉하지 않은 flex-1 탭 줄 다섯 곳. */
+  /** 글자 폭이 넉넉하지 않은 탭 줄(주식의 flex-1 탭 줄 다섯 곳, 가계부 설정 탭). */
   @Test
-  void 주식_화면의_flex_1_탭_줄은_모두_스크롤_줄이다() throws IOException {
+  void 넘칠_수_있는_탭_줄은_모두_스크롤_줄이다() throws IOException {
     Map<String, Integer> bars =
         Map.of(
+            "src/main/jte/bookkeeping/fragments/settingsTabs.jte", 1,
             "src/main/jte/stock/simulator.jte", 1,
             "src/main/jte/stock/admin.jte", 1,
             "src/main/jte/stock/htmx/asset-growth.jte", 1,

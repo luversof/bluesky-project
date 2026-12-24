@@ -8,9 +8,9 @@
      categories · plan · fx · data · book · books. --%>
 !{ String base = "/bookkeeping/" + bookId; }
 !{ String[][] tabs = { {"categories", base + "/settings/categories"}, {"plan", base + "/settings/plan"}, {"fx", base + "/settings/fx"}, {"data", base + "/import"}, {"book", base + "/settings/book"}, {"books", base + "/settings/books"} }; }
-<nav class="tabs tabs-box mb-4 w-full overflow-x-auto flex-nowrap" aria-label="${BookkeepingView.msg("bookkeeping.settings.tabs")}">
+<nav class="tabs tabs-scroll tabs-box mb-4 w-full" aria-label="${BookkeepingView.msg("bookkeeping.settings.tabs")}">
 	@for(var t : tabs)
-		<a class="tab whitespace-nowrap ${t[0].equals(active) ? "tab-active" : ""}" aria-current="${t[0].equals(active) ? "page" : null}" href="${t[1]}">${BookkeepingView.msg("bookkeeping.settings.tab." + t[0])}</a>
+		<a class="tab ${t[0].equals(active) ? "tab-active" : ""}" aria-current="${t[0].equals(active) ? "page" : null}" href="${t[1]}">${BookkeepingView.msg("bookkeeping.settings.tab." + t[0])}</a>
 	@endfor
 </nav>
 @if("data".equals(active))
