@@ -4,6 +4,7 @@
 @import net.luversof.web.gate.stock.controller.StockAnalysisViewController
 @import net.luversof.web.gate.stock.httpexchange.StockAnalysisClient
 @import net.luversof.web.gate.stock.support.StockViewSupport
+@import net.luversof.web.gate.stock.util.StockFormatUtil
 @import net.luversof.web.gate.stock.util.StockAnalysisLabelUtil
 @import net.luversof.web.gate.view.PageContext
 
@@ -35,8 +36,6 @@
 @param boolean predictionStopped = false
 @param List<StockAnalysisViewController.SlotHits> slotHits = null
 
-!{java.util.function.Function<BigDecimal, String> pct = v -> v == null ? "-" : (v.signum() > 0 ? "+" : "") + v.stripTrailingZeros().toPlainString() + "%";}
-!{java.util.function.Function<BigDecimal, String> num = v -> v == null ? "-" : v.stripTrailingZeros().toPlainString();}
 !{java.util.function.Function<BigDecimal, String> rate = v -> v == null ? "-" : v.toPlainString() + "%";}
 !{java.time.format.DateTimeFormatter runTime = java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm").withZone(java.time.ZoneId.of("Asia/Seoul"));}
 
@@ -128,7 +127,7 @@
 													@if(p == null)
 														-
 													@else
-														@template.stock.htmx.fragments.components.predictionBadge(direction = p.direction(), confidence = p.confidence(), rationale = p.rationale(), hit = p.hit(), actualDirection = p.actualDirection(), actualChangePct = p.actualChangePct(), pct = pct)
+														@template.stock.htmx.fragments.components.predictionBadge(direction = p.direction(), confidence = p.confidence(), rationale = p.rationale(), hit = p.hit(), actualDirection = p.actualDirection(), actualChangePct = p.actualChangePct())
 													@endif
 												</td>
 											@endfor
@@ -215,7 +214,7 @@
 														@if(p == null)
 															-
 														@else
-															@template.stock.htmx.fragments.components.predictionBadge(direction = p.direction(), confidence = p.confidence(), rationale = p.rationale(), hit = p.hit(), actualDirection = p.actualDirection(), actualChangePct = p.actualChangePct(), pct = pct)
+															@template.stock.htmx.fragments.components.predictionBadge(direction = p.direction(), confidence = p.confidence(), rationale = p.rationale(), hit = p.hit(), actualDirection = p.actualDirection(), actualChangePct = p.actualChangePct())
 															!{var close = StockAnalysisViewController.actualClose(p);}
 															@if(close != null)
 																<div class="text-xs opacity-70">${StockViewSupport.msg("stock.analysis.daily.price", String.format("%,d", net.luversof.web.gate.stock.util.StockFormatUtil.displayWon(close)), p.targetDate() == null ? "-" : p.targetDate().toString().substring(5))}</div>
@@ -277,7 +276,7 @@
 														@for(var p : java.util.Arrays.asList(cell.d1(), cell.d5()))
 															@if(p != null)
 																<div class="text-xs"><span class="opacity-60">D+${p.horizonDays()}</span>
-																	@template.stock.htmx.fragments.components.predictionBadge(direction = p.direction(), confidence = p.confidence(), rationale = p.rationale(), hit = p.hit(), actualDirection = p.actualDirection(), actualChangePct = p.actualChangePct(), pct = pct)
+																	@template.stock.htmx.fragments.components.predictionBadge(direction = p.direction(), confidence = p.confidence(), rationale = p.rationale(), hit = p.hit(), actualDirection = p.actualDirection(), actualChangePct = p.actualChangePct())
 																</div>
 															@endif
 														@endfor
@@ -291,7 +290,7 @@
 
 				<%-- 확신도 · 프롬프트 버전별 적중률은 개선이 나아졌는지 보는 데 쓴다(사용자 결정 2026-11-20). 회차별 · 기간별은 표본이 너무 작아 뺐다.
 				     야간선물 변동 구간별(사용자 요청 2026-11-21): 리플레이에서 0.5% 미만인 날만 50% 아래였던 것이 운영 · 재분석에서도 그런지. --%>
-				<div class="grid gap-6 grid-cols-[minmax(0,1fr)] min-[100rem]:grid-cols-2">
+				<div class="grid gap-6 grid-cols-[minmax(0,1fr)] min-[112rem]:grid-cols-2">
 					@for(var section : List.of(
 							List.of("stock.analysis.rate.confidence", summary.byConfidence()),
 							List.of("stock.analysis.rate.version", summary.byPromptVersion()),
@@ -442,7 +441,7 @@
 													@if(cell == null)
 														-
 													@else
-														@template.stock.htmx.fragments.components.predictionBadge(direction = cell.direction(), confidence = cell.confidence(), rationale = cell.rationale(), hit = cell.hit(), actualDirection = cell.actualDirection(), actualChangePct = cell.actualChangePct(), pct = pct)
+														@template.stock.htmx.fragments.components.predictionBadge(direction = cell.direction(), confidence = cell.confidence(), rationale = cell.rationale(), hit = cell.hit(), actualDirection = cell.actualDirection(), actualChangePct = cell.actualChangePct())
 													@endif
 												</td>
 											@endfor
@@ -486,12 +485,12 @@
 											<tr>
 												<td class="whitespace-nowrap">${item.name()} <span class="opacity-60 text-xs">${item.symbol()}</span></td>
 												<td class="whitespace-nowrap">${String.valueOf(item.baseDate())}</td>
-												<td class="text-right">${num.apply(item.lastClose())}</td>
-												<td class="text-right">${pct.apply(item.indicators().change1dPct())}</td>
-												<td class="text-right">${pct.apply(item.indicators().change5dPct())}</td>
-												<td class="text-right">${pct.apply(item.indicators().change20dPct())}</td>
-												<td class="text-right">${pct.apply(item.indicators().closeVsMa20Pct())}</td>
-												<td class="text-right">${num.apply(item.indicators().volumeRatio20())}</td>
+												<td class="text-right">${StockFormatUtil.quote(item.lastClose())}</td>
+												<td class="text-right ${StockFormatUtil.rateTone(item.indicators().change1dPct(), 2)}">${StockFormatUtil.signedPct(item.indicators().change1dPct(), 2)}</td>
+												<td class="text-right ${StockFormatUtil.rateTone(item.indicators().change5dPct(), 2)}">${StockFormatUtil.signedPct(item.indicators().change5dPct(), 2)}</td>
+												<td class="text-right ${StockFormatUtil.rateTone(item.indicators().change20dPct(), 2)}">${StockFormatUtil.signedPct(item.indicators().change20dPct(), 2)}</td>
+												<td class="text-right ${StockFormatUtil.rateTone(item.indicators().closeVsMa20Pct(), 2)}">${StockFormatUtil.signedPct(item.indicators().closeVsMa20Pct(), 2)}</td>
+												<td class="text-right">${StockFormatUtil.quote(item.indicators().volumeRatio20())}</td>
 											</tr>
 										@endfor
 									</tbody>

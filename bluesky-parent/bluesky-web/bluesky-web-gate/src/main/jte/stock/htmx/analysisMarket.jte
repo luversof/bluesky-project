@@ -2,11 +2,10 @@
 @import java.math.BigDecimal
 @import net.luversof.web.gate.stock.httpexchange.StockAnalysisClient
 @import net.luversof.web.gate.stock.support.StockViewSupport
+@import net.luversof.web.gate.stock.util.StockFormatUtil
 
 @param StockAnalysisClient.MarketContext market = null
 
-!{java.util.function.Function<BigDecimal, String> pct = v -> v == null ? "-" : (v.signum() > 0 ? "+" : "") + v.stripTrailingZeros().toPlainString() + "%";}
-!{java.util.function.Function<BigDecimal, String> num = v -> v == null ? "-" : v.stripTrailingZeros().toPlainString();}
 
 @if(market != null && !market.lines().isEmpty())
 	@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.analysis.market.title"), bodyClass = "p-4", cssClass = "", head = @`
@@ -20,9 +19,9 @@
 						<tr>
 							<th scope="row" class="font-medium">${line.name()}</th>
 							<td>${line.lastDate() != null ? line.lastDate().toString() : "-"}</td>
-							<td class="text-right">${num.apply(line.close())}</td>
-							<td class="text-right ${line.change1dPct() == null ? "" : (line.change1dPct().signum() > 0 ? "text-profit" : (line.change1dPct().signum() < 0 ? "text-loss" : ""))}">${pct.apply(line.change1dPct())}</td>
-							<td class="text-right ${line.change5dPct() == null ? "" : (line.change5dPct().signum() > 0 ? "text-profit" : (line.change5dPct().signum() < 0 ? "text-loss" : ""))}">${pct.apply(line.change5dPct())}</td>
+							<td class="text-right">${StockFormatUtil.quote(line.close())}</td>
+							<td class="text-right ${StockFormatUtil.rateTone(line.change1dPct(), 2)}">${StockFormatUtil.signedPct(line.change1dPct(), 2)}</td>
+							<td class="text-right ${StockFormatUtil.rateTone(line.change5dPct(), 2)}">${StockFormatUtil.signedPct(line.change5dPct(), 2)}</td>
 						</tr>
 					@endfor
 	`, after = @`

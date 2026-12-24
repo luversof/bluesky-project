@@ -334,6 +334,16 @@ public final class StockFormatUtil {
     return String.format("%+." + scale + "f%%", rounded);
   }
 
+  /** {@link #signedPct(double, int)} 의 BigDecimal 판, null 은 "-". */
+  public static String signedPct(BigDecimal value, int scale) {
+    return value == null ? "-" : signedPct(value.doubleValue(), scale);
+  }
+
+  /** 시세 · 지수 · 배율: 천 단위 쉼표, 소수는 있을 때만 두 자리까지. null 은 "-". */
+  public static String quote(BigDecimal value) {
+    return value == null ? "-" : new DecimalFormat("#,##0.##").format(value);
+  }
+
   /**
    * 표시 자릿수로 먼저 반올림한다. BigDecimal 에는 음의 영이 없어 -0.04 는 0.0(부호 없음)이 되고, 그 값을 Formatter 에 넘기면 "-0.0%"
    * 대신 "0.0%"/"+0.0%" 가 나온다. NaN/Infinity 는 그대로 둔다.

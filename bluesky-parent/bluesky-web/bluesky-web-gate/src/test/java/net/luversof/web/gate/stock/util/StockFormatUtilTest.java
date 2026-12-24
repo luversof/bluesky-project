@@ -319,4 +319,14 @@ class StockFormatUtilTest {
     assertThat(StockFormatUtil.rateTone(new java.math.BigDecimal("0.04"), 1)).isEmpty();
     assertThat(StockFormatUtil.rateTone((java.math.BigDecimal) null, 1)).isEmpty();
   }
+
+  @Test
+  void 시세는_쉼표와_필요한_소수만_비율은_두_자리로_적는다() {
+    assertThat(StockFormatUtil.quote(new java.math.BigDecimal("123400.0000"))).isEqualTo("123,400");
+    assertThat(StockFormatUtil.quote(new java.math.BigDecimal("1234.5"))).isEqualTo("1,234.5");
+    assertThat(StockFormatUtil.quote(null)).isEqualTo("-");
+    assertThat(StockFormatUtil.signedPct(new java.math.BigDecimal("1.0620"), 2))
+        .isEqualTo("+1.06%");
+    assertThat(StockFormatUtil.signedPct((java.math.BigDecimal) null, 2)).isEqualTo("-");
+  }
 }
