@@ -21,7 +21,8 @@
 	String savedDateOnlyLabel = MessageUtil.getMessage("stock.holdings.snapshot.message.saved.dates.only");
 	String totalValueLabel = MessageUtil.getMessage("stock.profit.evaluation.amount");
 	String totalUnrealizedLabel = MessageUtil.getMessage("stock.profit.unrealized");
-	String principalLabel = MessageUtil.getMessage("stock.label.principal");
+	// 직접 입력한 원금(자산 현황 · 대시보드의 "투자원금")이 아니라 산 금액이다 - 같은 이름을 쓰면 금액이 달라 틀린 것처럼 보였다(2026-12-25).
+	String principalLabel = MessageUtil.getMessage("stock.item.detail.chart.cost");
 	String stockNameLabel = MessageUtil.getMessage("stock.activity.label.stock.name");
 	String quantityLabel = MessageUtil.getMessage("common.label.quantity");
 	String averageCostLabel = MessageUtil.getMessage("stock.column.average.cost");

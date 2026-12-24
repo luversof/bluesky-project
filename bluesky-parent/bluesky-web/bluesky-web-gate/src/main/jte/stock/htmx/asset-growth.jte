@@ -105,7 +105,8 @@
 	String chartDescriptionLabel = MessageUtil.getMessage("stock.asset.growth.chart.description");
 	String clickDateHoldingsLabel = MessageUtil.getMessage("stock.asset.growth.chart.click.date");
 	String profitAnalysisLabel = MessageUtil.getMessage("stock.asset.growth.profit.analysis");
-	String principalLabel = MessageUtil.getMessage("stock.label.principal");
+	// 직접 입력한 원금(자산 현황 · 대시보드의 "투자원금")이 아니라 산 금액이다 - 같은 이름을 쓰면 금액이 달라 틀린 것처럼 보였다(2026-12-25).
+	String principalLabel = MessageUtil.getMessage("stock.item.detail.chart.cost");
 	String totalAssetDatasetLabel = MessageUtil.getMessage("stock.asset.growth.dataset.total.asset");
 	// 범례의 ■ 는 차트의 선 색과 <b>같은 값</b>이라야 한다(assetGrowth.ts 의 dividendChart 데이터셋).
 	// 2026-09-12 까지는 tailwind 의 -400 계열을 써서 실제 선 색과 달랐고, 흰 바탕에서 green-400 은 대비 1.78 로
