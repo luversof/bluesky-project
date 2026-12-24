@@ -609,6 +609,7 @@ document.addEventListener("submit", (event) => {
 		return;
 	}
 	form.dataset.submitting = "true";
+	keepTyped(form, event.submitter);
 });
 // 뒤로 가기로 되살아난 화면(bfcache)에서는 다시 보낼 수 있어야 한다.
 globalThis.addEventListener("pageshow", (event) => {
@@ -617,6 +618,75 @@ globalThis.addEventListener("pageshow", (event) => {
 		delete form.dataset.submitting;
 	});
 });
+
+// 저장이 실패하면(응답 400 이상) 서버는 저장된 값으로 화면을 다시 그려, 고친 칸이 모두 사라졌다(가계부 예산 · 반복 고치기, 2026-12-25).
+// 보낼 때 적은 값을 적어 두었다가 실패한 화면의 같은 폼에 되돌린다. 금액이 주소에 남지 않게 sessionStorage 를 쓰고 다음 화면에서 바로 지운다.
+const TYPED_KEY = "formTyped";
+type TypedField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+function formPaths(form: HTMLFormElement): string[] {
+	const actions = [form.getAttribute("action") ?? location.pathname];
+	form.querySelectorAll("[formaction]").forEach((button) => actions.push(button.getAttribute("formaction") ?? ""));
+	return actions.map((action) => new URL(action, location.href).pathname);
+}
+
+/** 사람이 적는 칸만. 비밀번호 · 파일은 적어 두지 않고, 숨은 칸은 같은 폼인지 알아보는 데만 쓴다. */
+function typedFields(form: HTMLFormElement): TypedField[] {
+	return (Array.from(form.elements) as TypedField[]).filter(
+		(field) => field.name && !["hidden", "password", "file", "submit", "button", "reset"].includes(field.type),
+	);
+}
+
+function hiddenValues(form: HTMLFormElement): string {
+	return (Array.from(form.elements) as TypedField[])
+		.filter((field) => field.type === "hidden" && field.name !== "_csrf")
+		.map((field) => `${field.name}=${field.value}`)
+		.join("&");
+}
+
+function keepTyped(form: HTMLFormElement, submitter: HTMLElement | null): void {
+	try {
+		const action = submitter?.getAttribute("formaction") ?? form.getAttribute("action") ?? location.pathname;
+		const typed = {
+			path: new URL(action, location.href).pathname,
+			hidden: hiddenValues(form),
+			fields: typedFields(form).map((field) => [field.name, field.value, (field as HTMLInputElement).checked ?? false]),
+		};
+		sessionStorage.setItem(TYPED_KEY, JSON.stringify(typed));
+	} catch {
+		/* 저장소를 못 쓰면 서버가 그린 값 그대로 */
+	}
+}
+
+function restoreTyped(): void {
+	try {
+		const typed = JSON.parse(sessionStorage.getItem(TYPED_KEY) ?? "null");
+		sessionStorage.removeItem(TYPED_KEY);
+		const page = performance.getEntriesByType("navigation")[0] as { responseStatus?: number } | undefined;
+		if (!typed || (page?.responseStatus ?? 0) < 400 || typed.path !== location.pathname) return;
+		const form = Array.from(document.querySelectorAll<HTMLFormElement>("form")).find(
+			(candidate) => formPaths(candidate).includes(typed.path) && hiddenValues(candidate) === typed.hidden,
+		);
+		if (!form) return;
+		const fields = typedFields(form);
+		// 칸 구성이 달라졌으면 엉뚱한 칸에 넣지 않는다
+		if (fields.map((field) => field.name).join() !== typed.fields.map((kept: [string]) => kept[0]).join()) return;
+		fields.forEach((field, i) => {
+			const [, value, checked] = typed.fields[i];
+			if (field.type === "checkbox" || field.type === "radio") {
+				(field as HTMLInputElement).checked = checked;
+			} else if (field.value !== value) {
+				field.value = value;
+				field.dispatchEvent(new Event("change", { bubbles: true }));
+			}
+		});
+		for (let box = form.closest("details"); box; box = box.parentElement?.closest("details") ?? null) box.open = true;
+	} catch {
+		/* 서버가 그린 값 그대로 */
+	}
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", restoreTyped);
+else restoreTyped();
 
 // [data-reload-after-request]: htmx 요청 성공 시 페이지 새로고침 (관리 데이터 갱신 버튼 등)
 document.addEventListener("htmx:afterRequest", (event: any) => {

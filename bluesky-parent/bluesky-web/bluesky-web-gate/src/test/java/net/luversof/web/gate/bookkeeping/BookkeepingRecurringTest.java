@@ -204,6 +204,9 @@ class BookkeepingRecurringTest {
     assertThat(BookkeepingSettingsScreenTest.render(settings(List.of(RENT))))
         .doesNotContain("건너뛴 회차")
         .contains("/settings/plan?editRow=" + RENT.id());
+    // 고치는 줄에도 바꿀 수 없는 주기 · 시작일이 보인다
+    assertThat(BookkeepingSettingsScreenTest.render(settings(List.of(RENT), RENT.id(), List.of())))
+        .containsPattern("</span> 매월[^<]* · " + RENT.startDate() + " ~");
   }
 
   @Test

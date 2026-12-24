@@ -18,7 +18,7 @@
 <%-- 설정의 "반복으로 만들기"로 열었으면 반복 저장만 있는 창: 일반 "저장"과 헷갈리지 않고, 끝나면 설정으로 돌아간다. --%>
 !{ boolean recurringOnly = recurringOpen && !editing && cycleDate != null; }
 !{ String closeHref = recurringOnly ? "/bookkeeping/" + book.id() + "/settings/plan" : page.here(); }
-!{ String title = BookkeepingView.msg(recurringOnly ? "bookkeeping.recurring.saveAs" : editing ? "bookkeeping.entry.edit" : "bookkeeping.entry.add"); }
+!{ String title = BookkeepingView.msg(recurringOnly ? "bookkeeping.recurring.add" : editing ? "bookkeeping.entry.edit" : "bookkeeping.entry.add"); }
 <%-- 이 게이트는 daisyUI 플러그인이 없어(main.css 가 컴포넌트를 직접 정의, modal 없음) 유틸리티로 그린다. 배경 링크가 닫기다. --%>
 <%-- z-[60]: 하단 dock(z-50)보다 위 - 같으면 dock 이 입력 창 아래쪽(저장 단추)을 가렸다(2026-12-02) --%>
 <div class="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="bk-entry-title">

@@ -554,7 +554,7 @@ class BookkeepingDbTest {
                 owner,
                 new AssetCommand(
                     AssetKind.DEBIT_CARD, "usd", "USD", null, null, linked.id(), null)),
-        BookkeepingErrorCode.INVALID_REQUEST);
+        BookkeepingErrorCode.INVALID_LINKED_ASSET);
     assertError(
         () ->
             assetService.update(
@@ -969,7 +969,7 @@ class BookkeepingDbTest {
                 book.id(),
                 owner,
                 new AssetCommand(AssetKind.DEBIT_CARD, "체크", "KRW", null, null, card.id(), null)),
-        BookkeepingErrorCode.INVALID_REQUEST);
+        BookkeepingErrorCode.INVALID_LINKED_ASSET);
     var check =
         assetService.create(
             book.id(),
