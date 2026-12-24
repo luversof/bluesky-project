@@ -53,7 +53,8 @@ public interface StatsClient {
       @RequestParam String start,
       @RequestParam String end,
       @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
-      @RequestParam(required = false) String q);
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) Integer endDays);
 
   @GetExchange("/month")
   MonthStats month(
@@ -93,7 +94,10 @@ public interface StatsClient {
       @RequestParam String start,
       @RequestParam String end);
 
-  /** categories 에 조건을 건 것. 자산이 여럿이면 "또는"이고 은행이면 연결된 체크카드까지, q 는 내용 · 메모 부분 일치. 비면 조건 없음. */
+  /**
+   * categories 에 조건을 건 것. 자산이 여럿이면 "또는"이고 은행이면 연결된 체크카드까지, q 는 내용 · 메모 부분 일치. 비면 조건 없음. endDays 를
+   * 주면 마지막 달은 앞에서 그만큼의 날만.
+   */
   @GetExchange("/categories")
   List<MonthCategoryTotal> categories(
       @PathVariable UUID bookId,
@@ -101,5 +105,6 @@ public interface StatsClient {
       @RequestParam String start,
       @RequestParam String end,
       @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
-      @RequestParam(required = false) String q);
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) Integer endDays);
 }
