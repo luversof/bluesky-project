@@ -3192,6 +3192,23 @@ const thinBarEdgePlugin = {
 	},
 };
 
+/**
+ * 값이 하나뿐인 선에는 점을 찍는다. 점 하나로는 선이 그어지지 않고 점은 가리킬 때만 보여(lineStyle), 하루짜리 기간(매달 1일의 "이번달",
+ * 1월 1일의 "올해")에 차트가 빈칸이었다(2026-12-25).
+ */
+const LONE_POINT_RADIUS = 4;
+const lonePointPlugin = {
+	id: "stockLonePoint",
+	beforeUpdate(chart: any) {
+		for (const ds of chart?.data?.datasets || []) {
+			if (!ds || !Array.isArray(ds.data) || (ds.pointRadius !== 0 && !ds.lonePoint)) continue;
+			const known = ds.data.filter((v: any) => (v && typeof v === "object" ? v.y : v) != null).length;
+			ds.lonePoint = known === 1;
+			ds.pointRadius = ds.lonePoint ? LONE_POINT_RADIUS : 0;
+		}
+	},
+};
+
 function applyChartTheme(chartLib: any = (globalThis as any).Chart): string | null {
 	if (!chartLib || !chartLib.defaults) return null;
 	const c = chartTextColor();
@@ -3261,6 +3278,7 @@ try {
 try {
 	(globalThis as any).Chart?.register?.(areaGradientPlugin);
 	(globalThis as any).Chart?.register?.(thinBarEdgePlugin);
+	(globalThis as any).Chart?.register?.(lonePointPlugin);
 } catch (e) {}
 // 차트 텍스트 대안 플러그인(common.ts 정의). 이 파일은 chart.umd 뒤에 로드되므로 여기서 한 번 등록하면 이후 만드는 차트 전부에 적용된다.
 try {
@@ -3303,6 +3321,6 @@ try {
 		});
 	}
 } catch (e) {}
-(window as any).__chartThemeInternals = { resolveCssColor, chartTextColor, applyChartTheme , applyChartAnimationDefaults, applyChartLocaleDefault, CHART_ANIMATION_MS, areaGradientPlugin, thinBarEdgePlugin };
+(window as any).__chartThemeInternals = { resolveCssColor, chartTextColor, applyChartTheme , applyChartAnimationDefaults, applyChartLocaleDefault, CHART_ANIMATION_MS, areaGradientPlugin, thinBarEdgePlugin, lonePointPlugin };
 // Attach to window so templates can use <script src="/js/stock-charts.js"></script>
 (window as any).StockCharts = StockCharts;

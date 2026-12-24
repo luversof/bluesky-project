@@ -17,7 +17,7 @@ globalThis.document = globalThis.document ?? {
 await import("../../resources/static/js/stock-charts.js");
 
 const S = globalThis.window.StockCharts.style;
-const { areaGradientPlugin } = globalThis.window.__chartThemeInternals;
+const { areaGradientPlugin, lonePointPlugin } = globalThis.window.__chartThemeInternals;
 
 /** createLinearGradient 를 흉내 내 색 정지점만 모은다. */
 function fakeChart(datasets) {
@@ -209,4 +209,17 @@ test("좁은 그래프의 범례는 앞의 넷만", () => {
 	const count = (width) => S.legend().labels.generateLabels({ width, config: { type: "bar" }, data: { datasets } }).length;
 	assert.equal(count(300), 4);
 	assert.equal(count(1100), 9);
+});
+
+// 2026-12-25 자산 성장 하루짜리 기간: 점 하나로는 선이 그어지지 않아 차트가 빈칸이었다.
+test("값이 하나뿐인 선에는 점을 찍고, 값이 늘면 점을 뺀다", () => {
+	const lone = S.line(S.colors.value, { data: [null, 5, null] });
+	const many = S.line(S.colors.cost, { data: [1, 2] });
+	const own = { data: [1], pointRadius: 2 };
+	const chart = { data: { datasets: [lone, many, own, { data: [1] }] } };
+	lonePointPlugin.beforeUpdate(chart);
+	assert.deepEqual(chart.data.datasets.map((d) => d.pointRadius), [4, 0, 2, undefined]);
+	lone.data = [4, 5];
+	lonePointPlugin.beforeUpdate(chart);
+	assert.equal(lone.pointRadius, 0);
 });
