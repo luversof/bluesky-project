@@ -73,13 +73,14 @@ public class BookkeepingAssetViewController {
   public String assets(
       @PathVariable UUID bookId,
       @RequestParam(required = false) UUID editAsset,
+      @RequestParam(required = false) String manage,
       HttpServletRequest request,
       HttpServletResponse response,
       Model model) {
     if (StockViewSupport.isNotAuthenticated()) {
       return StockViewSupport.loginRedirectView(request);
     }
-    return view(bookId, UserUtil.requireUserId(), editAsset, response, model);
+    return view(bookId, UserUtil.requireUserId(), editAsset, manage != null, response, model);
   }
 
   @PostMapping
@@ -95,6 +96,7 @@ public class BookkeepingAssetViewController {
       Model model) {
     return act(
         bookId,
+        null,
         userId ->
             assetClient.create(
                 bookId,
@@ -126,6 +128,7 @@ public class BookkeepingAssetViewController {
       Model model) {
     return act(
         bookId,
+        assetId,
         userId ->
             assetClient.update(
                 bookId,
@@ -149,7 +152,8 @@ public class BookkeepingAssetViewController {
       @PathVariable UUID assetId,
       HttpServletResponse response,
       Model model) {
-    return act(bookId, userId -> assetClient.delete(bookId, assetId, userId), response, model);
+    return act(
+        bookId, null, userId -> assetClient.delete(bookId, assetId, userId), response, model);
   }
 
   @PostMapping("/{assetId}/move")
@@ -160,14 +164,20 @@ public class BookkeepingAssetViewController {
       HttpServletResponse response,
       Model model) {
     return act(
-        bookId, userId -> assetClient.move(bookId, assetId, userId, direction), response, model);
+        bookId,
+        null,
+        userId -> assetClient.move(bookId, assetId, userId, direction),
+        response,
+        model);
   }
 
-  private String act(UUID bookId, Action action, HttpServletResponse response, Model model) {
+  /** 성공하면 자산 관리를 연 채로 돌아간다. 실패하면 editing(고치던 자산)의 폼을 열어 둔다. */
+  private String act(
+      UUID bookId, UUID editing, Action action, HttpServletResponse response, Model model) {
     var userId = UserUtil.requireUserId();
     try {
       action.run(userId);
-      return "redirect:/bookkeeping/" + bookId + "/assets";
+      return "redirect:/bookkeeping/" + bookId + "/assets?manage=1#bk-asset-manage";
     } catch (NumberFormatException e) {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(
@@ -175,11 +185,16 @@ public class BookkeepingAssetViewController {
     } catch (BlueskyException e) {
       BookkeepingViewController.failed(e, response, model);
     }
-    return view(bookId, userId, null, response, model);
+    return view(bookId, userId, editing, true, response, model);
   }
 
   private String view(
-      UUID bookId, UUID userId, UUID editAsset, HttpServletResponse response, Model model) {
+      UUID bookId,
+      UUID userId,
+      UUID editAsset,
+      boolean manage,
+      HttpServletResponse response,
+      Model model) {
     Book book;
     try {
       book = bookClient.get(bookId, userId);
@@ -195,6 +210,7 @@ public class BookkeepingAssetViewController {
     model.addAttribute("page", AssetGroups.of(assets));
     model.addAttribute("assets", assets);
     model.addAttribute("editAsset", editAsset);
+    model.addAttribute("manage", manage);
     model.addAttribute("currencies", BookkeepingView.CURRENCIES);
     if (assets.stream().anyMatch(a -> a.asset().kind() == AssetKind.CREDIT_CARD)) {
       model.addAttribute("cardBills", cardBills(bookId, userId));

@@ -6,11 +6,13 @@
 @param Book book
 @param List<AssetBalance> assets
 @param java.util.UUID editAsset = null
+<%-- 저장 · 순서 · 삭제 뒤 돌아왔을 때 접히지 않게 --%>
+@param boolean manage = false
 @param List<String> currencies
 
 <%-- 자산 관리(자산 화면 아래): 추가 · 수정(?editAsset=) · 숨김 · 순서(같은 종류 안) · 삭제(내역 있으면 숨김). 결제일은 신용카드, 연결 계좌는 체크카드만 쓴다. --%>
 !{ String base = "/bookkeeping/" + book.id() + "/assets"; }
-<details id="bk-asset-manage" class="mt-6" open="${editAsset != null}">
+<details id="bk-asset-manage" class="mt-6" open="${manage || editAsset != null}">
 	<summary class="tap-target-24 cursor-pointer text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.assets.manage")}</summary>
 	@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`<ul class="divide-y divide-base-200">
 		@for(var kind : AssetKind.values())
@@ -21,7 +23,7 @@
 				@if(a.kind() == kind)
 					<li class="px-3 py-2">
 						@if(a.id().equals(editAsset))
-							@template.bookkeeping.fragments.assetForm(action = base + "/" + a.id(), currencies = currencies, kind = a.kind(), name = a.name(), currency = a.currency(), openingBalance = BookkeepingView.plainAmount(a.openingBalance()), paymentDay = a.paymentDay(), hidden = a.hidden(), editing = true, cancelHref = base, banks = assets.stream().map(x -> x.asset()).filter(x -> x.kind() == AssetKind.BANK && !x.hidden()).toList(), linkedAssetId = a.linkedAssetId())
+							@template.bookkeeping.fragments.assetForm(action = base + "/" + a.id(), currencies = currencies, kind = a.kind(), name = a.name(), currency = a.currency(), openingBalance = BookkeepingView.plainAmount(a.openingBalance()), paymentDay = a.paymentDay(), hidden = a.hidden(), editing = true, cancelHref = base + "?manage=1#bk-asset-manage", banks = assets.stream().map(x -> x.asset()).filter(x -> x.kind() == AssetKind.BANK && (!x.hidden() || x.id().equals(a.linkedAssetId()))).toList(), linkedAssetId = a.linkedAssetId())
 						@else
 							<div class="flex flex-wrap items-center gap-2">
 								<span class="min-w-0 flex-1 text-sm wrap-anywhere ${a.hidden() ? "text-base-content/60" : ""}">

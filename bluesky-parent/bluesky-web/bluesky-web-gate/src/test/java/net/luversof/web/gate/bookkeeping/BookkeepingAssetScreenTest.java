@@ -135,6 +135,41 @@ class BookkeepingAssetScreenTest {
         .contains("/assets/" + cash.asset().id() + "/move");
   }
 
+  /** 연결 계좌를 숨겨도 고치기 폼에 남는다 - 빠지면 이름만 고쳐 저장해도 연결이 풀린다. */
+  @Test
+  void editingDebitCardKeepsItsHiddenLinkedAccount() {
+    var bank = balance(AssetKind.BANK, "숨긴 통장", "KRW", "0", true, null);
+    var other = balance(AssetKind.BANK, "남의 숨긴 통장", "KRW", "0", true, null);
+    var check =
+        new AssetBalance(
+            new Asset(
+                UUID.randomUUID(),
+                BOOK,
+                AssetKind.DEBIT_CARD,
+                "시험 체크",
+                "KRW",
+                BigDecimal.ZERO,
+                null,
+                bank.asset().id(),
+                0,
+                false),
+            BigDecimal.ZERO);
+    var assets = List.of(bank, other, check);
+    var model = new java.util.HashMap<String, Object>();
+    model.put("book", BookkeepingScreenTest.book());
+    model.put("page", AssetGroups.of(assets));
+    model.put("assets", assets);
+    model.put("currencies", BookkeepingView.CURRENCIES);
+    model.put("manage", true);
+    assertThat(BookkeepingScreenTest.render("bookkeeping/assets.jte", model))
+        .contains("id=\"bk-asset-manage\" class=\"mt-6\" open")
+        .doesNotContain("<option value=\"" + bank.asset().id());
+    model.put("editAsset", check.asset().id());
+    assertThat(BookkeepingScreenTest.render("bookkeeping/assets.jte", model))
+        .contains("<option value=\"" + bank.asset().id() + "\" selected>")
+        .doesNotContain("<option value=\"" + other.asset().id());
+  }
+
   @Test
   void debitCardShowsMonthUsageAndLinkedAccountInsteadOfItsBalance() {
     var bank = balance(AssetKind.BANK, "시험 통장", "KRW", "800000", false, null);
