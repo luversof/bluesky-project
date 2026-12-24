@@ -436,14 +436,18 @@ public class BookkeepingViewController {
 
   // ---- 목록 · 만들기
 
-  /** 가계부가 있으면 첫 가계부의 내역으로(다른 가계부는 머리의 가계부 고르기로, 목록 · 새 가계부는 설정의 가계부 목록 탭). 없으면 첫 가계부를 만드는 화면. */
+  /**
+   * 가계부가 있으면 첫 가계부의 내역으로(다른 가계부는 머리의 가계부 고르기로, 목록 · 새 가계부는 설정의 가계부 목록 탭). 없으면 첫 가계부를 만드는 화면. all 이
+   * 있으면 목록에 머문다(오류 · 초대 화면의 "가계부 목록" 링크).
+   */
   @GetMapping
-  public String index(HttpServletRequest request, Model model) {
+  public String index(
+      @RequestParam(required = false) String all, HttpServletRequest request, Model model) {
     if (StockViewSupport.isNotAuthenticated()) {
       return StockViewSupport.loginRedirectView(request);
     }
     var books = bookClient.list(UserUtil.requireUserId());
-    if (!books.isEmpty()) {
+    if (all == null && !books.isEmpty()) {
       return "redirect:/bookkeeping/" + books.get(0).book().id();
     }
     model.addAttribute("books", books);
