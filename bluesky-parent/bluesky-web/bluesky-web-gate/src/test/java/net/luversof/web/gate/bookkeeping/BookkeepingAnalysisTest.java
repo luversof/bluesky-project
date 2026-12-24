@@ -69,6 +69,16 @@ class BookkeepingAnalysisTest {
   }
 
   @Test
+  void shortAmountKeepsCentsOfSmallAmounts() {
+    var texts =
+        java.util.stream.Stream.of("0.01", "3.50", "99.99", "0", "-7")
+            .map(v ->
+                net.luversof.web.gate.bookkeeping.support.BookkeepingView.shortAmount(
+                    new java.math.BigDecimal(v)));
+    assertThat(texts).containsExactly("0.01", "3.5", "99.99", "0", "-7");
+  }
+
+  @Test
   void shortAmountForNarrowCalendarCells() {
     org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.KOREAN);
     assertThat(

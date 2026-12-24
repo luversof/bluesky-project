@@ -56,8 +56,13 @@ public final class BookkeepingView {
     return currency == null || currency.equals(base) ? text : text + " " + currency;
   }
 
-  /** 좁은 칸(모바일 달력, 칸 폭 약 40px)용 짧은 금액: 222만 · 1억(영어는 2M). 통화 자릿수는 보지 않는다. */
+  /**
+   * 좁은 칸(모바일 달력, 칸 폭 약 40px)용 짧은 금액: 222만 · 1억(영어는 2M). 100 미만은 소수 둘째 자리까지(0.01 USD 가 "0" 이 됐다).
+   */
   public static String shortAmount(BigDecimal value) {
+    if (value != null && value.abs().compareTo(BigDecimal.valueOf(100)) < 0) {
+      return plainAmount(value.setScale(2, java.math.RoundingMode.HALF_UP));
+    }
     var format =
         NumberFormat.getCompactNumberInstance(
             LocaleContextHolder.getLocale(), NumberFormat.Style.SHORT);
