@@ -50,11 +50,11 @@
 					<thead>
 						<tr>
 							<th scope="col">${periodLabel}</th>
-							<%-- 건수는 기간 아래의 매수 · 매도 수와 같은 값이라 휴대폰에서는 빼고 매도 금액까지 보이게 한다. --%><th scope="col" class="text-right hidden sm:table-cell print:table-cell">${countLabel}</th>
+							<%-- 건수는 기간 아래의 매수 · 매도 수와 같은 값이라 휴대폰에서는 뺀다. 수수료 · 거래세도 위 요약에 합계가 있어 함께 접는다 - 실현 손익이 화면 밖 맨 끝이었다. --%><th scope="col" class="text-right hidden sm:table-cell print:table-cell">${countLabel}</th>
 							<th scope="col" class="text-right">${buyLabel}</th>
 							<th scope="col" class="text-right">${sellLabel}</th>
-							<th scope="col" class="text-right">${feeLabel}</th>
-							<th scope="col" class="text-right">${tradingTaxLabel}</th>
+							<th scope="col" class="text-right hidden sm:table-cell print:table-cell">${feeLabel}</th>
+							<th scope="col" class="text-right hidden sm:table-cell print:table-cell">${tradingTaxLabel}</th>
 							@template._components.ui.numberHeader(label = realizedProfitLabel, tip = MessageUtil.getMessage("stock.realized.basis.note"))
 						</tr>
 					</thead>
@@ -88,14 +88,14 @@
 									@endif
 								</td>
 								<%-- 수수료·거래세는 나간 돈이라 부호를 붙이지 않고 금액만 적는다. --%>
-								<td class="text-right tabular-nums">
+								<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">
 									@if(row.fee().signum() != 0)
 										<span class="amount-value text-base-content/70">&#8361;${amountFormat.format(row.fee())}</span>
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>
 									@endif
 								</td>
-								<td class="text-right tabular-nums">
+								<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">
 									@if(row.tax().signum() != 0)
 										<span class="amount-value text-base-content/70">&#8361;${amountFormat.format(row.tax())}</span>
 									@else
@@ -142,14 +142,14 @@
 									<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>
 								@endif
 							</td>
-							<td class="text-right tabular-nums">
+							<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">
 								@if(totals.fee().signum() != 0)
 									<span class="amount-value text-base-content/70">&#8361;${amountFormat.format(totals.fee())}</span>
 								@else
 									<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>
 								@endif
 							</td>
-							<td class="text-right tabular-nums">
+							<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">
 								@if(totals.tax().signum() != 0)
 									<span class="amount-value text-base-content/70">&#8361;${amountFormat.format(totals.tax())}</span>
 								@else

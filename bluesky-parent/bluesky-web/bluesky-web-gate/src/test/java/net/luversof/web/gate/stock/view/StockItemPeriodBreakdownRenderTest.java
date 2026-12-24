@@ -142,6 +142,16 @@ class StockItemPeriodBreakdownRenderTest {
     assertThat(html).contains(won("-150,000"));
   }
 
+  /** 휴대폰 폭에서는 두 열을 접고 손익 아래에 적는다 - 다섯 열이 다 서면 기간 이름과 수익률이 한 화면에 안 들어온다. */
+  @Test
+  void 좁은_화면은_쪼갬을_손익_아래에_적는다() {
+    String html = render(months());
+
+    assertThat(html.split("data-profit-parts", -1)).as("구간 둘과 전체 기간 줄").hasSize(3 + 1);
+    assertThat(html.split("hidden sm:table-cell", -1)).as("제목 · 구간 둘 · 전체 줄의 두 열씩").hasSize(8 + 1);
+    assertThat(html).contains(">+20만<").contains(">+10만<");
+  }
+
   @Test
   void 수익률도_구간마다_낸다() {
     String html = render(months());
