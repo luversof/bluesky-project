@@ -10,7 +10,6 @@
 <%-- 내역 입력 · 수정 모달(드문 칸까지 다 있는 "자세히"). ?new=1 / ?edit= 로 서버가 열어 그린다(JS 없음). 종류 버튼은 같은 모달을 그 종류로 다시 연다 -
      종류마다 받는 칸이 달라서다(수입 · 지출 = 분류, 이체 = 받는 자산 · 받는 금액). 닫기는 모달 없는 같은 화면 주소. --%>
 !{ var book = page.book(); }
-!{ var month = page.range().month(); }
 !{ var f = page.form(); }
 !{ boolean editing = f.entryId() != null; }
 <%-- 할부 칸은 고른 자산이 신용카드일 때만 보인다(main.css 의 [data-bk-installment] - JS 없이 고른 선택지의 data-credit 으로) --%>
@@ -31,14 +30,14 @@
 			<div class="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="${BookkeepingView.msg("bookkeeping.favorite.title")}">
 				<span class="text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.favorite.title")}</span>
 				@for(var fav : page.favorites())
-					<a href="${BookkeepingView.href(book.id(), month, "new", "1", "fav", fav.id().toString(), "date", f.date())}" class="btn btn-xs btn-outline">${fav.name()}</a>
+					<a href="${page.here("new", "1", "fav", fav.id().toString(), "date", f.date())}" class="btn btn-xs btn-outline">${fav.name()}</a>
 				@endfor
 			</div>
 		@endif
 		@if(!editing)
 			<div class="join mb-4" role="group" aria-label="${BookkeepingView.msg("bookkeeping.field.type")}">
 				@for(var t : EntryType.values())
-					<a href="${BookkeepingView.href(book.id(), month, "new", "1", "type", t.name(), "date", f.date())}" class="btn btn-sm join-item ${t == f.type() ? "btn-primary" : ""}" aria-current="${t == f.type() ? "true" : null}">${BookkeepingView.msg("bookkeeping.type." + t.name())}</a>
+					<a href="${page.here("new", "1", "type", t.name(), "date", f.date())}" class="btn btn-sm join-item ${t == f.type() ? "btn-primary" : ""}" aria-current="${t == f.type() ? "true" : null}">${BookkeepingView.msg("bookkeeping.type." + t.name())}</a>
 				@endfor
 			</div>
 		@else
@@ -47,11 +46,9 @@
 
 		<form method="post" action="/bookkeeping/${book.id().toString()}/entries" class="grid gap-3">
 			<input type="hidden" name="type" value="${f.type().name()}" />
-			<input type="hidden" name="month" value="${month.toString()}" />
-			<%-- 검색어 · 필터: 저장하면 보던 화면(검색 결과 등)으로 돌아간다. 자산 필터는 filterAssetId -
-			     아래 내역의 자산(assetId)과 이름이 겹치면 서버가 둘을 섞어 받는다. --%>
-			@for(int i = 0; i + 1 < page.keep().length; i += 2)
-				<input type="hidden" name="${"assetId".equals(page.keep()[i]) ? "filterAssetId" : page.keep()[i]}" value="${page.keep()[i + 1]}" />
+			<%-- 저장하면 보던 화면(검색 결과 · 필터 · 달력 · 고른 날 · 여러 달)으로 돌아간다. --%>
+			@for(int i = 0; i + 1 < page.back().length; i += 2)
+				<input type="hidden" name="${page.back()[i]}" value="${page.back()[i + 1]}" />
 			@endfor
 			@if(editing)
 				<input type="hidden" name="entryId" value="${f.entryId().toString()}" />
@@ -176,9 +173,8 @@
 			<details class="mt-2">
 				<summary class="btn btn-sm btn-ghost text-error">${BookkeepingView.msg("bookkeeping.entry.delete")}</summary>
 				<form method="post" action="/bookkeeping/${book.id().toString()}/entries/${f.entryId().toString()}/delete" class="mt-2 flex flex-wrap items-center gap-2">
-					<input type="hidden" name="month" value="${month.toString()}" />
-					@for(int i = 0; i + 1 < page.keep().length; i += 2)
-						<input type="hidden" name="${"assetId".equals(page.keep()[i]) ? "filterAssetId" : page.keep()[i]}" value="${page.keep()[i + 1]}" />
+					@for(int i = 0; i + 1 < page.back().length; i += 2)
+						<input type="hidden" name="${page.back()[i]}" value="${page.back()[i + 1]}" />
 					@endfor
 					<span class="text-sm text-base-content/70">${BookkeepingView.msg("bookkeeping.entry.delete.warn")}</span>
 					<button type="submit" class="btn btn-sm btn-error">${BookkeepingView.msg("bookkeeping.settings.delete")}</button>

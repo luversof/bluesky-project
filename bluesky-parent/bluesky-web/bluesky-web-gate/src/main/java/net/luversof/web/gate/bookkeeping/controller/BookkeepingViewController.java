@@ -129,6 +129,27 @@ public class BookkeepingViewController {
       return Period.with(keep(null, categoryIds, assetIds), currencyPair());
     }
 
+    /**
+     * 저장 · 삭제 폼이 실어 보내는 "돌아갈 자리"({@link Back}) 의 이름 · 값. 자산 필터는 filterAssetId - 내역의 자산(assetId)과
+     * 겹치면 서버가 섞어 받는다.
+     */
+    public String[] back() {
+      var pairs = new ArrayList<>(List.of("month", range.month().toString()));
+      var keep = keep();
+      for (int i = 0; i + 1 < keep.length; i += 2) {
+        pairs.add("assetId".equals(keep[i]) ? "filterAssetId" : keep[i]);
+        pairs.add(keep[i + 1]);
+      }
+      if (calendar()) {
+        pairs.addAll(List.of("view", "calendar"));
+      }
+      if (day != null) {
+        pairs.addAll(List.of("day", day.toString()));
+      }
+      pairs.addAll(List.of(until()));
+      return pairs.toArray(String[]::new);
+    }
+
     /** 지금 보는 화면(그 달 또는 검색 결과, 고른 날 · 검색어 · 필터 유지)의 주소에 more 를 더한 것. */
     public String here(String... more) {
       var pairs = new java.util.ArrayList<>(List.of(keep()));
@@ -551,7 +572,7 @@ public class BookkeepingViewController {
         model);
   }
 
-  /** 내역 화면을 여는 조건. 저장이 실패해 다시 그릴 때는 {@link #back}. */
+  /** 내역 화면을 여는 조건. 저장이 실패해 다시 그릴 때는 {@link Back#query}. */
   record MonthQuery(
       String month,
       String day,
@@ -567,17 +588,84 @@ public class BookkeepingViewController {
       UUID quickAsset,
       String quickDate,
       String until,
-      String currency) {
+      String currency) {}
 
-    /** 그 달(검색 · 필터 유지) - 저장 실패 뒤 다시 그린다. */
-    static MonthQuery back(
-        String month, String q, List<UUID> categoryIds, List<UUID> assetIds, String currency) {
+  /**
+   * 저장 · 삭제가 끝나고 돌아갈 자리(폼의 숨은 칸, {@link MonthPage#back}). 달만 지켰을 때는 달력이 목록으로 바뀌고, 여러 달 보기에서 고치면 첫 달
+   * 하나로 떨어졌다(2026-12-24).
+   */
+  public record Back(
+      String month,
+      String q,
+      List<UUID> categoryId,
+      List<UUID> filterAssetId,
+      String currency,
+      String view,
+      String day,
+      String until) {
+
+    /** 검색어 · 필터를 푼 자리 - 연달아 넣을 때 방금 넣은 내역이 필터에 가리지 않게. */
+    Back unfiltered() {
+      return new Back(month, null, null, null, null, view, day, until);
+    }
+
+    /** date 의 내역이 보이는 자리: 보던 기간 밖이면 그 날의 달로, 하루만 보던 중이면 그 날로. 검색은 전체 기간이라 그대로. */
+    public Back showing(LocalDate date, int monthStartDay) {
+      if (searching()) {
+        return this;
+      }
+      var target = Period.monthOf(date, monthStartDay);
+      var first = BookkeepingView.parseMonth(month);
+      var last = BookkeepingView.parseMonth(until);
+      var shown =
+          first != null
+              && !target.isBefore(first)
+              && !target.isAfter(last == null || last.isBefore(first) ? first : last);
+      return new Back(
+          shown ? month : target.toString(),
+          q,
+          categoryId,
+          filterAssetId,
+          currency,
+          view,
+          day == null || day.isBlank() ? null : date.toString(),
+          shown ? until : null);
+    }
+
+    /** 이 자리의 주소에 more 를 더한 것. 검색 중이면 달 없이(전체 기간). */
+    public String url(UUID bookId, String... more) {
+      var pairs = new ArrayList<String>();
+      if (searching()) {
+        pairs.addAll(List.of("q", q.strip()));
+      }
+      for (var c : categoryId == null ? List.<UUID>of() : categoryId) {
+        pairs.addAll(List.of("categoryId", c.toString()));
+      }
+      for (var a : filterAssetId == null ? List.<UUID>of() : filterAssetId) {
+        pairs.addAll(List.of("assetId", a.toString()));
+      }
+      add(pairs, "currency", currency);
+      if (!searching()) {
+        add(pairs, "view", view);
+        add(pairs, "day", day);
+        add(pairs, "until", until);
+      }
+      pairs.addAll(java.util.Arrays.asList(more));
+      return BookkeepingView.href(
+          bookId,
+          searching() ? null : BookkeepingView.parseMonth(month),
+          pairs.toArray(String[]::new));
+    }
+
+    /** 저장이 실패해 같은 자리를 다시 그릴 때. */
+    MonthQuery query() {
       return new MonthQuery(
           month,
-          null,
+          day,
           q,
-          categoryIds,
-          assetIds,
+          categoryId,
+          filterAssetId,
+          view,
           null,
           null,
           null,
@@ -585,9 +673,18 @@ public class BookkeepingViewController {
           null,
           null,
           null,
-          null,
-          null,
+          until,
           currency);
+    }
+
+    private boolean searching() {
+      return q != null && !q.isBlank();
+    }
+
+    private static void add(List<String> pairs, String name, String value) {
+      if (value != null && !value.isBlank()) {
+        pairs.addAll(List.of(name, value));
+      }
     }
   }
 
@@ -975,16 +1072,11 @@ public class BookkeepingViewController {
       @RequestParam(required = false) String content,
       @RequestParam(required = false) String memo,
       @RequestParam(required = false) Integer installmentMonths,
-      @RequestParam(required = false) String month,
       @RequestParam(required = false) String next,
-      @RequestParam(required = false) String q,
-      @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
-      @RequestParam(name = "filterAssetId", required = false) List<UUID> assetIds,
-      @RequestParam(required = false) String currency,
+      Back back,
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
-    var back = MonthQuery.back(month, q, categoryIds, assetIds, currency);
     var categoryId =
         switch (type) {
           case INCOME -> incomeCategoryId;
@@ -1036,21 +1128,25 @@ public class BookkeepingViewController {
     } catch (DateTimeParseException | NumberFormatException e) {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
-      return monthView(bookId, userId, back, form, response, model);
+      return monthView(bookId, userId, back.query(), form, response, model);
     } catch (BlueskyException e) {
       failed(e, response, model);
-      return monthView(bookId, userId, back, form, response, model);
+      return monthView(bookId, userId, back.query(), form, response, model);
     }
+    var shown =
+        back.showing(LocalDate.parse(entryDate), bookClient.get(bookId, userId).monthStartDay());
     if ("continue".equals(next)) {
       return "redirect:"
-          + monthUrl(bookId, month, "new", "1", "type", type.name(), "date", entryDate);
+          + shown.unfiltered().url(bookId, "new", "1", "type", type.name(), "date", entryDate);
     }
     if ("quick".equals(next)) {
-      // 빠른 입력 줄: 같은 화면에 남고 종류 · 날짜 · 자산은 직전 값 그대로
+      // 빠른 입력 줄: 같은 화면에 남고(다른 달 날짜면 그 달로) 종류 · 날짜 · 자산은 직전 값 그대로
       return "redirect:"
-          + monthUrl(bookId, month, "qt", type.name(), "qa", assetId.toString(), "qd", entryDate);
+          + shown
+              .unfiltered()
+              .url(bookId, "qt", type.name(), "qa", assetId.toString(), "qd", entryDate);
     }
-    return "redirect:" + keepUrl(bookId, month, q, categoryIds, assetIds, currency);
+    return "redirect:" + shown.url(bookId);
   }
 
   /** 입력 모달의 값으로 즐겨찾기를 만든다(비어 있는 칸은 비워 둔다). 끝나면 새 내역 모달로 돌아가 단추가 보인다. */
@@ -1069,7 +1165,7 @@ public class BookkeepingViewController {
       @RequestParam(required = false) UUID expenseCategoryId,
       @RequestParam(required = false) String content,
       @RequestParam(required = false) String memo,
-      @RequestParam(required = false) String month,
+      Back back,
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
@@ -1111,15 +1207,12 @@ public class BookkeepingViewController {
     } catch (NumberFormatException e) {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
-      return monthView(
-          bookId, userId, MonthQuery.back(month, null, null, null, null), form, response, model);
+      return monthView(bookId, userId, back.query(), form, response, model);
     } catch (BlueskyException e) {
       failed(e, response, model);
-      return monthView(
-          bookId, userId, MonthQuery.back(month, null, null, null, null), form, response, model);
+      return monthView(bookId, userId, back.query(), form, response, model);
     }
-    return "redirect:"
-        + monthUrl(bookId, month, "new", "1", "type", type.name(), "date", entryDate);
+    return "redirect:" + back.url(bookId, "new", "1", "type", type.name(), "date", entryDate);
   }
 
   /**
@@ -1142,7 +1235,7 @@ public class BookkeepingViewController {
       @RequestParam(required = false) String memo,
       @RequestParam String cycle,
       @RequestParam(required = false) String endDate,
-      @RequestParam(required = false) String month,
+      Back back,
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
@@ -1190,14 +1283,12 @@ public class BookkeepingViewController {
     } catch (DateTimeParseException | NumberFormatException e) {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
-      return monthView(
-          bookId, userId, MonthQuery.back(month, null, null, null, null), form, response, model);
+      return monthView(bookId, userId, back.query(), form, response, model);
     } catch (BlueskyException e) {
       failed(e, response, model);
-      return monthView(
-          bookId, userId, MonthQuery.back(month, null, null, null, null), form, response, model);
+      return monthView(bookId, userId, back.query(), form, response, model);
     }
-    return "redirect:" + monthUrl(bookId, month);
+    return "redirect:" + back.url(bookId);
   }
 
   /** 반복 회차 하나를 내역으로 넣는다. */
@@ -1206,7 +1297,7 @@ public class BookkeepingViewController {
       @PathVariable UUID bookId,
       @PathVariable UUID recurringId,
       @RequestParam String date,
-      @RequestParam(required = false) String month,
+      Back back,
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
@@ -1214,21 +1305,16 @@ public class BookkeepingViewController {
       recurringClient.confirm(bookId, recurringId, userId, date);
     } catch (BlueskyException e) {
       failed(e, response, model);
-      return monthView(
-          bookId, userId, MonthQuery.back(month, null, null, null, null), null, response, model);
+      return monthView(bookId, userId, back.query(), null, response, model);
     }
-    return "redirect:" + monthUrl(bookId, month);
+    return "redirect:" + back.url(bookId);
   }
 
   @PostMapping("/{bookId}/entries/{entryId}/delete")
   public String deleteEntry(
       @PathVariable UUID bookId,
       @PathVariable UUID entryId,
-      @RequestParam(required = false) String month,
-      @RequestParam(required = false) String q,
-      @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
-      @RequestParam(name = "filterAssetId", required = false) List<UUID> assetIds,
-      @RequestParam(required = false) String currency,
+      Back back,
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
@@ -1236,15 +1322,9 @@ public class BookkeepingViewController {
       entryClient.delete(bookId, entryId, userId);
     } catch (BlueskyException e) {
       failed(e, response, model);
-      return monthView(
-          bookId,
-          userId,
-          MonthQuery.back(month, q, categoryIds, assetIds, currency),
-          null,
-          response,
-          model);
+      return monthView(bookId, userId, back.query(), null, response, model);
     }
-    return "redirect:" + keepUrl(bookId, month, q, categoryIds, assetIds, currency);
+    return "redirect:" + back.url(bookId);
   }
 
   // ---- 도우미
@@ -1253,40 +1333,6 @@ public class BookkeepingViewController {
   static LocalDate defaultDate(MonthRange range) {
     var today = LocalDate.now();
     return today.isBefore(range.from()) || today.isAfter(range.to()) ? range.to() : today;
-  }
-
-  static String monthUrl(UUID bookId, String month, String... pairs) {
-    return BookkeepingView.href(bookId, BookkeepingView.parseMonth(month), pairs);
-  }
-
-  /** 검색 중이면 검색 결과로(월 없이), 아니면 그 달로 - 검색어 · 필터를 지켜 돌아간다. */
-  public static String keepUrl(
-      UUID bookId,
-      String month,
-      String q,
-      List<UUID> categoryIds,
-      List<UUID> assetIds,
-      String currency) {
-    var pairs = new java.util.ArrayList<String>();
-    var search = q != null && !q.isBlank();
-    if (search) {
-      pairs.add("q");
-      pairs.add(q.strip());
-    }
-    for (var c : categoryIds == null ? List.<UUID>of() : categoryIds) {
-      pairs.add("categoryId");
-      pairs.add(c.toString());
-    }
-    for (var a : assetIds == null ? List.<UUID>of() : assetIds) {
-      pairs.add("assetId");
-      pairs.add(a.toString());
-    }
-    if (currency != null && !currency.isBlank()) {
-      pairs.add("currency");
-      pairs.add(currency);
-    }
-    return BookkeepingView.href(
-        bookId, search ? null : BookkeepingView.parseMonth(month), pairs.toArray(String[]::new));
   }
 
   /** "12,000" 처럼 쓴 금액도 받는다. 비우면 null(API 가 INVALID_AMOUNT 로 거절). */

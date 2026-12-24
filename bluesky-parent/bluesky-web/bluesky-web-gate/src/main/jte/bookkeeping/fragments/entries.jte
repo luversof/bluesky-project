@@ -42,7 +42,9 @@
 						<span class="shrink-0 text-sm font-semibold amount-value">${sign}${BookkeepingView.amount(r.amount(), currency, page.book().baseCurrency())}</span>
 						<form method="post" action="/bookkeeping/${book.id().toString()}/recurrings/${r.id().toString()}/confirm">
 							<input type="hidden" name="date" value="${d.date().toString()}" />
-							<input type="hidden" name="month" value="${page.range().month().toString()}" />
+							@for(int i = 0; i + 1 < page.back().length; i += 2)
+								<input type="hidden" name="${page.back()[i]}" value="${page.back()[i + 1]}" />
+							@endfor
 							<button type="submit" class="btn btn-xs btn-primary">${BookkeepingView.msg("bookkeeping.recurring.confirm")}</button>
 						</form>
 					</li>

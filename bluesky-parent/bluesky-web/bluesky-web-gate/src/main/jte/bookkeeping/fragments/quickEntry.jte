@@ -6,7 +6,7 @@
 @param MonthPage page
 
 <%-- 빠른 입력 줄(GLOSSARY.md): 지출 | 수입 | 이체 · 날짜 · 금액 · 분류(이체면 받는 자산) · 자산 · 내용 + 저장. 여러 건을 연달아 넣을 때 모달을 여닫지
-     않게 늘 펼쳐 둔다(2026-12-04 사용자). 저장하면 같은 화면에 남고 종류 · 날짜 · 자산은 직전 값(next=quick). 시간 · 할부 · 받는 금액 · 메모 ·
+     않게 늘 펼쳐 둔다(2026-12-04 사용자). 저장하면 같은 화면에 남고(다른 달 날짜면 그 달로) 종류 · 날짜 · 자산은 직전 값(next=quick). 시간 · 할부 · 받는 금액 · 메모 ·
      즐겨찾기 · 반복은 "자세히"(입력 모달). 좁은 화면(lg 미만)은 "내역 추가" 한 줄로 접어 두고 눌러서 펼친다. --%>
 !{ var book = page.book(); }
 !{ var q = page.quick(); }
@@ -16,7 +16,9 @@
 	<label for="bk-quick-open" class="btn btn-sm btn-primary w-full lg:hidden peer-checked:hidden">${BookkeepingView.msg("bookkeeping.entry.add")}</label>
 	@template._components.card(cssClass = "hidden peer-checked:flex lg:flex", bodyClass = "p-3", body = @`
 		<form method="post" action="/bookkeeping/${book.id().toString()}/entries" class="grid gap-2 lg:grid-cols-[auto_9rem_8rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)_auto] lg:items-center" data-bk-quick>
-			<input type="hidden" name="month" value="${page.range().month().toString()}" />
+			@for(int i = 0; i + 1 < page.back().length; i += 2)
+				<input type="hidden" name="${page.back()[i]}" value="${page.back()[i + 1]}" />
+			@endfor
 			<input type="hidden" name="next" value="quick" />
 			<div class="join" role="radiogroup" aria-label="${BookkeepingView.msg("bookkeeping.field.type")}">
 				@for(var t : java.util.List.of(EntryType.EXPENSE, EntryType.INCOME, EntryType.TRANSFER))
