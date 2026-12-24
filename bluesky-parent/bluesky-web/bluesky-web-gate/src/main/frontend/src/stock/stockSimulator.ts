@@ -1412,7 +1412,7 @@ const simMilestonesPlugin = {
 								aria-controls="${yearlyDetailRowId(record.year)}"
 								aria-label="${escapeHtml(yearlyToggleName(record.year, expanded))}"
 							>
-								<span class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-base-300 bg-base-100 text-xs">${expanded ? "-" : "+"}</span>
+								<span class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-base-300 bg-base-100 text-xs print:hidden">${expanded ? "-" : "+"}</span>
 								<span>${record.year}</span>
 							</button>
 						</td>
@@ -1426,7 +1426,7 @@ const simMilestonesPlugin = {
 						<td class="amount-value">${formatShares(record.reinvestedShares)}</td>
 						<td class="amount-value">${formatShares(record.shares)}</td>
 						<td class="amount-value">${formatCurrency(record.cashReserve)}</td>
-						<td class="amount-value">${formatCurrency(record.marketValue)}</td>
+						<td class="amount-value print:portrait:hidden">${formatCurrency(record.marketValue)}</td>
 					</tr>
 					<tr id="${yearlyDetailRowId(record.year)}" class="${expanded ? "" : "hidden"}">
 						<td colspan="12" class="bg-base-100/80 px-4 py-4">${expanded ? renderMonthlyDetailsTable(record) : ""}</td>
@@ -1466,7 +1466,7 @@ function renderMonthlyDetailsTable(record) {
 								<th scope="col">${escapeHtml(i18n.tableHeaderReinvestedShares)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthEndShares)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthEndCashReserve)}</th>
-								<th scope="col">${escapeHtml(i18n.tableHeaderMonthEndMarketValue)}</th>
+								<th scope="col" class="print:portrait:hidden">${escapeHtml(i18n.tableHeaderMonthEndMarketValue)}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -1485,7 +1485,7 @@ function renderMonthlyDetailsTable(record) {
 											<td class="amount-value">${formatShares(monthRecord.reinvestedShares)}</td>
 											<td class="amount-value">${formatShares(monthRecord.shares)}</td>
 											<td class="amount-value">${formatCurrency(monthRecord.cashReserve)}</td>
-											<td class="amount-value">${formatCurrency(monthRecord.marketValue)}</td>
+											<td class="amount-value print:portrait:hidden">${formatCurrency(monthRecord.marketValue)}</td>
 										</tr>`,
 								)
 								.join("")}
