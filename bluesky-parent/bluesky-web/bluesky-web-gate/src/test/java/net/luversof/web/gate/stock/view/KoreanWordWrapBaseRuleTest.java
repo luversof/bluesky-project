@@ -43,6 +43,17 @@ class KoreanWordWrapBaseRuleTest {
     assertThat(rule).as("base 층 안이어야 컴포넌트 · 유틸리티 규칙이 이긴다").isGreaterThan(base);
   }
 
+  /** 링크에 바로 걸린 break-word 가 칸의 anywhere 를 막아 긴 종목명이 추천 카드 밖으로 나갔다(640px, 2026-12-24). */
+  @Test
+  void 어디서든_끊는_칸의_링크도_따라_끊는다() throws IOException {
+    String built = read("src/main/resources/static/main.css");
+    int link =
+        built.indexOf(":where(div,span,dt,dd,summary,a):not(:where(table *)){word-break:keep-all");
+    int inherit = built.indexOf(":where(.wrap-anywhere) :where(a){overflow-wrap:anywhere}");
+    assertThat(link).isGreaterThan(0);
+    assertThat(inherit).as("우선순위가 같아 뒤에 와야 이긴다").isGreaterThan(link);
+  }
+
   @Test
   void 산출물도_base_층_안에_있다() throws IOException {
     String built = read("src/main/resources/static/main.css");

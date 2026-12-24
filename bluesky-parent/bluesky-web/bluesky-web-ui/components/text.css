@@ -13,6 +13,10 @@
 		word-break: keep-all;
 		overflow-wrap: break-word;
 	}
+	/* 칸이 어디서든 끊기로 정했으면 안의 링크도 따른다. 위 규칙이 링크에 바로 걸려 물려받지 못하면 긴 종목명이 카드 밖으로 나간다(2026-12-24). */
+	:where(.wrap-anywhere) :where(a) {
+		overflow-wrap: anywhere;
+	}
 	:where(p, h1, h2, h3, h4, h5, h6, li, label, .label-text, .btn, .badge, .alert):not(:where(table *)) {
 		word-break: keep-all;
 		overflow-wrap: anywhere;
