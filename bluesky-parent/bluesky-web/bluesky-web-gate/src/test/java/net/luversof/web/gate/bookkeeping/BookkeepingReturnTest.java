@@ -53,6 +53,9 @@ class BookkeepingReturnTest {
         .endsWith("?month=2026-11&currency=FX");
     assertThat(back("2026-11", "점심", "calendar", null, null).url(BOOK))
         .doesNotContain("month=", "view=");
+    // 통계에서 온 기간 안 검색은 저장한 뒤에도 그 기간이다
+    assertThat(back("2026-11", "lunch", null, null, "2026-11").url(BOOK))
+        .endsWith("?month=2026-11&q=lunch&until=2026-11");
   }
 
   @Test

@@ -344,10 +344,7 @@ public class BookkeepingStatsViewController {
         last = first;
       }
       var pairs = Period.with(conditions, currencyPair());
-      return BookkeepingView.href(
-          book().id(),
-          first,
-          last.isAfter(first) ? Period.with(pairs, "until", last.toString()) : pairs);
+      return monthsHref(first, last, pairs);
     }
 
     /** 칸을 고른 주소(주소창만 바꾼다). 연별은 &year=. */
@@ -361,7 +358,17 @@ public class BookkeepingStatsViewController {
 
     /** 그 달의 내역(같은 조건 · 같은 통화 - 합계가 표와 같다). */
     public String entriesHref(YearMonth m) {
-      return BookkeepingView.href(book().id(), m, Period.with(conditions(), currencyPair()));
+      return monthsHref(m, m, Period.with(conditions(), currencyPair()));
+    }
+
+    /** 검색어는 끝 달(until)이 있어야 그 기간만 찾는다(없으면 전체 기간). 한 달이어도 싣는다. */
+    private String monthsHref(YearMonth first, YearMonth last, String[] pairs) {
+      return BookkeepingView.href(
+          book().id(),
+          first,
+          last.isAfter(first) || List.of(pairs).contains("q")
+              ? Period.with(pairs, "until", last.toString())
+              : pairs);
     }
 
     /** 지출 달력의 날짜 칸 → 그날 내역(달력 보기, 같은 통화). */

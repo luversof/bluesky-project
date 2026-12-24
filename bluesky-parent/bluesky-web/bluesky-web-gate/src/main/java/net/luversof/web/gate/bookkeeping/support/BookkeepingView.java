@@ -290,6 +290,13 @@ public final class BookkeepingView {
     return String.join(" · ", parts);
   }
 
+  /** 화면이 따옴표를 둘러 보여 줄 검색어. 내용이 똑같은 것만 찾는 "김밥" 은 이미 두른 따옴표를 벗긴다. */
+  public static String searchWord(String q) {
+    return q != null && q.length() > 2 && q.startsWith("\"") && q.endsWith("\"")
+        ? q.substring(1, q.length() - 1)
+        : q;
+  }
+
   /** 메모 발췌에서 찾은 말 앞에 남기는 글자 수. */
   private static final int MEMO_LEAD = 15;
 

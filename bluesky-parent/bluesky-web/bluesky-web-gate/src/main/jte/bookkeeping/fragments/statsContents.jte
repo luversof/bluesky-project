@@ -8,12 +8,18 @@
 
 <%-- 통계의 내용(가게)별 지출 한 칸. view 가 null 이면 그 칸에 지출이 없다. 이름을 누르면 내용이 똑같은 그 기간 내역(건수 · 합계가 이 줄과 같다). --%>
 !{ String cur = page.stats().displayCurrency(); }
+!{ String title = BookkeepingView.msg("bookkeeping.stats.contents") + " (" + column.label() + ")"; }
+!{ String id = "bk-st-contents" + (column.key().isEmpty() ? "" : "-" + column.key()); }
+<section aria-labelledby="${id}" class="mb-6 min-w-0">
+<h2 id="${id}" class="mb-2">${title} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.contents"))</h2>
+@if(view == null)
+	@template._components.emptyState(message = BookkeepingView.msg("bookkeeping.stats.empty"), boxed = true, padding = "py-6")
+@else
 @template._components.ui.tableCard(
-	title = BookkeepingView.msg("bookkeeping.stats.contents") + " (" + column.label() + ")",
-	help = BookkeepingView.msg("bookkeeping.help.contents"),
-	empty = view == null,
-	emptyMessage = BookkeepingView.msg("bookkeeping.stats.empty"),
-	columns = 4,
+	label = title,
+	bodyClass = "p-0 gap-0",
+	cssClass = "overflow-x-auto",
+	scrollClass = "",
 	head = @`
 		<th scope="col">${BookkeepingView.msg("bookkeeping.field.content")}</th>
 		<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.contents.count")}</th>
@@ -21,7 +27,6 @@
 		<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.share")}</th>
 	`,
 	rows = @`
-		@if(view != null)
 			@for(var s : view.top())
 				!{ String href = page.contentHref(s.name(), column.key()); }
 				<tr>
@@ -39,9 +44,8 @@
 					<td class="text-right text-xs">${view.other().percentText()}</td>
 				</tr>
 			@endif
-		@endif
 	`,
-	foot = view == null ? null : @`
+	foot = @`
 		<tr>
 			<th scope="row">${BookkeepingView.msg("bookkeeping.stats.total")}</th>
 			<td class="text-right font-semibold">${view.total().count()}</td>
@@ -49,3 +53,5 @@
 			<td></td>
 		</tr>
 	`)
+@endif
+</section>

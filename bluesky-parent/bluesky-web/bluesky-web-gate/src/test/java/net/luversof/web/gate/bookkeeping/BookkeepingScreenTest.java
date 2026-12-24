@@ -345,6 +345,14 @@ class BookkeepingScreenTest {
         .doesNotContain("name=\"next\" value=\"quick\"")
         .doesNotContain("name=\"y\"")
         .doesNotContain("bk-calendar");
+    // 기간 안 검색(통계의 가게 → 내역): 한 달이면 달 이름 하나, 월별 내역으로 가면 검색어를 푼다
+    var month = new MonthRange(YearMonth.of(2026, 11), RANGE.from(), RANGE.to());
+    var inMonth =
+        render("bookkeeping/month.jte", Map.of("page", new Month().q("커피").span(month).build()));
+    assertThat(inMonth)
+        .doesNotContain("2026년 11월 ~")
+        .contains("name=\"until\" value=\"2026-11\"")
+        .containsPattern("href=\"[^\"]*\\?month=2026-11\"[^>]*>월별 내역으로");
     // 칩 · 수정 링크 · 검색 폼이 끝 달(until)을 지킨다
     assertThat(html).contains("until=2026-12&amp;edit=" + e.id());
     assertThat(html).contains("name=\"until\" value=\"2026-12\"");
@@ -839,7 +847,7 @@ class BookkeepingScreenTest {
       return new MonthPage(
           book(),
           RANGE,
-          !q.isEmpty(),
+          !q.isEmpty() && span == null,
           BookkeepingView.totals(daily),
           BookkeepingView.calendar(RANGE, daily),
           entries,

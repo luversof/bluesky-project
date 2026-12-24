@@ -12,19 +12,19 @@
      오른쪽 칸(요약 · 환율 · 예산 · 반복)은 없앴다(2026-12-04 사용자 - 모바일처럼 작은 구역에 몰려 있었다): 환율은 설정, 예산은 통계. --%>
 !{ var book = page.book(); }
 !{ var month = page.range().month(); }
-!{ String monthLabel = page.spanned() ? BookkeepingView.monthLabel(month) + " ~ " + BookkeepingView.monthLabel(page.span().month()) : BookkeepingView.monthLabel(month); }
+!{ String monthLabel = page.spanned() && page.span().month().isAfter(month) ? BookkeepingView.monthLabel(month) + " ~ " + BookkeepingView.monthLabel(page.span().month()) : BookkeepingView.monthLabel(month); }
 !{ String base = "/bookkeeping/" + book.id(); }
 !{ var current = Period.currentMonth(book.monthStartDay()); }
 !{ String[] keepNav = Period.with(page.keepFilters(), "view", page.calendar() ? "calendar" : null); }
 !{ String title = BookkeepingView.msg("bookkeeping.nav.month"); }
 @template._layout.bookkeepingLayout(
-	title = book.name() + " " + (page.search() ? BookkeepingView.msg("bookkeeping.search.result", page.q()) : monthLabel),
+	title = book.name() + " " + (page.search() ? BookkeepingView.msg("bookkeeping.search.result", BookkeepingView.searchWord(page.q())) : monthLabel),
 	bookId = book.id(),
 	bookName = book.name(),
 	active = "month",
 	ctx = ctx,
 	content = @`
-		@template._components.pageHeader(title = title, description = page.search() ? BookkeepingView.msg("bookkeeping.search.result", page.q()) : monthLabel + " (" + (page.spanned() ? BookkeepingView.spanLabel(page.span()) : BookkeepingView.rangeLabel(page.range())) + ")")
+		@template._components.pageHeader(title = title, description = page.search() ? BookkeepingView.msg("bookkeeping.search.result", BookkeepingView.searchWord(page.q())) : monthLabel + " (" + (page.spanned() ? BookkeepingView.spanLabel(page.span()) : BookkeepingView.rangeLabel(page.range())) + ")")
 		<%-- 입력 모달이 다시 열렸으면 오류는 모달 안에 - 본문은 모달에 가린다 --%>
 		@if(error != null && !page.form().open())
 			@template._components.alert(message = error)
@@ -34,7 +34,7 @@
 			@if(page.search())
 				<a href="${page.without("q", null)}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.backToMonth")}</a>
 			@elseif(page.spanned())
-				<a href="${BookkeepingView.href(book.id(), page.span().month(), page.keep())}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.backToMonth")}</a>
+				<a href="${BookkeepingView.href(book.id(), page.span().month(), page.keepFilters())}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.backToMonth")}</a>
 			@else
 				@template.bookkeeping.fragments.monthNav(action = base, years = page.years(), year = month.getYear(), month = month.getMonthValue(), prevHref = BookkeepingView.href(book.id(), month.minusMonths(1), keepNav), nextHref = BookkeepingView.href(book.id(), month.plusMonths(1), keepNav), todayHref = month.equals(current) ? null : BookkeepingView.href(book.id(), current, keepNav), todayLabel = BookkeepingView.msg("bookkeeping.nav.thisMonth"), keep = keepNav)
 				<nav class="tabs tabs-box" aria-label="${BookkeepingView.msg("bookkeeping.view.label")}">

@@ -82,7 +82,7 @@
 	@if((f.searchable() && f.searching()) || filtered || extraChip != null)
 		<ul class="mt-2 flex flex-wrap items-center gap-2" aria-label="${BookkeepingView.msg("bookkeeping.filter.active")}">
 			@if(f.searchable() && f.searching())
-				<li><a href="${f.without("q", null)}" class="badge badge-outline gap-1" aria-label="${BookkeepingView.msg("bookkeeping.filter.remove", f.q())}">"${f.q()}" ✕</a></li>
+				<li><a href="${f.without("q", null)}" class="badge badge-outline gap-1" aria-label="${BookkeepingView.msg("bookkeeping.filter.remove", f.q())}">"${BookkeepingView.searchWord(f.q())}" ✕</a></li>
 			@endif
 			@if(f.categorizable())
 				@for(var c : f.categoryIds())

@@ -61,6 +61,14 @@ class BookkeepingStatsScreenTest {
     BookkeepingScreenTest.reset();
   }
 
+  @Test
+  void exactSearchWordIsShownWithOnePairOfQuotes() {
+    assertThat(BookkeepingView.searchWord("\"김밥\"")).isEqualTo("김밥");
+    assertThat(BookkeepingView.searchWord("김밥")).isEqualTo("김밥");
+    assertThat(BookkeepingView.searchWord("\"")).isEqualTo("\"");
+    assertThat(BookkeepingView.searchWord(null)).isNull();
+  }
+
   private static StatsClient.MonthContentTotal content(
       String month, String name, String amount, int count) {
     return new StatsClient.MonthContentTotal(
@@ -373,7 +381,7 @@ class BookkeepingStatsScreenTest {
     // 내용(가게)별: 이름은 따옴표 검색(똑같은 내용만)으로 간다
     assertThat(html)
         .contains("data-page-section=\"내용(가게)별 지출\"")
-        .containsPattern("q=%22[^\"]*%22[^\"]*\"[^>]*>역 앞 김밥</a>")
+        .containsPattern("q=%22[^\"]*%22&amp;currency=KRW&amp;until=2026-12\"[^>]*>역 앞 김밥</a>")
         .contains("내용 없음")
         .contains("그 외 1개");
     assertThat(html).contains("합계").contains("전년 ").doesNotContain("순수입");

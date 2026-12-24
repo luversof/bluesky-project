@@ -674,7 +674,7 @@ public class BookkeepingViewController {
     /** 이 자리의 주소에 more 를 더한 것. 검색 중이면 달 없이(전체 기간). */
     public String url(UUID bookId, String... more) {
       var pairs = new ArrayList<String>();
-      if (searching()) {
+      if (hasQuery()) {
         pairs.addAll(List.of("q", q.strip()));
       }
       for (var c : categoryId == null ? List.<UUID>of() : categoryId) {
@@ -716,8 +716,13 @@ public class BookkeepingViewController {
           currency);
     }
 
-    private boolean searching() {
+    private boolean hasQuery() {
       return q != null && !q.isBlank();
+    }
+
+    /** 전체 기간 검색인가. 끝 달(until)이 있으면 그 기간만 찾는다. */
+    private boolean searching() {
+      return hasQuery() && BookkeepingView.parseMonth(until) == null;
     }
 
     private static void add(List<String> pairs, String name, String value) {
@@ -751,16 +756,18 @@ public class BookkeepingViewController {
         statsClient.month(bookId, userId, parsedMonth == null ? null : parsedMonth.toString());
     var range = stats.range();
     var query = mq.q() == null || mq.q().isBlank() ? null : mq.q().strip();
-    var search = query != null;
-    // 통계의 분류 → 내역: month ~ until 여러 달(검색이면 전체 기간이라 뺀다)
-    var lastMonth = search ? null : BookkeepingView.parseMonth(mq.until());
+    // 통계 → 내역: month ~ until 여러 달. 검색어는 until 이 있으면 그 기간만(한 달이어도), 없으면 전체 기간을 찾는다
+    var lastMonth = BookkeepingView.parseMonth(mq.until());
     var span =
-        lastMonth != null && lastMonth.isAfter(range.month())
+        lastMonth != null
+                && (lastMonth.isAfter(range.month())
+                    || query != null && lastMonth.equals(range.month()))
             ? new MonthRange(
                 lastMonth,
                 range.from(),
                 statsClient.month(bookId, userId, lastMonth.toString()).range().to())
             : null;
+    var search = query != null && span == null;
     var selectedDay = search || span != null ? null : BookkeepingView.parseDate(mq.day());
     if (selectedDay != null
         && (selectedDay.isBefore(range.from()) || selectedDay.isAfter(range.to()))) {
