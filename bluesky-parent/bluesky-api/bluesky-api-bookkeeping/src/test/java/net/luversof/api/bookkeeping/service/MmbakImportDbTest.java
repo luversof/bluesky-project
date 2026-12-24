@@ -139,6 +139,7 @@ class MmbakImportDbTest {
     assertThat(again.entries()).isEqualTo(new Counts(0, 0, 0, 0, 0, 3));
     assertThat(first.changes()).hasSize(3).allMatch(c -> c.before() == null);
     assertThat(again.changes()).isEmpty();
+    assertThat(first.sourceLastDate()).isEqualTo(DAY.toLocalDate());
     assertThat(entryService.search(book.id(), owner, ALL))
         .hasSize(4)
         .anySatisfy(e ->

@@ -300,11 +300,12 @@ class BookkeepingStatsScreenTest {
         BookkeepingStatsViewController.sameMonths(year.previous(), year, YearMonth.of(2026, 3));
     assertThat(running.start()).isEqualTo(YearMonth.of(2025, 1));
     assertThat(running.end()).isEqualTo(YearMonth.of(2025, 3));
-    assertThat(BookkeepingStatsViewController.priorYearLabel(running)).isEqualTo("전년 1~3월 ");
+    assertThat(BookkeepingStatsViewController.priorYearLabel(running, false)).isEqualTo("전년 1~3월 ");
+    assertThat(BookkeepingStatsViewController.priorYearLabel(running, true)).isEqualTo("전년 같은 기간 ");
     var past =
         BookkeepingStatsViewController.sameMonths(year.previous(), year, YearMonth.of(2027, 2));
     assertThat(past).isEqualTo(year.previous());
-    assertThat(BookkeepingStatsViewController.priorYearLabel(past)).isEqualTo("전년 ");
+    assertThat(BookkeepingStatsViewController.priorYearLabel(past, false)).isEqualTo("전년 ");
   }
 
   @Test

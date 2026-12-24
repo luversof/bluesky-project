@@ -31,7 +31,8 @@ public interface MmbakClient {
       Counts categories,
       Counts entries,
       DayChange monthStartDay,
-      List<EntryChange> changes) {}
+      List<EntryChange> changes,
+      java.time.LocalDate sourceLastDate) {}
 
   /** 내역 하나의 변화. 추가면 before, 삭제면 after 가 null. 종류마다 최근 것만 온다(전체 개수는 Counts). */
   record EntryChange(EntryLine before, EntryLine after) {}

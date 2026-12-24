@@ -9,8 +9,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "./paths.mjs";
+import { showLinks } from "./statDescriptions.mjs";
 
-const norm = (s) => s.replace(/[0-9]+(\.[0-9]+)?/g, "#").replace(/\s+/g, " ").trim();
+// 옵션 줄 쪽은 링크 표기를 푼 글이라 사전 열쇠도 똑같이 푼다(깨진 링크 "Block막아낼]")
+const norm = (s) => showLinks(s).replace(/[0-9]+(\.[0-9]+)?/g, "#").replace(/\s+/g, " ").trim();
 
 // 한국 서버는 poe.kakaogames.com 으로 옮겼다(옛 poe.game.daum.net 은 301 — fetch 가 따라가긴 하지만 주소를 바로 쓴다, 10-08)
 const res = await fetch("https://poe.kakaogames.com/api/trade/data/stats", {
