@@ -67,6 +67,11 @@ class BookkeepingStatsLoader {
     this.remoteCalls = remoteCalls;
   }
 
+  /** 서로 기다릴 까닭이 없는 조회를 함께 부른다. */
+  <T> CompletableFuture<T> async(java.util.function.Supplier<T> call) {
+    return CompletableFuture.supplyAsync(call, remoteCalls);
+  }
+
   /** start ~ end 월별 수입 · 지출. */
   Picked<MonthTotal> flow(
       UUID bookId, UUID userId, Book book, YearMonth start, YearMonth end, String requested) {
