@@ -38,6 +38,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.BookSummary;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.Entry;
 import net.luversof.web.gate.bookkeeping.httpexchange.MemberClient.InvitePreview;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.DailyTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
@@ -882,5 +883,20 @@ class BookkeepingScreenTest {
         null,
         UUID.randomUUID(),
         Instant.now());
+  }
+
+  /** 빠른 입력 줄과 추가 창이 지난달에서 서로 다른 날짜를 주지 않게 규칙은 하나다. */
+  @Test
+  void newEntryDateIsTheDayClosestToToday() {
+    var today = LocalDate.now();
+    assertThat(defaultDateOf(today.minusDays(40), today.minusDays(10)))
+        .isEqualTo(today.minusDays(10));
+    assertThat(defaultDateOf(today.minusDays(3), today.plusDays(3))).isEqualTo(today);
+    assertThat(defaultDateOf(today.plusDays(10), today.plusDays(40))).isEqualTo(today.plusDays(10));
+  }
+
+  private static LocalDate defaultDateOf(LocalDate from, LocalDate to) {
+    return BookkeepingViewController.defaultDate(
+        new StatsClient.MonthRange(java.time.YearMonth.from(to), from, to));
   }
 }

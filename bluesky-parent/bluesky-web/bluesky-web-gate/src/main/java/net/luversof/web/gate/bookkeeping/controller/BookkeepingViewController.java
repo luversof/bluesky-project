@@ -858,7 +858,7 @@ public class BookkeepingViewController {
                 mq.quickType() == null ? EntryType.EXPENSE : mq.quickType(),
                 (quickDate != null
                         ? quickDate
-                        : selectedDay != null ? selectedDay : quickDate(range))
+                        : selectedDay != null ? selectedDay : defaultDate(range))
                     .toString(),
                 assetsById.containsKey(mq.quickAsset())
                     ? mq.quickAsset()
@@ -1049,12 +1049,6 @@ public class BookkeepingViewController {
       log.warn("bookkeeping asset balance unavailable", e);
       return null;
     }
-  }
-
-  /** 빠른 입력 줄의 날짜: 오늘이 그 달 안이면 오늘, 아니면 그 달 첫날. */
-  static LocalDate quickDate(MonthRange range) {
-    var today = LocalDate.now();
-    return today.isBefore(range.from()) || today.isAfter(range.to()) ? range.from() : today;
   }
 
   /**
@@ -1440,10 +1434,12 @@ public class BookkeepingViewController {
 
   // ---- 도우미
 
-  /** 오늘이 기간 안이면 오늘, 아니면 기간 마지막 날. */
-  static LocalDate defaultDate(MonthRange range) {
+  /** 새 내역의 날짜(빠른 입력 줄 · 추가 창 공통): 기간 안에서 오늘과 가장 가까운 날. 지난달은 마지막 날, 다음 달은 첫날. */
+  public static LocalDate defaultDate(MonthRange range) {
     var today = LocalDate.now();
-    return today.isBefore(range.from()) || today.isAfter(range.to()) ? range.to() : today;
+    return today.isBefore(range.from())
+        ? range.from()
+        : today.isAfter(range.to()) ? range.to() : today;
   }
 
   /** "12,000" 처럼 쓴 금액도 받는다. 비우면 null(API 가 INVALID_AMOUNT 로 거절). */
