@@ -2281,7 +2281,10 @@ function chartSummaryCounts(chart: any, ko: boolean): string {
 function chartSummaryText(chart: any, lang: string = document.documentElement.lang): string {
 	const locale = chartSummaryLocale(lang);
 	const ko = locale === "ko-KR";
-	const fmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+	// 큰 수(금액)의 소수는 읽어 줄 뜻이 없다 - 화면에 없는 소수점 아래까지 읽었다(2026-12-25).
+	const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+	const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+	const fmt = { format: (v: number) => (Math.abs(v) >= 1000 ? whole : decimal).format(v) };
 	const hidden = chartSummaryAmountsHidden();
 	const type = chart?.config?.type || chart?.config?._config?.type || "";
 	const labels: unknown[] = chart?.data?.labels || [];

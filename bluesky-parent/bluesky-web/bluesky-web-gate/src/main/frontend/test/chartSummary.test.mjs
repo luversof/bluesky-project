@@ -59,6 +59,11 @@ test("선 차트: {x,y} 지점·숨긴 데이터셋·빈 데이터셋을 처리�
 	assert.equal(mod.chartSummaryText({ config: { type: "bar" }, data: { labels: [], datasets: [] } }, "ko-KR"), "");
 });
 
+test("천 이상인 값은 소수를 읽지 않고, 작은 값은 그대로 둔다(2026-12-25)", () => {
+	const chart = { config: { type: "line" }, data: { labels: ["1월", "2월"], datasets: [{ label: "A", data: [1234567.26, 12.5] }] } };
+	assert.equal(mod.chartSummaryText(chart, "ko-KR"), "A: 2개 지점, 처음 1월 1,234,567, 끝 2월 12.5, 최고 1,234,567 (1월), 최저 12.5 (2월)");
+});
+
 test("캔들: 몸통 [시가, 종가] 는 종가로 읽고, 꼬리(summaryHidden)는 뺀다(2026-10-02)", () => {
 	const chart = { config: { type: "bar" }, data: { labels: ["2026-09-01", "2026-09-02"], datasets: [
 		{ label: "고가-저가", summaryHidden: true, data: [[90, 110], [95, 130]] },

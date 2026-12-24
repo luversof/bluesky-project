@@ -391,7 +391,7 @@
 							!{int shownCount = Math.min(3, finding.examples().size());}
 							@for(int exampleIndex = 0; exampleIndex < shownCount; exampleIndex++)
 								!{var example = finding.examples().get(exampleIndex);}
-								<div>${example.date()} ${example.stockItemName()} &middot; ${example.detail()}</div>
+								<div>${example.date()} ${example.stockItemName()} &middot; ${StockLedgerRuleLabelUtil.detail(example.detail())}</div>
 							@endfor
 							@if(finding.examples().size() > shownCount)
 								<details class="mt-1" data-ledger-collapsed="${finding.examples().size() - shownCount}">
@@ -400,7 +400,7 @@
 									</summary>
 									@for(int exampleIndex = shownCount; exampleIndex < finding.examples().size(); exampleIndex++)
 										!{var example = finding.examples().get(exampleIndex);}
-										<div>${example.date()} ${example.stockItemName()} &middot; ${example.detail()}</div>
+										<div>${example.date()} ${example.stockItemName()} &middot; ${StockLedgerRuleLabelUtil.detail(example.detail())}</div>
 									@endfor
 								</details>
 							@endif
