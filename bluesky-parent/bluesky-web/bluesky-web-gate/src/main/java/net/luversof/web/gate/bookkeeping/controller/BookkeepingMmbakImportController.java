@@ -1,7 +1,10 @@
 package net.luversof.web.gate.bookkeeping.controller;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,6 +20,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import net.luversof.client.user.util.UserUtil;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.MmbakImportResult;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
@@ -32,15 +36,20 @@ import net.luversof.web.gate.stock.support.StockViewSupport;
 @RequestMapping(value = "/bookkeeping/{bookId}/import/mmbak", produces = MediaType.TEXT_HTML_VALUE)
 public class BookkeepingMmbakImportController {
 
+  private static final Logger log = LoggerFactory.getLogger(BookkeepingMmbakImportController.class);
+
   /** 결과 조각. result · error 중 하나만 있다. */
   public record MmbakResult(UUID bookId, MmbakImportResult result, String error) {}
 
   private final BookClient bookClient;
   private final MmbakClient mmbakClient;
+  private final EntryClient entryClient;
 
-  public BookkeepingMmbakImportController(BookClient bookClient, MmbakClient mmbakClient) {
+  public BookkeepingMmbakImportController(
+      BookClient bookClient, MmbakClient mmbakClient, EntryClient entryClient) {
     this.bookClient = bookClient;
     this.mmbakClient = mmbakClient;
+    this.entryClient = entryClient;
   }
 
   @GetMapping
@@ -53,11 +62,23 @@ public class BookkeepingMmbakImportController {
       return StockViewSupport.loginRedirectView(request);
     }
     try {
-      model.addAttribute("book", bookClient.get(bookId, UserUtil.requireUserId()));
+      var userId = UserUtil.requireUserId();
+      model.addAttribute("book", bookClient.get(bookId, userId));
+      model.addAttribute("lastDate", lastDate(bookId, userId));
     } catch (BlueskyException e) {
       return BookkeepingViewController.forbidden(e, response, model);
     }
     return "bookkeeping/mmbak";
+  }
+
+  /** 곁가지 - 못 불러오면 null(날짜 없이 그린다). */
+  private LocalDate lastDate(UUID bookId, UUID userId) {
+    try {
+      return entryClient.lastDate(bookId, userId).date();
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping last entry date unavailable", e);
+      return null;
+    }
   }
 
   @PostMapping
