@@ -128,6 +128,37 @@ class IndexComparisonStocksTest {
   }
 
   @Test
+  void 기간_안의_최대_하락은_일별_종가로_세고_기간_밖의_고점은_뺀다() {
+    when(tradeRepository.findByAccountId(account.getId()))
+        .thenReturn(List.of(buy(mine, "2025-03-04T03:00:00Z")));
+    when(stockPriceService.getAdjustedClosePricesForItems(any(), any()))
+        .thenReturn(
+            Map.of(
+                mine.getId(),
+                List.of(
+                    price(mine, "2024-12-02", 900),
+                    price(mine, "2025-03-04", 100),
+                    price(mine, "2025-06-02", 200),
+                    price(mine, "2025-06-03", 120),
+                    price(mine, "2025-06-04", 190),
+                    price(mine, "2026-03-04", 180)),
+                peer.getId(),
+                List.of(price(peer, "2025-09-01", 100), price(peer, "2026-03-04", 50))));
+
+    var year =
+        service.stocks(userId).get(0).periods().stream()
+            .filter(period -> period.months() == 12)
+            .findFirst()
+            .orElseThrow();
+
+    assertThat(year.drawdownPct()).isEqualByComparingTo("-40");
+    assertThat(year.indexDrawdownPct()).isZero();
+    assertThat(service.stocks(userId).get(1).periods())
+        .filteredOn(period -> period.months() == 12)
+        .allSatisfy(period -> assertThat(period.drawdownPct()).as("1 년이 안 된 종목").isNull());
+  }
+
+  @Test
   void 가진_종목은_ETF_라도_싣고_종류는_따로_둔다() {
     when(tradeRepository.findByAccountId(account.getId()))
         .thenReturn(List.of(buy(marketEtf, "2025-03-04T03:00:00Z")));

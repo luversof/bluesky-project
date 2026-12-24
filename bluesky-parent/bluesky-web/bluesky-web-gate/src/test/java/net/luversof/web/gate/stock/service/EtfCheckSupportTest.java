@@ -53,7 +53,7 @@ class EtfCheckSupportTest {
         List.of(),
         yearReturn == null
             ? List.of()
-            : List.of(new PeriodReturn(12, number(yearReturn), number("30"), null)),
+            : List.of(new PeriodReturn(12, number(yearReturn), number("30"), null, null, null)),
         List.of(),
         money);
   }

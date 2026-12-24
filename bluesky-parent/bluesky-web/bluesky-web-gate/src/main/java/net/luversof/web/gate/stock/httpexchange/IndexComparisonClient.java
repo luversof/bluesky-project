@@ -42,7 +42,14 @@ public interface IndexComparisonClient {
       BigDecimal indexReturnPct,
       Split split) {}
 
-  record PeriodReturn(int months, BigDecimal returnPct, BigDecimal indexReturnPct, Split split) {}
+  /** drawdownPct 는 그 기간 안의 고점에서 가장 크게 내린 폭(%, 0 이하). */
+  record PeriodReturn(
+      int months,
+      BigDecimal returnPct,
+      BigDecimal indexReturnPct,
+      Split split,
+      BigDecimal drawdownPct,
+      BigDecimal indexDrawdownPct) {}
 
   record Split(BigDecimal pricePct, BigDecimal payoutPct) {}
 

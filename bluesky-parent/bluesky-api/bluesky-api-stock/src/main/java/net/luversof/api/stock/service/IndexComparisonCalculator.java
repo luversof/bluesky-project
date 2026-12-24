@@ -246,10 +246,19 @@ final class IndexComparisonCalculator {
               returnPct,
               returnPct(index, from, today),
               // 시세는 첫 배당보다 앞에서도 있다 - 총수익률 없이 나눈 값만 실으면 화면이 재투자 몫을 빼다 멈춘다
-              returnPct == null ? null : splitOf.apply(from, today));
+              returnPct == null ? null : splitOf.apply(from, today),
+              drawdownPct(series, from, today),
+              drawdownPct(index, from, today));
         })
         .filter(period -> period.returnPct() != null || period.indexReturnPct() != null)
         .toList();
+  }
+
+  /** from ~ to 안의 고점에서 가장 많이 내린 폭. 이력이 from 을 덮지 못하면 null. */
+  private static BigDecimal drawdownPct(
+      NavigableMap<LocalDate, Double> series, LocalDate from, LocalDate to) {
+    LocalDate start = series.floorKey(from);
+    return start == null ? null : maxDrawdownPct(series.subMap(start, true, to, true));
   }
 
   /** 고점에서 가장 많이 내린 폭(%, 0 이하). 자료가 없으면 null. */

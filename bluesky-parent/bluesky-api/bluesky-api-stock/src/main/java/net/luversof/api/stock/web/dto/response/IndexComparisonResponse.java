@@ -48,8 +48,17 @@ public record IndexComparisonResponse(
   public record Living(
       LocalDate startDate, BigDecimal spentPct, BigDecimal leftPct, BigDecimal indexLeftPct) {}
 
+  /**
+   * @param drawdownPct 그 기간 안의 고점에서 가장 크게 내린 폭(%, 0 이하). 일별 종가로 센다
+   * @param indexDrawdownPct 같은 기간 지수의 폭
+   */
   public record PeriodReturn(
-      int months, BigDecimal returnPct, BigDecimal indexReturnPct, Split split) {}
+      int months,
+      BigDecimal returnPct,
+      BigDecimal indexReturnPct,
+      Split split,
+      BigDecimal drawdownPct,
+      BigDecimal indexDrawdownPct) {}
 
   /**
    * 매주 한 번씩 사서 같은 기간 들고 있었을 때 지수와의 비교.

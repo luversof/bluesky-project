@@ -81,8 +81,8 @@
 							items = comparison.items(),
 							others = comparison.others(),
 							markets = comparison.markets(),
-							drawdownOf = item -> IndexComparisonViewSupport.yearDrawdown(item.points(), comparison.asOf()),
-							indexDrawdown = IndexComparisonViewSupport.yearDrawdown(comparison.indexPoints(), comparison.asOf()),
+							drawdownOf = IndexComparisonViewSupport::yearDrawdown,
+							indexDrawdown = IndexComparisonViewSupport.indexYearDrawdown(comparison),
 							cellsOf = item -> IndexComparisonViewSupport.periodCells(item, IndexComparisonViewSupport.PERIOD_MONTHS))
 					</div>
 					<div id="indexReturns-year" role="tabpanel" data-panel-group="indexReturns" data-panel="year" class="hidden">

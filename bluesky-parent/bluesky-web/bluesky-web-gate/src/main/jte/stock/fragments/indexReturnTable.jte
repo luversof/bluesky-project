@@ -25,7 +25,7 @@
 <%-- 종목의 열마다 한 칸. 이력이 없는 칸은 null --%>
 @param Function<Item, List<ReturnCell>> cellsOf
 @param String note = null
-<%-- 1년 최대 하락 열. 없으면 열을 만들지 않는다 --%>
+<%-- 1년 최대 하락 열. 없으면 열을 만들지 않는다. 세로 인쇄는 폭이 모자라 뺀다 --%>
 @param Function<Item, BigDecimal> drawdownOf = null
 @param BigDecimal indexDrawdown = null
 <%-- 배당 제외면 시세만의 수익률이라 나눌 것이 없다 - 시세 · 배당 줄과 그 단추를 뺀다 --%>
@@ -47,14 +47,14 @@
 	intro = @`<p class="mb-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.indexComparison.returns.legend")}@if(dividends && !stocks.isEmpty()) ${MessageUtil.getMessage("stock.indexComparison.stocks.note")}@endif</p>`,
 	head = @`
 	<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-	@if(drawdownOf != null)@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.drawdown"), tip = MessageUtil.getMessage("stock.indexComparison.drawdown.tip"))@endif
+	@if(drawdownOf != null)@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.drawdown"), tip = MessageUtil.getMessage("stock.indexComparison.drawdown.tip"), cssClass = "print:portrait:hidden")@endif
 	@for(String column : columns)
 		<th scope="col" class="whitespace-nowrap text-right">${column}</th>
 	@endfor
 `, rows = @`
 	<tr data-sort-pin>
 		<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-semibold sm:min-w-40">${MessageUtil.getMessage("stock.indexComparison.index")}</th>
-		@if(drawdownOf != null)<td class="whitespace-nowrap text-right font-semibold tabular-nums">${pct.apply(indexDrawdown)}</td>@endif
+		@if(drawdownOf != null)<td class="whitespace-nowrap text-right font-semibold tabular-nums print:portrait:hidden">${pct.apply(indexDrawdown)}</td>@endif
 		@for(BigDecimal value : indexCells)
 			<td class="whitespace-nowrap text-right font-semibold tabular-nums">${pct.apply(value)}</td>
 		@endfor
@@ -69,7 +69,7 @@
 				<div>${item.name()}</div>
 				<div class="text-xs text-base-content/60">@if(market)${StockIndexComparisonLabelUtil.kind(item.kind())} · @if(held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.held")} · @endif@elseif(!held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.not.held")} · @endif<span class="whitespace-nowrap">${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</span></div>
 			</th>
-			@if(drawdownOf != null)<td class="whitespace-nowrap text-right tabular-nums" data-year-drawdown>${pct.apply(drawdownOf.apply(item))}</td>@endif
+			@if(drawdownOf != null)<td class="whitespace-nowrap text-right tabular-nums print:portrait:hidden" data-year-drawdown>${pct.apply(drawdownOf.apply(item))}</td>@endif
 			@for(ReturnCell cell : cells)
 				<td class="whitespace-nowrap text-right tabular-nums">
 					@if(cell == null || cell.total() == null)
@@ -83,25 +83,25 @@
 		</tr>
 		@if(dividends && !market)
 		<tr class="border-b-0" data-other-row="${held ? null : ""}" data-row-detail hidden>
-			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.price")}</th>@if(drawdownOf != null)<td></td>@endif
+			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.price")}</th>@if(drawdownOf != null)<td class="print:portrait:hidden"></td>@endif
 			@for(ReturnCell cell : cells)
 				<td class="${detailCell}">${cell == null ? "-" : pct.apply(cell.price())}</td>
 			@endfor
 		</tr>
 		<tr class="border-b-0" data-other-row="${held ? null : ""}" data-row-detail hidden>
-			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.payout")}</th>@if(drawdownOf != null)<td></td>@endif
+			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.payout")}</th>@if(drawdownOf != null)<td class="print:portrait:hidden"></td>@endif
 			@for(ReturnCell cell : cells)
 				<td class="${detailCell}">${cell == null ? "-" : pct.apply(cell.payout())}</td>
 			@endfor
 		</tr>
 		<tr class="border-b-0" data-other-row="${held ? null : ""}" data-row-detail hidden>
-			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.reinvest")}</th>@if(drawdownOf != null)<td></td>@endif
+			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.reinvest")}</th>@if(drawdownOf != null)<td class="print:portrait:hidden"></td>@endif
 			@for(ReturnCell cell : cells)
 				<td class="${detailCell}">${cell == null ? "-" : pct.apply(cell.reinvest())}</td>
 			@endfor
 		</tr>
 		<tr data-other-row="${held ? null : ""}" data-row-detail hidden>
-			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.index")}</th>@if(drawdownOf != null)<td></td>@endif
+			<th scope="row" class="${detailHead}">${MessageUtil.getMessage("stock.indexComparison.row.index")}</th>@if(drawdownOf != null)<td class="print:portrait:hidden"></td>@endif
 			@for(ReturnCell cell : cells)
 				<td class="${detailCell}">${cell == null || cell.total() == null ? "-" : pct.apply(cell.index())}</td>
 			@endfor

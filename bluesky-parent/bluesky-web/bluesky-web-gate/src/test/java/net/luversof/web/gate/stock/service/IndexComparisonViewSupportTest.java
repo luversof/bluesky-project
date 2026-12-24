@@ -46,8 +46,8 @@ class IndexComparisonViewSupportTest {
   void 지수_줄은_표의_열_순서를_따르고_상장_후_칸은_비운다() {
     var item =
         withPeriods(
-            new PeriodReturn(1, new BigDecimal("2"), new BigDecimal("6"), null),
-            new PeriodReturn(36, null, new BigDecimal("144"), null));
+            new PeriodReturn(1, new BigDecimal("2"), new BigDecimal("6"), null, null, null),
+            new PeriodReturn(36, null, new BigDecimal("144"), null, null, null));
     var comparison =
         new Comparison(
             LocalDate.parse("2024-12-31"),
@@ -412,21 +412,18 @@ class IndexComparisonViewSupportTest {
   }
 
   @Test
-  void 일년_최대_하락은_그_안의_고점에서_센다() {
-    LocalDate asOf = LocalDate.parse("2024-12-31");
-    List<Point> points =
-        List.of(
-            point("2023-06-30", "500"), // 1 년 밖의 고점은 세지 않는다
-            point("2023-12-29", "100"),
-            point("2024-03-29", "200"),
-            point("2024-06-28", "150"),
-            point("2024-12-31", "180"));
+  void 일년_최대_하락은_열두_달_것만_쓴다() {
+    BigDecimal fall = new BigDecimal("-25");
+    BigDecimal indexFall = new BigDecimal("-12");
+    Item item =
+        withPeriods(
+            new PeriodReturn(6, null, null, null, new BigDecimal("-3"), new BigDecimal("-2")),
+            new PeriodReturn(12, null, null, null, fall, indexFall));
 
-    assertThat(IndexComparisonViewSupport.yearDrawdown(points, asOf)).isEqualByComparingTo("-25");
-    assertThat(IndexComparisonViewSupport.yearDrawdown(points.subList(2, 5), asOf))
-        .as("1 년이 안 된 종목은 견주지 않는다")
-        .isNull();
-    assertThat(IndexComparisonViewSupport.yearDrawdown(List.of(), asOf)).isNull();
+    assertThat(IndexComparisonViewSupport.yearDrawdown(item)).isEqualTo(fall);
+    assertThat(IndexComparisonViewSupport.indexYearDrawdown(comparison("2024-01-02", item)))
+        .isEqualTo(indexFall);
+    assertThat(IndexComparisonViewSupport.yearDrawdown(withPeriods())).isNull();
   }
 
   private static Item stock(String name, String yearReturn, Money money) {
@@ -436,7 +433,7 @@ class IndexComparisonViewSupportTest {
         List.of(),
         yearReturn == null
             ? List.of()
-            : List.of(new PeriodReturn(12, new BigDecimal(yearReturn), null, null)),
+            : List.of(new PeriodReturn(12, new BigDecimal(yearReturn), null, null, null, null)),
         money);
   }
 

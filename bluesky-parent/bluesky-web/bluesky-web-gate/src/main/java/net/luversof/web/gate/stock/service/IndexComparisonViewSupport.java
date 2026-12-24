@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -173,26 +174,29 @@ public class IndexComparisonViewSupport {
   }
 
   private static BigDecimal yearReturn(Item item) {
-    return item.periods().stream()
-        .filter(period -> period.months() == 12)
+    return yearPeriods(Stream.of(item)).findFirst().map(PeriodReturn::returnPct).orElse(null);
+  }
+
+  /** 최근 1 년 사이 고점에서 가장 크게 떨어진 폭. 1 년이 안 된 종목은 null. */
+  public static BigDecimal yearDrawdown(Item item) {
+    return yearPeriods(Stream.of(item))
+        .map(PeriodReturn::drawdownPct)
+        .filter(Objects::nonNull)
         .findFirst()
-        .map(PeriodReturn::returnPct)
         .orElse(null);
   }
 
-  /** 최근 1 년 사이 고점에서 가장 크게 떨어진 폭(%, 0 이하). 주마다 마지막 종가로 센다. 1 년을 덮는 값이 없으면 null. */
-  public static BigDecimal yearDrawdown(List<Point> points, LocalDate asOf) {
-    LocalDate start = asOf.minusMonths(12);
-    if (points.isEmpty() || points.get(0).date().isAfter(start)) {
-      return null;
-    }
-    double peak = 0;
-    double worst = 0;
-    for (BigDecimal value : byDate(points).tailMap(byDate(points).floorKey(start), true).values()) {
-      peak = Math.max(peak, value.doubleValue());
-      worst = Math.min(worst, value.doubleValue() / peak - 1);
-    }
-    return BigDecimal.valueOf(worst * 100).setScale(1, RoundingMode.HALF_UP);
+  /** 같은 1 년의 지수. 종목마다 같은 값이 실려 온다. */
+  public static BigDecimal indexYearDrawdown(Comparison comparison) {
+    return yearPeriods(comparison.items().stream())
+        .map(PeriodReturn::indexDrawdownPct)
+        .filter(Objects::nonNull)
+        .findFirst()
+        .orElse(null);
+  }
+
+  private static Stream<PeriodReturn> yearPeriods(Stream<Item> items) {
+    return items.flatMap(item -> item.periods().stream()).filter(period -> period.months() == 12);
   }
 
   /** 가진 개별 주식. */
