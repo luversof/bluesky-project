@@ -90,6 +90,17 @@ public interface EntryClient {
   @GetExchange("/last-date")
   LastDate lastDate(@PathVariable UUID bookId, @RequestParam UUID userId);
 
+  /** 내역을 입력한 마지막 날(오늘까지). 곁가지라 못 불러와도 화면은 뜬다 - 그때와 내역이 없을 때 null. */
+  default LocalDate enteredUntil(UUID bookId, UUID userId) {
+    try {
+      return lastDate(bookId, userId).date();
+    } catch (RuntimeException e) {
+      org.slf4j.LoggerFactory.getLogger(EntryClient.class)
+          .warn("bookkeeping last entry date unavailable", e);
+      return null;
+    }
+  }
+
   /** 가져오기 결과. */
   record ImportResult(int count) {}
 

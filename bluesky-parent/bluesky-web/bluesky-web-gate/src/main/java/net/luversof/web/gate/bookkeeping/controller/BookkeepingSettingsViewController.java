@@ -891,17 +891,21 @@ public class BookkeepingSettingsViewController {
     }
   }
 
-  /** 예산 칸 옆 참고값: 이번 달을 뺀 지난 3달의 평균 지출. 곁가지 - 못 불러오면 null(참고값 없이 뜬다). */
+  /** 예산 칸 옆 참고값: 아직 채우는 달을 뺀 지난 3달의 평균 지출. 곁가지 - 못 불러오면 null(참고값 없이 뜬다). */
   private Map<String, BigDecimal> budgetHints(
       UUID bookId, UUID userId, Book book, List<Category> categories) {
-    var current = Period.currentMonth(book.monthStartDay());
+    var before =
+        BudgetView.averageBefore(
+            Period.currentMonth(book.monthStartDay()),
+            entryClient.enteredUntil(bookId, userId),
+            book.monthStartDay());
     try {
       var totals =
           statsClient.categories(
               bookId,
               userId,
-              current.minusMonths(BUDGET_HINT_MONTHS).toString(),
-              current.minusMonths(1).toString());
+              before.minusMonths(BUDGET_HINT_MONTHS).toString(),
+              before.minusMonths(1).toString());
       return BudgetView.recentAverages(
           totals,
           BookkeepingView.categoriesById(categories),

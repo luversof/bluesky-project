@@ -67,6 +67,17 @@ class BookkeepingBudgetTest {
   }
 
   /** 예산 칸 아래 참고값: 지난 3달 평균 - 소분류는 대분류에, 기준통화 지출만. */
+  /** 마지막 내역이 지난달 초에 멈췄으면 그 달도 평균에서 뺀다. 기준일(25일)로 달을 가른다. */
+  @Test
+  void averageLeavesOutTheMonthStillBeingFilled() {
+    var current = java.time.YearMonth.of(2027, 1);
+    assertThat(BudgetView.averageBefore(current, java.time.LocalDate.of(2026, 12, 2), 25))
+        .isEqualTo(java.time.YearMonth.of(2026, 12));
+    assertThat(BudgetView.averageBefore(current, java.time.LocalDate.of(2026, 12, 25), 25))
+        .isEqualTo(current);
+    assertThat(BudgetView.averageBefore(current, null, 25)).isEqualTo(current);
+  }
+
   @Test
   void recentAveragesMergeChildrenAndKeepBaseCurrencyExpenses() {
     var food = BookkeepingSettingsScreenTest.FOOD;

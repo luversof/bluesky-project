@@ -31,6 +31,19 @@ public final class BudgetView {
   }
 
   /**
+   * 최근 평균에서 뺄 첫 달. 이번 달과 마지막 내역이 든 달 가운데 앞선 달이다 - 백업을 가끔 올리는 가계부는 지난달도 다 차지 않아, 온전한 달로 나누면 평균이 낮게
+   * 나왔다.
+   */
+  public static java.time.YearMonth averageBefore(
+      java.time.YearMonth current, java.time.LocalDate enteredUntil, int monthStartDay) {
+    if (enteredUntil == null) {
+      return current;
+    }
+    var last = Period.monthOf(enteredUntil, monthStartDay);
+    return last.isBefore(current) ? last : current;
+  }
+
+  /**
    * 예산 칸 옆에 둘 최근 months 달 평균 지출: 키는 {@link #TOTAL}(전체) · 지출 대분류 id 문자열. 예산과 같이 기준통화 지출만 세고 소분류는
    * 대분류에 합친다. 내역이 없는 대분류는 키가 없다.
    */

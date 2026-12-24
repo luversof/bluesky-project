@@ -1007,15 +1007,8 @@ public class BookkeepingStatsViewController {
 
   /** 내역을 입력한 마지막 날(오늘까지). 내역이 없거나 못 받으면 오늘. */
   private java.time.LocalDate enteredUntil(UUID bookId, UUID userId) {
-    try {
-      var date = entryClient.lastDate(bookId, userId).date();
-      if (date != null) {
-        return date;
-      }
-    } catch (RuntimeException e) {
-      log.warn("bookkeeping last entry date unavailable", e);
-    }
-    return java.time.LocalDate.now();
+    var date = entryClient.enteredUntil(bookId, userId);
+    return date != null ? date : java.time.LocalDate.now();
   }
 
   private static String monthName(YearMonth m) {

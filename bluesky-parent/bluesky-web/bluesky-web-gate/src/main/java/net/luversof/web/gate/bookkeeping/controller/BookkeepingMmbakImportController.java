@@ -1,6 +1,5 @@
 package net.luversof.web.gate.bookkeeping.controller;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -65,26 +64,16 @@ public class BookkeepingMmbakImportController {
     try {
       var userId = UserUtil.requireUserId();
       model.addAttribute("book", bookClient.get(bookId, userId));
-      model.addAttribute("lastDate", lastDate(bookId, userId));
+      model.addAttribute("lastDate", entryClient.enteredUntil(bookId, userId));
     } catch (BlueskyException e) {
       return BookkeepingViewController.forbidden(e, response, model);
     }
     return "bookkeeping/mmbak";
   }
 
-  /** 곁가지 - 못 불러오면 null(날짜 없이 그린다). */
-  private LocalDate lastDate(UUID bookId, UUID userId) {
-    try {
-      return entryClient.lastDate(bookId, userId).date();
-    } catch (RuntimeException e) {
-      log.warn("bookkeeping last entry date unavailable", e);
-      return null;
-    }
-  }
-
   /** 반영 뒤 열 달: 마지막 내역이 든 달. 새 달이 막 열린 날에는 이번 달이 비어 있다. 못 불러오면 null(이번 달). */
   private String lastMonth(UUID bookId, UUID userId) {
-    var last = lastDate(bookId, userId);
+    var last = entryClient.enteredUntil(bookId, userId);
     if (last == null) {
       return null;
     }
