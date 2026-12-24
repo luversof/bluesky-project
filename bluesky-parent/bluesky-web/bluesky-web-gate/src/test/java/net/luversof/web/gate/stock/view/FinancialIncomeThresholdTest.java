@@ -349,7 +349,7 @@ class FinancialIncomeThresholdTest {
     String must =
         render(
             view.withJudgement(
-                new BigDecimal("3000000"), 0, null, true, null, new BigDecimal("31000000")));
+                new BigDecimal("3000000"), 0, null, true, null, new BigDecimal("31000000"), null));
     assertThat(must)
         .contains("data-financial-income-must-separate", "31,000,000")
         .contains("/stock/dividend/tax?taxYear=" + view.year())
@@ -358,10 +358,48 @@ class FinancialIncomeThresholdTest {
     String fine =
         render(
             view.withJudgement(
-                new BigDecimal("3000000"), 0, null, true, null, new BigDecimal("15000000")));
+                new BigDecimal("3000000"), 0, null, true, null, new BigDecimal("15000000"), null));
     assertThat(fine)
         .contains("data-financial-income-separation")
         .doesNotContain("data-financial-income-must-separate");
+  }
+
+  /** 새해가 되면 올해 합이 0 이라 할 일이 사라졌다 - 5월 신고 전까지는 작년 몫을 말한다(2026-12-25). */
+  @Test
+  void 신고철까지는_작년_몫의_신고를_알린다() {
+    BigDecimal z = BigDecimal.ZERO;
+    java.util.function.BiFunction<String, BigDecimal[], String> at =
+        (day, last) ->
+            render(
+                new FinancialIncomeThresholdView(
+                    2027,
+                    LocalDate.parse(day),
+                    z,
+                    0,
+                    last[0],
+                    FinancialIncomeThresholdView.THRESHOLD,
+                    90,
+                    z,
+                    0,
+                    0,
+                    z,
+                    0,
+                    false,
+                    null,
+                    null,
+                    last[1]));
+    BigDecimal[] separated = {new BigDecimal("3000000"), new BigDecimal("31000000")};
+    assertThat(at.apply("2027-01-01", separated))
+        .contains("data-financial-income-filing-due", "31,000,000")
+        .contains("/stock/dividend/tax?taxYear=2026");
+    assertThat(at.apply("2027-06-01", separated))
+        .as("신고가 끝난 뒤")
+        .doesNotContain("data-financial-income-filing-due");
+    assertThat(at.apply("2027-05-31", new BigDecimal[] {new BigDecimal("25000000"), null}))
+        .as("신청할 것 없이 그냥 넘은 해")
+        .contains("data-financial-income-filing-due");
+    assertThat(at.apply("2027-01-01", new BigDecimal[] {new BigDecimal("9000000"), null}))
+        .doesNotContain("data-financial-income-filing-due");
   }
 
   @Test
