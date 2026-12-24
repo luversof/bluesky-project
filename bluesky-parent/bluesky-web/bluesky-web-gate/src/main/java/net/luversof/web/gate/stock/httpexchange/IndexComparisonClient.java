@@ -20,7 +20,7 @@ public interface IndexComparisonClient {
 
   /** 월배당 목록 밖의 보유 종목(money 가 있다)과, 견줄 개별 주식(money 가 null). */
   @GetExchange("/stocks")
-  List<Item> stocks(@RequestParam UUID userId);
+  List<Item> stocks(@RequestParam UUID userId, @RequestParam boolean dividends);
 
   /** items 는 보유 종목, others 는 월배당 목록에 있지만 보유하지 않은 종목(money 가 null). */
   record Comparison(

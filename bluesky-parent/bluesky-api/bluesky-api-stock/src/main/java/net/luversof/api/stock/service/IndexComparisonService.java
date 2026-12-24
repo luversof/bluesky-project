@@ -190,16 +190,7 @@ public class IndexComparisonService {
     LocalDate asOf = indexSeries.lastKey();
     LocalDate indexPeak = IndexComparisonCalculator.peakDate(indexSeries);
     NavigableMap<LocalDate, Double> longIndexSeries =
-        dividends
-            ? IndexComparisonCalculator.withHistory(
-                indexSeries,
-                prices.get(index.getId()).get(0).closePrice().doubleValue(),
-                INDEX_HISTORY)
-            : IndexComparisonCalculator.totalReturn(
-                stockPriceService
-                    .getRawClosePricesForItems(index.getId().toString(), PRICE_INDEX_FIRST_DATE)
-                    .getOrDefault(index.getId(), List.of()),
-                List.of());
+        longIndexSeries(index, prices.get(index.getId()), indexSeries, dividends);
     List<IndexComparisonResponse.Item> items = new ArrayList<>();
     List<IndexComparisonResponse.Item> others = new ArrayList<>();
     List<Position> positions = new ArrayList<>();
@@ -349,12 +340,15 @@ public class IndexComparisonService {
   }
 
   /**
-   * 월배당 목록 밖의 보유 종목(money 가 있다)과, 그것과 견줄 개별 주식(시황 분석 대상, money 가 null). 지수는 배당을 더한 KOSPI200 이다.
+   * 월배당 목록 밖의 보유 종목(money 가 있다)과, 그것과 견줄 개별 주식(시황 분석 대상, money 가 null).
    *
    * <p>shortcut: 개별 주식의 배당 이력이 없어 수정 종가의 등락만 센다(배당만큼 낮게 나온다). 배당 이력을 받게 되면 더한다.
+   *
+   * @param dividends 견줄 지수와 받은 배당. {@link #compare} 와 같은 지수를 써야 한 표에 놓을 수 있다
    */
-  public List<IndexComparisonResponse.Item> stocks(UUID userId) {
-    StockItem index = stockItemRepository.findBySymbol(INDEX_SYMBOL);
+  public List<IndexComparisonResponse.Item> stocks(UUID userId, boolean dividends) {
+    StockItem index =
+        stockItemRepository.findBySymbol(dividends ? INDEX_SYMBOL : PRICE_INDEX_SYMBOL);
     if (index == null) {
       return List.of();
     }
@@ -368,8 +362,7 @@ public class IndexComparisonService {
     NavigableMap<LocalDate, Double> indexSeries =
         IndexComparisonCalculator.totalReturn(indexPrices, List.of());
     NavigableMap<LocalDate, Double> longIndexSeries =
-        IndexComparisonCalculator.withHistory(
-            indexSeries, indexPrices.get(0).closePrice().doubleValue(), INDEX_HISTORY);
+        longIndexSeries(index, indexPrices, indexSeries, dividends);
     LocalDate asOf = indexSeries.lastKey();
 
     Map<UUID, String> accountNames =
@@ -395,7 +388,7 @@ public class IndexComparisonService {
         stockPriceService.getAdjustedClosePricesForItems(
             StockIds.joinOrNull(ids), MarketEtf.FIRST_DATE);
     Map<UUID, List<Dividend>> dividendsByItem =
-        tradesByItem.isEmpty()
+        tradesByItem.isEmpty() || !dividends
             ? Map.of()
             : dividendRepository
                 .findByAccountIdInAndStockItemIdIn(
@@ -445,6 +438,22 @@ public class IndexComparisonService {
     }
     result.sort(Comparator.comparing(IndexComparisonResponse.Item::name));
     return result;
+  }
+
+  /** 지수 ETF 상장 전까지 이은 지수. 배당을 더한 지수는 옛 지수 자료로, 시세만의 지수는 먼저 상장한 ETF 로 잇는다. */
+  private NavigableMap<LocalDate, Double> longIndexSeries(
+      StockItem index,
+      List<StockDailyClosePrice> indexPrices,
+      NavigableMap<LocalDate, Double> indexSeries,
+      boolean dividends) {
+    return dividends
+        ? IndexComparisonCalculator.withHistory(
+            indexSeries, indexPrices.get(0).closePrice().doubleValue(), INDEX_HISTORY)
+        : IndexComparisonCalculator.totalReturn(
+            stockPriceService
+                .getRawClosePricesForItems(index.getId().toString(), PRICE_INDEX_FIRST_DATE)
+                .getOrDefault(index.getId(), List.of()),
+            List.of());
   }
 
   /** 지수 시세보다 먼저 산 종목은 그날 지수를 얼마어치 샀는지 셀 수 없어 indexValue 를 비운다. */

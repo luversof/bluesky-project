@@ -40,10 +40,12 @@ public class IndexComparisonController {
    * 월배당 목록 밖의 보유 종목과, 견줄 개별 주식
    *
    * @param userId 사용자
+   * @param dividends false 면 배당을 뺀 지수와 견준다
    * @return money 가 있으면 보유 종목이다. 지수 시세가 없으면 빈 목록
    */
   @GetMapping("/stocks")
-  public List<IndexComparisonResponse.Item> stocks(@RequestParam UUID userId) {
-    return indexComparisonService.stocks(userId);
+  public List<IndexComparisonResponse.Item> stocks(
+      @RequestParam UUID userId, @RequestParam(defaultValue = "true") boolean dividends) {
+    return indexComparisonService.stocks(userId, dividends);
   }
 }

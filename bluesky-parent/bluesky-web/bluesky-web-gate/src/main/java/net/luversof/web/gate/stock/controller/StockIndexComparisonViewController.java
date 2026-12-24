@@ -58,7 +58,7 @@ public class StockIndexComparisonViewController {
       CompletableFuture<Comparison> excludedFuture =
           CompletableFuture.supplyAsync(
               () -> indexComparisonClient.compare(userId, false), stockRemoteCallExecutor);
-      CompletableFuture<List<Item>> stocksFuture = stocksFuture(userId);
+      CompletableFuture<List<Item>> stocksFuture = stocksFuture(userId, withDividends);
       Comparison included = indexComparisonClient.compare(userId, true);
       Comparison excluded = excludedFuture.join();
       Comparison comparison =
@@ -102,7 +102,7 @@ public class StockIndexComparisonViewController {
     }
     try {
       UUID userId = UserUtil.getUserId();
-      CompletableFuture<List<Item>> stocksFuture = stocksFuture(userId);
+      CompletableFuture<List<Item>> stocksFuture = stocksFuture(userId, true);
       Comparison comparison = indexComparisonClient.compare(userId, true);
       model.addAttribute("comparison", comparison);
       model.addAttribute("checks", EtfCheckSupport.check(comparison, stocksFuture.join()));
@@ -113,8 +113,8 @@ public class StockIndexComparisonViewController {
     return "stock/etfCheck";
   }
 
-  private CompletableFuture<List<Item>> stocksFuture(UUID userId) {
+  private CompletableFuture<List<Item>> stocksFuture(UUID userId, boolean dividends) {
     return CompletableFuture.supplyAsync(
-        () -> indexComparisonClient.stocks(userId), stockRemoteCallExecutor);
+        () -> indexComparisonClient.stocks(userId, dividends), stockRemoteCallExecutor);
   }
 }

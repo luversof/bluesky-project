@@ -96,7 +96,7 @@ public class StockItemCheckHtmxController extends StockBaseHtmxController {
   private List<EtfCheckSupport.EtfCheck> checks(UUID userId) {
     var stocks =
         CompletableFuture.supplyAsync(
-            () -> indexComparisonClient.stocks(userId), stockRemoteCallExecutor);
+            () -> indexComparisonClient.stocks(userId, true), stockRemoteCallExecutor);
     var comparison = indexComparisonClient.compare(userId, true);
     return EtfCheckSupport.check(comparison, stocks.join());
   }

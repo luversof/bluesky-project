@@ -107,7 +107,7 @@ class IndexComparisonStocksTest {
         .thenReturn(
             List.of(buy(mine, "2025-03-04T03:00:00Z"), buy(monthly, "2025-03-04T03:00:00Z")));
 
-    List<Item> stocks = service.stocks(userId);
+    List<Item> stocks = service.stocks(userId, true);
 
     assertThat(stocks)
         .as("월배당 종목 · 시세가 끊긴 종목 · 가지지 않은 ETF 는 뺀다")
@@ -146,16 +146,36 @@ class IndexComparisonStocksTest {
                 List.of(price(peer, "2025-09-01", 100), price(peer, "2026-03-04", 50))));
 
     var year =
-        service.stocks(userId).get(0).periods().stream()
+        service.stocks(userId, true).get(0).periods().stream()
             .filter(period -> period.months() == 12)
             .findFirst()
             .orElseThrow();
 
     assertThat(year.drawdownPct()).isEqualByComparingTo("-40");
     assertThat(year.indexDrawdownPct()).isZero();
-    assertThat(service.stocks(userId).get(1).periods())
+    assertThat(service.stocks(userId, true).get(1).periods())
         .filteredOn(period -> period.months() == 12)
         .allSatisfy(period -> assertThat(period.drawdownPct()).as("1 년이 안 된 종목").isNull());
+  }
+
+  @Test
+  void 배당을_빼면_배당을_뺀_지수와_견준다() {
+    StockItem priceIndex = item("배당 뺀 지수");
+    when(stockItemRepository.findBySymbol(IndexComparisonService.PRICE_INDEX_SYMBOL))
+        .thenReturn(priceIndex);
+    when(stockPriceService.getRawClosePricesForItems(any(), any()))
+        .thenReturn(
+            Map.of(
+                priceIndex.getId(),
+                List.of(
+                    price(priceIndex, "2024-03-04", 100),
+                    price(priceIndex, "2025-03-04", 100),
+                    price(priceIndex, "2026-03-04", 115))));
+
+    assertThat(service.stocks(userId, false).get(0).periods())
+        .filteredOn(period -> period.months() == 12)
+        .singleElement()
+        .satisfies(period -> assertThat(period.indexReturnPct()).isEqualByComparingTo("15"));
   }
 
   @Test
@@ -163,7 +183,7 @@ class IndexComparisonStocksTest {
     when(tradeRepository.findByAccountId(account.getId()))
         .thenReturn(List.of(buy(marketEtf, "2025-03-04T03:00:00Z")));
 
-    assertThat(service.stocks(userId))
+    assertThat(service.stocks(userId, true))
         .filteredOn(item -> item.money() != null)
         .singleElement()
         .satisfies(item -> assertThat(item.kind()).isEqualTo("OTHER"));
@@ -174,7 +194,7 @@ class IndexComparisonStocksTest {
     when(tradeRepository.findByAccountId(account.getId()))
         .thenReturn(List.of(buy(mine, "2020-03-04T03:00:00Z")));
 
-    assertThat(service.stocks(userId).get(0).money().indexValue()).isNull();
+    assertThat(service.stocks(userId, true).get(0).money().indexValue()).isNull();
   }
 
   private static List<StockDailyClosePrice> year(StockItem item, int from, int to) {
