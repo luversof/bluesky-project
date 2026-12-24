@@ -66,6 +66,20 @@ class HeldOnlyGapNoteTest {
     assertThat(template).contains("soldOutRealizedProfit").contains("soldOutDividend");
   }
 
+  /** 계좌 표의 합계도 지금 비어 있는 계좌의 몫을 숫자로 적는다 - 세는 자리는 그 계좌를 걸러내기 전이다. */
+  @Test
+  void 계좌_표도_빠진_계좌의_총손익을_적는다() throws IOException {
+    String controller = Files.readString(CONTROLLER, StandardCharsets.UTF_8);
+    int countedAt = controller.indexOf("\"notListedAccountProfit\"");
+    assertThat(countedAt).isPositive();
+    assertThat(countedAt)
+        .as("걸러낸 뒤에 세면 0 이 된다")
+        .isLessThan(controller.indexOf("accountProfitBreakdown.keySet().retainAll"));
+    assertThat(Files.readString(TEMPLATE, StandardCharsets.UTF_8))
+        .contains("data-asset-status-account-gap-note")
+        .contains("stock.asset.status.combined.held.only.account");
+  }
+
   @Test
   void 두_번들_모두_문구를_가진다() throws IOException {
     for (String bundle : new String[] {"uiMessage.properties", "uiMessage_ko.properties"}) {
