@@ -579,7 +579,9 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	table {
 		font-size: 0.75rem;
 	}
+	/* 휴대폰 가로 스크롤용 최소 폭(min-w-*)은 A4 세로에도 걸린다. 종이에는 스크롤이 없으니 푼다(2026-12-24 시황 분석 버전 기록 253px 넘침). */
 	table :is(th, td) {
+		min-width: 0;
 		padding-left: 0.25rem;
 		padding-right: 0.25rem;
 	}
@@ -594,28 +596,17 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	table td:has(> a.link) {
 		min-width: 4.5rem;
 	}
-	/* 지속가능성 시뮬레이터의 연도별 표는 열이 12 개다. 화면에서는 가로 스크롤 래퍼가 감싸지만(문서 넘침 0),
-	   종이에서는 위의 .overflow-x-auto 해제로 그 래퍼가 풀려 표가 그대로 지면 밖으로 나간다 -
-	   실측 2026-09-15(816px, print): 표 925px · 문서 150px 초과로 오른쪽 열들이 통째로 잘렸다.
-	   print-dense(0.70rem)로는 816px 까지만 줄어 좌우 여백만큼(41px) 여전히 넘쳤고, 한 단계 더 줄이면 768px 로 들어간다.
-	   패딩을 줄이는 쪽은 48px 밖에 못 줄여 부족했다(실측). 화면은 그대로 두고 종이에서만 줄인다. */
-	table[data-sustain-yearly-table] :is(th, td) {
-		font-size: 0.65rem;
-	}
-	/* 연도별 계좌 · 종목 손익: 최근 10 해만 남겨도 글자만 줄이면 종목 표가 22px 넘쳤다(실측 2026-12-23, 782px: 689 > 667). */
-	table[data-flow-table] :is(th, td) {
+	/* print-dense 로도 A4 세로(718px)에 못 들어가는 표는 한 번 더 조인다. 표마다 따로 두던 규칙 셋을 모았다(2026-12-24). */
+	table.print-tight :is(th, td) {
 		font-size: 0.65rem;
 		padding-left: 2px;
 		padding-right: 2px;
 	}
-	/* 휴대폰 가로 스크롤용 최소 폭(max-lg:min-w-*)은 A4 세로에도 걸린다. 종이에는 스크롤이 없으니 푼다.
-	   월배당 ETF 목록은 열이 13 개라, 세로 종이에서는 두 열(총보수 · 지급 이력)도 뺀다(실측 2026-12-24, 718px: 970 > 637). */
-	table.print-dense :is(th, td) {
-		min-width: 0;
-	}
-	table[data-monthly-etf-table] :is(th, td) {
-		font-size: 0.65rem;
-		padding-inline: 0.15rem;
+	/* 이름 칸은 긴 종목명 한 낱말이 열 폭을 정해(149px) 숫자 열을 종이 밖으로 밀었다. 낱말 안에서도 끊되 한 글자 폭까지는 줄이지 않는다. */
+	table.print-tight tbody th[scope="row"] {
+		min-width: 4.5rem;
+		overflow-wrap: anywhere;
+		word-break: normal;
 	}
 	/* 월배당 시뮬레이터의 선택 표는 열마다 최소 폭(7.5rem · 6.5rem x 4 · 6rem)을 못박아 두어, 글자를 줄여도
 	   폭이 거의 그대로다 - 실측 2026-09-11(816px, print): 988px -> print-dense 만으로는 973px 로 지면(=816)을
@@ -1064,6 +1055,10 @@ html.hide-amounts .amount-chart { filter: blur(15px); opacity: 0.3; user-select:
 .range-bar-dates { display: flex; justify-content: space-between; gap: 0.5rem; font-variant-numeric: tabular-nums; }
 .range-bar-dates strong { font-size: 0.875rem; color: var(--color-base-content); }
 @media print { .range-bar-track { display: none; } }
+/* 지속가능성 연도별 표는 열이 12 개라 조여도 A4 세로를 넘는다. 연말 평가금액(주가 x 보유 주식수)만 세로에서 뺀다. 가로에는 모두 찍힌다. */
+@media print and (orientation: portrait) {
+	table[data-sustain-yearly-table] :is(th, td):nth-child(11) { display: none; }
+}
 
 /* 지수 비교 수익률 표의 보유하지 않은 종목 · 시장 ETF 줄. 표 위 스위치를 켜야 보인다. */
 .card:not(:has([data-other-rows-toggle]:checked)) [data-other-row],

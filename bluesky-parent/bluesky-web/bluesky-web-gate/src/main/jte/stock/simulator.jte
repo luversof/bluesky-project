@@ -416,7 +416,7 @@
 						<p class="text-sm leading-6 text-base-content/60 print:hidden">${yearlyDescription}</p>
 					</div>
 					<div class="overflow-x-auto">
-						<table class="table data-table table-pin-rows [&_:is(th,td):not(:first-child)]:text-right" data-sustain-yearly-table aria-label="${yearlyTitle}">
+						<table class="table data-table table-pin-rows print-tight [&_:is(th,td):not(:first-child)]:text-right" data-sustain-yearly-table aria-label="${yearlyTitle}">
 							<thead>
 								<tr>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year")}</th>

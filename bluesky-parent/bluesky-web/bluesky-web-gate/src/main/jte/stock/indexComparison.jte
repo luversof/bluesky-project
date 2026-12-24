@@ -78,7 +78,7 @@
 				<div id="indexMoney">
 				!{String moneyChartTitle = MessageUtil.getMessage("stock.indexComparison.money.chart");}
 				@template._components.ui.chartCard(id = "indexMoneyChart", title = moneyChartTitle, nav = MessageUtil.getMessage("stock.indexComparison.money.nav"), tip = MessageUtil.getMessage("stock.indexComparison.money.chart.tip") + " " + dividendNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyChart")`, boxClass = "chart-box-full h-96", chart = @`<canvas data-rate-only data-bk-chart="bar" data-bk-data="${jsonMapper.writeValueAsString(IndexComparisonViewSupport.moneyChart(comparison.items(), MessageUtil.getMessage("stock.indexComparison.money.totalAll"), MessageUtil.getMessage("stock.indexComparison.money.mine"), MessageUtil.getMessage("stock.indexComparison.index")))}" role="img" aria-label="${moneyChartTitle}"></canvas>`)
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.money.help") + " " + dividendNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyTable")`, id = "indexMoneyTable", bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), sortable = true, tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.indexComparison.money.help") + " " + dividendNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyTable")`, id = "indexMoneyTable", bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<%-- 배당 제외면 손익이 곧 시세 손익이라 시세 손익 · 받은 배당 열이 없다 --%>
 					@if(dividends)
@@ -216,7 +216,7 @@
 				</div>
 
 				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
-				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.follow.help") + " " + reinvestNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexFollow")`, bodyClass = "p-4", cssClass = "", head = @`
+				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.indexComparison.follow.help") + " " + reinvestNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexFollow")`, bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.up"), tip = MessageUtil.getMessage("stock.indexComparison.follow.up.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.down"), tip = MessageUtil.getMessage("stock.indexComparison.follow.down.tip"))
@@ -253,7 +253,7 @@
 				!{var paying = comparison.items().stream().filter(item -> item.payoutChange() != null).toList();}
 				@if(!paying.isEmpty())
 					<div id="indexPayout" data-page-section="${MessageUtil.getMessage("stock.indexComparison.payout.nav")}">
-					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.payout.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.payout.help"), bodyClass = "p-4", cssClass = "", head = @`
+					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.payout.title"), sortable = true, tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.indexComparison.payout.help"), bodyClass = "p-4", cssClass = "", head = @`
 						<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.monthly"), tip = MessageUtil.getMessage("stock.indexComparison.payout.monthly.tip"))
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.net"), tip = MessageUtil.getMessage("stock.indexComparison.payout.net.tip"))

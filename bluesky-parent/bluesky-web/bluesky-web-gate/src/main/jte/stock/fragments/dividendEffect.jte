@@ -23,7 +23,7 @@
 	@template._components.ui.amountCell(value = row.withGap(), signed = true, bold = true, note = ofPaid.apply(row.withGap(), row.paid()))
 `;}
 <div id="indexDividendEffect" data-page-section="${MessageUtil.getMessage("stock.indexComparison.effect.nav")}">
-@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.effect.title"), sortable = true, help = MessageUtil.getMessage("stock.indexComparison.effect.help"), bodyClass = "p-4 gap-3", cssClass = "", intro = @`
+@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.effect.title"), sortable = true, tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.indexComparison.effect.help"), bodyClass = "p-4 gap-3", cssClass = "", intro = @`
 	@template._components.ui.statStrip(inline = true, content = @`
 		@template._components.ui.statCard(label = MessageUtil.getMessage("stock.indexComparison.effect.without"), value = compact.apply(effect.total().withoutGap()), valueTitle = full.apply(effect.total().withoutGap()), tone = StockFormatUtil.amountTone(effect.total().withoutGap()))
 		@template._components.ui.statCard(label = MessageUtil.getMessage("stock.indexComparison.effect.with"), value = compact.apply(effect.total().withGap()), valueTitle = full.apply(effect.total().withGap()), tone = StockFormatUtil.amountTone(effect.total().withGap()))

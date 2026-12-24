@@ -54,7 +54,7 @@ test("연도별 표는 종이에서 한 단계 더 줄인다", () => {
 	const blocks = printBlocks();
 	assert.ok(
 		blocks.some((b) =>
-			/table\[data-sustain-yearly-table\]\s*:is\(th,\s*td\)\s*\{[^}]*font-size:\s*0?\.65rem/.test(b),
+			/table\.print-tight\s*:is\(th,\s*td\)\s*\{[^}]*font-size:\s*0?\.65rem/.test(b),
 		),
 		"12열 표를 줄이는 인쇄 규칙이 없다 - 종이에서 오른쪽 열이 잘린다(실측 문서 넘침 150px)",
 	);
@@ -63,7 +63,7 @@ test("연도별 표는 종이에서 한 단계 더 줄인다", () => {
 test("연도별 표가 그 훅을 달고 있다", () => {
 	assert.match(
 		simulator,
-		/<table[^>]*data-sustain-yearly-table/,
-		"표에서 data-sustain-yearly-table 이 빠지면 위 인쇄 규칙이 아무것도 지키지 못한다",
+		/<table class="[^"]*\bprint-tight\b.*data-sustain-yearly-table/,
+		"표에서 print-tight 나 data-sustain-yearly-table 이 빠지면 위 인쇄 규칙이 아무것도 지키지 못한다",
 	);
 });

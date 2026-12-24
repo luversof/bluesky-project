@@ -366,7 +366,7 @@
 					@endif
 
 					<div class="overflow-x-auto table-head-sticky">
-						<table class="table data-table print-dense" data-monthly-etf-table aria-label="${MessageUtil.getMessage("stock.monthly.etf.section.table.title")}">
+						<table class="table data-table print-tight" data-monthly-etf-table aria-label="${MessageUtil.getMessage("stock.monthly.etf.section.table.title")}">
 							<%-- 오른쪽 정렬 머리글의 링크는 상자(inline-flex)로 두지 않는다 - 두 줄 이름이면 설명 아이콘이 혼자 셋째 줄로 떨어진다(2026-12-22). --%>
 							<thead hx-boost="true" data-swap-anchor-key="etf-thead">
 								<tr>

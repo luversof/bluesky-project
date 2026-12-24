@@ -32,7 +32,7 @@
 	int older = Math.max(0, flow.years().size() - 10);
 }
 <div class="overflow-x-auto">
-	<table class="table data-table" data-flow-table data-sortable aria-label="${label}">
+	<table class="table data-table print-tight" data-flow-table data-sortable aria-label="${label}">
 		<thead>
 			<tr>
 				<%-- 폭을 정해 두어야 위아래로 놓인 계좌 표와 종목 표의 연도가 같은 줄에 선다. --%>

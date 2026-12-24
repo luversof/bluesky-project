@@ -33,7 +33,7 @@
 					@endfor
 				`)
 
-				@template._components.ui.tableCard(id = "etfCheckTable", title = MessageUtil.getMessage("stock.etf.check.title"), sortable = true, help = MessageUtil.getMessage("stock.etf.check.help"), bodyClass = "p-4", cssClass = "", note = MessageUtil.getMessage("stock.etf.check.note"), head = @`
+				@template._components.ui.tableCard(id = "etfCheckTable", title = MessageUtil.getMessage("stock.etf.check.title"), sortable = true, tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.etf.check.help"), bodyClass = "p-4", cssClass = "", note = MessageUtil.getMessage("stock.etf.check.note"), head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<th scope="col">${MessageUtil.getMessage("stock.etf.check.verdict")}</th>
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.year"), tip = MessageUtil.getMessage("stock.etf.check.year.tip"))
