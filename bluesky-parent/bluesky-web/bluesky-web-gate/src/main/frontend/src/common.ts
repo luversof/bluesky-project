@@ -1383,10 +1383,16 @@ function tooltipAlign(left: number, right: number, bubbleWidth: number, viewport
 	const half = bubbleWidth / 2;
 	if (center - half >= margin && center + half <= viewportWidth - margin) return "center";
 	// 끝 맞춤: start 는 트리거 왼쪽 끝에 맞춰 오른쪽으로, end 는 오른쪽 끝에 맞춰 왼쪽으로 펼친다.
-	if (left + bubbleWidth <= viewportWidth - margin) return "start";
-	if (right - bubbleWidth >= margin) return "end";
+	if (Math.max(left, 0) + bubbleWidth <= viewportWidth - margin) return "start";
+	if (Math.min(right, viewportWidth) - bubbleWidth >= margin) return "end";
 	// 어느 쪽으로도 안 들어가면(말풍선이 화면보다 넓음) 남는 공간이 큰 쪽으로 붙인다.
 	return left >= viewportWidth - right ? "end" : "start";
+}
+// 끝 맞춤이라도 트리거가 스크롤 표 가장자리에 반쯤 걸쳐 있으면 말풍선도 같이 잘린다(2026-12-24 자산 성장 375px). 걸친 만큼 안쪽으로 민다.
+function tooltipShift(align: string, left: number, right: number, width: number): number {
+	if (align === "start") return Math.max(0, -left);
+	if (align === "end") return Math.max(0, right - width);
+	return 0;
 }
 function tooltipBubbleWidth(el: Element): number {
 	const content = el.querySelector(".tooltip-content");
@@ -1461,13 +1467,14 @@ function tooltipBubbleHeight(el: Element): number {
 // 매매 화면(툴팁 286개)이 열릴 때 1.1초 멈췄다(2026-12-23). alignTooltips 는 단계마다 모두 돌고 다음 단계로 간다.
 function resetTooltip(el: Element): void {
 	el.classList.remove(TOOLTIP_ALIGN_START, TOOLTIP_ALIGN_END);
+	(el as HTMLElement).style?.removeProperty?.("--tooltip-shift");
 	// 마크업이 고른 방향은 처음 잴 때 적어 두고, 뒤집기는 그 방향을 기준으로 다시 판단한다.
 	const data = (el as HTMLElement).dataset;
 	if (data && !data.tooltipPlacement) data.tooltipPlacement = el.classList.contains("tooltip-bottom") ? "bottom" : "top";
 }
-function measureTooltip(el: Element, viewportWidth: number): { align: string; bottom: boolean | null } {
+function measureTooltip(el: Element, viewportWidth: number): { align: string; bottom: boolean | null; shift: number } {
 	const rect = el.getBoundingClientRect();
-	if (!(rect.width > 0)) return { align: "hidden", bottom: null };
+	if (!(rect.width > 0)) return { align: "hidden", bottom: null, shift: 0 };
 	const data = (el as HTMLElement).dataset;
 	let bottom: boolean | null = null;
 	if (data) {
@@ -1475,9 +1482,13 @@ function measureTooltip(el: Element, viewportWidth: number): { align: string; bo
 		bottom = tooltipFlipToBottom(rect.top, rect.bottom, tooltipBubbleHeight(el), clip.top, clip.bottom, data.tooltipPlacement === "bottom");
 	}
 	const bounds = tooltipBounds(el, viewportWidth);
-	return { align: tooltipAlign(rect.left - bounds.left, rect.right - bounds.left, tooltipBubbleWidth(el), bounds.width), bottom };
+	const left = rect.left - bounds.left;
+	const right = rect.right - bounds.left;
+	const align = tooltipAlign(left, right, tooltipBubbleWidth(el), bounds.width);
+	return { align, bottom, shift: tooltipShift(align, left, right, bounds.width) };
 }
-function applyTooltip(el: Element, measured: { align: string; bottom: boolean | null }): void {
+function applyTooltip(el: Element, measured: { align: string; bottom: boolean | null; shift: number }): void {
+	if (measured.shift > 0) (el as HTMLElement).style.setProperty("--tooltip-shift", `${measured.shift}px`);
 	if (measured.bottom !== null) el.classList.toggle("tooltip-bottom", measured.bottom);
 	if (measured.align === "start") el.classList.add(TOOLTIP_ALIGN_START);
 	else if (measured.align === "end") el.classList.add(TOOLTIP_ALIGN_END);
@@ -1519,7 +1530,7 @@ document.addEventListener("focusin", (event) => {
 		alignTooltip(target, document.documentElement.clientWidth);
 	}
 });
-(globalThis as any).__tooltipAlignInternals = { tooltipAlign, tooltipFlipToBottom, tooltipAlignable, tooltipBounds, alignTooltip, alignTooltips, TOOLTIP_ALIGN_START, TOOLTIP_ALIGN_END };
+(globalThis as any).__tooltipAlignInternals = { tooltipAlign, tooltipShift, tooltipFlipToBottom, tooltipAlignable, tooltipBounds, alignTooltip, alignTooltips, TOOLTIP_ALIGN_START, TOOLTIP_ALIGN_END };
 
 
 // htmx 가 걷어내는 요소 안의 canvas 에 붙은 Chart.js 인스턴스를 파괴한다. 실측 2026-09-09: 자산성장·배당 화면에서 기간 프리셋을

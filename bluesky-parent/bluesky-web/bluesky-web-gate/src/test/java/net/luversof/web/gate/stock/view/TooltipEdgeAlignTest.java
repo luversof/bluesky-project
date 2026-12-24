@@ -49,7 +49,7 @@ class TooltipEdgeAlignTest {
     String rule = css.substring(at, css.indexOf('}', at));
     // translateX(-50%) 가 남아 있으면 끝에 맞춰 놓고 다시 절반을 왼쪽으로 밀어 화면 밖으로 나간다.
     assertThat(rule).doesNotContain("translateX");
-    assertThat(rule).contains("right: 0");
+    assertThat(rule).contains("right: var(--tooltip-shift, 0px)");
     assertThat(rule).contains("left: auto");
   }
 

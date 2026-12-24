@@ -1687,14 +1687,14 @@ html.poe-alt .poe-kw-hint,
    레이어 밖 규칙이라 컴포넌트 레이어의 가운데 맞춤을 이긴다. */
 .tooltip-align-start[data-tip]::before,
 .tooltip-align-start > .tooltip-content {
-	left: 0;
+	left: var(--tooltip-shift, 0px);
 	right: auto;
 	transform: translateY(-0.25rem);
 }
 .tooltip-align-end[data-tip]::before,
 .tooltip-align-end > .tooltip-content {
 	left: auto;
-	right: 0;
+	right: var(--tooltip-shift, 0px);
 	transform: translateY(-0.25rem);
 }
 .tooltip-bottom.tooltip-align-start[data-tip]::before,

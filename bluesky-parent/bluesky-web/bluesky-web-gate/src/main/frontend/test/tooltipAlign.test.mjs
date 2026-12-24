@@ -145,3 +145,13 @@ test("여러 툴팁은 모두 잰 뒤에 적용한다 - 하나마다 섞으면 �
 	assert.deepEqual(log, ["재기", "재기", "쓰기", "쓰기"]);
 	assert.ok(first.classes.has(mod.TOOLTIP_ALIGN_END) && second.classes.has(mod.TOOLTIP_ALIGN_START));
 });
+
+// 375px 의 가로 스크롤 표(폭 275): 오른쪽 끝에 반쯤 걸친 칸 [263,320] 의 말풍선이 표 상자에서 45px 잘렸다(2026-12-24).
+test("트리거가 상자 가장자리에 걸치면 걸친 만큼 안쪽으로 민다", () => {
+	assert.equal(mod.tooltipAlign(263, 320, 176, 275), "end");
+	assert.equal(mod.tooltipShift("end", 263, 320, 275), 45);
+	assert.equal(mod.tooltipAlign(-30, 20, 176, 275), "start");
+	assert.equal(mod.tooltipShift("start", -30, 20, 275), 30);
+	assert.equal(mod.tooltipShift("end", 200, 260, 275), 0);
+	assert.equal(mod.tooltipShift("center", 100, 160, 275), 0);
+});
