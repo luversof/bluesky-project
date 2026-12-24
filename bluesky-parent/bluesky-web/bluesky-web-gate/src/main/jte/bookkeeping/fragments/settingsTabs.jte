@@ -15,7 +15,7 @@
 </nav>
 @if("data".equals(active))
 	<nav class="mb-4 flex gap-4 text-sm" aria-label="${BookkeepingView.msg("bookkeeping.settings.tab.data")}">
-		<a class="link ${"mmbak".equals(sub) ? "link-hover" : "font-semibold"}" aria-current="${"mmbak".equals(sub) ? null : "page"}" href="${base}/import">${BookkeepingView.msg("bookkeeping.import.title")}</a>
-		<a class="link ${"mmbak".equals(sub) ? "font-semibold" : "link-hover"}" aria-current="${"mmbak".equals(sub) ? "page" : null}" href="${base}/import/mmbak">${BookkeepingView.msg("bookkeeping.mmbak.title")}</a>
+		<a class="link tap-target-24 ${"mmbak".equals(sub) ? "link-hover" : "font-semibold"}" aria-current="${"mmbak".equals(sub) ? null : "page"}" href="${base}/import">${BookkeepingView.msg("bookkeeping.import.title")}</a>
+		<a class="link tap-target-24 ${"mmbak".equals(sub) ? "font-semibold" : "link-hover"}" aria-current="${"mmbak".equals(sub) ? "page" : null}" href="${base}/import/mmbak">${BookkeepingView.msg("bookkeeping.mmbak.title")}</a>
 	</nav>
 @endif

@@ -3,6 +3,7 @@ package net.luversof.web.gate.bookkeeping;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
@@ -188,6 +189,14 @@ class BookkeepingStatsScreenTest {
                 + "\"colors\":[1,0,2,9],\"rowColors\":[1,0,2,9,9]}");
     // 묶을 것이 하나뿐이면 그대로 둔다
     assertThat(StatsView.donutShown(List.of(a, b, c, d))).isEqualTo(4);
+  }
+
+  @Test
+  void statsOpenOnTheBookYearOfTheLastEntry() {
+    assertThat(BookkeepingStatsViewController.openYear(LocalDate.of(2026, 12, 24), 25))
+        .isEqualTo(2026);
+    assertThat(BookkeepingStatsViewController.openYear(LocalDate.of(2026, 12, 25), 25))
+        .isEqualTo(2027);
   }
 
   @Test

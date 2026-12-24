@@ -112,7 +112,7 @@ public class BookkeepingStatsViewController {
    * 통계 화면 한 장.
    *
    * @param year 연별인가(아니면 월별)
-   * @param month 월별이면 고른 해의 1월, 연별이면 올해 1월
+   * @param month 월별이면 고른 해의 1월, 연별이면 월별 탭이 갈 해의 1월
    * @param rows 월별이면 1~12월, 연별이면 해마다
    * @param prior 월별의 전년 합, 연별이거나 받지 못했으면 null
    * @param filter 검색 · 필터 칸
@@ -366,7 +366,7 @@ public class BookkeepingStatsViewController {
    * 자산 현황 한 장.
    *
    * @param yearUnit 연말(해마다 한 칸)인가, 아니면 월말(고른 해의 달마다)
-   * @param year 월말이면 고른 해, 연말이면 올해
+   * @param year 월말이면 고른 해, 연말이면 월말 탭이 갈 해
    * @param result 칸별 잔액(기준통화). 잔액을 못 불러오면 null
    * @param kinds 종류별 표에 둘 종류(어느 칸에든 잔액이 있는 것, 종류 순서)
    * @param kindAssets 종류 → 그 종류의 자산(자산 필터 안) - 종류 칸을 누르면 이 자산들로 거른 내역
@@ -528,9 +528,17 @@ public class BookkeepingStatsViewController {
     var query = q == null || q.isBlank() ? null : q.strip();
     var categories = categoryClient.list(bookId, userId);
     var assets = assetClient.list(bookId, userId);
+    var parsed = BookkeepingView.parseMonth(month);
+    // month=yyyy-MM 은 내역 · 옛 링크에서 온다 - 그 달의 해로 본다. 연별 · 연말에서는 월별 · 월말 탭이 갈 해다
+    var yearMode = "year".equals(mode);
+    int shownYear =
+        year != null && !yearMode
+            ? year
+            : parsed != null && !yearMode
+                ? parsed.getYear()
+                : openYear(enteredUntil(bookId, userId), book.monthStartDay());
     if ("balance".equals(mode)) {
       var yearUnit = "year".equals(unit);
-      var shownYear = yearUnit || year == null ? current.getYear() : year;
       var keep =
           new String[] {
             "mode",
@@ -545,11 +553,7 @@ public class BookkeepingStatsViewController {
           "page", balance(bookId, userId, book, current, yearUnit, shownYear, filter, assets));
       return "bookkeeping/statsBalance";
     }
-    var yearMode = "year".equals(mode);
-    // month=yyyy-MM 은 내역 · 옛 링크에서 온다 - 그 달의 해로 본다.
-    var parsed = BookkeepingView.parseMonth(month);
-    var shownYear = year != null ? year : parsed != null ? parsed.getYear() : current.getYear();
-    var shown = YearMonth.of(yearMode ? current.getYear() : shownYear, 1);
+    var shown = YearMonth.of(shownYear, 1);
     var years =
         BookkeepingViewController.years(entryClient, bookId, userId, book.monthStartDay(), shown);
     var period =
@@ -930,6 +934,11 @@ public class BookkeepingStatsViewController {
       log.warn("bookkeeping spending unavailable", e);
       return null;
     }
+  }
+
+  /** 해를 고르지 않았을 때 여는 해: 마지막 내역이 든 가계부 해. 새해 첫 내역을 넣기 전에는 통계가 비어 있었다(기준일 25 면 12월 25일부터). */
+  public static int openYear(java.time.LocalDate enteredUntil, int monthStartDay) {
+    return Period.monthOf(enteredUntil, monthStartDay).getYear();
   }
 
   /** 내역을 입력한 마지막 날(오늘까지). 내역이 없거나 못 받으면 오늘. */
