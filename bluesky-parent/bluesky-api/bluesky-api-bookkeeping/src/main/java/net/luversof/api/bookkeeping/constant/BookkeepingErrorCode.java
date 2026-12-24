@@ -52,6 +52,7 @@ public enum BookkeepingErrorCode implements BlueskyErrorCode<BookkeepingErrorCod
   // 반복
   NOT_EXIST_RECURRING,
   INVALID_RECURRING_CYCLE,
+  INVALID_RECURRING_PERIOD,
   NOT_RECURRING_OCCURRENCE,
   RECURRING_ALREADY_DONE,
 }

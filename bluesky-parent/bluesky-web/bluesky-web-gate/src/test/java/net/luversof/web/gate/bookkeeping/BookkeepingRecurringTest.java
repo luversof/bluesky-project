@@ -136,8 +136,20 @@ class BookkeepingRecurringTest {
     assertThat(opened)
         .contains("name=\"recurring\" value=\"1\"")
         .contains("id=\"bk-entry-close\" href=\"/bookkeeping/" + BOOK + "/settings/plan\"")
+        .contains(">시작일<")
+        .contains("&amp;type=INCOME&amp;date=2026-12-07&amp;recurring=1")
+        .doesNotContain("name=\"entryTime\"")
+        .doesNotContain("installmentMonths")
         .doesNotContain("저장 후 계속 입력")
         .doesNotContain("즐겨찾기로 저장");
+    // 저장이 실패해 다시 그려도 고른 주기 · 종료일이 남는다
+    assertThat(
+            BookkeepingScreenTest.render(
+                "bookkeeping/month.jte",
+                Map.of("page", page, "recurringCycle", "WEEKLY", "recurringEnd", "2026-12-01")))
+        .containsPattern("<details open>\\s*<summary[^>]*>반복으로 저장")
+        .containsPattern("<option value=\"WEEKLY\" selected")
+        .contains("name=\"endDate\" value=\"2026-12-01\"");
     assertThat(render(page)).contains("저장 후 계속 입력").doesNotContain("name=\"recurring\"");
     assertThat(render(page)).doesNotContainPattern("<details open>\\s*<summary[^>]*>반복으로 저장");
   }

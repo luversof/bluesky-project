@@ -6,6 +6,8 @@
 @param MonthPage page
 @param String error = null
 @param boolean recurringOpen = false
+@param String recurringCycle = null
+@param String recurringEnd = null
 
 <%-- 내역 입력 · 수정 모달(드문 칸까지 다 있는 "자세히"). ?new=1 / ?edit= 로 서버가 열어 그린다(JS 없음). 종류 버튼은 같은 모달을 그 종류로 다시 연다 -
      종류마다 받는 칸이 달라서다(수입 · 지출 = 분류, 이체 = 받는 자산 · 받는 금액). 닫기는 모달 없는 같은 화면 주소. --%>
@@ -36,10 +38,10 @@
 				@endfor
 			</div>
 		@endif
-		@if(!editing && !recurringOnly)
+		@if(!editing)
 			<div class="join mb-4" role="group" aria-label="${BookkeepingView.msg("bookkeeping.field.type")}">
 				@for(var t : EntryType.values())
-					<a href="${page.here("new", "1", "type", t.name(), "date", f.date())}" data-bk-carry class="btn btn-sm join-item ${t == f.type() ? "btn-primary" : ""}" aria-current="${t == f.type() ? "true" : null}">${BookkeepingView.msg("bookkeeping.type." + t.name())}</a>
+					<a href="${recurringOnly ? page.here("new", "1", "type", t.name(), "date", f.date(), "recurring", "1") : page.here("new", "1", "type", t.name(), "date", f.date())}" data-bk-carry class="btn btn-sm join-item ${t == f.type() ? "btn-primary" : ""}" aria-current="${t == f.type() ? "true" : null}">${BookkeepingView.msg("bookkeeping.type." + t.name())}</a>
 				@endfor
 			</div>
 		@else
@@ -58,15 +60,18 @@
 			@if(recurringOnly)
 				<input type="hidden" name="recurring" value="1" />
 			@endif
-			<div class="grid grid-cols-2 gap-3">
+			<%-- 반복 틀은 시간 · 할부를 갖지 않는다: 반복 전용 창에서는 그 칸을 빼서 적은 값이 말없이 버려지지 않게 한다. --%>
+			<div class="grid ${recurringOnly ? "" : "grid-cols-2"} gap-3">
 				<label class="form-control">
-					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.date")}</span>
+					<span class="label-text mb-1">${BookkeepingView.msg(recurringOnly ? "bookkeeping.recurring.startDate" : "bookkeeping.field.date")}</span>
 					<input type="date" name="entryDate" value="${f.date()}" required class="input input-bordered input-sm w-full" />
 				</label>
-				<label class="form-control">
-					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.time")}</span>
-					<input type="time" name="entryTime" value="${f.time()}" class="input input-bordered input-sm w-full" />
-				</label>
+				@if(!recurringOnly)
+					<label class="form-control">
+						<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.time")}</span>
+						<input type="time" name="entryTime" value="${f.time()}" class="input input-bordered input-sm w-full" />
+					</label>
+				@endif
 			</div>
 			<label class="form-control">
 				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.amount")}</span>
@@ -77,7 +82,7 @@
 				<input type="text" name="content" value="${f.content()}" maxlength="200" autocomplete="off" list="bk-suggest" data-bk-suggest class="input input-bordered input-sm w-full" />
 			</label>
 			@template.bookkeeping.fragments.entryTargetFields(type = f.type(), assets = page.assets(), categories = page.categories(), baseCurrency = book.baseCurrency(), assetId = f.assetId(), toAssetId = f.toAssetId(), toAmount = f.toAmount(), categoryId = f.categoryId())
-			@if(f.type() == EntryType.EXPENSE)
+			@if(f.type() == EntryType.EXPENSE && !recurringOnly)
 				<label class="form-control" data-bk-installment>
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.installment")}</span>
 					<select name="installmentMonths" class="select select-bordered select-sm w-full">
@@ -123,20 +128,20 @@
 
 			<%-- 반복으로 저장: 시작일 = 위 날짜, 주기의 일 · 요일 · 월도 그 날짜에서 딴다. 필수 칸 검사는 그대로(금액 · 자산 필요). --%>
 			@if(cycleDate != null)
-				<details open="${recurringOnly}">
-					<summary class="tap-target-24 cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.saveAs")}</summary>
+				<details open="${recurringOnly || recurringCycle != null}">
+					<summary class="${recurringOnly ? "hidden" : ""} tap-target-24 cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.saveAs")}</summary>
 					<div class="mt-2 flex flex-wrap items-end gap-2">
 						<label class="form-control">
 							<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.recurring.cycle")}</span>
 							<select name="cycle" class="select select-sm select-bordered">
 								@for(var c : RecurringView.CYCLES)
-									<option value="${c}">${BookkeepingView.msg("bookkeeping.recurring.option." + c)}</option>
+									<option value="${c}" selected="${c.toString().equals(recurringCycle)}">${BookkeepingView.msg("bookkeeping.recurring.option." + c)}</option>
 								@endfor
 							</select>
 						</label>
 						<label class="form-control">
 							<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.recurring.endDate")}</span>
-							<input type="date" name="endDate" class="input input-sm input-bordered" />
+							<input type="date" name="endDate" value="${recurringEnd}" class="input input-sm input-bordered" />
 						</label>
 						<button type="submit" formaction="/bookkeeping/${book.id().toString()}/recurrings" class="btn btn-sm ${recurringOnly ? "btn-primary" : ""}">${BookkeepingView.msg("bookkeeping.recurring.save")}</button>
 					</div>

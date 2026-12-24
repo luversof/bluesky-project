@@ -6,7 +6,7 @@
 @param SettingsPage page
 @param java.util.List<net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.Entry> suggestions = java.util.List.of()
 
-<%-- 반복 내역: 만들기는 입력 모달의 "반복으로 저장", 여기서는 보기 · 고치기(?editRow=) · 지우기(이미 넣은 내역은 남는다) · 건너뛴 회차 되돌리기. --%>
+<%-- 반복 내역: 만들기는 "반복 추가"나 입력 모달의 "반복으로 저장", 여기서는 보기 · 고치기(?editRow=) · 지우기(이미 넣은 내역은 남는다) · 건너뛴 회차 되돌리기. --%>
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings"; }
 !{ var assets = net.luversof.web.gate.bookkeeping.support.BookkeepingView.assetsById(page.assets()); }
 !{ var categories = net.luversof.web.gate.bookkeeping.support.BookkeepingView.categoriesById(page.categories()); }
@@ -54,6 +54,9 @@
 				</li>
 			@endfor
 		</ul>`)
+	@endif
+	@if(page.recurrings() != null)
+		<a href="/bookkeeping/${page.book().id().toString()}?new=1&recurring=1" class="btn btn-sm mt-2">${BookkeepingView.msg("bookkeeping.recurring.add")}</a>
 	@endif
 	@if(!suggestions.isEmpty())
 		<%-- 매달 나오는데 반복에 없는 내역. 누르면 다음 회차 날짜로 베낀 입력 창이 "반복으로 저장"을 펼친 채 열린다. --%>
