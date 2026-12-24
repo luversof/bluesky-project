@@ -17,6 +17,19 @@
 	@if(page.overdue() > 0)
 		<p class="mb-2 text-sm"><a href="${BookkeepingView.href(book.id(), page.range().month().minusMonths(1))}" class="link">${BookkeepingView.msg("bookkeeping.recurring.overdue", page.overdue())}</a></p>
 	@endif
+	!{ var ready = page.dueByToday(); }
+	@if(!ready.isEmpty())
+		<form method="post" action="/bookkeeping/${book.id().toString()}/recurrings/confirm" class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+			@for(var d : ready)
+				<input type="hidden" name="occurrence" value="${d.recurring().id().toString()}/${d.date().toString()}" />
+			@endfor
+			@for(int i = 0; i + 1 < page.back().length; i += 2)
+				<input type="hidden" name="${page.back()[i]}" value="${page.back()[i + 1]}" />
+			@endfor
+			<button type="submit" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.recurring.confirmAll", ready.size())}</button>
+			<span class="text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.confirmAll.hint")}</span>
+		</form>
+	@endif
 	@if(dates.isEmpty())
 		!{ String allTime = page.allTimeHref(); }
 		@template._components.emptyState(message = BookkeepingView.msg(page.search() || page.filtered() ? "bookkeeping.search.empty" : "bookkeeping.entries.empty"), boxed = true, action = allTime == null ? null : @`<a href="${allTime}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.allTime")}</a>`)

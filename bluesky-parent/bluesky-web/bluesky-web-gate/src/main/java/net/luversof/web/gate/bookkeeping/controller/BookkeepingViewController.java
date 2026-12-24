@@ -258,6 +258,16 @@ public class BookkeepingViewController {
           : recurringDue.stream().filter(d -> d.date().equals(date)).toList();
     }
 
+    /** 한 번에 넣을 수 있는 회차: 날이 된 것이 둘 이상일 때만(하나면 그 줄의 "넣기"로 충분하다). 달력에서 하루를 골랐으면 없다. */
+    public List<Due> dueByToday() {
+      if (recurringDue == null || day != null) {
+        return List.of();
+      }
+      var today = LocalDate.now();
+      var ready = recurringDue.stream().filter(d -> !d.date().isAfter(today)).toList();
+      return ready.size() < 2 ? List.of() : ready;
+    }
+
     /** 목록에 그릴 날짜(최근 먼저): 내역이 있는 날과 예정 회차가 있는 날. */
     public List<LocalDate> dates() {
       var dates = new java.util.TreeSet<LocalDate>(java.util.Comparator.reverseOrder());
@@ -1501,6 +1511,28 @@ public class BookkeepingViewController {
           var changed = number(amount);
           recurringClient.confirm(
               bookId, recurringId, userId, date, changed == null ? null : changed.toPlainString());
+        },
+        back,
+        response,
+        model);
+  }
+
+  /** 화면에 보이던 회차 여럿을 반복의 금액 그대로 넣는다. occurrence 는 "반복 id/날짜". */
+  @PostMapping("/{bookId}/recurrings/confirm")
+  public String confirmRecurrings(
+      @PathVariable UUID bookId,
+      @RequestParam List<String> occurrence,
+      Back back,
+      HttpServletResponse response,
+      Model model) {
+    return recurringOccurrence(
+        bookId,
+        userId -> {
+          for (var o : occurrence) {
+            var parts = o.split("/", 2);
+            recurringClient.confirm(
+                bookId, UUID.fromString(parts[0]), userId, parts[parts.length - 1], null);
+          }
         },
         back,
         response,

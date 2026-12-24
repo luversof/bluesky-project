@@ -572,6 +572,26 @@ class BookkeepingScreenTest {
         // 이번만 다른 금액으로 고쳐 넣을 수 있다(건너뛰기 쪽에는 없다)
         .containsOnlyOnce("name=\"amount\" value=\"500,000\"")
         .doesNotContain("예정 1");
+    // 날이 된 회차가 둘 이상이면 한 번에 넣는다(하나뿐인 위 화면에는 없다)
+    assertThat(html).doesNotContain("모두 넣기");
+    assertThat(
+            render(
+                "bookkeeping/month.jte",
+                Map.of(
+                    "page",
+                    new Month()
+                        .due(
+                            List.of(
+                                new net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient
+                                    .Due(rent, LocalDate.of(2026, 11, 3)),
+                                new net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient
+                                    .Due(rent, LocalDate.of(2026, 11, 24)),
+                                new net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient
+                                    .Due(rent, LocalDate.of(2999, 1, 1))))
+                        .build())))
+        .contains("오늘까지 온 예정 2건 모두 넣기")
+        .contains("name=\"occurrence\" value=\"" + rent.id() + "/2026-11-24\"")
+        .doesNotContain("/2999-01-01\"");
     // 달력에서는 그 날 칸에 몇 건이 예정인지 보인다
     assertThat(
             render(
