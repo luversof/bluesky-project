@@ -1,3 +1,4 @@
+@import java.math.BigDecimal
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.StatsView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.Column
@@ -51,6 +52,15 @@
 					@if(column.compareLabel() != null)
 						@template.bookkeeping.fragments.changeCell(now = view.other().amount(), before = view.other().before(), currency = cur)
 					@endif
+				</tr>
+			@endif
+			@if(column.compareLabel() != null && view.gone() > 0)
+				<tr>
+					<td class="text-base-content/70">${BookkeepingView.msg("bookkeeping.stats.gone.count", view.gone())}</td>
+					<td class="text-right">0</td>
+					<td class="text-right amount-value">${BookkeepingView.amount(BigDecimal.ZERO, cur)}</td>
+					<td></td>
+					@template.bookkeeping.fragments.changeCell(now = BigDecimal.ZERO, before = view.goneTotal(), currency = cur)
 				</tr>
 			@endif
 	`,

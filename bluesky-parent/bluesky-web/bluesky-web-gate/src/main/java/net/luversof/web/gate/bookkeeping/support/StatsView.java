@@ -324,10 +324,17 @@ public final class StatsView {
    *
    * @param top 많이 쓴 순
    * @param others top 에 들지 못한 내용의 수(0 이면 other 는 null)
-   * @param other 그 합(때마다 드는 내용이 달라 증감률이 없다)
+   * @param other 그 합. 견주는 금액도 같은 내용끼리의 합이다
+   * @param gone 견주는 기간에만 있는 내용의 수. 표에 한 줄로 넣어야 줄마다의 증감이 합계와 맞는다
+   * @param goneTotal 그 내용들의 견주는 기간 금액
    */
   public record ContentView(
-      List<ContentSlice> top, int others, ContentSlice other, ContentSlice total) {}
+      List<ContentSlice> top,
+      int others,
+      ContentSlice other,
+      ContentSlice total,
+      int gone,
+      BigDecimal goneTotal) {}
 
   /**
    * 기간 안 달의 지출을 내용끼리 더한다. 행의 통화는 하나여야 한다(고른 통화 또는 환산).
@@ -361,11 +368,22 @@ public final class StatsView {
             .toList();
     var rest = all.subList(Math.min(limit, all.size()), all.size());
     var beforeTotal = before.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+    var gone = new java.util.HashMap<>(before);
+    gone.keySet().removeAll(amounts.keySet());
     return new ContentView(
         all.subList(0, all.size() - rest.size()),
         rest.size(),
-        rest.isEmpty() ? null : contentSum(rest, total, null),
-        contentSum(all, total, beforeTotal));
+        rest.isEmpty() ? null : contentSum(rest, total, beforeSum(rest)),
+        contentSum(all, total, beforeTotal),
+        gone.size(),
+        gone.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add));
+  }
+
+  private static BigDecimal beforeSum(List<ContentSlice> slices) {
+    return slices.stream()
+        .map(ContentSlice::before)
+        .filter(java.util.Objects::nonNull)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
   }
 
   private static Map<String, BigDecimal> contentAmounts(

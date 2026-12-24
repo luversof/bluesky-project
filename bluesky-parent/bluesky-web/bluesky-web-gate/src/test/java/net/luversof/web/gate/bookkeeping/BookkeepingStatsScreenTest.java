@@ -106,6 +106,7 @@ class BookkeepingStatsScreenTest {
             content("2026-11", "빵집", "1000", 1),
             content("2026-11", "\"서점\" 본점", "1000", 1),
             content("2025-11", "작년", "9000", 1),
+            content("2025-11", "빵집", "500", 1),
             content("2025-11", "김밥", "1000", 1));
     var year =
         new Period(Period.CUSTOM, YearMonth.of(2026, 1), YearMonth.of(2026, 12), Period.Unit.MONTH);
@@ -115,7 +116,10 @@ class BookkeepingStatsScreenTest {
         .containsExactly("김밥 3 4000 50.0%", "null 1 2000 25.0%");
     assertThat(view.top().get(0).change()).isEqualByComparingTo("300");
     assertThat(view.top().get(1).change()).isNull();
-    assertThat(view.total().change()).isEqualByComparingTo("-20"); // 10,000 → 8,000
+    assertThat(view.total().change()).isEqualByComparingTo("-23.8"); // 10,500 → 8,000
+    assertThat(view.other().before()).isEqualByComparingTo("500"); // 접힌 줄은 그 내용끼리 견준다
+    assertThat(view.gone()).isEqualTo(1); // 작년
+    assertThat(view.goneTotal()).isEqualByComparingTo("9000");
     assertThat(view.others()).isEqualTo(2);
     assertThat(view.other().amount()).isEqualByComparingTo("2000");
     assertThat(view.total().amount()).isEqualByComparingTo("8000");
