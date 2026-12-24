@@ -21,9 +21,9 @@
 				<%-- 순서는 같은 종류 안에서 바뀐다(API). 맨 앞의 ↑ · 맨 뒤의 ↓ 는 눌러도 그대로라 끈다. --%>
 				!{ var sibs = assets.stream().map(x -> x.asset()).filter(x -> x.kind() == a.kind()).map(x -> x.id()).toList(); }
 				@if(a.kind() == kind)
-					<li class="px-3 py-2">
+					<li id="bk-row-${a.id().toString()}" class="scroll-mt-24 px-3 py-2">
 						@if(a.id().equals(editAsset))
-							@template.bookkeeping.fragments.assetForm(action = base + "/" + a.id(), currencies = currencies, kind = a.kind(), name = a.name(), currency = a.currency(), openingBalance = BookkeepingView.plainAmount(a.openingBalance()), paymentDay = a.paymentDay(), hidden = a.hidden(), editing = true, cancelHref = base + "?manage=1#bk-asset-manage", banks = assets.stream().map(x -> x.asset()).filter(x -> x.kind() == AssetKind.BANK && (!x.hidden() || x.id().equals(a.linkedAssetId()))).toList(), linkedAssetId = a.linkedAssetId())
+							@template.bookkeeping.fragments.assetForm(action = base + "/" + a.id(), currencies = currencies, kind = a.kind(), name = a.name(), currency = a.currency(), openingBalance = BookkeepingView.plainAmount(a.openingBalance()), paymentDay = a.paymentDay(), hidden = a.hidden(), editing = true, cancelHref = base + "?manage=1#bk-row-" + a.id(), banks = assets.stream().map(x -> x.asset()).filter(x -> x.kind() == AssetKind.BANK && (!x.hidden() || x.id().equals(a.linkedAssetId()))).toList(), linkedAssetId = a.linkedAssetId())
 						@else
 							<div class="flex flex-wrap items-center gap-2">
 								<span class="min-w-0 flex-1 text-sm wrap-anywhere ${a.hidden() ? "text-base-content/60" : ""}">
@@ -39,7 +39,7 @@
 									<input type="hidden" name="direction" value="down" />
 									<button type="submit" class="btn btn-xs btn-ghost" disabled="${sibs.get(sibs.size() - 1).equals(a.id())}" aria-label="${BookkeepingView.msg("bookkeeping.settings.down", a.name())}">↓</button>
 								</form>
-								<a href="${base}?editAsset=${a.id().toString()}#bk-asset-manage" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.edit")}</a>
+								<a href="${base}?editAsset=${a.id().toString()}#bk-row-${a.id().toString()}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.edit")}</a>
 								<form method="post" action="${base}/${a.id().toString()}/delete" class="contents" data-confirm="${BookkeepingView.msg("bookkeeping.settings.delete.confirmUsed", a.name())}">
 									<button type="submit" class="btn btn-xs btn-ghost text-error">${BookkeepingView.msg("bookkeeping.settings.delete")}</button>
 								</form>

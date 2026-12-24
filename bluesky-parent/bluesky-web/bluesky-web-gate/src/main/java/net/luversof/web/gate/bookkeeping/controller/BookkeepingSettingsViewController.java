@@ -269,7 +269,7 @@ public class BookkeepingSettingsViewController {
               categoryId,
               userId,
               new CategoryCommand(null, null, name, hidden != null, statsExcluded != null));
-          return back(bookId, "categories", "saved");
+          return backToRow(bookId, categoryId);
         },
         response,
         model);
@@ -305,7 +305,7 @@ public class BookkeepingSettingsViewController {
         "categories",
         userId -> {
           categoryClient.move(bookId, categoryId, userId, direction);
-          return back(bookId, "categories", null);
+          return backToRow(bookId, categoryId);
         },
         response,
         model);
@@ -676,6 +676,11 @@ public class BookkeepingSettingsViewController {
         + "/settings/"
         + tab
         + (notice == null ? "" : "?notice=" + notice);
+  }
+
+  /** 손댄 분류의 줄로 돌아간다 - 맨 위로 가면 여러 칸 옮길 때마다 다시 내려와야 했다. 바뀐 것은 그 줄에 보인다. */
+  private static String backToRow(UUID bookId, UUID categoryId) {
+    return back(bookId, "categories", null) + "#bk-row-" + categoryId;
   }
 
   /** 알림 키는 정해진 것만 받는다(주소로 아무 문구나 띄우지 못하게). */

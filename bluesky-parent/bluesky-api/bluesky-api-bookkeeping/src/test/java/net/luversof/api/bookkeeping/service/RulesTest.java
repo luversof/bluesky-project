@@ -159,7 +159,7 @@ class RulesTest {
   void transferRejectsSelfCategoryAndMissingTarget() {
     assertError(
         () -> EntryRules.check(transfer(KRW, KRW, "1", null), KRW, KRW, null),
-        BookkeepingErrorCode.INVALID_ENTRY_COLUMNS);
+        BookkeepingErrorCode.TRANSFER_SAME_ASSET);
     var withCategory =
         new EntryCommand(
             EntryType.TRANSFER,

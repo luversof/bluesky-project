@@ -117,7 +117,9 @@ class BookkeepingSettingsScreenTest {
     assertThat(html)
         .contains("action=\"/bookkeeping/" + BOOK + "/settings/categories/" + COFFEE.id() + "\"")
         .contains("value=\"커피\"")
-        .contains("href=\"/bookkeeping/" + BOOK + "/settings/categories\"");
+        .contains(
+            "href=\"/bookkeeping/" + BOOK + "/settings/categories#bk-row-" + COFFEE.id() + "\"")
+        .contains("<li id=\"bk-row-" + COFFEE.id() + "\"");
   }
 
   @Test

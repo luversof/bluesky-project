@@ -65,8 +65,11 @@ final class EntryRules {
       return null;
     }
 
-    if (c.categoryId() != null || c.toAssetId() == null || c.toAssetId().equals(c.assetId())) {
+    if (c.categoryId() != null || c.toAssetId() == null) {
       throw BookkeepingErrorCode.INVALID_ENTRY_COLUMNS.exception();
+    }
+    if (c.toAssetId().equals(c.assetId())) {
+      throw BookkeepingErrorCode.TRANSFER_SAME_ASSET.exception();
     }
     if (toAsset == null) {
       throw BookkeepingErrorCode.NOT_EXIST_ASSET.exception();
