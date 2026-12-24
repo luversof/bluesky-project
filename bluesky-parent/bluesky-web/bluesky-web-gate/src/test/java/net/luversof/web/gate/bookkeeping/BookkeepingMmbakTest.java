@@ -81,11 +81,37 @@ class BookkeepingMmbakTest {
         .contains("hx-include=\"#bk-mmbak-form\"")
         .contains("시험 간식 · 과자 · 현금")
         .contains(BookkeepingView.msg("bookkeeping.field.amount") + ": 1,500 → 1,800")
-        .contains(BookkeepingView.msg("bookkeeping.import.more", 22))
+        .contains(BookkeepingView.msg("bookkeeping.import.more", 15))
         .contains(">7</td>")
         .contains(">9</td>")
         .contains(">10</td>")
         .contains(BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", "1", "25"));
+  }
+
+  /** 지워지는 내역이 없으면 다시 묻지 않고, 추가는 접어 "반영" 단추가 가까이 온다. */
+  @Test
+  void additionsAreFoldedAndNeedNoSecondConfirm() {
+    var none = new Counts(0, 0, 0, 0, 0, 1);
+    var html =
+        render(
+            "bookkeeping/fragments/mmbakResult.jte",
+            Map.of(
+                "result",
+                new MmbakResult(
+                    BOOK,
+                    new MmbakImportResult(
+                        true,
+                        none,
+                        none,
+                        new Counts(70, 0, 0, 0, 0, 10),
+                        null,
+                        List.of(new EntryChange(null, line("1500", "과자")))),
+                    null)));
+    assertThat(html)
+        .containsSubsequence("<details", "추가 70건</summary>", "시험 간식 · 과자", "외 69건", "</details>")
+        .contains("\"dryRun\": \"false\"")
+        .doesNotContain("hx-confirm")
+        .doesNotContain(BookkeepingView.msg("bookkeeping.mmbak.change.preview"));
   }
 
   private static EntryLine line(String amount, String content) {

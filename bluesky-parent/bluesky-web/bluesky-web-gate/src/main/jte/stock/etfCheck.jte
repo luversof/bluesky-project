@@ -76,6 +76,7 @@
 								@if(check.rank() > 0)
 									<div class="whitespace-nowrap">${StockViewSupport.msg("stock.etf.check.rank.value", check.peerCount(), check.rank())}</div>
 									@if(check.best() != null)<div class="min-w-24 text-xs text-base-content/60">@template.stock.fragments.etfCheckBest(check = check)</div>@endif
+									@if(check.quarterRank() > 0)<div class="min-w-24 text-xs text-base-content/60" data-quarter-rank>${StockViewSupport.msg("stock.etf.check.rank.quarter", check.quarterPeerCount(), check.quarterRank())}</div>@endif
 								@else
 									-
 								@endif

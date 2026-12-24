@@ -61,7 +61,9 @@ class ItemCheckRenderTest {
             Standing.BEHIND,
             Standing.UNKNOWN,
             List.of(),
-            Verdict.BEHIND);
+            Verdict.BEHIND,
+            0,
+            0);
 
     assertThat(render(Map.of("check", check)))
         .contains("data-check-market=\"BEHIND\"")
@@ -93,8 +95,16 @@ class ItemCheckRenderTest {
             Standing.UNKNOWN,
             Standing.UNKNOWN,
             List.of(),
-            Verdict.UNKNOWN);
+            Verdict.UNKNOWN,
+            1,
+            3);
 
+    assertThat(render(Map.of("check", check)))
+        .contains("data-quarter-rank")
+        .contains(
+            MessageUtil.getMessage("stock.etf.check.rank.quarter")
+                .replace("{0}", "3")
+                .replace("{1}", "1"));
     assertThat(render("stock/fragments/etfCheckBest.jte", Map.of("check", check)))
         .contains("href=\"/stock/index-comparison?show=%EB%82%B4+A%26B&amp;show=1%EC%9C%84\"")
         .contains(MessageUtil.getMessage("stock.etf.check.best.overlay"));

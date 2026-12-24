@@ -30,6 +30,18 @@ class EtfCheckSupportTest {
 
   private static Item item(
       String symbol, String kind, String yearReturn, String payoutChange, Money money) {
+    return item(
+        symbol,
+        kind,
+        payoutChange,
+        money,
+        yearReturn == null
+            ? List.of()
+            : List.of(new PeriodReturn(12, number(yearReturn), number("30"), null, null, null)));
+  }
+
+  private static Item item(
+      String symbol, String kind, String payoutChange, Money money, List<PeriodReturn> periods) {
     return new Item(
         null,
         symbol,
@@ -52,9 +64,7 @@ class EtfCheckSupportTest {
             : new PayoutChange(null, null, null, null, null, null, number(payoutChange)),
         null,
         List.of(),
-        yearReturn == null
-            ? List.of()
-            : List.of(new PeriodReturn(12, number(yearReturn), number("30"), null, null, null)),
+        periods,
         List.of(),
         money);
   }
@@ -205,6 +215,42 @@ class EtfCheckSupportTest {
     assertThat(mine.best().symbol()).isEqualTo("TOP");
     assertThat(mine.peers()).as("둘뿐이면 종류는 견주지 않는다").isEqualTo(Standing.UNKNOWN);
     assertThat(mine.verdict()).as("시장(30)에 뒤진 것만 남는다").isEqualTo(Verdict.BEHIND);
+  }
+
+  /** 12 개월과 3 개월 수익률을 아는 종목. */
+  private static Item both(String symbol, String kind, String year, String quarter) {
+    return item(
+        symbol,
+        kind,
+        null,
+        null,
+        List.of(
+            new PeriodReturn(12, number(year), number("30"), null, null, null),
+            new PeriodReturn(3, number(quarter), number("1"), null, null, null)));
+  }
+
+  @Test
+  void 석달_순위는_열두달_순위와_따로_매긴다() {
+    List<EtfCheck> checks =
+        check(
+            List.of(both("MINE", "OTHER", "10", "7"), item("YEAR", "OTHER", "15", null)),
+            List.of(
+                both("TOP", "OTHER", "20", "-3"),
+                both("TIE", "OTHER", "5", "7"),
+                both("CALL", "COVERED_CALL", "50", "50")));
+
+    assertThat(checks)
+        .filteredOn(check -> check.item().symbol().equals("MINE"))
+        .singleElement()
+        .satisfies(mine -> {
+          assertThat(mine.rank()).isEqualTo(3);
+          assertThat(mine.quarterRank()).as("값이 같으면 같은 순위").isEqualTo(1);
+          assertThat(mine.quarterPeerCount()).as("3개월 값을 모르는 종목은 뺀다").isEqualTo(3);
+        });
+    assertThat(checks)
+        .filteredOn(check -> check.item().symbol().equals("YEAR"))
+        .extracting(EtfCheck::quarterRank)
+        .containsExactly(0);
   }
 
   @Test
