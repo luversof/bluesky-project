@@ -1144,6 +1144,12 @@ const focusLinePlugin = {
 };
 
 /**
+ * 주소의 show(여러 번)로 부른 계열. 그 이름이 있는 기억하는 차트(data-chart-keep)는 기준과 그 계열만 켠다(내 주식 점검의 1위 종목 링크).
+ * 이때 켜고 끈 것은 이 화면을 떠날 때까지만 남기고, 평소 골라 둔 선은 건드리지 않는다.
+ */
+let askedSeries: string[] = new URLSearchParams(globalThis.location?.search ?? "").getAll("show");
+
+/**
  * 계열이 많은 차트의 범례를 그림 밖에 단추로 둔다. 그림 안 범례는 좁은 화면에서 네 개만 남기고 잘려(COMPACT_LEGEND_ITEMS)
  * 어느 선이 무엇인지 알 수 없고, 넓은 화면에서도 그래프 자리를 먹는다. 누르면 켜고 끄고, 올리면 그 계열을 또렷하게 한다.
  * canvas 에 data-legend-none · data-legend-all 을 주면 한 번에 끄고 켜는 단추가 붙는다 - 첫 계열(기준)은 남겨, 아홉 중 하나만 견줄 때 일곱 번 끄지 않는다.
@@ -1176,8 +1182,12 @@ function appendSeriesLegend(box: Element, chart: any, data: SeriesChartData, tex
 	const redraw = () => {
 		all.textContent = (othersShown() ? text.legendNone : text.legendAll) ?? "";
 		relabelGroups.forEach((relabel) => relabel());
-		rememberChart("local", "chartPicked", text.chartKeep, data.series.filter((x, i) => x.off && chart.isDatasetVisible(i)).map((x) => x.label));
-		rememberChart("session", "chartHidden", text.chartKeep, data.series.filter((x, i) => !x.off && !chart.isDatasetVisible(i)).map((x) => x.label));
+		if (isAsked(data, text.chartKeep)) {
+			askedSeries = data.series.filter((_, i) => chart.isDatasetVisible(i)).map((x) => x.label);
+		} else {
+			rememberChart("local", "chartPicked", text.chartKeep, data.series.filter((x, i) => x.off && chart.isDatasetVisible(i)).map((x) => x.label));
+			rememberChart("session", "chartHidden", text.chartKeep, data.series.filter((x, i) => !x.off && !chart.isDatasetVisible(i)).map((x) => x.label));
+		}
 		chart.setActiveElements([]);
 		keepInPlace(legend, () => chart.update());
 	};
@@ -1256,6 +1266,10 @@ function recallChart(store: "local" | "session", name: string, key?: string): an
 	} catch (e) {
 		return null;
 	}
+}
+
+function isAsked(data: SeriesChartData, key?: string): boolean {
+	return !!key && data.series.some((x) => askedSeries.includes(x.label));
 }
 
 /** change 로 위쪽 높이가 바뀌어도(선 끝 이름표 수에 따라 그래프가 크고 작아진다) el 이 손 밑에 남게 굴린다. */
@@ -1378,6 +1392,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 	const onlyLines = data.series.every((x) => x.type === "line");
 	const picked: string[] = recallChart("local", "chartPicked", canvas.dataset?.chartKeep) ?? [];
 	const switchedOff: string[] = recallChart("session", "chartHidden", canvas.dataset?.chartKeep) ?? [];
+	const asked = isAsked(data, canvas.dataset?.chartKeep);
 	const legendBox = data.rebase || data.series.length > COMPACT_LEGEND_ITEMS ? canvas.closest(".chart-box") : null;
 	const valueTicks = { callback: (v: number, _i: number, ticks: { value: number }[]) => (data.percent ? v + "%" : moneyTick(v, _i, ticks)) };
 	const scales: Record<string, any> = data.horizontal ? {
@@ -1439,7 +1454,7 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 				return Object.assign(line ? {} : barStyle(color), {
 					type: line ? "line" : "bar",
 					label: x.label,
-					hidden: x.off ? !picked.includes(x.label) : switchedOff.includes(x.label),
+					hidden: asked ? i > 0 && !askedSeries.includes(x.label) : x.off ? !picked.includes(x.label) : switchedOff.includes(x.label),
 					data: data.rebase ? rebasedValues(x.values, start, data.labels.length - 1) : x.values,
 					backgroundColor: x.colors ? x.colors.map(paletteColor) : color,
 					// 막대는 공통 테두리(applyChartTheme)를 따른다 - 선 색을 주면 테마를 바꾼 뒤에만 회색이 되고, 막대마다 색이 다르면(colors) 테두리만 딴 색이었다

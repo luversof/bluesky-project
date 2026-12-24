@@ -75,7 +75,7 @@
 							<td class="text-right tabular-nums" data-sort-value="${check.rank() > 0 ? String.valueOf(check.rank()) : "-"}">
 								@if(check.rank() > 0)
 									<div class="whitespace-nowrap">${StockViewSupport.msg("stock.etf.check.rank.value", check.peerCount(), check.rank())}</div>
-									@if(check.best() != null)<div class="min-w-24 text-xs text-base-content/60">${StockViewSupport.msg("stock.etf.check.best", check.best().name(), StockFormatUtil.signedPct(check.bestReturn().doubleValue(), 1))}</div>@endif
+									@if(check.best() != null)<div class="min-w-24 text-xs text-base-content/60">@template.stock.fragments.etfCheckBest(check = check)</div>@endif
 								@else
 									-
 								@endif
