@@ -157,10 +157,11 @@
 						<thead>
 							<tr>
 								<th scope="col" data-keep-words>${yearHeader}</th>
-								<th scope="col" class="text-right">${contributionHeader}</th>
+								<%-- 결과(연말 자산)를 연도 바로 옆에 둔다 - 다섯째 열이면 휴대폰에서 화면 밖이었다. 칸 순서는 compoundSimulator.ts renderTable 과 같다. --%>
+								<th scope="col" class="text-right">${balanceHeader}</th>
 								<th scope="col" class="text-right">${principalHeader}</th>
 								@template._components.ui.numberHeader(label = interestHeader, tip = MessageUtil.getMessage("stock.simulator.compound.table.interest.tip"))
-								<th scope="col" class="text-right">${balanceHeader}</th>
+								<th scope="col" class="text-right">${contributionHeader}</th>
 								@template._components.ui.numberHeader(label = ratioHeader, tip = MessageUtil.getMessage("stock.simulator.compound.table.ratio.tip"))
 							</tr>
 						</thead>

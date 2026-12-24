@@ -208,7 +208,7 @@
 			     넓혔는데 더 나빠지는 구간이라 들어가는 폭에서 편다. 안쪽의 계좌별 보유 상세 표는 별도 분기점이므로 건드리지 않는다.
 			     인쇄는 A4 794px 라 이 분기점 아래로 떨어져 투자원금이 빠졌었다(실측 2026-09-10: 인쇄 7열 → 6열).
 			     인쇄에는 스크롤이 없어 열이 좁아질 뿐 표 폭은 760px 로 같으므로(넘침 0) print 에서는 항상 보인다. --%>
-			<table class="table data-table w-full" data-sortable-table data-asset-status-account-table aria-label="${accountSectionTitle}">
+			<table class="table data-table phone-tight w-full" data-sortable-table data-asset-status-account-table aria-label="${accountSectionTitle}">
 				<thead>
 					<tr>
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "account", sortType = "text", label = accountLabel, buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")

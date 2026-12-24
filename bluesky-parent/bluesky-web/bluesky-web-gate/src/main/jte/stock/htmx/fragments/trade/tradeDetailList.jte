@@ -69,8 +69,8 @@
 		<%-- 표 기준 B3(2026-11-10): 표는 카드 안에 둔다 - 공용 tableCard. id 는 htmx 가 목록을 갈아 끼우는 자리라 그대로. --%>
 		@template._components.ui.tableCard(id = "tradeListContainer", label = detailListLabel, cssClass = "relative mt-2", bodyClass = "p-0 gap-0", scrollClass = "flex-1 min-h-0 overflow-x-auto table-head-sticky-xl", tableClass = "table data-table w-full table-pin-rows pin-top-nav", head = @`
 						@template.stock.htmx.fragments.components.sortHeader(field = "tradeDate", label = dateLabel, cellClass = "cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/trade/list", fragmentId = "tradeListFragment", formId = "tradeSearchForm")
-						<th scope="col">${typeLabel}</th>
-						@template.stock.htmx.fragments.components.sortHeader(field = "stockItemName", label = stockLabel, cellClass = "cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/trade/list", fragmentId = "tradeListFragment", formId = "tradeSearchForm")
+						<th scope="col" class="hidden sm:table-cell">${typeLabel}</th>
+						@template.stock.htmx.fragments.components.sortHeader(field = "stockItemName", label = stockLabel, cellClass = "cursor-pointer hover:bg-base-300 max-sm:min-w-34", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/trade/list", fragmentId = "tradeListFragment", formId = "tradeSearchForm")
 						<%-- 수수료·거래세 열은 lg(1024px)에서 폈는데, 그 폭에서 사이드바(224px)가 함께 나타나 본문 열이 991px -> 768px 로 줄어든다.
 						     실측 2026-09-10: 1023px 은 8열 · 표 991px · 넘침 0 인데 1024px 은 10열 · 표 1,033px · 컨테이너 768px 로 넘침 265px 이 됐다
 						     (1100px 189 · 1200px 89 · 1280px 9 · 1300px 0). 넓혔는데 더 나빠지는 구간이라 실제로 들어가는 폭에서 편다. --%>
@@ -84,13 +84,13 @@
 		`, rows = @`
 					@for(TradeResponse trade : tradeList)
 					<tr>
-						<td class="whitespace-nowrap">${trade.tradeDate() != null ? dateFormatter.format(StockZoneUtil.recordedDate(trade.tradeDate(), zone)) : ""}</td>
-						<td>
+						<td class="whitespace-nowrap">${trade.tradeDate() != null ? dateFormatter.format(StockZoneUtil.recordedDate(trade.tradeDate(), zone)) : ""}<div class="sm:hidden print:hidden"><span class="${trade.type() == TradeType.BUY ? "badge badge-error badge-outline badge-sm" : "badge badge-info badge-outline badge-sm"}">${tradeTypeLabel.apply(trade.type())}</span></div></td>
+						<td class="hidden sm:table-cell">
 							<span class="${trade.type() == TradeType.BUY ? "badge badge-error badge-outline badge-sm" : "badge badge-info badge-outline badge-sm"}">
 								${tradeTypeLabel.apply(trade.type())}
 							</span>
 						</td>
-						<%-- 휴대폰에서는 단가 · 수량 열을 빼고 이름 아래에 적는다 - 이름이 한 줄로 묶여 금액부터 화면 밖이었다. --%><td class="font-semibold sm:whitespace-nowrap lg:max-xl:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName()}</a><div class="text-xs font-normal text-base-content/60 sm:hidden print:hidden"><span class="whitespace-nowrap">${quantityLabel} <span class="amount-value">${decimalFormat.format(trade.quantity())}</span></span> <span class="whitespace-nowrap">${unitPriceLabel} <span class="amount-value">${trade.price() != null ? decimalFormat.format(trade.price()) : "0"}</span></span></div></td>
+						<%-- 휴대폰에서는 구분은 날짜 아래, 단가 · 수량은 이름 아래에 적는다 - 이름이 한 줄로 묶여 금액부터 화면 밖이었다. --%><td class="font-semibold sm:whitespace-nowrap lg:max-xl:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName()}</a><div class="text-xs font-normal text-base-content/60 sm:hidden print:hidden"><span class="whitespace-nowrap">${quantityLabel} <span class="amount-value">${decimalFormat.format(trade.quantity())}</span></span> <span class="whitespace-nowrap">${unitPriceLabel} <span class="amount-value">${trade.price() != null ? decimalFormat.format(trade.price()) : "0"}</span></span></div></td>
 						<td class="whitespace-nowrap lg:max-xl:whitespace-normal hidden sm:table-cell"><a href="${StockDetailLinkUtil.account(trade.accountId() != null ? trade.accountId().toString() : "")}" class="link link-hover">${accountNames != null ? accountNames.getOrDefault(trade.accountId(), "") : ""}</a></td>
 						<td class="text-right amount-value hidden sm:table-cell">${trade.price() != null ? decimalFormat.format(trade.price()) : "0"}</td>
 						<td class="text-right amount-value hidden sm:table-cell">${decimalFormat.format(trade.quantity())}</td>
@@ -113,7 +113,8 @@
 							<%-- 합계 라벨의 colspan 은 고정인데 그 범위 안의 계좌 열은 sm 미만에서 숨는다. 그대로 두면 합계 줄이 헤더보다
 						     한 칸 넓어져 값이 다른 열 밑에 붙는다 - 실측 2026-09-11 375px: 헤더 보임 7 칸인데 합계 줄은 8 칸.
 						     숨는 열은 colspan 밖으로 빼고 헤더와 같은 클래스를 단 빈 칸으로 둔다. --%>
-							<th scope="row" colspan="3" class="text-right pr-4">${totalLabelText}</th>
+							<th scope="row" colspan="2" class="text-right pr-4">${totalLabelText}</th>
+							<td class="hidden sm:table-cell"></td>
 							<td class="hidden sm:table-cell"></td>
 							<td colspan="2" class="hidden sm:table-cell"></td>
 							<td class="text-right amount-value"></td>

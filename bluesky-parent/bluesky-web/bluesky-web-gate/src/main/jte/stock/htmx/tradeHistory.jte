@@ -118,8 +118,8 @@ ${historyTitle}
 <thead>
 <tr>
 <th scope="col">${dateLabel}</th>
-<th scope="col">${typeLabel}</th>
-<th scope="col">${stockLabel}</th>
+<th scope="col" class="hidden sm:table-cell">${typeLabel}</th>
+<th scope="col" class="max-sm:min-w-34">${stockLabel}</th>
 <th scope="col" class="hidden sm:table-cell">${accountLabel}</th>
 <th scope="col" class="text-right hidden sm:table-cell">${unitPriceLabel}</th>
 <th scope="col" class="text-right hidden sm:table-cell" aria-label="${quantityLabel}"><abbr data-tip="${quantityLabel}" class="no-underline tooltip">${quantityShortLabel}</abbr></th>
@@ -138,13 +138,13 @@ String profitClass = StockFormatUtil.amountTone(trade.realizedProfit());
 String tradeDateStr = trade.tradeDate() != null ? fmt.format(StockZoneUtil.recordedDate(trade.tradeDate(), zone)) : "-";
 }
 <tr>
-<td class="whitespace-nowrap">${tradeDateStr}</td>
-<td>
+<td class="whitespace-nowrap">${tradeDateStr}<div class="sm:hidden print:hidden"><span class="${isBuy ? "badge badge-error badge-outline badge-sm" : "badge badge-info badge-outline badge-sm"}">${isBuy ? buyLabel : sellLabel}</span></div></td>
+<td class="hidden sm:table-cell">
 <span class="${isBuy ? "badge badge-error badge-outline badge-sm" : "badge badge-info badge-outline badge-sm"}">
 ${isBuy ? buyLabel : sellLabel}
 </span>
 </td>
-<%-- 휴대폰에서는 단가 · 수량 열을 빼고 이름 아래에 적는다 - 이름이 한 줄로 묶여 금액부터 화면 밖이었다. --%><td class="font-semibold sm:whitespace-nowrap lg:max-xl:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName() != null ? trade.stockItemName() : "-"}</a><div class="text-xs font-normal text-base-content/60 sm:hidden print:hidden"><span class="whitespace-nowrap">${quantityLabel} <span class="amount-value">${df.format(trade.quantity())}</span></span> <span class="whitespace-nowrap">${unitPriceLabel} <span class="amount-value">${trade.price() != null ? df.format(trade.price()) : "0"}</span></span></div></td>
+<%-- 휴대폰에서는 구분은 날짜 아래, 단가 · 수량은 이름 아래에 적는다 - 이름이 한 줄로 묶여 금액부터 화면 밖이었다. --%><td class="font-semibold sm:whitespace-nowrap lg:max-xl:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName() != null ? trade.stockItemName() : "-"}</a><div class="text-xs font-normal text-base-content/60 sm:hidden print:hidden"><span class="whitespace-nowrap">${quantityLabel} <span class="amount-value">${df.format(trade.quantity())}</span></span> <span class="whitespace-nowrap">${unitPriceLabel} <span class="amount-value">${trade.price() != null ? df.format(trade.price()) : "0"}</span></span></div></td>
 <td class="whitespace-nowrap lg:max-xl:whitespace-normal hidden sm:table-cell"><a href="${StockDetailLinkUtil.account(trade.accountId() != null ? trade.accountId().toString() : "")}" class="link link-hover">${accountNames != null ? accountNames.getOrDefault(trade.accountId(), "") : ""}</a></td>
 <td class="text-right amount-value hidden sm:table-cell">${trade.price() != null ? df.format(trade.price()) : "0"}</td>
 <td class="text-right amount-value hidden sm:table-cell">${df.format(trade.quantity())}</td>

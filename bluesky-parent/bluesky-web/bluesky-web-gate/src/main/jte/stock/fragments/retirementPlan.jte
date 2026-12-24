@@ -135,7 +135,8 @@
 			intro = @`<p class="mb-2 text-sm text-base-content/60">${MessageUtil.getMessage("stock.retirement.result.assets")} <span class="font-medium text-base-content tabular-nums amount-value">${won.apply(view.totalValue())}</span> · ${MessageUtil.getMessage("stock.retirement.annualSpending")} <span class="font-medium text-base-content tabular-nums amount-value">${won.apply(plan.getAnnualSpending())}</span></p>`,
 			head = @`
 				<th scope="col">${MessageUtil.getMessage("stock.retirement.result.retire")}</th>
-				<th scope="col" class="text-right whitespace-nowrap">${MessageUtil.getMessage("stock.retirement.result.age")}</th>
+				<%-- 휴대폰에서는 나이를 퇴직 시점 아래에 적고 결과 두 줄을 접히게 한다 - 세 시나리오를 나란히 견주는 표인데 하락 · 나쁨이 잘렸다. --%>
+				<th scope="col" class="hidden text-right whitespace-nowrap sm:table-cell">${MessageUtil.getMessage("stock.retirement.result.age")}</th>
 				@for(RetirementPlanCalculator.Outcome outcome : result.rows().get(0).outcomes())
 					<th scope="col" class="text-right whitespace-nowrap">${RetirementPlanLabelUtil.market(outcome.marketCode())} @template._components.ui.infoTip(desc = RetirementPlanLabelUtil.marketHelp(outcome.marketCode()))</th>
 				@endfor
@@ -143,12 +144,12 @@
 			rows = @`
 				@for(RetirementPlanCalculator.Row row : result.rows())
 					<tr data-retirement-year="${row.retireAt().getYear()}">
-						<td class="whitespace-nowrap">${ym.apply(row.retireAt())}</td>
-						<td class="text-right tabular-nums">${row.age()}</td>
+						<td class="whitespace-nowrap">${ym.apply(row.retireAt())}<div class="text-xs text-base-content/60 sm:hidden">${MessageUtil.getMessage("stock.retirement.result.age")} ${row.age()}</div></td>
+						<td class="hidden text-right tabular-nums sm:table-cell">${row.age()}</td>
 						@for(RetirementPlanCalculator.Outcome outcome : row.outcomes())
-							<td class="text-right whitespace-nowrap">
+							<td data-keep-line class="text-right sm:whitespace-nowrap">
 								<div class="${outcome.depletedAge() == null ? "font-semibold" : "font-semibold text-error"}">${outcome.depletedAge() == null ? StockViewSupport.msg("stock.retirement.lasts", String.valueOf(plan.getUntilAge())) : StockViewSupport.msg(outcome.shortBeforeLastEvent() ? "stock.retirement.short" : "stock.retirement.depleted", String.valueOf(outcome.depletedAge()))}</div>
-								<div class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.retirement.max.spending")} <span class="tabular-nums amount-value">${won.apply(outcome.maxAnnualSpending())}</span></div>
+								<div class="whitespace-nowrap text-xs text-base-content/60">${MessageUtil.getMessage("stock.retirement.max.spending")} <span class="tabular-nums amount-value">${StockFormatUtil.compactKrw(outcome.maxAnnualSpending())}</span></div>
 							</td>
 						@endfor
 					</tr>
