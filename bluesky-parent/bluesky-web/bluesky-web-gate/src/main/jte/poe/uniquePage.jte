@@ -69,7 +69,7 @@
 								@endif
 								<%-- 리그 출처 — 이 아이템을 얻으려면 해당 리그 기제를 돌려야 한다(목록 배지와 같은 정보) --%>
 								@if(item.league() != null && !item.league().isBlank())
-									<tr><td class="text-base-content/60">${MessageUtil.getMessage("poe.uniques.info.league")}</td><td>${item.league()}</td></tr>
+									<tr><td class="text-base-content/60">${MessageUtil.getMessage("poe.uniques.info.league")}</td><td>${net.luversof.web.gate.poe.PoeLeagues.name(item.league())}</td></tr>
 								@endif
 								<%-- 획득 가능 여부 — 지금 리그에서 못 얻는 고유는 그 사실이 스펙만큼 중요하다(시뮬 후보에서도 빠진다) --%>
 								@if(item.legacy())

@@ -18,6 +18,8 @@
 	for (Poe2.BaseItem b : items) byClass.computeIfAbsent(net.luversof.web.gate.poe.PoeClassNames.poe2(b.itemClassKo(), b.itemClass()), k -> new java.util.ArrayList<>()).add(b);
 	byClass.values().forEach(l -> l.sort(java.util.Comparator.comparingInt((Poe2.BaseItem b) -> nz(b.reqLevel())).thenComparing(Poe2.BaseItem::name)));
 	// 더 보기(10-13 C306) — PoE1 베이스 목록과 같은 90개씩. 보이는 순서(분류 묶음 → 요구 레벨)대로 앞에서 자른 뒤 다시 묶는다
+	java.util.Map<String, Integer> classTotals = new java.util.HashMap<>(); // 구획 제목의 수는 잘린 수가 아니라 그 분류 전체
+	byClass.forEach((k, l) -> classTotals.put(k, l.size()));
 	int pageSize = 90;
 	int shown = Math.min(limit <= 0 ? pageSize : Math.max(limit, pageSize), items.size());
 	boolean capped = items.size() > shown;
@@ -49,7 +51,7 @@
 		<div class="space-y-4">
 			@for(java.util.Map.Entry<String, List<Poe2.BaseItem>> group : byClass.entrySet())
 				<section>
-					<h2 class="text-sm font-semibold mb-1.5">${group.getKey()} <span class="text-xs font-normal text-base-content/60">${group.getValue().size()}</span></h2>
+					<h2 class="text-sm font-semibold mb-1.5">${group.getKey()} <span class="text-xs font-normal text-base-content/60">${classTotals.get(group.getKey())}</span></h2>
 					<%-- 카드 = PoE1 베이스 목록과 같은 카드(10-12 C274): 인게임 인벤토리 칸 프레임(베이스의 실제 가로×세로 칸, PoE1 과 같은 58px 단위) · 굵은 이름 ·
 					     요약 수치(방어/피해·DPS/회복) + 요구 레벨 · 암시 옵션 첫 줄. 분류 배지 대신 구획 제목이 분류를 보인다 --%>
 					<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -72,9 +74,9 @@
 												@endif
 											</div>
 											!{ String summary = net.luversof.web.gate.poe2.Poe2View.cardSummary(b); List<String> impl = net.luversof.web.gate.poe2.Poe2View.implicitLines(b); }
-											<div class="flex items-center gap-2 text-sm text-base-content/70">
+											<div class="flex items-center flex-wrap gap-x-2 text-sm text-base-content/70">
 												<span class="font-mono min-w-0" data-card-summary>${summary}</span>
-												<span class="ml-auto shrink-0 text-base-content/60">${MessageUtil.getMessage("poe.gems.detail.required.level")} ${nz(b.reqLevel())}</span>
+												@template.poe.cardRequirements(level = nz(b.reqLevel()), str = b.reqStr(), dex = b.reqDex(), intel = b.reqInt())
 											</div>
 											@for(String line : impl)
 												<p class="text-xs leading-5 text-sky-600/80 dark:text-sky-300/80" data-card-implicit>${line}</p>
