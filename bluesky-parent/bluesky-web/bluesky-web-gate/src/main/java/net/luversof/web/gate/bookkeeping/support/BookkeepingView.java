@@ -9,6 +9,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Currency;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -307,13 +308,16 @@ public final class BookkeepingView {
   /** 선택지 한 줄. child 면 소분류(들여 보여 준다). */
   public record Option(UUID id, String label, boolean child) {}
 
-  /** 이 종류의 분류: 대분류 다음에 그 소분류. 숨긴 분류는 빼되 keep(지금 고른 값)은 남긴다. */
-  public static List<Option> categoryOptions(List<Category> all, CategoryKind kind, UUID keep) {
+  /** 이 종류의 분류: 대분류 다음에 그 소분류. 숨긴 분류는 빼되 keep(지금 고른 값)과 그 대분류는 남긴다. */
+  public static List<Option> categoryOptions(
+      List<Category> all, CategoryKind kind, Collection<UUID> keep) {
     var result = new ArrayList<Option>();
     for (var parent : all) {
       if (parent.parentId() != null
           || parent.kind() != kind
-          || !visible(parent.hidden(), parent.id(), keep)) {
+          || !(visible(parent.hidden(), parent.id(), keep)
+              || all.stream()
+                  .anyMatch(c -> parent.id().equals(c.parentId()) && keep.contains(c.id())))) {
         continue;
       }
       result.add(new Option(parent.id(), parent.name(), false));
@@ -330,7 +334,8 @@ public final class BookkeepingView {
    * 자산 선택지. 숨긴 자산은 빼되 keep 은 남긴다. 통화는 기준통화(base)가 아닐 때만 이름 뒤에 붙인다 - 금액과 같은 규칙(모두 기준통화면 줄마다 "(KRW)"
    * 가 붙어 군더더기였다, 2026-12-08). base 가 null 이면 늘 붙인다.
    */
-  public static List<Option> assetOptions(List<AssetBalance> all, UUID keep, String base) {
+  public static List<Option> assetOptions(
+      List<AssetBalance> all, Collection<UUID> keep, String base) {
     return all.stream()
         .map(AssetBalance::asset)
         .filter(a -> visible(a.hidden(), a.id(), keep))
@@ -342,8 +347,8 @@ public final class BookkeepingView {
         .toList();
   }
 
-  private static boolean visible(boolean hidden, UUID id, UUID keep) {
-    return !hidden || id.equals(keep);
+  private static boolean visible(boolean hidden, UUID id, Collection<UUID> keep) {
+    return !hidden || keep.contains(id);
   }
 
   /**

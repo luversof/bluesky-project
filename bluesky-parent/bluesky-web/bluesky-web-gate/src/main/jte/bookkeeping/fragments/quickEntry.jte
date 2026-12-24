@@ -32,25 +32,25 @@
 			<%-- 종류마다 다른 칸: 지출 · 수입 분류, 이체는 받는 자산. 안 쓰는 칸은 꺼서(disabled) 보내지 않는다. --%>
 			<select name="expenseCategoryId" data-qe-type="EXPENSE" hidden="${q.type() != EntryType.EXPENSE}" disabled="${q.type() != EntryType.EXPENSE}" aria-label="${BookkeepingView.msg("bookkeeping.field.category")}" class="select select-sm select-bordered w-full">
 				<option value="">${BookkeepingView.msg("bookkeeping.field.category")}</option>
-				@for(var o : BookkeepingView.categoryOptions(page.categories(), CategoryKind.EXPENSE, null))
+				@for(var o : BookkeepingView.categoryOptions(page.categories(), CategoryKind.EXPENSE, java.util.List.of()))
 					<option value="${o.id().toString()}">${o.child() ? "  · " + o.label() : o.label()}</option>
 				@endfor
 			</select>
 			<select name="incomeCategoryId" data-qe-type="INCOME" hidden="${q.type() != EntryType.INCOME}" disabled="${q.type() != EntryType.INCOME}" aria-label="${BookkeepingView.msg("bookkeeping.field.category")}" class="select select-sm select-bordered w-full">
 				<option value="">${BookkeepingView.msg("bookkeeping.field.category")}</option>
-				@for(var o : BookkeepingView.categoryOptions(page.categories(), CategoryKind.INCOME, null))
+				@for(var o : BookkeepingView.categoryOptions(page.categories(), CategoryKind.INCOME, java.util.List.of()))
 					<option value="${o.id().toString()}">${o.child() ? "  · " + o.label() : o.label()}</option>
 				@endfor
 			</select>
 			<select name="toAssetId" data-qe-type="TRANSFER" hidden="${q.type() != EntryType.TRANSFER}" disabled="${q.type() != EntryType.TRANSFER}" aria-label="${BookkeepingView.msg("bookkeeping.field.asset.to")}" class="select select-sm select-bordered w-full">
 				<option value="">${BookkeepingView.msg("bookkeeping.field.asset.to")}</option>
-				@for(var o : BookkeepingView.assetOptions(page.assets(), null, page.book().baseCurrency()))
+				@for(var o : BookkeepingView.assetOptions(page.assets(), java.util.List.of(), page.book().baseCurrency()))
 					<option value="${o.id().toString()}">${o.label()}</option>
 				@endfor
 			</select>
 			<select name="assetId" required aria-label="${BookkeepingView.msg("bookkeeping.field.asset")}" class="select select-sm select-bordered w-full">
 				<option value="">${BookkeepingView.msg("bookkeeping.field.asset")}</option>
-				@for(var o : BookkeepingView.assetOptions(page.assets(), q.assetId(), page.book().baseCurrency()))
+				@for(var o : BookkeepingView.assetOptions(page.assets(), java.util.Collections.singleton(q.assetId()), page.book().baseCurrency()))
 					<option value="${o.id().toString()}" selected="${o.id().equals(q.assetId())}">${o.label()}</option>
 				@endfor
 			</select>

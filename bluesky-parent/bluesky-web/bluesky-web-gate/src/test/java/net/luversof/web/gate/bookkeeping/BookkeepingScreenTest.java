@@ -169,14 +169,25 @@ class BookkeepingScreenTest {
   @Test
   void optionsHideHiddenButKeepSelected() {
     var assets = List.of(balance(CASH), balance(USD), balance(OLD));
-    assertThat(BookkeepingView.assetOptions(assets, null, "KRW"))
+    assertThat(BookkeepingView.assetOptions(assets, List.of(), "KRW"))
         .extracting(o -> o.label())
         .containsExactly("현금", "달러 통장 (USD)");
-    assertThat(BookkeepingView.assetOptions(assets, OLD.id(), "KRW")).hasSize(3);
+    assertThat(BookkeepingView.assetOptions(assets, List.of(OLD.id()), "KRW")).hasSize(3);
     var categories = List.of(FOOD, SALARY, COFFEE);
-    assertThat(BookkeepingView.categoryOptions(categories, CategoryKind.EXPENSE, null))
+    assertThat(BookkeepingView.categoryOptions(categories, CategoryKind.EXPENSE, List.of()))
         .extracting(o -> o.label() + (o.child() ? "(child)" : ""))
         .containsExactly("식비", "커피(child)");
+    // 숨긴 대분류 아래 숨긴 소분류를 고른 상태: 둘 다 남는다
+    var parent =
+        new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "옛 분류", 0, true, false);
+    var child =
+        new Category(
+            UUID.randomUUID(), BOOK, parent.id(), CategoryKind.EXPENSE, "옛 소분류", 0, true, false);
+    assertThat(
+            BookkeepingView.categoryOptions(
+                List.of(parent, child), CategoryKind.EXPENSE, List.of(child.id())))
+        .extracting(o -> o.label())
+        .containsExactly("옛 분류", "옛 소분류");
   }
 
   // ---- 화면 렌더

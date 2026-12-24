@@ -54,7 +54,7 @@
 						@for(var kind : CategoryKind.values())
 							<fieldset>
 								<legend class="label-text text-xs font-semibold mb-1">${BookkeepingView.msg("bookkeeping.kind." + kind.name())}</legend>
-								@for(var o : BookkeepingView.categoryOptions(f.categories(), kind, null))
+								@for(var o : BookkeepingView.categoryOptions(f.categories(), kind, f.categoryIds()))
 									<label class="flex items-center gap-2 py-0.5 text-sm ${o.child() ? "pl-4" : ""}">
 										<input type="checkbox" name="categoryId" value="${o.id().toString()}" checked="${f.categoryIds().contains(o.id())}" class="checkbox checkbox-sm" />
 										<span class="truncate">${o.label()}</span>
@@ -65,7 +65,7 @@
 					@endif
 					<fieldset>
 						<legend class="label-text text-xs font-semibold mb-1">${BookkeepingView.msg("bookkeeping.field.asset")}</legend>
-						@for(var o : BookkeepingView.assetOptions(f.assets(), null, base))
+						@for(var o : BookkeepingView.assetOptions(f.assets(), f.assetIds(), base))
 							<label class="flex items-center gap-2 py-0.5 text-sm">
 								<input type="checkbox" name="assetId" value="${o.id().toString()}" checked="${f.assetIds().contains(o.id())}" class="checkbox checkbox-sm" />
 								<span class="truncate">${o.label()}</span>
