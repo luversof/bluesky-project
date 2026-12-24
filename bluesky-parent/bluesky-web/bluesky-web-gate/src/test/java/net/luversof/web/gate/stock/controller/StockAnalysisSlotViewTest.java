@@ -98,6 +98,18 @@ class StockAnalysisSlotViewTest {
   }
 
   @Test
+  void 대상일이_지난_채점_전_예측만_밀린_것으로_센다() {
+    // 채점 전 셋은 모두 11-26(목) 기준: D+1 은 11-27, D+5 는 12-03
+    assertThat(StockAnalysisViewController.overdueGrades(PREDS, LocalDate.of(2026, 11, 27)))
+        .as("대상일 당일은 저녁 작업 전일 수 있다")
+        .isZero();
+    assertThat(StockAnalysisViewController.overdueGrades(PREDS, LocalDate.of(2026, 11, 28)))
+        .isEqualTo(2);
+    assertThat(StockAnalysisViewController.overdueGrades(PREDS, LocalDate.of(2026, 12, 4)))
+        .isEqualTo(3);
+  }
+
+  @Test
   void 시점을_고르면_그_시점_회차만_all_이면_전부() {
     assertThat(StockAnalysisViewController.ofSlot(PREDS, "CLOSE")).hasSize(3);
     assertThat(StockAnalysisViewController.ofSlot(PREDS, "all")).hasSize(PREDS.size());

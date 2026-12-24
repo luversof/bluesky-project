@@ -185,6 +185,8 @@ public class StockAnalysisViewController {
         model.addAttribute("upcoming", upcoming);
         model.addAttribute(
             "predictionStopped", upcoming != null && upcoming.stopped(LocalDate.now(KST)));
+        model.addAttribute(
+            "overdueGrades", overdueGrades(history.predictions(), LocalDate.now(KST)));
         model.addAttribute("slotHits", slotHits(history.predictions(), dailyVersion, from));
         List<DailyRow> daily = dailyRows(ofSlot, dailyVersion, from);
         Page<DailyRow> dailyRows = pageOf(daily, dailyPage);
@@ -397,6 +399,14 @@ public class StockAnalysisViewController {
                     UpcomingRun::createdDate, Comparator.nullsLast(Comparator.reverseOrder())))
             .toList();
     return new Upcoming(base, runs);
+  }
+
+  /** 대상일 종가가 어제까지 나왔는데 채점되지 않은 예측 수. 0 이 아니면 저녁 · 아침 작업이 돌지 못한 것이다(12-24 · 12-25). */
+  static long overdueGrades(List<RecentPrediction> predictions, LocalDate today) {
+    return predictions.stream()
+        .filter(p -> p.hit() == null)
+        .filter(p -> KrxTradingDays.plusTradingDays(p.baseDate(), p.horizonDays()).isBefore(today))
+        .count();
   }
 
   /** 재분석 회차의 리플레이 이름 앞부분 - api-stock StockAnalysisService.REANALYSIS_PREFIX 와 같다. */

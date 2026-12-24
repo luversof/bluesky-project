@@ -34,6 +34,8 @@
 @param String dailySlot = "PREMARKET"
 @param StockAnalysisViewController.Upcoming upcoming = null
 @param boolean predictionStopped = false
+<%-- 결과가 나왔는데 채점되지 않은 예측 수 --%>
+@param long overdueGrades = 0L
 @param List<StockAnalysisViewController.SlotHits> slotHits = null
 
 !{java.util.function.Function<BigDecimal, String> rate = v -> v == null ? "-" : v.toPlainString() + "%";}
@@ -105,6 +107,9 @@
 					@template._components.ui.statCard(label = MessageUtil.getMessage("stock.analysis.card.pending"), value = String.valueOf(summary.pending()), amount = false)
 					@template._components.ui.statCard(label = MessageUtil.getMessage("stock.analysis.card.late"), value = String.valueOf(summary.late()), amount = false)
 				`)
+				@if(overdueGrades > 0 && !predictionStopped)
+					<p class="text-sm text-warning" data-overdue-grades>${StockViewSupport.msg("stock.analysis.overdue", overdueGrades)}</p>
+				@endif
 
 				<%-- 다음 거래일 예측(사용자 요청 2026-11-27): 가장 최근 기준일의 회차를 모두, 늦게 만든 것부터. 아무 때나 돌린 회차가 쌓인다. --%>
 				@if(upcoming != null && !upcoming.runs().isEmpty())
