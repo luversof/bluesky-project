@@ -22,7 +22,7 @@
 	<span class="text-sm font-bold text-error">✗ ${MessageUtil.getMessage("stock.analysis.hit.no")}</span>
 @endif
 <div class="text-xs">
-	@template._components.ui.tooltip(text = rationale == null ? direction : rationale, placement = "top", content = @`<span><span class="whitespace-nowrap">${MessageUtil.getMessage("stock.analysis.hit.expected")} <b>${StockAnalysisLabelUtil.direction(direction)}</b></span> <span class="whitespace-nowrap opacity-60">· ${StockViewSupport.msg("stock.analysis.hit.confidence", String.valueOf(confidence))}</span></span>`)
+	@template._components.ui.tooltip(text = rationale == null ? direction : rationale, placement = "top", content = @`<span><span class="whitespace-nowrap">${MessageUtil.getMessage("stock.analysis.hit.expected")} <b>${StockAnalysisLabelUtil.direction(direction)}</b></span> <span class="whitespace-nowrap opacity-60"><span class="max-sm:hidden">· </span>${StockViewSupport.msg("stock.analysis.hit.confidence", String.valueOf(confidence))}</span></span>`)
 	@if(actualDirection != null)
 		<span class="opacity-80 max-xl:block"><span class="whitespace-nowrap">→ ${MessageUtil.getMessage("stock.analysis.hit.actual")} <b>${StockAnalysisLabelUtil.direction(actualDirection)}</b></span> ${StockFormatUtil.signedPct(actualChangePct, 2)}</span>
 	@endif
