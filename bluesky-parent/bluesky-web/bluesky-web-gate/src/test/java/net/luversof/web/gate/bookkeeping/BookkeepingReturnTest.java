@@ -72,6 +72,36 @@ class BookkeepingReturnTest {
   }
 
   @Test
+  void newEntryIsNotHiddenByFilter() {
+    var bank = UUID.randomUUID();
+    var food = UUID.randomUUID();
+    var filtered = new Back("2026-11", null, null, List.of(bank), null, null, null, null);
+    assertThat(filtered.revealing(bank, null, food)).isEqualTo(filtered);
+    assertThat(filtered.revealing(UUID.randomUUID(), bank, null)).isEqualTo(filtered);
+    assertThat(filtered.revealing(UUID.randomUUID(), null, food).url(BOOK))
+        .endsWith("?month=2026-11");
+  }
+
+  @Test
+  void chosenDayCanBeReleased() {
+    var html =
+        BookkeepingScreenTest.render(
+            "bookkeeping/month.jte",
+            Map.of(
+                "page",
+                new BookkeepingScreenTest.Month()
+                    .view("calendar")
+                    .day(LocalDate.of(2026, 11, 3))
+                    .build()));
+    var released = "href=\"/bookkeeping/" + BOOK + "?month=2026-11&amp;view=calendar\" class=\"";
+    assertThat(html)
+        .contains(released + "badge")
+        .contains(released + "block rounded-box")
+        .doesNotContain("day=2026-11-03\" class=\"block")
+        .contains("day=2026-11-04\" class=\"block");
+  }
+
+  @Test
   void formFieldsBindToBack() throws Exception {
     var asset = UUID.randomUUID();
     MockMvcBuilders.standaloneSetup(new Echo())
