@@ -214,3 +214,9 @@ test("나머지를 접은 줄은 늘 맨 아래, 화면 읽기용 풀이가 붙�
 	t.sortTable(table, table.headRow.children[1]);
 	assert.deepEqual(table.first(), ["나", "다", "가", "그 외 3종목"]);
 });
+
+test("날짜 열은 처음 누르면 최근부터 - 목록이 오래된 것부터라 오름차순이면 눌러도 그대로다", () => {
+	const table = fakeTable("매매", ["날짜"], [["2020-01-02"], ["2024-05-06"], ["2026-07-08"]]);
+	t.sortTable(table, table.headRow.children[0]);
+	assert.deepEqual(table.first(), ["2026-07-08", "2024-05-06", "2020-01-02"]);
+});

@@ -95,7 +95,7 @@
 
 		var type = columnType(tbody, idx);
 		var current = th.getAttribute("data-sort-dir");
-		var dir = current ? (current === "asc" ? "desc" : "asc") : type === "num" ? "desc" : "asc";
+		var dir = current ? (current === "asc" ? "desc" : "asc") : type === "text" ? "asc" : "desc";
 
 		ths.forEach(function (h: HTMLElement) {
 			h.removeAttribute("data-sort-dir");

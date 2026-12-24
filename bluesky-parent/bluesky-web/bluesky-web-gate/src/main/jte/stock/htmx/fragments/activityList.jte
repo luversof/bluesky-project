@@ -532,7 +532,7 @@
 				@template._components.emptyState(message = noActivityDataLabel, action = !isAllMode ? @`@template._components.ui.widenRangeButton()` : null)
 			@else
 				<div class="overflow-x-auto table-head-sticky-xl">
-					<table class="table data-table w-full table-pin-rows pin-top-nav" data-activity-list-table aria-label="${listTabLabel}">
+					<table class="table data-table w-full table-pin-rows pin-top-nav" data-activity-list-table data-sortable aria-label="${listTabLabel}">
 						<thead>
 							<tr>
 								<th scope="col">${dateLabel}</th>
