@@ -189,7 +189,7 @@
 		</div>
 	`)
 
-	@template._components.ui.statStrip(content = @`
+	@template._components.ui.statStrip(inline = true, content = @`
 		@template._components.ui.statCard(
 			label = MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.payout.count"),
 			value = amountFormat.format(payoutCount),

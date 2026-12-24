@@ -133,10 +133,12 @@
 			     show:none = 부스트 기본값(맨 위로)을 끈다. 주소는 갈아 끼운다(replace). 기간에 따라 요약 숫자도 달라질 수 있어 구역에 넣는다. --%>
 			<div class="space-y-6" id="monthlyEtfResults" hx-target="#monthlyEtfResults" hx-select="#monthlyEtfResults" hx-swap="outerHTML show:none" hx-push-url="false" hx-replace-url="true" data-swap-announce="${buying ? MessageUtil.getMessage("stock.simulator.monthly.contribution.title") : MessageUtil.getMessage("stock.monthly.etf.section.table.title")}">
 			@if(!buying)
-			@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-3", content = @`
+			@template._components.ui.statStrip(inline = true, content = @`
 				@template._components.ui.statCard(label = MessageUtil.getMessage("stock.monthly.etf.summary.count"), value = amountFormat.format(monthlyEtfTotalCount), amount = false, sub = MessageUtil.getMessage("stock.monthly.etf.summary.count.sub"))
 				@template._components.ui.statCard(label = MessageUtil.getMessage("stock.monthly.etf.summary.held"), value = amountFormat.format(monthlyEtfHeldCount), amount = false, sub = MessageUtil.getMessage("stock.monthly.etf.summary.held.sub"))
-				@template._components.ui.statCard(label = MessageUtil.getMessage("stock.monthly.etf.summary.missing.payout"), value = amountFormat.format(monthlyEtfMissingPayoutCount), amount = false, sub = MessageUtil.getMessage("stock.monthly.etf.summary.missing.payout.sub"), tone = monthlyEtfMissingPayoutCount > 0 ? "warning" : "")
+				@if(monthlyEtfMissingPayoutCount > 0)
+				@template._components.ui.statCard(label = MessageUtil.getMessage("stock.monthly.etf.summary.missing.payout"), value = amountFormat.format(monthlyEtfMissingPayoutCount), amount = false, sub = MessageUtil.getMessage("stock.monthly.etf.summary.missing.payout.sub"), tone = "warning")
+				@endif
 			`)
 			@endif
 
@@ -161,7 +163,7 @@
 						</div>
 					</div>
 					@if(!buying)
-					<form method="get" action="/stock/monthly-etf" class="grid gap-3 rounded-box bg-base-200/40 p-3 md:grid-cols-2 xl:grid-cols-5">
+					<form method="get" action="/stock/monthly-etf" class="grid grid-cols-2 items-end gap-3 rounded-box bg-base-200/40 p-3 xl:grid-cols-5">
 						<input type="hidden" name="sort" value="${monthlyEtfSort}" />
 						<input type="hidden" name="direction" value="${monthlyEtfDirection}" />
 						<%-- 기간도 이어진다 - 정렬 링크처럼(없으면 필터를 적용할 때마다 기간이 기본값으로 풀렸다, 2026-09-24). --%>

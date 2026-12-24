@@ -101,7 +101,7 @@
 					<p class="text-sm" role="status"><span class="badge badge-sm badge-outline badge-primary">${MessageUtil.getMessage("stock.analysis.adopted.badge")}</span> ${StockViewSupport.msg("stock.analysis.adopted.now", adoptedVersion)}</p>
 				@endif
 
-				@template._components.ui.statStrip(cols = "grid-cols-3", content = @`
+				@template._components.ui.statStrip(inline = true, content = @`
 					@template._components.ui.statCard(label = MessageUtil.getMessage("stock.analysis.card.predictions"), value = String.valueOf(summary.predictions()), amount = false)
 					@template._components.ui.statCard(label = MessageUtil.getMessage("stock.analysis.card.pending"), value = String.valueOf(summary.pending()), amount = false)
 					@template._components.ui.statCard(label = MessageUtil.getMessage("stock.analysis.card.late"), value = String.valueOf(summary.late()), amount = false)
