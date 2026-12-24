@@ -115,13 +115,13 @@
 					`, rows = @`
 									@for(var r : upcoming.runs())
 										<tr>
-											<td class="whitespace-nowrap">${r.createdDate() == null ? "-" : runTime.format(r.createdDate())}
+											<td data-keep-line class="sm:whitespace-nowrap"><span class="whitespace-nowrap">${r.createdDate() == null ? "-" : runTime.format(r.createdDate())}</span>
 												<span class="badge badge-sm badge-outline ${r.live() ? "badge-primary" : "badge-info"}">${MessageUtil.getMessage(r.live() ? "stock.analysis.upcoming.live" : "stock.analysis.upcoming.backfill")}</span>
 												<%-- 시점 · 버전은 시각 아래에 - 따로 열이면 휴대폰 폭에서 예측 열이 화면 밖으로 나갔다. --%>
 												<div class="text-xs text-base-content/60">${StockAnalysisLabelUtil.slot(r.slot())} · ${r.version()}</div>
 											</td>
 											@for(var p : java.util.Arrays.asList(r.d1(), r.d5()))
-												<td class="whitespace-nowrap">
+												<td data-keep-line class="sm:whitespace-nowrap">
 													@if(p == null)
 														-
 													@else
@@ -143,9 +143,9 @@
 					`, rows = @`
 									@for(var h : slotHits)
 										<tr>
-											<td class="whitespace-nowrap">${StockAnalysisLabelUtil.slot(h.slot())}</td>
-											<td class="whitespace-nowrap text-right">${h.hits().d1Graded() == 0 ? "-" : StockViewSupport.msg("stock.analysis.slotHits.value", rate.apply(h.hits().d1RatePct()), String.valueOf(h.hits().d1Hit()), String.valueOf(h.hits().d1Graded()))}</td>
-											<td class="whitespace-nowrap text-right">${h.hits().d5Graded() == 0 ? "-" : StockViewSupport.msg("stock.analysis.slotHits.value", rate.apply(h.hits().d5RatePct()), String.valueOf(h.hits().d5Hit()), String.valueOf(h.hits().d5Graded()))}</td>
+											<td data-keep-line class="sm:whitespace-nowrap">${StockAnalysisLabelUtil.slot(h.slot())}</td>
+											<td data-keep-line class="sm:whitespace-nowrap text-right">${h.hits().d1Graded() == 0 ? "-" : StockViewSupport.msg("stock.analysis.slotHits.value", rate.apply(h.hits().d1RatePct()), String.valueOf(h.hits().d1Hit()), String.valueOf(h.hits().d1Graded()))}</td>
+											<td data-keep-line class="sm:whitespace-nowrap text-right">${h.hits().d5Graded() == 0 ? "-" : StockViewSupport.msg("stock.analysis.slotHits.value", rate.apply(h.hits().d5RatePct()), String.valueOf(h.hits().d5Hit()), String.valueOf(h.hits().d5Graded()))}</td>
 										</tr>
 									@endfor
 					`)
@@ -197,7 +197,7 @@
 								<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.daily.title")}">
 									<thead><tr>
 										<th scope="col">${MessageUtil.getMessage("stock.analysis.col.baseDate")}</th>
-										<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.basePrice")}</th>
+										<th scope="col" class="hidden text-right sm:table-cell print:table-cell">${MessageUtil.getMessage("stock.analysis.col.basePrice")}</th>
 										<th scope="col">D+1</th>
 										<th scope="col">D+5</th>
 									</tr></thead>
@@ -205,15 +205,17 @@
 										@for(var row : daily)
 											!{var run = row.run();}
 											<tr>
-												<td class="whitespace-nowrap">${String.valueOf(row.baseDate())}
-													<div class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.analysis.daily.run")} ${run.createdDate() == null ? "-" : runTime.format(run.createdDate())} · ${run.promptVersion()}</div>
+												<td data-keep-line class="sm:whitespace-nowrap"><span class="whitespace-nowrap">${String.valueOf(row.baseDate())}</span>
+													<%-- 휴대폰에서는 기준가 열을 빼고 여기에 적는다 - 네 열이면 D+1 결과부터 화면 밖으로 나갔다. --%>
+													@if(run.basePrice() != null)<div class="text-xs sm:hidden">${MessageUtil.getMessage("stock.analysis.col.basePrice")} ${String.format("%,d", run.basePrice().setScale(0, java.math.RoundingMode.HALF_UP).longValue())}</div>@endif
+													<div class="text-xs text-base-content/60"><span class="whitespace-nowrap">${MessageUtil.getMessage("stock.analysis.daily.run")} ${run.createdDate() == null ? "-" : runTime.format(run.createdDate())}</span> · ${run.promptVersion()}</div>
 													@if(run.replay() != null)
 														<span class="badge badge-sm badge-outline badge-info">${MessageUtil.getMessage("stock.analysis.runs.replay")} ${run.replay()}</span>
 													@endif
 												</td>
-												<td class="whitespace-nowrap text-right">${run.basePrice() == null ? "-" : String.format("%,d", run.basePrice().setScale(0, java.math.RoundingMode.HALF_UP).longValue())}</td>
+												<td class="hidden whitespace-nowrap text-right sm:table-cell print:table-cell">${run.basePrice() == null ? "-" : String.format("%,d", run.basePrice().setScale(0, java.math.RoundingMode.HALF_UP).longValue())}</td>
 												@for(var p : java.util.Arrays.asList(row.d1(), row.d5()))
-													<td class="whitespace-nowrap">
+													<td data-keep-line class="sm:whitespace-nowrap">
 														@if(p == null)
 															-
 														@else
@@ -379,7 +381,7 @@
 												!{String priorityClass = switch (n.priority()) { case "HIGH" -> " badge-primary"; case "MEDIUM" -> " badge-info"; default -> ""; };}
 												<tr>
 													<td class="whitespace-nowrap"><span class="badge badge-sm badge-outline${priorityClass}">${MessageUtil.getMessage(priorityKey)}</span></td>
-													<td class="min-w-28 font-semibold sm:min-w-48">${n.title()}</td>
+													<td class="min-w-24 font-semibold sm:min-w-48">${n.title()}</td>
 													<td class="min-w-28 text-xs text-base-content/70 sm:min-w-64">${n.judgment()}</td>
 												</tr>
 											@endfor
@@ -442,7 +444,7 @@
 											<td>D+${row.horizonDays()}</td>
 											@for(var run : runs.runs())
 												!{var cell = row.cells().get(run.runId().toString());}
-												<td class="whitespace-nowrap">
+												<td data-keep-line class="sm:whitespace-nowrap">
 													@if(cell == null)
 														-
 													@else
