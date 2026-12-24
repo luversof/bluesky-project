@@ -182,8 +182,8 @@
 																-
 															@else
 																<div class="font-semibold">${rate.apply(StockAnalysisViewController.DailyHits.ratePct(h.get(0), h.get(1)))}</div>
-																<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.analysis.cut.value", String.valueOf(h.get(0)), String.valueOf(h.get(1)),
-																	rate.apply(StockAnalysisViewController.DailyHits.ratePct(h.get(1), h.get(2)).setScale(0, java.math.RoundingMode.HALF_UP)))}</div>
+																<div class="text-xs text-base-content/60"><span class="whitespace-nowrap">${StockViewSupport.msg("stock.analysis.cut.value", String.valueOf(h.get(0)), String.valueOf(h.get(1)))}</span>
+																	<span class="whitespace-nowrap">${StockViewSupport.msg("stock.analysis.cut.share", rate.apply(StockAnalysisViewController.DailyHits.ratePct(h.get(1), h.get(2)).setScale(0, java.math.RoundingMode.HALF_UP)))}</span></div>
 															@endif
 														</td>
 													@endfor
@@ -353,7 +353,7 @@
 														@endif
 														<span class="badge badge-sm badge-outline${verdictClass}">${MessageUtil.getMessage(verdictKey)}</span>
 													</div>
-													<div class="whitespace-nowrap text-xs text-base-content/60">${String.valueOf(r.date())}@if(r.area() != null) · ${r.area()}@endif</div>
+													<div class="text-xs text-base-content/60"><span class="whitespace-nowrap">${String.valueOf(r.date())}</span>@if(r.area() != null) · ${r.area()}@endif</div>
 												</td>
 												<%-- 바꾼 것과 결과는 넓으면 나란히, 좁으면 위아래로 - 열 여섯이 좁은 창에서 390px 밀렸다. --%>
 												<td class="align-top">

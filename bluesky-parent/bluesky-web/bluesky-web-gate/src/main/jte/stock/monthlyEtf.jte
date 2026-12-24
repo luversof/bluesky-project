@@ -373,6 +373,7 @@
 							<%-- 오른쪽 정렬 머리글의 링크는 상자(inline-flex)로 두지 않는다 - 두 줄 이름이면 설명 아이콘이 혼자 셋째 줄로 떨어진다(2026-12-22). --%>
 							<thead hx-boost="true" data-swap-anchor-key="etf-thead">
 								<tr>
+									<%-- 고르는 데 쓰는 값(수익률 · 점수 · 위험)을 앞에, 참고 값(분배금 · 과세 · 보수)을 뒤에 둔다 - 좁은 창에서는 앞 몇 열만 보인다. --%>
 									<%-- 종목 열 최소 폭 9rem -> 8rem(2026-09-30): 영어 1440px 표가 상자를 5px 넘었다(열 최소 폭 합 N / 상자 N). 긴 종목명은 원래 줄을 바꾼다. --%>
 									<th scope="col" class="min-w-[7.75rem] align-bottom" aria-sort="${"symbol".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=symbol&direction=${"symbol".equals(monthlyEtfSort) && "asc".equals(monthlyEtfDirection) ? "desc" : "asc"}" class="link link-hover inline-flex items-center gap-1 font-medium">
@@ -385,41 +386,6 @@
 											<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.payout.window")}</span>
 											@if("payout-window".equals(monthlyEtfSort))<span class="text-xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif
 										</a>
-									</th>
-									<th scope="col" class="align-bottom text-right" aria-sort="${"monthly-dividend".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
-										<a href="${baseUrl}sort=monthly-dividend&direction=${"monthly-dividend".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
-											@if("monthly-dividend".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.dividend.per.share")}</span>
-										</a>
-										<%-- 계산 설명은 아래 "이 숫자는 이렇게 만듭니다" 까지 내려가지 않게 제목 옆 툴팁으로도 준다(사용자 요청 2026-11-30). 정렬 링크 밖에 둔다 - 안에 두면 아이콘을 눌러도 정렬된다. --%>
-										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.criteria.one"))
-									</th>
-									<th scope="col" class="align-bottom text-right" aria-sort="${"taxable-base".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
-										<a href="${baseUrl}sort=taxable-base&direction=${"taxable-base".equals(monthlyEtfSort) && "asc".equals(monthlyEtfDirection) ? "desc" : "asc"}" class="link link-hover">
-											@if("taxable-base".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.taxable")}</span>
-										</a>
-										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.taxable.help"))
-									</th>
-									<th scope="col" class="align-bottom text-right print:portrait:hidden" aria-sort="${"expense-ratio".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
-										<a href="${baseUrl}sort=expense-ratio&direction=${"expense-ratio".equals(monthlyEtfSort) && "asc".equals(monthlyEtfDirection) ? "desc" : "asc"}" class="link link-hover">
-											@if("expense-ratio".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio")}</span>
-										</a>
-										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio.help"))
-										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio.desc")}</div>
-									</th>
-									<th scope="col" class="align-bottom text-right">${MessageUtil.getMessage("stock.monthly.etf.table.header.price")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.criteria.three"))</th>
-									<th scope="col" class="align-bottom text-right" aria-sort="${"max-drawdown".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
-										<a href="${baseUrl}sort=max-drawdown&direction=${"max-drawdown".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
-											@if("max-drawdown".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.drawdown")}</span>
-										</a>
-										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.drawdown.help"))
-										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.drawdown.desc")}</div>
-									</th>
-									<th scope="col" data-keep-words class="align-bottom text-right" aria-sort="${"volatility".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
-										<a href="${baseUrl}sort=volatility&direction=${"volatility".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
-											@if("volatility".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.volatility")}</span>
-										</a>
-										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.volatility.help"))
-										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.volatility.desc")}</div>
 									</th>
 									<th scope="col" class="align-bottom text-right" aria-sort="${"annual-yield".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=annual-yield&direction=${"annual-yield".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
@@ -450,6 +416,41 @@
 										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.period.total.help"))
 										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.period.total.desc")}</div>
 									</th>
+									<th scope="col" class="align-bottom text-right" aria-sort="${"max-drawdown".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
+										<a href="${baseUrl}sort=max-drawdown&direction=${"max-drawdown".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
+											@if("max-drawdown".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.drawdown")}</span>
+										</a>
+										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.drawdown.help"))
+										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.drawdown.desc")}</div>
+									</th>
+									<th scope="col" data-keep-words class="align-bottom text-right" aria-sort="${"volatility".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
+										<a href="${baseUrl}sort=volatility&direction=${"volatility".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
+											@if("volatility".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.volatility")}</span>
+										</a>
+										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.volatility.help"))
+										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.volatility.desc")}</div>
+									</th>
+									<th scope="col" class="align-bottom text-right" aria-sort="${"monthly-dividend".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
+										<a href="${baseUrl}sort=monthly-dividend&direction=${"monthly-dividend".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
+											@if("monthly-dividend".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.dividend.per.share")}</span>
+										</a>
+										<%-- 계산 설명은 아래 "이 숫자는 이렇게 만듭니다" 까지 내려가지 않게 제목 옆 툴팁으로도 준다(사용자 요청 2026-11-30). 정렬 링크 밖에 둔다 - 안에 두면 아이콘을 눌러도 정렬된다. --%>
+										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.criteria.one"))
+									</th>
+									<th scope="col" class="align-bottom text-right" aria-sort="${"taxable-base".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
+										<a href="${baseUrl}sort=taxable-base&direction=${"taxable-base".equals(monthlyEtfSort) && "asc".equals(monthlyEtfDirection) ? "desc" : "asc"}" class="link link-hover">
+											@if("taxable-base".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.taxable")}</span>
+										</a>
+										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.taxable.help"))
+									</th>
+									<th scope="col" class="align-bottom text-right print:portrait:hidden" aria-sort="${"expense-ratio".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
+										<a href="${baseUrl}sort=expense-ratio&direction=${"expense-ratio".equals(monthlyEtfSort) && "asc".equals(monthlyEtfDirection) ? "desc" : "asc"}" class="link link-hover">
+											@if("expense-ratio".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio")}</span>
+										</a>
+										@template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio.help"))
+										<div class="text-2xs font-normal text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.table.header.expense.ratio.desc")}</div>
+									</th>
+									<th scope="col" class="align-bottom text-right">${MessageUtil.getMessage("stock.monthly.etf.table.header.price")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.monthly.etf.criteria.three"))</th>
 									<th scope="col" class="align-bottom text-right print:portrait:hidden" aria-sort="${"payout-count".equals(monthlyEtfSort) ? ("asc".equals(monthlyEtfDirection) ? "ascending" : "descending") : "none"}">
 										<a href="${baseUrl}sort=payout-count&direction=${"payout-count".equals(monthlyEtfSort) && "desc".equals(monthlyEtfDirection) ? "asc" : "desc"}" class="link link-hover">
 											@if("payout-count".equals(monthlyEtfSort))<span class="-ml-3 inline-block w-3 text-2xs text-base-content/60" aria-hidden="true">${directionIndicator}</span>@endif<span>${MessageUtil.getMessage("stock.monthly.etf.table.header.history")}</span>
@@ -461,6 +462,10 @@
 								@for(MonthlyEtfRowView row : monthlyEtfRows)
 									!{String windowLabel = "MID_MONTH".equals(row.payoutWindow()) ? midMonthLabel : ("MONTH_END".equals(row.payoutWindow()) ? monthEndLabel : ("OTHER".equals(row.payoutWindow()) ? otherWindowLabel : unknownWindowLabel));}
 									<tr data-monthly-etf-row data-symbol="${row.stockItemSymbol()}">
+										<%-- 시세가 없는 종목은 현재가 0 원이다. 그대로 두면 "수익률 0.00%" 가 사실처럼 읽힌다(실측 2026-09-21:
+										     한 ETF가 이력 2 건인데 0.00%). 값이 없으면 '-' 로 적고 까닭을 함께 말한다. --%>
+										!{boolean priceKnown = row.currentPrice() != null && row.currentPrice().signum() > 0;}
+										!{boolean priceStale = priceKnown && MonthlyEtfViewSupport.priceStale(row.currentPriceDate(), LocalDate.now(ZoneId.of("Asia/Seoul")));}
 										<th scope="row" class="align-top font-medium">
 											<div class="flex items-center gap-2 whitespace-nowrap print:flex-wrap print:gap-x-1 print:gap-y-0">
 												<span class="date-whole">${row.stockItemSymbol()}</span>
@@ -479,82 +484,6 @@
 											@endif
 										</th>
 										<td class="align-top" data-keep-line>${windowLabel}</td>
-										<td class="align-top text-right max-lg:min-w-28">
-											<div class="space-y-1 tabular-nums">
-												<div><span class="mr-1 text-2xs text-base-content/60">${averageLabel}</span><span class="amount-value">${StockFormatUtil.fullKrw(row.averageDividendPerShare1y(), 2)}</span></div>
-												<div class="text-base-content/80"><span class="mr-1 text-2xs text-base-content/60">${latestLabel}</span><span class="amount-value">${StockFormatUtil.fullKrw(row.latestDividendPerShare(), 2)}</span></div>
-												<%-- 분배금 추세(사용자 결정 2026-09-22): 최근 3 회 평균을 바로 위 1 년 평균과 견준다. 연배당 수익률은 1 년 평균으로
-												     내는 값이라 최근 삭감을 앞쪽 큰 분배금이 가려 준다 - 그 삭감이 여기서 드러난다(실측: 한 ETF -23.3%).
-												     이력이 여섯 회에 못 미치면 0% 대신 "이력 부족" 이라 적는다. 0 은 "안정적" 으로 읽혀 거짓이 된다.
-												     금액과 증감률은 두 줄로 놓는다(사용자 결정 2026-09-22). 한 줄로 두면 이 칸이 106 → 196px 로 벌어져
-												     1440px 넘침이 24 → 114px 가 됐다(실측). 두 줄이면 116px · 넘침 35px 이고 행만 20px 높아진다. --%>
-												<div class="2xl:whitespace-nowrap">
-													<span class="mr-1 text-2xs text-base-content/60">${trendLabel}</span>
-													@if(row.payoutTrendPct() != null && row.averageDividendPerShare3m() != null)
-														!{String trendBasis = StockViewSupport.msg("stock.monthly.etf.table.cell.trend.title", StockFormatUtil.fullKrw(row.averageDividendPerShare3m(), 2), StockFormatUtil.fullKrw(row.averageDividendPerShare1y(), 2));}
-														<span class="amount-value tooltip" data-tip="${trendBasis}">${StockFormatUtil.fullKrw(row.averageDividendPerShare3m(), 2)}</span>
-														<span class="block font-medium ${row.payoutTrendPct().signum() > 0 ? "text-profit" : (row.payoutTrendPct().signum() < 0 ? "text-loss" : "text-base-content/60")} tooltip" data-payout-trend data-tip="${trendBasis}">(${row.payoutTrendPct().signum() > 0 ? "+" : ""}${percentFormat.format(row.payoutTrendPct())}%)<span class="sr-only"> ${trendBasis}</span></span>
-													@else
-														<span class="text-base-content/60" data-payout-trend-missing>${trendUnknownLabel}</span>
-													@endif
-												</div>
-											</div>
-										</td>
-										<td class="align-top text-right max-lg:min-w-24">
-											<div class="space-y-1 tabular-nums">
-												@if(row.averageTaxableBaseRatio1y() == null)<div><span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span></div>@else<div>${percentFormat.format(row.averageTaxableBaseRatio1y())}%</div>@endif
-												<div class="text-base-content/60"><span class="mr-1 text-2xs">${MessageUtil.getMessage("stock.monthly.etf.table.cell.taxable.per.share")}</span>@if(row.averageTaxableBasePerShare1y() == null)<span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span>@else<span class="amount-value">${StockFormatUtil.fullKrw(row.averageTaxableBasePerShare1y(), 2)}</span>@endif</div>
-											</div>
-										</td>
-										<%-- 총보수(연) · 상장일(2026-09-28). 운용사가 적은 자릿수 그대로(0.09% · 0.0795%) - 두 자리로 자르면 서로 다른 보수가 같아 보인다.
-										     모르면 0% 가 아니라 "미확인" 이다(0 은 보수 없음으로 읽힌다). --%>
-										<td class="align-top text-right print:portrait:hidden">
-											<div class="space-y-1 tabular-nums">
-												@if(row.totalExpenseRatioPct() != null)
-													<div data-expense-ratio>${expenseFormat.format(row.totalExpenseRatioPct())}%</div>
-												@else
-													<div class="text-base-content/60" data-expense-missing>${MessageUtil.getMessage("stock.monthly.etf.table.cell.expense.unknown")}</div>
-												@endif
-												@if(row.listingDate() != null)
-													<div class="text-2xs text-base-content/60" data-listing-date>${listingDateParts[0]}<span class="whitespace-nowrap date-whole">${String.valueOf(row.listingDate())}</span><wbr>${listingDateParts[1]}</div>
-												@endif
-											</div>
-										</td>
-										<%-- 시세가 없는 종목은 현재가 0 원이다. 그대로 두면 "수익률 0.00%" 가 사실처럼 읽힌다(실측 2026-09-21:
-										     한 ETF가 이력 2 건인데 0.00%). 값이 없으면 '-' 로 적고 까닭을 함께 말한다. --%>
-										!{boolean priceKnown = row.currentPrice() != null && row.currentPrice().signum() > 0;}
-										!{boolean priceStale = priceKnown && MonthlyEtfViewSupport.priceStale(row.currentPriceDate(), LocalDate.now(ZoneId.of("Asia/Seoul")));}
-										<td class="align-top text-right">
-											<div class="space-y-1 tabular-nums">
-												@if(priceKnown)
-													<div class="amount-value">${StockFormatUtil.fullKrw(row.currentPrice(), 0)}</div>
-													@if(row.currentPriceDate() != null)
-														<div class="text-2xs ${priceStale ? "text-warning" : "text-base-content/60"}" data-price-date><span class="whitespace-nowrap date-whole">${row.currentPriceDate().toString()}</span>@if(priceStale) ${MessageUtil.getMessage("stock.monthly.etf.table.cell.price.stale")}@endif</div>
-													@endif
-												@else
-													<div class="text-base-content/60" data-price-missing>${MessageUtil.getMessage("stock.monthly.etf.table.cell.price.missing")}</div>
-												@endif
-											</div>
-										</td>
-										<%-- 최근 1 년 위험(사용자 결정 2026-09-22). 합산 수익률만 보면 "어떻게 벌었는지" 를 못 본다 -
-										     실측: 합산 +165% 인 종목이 그 사이 전고점에서 43.1% 빠졌다. 이력이 1 년을 못 덮으면 언제부터인지 적는다. --%>
-										<td class="align-top text-right">
-											@if(row.maxDrawdownPct() != null)
-												<div class="font-semibold ${row.maxDrawdownPct().signum() < 0 ? "text-loss" : "text-base-content/60"}" data-max-drawdown>${percentFormat.format(row.maxDrawdownPct())}%</div>
-												@if(row.riskFromDate() != null && riskPartial.test(row.riskFromDate()))
-													<div class="text-2xs text-base-content/60" data-risk-from>${riskFromParts[0]}<span class="whitespace-nowrap date-whole">${String.valueOf(row.riskFromDate())}</span><wbr>${riskFromParts[1]}</div>
-												@endif
-											@else
-												<div class="text-base-content/60" data-risk-missing>${MessageUtil.getMessage("stock.monthly.etf.table.cell.risk.unknown")}</div>
-											@endif
-										</td>
-										<td class="align-top text-right">
-											@if(row.volatilityPct() != null)
-												<div class="tabular-nums" data-volatility>${percentFormat.format(row.volatilityPct())}%</div>
-											@else
-												<div class="text-base-content/60">-</div>
-											@endif
-										</td>
 										<td class="align-top text-right max-lg:min-w-22">
 											<div class="space-y-1 tabular-nums">
 												@if(priceKnown)
@@ -604,6 +533,78 @@
 											@else
 												<div class="text-base-content/60">-</div>
 											@endif
+										</td>
+										<%-- 최근 1 년 위험(사용자 결정 2026-09-22). 합산 수익률만 보면 "어떻게 벌었는지" 를 못 본다 -
+										     실측: 합산 +165% 인 종목이 그 사이 전고점에서 43.1% 빠졌다. 이력이 1 년을 못 덮으면 언제부터인지 적는다. --%>
+										<td class="align-top text-right">
+											@if(row.maxDrawdownPct() != null)
+												<div class="font-semibold ${row.maxDrawdownPct().signum() < 0 ? "text-loss" : "text-base-content/60"}" data-max-drawdown>${percentFormat.format(row.maxDrawdownPct())}%</div>
+												@if(row.riskFromDate() != null && riskPartial.test(row.riskFromDate()))
+													<div class="text-2xs text-base-content/60" data-risk-from>${riskFromParts[0]}<span class="whitespace-nowrap date-whole">${String.valueOf(row.riskFromDate())}</span><wbr>${riskFromParts[1]}</div>
+												@endif
+											@else
+												<div class="text-base-content/60" data-risk-missing>${MessageUtil.getMessage("stock.monthly.etf.table.cell.risk.unknown")}</div>
+											@endif
+										</td>
+										<td class="align-top text-right">
+											@if(row.volatilityPct() != null)
+												<div class="tabular-nums" data-volatility>${percentFormat.format(row.volatilityPct())}%</div>
+											@else
+												<div class="text-base-content/60">-</div>
+											@endif
+										</td>
+										<td class="align-top text-right max-lg:min-w-28">
+											<div class="space-y-1 tabular-nums">
+												<div><span class="mr-1 text-2xs text-base-content/60">${averageLabel}</span><span class="amount-value">${StockFormatUtil.fullKrw(row.averageDividendPerShare1y(), 2)}</span></div>
+												<div class="text-base-content/80"><span class="mr-1 text-2xs text-base-content/60">${latestLabel}</span><span class="amount-value">${StockFormatUtil.fullKrw(row.latestDividendPerShare(), 2)}</span></div>
+												<%-- 분배금 추세(사용자 결정 2026-09-22): 최근 3 회 평균을 바로 위 1 년 평균과 견준다. 연배당 수익률은 1 년 평균으로
+												     내는 값이라 최근 삭감을 앞쪽 큰 분배금이 가려 준다 - 그 삭감이 여기서 드러난다(실측: 한 ETF -23.3%).
+												     이력이 여섯 회에 못 미치면 0% 대신 "이력 부족" 이라 적는다. 0 은 "안정적" 으로 읽혀 거짓이 된다.
+												     금액과 증감률은 두 줄로 놓는다(사용자 결정 2026-09-22). 한 줄로 두면 이 칸이 106 → 196px 로 벌어져
+												     1440px 넘침이 24 → 114px 가 됐다(실측). 두 줄이면 116px · 넘침 35px 이고 행만 20px 높아진다. --%>
+												<div class="2xl:whitespace-nowrap">
+													<span class="mr-1 text-2xs text-base-content/60">${trendLabel}</span>
+													@if(row.payoutTrendPct() != null && row.averageDividendPerShare3m() != null)
+														!{String trendBasis = StockViewSupport.msg("stock.monthly.etf.table.cell.trend.title", StockFormatUtil.fullKrw(row.averageDividendPerShare3m(), 2), StockFormatUtil.fullKrw(row.averageDividendPerShare1y(), 2));}
+														<span class="amount-value tooltip" data-tip="${trendBasis}">${StockFormatUtil.fullKrw(row.averageDividendPerShare3m(), 2)}</span>
+														<span class="block font-medium ${row.payoutTrendPct().signum() > 0 ? "text-profit" : (row.payoutTrendPct().signum() < 0 ? "text-loss" : "text-base-content/60")} tooltip" data-payout-trend data-tip="${trendBasis}">(${row.payoutTrendPct().signum() > 0 ? "+" : ""}${percentFormat.format(row.payoutTrendPct())}%)<span class="sr-only"> ${trendBasis}</span></span>
+													@else
+														<span class="text-base-content/60" data-payout-trend-missing>${trendUnknownLabel}</span>
+													@endif
+												</div>
+											</div>
+										</td>
+										<td class="align-top text-right max-lg:min-w-24">
+											<div class="space-y-1 tabular-nums">
+												@if(row.averageTaxableBaseRatio1y() == null)<div><span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span></div>@else<div>${percentFormat.format(row.averageTaxableBaseRatio1y())}%</div>@endif
+												<div class="text-base-content/60"><span class="mr-1 text-2xs">${MessageUtil.getMessage("stock.monthly.etf.table.cell.taxable.per.share")}</span>@if(row.averageTaxableBasePerShare1y() == null)<span class="text-base-content/60" data-taxable-unknown>${MessageUtil.getMessage("stock.monthly.taxable.unknown")}</span>@else<span class="amount-value">${StockFormatUtil.fullKrw(row.averageTaxableBasePerShare1y(), 2)}</span>@endif</div>
+											</div>
+										</td>
+										<%-- 총보수(연) · 상장일(2026-09-28). 운용사가 적은 자릿수 그대로(0.09% · 0.0795%) - 두 자리로 자르면 서로 다른 보수가 같아 보인다.
+										     모르면 0% 가 아니라 "미확인" 이다(0 은 보수 없음으로 읽힌다). --%>
+										<td class="align-top text-right print:portrait:hidden">
+											<div class="space-y-1 tabular-nums">
+												@if(row.totalExpenseRatioPct() != null)
+													<div data-expense-ratio>${expenseFormat.format(row.totalExpenseRatioPct())}%</div>
+												@else
+													<div class="text-base-content/60" data-expense-missing>${MessageUtil.getMessage("stock.monthly.etf.table.cell.expense.unknown")}</div>
+												@endif
+												@if(row.listingDate() != null)
+													<div class="text-2xs text-base-content/60" data-listing-date>${listingDateParts[0]}<span class="whitespace-nowrap date-whole">${String.valueOf(row.listingDate())}</span><wbr>${listingDateParts[1]}</div>
+												@endif
+											</div>
+										</td>
+										<td class="align-top text-right">
+											<div class="space-y-1 tabular-nums">
+												@if(priceKnown)
+													<div class="amount-value">${StockFormatUtil.fullKrw(row.currentPrice(), 0)}</div>
+													@if(row.currentPriceDate() != null)
+														<div class="text-2xs ${priceStale ? "text-warning" : "text-base-content/60"}" data-price-date><span class="whitespace-nowrap date-whole">${row.currentPriceDate().toString()}</span>@if(priceStale) ${MessageUtil.getMessage("stock.monthly.etf.table.cell.price.stale")}@endif</div>
+													@endif
+												@else
+													<div class="text-base-content/60" data-price-missing>${MessageUtil.getMessage("stock.monthly.etf.table.cell.price.missing")}</div>
+												@endif
+											</div>
 										</td>
 										<td class="align-top text-right print:portrait:hidden">
 											<div class="space-y-1 tabular-nums">
