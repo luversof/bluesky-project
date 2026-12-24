@@ -99,12 +99,29 @@ public class BookkeepingStatsViewController {
    * 분류별 한 종류(대분류). budgets 는 월별 · 지출 · 기준통화일 때만.
    *
    * @param prior 전년의 조각별 금액(연별은 빈 맵)
+   * @param gone 견주는 기간에만 있는 조각의 이름. 표에 한 줄로 넣어야 줄마다의 증감이 합계와 맞는다
    */
   public record KindView(
       CategoryKind kind,
       List<Slice> slices,
       Map<UUID, BigDecimal> prior,
-      StatsView.Budgets budgets) {
+      StatsView.Budgets budgets,
+      List<String> gone) {
+
+    public KindView(
+        CategoryKind kind,
+        List<Slice> slices,
+        Map<UUID, BigDecimal> prior,
+        StatsView.Budgets budgets) {
+      this(kind, slices, prior, budgets, List.of());
+    }
+
+    /** gone 의 견주는 기간 금액. */
+    public BigDecimal goneTotal() {
+      return slices.stream()
+          .map(s -> prior.getOrDefault(s.categoryId(), BigDecimal.ZERO))
+          .reduce(priorTotal(), BigDecimal::subtract);
+    }
 
     public BigDecimal priorTotal() {
       return prior.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -1120,17 +1137,25 @@ public class BookkeepingStatsViewController {
       StatsView.Budgets budgets) {
     var out = new ArrayList<KindView>();
     for (var k : List.of(CategoryKind.EXPENSE, CategoryKind.INCOME)) {
+      var slices =
+          StatsView.slices(StatsView.sumCategories(picked, slice), categories, display, k, null);
+      var before =
+          prior == null
+              ? List.<Slice>of()
+              : StatsView.slices(
+                  StatsView.sumCategories(picked, prior), categories, display, k, null);
+      var shown = new HashSet<UUID>();
+      slices.forEach(s -> shown.add(s.categoryId()));
       out.add(
           new KindView(
               k,
-              StatsView.slices(
-                  StatsView.sumCategories(picked, slice), categories, display, k, null),
-              prior == null
-                  ? Map.of()
-                  : StatsView.amounts(
-                      StatsView.slices(
-                          StatsView.sumCategories(picked, prior), categories, display, k, null)),
-              k == CategoryKind.EXPENSE ? budgets : null));
+              slices,
+              StatsView.amounts(before),
+              k == CategoryKind.EXPENSE ? budgets : null,
+              before.stream()
+                  .filter(s -> !shown.contains(s.categoryId()))
+                  .map(Slice::name)
+                  .toList()));
     }
     return List.copyOf(out);
   }

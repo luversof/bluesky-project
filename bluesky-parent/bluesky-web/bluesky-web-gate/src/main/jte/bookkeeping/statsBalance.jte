@@ -143,7 +143,7 @@
 						<table class="table data-table text-xs" aria-labelledby="bk-bal-kind">
 							<thead>
 								<tr>
-									<th scope="col" class="sticky left-0 bg-base-100">${BookkeepingView.msg("bookkeeping.settings.asset.kind")}</th>
+									<th scope="col" class="sticky left-0 z-1 bg-base-100">${BookkeepingView.msg("bookkeeping.settings.asset.kind")}</th>
 									@for(var p : points)
 										<th scope="col" class="text-right whitespace-nowrap">${yearUnit ? BookkeepingView.msg("bookkeeping.nav.yearOption", p.label()) : BookkeepingView.msg("bookkeeping.nav.monthOption", String.valueOf(p.month().getMonthValue()))}</th>
 									@endfor
@@ -152,7 +152,7 @@
 							<tbody>
 								@for(var k : page.kinds())
 									<tr>
-										<th scope="row" class="sticky left-0 bg-base-100 font-normal whitespace-nowrap">${BookkeepingView.msg("bookkeeping.assetKind." + k.name())}</th>
+										<th scope="row" class="sticky left-0 z-1 bg-base-100 font-normal whitespace-nowrap">${BookkeepingView.msg("bookkeeping.assetKind." + k.name())}</th>
 										@for(var p : points)
 											!{ var v = p.kinds().get(k); }
 											<td class="text-right whitespace-nowrap amount-value">

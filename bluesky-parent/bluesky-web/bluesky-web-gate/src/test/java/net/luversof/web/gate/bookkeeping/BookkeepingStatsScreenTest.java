@@ -379,8 +379,10 @@ class BookkeepingStatsScreenTest {
                         "KRW",
                         CategoryKind.EXPENSE,
                         null),
-                    Map.of(TAXI.id(), new BigDecimal("30000")),
-                    BUDGETS.times(11)),
+                    Map.of(
+                        TAXI.id(), new BigDecimal("30000"), new UUID(9, 9), new BigDecimal("7000")),
+                    BUDGETS.times(11),
+                    List.of("교육")),
                 new KindView(CategoryKind.INCOME, List.of(), Map.of(), null)),
             null);
     var rows =
@@ -444,6 +446,7 @@ class BookkeepingStatsScreenTest {
         .contains("그 외 1개");
     assertThat(html).contains("합계").contains("전년 ").doesNotContain("순수입");
     assertThat(html).contains("+100.0%", ">+30,000</span>"); // 택시 30,000 → 60,000(전년 대비)
+    assertThat(html).containsSubsequence("이번에 없음: 교육", "-100.0%", ">-7,000</span>");
     assertThat(html).contains(">예산</th>").contains("550,000"); // 식비 월 예산 50,000 × 11달
     assertThat(html).contains(">월</th>");
     assertThat(html).contains("month=2026-09"); // 달 막대 · 줄 → 그 달 내역

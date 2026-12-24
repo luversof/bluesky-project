@@ -55,6 +55,17 @@
 				@endif
 			</tr>
 		@endfor
+		@if(column.compareLabel() != null && !view.gone().isEmpty())
+			<tr>
+				<td class="min-w-24 break-keep wrap-anywhere text-base-content/70">${BookkeepingView.msg("bookkeeping.stats.gone", String.join(" · ", view.gone()))}</td>
+				<td class="text-right amount-value">${BookkeepingView.amount(BigDecimal.ZERO, cur)}</td>
+				<td></td>
+				@template.bookkeeping.fragments.changeCell(now = BigDecimal.ZERO, before = view.goneTotal(), currency = cur, upIsBad = expense)
+				@if(view.budgets() != null)
+					<td></td>
+				@endif
+			</tr>
+		@endif
 	`,
 	foot = @`
 		<tr>
