@@ -876,11 +876,8 @@ public class StockAssetGrowthHtmxController extends StockBaseHtmxController {
             ? msg("stock.label.period.all")
             : periodFrom + (periodTo.isEmpty() ? "" : " ~ " + periodTo);
 
-    // 화면에는 오름차순(오래된 것 위)으로 표시 — 조회/페이징은 그대로(1페이지=최신 묶음).
-    List<TradeResponse> displayTrades = new ArrayList<>(pagedTrades);
-    Collections.reverse(displayTrades);
     return new TradeHistoryData(
-        displayTrades,
+        pagedTrades,
         totalItems,
         currentPage,
         totalPages,

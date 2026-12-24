@@ -37,8 +37,8 @@
 	// 합계 줄에서 합계가 성립하지 않는 열(수량·기준 가격·기준일 원금·수익률)의 "-".
 	// 이 행에는 다른 까닭이 없어 낭독기가 하이픈 네 번만 듣게 된다.
 	String noTotalTitle = MessageUtil.getMessage("common.total.none");
-	String sortField = sort != null ? sort.split(",")[0] : "";
-	String sortDir = sort != null && sort.contains(",") ? sort.split(",")[1] : "";
+	String sortField = sort != null && !sort.isEmpty() ? sort.split(",")[0] : "payDate";
+	String sortDir = sort != null && !sort.isEmpty() ? (sort.contains(",") ? sort.split(",")[1] : "") : "desc";
 	DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 	// 기준 가격·기준일 원금이 비는 줄이 왜 비었는지 그 자리에서 말한다. 실측 2026-09-11(전체 기간 202건 중 5건):
 	// 한 종목 2건은 매매 기록 자체가 없고, 한 종목·한 종목·한 종목 3건은 결산배당인데 배당 기준일이 기록돼 있지 않아

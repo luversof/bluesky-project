@@ -430,13 +430,8 @@ public class StockTradeHtmxController extends StockBaseHtmxController {
     // 이 결정 뒤로 항상 '1 페이지 = 전체' 라 도달 불가였다(실측 2026-09-09: 폼·화면 어디서도 보내지 않고, 보내도 응답이 같았다).
     int totalItems = viewList.size();
 
-    // 화면에는 오름차순(오래된 것 위)으로 표시한다 - 기본 순서(거래일 최신순)를 뒤집기만 한다.
-    // 사용자가 컬럼 정렬을 명시한 경우(sort 존재)는 선택한 정렬을 그대로 보여준다.
-    List<TradeResponse> displayTradeList = new ArrayList<>(viewList);
-    if (sort == null || sort.isEmpty()) {
-      Collections.reverse(displayTradeList);
-    }
-    model.addAttribute("tradeList", displayTradeList);
+    // 기본은 거래일 최신순(사용자 결정 2026-12-24, 그 전에는 뒤집어 오래된 것부터 보였다).
+    model.addAttribute("tradeList", viewList);
     model.addAttribute("allTradeList", viewList);
     model.addAttribute("totalItems", totalItems);
     model.addAttribute("accountList", finalAccountList);
@@ -977,10 +972,8 @@ public class StockTradeHtmxController extends StockBaseHtmxController {
       finalStockItemListForActivity = stockItemList;
     }
 
-    // 화면에는 오름차순(오래된 것 위)으로 표시 — 조회는 그대로(날짜 desc).
-    List<Activity> displayActivities = new ArrayList<>(activities);
-    Collections.reverse(displayActivities);
-    model.addAttribute("activities", displayActivities);
+    // 날짜 최신순 그대로 보인다(사용자 결정 2026-12-24).
+    model.addAttribute("activities", activities);
     // 계좌 배지는 id 로 렌더하고 표시 이름은 이 맵에서 찾는다.
     model.addAttribute(
         "accountNames",

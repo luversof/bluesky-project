@@ -27,7 +27,7 @@
 		@template._components.emptyState(message = MessageUtil.getMessage(emptyKey), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
 	@else
 		@template._components.ui.tableCard(label = MessageUtil.getMessage("stock.page.dividend.title"), cssClass = "", bodyClass = "p-0 gap-0", scrollClass = "overflow-x-auto table-head-sticky-xl", tableClass = "table data-table w-full table-pin-rows pin-top-nav", sortable = true, head = @`
-						<th scope="col">${MessageUtil.getMessage("common.label.date")}</th>
+						<th scope="col" aria-sort="descending" data-sort-dir="desc">${MessageUtil.getMessage("common.label.date")}</th>
 						@if(stockNameById != null)
 							<th scope="col">${MessageUtil.getMessage("stock.account.detail.col.stock")}</th>
 						@endif

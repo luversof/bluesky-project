@@ -220,3 +220,11 @@ test("날짜 열은 처음 누르면 최근부터 - 목록이 오래된 것부�
 	t.sortTable(table, table.headRow.children[0]);
 	assert.deepEqual(table.first(), ["2026-07-08", "2024-05-06", "2020-01-02"]);
 });
+
+test("서버가 최신순으로 세운 날짜 열은 처음 누르면 오래된 것부터", () => {
+	const table = fakeTable("매매", ["날짜"], [["2026-07-08"], ["2024-05-06"], ["2020-01-02"]]);
+	const th = table.headRow.children[0];
+	th.setAttribute("data-sort-dir", "desc");
+	t.sortTable(table, th);
+	assert.deepEqual(table.first(), ["2020-01-02", "2024-05-06", "2026-07-08"]);
+});

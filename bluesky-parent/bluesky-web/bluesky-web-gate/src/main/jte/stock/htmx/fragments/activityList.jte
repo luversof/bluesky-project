@@ -535,7 +535,7 @@
 					<table class="table data-table w-full table-pin-rows pin-top-nav" data-activity-list-table data-sortable aria-label="${listTabLabel}">
 						<thead>
 							<tr>
-								<th scope="col">${dateLabel}</th>
+								<th scope="col" aria-sort="descending" data-sort-dir="desc">${dateLabel}</th>
 								<th scope="col" class="hidden sm:table-cell">${typeLabel}</th>
 								<th scope="col">${stockNameLabel}</th>
 								<th scope="col" class="hidden sm:table-cell">${detailLabel}</th>

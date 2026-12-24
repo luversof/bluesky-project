@@ -37,7 +37,9 @@
 			arrow = document.createElement("span");
 			arrow.className = "sort-arrow";
 			arrow.setAttribute("aria-hidden", "true");
-			arrow.textContent = "\u00a0↕";
+			// 서버가 이미 세워 둔 열(data-sort-dir)은 처음부터 그 방향을 보인다.
+			var given = th.getAttribute("data-sort-dir");
+			arrow.textContent = given === "asc" ? "\u00a0▲" : given === "desc" ? "\u00a0▼" : "\u00a0↕";
 			(th.querySelector(".th-label") || th).appendChild(arrow);
 		}
 		return arrow;
@@ -207,11 +209,11 @@
 		if (!memos.length) return;
 		document.querySelectorAll("table[data-sortable]").forEach(function (table: any) {
 			memos.forEach(function (memo) {
-				if (table.getAttribute("aria-label") !== memo.table || table.querySelector("th[data-sort-dir]")) return;
+				if (table.getAttribute("aria-label") !== memo.table) return;
 				var th: any = Array.from(table.querySelectorAll("thead th")).find(function (h: any) {
 					return headerLabel(h) === memo.column;
 				});
-				if (!th) return;
+				if (!th || th.getAttribute("data-sort-dir") === memo.dir) return;
 				sortTable(table, th);
 				if (th.getAttribute("data-sort-dir") !== memo.dir) sortTable(table, th);
 			});

@@ -35,8 +35,8 @@
 @param String sellLabel
 
 !{
-	String sortField = sort != null ? sort.split(",")[0] : "";
-	String sortDir = sort != null && sort.contains(",") ? sort.split(",")[1] : "";
+	String sortField = sort != null && !sort.isEmpty() ? sort.split(",")[0] : "tradeDate";
+	String sortDir = sort != null && !sort.isEmpty() ? (sort.contains(",") ? sort.split(",")[1] : "") : "desc";
 	DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 	String detailListLabel = MessageUtil.getMessage("stock.trade.label.detail.list");
 	// 0 원과 "해당 없음" 을 숫자 0 으로 적으면 잰 값처럼 읽힌다. 같은 화면의 기간 쪼갬 표와 연도별 세금 · 비용 표는

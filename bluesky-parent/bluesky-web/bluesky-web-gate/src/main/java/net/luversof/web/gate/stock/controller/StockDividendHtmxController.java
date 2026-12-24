@@ -11,7 +11,6 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.BitSet;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -468,12 +467,8 @@ public class StockDividendHtmxController extends StockBaseHtmxController {
       }
     }
 
-    // 화면에는 오름차순(오래된 것 위)으로 표시한다 - 기본 순서(지급일 최신순)를 뒤집기만 한다(명시 정렬 시 제외).
-    List<DividendView> displayDividendList = new ArrayList<>(viewList);
-    if (sort == null || sort.isEmpty()) {
-      Collections.reverse(displayDividendList);
-    }
-    model.addAttribute("dividendList", displayDividendList);
+    // 기본은 지급일 최신순(사용자 결정 2026-12-24, 그 전에는 뒤집어 오래된 것부터 보였다).
+    model.addAttribute("dividendList", viewList);
     model.addAttribute("allDividendList", viewList);
     // 기간이 달력 한 달이면 그 달 지급을 날짜에 놓은 달력을 함께 그린다 - 옛 '배당 캘린더' 탭을 실수령 배당에 통합했다
     // (사용자 결정 2026-09-17). 이 목록(viewList)은 이미 계좌 · 종목 · 태그 필터를 거쳤으므로 달력도 필터를 따른다.

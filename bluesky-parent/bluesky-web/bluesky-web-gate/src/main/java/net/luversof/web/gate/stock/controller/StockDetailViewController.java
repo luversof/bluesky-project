@@ -466,7 +466,7 @@ public class StockDetailViewController {
             ? holdingCost.divide(BigDecimal.valueOf(holdingQuantity), 0, RoundingMode.HALF_UP)
             : BigDecimal.ZERO;
 
-    // 매매 · 배당 내역 (이 종목, 기간 적용) - 날짜 순, 오래된 것부터(tradesByDate 참고)
+    // 매매 · 배당 내역 (이 종목, 기간 적용) - 날짜 순, 최신부터(tradesByDate 참고)
     List<TradeResponse> trades = tradesByDate(StockAsyncSupport.join(tradesFuture));
     List<DividendResponse> dividends = dividendsByPayDate(StockAsyncSupport.join(dividendsFuture));
     BigDecimal totalDividend = netDividendTotal(dividends);
@@ -782,7 +782,7 @@ public class StockDetailViewController {
     // 자산현황·포트폴리오가 이미 기본값을 쓰므로 그쪽에 맞춘다.
     BigDecimal evaluationProfit = sumTradeProfit(enriched, TradeProfit::evaluationProfit);
 
-    // 매매 · 배당 내역 (이 계좌, 기간 적용) - 날짜 순, 오래된 것부터(tradesByDate 참고)
+    // 매매 · 배당 내역 (이 계좌, 기간 적용) - 날짜 순, 최신부터(tradesByDate 참고)
     List<TradeResponse> trades = tradesByDate(StockAsyncSupport.join(accTradesFuture));
     List<DividendResponse> dividends =
         dividendsByPayDate(StockAsyncSupport.join(accDividendsFuture));
@@ -872,9 +872,8 @@ public class StockDetailViewController {
   }
 
   /**
-   * 상세 화면(종목 · 계좌)의 매매 내역 - 없으면 빈 목록, 거래일 순(오래된 것부터, 날짜가 없는 줄은 뒤). 표도 이 순서로 그린다. 2026-10-22 까지 두
-   * 핸들러가 한 벌씩 들고 있었고 주석은 '최신순' 이라 적혀 있었지만 정렬은 늘 오름차순이었다. 매매 · 배당 · 활동 목록과 같은 "오래된 것 위"
-   * 규칙이다(2026-10-28 최신순으로 바꿨다가 그 규칙과 갈려 되돌림).
+   * 상세 화면(종목 · 계좌)의 매매 내역 - 없으면 빈 목록, 거래일 순(최신부터, 날짜가 없는 줄은 뒤). 표도 이 순서로 그린다. 매매 · 배당 · 활동 목록과 같은
+   * 규칙이다(사용자 결정 2026-12-24, 그 전에는 모두 오래된 것부터였다).
    */
   static List<TradeResponse> tradesByDate(List<TradeResponse> trades) {
     return trades == null
@@ -882,18 +881,18 @@ public class StockDetailViewController {
         : trades.stream()
             .sorted(
                 Comparator.comparing(
-                    TradeResponse::tradeDate, Comparator.nullsLast(Comparator.naturalOrder())))
+                    TradeResponse::tradeDate, Comparator.nullsLast(Comparator.reverseOrder())))
             .toList();
   }
 
-  /** 상세 화면의 배당 내역 - 없으면 빈 목록, 지급일 순(오래된 것부터, 날짜가 없는 줄은 뒤). */
+  /** 상세 화면의 배당 내역 - 없으면 빈 목록, 지급일 순(최신부터, 날짜가 없는 줄은 뒤). */
   static List<DividendResponse> dividendsByPayDate(List<DividendResponse> dividends) {
     return dividends == null
         ? List.of()
         : dividends.stream()
             .sorted(
                 Comparator.comparing(
-                    DividendResponse::payDate, Comparator.nullsLast(Comparator.naturalOrder())))
+                    DividendResponse::payDate, Comparator.nullsLast(Comparator.reverseOrder())))
             .toList();
   }
 
