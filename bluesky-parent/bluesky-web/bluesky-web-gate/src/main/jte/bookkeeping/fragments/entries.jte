@@ -1,3 +1,4 @@
+@import java.util.List
 @import net.luversof.web.gate.bookkeeping.constant.EntryType
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.RecurringView
@@ -36,17 +37,22 @@
 					!{ var r = d.recurring(); }
 					!{ String currency = BookkeepingView.assetCurrency(page.assetsById(), r.assetId()); }
 					!{ String sign = r.amount().signum() == 0 ? "" : r.type() == EntryType.INCOME ? "+" : r.type() == EntryType.EXPENSE ? "-" : ""; }
-					<li class="flex items-center gap-3 px-3 py-2 text-base-content/70">
+					<li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-base-content/70">
 						<span class="badge badge-sm badge-outline shrink-0">${BookkeepingView.msg("bookkeeping.recurring.planned")}</span>
-						<span class="min-w-0 flex-1 truncate text-sm">${RecurringView.title(r, page.assetsById(), page.categoriesById())}</span>
+						<span class="min-w-32 flex-1 truncate text-sm">${RecurringView.title(r, page.assetsById(), page.categoriesById())}</span>
 						<span class="shrink-0 text-sm font-semibold amount-value">${sign}${BookkeepingView.amount(r.amount(), currency, page.book().baseCurrency())}</span>
-						<form method="post" action="/bookkeeping/${book.id().toString()}/recurrings/${r.id().toString()}/confirm">
-							<input type="hidden" name="date" value="${d.date().toString()}" />
-							@for(int i = 0; i + 1 < page.back().length; i += 2)
-								<input type="hidden" name="${page.back()[i]}" value="${page.back()[i + 1]}" />
+						<span class="ml-auto flex shrink-0 gap-2">
+							@for(var action : List.of("confirm", "skip"))
+								!{ boolean skip = action.equals("skip"); }
+								<form method="post" action="/bookkeeping/${book.id().toString()}/recurrings/${r.id().toString()}/${action}" data-confirm="${skip ? BookkeepingView.msg("bookkeeping.recurring.skip.ask", d.date().toString()) : null}">
+									<input type="hidden" name="date" value="${d.date().toString()}" />
+									@for(int i = 0; i + 1 < page.back().length; i += 2)
+										<input type="hidden" name="${page.back()[i]}" value="${page.back()[i + 1]}" />
+									@endfor
+									<button type="submit" class="btn btn-xs ${skip ? "btn-ghost" : "btn-primary"}">${BookkeepingView.msg("bookkeeping.recurring." + action)}</button>
+								</form>
 							@endfor
-							<button type="submit" class="btn btn-xs btn-primary">${BookkeepingView.msg("bookkeeping.recurring.confirm")}</button>
-						</form>
+						</span>
 					</li>
 				@endfor
 				@for(var e : page.entriesOn(date))

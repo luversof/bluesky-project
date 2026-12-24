@@ -159,15 +159,7 @@ public class RecurringService {
   @Transactional(transactionManager = "bookkeepingTransactionManager")
   public Entry confirm(UUID bookId, UUID userId, UUID recurringId, LocalDate date) {
     bookAccess.requireMember(bookId, userId);
-    var r = find(bookId, recurringId);
-    if (date == null || !RecurringRules.isOccurrence(r, date)) {
-      throw BookkeepingErrorCode.NOT_RECURRING_OCCURRENCE.exception();
-    }
-    if (recurringDoneRepository
-        .findKeys(bookId, date, date)
-        .contains(RecurringDoneRepository.key(r.id(), date))) {
-      throw BookkeepingErrorCode.RECURRING_ALREADY_DONE.exception();
-    }
+    var r = openOccurrence(bookId, recurringId, date);
     var entry =
         entryService.create(
             bookId,
@@ -189,13 +181,39 @@ public class RecurringService {
                     r.startDate(),
                     r.endDate()),
                 date));
+    markDone(r.id(), date, entry.id());
+    return entry;
+  }
+
+  /** 그 회차를 내역 없이 끝낸다(안 나간 달, 손으로 이미 적은 달). 오류는 confirm 과 같다. */
+  @Transactional(transactionManager = "bookkeepingTransactionManager")
+  public void skip(UUID bookId, UUID userId, UUID recurringId, LocalDate date) {
+    bookAccess.requireMember(bookId, userId);
+    var r = openOccurrence(bookId, recurringId, date);
+    markDone(r.id(), date, RecurringDoneRepository.SKIPPED);
+  }
+
+  /** 아직 넣지도 건너뛰지도 않은 회차의 틀. */
+  private BookRecurring openOccurrence(UUID bookId, UUID recurringId, LocalDate date) {
+    var r = find(bookId, recurringId);
+    if (date == null || !RecurringRules.isOccurrence(r, date)) {
+      throw BookkeepingErrorCode.NOT_RECURRING_OCCURRENCE.exception();
+    }
+    if (recurringDoneRepository
+        .findKeys(bookId, date, date)
+        .contains(RecurringDoneRepository.key(r.id(), date))) {
+      throw BookkeepingErrorCode.RECURRING_ALREADY_DONE.exception();
+    }
+    return r;
+  }
+
+  private void markDone(UUID recurringId, LocalDate date, UUID entryId) {
     try {
-      recurringDoneRepository.insert(r.id(), date, entry.id());
+      recurringDoneRepository.insert(recurringId, date, entryId);
     } catch (DuplicateKeyException e) {
       // 같은 회차를 동시에 두 번 - 트랜잭션이 되돌리며 방금 넣은 내역도 사라진다
       throw BookkeepingErrorCode.RECURRING_ALREADY_DONE.exception();
     }
-    return entry;
   }
 
   private BookRecurring find(UUID bookId, UUID recurringId) {

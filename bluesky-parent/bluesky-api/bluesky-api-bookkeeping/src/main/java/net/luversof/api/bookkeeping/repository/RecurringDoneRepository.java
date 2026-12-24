@@ -13,13 +13,16 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class RecurringDoneRepository {
 
+  /** 건너뛴 회차의 entry_id(가리키는 내역이 없다). */
+  public static final UUID SKIPPED = new UUID(0, 0);
+
   private final JdbcClient jdbcClient;
 
   public RecurringDoneRepository(@Qualifier("bookkeepingJdbcClient") JdbcClient jdbcClient) {
     this.jdbcClient = jdbcClient;
   }
 
-  /** 이 가계부에서 기간 안에 넣은 회차. 값은 key(recurringId, date). */
+  /** 이 가계부에서 기간 안에 넣었거나 건너뛴 회차. 값은 key(recurringId, date). */
   public Set<String> findKeys(UUID bookId, LocalDate from, LocalDate to) {
     return new HashSet<>(
         jdbcClient

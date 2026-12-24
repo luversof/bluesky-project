@@ -1096,6 +1096,19 @@ class BookkeepingDbTest {
         () -> recurringService.confirm(book.id(), owner, monthly.id(), LocalDate.of(2026, 2, 27)),
         BookkeepingErrorCode.NOT_RECURRING_OCCURRENCE);
 
+    // 건너뛰면 내역 없이 그 회차만 빠지고, 다시 넣거나 건너뛸 수 없다
+    var april = LocalDate.of(2026, 4, 30);
+    recurringService.skip(book.id(), owner, monthly.id(), april);
+    assertThat(recurringService.due(book.id(), owner, april, LocalDate.of(2026, 5, 31)))
+        .extracting(d -> d.date().toString())
+        .containsExactly("2026-05-31");
+    assertError(
+        () -> recurringService.confirm(book.id(), owner, monthly.id(), april),
+        BookkeepingErrorCode.RECURRING_ALREADY_DONE);
+    assertError(
+        () -> recurringService.skip(book.id(), owner, monthly.id(), april),
+        BookkeepingErrorCode.RECURRING_ALREADY_DONE);
+
     // 넣은 내역을 지우면 그 회차가 다시 보인다
     entryService.delete(book.id(), owner, entry.id());
     assertThat(

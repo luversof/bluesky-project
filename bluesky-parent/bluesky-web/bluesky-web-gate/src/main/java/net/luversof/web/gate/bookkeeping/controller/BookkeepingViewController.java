@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -1383,9 +1384,36 @@ public class BookkeepingViewController {
       Back back,
       HttpServletResponse response,
       Model model) {
+    return recurringOccurrence(
+        bookId,
+        userId -> recurringClient.confirm(bookId, recurringId, userId, date),
+        back,
+        response,
+        model);
+  }
+
+  /** 반복 회차 하나를 내역 없이 건너뛴다. */
+  @PostMapping("/{bookId}/recurrings/{recurringId}/skip")
+  public String skipRecurring(
+      @PathVariable UUID bookId,
+      @PathVariable UUID recurringId,
+      @RequestParam String date,
+      Back back,
+      HttpServletResponse response,
+      Model model) {
+    return recurringOccurrence(
+        bookId,
+        userId -> recurringClient.skip(bookId, recurringId, userId, date),
+        back,
+        response,
+        model);
+  }
+
+  private String recurringOccurrence(
+      UUID bookId, Consumer<UUID> action, Back back, HttpServletResponse response, Model model) {
     var userId = UserUtil.requireUserId();
     try {
-      recurringClient.confirm(bookId, recurringId, userId, date);
+      action.accept(userId);
     } catch (BlueskyException e) {
       failed(e, response, model);
       return monthView(bookId, userId, back.query(), null, response, model);
