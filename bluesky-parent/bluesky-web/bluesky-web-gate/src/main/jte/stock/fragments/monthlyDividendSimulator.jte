@@ -488,7 +488,7 @@
 								 data-total-expected-monthly-dividend="${totalExpectedMonthlyDividend.toPlainString()}"
 								 data-total-current-market-value="${totalCurrentMarketValue.toPlainString()}"
 								 aria-live="polite">
-								<div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+								<div class="flex flex-wrap items-center justify-between gap-2">
 									<div class="flex flex-wrap items-center gap-2">
 										<h3 class="text-sm font-semibold">${selectionSummaryLabel}</h3>
 										<span class="badge badge-primary badge-outline badge-sm" data-monthly-selection-count>${selectionSummaryLabel}</span>

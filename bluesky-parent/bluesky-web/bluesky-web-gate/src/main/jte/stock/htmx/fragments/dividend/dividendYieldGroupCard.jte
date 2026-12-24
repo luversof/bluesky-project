@@ -130,7 +130,7 @@
 							 data-weight-label="${dividendYieldSelectionWeightLabel}"
 							 data-basis-label="${yieldOnBasisAverageCostLabel}"
 							 aria-live="polite">
-							<div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+							<div class="flex flex-wrap items-center justify-between gap-2">
 								<div class="flex flex-wrap items-center gap-2">
 									<h3 class="text-sm font-semibold">${selectionSummaryLabel}</h3>
 									<span class="badge badge-outline badge-sm ${badgeToneClass}" data-dividend-yield-selection-count>${selectionSummaryLabel}</span>
@@ -138,7 +138,7 @@
 								</div>
 								<button type="button" class="btn btn-xs self-start btn-outline" data-dividend-yield-selection-clear>${dividendYieldSelectionClearLabel}</button>
 							</div>
-							<div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+							<div class="selection-grid">
 								<div class="rounded-box bg-base-100/80 px-3 py-2">
 									<div class="text-xs text-base-content/60">${grossAmountLabel}</div>
 									<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-yield-selection-gross>0</div>

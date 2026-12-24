@@ -995,6 +995,10 @@ header.navbar *, .page-section-nav * { scroll-margin-top: calc(-1 * var(--sticky
    펴는 0.25s 동안은 hidden 그대로(내용이 넘쳐 보이지 않게), 끝나면 common.ts 가 is-settled 를 달아 visible.
    접으면 is-open 이 빠져 곧바로 hidden 으로 돌아간다. */
 .selection-reveal.is-open.is-settled > * { overflow: visible; }
+/* 알약을 눌러 올라올 때 붙어 있는 구역 제목 뒤로 합산 칸 머리가 숨지 않게 한다. */
+.selection-reveal { scroll-margin-top: 2.5rem; }
+/* 합산 칸의 값 상자들. 억 단위 금액이 한 줄에 드는 폭을 지키고, 휴대폰 폭에서는 두 칸씩 놓는다. */
+.selection-grid { margin-top: 0.75rem; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(9.25rem, 100%), 1fr)); }
 /* 합산 칸이 화면 위로 넘어가 있을 때 뜨는 알약(common.ts placeSelectionPill). 하단 dock(lg 미만) 위에 놓는다. */
 .selection-pill {
 	position: fixed;

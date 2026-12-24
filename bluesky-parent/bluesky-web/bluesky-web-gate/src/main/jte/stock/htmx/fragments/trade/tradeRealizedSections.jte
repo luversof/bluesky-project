@@ -71,14 +71,14 @@
 			 data-count-template="${selectionCountTemplate}"
 			 data-rate-none="${rateNoneLabel}"
 			 aria-live="polite">
-			<div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+			<div class="flex flex-wrap items-center justify-between gap-2">
 				<div class="flex flex-wrap items-center gap-2">
 					<h3 class="text-sm font-semibold">${accountSelectionSummaryLabel}</h3>
 					<span class="badge badge-info badge-outline badge-sm" data-trade-realized-selection-count></span>
 				</div>
 				<button type="button" class="btn btn-xs self-start btn-outline" data-trade-realized-clear>${selectionClearLabel}</button>
 			</div>
-			<div class="mt-3 grid gap-3 sm:grid-cols-4">
+			<div class="selection-grid">
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${soldCostLabel}</div>
 					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-sold-cost>0</div>
@@ -168,14 +168,14 @@
 			 data-count-template="${selectionCountTemplate}"
 			 data-rate-none="${rateNoneLabel}"
 			 aria-live="polite">
-			<div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+			<div class="flex flex-wrap items-center justify-between gap-2">
 				<div class="flex flex-wrap items-center gap-2">
 					<h3 class="text-sm font-semibold">${selectionSummaryLabel}</h3>
 					<span class="badge badge-info badge-outline badge-sm" data-trade-realized-selection-count></span>
 				</div>
 				<button type="button" class="btn btn-xs self-start btn-outline" data-trade-realized-clear>${selectionClearLabel}</button>
 			</div>
-			<div class="mt-3 grid gap-3 sm:grid-cols-4">
+			<div class="selection-grid">
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${soldCostLabel}</div>
 					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-sold-cost>0</div>

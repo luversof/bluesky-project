@@ -153,14 +153,14 @@
 					 data-count-template="${accountSelectionCountTemplate}"
 					 data-total-evaluation-amount="${totalEvaluationAmount != null ? totalEvaluationAmount.toPlainString() : BigDecimal.ZERO.toPlainString()}"
 					 aria-live="polite">
-					<div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex flex-wrap items-center gap-2">
 							<h3 class="text-sm font-semibold">${accountSelectionSummaryLabel}</h3>
 							<span class="badge badge-outline badge-sm" data-account-selection-count>${accountSelectionSummaryLabel}</span>
 						</div>
 						<button type="button" class="btn btn-xs self-start btn-outline" data-account-selection-clear>${stockSelectionClearLabel}</button>
 					</div>
-					<div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+					<div class="selection-grid">
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${buyAmountLabel}</div>
 							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-buy-amount>0</div>
@@ -435,14 +435,14 @@
 					 data-count-template="${stockSelectionCountTemplate}"
 					 data-total-evaluation-amount="${totalEvaluationAmount != null ? totalEvaluationAmount.toPlainString() : BigDecimal.ZERO.toPlainString()}"
 					 aria-live="polite">
-					<div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex flex-wrap items-center gap-2">
 							<h3 class="text-sm font-semibold">${stockSelectionSummaryLabel}</h3>
 							<span class="badge badge-info badge-outline badge-sm" data-selection-count>${stockSelectionSummaryLabel}</span>
 						</div>
 						<button type="button" class="btn btn-xs self-start btn-outline" data-selection-clear>${stockSelectionClearLabel}</button>
 					</div>
-					<div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+					<div class="selection-grid">
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${buyAmountLabel}</div>
 							<div class="mt-1 tabular-nums font-semibold amount-value" data-selection-buy-amount>0</div>
