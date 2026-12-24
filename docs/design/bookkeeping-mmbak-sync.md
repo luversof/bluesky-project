@@ -129,7 +129,7 @@
 ## gate 화면
 
 - `/bookkeeping/{bookId}/import/mmbak`. 기존 CSV 가져오기 화면 옆에 둔다.
-- 한 폼에 파일 입력과 버튼 두 개. htmx 로 "미리보기" 는 `dryRun=true`, "반영" 은 `dryRun=false` 로 같은 파일을 보내고 결과 영역만 바꾼다. 파일 입력이 선택된 채 남으므로 gate 는 파일을 보관하지 않는다. "반영" 은 확인 창(`hx-confirm`)을 거친다.
+- 위에서 아래로: 파일 입력 → "미리보기"(`dryRun=true`) → 결과 → 결과 끝의 "반영"(`dryRun=false`, 2026-12-24 부터). 둘 다 htmx 로 같은 파일을 보내고 결과 영역만 바꾼다. 파일을 바꾸면 앞 결과를 지운다. 파일 입력이 선택된 채 남으므로 gate 는 파일을 보관하지 않는다. "반영" 은 확인 창(`hx-confirm`)을 거친다.
 - 결과 조각은 오류도 200 으로 낸다(htmx 는 4xx 응답을 바꿔 넣지 않는다). 5xx 는 그대로 던진다.
 - gate 는 받은 파일을 HttpExchange 클라이언트(`@RequestPart`)로 api 에 넘긴다.
 - 문구는 `bookkeepingUiMessage` 에 둔다. 공통 UI 는 `_components/ui/` 를 쓴다.

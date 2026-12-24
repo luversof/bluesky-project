@@ -195,6 +195,10 @@ class BookkeepingCsvImportTest {
     assertThat(html)
         .contains("action=\"/bookkeeping/" + BookkeepingScreenTest.BOOK + "/import/confirm\"");
     assertThat(html).contains("1건 넣기");
+    // 올리기 → 미리보기 → 넣기가 이어지고, 내보내기는 그 뒤
+    assertThat(html)
+        .containsSubsequence(
+            "bk-import-upload", "bk-import-preview", "/import/confirm", "/export.csv");
 
     var bad = good + "2026-11-02,,지출,없는분류,,현금,,1000,,KRW,,\r\n";
     var badHtml =

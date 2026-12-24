@@ -36,14 +36,14 @@ class BookkeepingMmbakTest {
   }
 
   @Test
-  void pagePostsBothButtonsToTheSameUrlWithDryRun() {
+  void pageOffersOnlyThePreviewBeforeAResult() {
     var html = render("bookkeeping/mmbak.jte", Map.of("book", BookkeepingScreenTest.book()));
     var url = "hx-post=\"/bookkeeping/" + BOOK + "/import/mmbak\"";
     assertThat(html)
         .contains("hx-encoding=\"multipart/form-data\"")
         .contains("name=\"file\"")
         .contains(url + " hx-vals='{\"dryRun\": \"true\"}'")
-        .contains(url + " hx-vals='{\"dryRun\": \"false\"}' hx-confirm=")
+        .doesNotContain("\"dryRun\": \"false\"")
         .contains("id=\"bk-mmbak-result\"");
   }
 
@@ -70,6 +70,8 @@ class BookkeepingMmbakTest {
     assertThat(html)
         .contains(BookkeepingView.msg("bookkeeping.mmbak.previewDone"))
         .doesNotContain(BookkeepingView.msg("bookkeeping.mmbak.applied"))
+        .containsSubsequence("</table>", "\"dryRun\": \"false\"", "hx-confirm=")
+        .contains("hx-include=\"#bk-mmbak-form\"")
         .contains("시험 간식 · 과자 · 현금")
         .contains(BookkeepingView.msg("bookkeeping.field.amount") + ": 1,500 → 1,800")
         .contains(BookkeepingView.msg("bookkeeping.import.more", 22))
@@ -107,6 +109,7 @@ class BookkeepingMmbakTest {
     assertThat(applied)
         .contains(BookkeepingView.msg("bookkeeping.mmbak.applied"))
         .contains("href=\"/bookkeeping/" + BOOK + "\"")
+        .doesNotContain("\"dryRun\"")
         .doesNotContain(BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", "1", "25"));
 
     var error =

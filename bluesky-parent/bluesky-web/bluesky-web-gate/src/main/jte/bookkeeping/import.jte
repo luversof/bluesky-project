@@ -41,25 +41,8 @@
 				</form>
 			</section>`)
 
-			<%-- 데이터 묶음(가져오기 · 동기화 · 내보내기, docs/design/bookkeeping-ui-v3.md): 설정의 데이터 탭 --%>
-			!{ var today = java.time.LocalDate.now(); }
-			@template._components.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-import-export">
-				<h2 id="bk-import-export" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.export.title")}</h2>
-				<form method="get" action="/bookkeeping/${book.id().toString()}/export.csv" class="flex flex-wrap items-end gap-3">
-					<label class="form-control">
-						<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.export.from")}</span>
-						<input type="date" name="from" value="${today.withDayOfYear(1).toString()}" required class="input input-sm input-bordered" />
-					</label>
-					<label class="form-control">
-						<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.export.to")}</span>
-						<input type="date" name="to" value="${today.toString()}" required class="input input-sm input-bordered" />
-					</label>
-					<button type="submit" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.export.submit")}</button>
-				</form>
-			</section>`)
-
 			@if(result != null)
-				<section aria-labelledby="bk-import-preview">
+				<section aria-labelledby="bk-import-preview" class="mb-6">
 					<h2 id="bk-import-preview" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.import.previewTitle")}</h2>
 					@if(result.fileError() != null)
 						@template._components.alert(message = result.fileError())
@@ -92,6 +75,23 @@
 					@endif
 				</section>
 			@endif
+
+			<%-- 데이터 묶음(가져오기 · 동기화 · 내보내기, docs/design/bookkeeping-ui-v3.md): 설정의 데이터 탭 --%>
+			!{ var today = java.time.LocalDate.now(); }
+			@template._components.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-import-export">
+				<h2 id="bk-import-export" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.export.title")}</h2>
+				<form method="get" action="/bookkeeping/${book.id().toString()}/export.csv" class="flex flex-wrap items-end gap-3">
+					<label class="form-control">
+						<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.export.from")}</span>
+						<input type="date" name="from" value="${today.withDayOfYear(1).toString()}" required class="input input-sm input-bordered" />
+					</label>
+					<label class="form-control">
+						<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.export.to")}</span>
+						<input type="date" name="to" value="${today.toString()}" required class="input input-sm input-bordered" />
+					</label>
+					<button type="submit" class="btn btn-sm">${BookkeepingView.msg("bookkeeping.export.submit")}</button>
+				</form>
+			</section>`)
 		</div>
 	`
 )

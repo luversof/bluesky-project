@@ -70,4 +70,8 @@
 			<p class="mt-2 text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.import.more", more)}</p>
 		@endif
 	@endif
+	@if(r.dryRun())
+		<%-- 결과를 본 뒤 반영한다. 파일은 서버에 없으므로 올리기 폼의 파일을 다시 보낸다 --%>
+		<button type="button" class="btn btn-primary mt-4" hx-post="/bookkeeping/${result.bookId().toString()}/import/mmbak" hx-include="#bk-mmbak-form" hx-encoding="multipart/form-data" hx-target="#bk-mmbak-result" hx-swap="innerHTML show:#bk-mmbak-result:top" hx-disabled-elt="this" hx-vals='{"dryRun": "false"}' hx-confirm="${BookkeepingView.msg("bookkeeping.mmbak.applyConfirm")}">${BookkeepingView.msg("bookkeeping.mmbak.apply")}</button>
+	@endif
 @endif
