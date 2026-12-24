@@ -66,7 +66,15 @@ public final class EtfCheckSupport {
       Standing market,
       Standing peers,
       List<Reason> reasons,
-      Verdict verdict) {}
+      Verdict verdict) {
+
+    /** 산 날마다 같은 금액으로 코스피200을 샀을 때보다 더 번 금액. 가지지 않았거나 지수 시세보다 먼저 샀으면 null. */
+    public BigDecimal sinceBuy() {
+      return item == null || item.money() == null || item.money().indexValue() == null
+          ? null
+          : item.money().gap();
+    }
+  }
 
   private EtfCheckSupport() {}
 

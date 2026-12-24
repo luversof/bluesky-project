@@ -146,6 +146,11 @@ class IndexComparisonWithoutDividendsTest {
     assertThat(with.get(0).kind()).isEqualTo(first.kind());
     assertThat(with.get(0).totalReturnPct()).isEqualByComparingTo("10");
     assertThat(without.get(0).totalReturnPct()).isEqualByComparingTo("-1");
+    // 1 월에 10,000 원, 2 월에 배당 500 원을 뺀다(그날 시세가 없으면 앞날 90 원으로)
+    assertThat(service.compare(userId, true).alternatives().get(0).values().get(etf.getId()))
+        .isEqualByComparingTo("10450");
+    assertThat(service.compare(userId, false).alternatives().get(0).values().get(etf.getId()))
+        .isEqualByComparingTo("9900");
   }
 
   @Test

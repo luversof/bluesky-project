@@ -202,6 +202,8 @@
 				`)
 				</div>
 
+				@template.stock.fragments.alternativeTable(comparison = comparison, items = moneyItems, groups = groups, dividends = dividends)
+
 				!{String otherLabel = dividends ? MessageUtil.getMessage("stock.indexComparison.dividends.excluded") : MessageUtil.getMessage("stock.indexComparison.dividends.included");}
 				!{var moneyFlow = IndexComparisonViewSupport.moneyFlow(comparison, otherComparison, MessageUtil.getMessage("stock.indexComparison.money.mine"), MessageUtil.getMessage("stock.indexComparison.index"), otherLabel, MessageUtil.getMessage("stock.indexComparison.money.gap"));}
 				@if(moneyFlow != null)

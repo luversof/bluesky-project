@@ -23,7 +23,7 @@
 		@endif
 	@endfor
 	<%-- 12개월 수익률과 달리 내가 산 날부터 센다. 지수 시세보다 먼저 산 종목은 뺀다 --%>
-	!{var comparable = checks.stream().map(EtfCheckSupport.EtfCheck::item).filter(item -> item.money().indexValue() != null).toList();}
+	!{var comparable = checks.stream().filter(check -> check.sinceBuy() != null).map(EtfCheckSupport.EtfCheck::item).toList();}
 	@if(!comparable.isEmpty())
 		!{var sinceBuy = IndexComparisonViewSupport.total(comparable);}
 		@template._components.ui.statCard(label = MessageUtil.getMessage("stock.etf.check.sinceBuy"), value = StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(sinceBuy.gap())), valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(sinceBuy.gap())), tone = StockFormatUtil.amountTone(sinceBuy.gap()), sub = StockIndexComparisonLabelUtil.ofPaid(sinceBuy.gap(), sinceBuy.paid()))

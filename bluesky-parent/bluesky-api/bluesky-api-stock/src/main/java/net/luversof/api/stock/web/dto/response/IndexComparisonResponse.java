@@ -3,6 +3,7 @@ package net.luversof.api.stock.web.dto.response;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -11,6 +12,7 @@ import java.util.UUID;
  * @param asOf 지수의 마지막 시세일. 지수 시세가 아직 없으면 null
  * @param others 월배당 목록에 있지만 지금 보유하지 않은 종목. 내 돈이 없어 money 는 null
  * @param markets 견줄 시장 · 업종 · 해외 · 채권 ETF. 수익률과 차트 점만 있고 나머지는 null
+ * @param alternatives 같은 날 같은 돈으로 시장 ETF 를 샀다면 지금 얼마인지
  */
 public record IndexComparisonResponse(
     LocalDate asOf,
@@ -19,7 +21,16 @@ public record IndexComparisonResponse(
     List<MoneyPoint> moneyPoints,
     List<Item> items,
     List<Item> others,
-    List<Item> markets) {
+    List<Item> markets,
+    List<Alternative> alternatives) {
+
+  /**
+   * 내 종목 대신 살 수 있었던 것.
+   *
+   * @param values 보유 종목 식별자마다, 그 종목에 넣고 뺀 돈이 여기 있었다면 지금 얼마인지. 첫 매수 때 시세가 없던 종목은 빠진다
+   */
+  public record Alternative(
+      String symbol, String name, String kind, Map<UUID, BigDecimal> values) {}
 
   /** 그 주까지의 내 손익과 지수를 샀다면 냈을 손익(원, 받은 배당 포함). items 의 money 를 모두 더한 것이고 마지막 점은 그 합과 같다. */
   public record MoneyPoint(LocalDate date, BigDecimal profit, BigDecimal indexProfit) {}

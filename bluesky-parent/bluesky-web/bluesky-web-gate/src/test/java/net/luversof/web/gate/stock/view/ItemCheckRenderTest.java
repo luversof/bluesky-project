@@ -67,6 +67,7 @@ class ItemCheckRenderTest {
         .contains("+10.0%")
         .contains(MessageUtil.getMessage("stock.etf.check.year"))
         .doesNotContain(MessageUtil.getMessage("stock.etf.check.quarter"))
+        .doesNotContain(MessageUtil.getMessage("stock.etf.check.sinceBuy"))
         .contains("href=\"/stock/index-comparison/check\"");
   }
 

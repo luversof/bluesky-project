@@ -44,8 +44,7 @@
 					@for(var check : checks)
 						!{var item = check.item();}
 						!{var change = item.payoutChange();}
-						<%-- 지수 시세보다 먼저 산 종목은 견줄 수 없다 --%>
-						!{java.math.BigDecimal gap = item.money().indexValue() == null ? null : item.money().gap();}
+						!{var gap = check.sinceBuy();}
 						<tr data-etf-check="${check.verdict().name()}">
 							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal min-[30rem]:min-w-46">
 								<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>

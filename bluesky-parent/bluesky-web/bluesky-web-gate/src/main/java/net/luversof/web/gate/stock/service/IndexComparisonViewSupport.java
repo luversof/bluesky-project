@@ -21,6 +21,7 @@ import java.util.stream.Stream;
 
 import org.springframework.stereotype.Component;
 
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Alternative;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
@@ -181,6 +182,57 @@ public class IndexComparisonViewSupport {
             .toList();
   }
 
+  /**
+   * 내 종목 대신 살 수 있었던 것 한 줄.
+   *
+   * @param kind 갈래 코드. 코스피200 줄은 null
+   * @param profits 묶음(전체, 갈래들)마다 그걸 샀다면 냈을 손익. 묶음에 첫 매수 때 시세가 없던 종목이 있으면 null
+   */
+  public record AlternativeRow(String name, String kind, List<BigDecimal> profits) {}
+
+  /** 코스피200 과 시장 ETF 를, 첫 묶음의 손익이 높은 것부터. 셀 수 없는 것은 다음 묶음으로 줄 세워 뒤에 둔다. */
+  public static List<AlternativeRow> alternatives(
+      Comparison comparison, List<List<Item>> columns, String indexLabel) {
+    if (comparison.alternatives().isEmpty()) {
+      return List.of();
+    }
+    List<AlternativeRow> rows = new ArrayList<>();
+    rows.add(
+        new AlternativeRow(
+            indexLabel, null, columns.stream().map(items -> total(items).indexProfit()).toList()));
+    for (Alternative alternative : comparison.alternatives()) {
+      List<BigDecimal> profits = new ArrayList<>();
+      for (List<Item> items : columns) {
+        profits.add(profitIn(alternative, items));
+      }
+      if (profits.stream().anyMatch(Objects::nonNull)) {
+        rows.add(new AlternativeRow(alternative.name(), alternative.kind(), profits));
+      }
+    }
+    Comparator<AlternativeRow> best = (a, b) -> 0;
+    for (int i = 0; i < columns.size(); i++) {
+      int column = i;
+      best =
+          best.thenComparing(
+              row -> row.profits().get(column), Comparator.nullsLast(Comparator.reverseOrder()));
+    }
+    rows.sort(best);
+    return rows;
+  }
+
+  private static BigDecimal profitIn(Alternative alternative, List<Item> items) {
+    BigDecimal value = BigDecimal.ZERO;
+    for (Item item : items) {
+      BigDecimal there = alternative.values().get(item.stockItemId());
+      if (there == null) {
+        return null;
+      }
+      value = value.add(there);
+    }
+    Money mine = total(items);
+    return value.add(mine.sold()).add(mine.dividends()).subtract(mine.paid());
+  }
+
   /** 견줄 상대(markets)에 개별 주식을 더한다. 최근 1 년 수익률이 높은 것부터. 월배당 목록 밖의 보유 ETF 는 시장 ETF 와 겹쳐 뺀다. */
   public static Comparison withStocks(Comparison comparison, List<Item> stocks) {
     if (comparison == null) {
@@ -201,7 +253,8 @@ public class IndexComparisonViewSupport {
         comparison.moneyPoints(),
         comparison.items(),
         comparison.others(),
-        markets);
+        markets,
+        comparison.alternatives());
   }
 
   private static BigDecimal yearReturn(Item item) {

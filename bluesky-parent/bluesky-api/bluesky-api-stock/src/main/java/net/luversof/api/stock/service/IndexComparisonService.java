@@ -92,7 +92,7 @@ public class IndexComparisonService {
 
   private static final IndexComparisonResponse EMPTY =
       new IndexComparisonResponse(
-          null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+          null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
   @Autowired private AccountRepository accountRepository;
 
@@ -282,6 +282,7 @@ public class IndexComparisonService {
     others.sort(
         Comparator.comparing(IndexComparisonResponse.Item::kind)
             .thenComparing(IndexComparisonResponse.Item::name));
+    List<MarketSeries> markets = marketSeries(dividends, asOf);
     return new IndexComparisonResponse(
         asOf,
         IndexComparisonCalculator.years(indexSeries, indexSeries, (from, to) -> null),
@@ -289,18 +290,30 @@ public class IndexComparisonService {
         moneyPoints(positions, indexSeries),
         items,
         others,
-        markets(dividends, indexSeries, longIndexSeries, asOf));
+        markets.stream()
+            .map(market ->
+                priceItem(
+                    null,
+                    market.etf().symbol(),
+                    market.etf().name(),
+                    market.etf().kind(),
+                    market.series(),
+                    indexSeries,
+                    longIndexSeries,
+                    asOf,
+                    null))
+            .toList(),
+        alternatives(positions, markets));
   }
 
+  /** 시장 ETF 와 그 시세. */
+  private record MarketSeries(MarketEtf etf, NavigableMap<LocalDate, Double> series) {}
+
   /**
-   * 시장 ETF 의 수익률. 분배금 이력이 없어 총수익은 수정 종가로 센다 - 분배락만큼 앞 시세가 깎여 있어 분배금을 다시 투자한 값과 같다. 분배락 뒤에 앞 시세를 다시
+   * 시장 ETF 의 시세. 분배금 이력이 없어 총수익은 수정 종가로 센다 - 분배락만큼 앞 시세가 깎여 있어 분배금을 다시 투자한 값과 같다. 분배락 뒤에 앞 시세를 다시
    * 받는 일은 시세 갱신이 한다(KisStockPriceUpdateService).
    */
-  private List<IndexComparisonResponse.Item> markets(
-      boolean dividends,
-      NavigableMap<LocalDate, Double> indexSeries,
-      NavigableMap<LocalDate, Double> longIndexSeries,
-      LocalDate asOf) {
+  private List<MarketSeries> marketSeries(boolean dividends, LocalDate asOf) {
     Map<String, UUID> ids =
         stockItemRepository
             .findBySymbolIn(MarketEtf.ALL.stream().map(MarketEtf::symbol).toList())
@@ -314,30 +327,36 @@ public class IndexComparisonService {
         dividends
             ? stockPriceService.getAdjustedClosePricesForItems(joined, MarketEtf.FIRST_DATE)
             : stockPriceService.getRawClosePricesForItems(joined, MarketEtf.FIRST_DATE);
-    List<IndexComparisonResponse.Item> result = new ArrayList<>();
-    for (MarketEtf etf : MarketEtf.ALL) {
-      UUID id = ids.get(etf.symbol());
-      if (id == null) {
-        continue;
-      }
-      NavigableMap<LocalDate, Double> series =
-          IndexComparisonCalculator.totalReturn(prices.getOrDefault(id, List.of()), List.of());
-      if (series.isEmpty() || series.firstKey().isAfter(asOf)) {
-        continue;
-      }
-      result.add(
-          priceItem(
-              null,
-              etf.symbol(),
-              etf.name(),
-              etf.kind(),
-              series,
-              indexSeries,
-              longIndexSeries,
-              asOf,
-              null));
-    }
-    return result;
+    return MarketEtf.ALL.stream()
+        .filter(etf -> ids.containsKey(etf.symbol()))
+        .map(etf ->
+            new MarketSeries(
+                etf,
+                IndexComparisonCalculator.totalReturn(
+                    prices.getOrDefault(ids.get(etf.symbol()), List.of()), List.of())))
+        .filter(market -> !market.series().isEmpty() && !market.series().firstKey().isAfter(asOf))
+        .toList();
+  }
+
+  /** 종목마다 넣고 뺀 돈이 같은 날 시장 ETF 로 갔다면 지금 얼마인지. */
+  private static List<IndexComparisonResponse.Alternative> alternatives(
+      List<Position> positions, List<MarketSeries> markets) {
+    return markets.stream()
+        .map(market ->
+            new IndexComparisonResponse.Alternative(
+                market.etf().symbol(),
+                market.etf().name(),
+                market.etf().kind(),
+                positions.stream()
+                    .filter(position -> !beforeIndex(position, market.series()))
+                    .collect(
+                        Collectors.toMap(
+                            position -> position.trades().get(0).getStockItemId(),
+                            position ->
+                                position
+                                    .money(market.series(), LocalDate.MAX, Map.of())
+                                    .indexValue()))))
+        .toList();
   }
 
   /**

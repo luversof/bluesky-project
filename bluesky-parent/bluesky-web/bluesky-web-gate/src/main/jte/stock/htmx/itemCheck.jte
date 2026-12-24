@@ -3,6 +3,7 @@
 @import net.luversof.web.gate.stock.service.EtfCheckSupport
 @import net.luversof.web.gate.stock.support.StockViewSupport
 @import net.luversof.web.gate.stock.util.StockFormatUtil
+@import net.luversof.web.gate.stock.util.StockIndexComparisonLabelUtil
 
 <%-- 종목 상세의 한 줄 점검: 내 주식 점검 표에서 이 종목 줄만. 견줄 자료가 없는 종목은 아무것도 그리지 않는다. --%>
 @param boolean loadError = false
@@ -25,6 +26,12 @@
 					</div>
 				@endif
 			@endfor
+			@if(check.sinceBuy() != null)
+				<div class="flex flex-wrap gap-x-1.5">
+					<dt class="text-base-content/60">${MessageUtil.getMessage("stock.etf.check.sinceBuy")}</dt>
+					<dd><span class="font-semibold ${StockFormatUtil.amountTone(check.sinceBuy())}">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(check.sinceBuy()))}</span> <span class="text-base-content/60">(${StockIndexComparisonLabelUtil.ofPaid(check.sinceBuy(), check.item().money().paid())})</span></dd>
+				</div>
+			@endif
 			@if(check.rank() > 0)
 				<div class="flex flex-wrap gap-x-1.5">
 					<dt class="text-base-content/60">${MessageUtil.getMessage("stock.etf.check.rank")}</dt>

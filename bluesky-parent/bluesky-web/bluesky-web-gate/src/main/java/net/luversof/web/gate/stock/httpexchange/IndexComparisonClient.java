@@ -3,6 +3,7 @@ package net.luversof.web.gate.stock.httpexchange;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.MediaType;
@@ -30,7 +31,17 @@ public interface IndexComparisonClient {
       List<MoneyPoint> moneyPoints,
       List<Item> items,
       List<Item> others,
-      List<Item> markets) {}
+      List<Item> markets,
+      List<Alternative> alternatives) {
+
+    /** 배포 중 옛 API 는 alternatives 를 주지 않는다. */
+    public Comparison {
+      alternatives = alternatives == null ? List.of() : alternatives;
+    }
+  }
+
+  /** 내 종목 대신 살 수 있었던 시장 ETF. values 는 종목 식별자마다 그 돈이 지금 얼마일지, 견줄 수 없는 종목은 빠진다. */
+  record Alternative(String symbol, String name, String kind, Map<UUID, BigDecimal> values) {}
 
   record MoneyPoint(LocalDate date, BigDecimal profit, BigDecimal indexProfit) {}
 
