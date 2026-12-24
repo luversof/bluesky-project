@@ -90,7 +90,7 @@
 						@template.stock.htmx.fragments.components.sortHeader(field = "payDate", label = dateLabel, cellClass = "cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/dividend/list", fragmentId = "dividendListFragment", formId = "dividendSearchForm")
 						@template.stock.htmx.fragments.components.sortHeader(field = "stockItemName", label = stockNameLabel, cellClass = "cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/dividend/list", fragmentId = "dividendListFragment", formId = "dividendSearchForm")
 						@template.stock.htmx.fragments.components.sortHeader(field = "accountName", label = accountLabel, cellClass = "cursor-pointer hover:bg-base-300 hidden sm:table-cell", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/dividend/list", fragmentId = "dividendListFragment", formId = "dividendSearchForm")
-						@template.stock.htmx.fragments.components.sortHeader(field = "grossAmount", label = grossAmountLabel, cellClass = "text-right cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/dividend/list", fragmentId = "dividendListFragment", formId = "dividendSearchForm")
+						@template.stock.htmx.fragments.components.sortHeader(field = "grossAmount", label = grossAmountLabel, cellClass = "text-right cursor-pointer hover:bg-base-300 hidden sm:table-cell", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/dividend/list", fragmentId = "dividendListFragment", formId = "dividendSearchForm")
 						@template.stock.htmx.fragments.components.sortHeader(field = "tax", label = taxLabel, cellClass = "text-right cursor-pointer hover:bg-base-300 hidden lg:table-cell print:table-cell", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/dividend/list", fragmentId = "dividendListFragment", formId = "dividendSearchForm")
 						@template.stock.htmx.fragments.components.sortHeader(field = "netAmount", label = netAmountLabel, cellClass = "text-right cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/dividend/list", fragmentId = "dividendListFragment", formId = "dividendSearchForm")
 						<th scope="col" class="text-right hidden md:table-cell">${quantityLabel}</th>
@@ -104,7 +104,7 @@
 						<td class="whitespace-nowrap date-whole">${item.payDate() != null ? dateFormatter.format(StockZoneUtil.recordedDate(item.payDate(), zone)) : ""}</td>
 						<td class="font-semibold"><a href="${StockDetailLinkUtil.item(item.stockItemId() != null ? item.stockItemId().toString() : "")}" class="link link-hover">${item.stockItemName()}</a></td>
 						<td class="hidden sm:table-cell xl:whitespace-nowrap"><a href="${StockDetailLinkUtil.account(item.accountId() != null ? item.accountId().toString() : "")}" class="link link-hover">${item.accountName()}</a></td>
-						<td class="text-right amount-value">${item.grossAmount() != null ? decimalFormat.format(item.grossAmount()) : "0"}</td>
+						<td class="text-right amount-value hidden sm:table-cell">${item.grossAmount() != null ? decimalFormat.format(item.grossAmount()) : "0"}</td>
 						<%-- 이 표에서 "-" 는 두 뜻으로 읽힌다 - 0 원(세금 147 · 과세금액 119 줄)과 값 없음(기준 가격 등 5 줄, 까닭 tooltip 있음).
 						     0 을 그대로 적으면 표가 0 으로 도배되므로(2026-09-08 결정) 기호는 두고 0 쪽에만 까닭을 붙인다. --%>
 						<td class="text-right hidden lg:table-cell print:table-cell amount-value tooltip" data-tip="${item.tax() != null && item.tax().signum() == 0 ? zeroAmountTitle : null}" aria-label="${item.tax() != null && item.tax().signum() == 0 ? zeroAmountTitle : null}">${item.tax() != null && item.tax().signum() != 0 ? decimalFormat.format(item.tax()) : "-"}</td>
@@ -126,7 +126,7 @@
 						     숨는 열은 colspan 밖으로 빼고 헤더와 같은 클래스를 단 빈 칸으로 둔다. --%>
 							<th scope="row" colspan="2" class="text-center sm:text-right sm:pr-4">${totalLabel}</th>
 							<td class="hidden sm:table-cell"></td>
-							<td class="text-right amount-value">${totalGrossAmount != null ? decimalFormat.format(totalGrossAmount) : "0"}</td>
+							<td class="text-right amount-value hidden sm:table-cell">${totalGrossAmount != null ? decimalFormat.format(totalGrossAmount) : "0"}</td>
 							<td class="text-right hidden lg:table-cell print:table-cell amount-value">@if(totalTax == null || totalTax.signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(totalTax)}@endif</td>
 							<td class="text-right text-dividend amount-value">${totalNetAmount != null ? decimalFormat.format(totalNetAmount) : "0"}</td>
 							<td class="text-right hidden md:table-cell" aria-label="${noTotalTitle}"><span class="tooltip" aria-hidden="true" data-tip="${noTotalTitle}">-</span></td>

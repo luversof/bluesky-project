@@ -121,8 +121,8 @@ ${historyTitle}
 <th scope="col">${typeLabel}</th>
 <th scope="col">${stockLabel}</th>
 <th scope="col" class="hidden sm:table-cell">${accountLabel}</th>
-<th scope="col" class="text-right">${unitPriceLabel}</th>
-<th scope="col" class="text-right" aria-label="${quantityLabel}"><abbr data-tip="${quantityLabel}" class="no-underline tooltip">${quantityShortLabel}</abbr></th>
+<th scope="col" class="text-right hidden sm:table-cell">${unitPriceLabel}</th>
+<th scope="col" class="text-right hidden sm:table-cell" aria-label="${quantityLabel}"><abbr data-tip="${quantityLabel}" class="no-underline tooltip">${quantityShortLabel}</abbr></th>
 <th scope="col" class="text-right">${amountLabel}</th>
 <th scope="col" class="text-right hidden xl:table-cell print:table-cell">${feeLabel}</th>
 <th scope="col" class="text-right hidden xl:table-cell print:table-cell">${tradingTaxLabel}</th>
@@ -144,10 +144,10 @@ String tradeDateStr = trade.tradeDate() != null ? fmt.format(StockZoneUtil.recor
 ${isBuy ? buyLabel : sellLabel}
 </span>
 </td>
-<td class="font-semibold whitespace-nowrap lg:max-xl:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName() != null ? trade.stockItemName() : "-"}</a></td>
+<%-- 휴대폰에서는 단가 · 수량 열을 빼고 이름 아래에 적는다 - 이름이 한 줄로 묶여 금액부터 화면 밖이었다. --%><td class="font-semibold sm:whitespace-nowrap lg:max-xl:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName() != null ? trade.stockItemName() : "-"}</a><div class="text-xs font-normal text-base-content/60 sm:hidden print:hidden"><span class="whitespace-nowrap">${quantityLabel} <span class="amount-value">${df.format(trade.quantity())}</span></span> <span class="whitespace-nowrap">${unitPriceLabel} <span class="amount-value">${trade.price() != null ? df.format(trade.price()) : "0"}</span></span></div></td>
 <td class="whitespace-nowrap lg:max-xl:whitespace-normal hidden sm:table-cell"><a href="${StockDetailLinkUtil.account(trade.accountId() != null ? trade.accountId().toString() : "")}" class="link link-hover">${accountNames != null ? accountNames.getOrDefault(trade.accountId(), "") : ""}</a></td>
-<td class="text-right amount-value">${trade.price() != null ? df.format(trade.price()) : "0"}</td>
-<td class="text-right amount-value">${df.format(trade.quantity())}</td>
+<td class="text-right amount-value hidden sm:table-cell">${trade.price() != null ? df.format(trade.price()) : "0"}</td>
+<td class="text-right amount-value hidden sm:table-cell">${df.format(trade.quantity())}</td>
 <td class="text-right amount-value">${trade.amount() != null ? df.format(trade.amount()) : "0"}</td>
 <td class="text-right text-xs text-base-content/60 amount-value hidden xl:table-cell print:table-cell">@if(trade.fee() == null || trade.fee().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${df.format(trade.fee())}@endif</td>
 <td class="text-right text-xs text-base-content/60 amount-value hidden xl:table-cell print:table-cell">@if(trade.tax() == null || trade.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${df.format(trade.tax())}@endif</td>
