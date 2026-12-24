@@ -4,6 +4,8 @@
 @import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.Counts
 @import net.luversof.web.gate.bookkeeping.constant.EntryType
 @param MmbakResult result
+<%-- 반영 뒤 "내역 보기" 가 열 달(yyyy-MM). null 이면 이번 달 --%>
+@param String month = null
 
 <%-- 동기화 결과 조각(htmx). 미리보기면 바뀔 개수, 반영이면 바뀐 개수. --%>
 !{ var r = result.result(); }
@@ -13,7 +15,7 @@
 	@if(r.dryRun())
 		@template._components.alert(message = BookkeepingView.msg("bookkeeping.mmbak.previewDone"), tone = "info", cssClass = "mb-3")
 	@else
-		@template._components.alert(tone = "success", cssClass = "mb-3", content = @`<span>${BookkeepingView.msg("bookkeeping.mmbak.applied")}</span> <a href="/bookkeeping/${result.bookId().toString()}" class="link">${BookkeepingView.msg("bookkeeping.import.toMonth")}</a>`)
+		@template._components.alert(tone = "success", cssClass = "mb-3", content = @`<span>${BookkeepingView.msg("bookkeeping.mmbak.applied")}</span> <a href="${BookkeepingView.href(result.bookId(), null, "month", month)}" class="link">${BookkeepingView.msg("bookkeeping.import.toMonth")}</a>`)
 	@endif
 	@if(r.monthStartDay() != null)
 		<p class="mb-3 text-sm">${BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", String.valueOf(r.monthStartDay().from()), String.valueOf(r.monthStartDay().to()))}</p>

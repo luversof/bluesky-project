@@ -118,6 +118,19 @@ class BookkeepingMmbakTest {
         .contains("href=\"/bookkeeping/" + BOOK + "\"")
         .doesNotContain("\"dryRun\"")
         .doesNotContain(BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", "1", "25"));
+    // 마지막 내역이 든 달을 알면 그 달로 간다
+    assertThat(
+            render(
+                "bookkeeping/fragments/mmbakResult.jte",
+                Map.of(
+                    "result",
+                    new MmbakResult(
+                        BOOK,
+                        new MmbakImportResult(false, zero, zero, zero, null, List.of()),
+                        null),
+                    "month",
+                    "2026-12")))
+        .contains("href=\"/bookkeeping/" + BOOK + "?month=2026-12\"");
 
     var error =
         render(

@@ -24,6 +24,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.MmbakImportResult;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
+import net.luversof.web.gate.bookkeeping.support.Period;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 
 /**
@@ -81,6 +82,20 @@ public class BookkeepingMmbakImportController {
     }
   }
 
+  /** 반영 뒤 열 달: 마지막 내역이 든 달. 새 달이 막 열린 날에는 이번 달이 비어 있다. 못 불러오면 null(이번 달). */
+  private String lastMonth(UUID bookId, UUID userId) {
+    var last = lastDate(bookId, userId);
+    if (last == null) {
+      return null;
+    }
+    try {
+      return Period.monthOf(last, bookClient.get(bookId, userId).monthStartDay()).toString();
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping book unavailable", e);
+      return null;
+    }
+  }
+
   @PostMapping
   public String submit(
       @PathVariable UUID bookId,
@@ -108,6 +123,9 @@ public class BookkeepingMmbakImportController {
       }
     }
     model.addAttribute("result", result);
+    if (result.result() != null && !dryRun) {
+      model.addAttribute("month", lastMonth(bookId, userId));
+    }
     return "bookkeeping/fragments/mmbakResult";
   }
 }
