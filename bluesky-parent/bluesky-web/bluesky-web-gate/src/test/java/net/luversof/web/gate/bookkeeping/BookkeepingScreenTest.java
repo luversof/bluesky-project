@@ -714,6 +714,30 @@ class BookkeepingScreenTest {
         .contains("value=\"" + USD.id() + "\" selected data-currency=\"USD\">");
   }
 
+  /** 지출을 수입으로 바꿔 고치면 옛 분류가 목록에 없다 - 첫 분류를 말없이 고르지 않고 비워 둔다. */
+  @Test
+  void changingTheTypeAsksForTheCategoryAgain() {
+    var form =
+        new EntryForm(
+            true,
+            UUID.randomUUID(),
+            EntryType.INCOME,
+            "2026-11-03",
+            "",
+            "5000",
+            "",
+            CASH.id(),
+            null,
+            COFFEE.id(),
+            "커피",
+            "");
+    var html = render("bookkeeping/month.jte", Map.of("page", new Month().form(form).build()));
+    var modal = html.substring(html.indexOf("name=\"incomeCategoryId\" required"));
+    assertThat(modal.substring(0, modal.indexOf("</select>")))
+        .contains("<option value=\"\">")
+        .doesNotContain("selected");
+  }
+
   @Test
   void deletingAnEntryTakesTwoSteps() {
     var coffee =
