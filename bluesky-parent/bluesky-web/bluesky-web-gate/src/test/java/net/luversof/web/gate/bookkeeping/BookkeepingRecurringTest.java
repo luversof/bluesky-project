@@ -71,7 +71,10 @@ class BookkeepingRecurringTest {
     assertThat(html)
         .contains("formaction=\"/bookkeeping/" + BOOK + "/recurrings\"")
         .contains("<option value=\"WEEKLY\">매주 - 위 날짜의 요일</option>")
-        .contains("name=\"endDate\"");
+        .contains("name=\"endDate\"")
+        // 종류를 바꿔도 적던 값을 들고 간다(entryCarry.jte)
+        .containsPattern("<a href=\"[^\"]*type=INCOME[^\"]*\" data-bk-carry")
+        .contains("bkEntryCarry");
   }
 
   @Test

@@ -57,7 +57,7 @@
 			<input type="text" name="content" maxlength="200" autocomplete="off" list="bk-suggest" placeholder="${BookkeepingView.msg("bookkeeping.field.content")}" aria-label="${BookkeepingView.msg("bookkeeping.field.content")}" class="input input-sm input-bordered w-full" data-bk-suggest />
 			<div class="flex items-center gap-2">
 				<button type="submit" class="btn btn-sm btn-primary">${BookkeepingView.msg("bookkeeping.entry.save")}</button>
-				<a href="${page.here("new", "1", "type", q.type().name(), "date", q.date())}" class="btn btn-sm btn-ghost">${BookkeepingView.msg("bookkeeping.entry.more")}</a>
+				<a href="${page.here("new", "1", "type", q.type().name(), "date", q.date())}" data-bk-carry class="btn btn-sm btn-ghost">${BookkeepingView.msg("bookkeeping.entry.more")}</a>
 			</div>
 		</form>
 	`)
