@@ -3,9 +3,12 @@ package net.luversof.web.gate.bookkeeping.support;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -14,6 +17,7 @@ import net.luversof.web.gate.bookkeeping.constant.CategoryKind;
 import net.luversof.web.gate.bookkeeping.constant.EntryType;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
+import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.Entry;
 import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.EntryCommand;
 
 /**
@@ -28,6 +32,9 @@ public final class CsvImport {
   public static final int MAX_ROWS = 2000;
 
   private static final int COLUMNS = CsvExport.HEADER_KEYS.size();
+
+  /** 엑셀은 저장하면서 09:05 를 9:05 로 바꾼다. */
+  private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("H:mm[:ss]");
 
   /** line 은 파일의 줄 번호(머리글 = 1, 칸 안의 줄바꿈도 센다). command 는 오류가 없을 때만. */
   public record Row(int line, EntryCommand command, String summary) {}
@@ -83,6 +90,58 @@ public final class CsvImport {
     return new Result(rows, errors, null);
   }
 
+  /** 이미 가계부에 있는 내역과 메모 · 할부 말고 모두 같은 줄의 수 - 같은 파일을 두 번 넣는 것을 알린다. */
+  public static int duplicates(List<Row> rows, List<Entry> existing) {
+    var keys = new HashSet<List<Object>>();
+    for (var e : existing) {
+      keys.add(
+          key(
+              e.type(),
+              e.entryDate(),
+              e.entryTime(),
+              e.amount(),
+              e.assetId(),
+              e.toAssetId(),
+              e.categoryId(),
+              e.content()));
+    }
+    return (int)
+        rows.stream()
+            .map(Row::command)
+            .filter(c ->
+                keys.contains(
+                    key(
+                        c.type(),
+                        c.entryDate(),
+                        c.entryTime(),
+                        c.amount(),
+                        c.assetId(),
+                        c.toAssetId(),
+                        c.categoryId(),
+                        c.content())))
+            .count();
+  }
+
+  private static List<Object> key(
+      EntryType type,
+      LocalDate date,
+      LocalTime time,
+      BigDecimal amount,
+      UUID assetId,
+      UUID toAssetId,
+      UUID categoryId,
+      String content) {
+    return Arrays.asList(
+        type,
+        date,
+        time,
+        amount.stripTrailingZeros(),
+        assetId,
+        toAssetId,
+        categoryId,
+        content == null || content.isBlank() ? null : content.strip());
+  }
+
   /** 기록 하나가 파일에서 차지하는 줄 수. */
   private static int lines(List<String> record) {
     return 1 + (int) record.stream().flatMapToInt(String::chars).filter(c -> c == '\n').count();
@@ -98,7 +157,7 @@ public final class CsvImport {
     LocalTime time;
     try {
       date = LocalDate.parse(r.get(0).strip());
-      time = r.get(1).isBlank() ? null : LocalTime.parse(r.get(1).strip());
+      time = r.get(1).isBlank() ? null : LocalTime.parse(r.get(1).strip(), TIME);
     } catch (DateTimeParseException e) {
       throw new RowException("bookkeeping.import.error.date", (r.get(0) + " " + r.get(1)).strip());
     }

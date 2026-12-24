@@ -44,7 +44,14 @@ class BookkeepingMmbakTest {
         .contains("name=\"file\"")
         .contains(url + " hx-vals='{\"dryRun\": \"true\"}'")
         .doesNotContain("\"dryRun\": \"false\"")
-        .contains("id=\"bk-mmbak-result\"");
+        .contains("id=\"bk-mmbak-result\"")
+        .doesNotContain("마지막 내역");
+    assertThat(
+            render(
+                "bookkeeping/mmbak.jte",
+                Map.of(
+                    "book", BookkeepingScreenTest.book(), "lastDate", LocalDate.of(2026, 11, 3))))
+        .contains("지금 가계부의 마지막 내역: 2026-11-03");
   }
 
   @Test

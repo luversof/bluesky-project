@@ -11,5 +11,9 @@ public interface BookFavoriteRepository extends CrudRepository<BookFavorite, UUI
 
   List<BookFavorite> findByBookIdOrderByDisplayOrder(UUID bookId);
 
+  boolean existsByAssetIdOrToAssetId(UUID assetId, UUID toAssetId);
+
+  boolean existsByCategoryId(UUID categoryId);
+
   long deleteByBookId(UUID bookId);
 }

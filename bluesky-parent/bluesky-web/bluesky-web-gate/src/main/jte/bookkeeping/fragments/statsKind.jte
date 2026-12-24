@@ -46,7 +46,7 @@
 				!{ String href = page.categoryHref(s.categoryId(), column.key()); }
 				<td class="min-w-24 break-keep wrap-anywhere">@if(href != null)<a href="${href}" class="link link-hover">${s.name()}</a>@else${s.name()}@endif</td>
 				<td class="text-right amount-value">${BookkeepingView.amount(s.amount(), cur)}</td>
-				<td class="text-right text-xs">${s.percent().toPlainString()}%</td>
+				<td class="text-right text-xs">${s.percentText()}</td>
 				@if(column.compareLabel() != null)
 					@template.bookkeeping.fragments.changeCell(change = change, upIsBad = expense)
 				@endif

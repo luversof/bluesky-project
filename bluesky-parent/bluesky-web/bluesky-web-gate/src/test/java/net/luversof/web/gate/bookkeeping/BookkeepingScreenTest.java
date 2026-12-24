@@ -556,7 +556,8 @@ class BookkeepingScreenTest {
     assertThat(html)
         .contains("11월 24일")
         .contains("예정")
-        .contains("/recurrings/" + rent.id() + "/confirm")
+        .contains("/recurrings/" + rent.id() + "/confirm\">")
+        .contains("/recurrings/" + rent.id() + "/skip\" data-confirm=\"2026-11-24 회차를 건너뜁니다.")
         .contains("name=\"date\" value=\"2026-11-24\"")
         .contains("-500,000");
     assertThat(render("bookkeeping/month.jte", Map.of("page", new Month().due(null).build())))

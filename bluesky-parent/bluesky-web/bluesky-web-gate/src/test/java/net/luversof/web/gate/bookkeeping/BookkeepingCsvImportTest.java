@@ -100,6 +100,21 @@ class BookkeepingCsvImportTest {
     assertThat(fx.toAmount()).isEqualByComparingTo("100.25");
     assertThat(fx.categoryId()).isNull();
     assertThat(result.rows().get(1).line()).isEqualTo(3);
+    // 내보낸 파일을 그대로 다시 넣으면 모두 겹친다
+    assertThat(CsvImport.duplicates(result.rows(), entries)).isEqualTo(3);
+    assertThat(CsvImport.duplicates(result.rows(), entries.subList(0, 1))).isEqualTo(1);
+  }
+
+  @Test
+  void timeWithoutLeadingZeroIsRead() {
+    var csv =
+        "날짜,시간,종류,대분류,소분류,자산,받는 자산,금액,받는 금액,통화,내용,메모\r\n"
+            + "2026-11-01,9:05,지출,식비,커피,현금,,1000,,KRW,,\r\n"
+            + "2026-11-01,09:05:00,지출,식비,커피,현금,,1000,,KRW,,\r\n";
+    var result = CsvImport.read(csv, ASSETS, CATS);
+    assertThat(result.errors()).isEmpty();
+    assertThat(result.rows())
+        .allSatisfy(r -> assertThat(r.command().entryTime()).hasToString("09:05"));
   }
 
   @Test
@@ -188,10 +203,10 @@ class BookkeepingCsvImportTest {
     var html =
         render(
             new ImportPage(
-                BookkeepingScreenTest.book(), CsvImport.read(good, ASSETS, CATS), good, null));
+                BookkeepingScreenTest.book(), CsvImport.read(good, ASSETS, CATS), good, null, 2));
     assertThat(html).contains("enctype=\"multipart/form-data\"");
     assertThat(html).contains("/export.csv\""); // 데이터 묶음: 내보내기도 이 화면에
-    assertThat(html).contains("2줄").contains("&lt;b&gt;");
+    assertThat(html).contains("2줄").contains("&lt;b&gt;").contains("같은 줄이 2건입니다.");
     assertThat(html)
         .contains("action=\"/bookkeeping/" + BookkeepingScreenTest.BOOK + "/import/confirm\"");
     assertThat(html).contains("1건 넣기");
@@ -204,10 +219,10 @@ class BookkeepingCsvImportTest {
     var badHtml =
         render(
             new ImportPage(
-                BookkeepingScreenTest.book(), CsvImport.read(bad, ASSETS, CATS), bad, null));
+                BookkeepingScreenTest.book(), CsvImport.read(bad, ASSETS, CATS), bad, null, 0));
     assertThat(badHtml).contains("분류를 찾지 못했습니다: 없는분류").doesNotContain("/import/confirm");
 
-    assertThat(render(new ImportPage(BookkeepingScreenTest.book(), null, null, 5)))
+    assertThat(render(new ImportPage(BookkeepingScreenTest.book(), null, null, 5, 0)))
         .contains("5건을 넣었습니다.")
         .doesNotContain("bk-import-preview");
   }

@@ -80,6 +80,14 @@ public interface RecurringClient {
       @RequestParam String from,
       @RequestParam String to);
 
+  /** 내역을 넣지 않고 회차를 끝낸다. */
+  @PostExchange("/{recurringId}/skip")
+  void skip(
+      @PathVariable UUID bookId,
+      @PathVariable UUID recurringId,
+      @RequestParam UUID userId,
+      @RequestParam String date);
+
   @PostExchange("/{recurringId}/confirm")
   EntryClient.Entry confirm(
       @PathVariable UUID bookId,

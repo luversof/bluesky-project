@@ -114,4 +114,23 @@ public class RecurringController {
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
     return recurringService.confirm(bookId, userId, recurringId, date);
   }
+
+  /**
+   * 회차 건너뛰기
+   *
+   * <p>내역을 넣지 않고 끝낸다. 오류는 등록과 같다.
+   *
+   * @param bookId 가계부 id
+   * @param recurringId 틀 id
+   * @param userId 요청한 사용자
+   * @param date 회차 날짜
+   */
+  @PostMapping("/{recurringId}/skip")
+  public void skip(
+      @PathVariable UUID bookId,
+      @PathVariable UUID recurringId,
+      @RequestParam UUID userId,
+      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+    recurringService.skip(bookId, userId, recurringId, date);
+  }
 }

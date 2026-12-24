@@ -13,6 +13,7 @@ import io.github.luversof.boot.uuid.UuidGenerator;
 import net.luversof.api.bookkeeping.constant.BookkeepingErrorCode;
 import net.luversof.api.bookkeeping.constant.CategoryKind;
 import net.luversof.api.bookkeeping.domain.Category;
+import net.luversof.api.bookkeeping.repository.BookFavoriteRepository;
 import net.luversof.api.bookkeeping.repository.BookRecurringRepository;
 import net.luversof.api.bookkeeping.repository.BudgetRepository;
 import net.luversof.api.bookkeeping.repository.CategoryRepository;
@@ -31,6 +32,7 @@ public class CategoryService {
   private final CategoryRepository categoryRepository;
   private final BudgetRepository budgetRepository;
   private final BookRecurringRepository bookRecurringRepository;
+  private final BookFavoriteRepository bookFavoriteRepository;
   private final EntryQuery entryQuery;
   private final JdbcAggregateOperations jdbcAggregateOperations;
   private final UuidGenerator uuidGenerator;
@@ -40,6 +42,7 @@ public class CategoryService {
       CategoryRepository categoryRepository,
       BudgetRepository budgetRepository,
       BookRecurringRepository bookRecurringRepository,
+      BookFavoriteRepository bookFavoriteRepository,
       EntryQuery entryQuery,
       JdbcAggregateOperations jdbcAggregateOperations,
       UuidGenerator uuidGenerator,
@@ -47,6 +50,7 @@ public class CategoryService {
     this.categoryRepository = categoryRepository;
     this.budgetRepository = budgetRepository;
     this.bookRecurringRepository = bookRecurringRepository;
+    this.bookFavoriteRepository = bookFavoriteRepository;
     this.entryQuery = entryQuery;
     this.jdbcAggregateOperations = jdbcAggregateOperations;
     this.uuidGenerator = uuidGenerator;
@@ -113,7 +117,7 @@ public class CategoryService {
             command.statsExcluded() == null ? c.statsExcluded() : command.statsExcluded()));
   }
 
-  /** 내역 · 반복 거래가 없고 소분류도 없으면 지우고 true. 아니면 자신과 소분류를 숨기고 false. */
+  /** 내역 · 반복 거래 · 즐겨찾기가 없고 소분류도 없으면 지우고 true. 아니면 자신과 소분류를 숨기고 false. */
   @Transactional(transactionManager = "bookkeepingTransactionManager")
   public boolean delete(UUID bookId, UUID userId, UUID categoryId) {
     bookAccess.requireMember(bookId, userId);
@@ -125,7 +129,8 @@ public class CategoryService {
         .forEach(targets::add);
     if (targets.size() == 1
         && !entryQuery.existsByCategoryIdIn(List.of(categoryId))
-        && !bookRecurringRepository.existsByCategoryId(categoryId)) {
+        && !bookRecurringRepository.existsByCategoryId(categoryId)
+        && !bookFavoriteRepository.existsByCategoryId(categoryId)) {
       budgetRepository.deleteByCategoryId(categoryId);
       categoryRepository.delete(c);
       return true;

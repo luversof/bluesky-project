@@ -18,6 +18,7 @@ import net.luversof.api.bookkeeping.constant.AssetKind;
 import net.luversof.api.bookkeeping.constant.BookkeepingErrorCode;
 import net.luversof.api.bookkeeping.domain.Asset;
 import net.luversof.api.bookkeeping.repository.AssetRepository;
+import net.luversof.api.bookkeeping.repository.BookFavoriteRepository;
 import net.luversof.api.bookkeeping.repository.BookRecurringRepository;
 import net.luversof.api.bookkeeping.repository.EntryQuery;
 import net.luversof.api.bookkeeping.repository.EntryQuery.CardExpense;
@@ -44,6 +45,7 @@ public class AssetService {
 
   private final AssetRepository assetRepository;
   private final BookRecurringRepository bookRecurringRepository;
+  private final BookFavoriteRepository bookFavoriteRepository;
   private final EntryQuery entryQuery;
   private final JdbcAggregateOperations jdbcAggregateOperations;
   private final UuidGenerator uuidGenerator;
@@ -52,12 +54,14 @@ public class AssetService {
   public AssetService(
       AssetRepository assetRepository,
       BookRecurringRepository bookRecurringRepository,
+      BookFavoriteRepository bookFavoriteRepository,
       EntryQuery entryQuery,
       JdbcAggregateOperations jdbcAggregateOperations,
       UuidGenerator uuidGenerator,
       BookAccess bookAccess) {
     this.assetRepository = assetRepository;
     this.bookRecurringRepository = bookRecurringRepository;
+    this.bookFavoriteRepository = bookFavoriteRepository;
     this.entryQuery = entryQuery;
     this.jdbcAggregateOperations = jdbcAggregateOperations;
     this.uuidGenerator = uuidGenerator;
@@ -182,12 +186,12 @@ public class AssetService {
             command.hidden() == null ? asset.hidden() : command.hidden()));
   }
 
-  /** 쓰는 곳(내역 · 반복 거래 · 연결된 체크카드)이 없으면 지우고 true, 있으면 숨기고 false. */
+  /** 쓰는 곳(내역 · 반복 거래 · 즐겨찾기 · 연결된 체크카드)이 없으면 지우고 true, 있으면 숨기고 false. */
   @Transactional(transactionManager = "bookkeepingTransactionManager")
   public boolean delete(UUID bookId, UUID userId, UUID assetId) {
     bookAccess.requireMember(bookId, userId);
     var asset = find(bookId, assetId);
-    if (inUse(assetId)) {
+    if (inUse(assetId) || bookFavoriteRepository.existsByAssetIdOrToAssetId(assetId, assetId)) {
       assetRepository.save(withOrder(asset, asset.displayOrder(), true));
       return false;
     }

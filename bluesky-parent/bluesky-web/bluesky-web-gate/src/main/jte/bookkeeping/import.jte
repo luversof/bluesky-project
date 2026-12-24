@@ -67,6 +67,9 @@
 							@endif
 						@endif
 						@if(result.importable())
+							@if(page.duplicates() > 0)
+								@template._components.alert(message = BookkeepingView.msg("bookkeeping.import.duplicates", page.duplicates()), tone = "warning", cssClass = "mb-3")
+							@endif
 							<form method="post" action="${base}/confirm">
 								<textarea name="csv" hidden>${page.csv()}</textarea>
 								<button type="submit" class="btn btn-primary">${BookkeepingView.msg("bookkeeping.import.confirm", result.rows().size())}</button>

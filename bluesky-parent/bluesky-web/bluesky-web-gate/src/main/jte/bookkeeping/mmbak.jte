@@ -3,6 +3,7 @@
 @import net.luversof.web.gate.view.PageContext
 @import net.luversof.web.gate.util.CspNonceHolder
 @param Book book
+@param java.time.LocalDate lastDate = null
 @param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 편한가계부 백업 동기화: 파일 고르기 → 미리보기(dryRun) → 결과 → 반영. 반영 단추는 미리보기 결과 끝에 있고(mmbakResult) 이 폼의 같은 파일을 다시 보낸다. --%>
@@ -23,6 +24,9 @@
 			@template._components.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-mmbak-upload">
 				<h2 id="bk-mmbak-upload" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.import.upload")}</h2>
 				<p class="text-sm text-base-content/70 mb-3">${BookkeepingView.msg("bookkeeping.mmbak.help")}</p>
+				@if(lastDate != null)
+					<p class="text-sm mb-3">${BookkeepingView.msg("bookkeeping.mmbak.lastDate", lastDate.toString())}</p>
+				@endif
 				<form id="bk-mmbak-form" hx-encoding="multipart/form-data" hx-target="#bk-mmbak-result" hx-swap="innerHTML" hx-indicator="#bk-mmbak-loading" class="flex flex-wrap items-end gap-3">
 					<label class="form-control">
 						<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.mmbak.file")}</span>

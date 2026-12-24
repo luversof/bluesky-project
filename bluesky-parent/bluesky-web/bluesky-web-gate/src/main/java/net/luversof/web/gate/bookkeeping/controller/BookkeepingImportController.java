@@ -2,8 +2,13 @@ package net.luversof.web.gate.bookkeeping.controller;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
@@ -24,6 +29,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.BookClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.Entry;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.CsvImport;
 import net.luversof.web.gate.stock.support.StockViewSupport;
@@ -36,8 +42,11 @@ import net.luversof.web.gate.stock.support.StockViewSupport;
 @RequestMapping(value = "/bookkeeping/{bookId}/import", produces = MediaType.TEXT_HTML_VALUE)
 public class BookkeepingImportController {
 
-  /** 화면 한 장. result 가 null 이면 올리기 단계, done 은 방금 넣은 건수. */
-  public record ImportPage(Book book, CsvImport.Result result, String csv, Integer done) {}
+  private static final Logger log = LoggerFactory.getLogger(BookkeepingImportController.class);
+
+  /** 화면 한 장. result 가 null 이면 올리기 단계, done 은 방금 넣은 건수, duplicates 는 이미 있는 내역과 같은 줄 수. */
+  public record ImportPage(
+      Book book, CsvImport.Result result, String csv, Integer done, int duplicates) {}
 
   private final BookClient bookClient;
   private final AssetClient assetClient;
@@ -141,7 +150,33 @@ public class BookkeepingImportController {
     if (result != null && !result.importable() && response.getStatus() < 400) {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
     }
-    model.addAttribute("page", new ImportPage(book, result, csv, done));
+    int duplicates =
+        result != null && result.importable() ? duplicates(bookId, userId, result.rows()) : 0;
+    model.addAttribute("page", new ImportPage(book, result, csv, done, duplicates));
     return "bookkeeping/import";
+  }
+
+  /** 파일에 나온 달의 내역만 읽어 견준다. 곁가지 - 못 불러오면 0(경고 없이 그린다). */
+  private int duplicates(UUID bookId, UUID userId, List<CsvImport.Row> rows) {
+    try {
+      var existing = new ArrayList<Entry>();
+      rows.stream()
+          .map(r -> YearMonth.from(r.command().entryDate()))
+          .distinct()
+          .forEach(m ->
+              existing.addAll(
+                  entryClient.search(
+                      bookId,
+                      userId,
+                      m.atDay(1).toString(),
+                      m.atEndOfMonth().toString(),
+                      null,
+                      null,
+                      null)));
+      return CsvImport.duplicates(rows, existing);
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping import duplicate check unavailable", e);
+      return 0;
+    }
   }
 }
