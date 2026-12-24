@@ -75,8 +75,8 @@
 						     실측 2026-09-10: 1023px 은 8열 · 표 991px · 넘침 0 인데 1024px 은 10열 · 표 1,033px · 컨테이너 768px 로 넘침 265px 이 됐다
 						     (1100px 189 · 1200px 89 · 1280px 9 · 1300px 0). 넓혔는데 더 나빠지는 구간이라 실제로 들어가는 폭에서 편다. --%>
 						<th scope="col" class="hidden sm:table-cell">${accountLabel}</th>
-						<th scope="col" class="text-right">${unitPriceLabel}</th>
-						<th scope="col" class="text-right" aria-label="${quantityLabel}"><abbr data-tip="${quantityLabel}" class="no-underline tooltip">${quantityShortLabel}</abbr></th>
+						<th scope="col" class="text-right hidden sm:table-cell">${unitPriceLabel}</th>
+						<th scope="col" class="text-right hidden sm:table-cell" aria-label="${quantityLabel}"><abbr data-tip="${quantityLabel}" class="no-underline tooltip">${quantityShortLabel}</abbr></th>
 						@template.stock.htmx.fragments.components.sortHeader(field = "amount", label = amountLabel, cellClass = "text-right cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/trade/list", fragmentId = "tradeListFragment", formId = "tradeSearchForm")
 						@template.stock.htmx.fragments.components.sortHeader(field = "fee", label = feeLabel, cellClass = "text-right cursor-pointer hover:bg-base-300 hidden min-[1300px]:table-cell print:table-cell", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/trade/list", fragmentId = "tradeListFragment", formId = "tradeSearchForm")
 						<th scope="col" class="text-right hidden min-[1300px]:table-cell print:table-cell">${tradingTaxLabel}</th>
@@ -90,10 +90,10 @@
 								${tradeTypeLabel.apply(trade.type())}
 							</span>
 						</td>
-						<td class="font-semibold whitespace-nowrap lg:max-xl:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName()}</a></td>
+						<%-- 휴대폰에서는 단가 · 수량 열을 빼고 이름 아래에 적는다 - 이름이 한 줄로 묶여 금액부터 화면 밖이었다. --%><td class="font-semibold sm:whitespace-nowrap lg:max-xl:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName()}</a><div class="text-xs font-normal text-base-content/60 sm:hidden print:hidden"><span class="whitespace-nowrap">${quantityLabel} <span class="amount-value">${decimalFormat.format(trade.quantity())}</span></span> <span class="whitespace-nowrap">${unitPriceLabel} <span class="amount-value">${trade.price() != null ? decimalFormat.format(trade.price()) : "0"}</span></span></div></td>
 						<td class="whitespace-nowrap lg:max-xl:whitespace-normal hidden sm:table-cell"><a href="${StockDetailLinkUtil.account(trade.accountId() != null ? trade.accountId().toString() : "")}" class="link link-hover">${accountNames != null ? accountNames.getOrDefault(trade.accountId(), "") : ""}</a></td>
-						<td class="text-right amount-value">${trade.price() != null ? decimalFormat.format(trade.price()) : "0"}</td>
-						<td class="text-right amount-value">${decimalFormat.format(trade.quantity())}</td>
+						<td class="text-right amount-value hidden sm:table-cell">${trade.price() != null ? decimalFormat.format(trade.price()) : "0"}</td>
+						<td class="text-right amount-value hidden sm:table-cell">${decimalFormat.format(trade.quantity())}</td>
 						<td class="text-right amount-value">${trade.amount() != null ? decimalFormat.format(trade.amount()) : "0"}</td>
 						<td class="text-right text-xs text-base-content/60 amount-value hidden min-[1300px]:table-cell print:table-cell">@if(trade.fee() == null || trade.fee().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(trade.fee())}@endif</td>
 						<td class="text-right text-xs text-base-content/60 amount-value hidden min-[1300px]:table-cell print:table-cell">@if(trade.tax() == null || trade.tax().signum() == 0)<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>@else${decimalFormat.format(trade.tax())}@endif</td>
@@ -115,7 +115,7 @@
 						     숨는 열은 colspan 밖으로 빼고 헤더와 같은 클래스를 단 빈 칸으로 둔다. --%>
 							<th scope="row" colspan="3" class="text-right pr-4">${totalLabelText}</th>
 							<td class="hidden sm:table-cell"></td>
-							<td colspan="2"></td>
+							<td colspan="2" class="hidden sm:table-cell"></td>
 							<td class="text-right amount-value"></td>
 							<td class="text-right amount-value hidden min-[1300px]:table-cell print:table-cell">${totalFee != null ? decimalFormat.format(totalFee) : "0"}</td>
 							<td class="text-right amount-value hidden min-[1300px]:table-cell print:table-cell">${totalTax != null ? decimalFormat.format(totalTax) : "0"}</td>
