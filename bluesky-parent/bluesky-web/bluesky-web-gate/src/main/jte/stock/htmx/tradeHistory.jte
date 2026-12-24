@@ -109,7 +109,7 @@ ${historyTitle}
 <div class="@container mb-4"><div class="grid grid-cols-1 @3xl:grid-cols-3 gap-3">
 @template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 <div class="text-xs text-base-content/60 mb-1">${periodStatusLabel}</div>
-<div class="flex items-baseline gap-1 mb-2">
+<div class="flex flex-wrap items-baseline gap-1 mb-2">
 <span class="text-xl font-semibold amount-value">&#x20A9;${df.format(safeBuy)}</span>
 <span class="text-xs text-base-content/60">${buyLabel}</span>
 </div>

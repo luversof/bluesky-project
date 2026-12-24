@@ -50,7 +50,7 @@
 		<%-- Card 1: 매수/매도 금액 --%>
 		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${periodStatusLabel}</div>
-				<div class="flex items-baseline gap-1 mb-2">
+				<div class="flex flex-wrap items-baseline gap-1 mb-2">
 					<span class="text-xl font-semibold amount-value">&#8361;${decimalFormat.format(safeBuy)}</span>
 					<span class="text-xs text-base-content/60">${buyLabel}</span>
 				</div>
