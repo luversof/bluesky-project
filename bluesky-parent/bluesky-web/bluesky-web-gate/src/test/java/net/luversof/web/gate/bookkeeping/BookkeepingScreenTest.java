@@ -822,6 +822,13 @@ class BookkeepingScreenTest {
       return this;
     }
 
+    int overdue;
+
+    Month overdue(int v) {
+      overdue = v;
+      return this;
+    }
+
     Month assets(List<AssetBalance> v) {
       assets = v;
       return this;
@@ -854,7 +861,8 @@ class BookkeepingScreenTest {
           currency,
           fxMissing,
           truncated,
-          ledger);
+          ledger,
+          overdue);
     }
   }
 

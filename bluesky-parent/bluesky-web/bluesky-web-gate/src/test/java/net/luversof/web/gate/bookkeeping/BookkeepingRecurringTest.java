@@ -115,6 +115,14 @@ class BookkeepingRecurringTest {
         .contains("/settings/plan?editRow=" + RENT.id());
   }
 
+  @Test
+  void thisMonthTellsAboutLastMonthsOpenOccurrences() {
+    assertThat(render(new BookkeepingScreenTest.Month().overdue(2).build()))
+        .contains("지난달에 넣지 않은 반복 내역 2건")
+        .contains("month=2026-10\"");
+    assertThat(render(new BookkeepingScreenTest.Month().build())).doesNotContain("지난달에 넣지 않은");
+  }
+
   static SettingsPage settings(List<Recurring> recurrings) {
     return settings(recurrings, null, List.of());
   }
