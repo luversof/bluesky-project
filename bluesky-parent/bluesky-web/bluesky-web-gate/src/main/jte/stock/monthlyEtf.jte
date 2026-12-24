@@ -313,7 +313,8 @@
 											@if(monthlyEtfPeriod == 12)${StockViewSupport.msg("stock.monthly.etf.pick.basis.nocut", pickYield, percentFormat.format(pick.score()))}@else${StockViewSupport.msg("stock.monthly.etf.pick.basis.nocut.period", pickYield, percentFormat.format(pick.score()), monthlyEtfPeriod)}@endif
 										@endif
 									</div>
-									@if(pickCandidate != null)
+									<%-- 총수익 기준 · 1년이면 바로 위 줄이 같은 숫자다 - 경고할 것이 있을 때만 적는다. --%>
+									@if(pickCandidate != null && !("total".equals(monthlyEtfBasis) && monthlyEtfPeriod == 12 && pickCandidate.returnCheck() == MonthlyContributionPickSupport.ReturnCheck.PASS))
 										@template.stock.fragments.pickReturnNote(candidate = pickCandidate)
 									@endif
 								</div>

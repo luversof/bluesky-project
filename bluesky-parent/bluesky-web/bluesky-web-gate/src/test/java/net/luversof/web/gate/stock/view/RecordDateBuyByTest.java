@@ -198,9 +198,19 @@ class RecordDateBuyByTest {
   void 두_지급_창의_매수_마감을_한_번에_돌려준다() {
     LocalDate today = LocalDate.parse("2026-10-20");
     assertThat(KrxRecordDateUtil.nextBuyByAllWindows(today))
-        .containsExactly(
+        .containsExactlyInAnyOrder(
             KrxRecordDateUtil.nextBuyBy(today, "MID_MONTH"),
             KrxRecordDateUtil.nextBuyBy(today, "MONTH_END"));
+  }
+
+  @Test
+  void 먼저_닥치는_마감부터_놓는다() {
+    assertThat(KrxRecordDateUtil.nextBuyByAllWindows(LocalDate.parse("2026-10-20")))
+        .extracting(RecordDateBuyByView::payoutWindow)
+        .containsExactly("MONTH_END", "MID_MONTH");
+    assertThat(KrxRecordDateUtil.nextBuyByAllWindows(LocalDate.parse("2026-11-02")))
+        .extracting(RecordDateBuyByView::payoutWindow)
+        .containsExactly("MID_MONTH", "MONTH_END");
   }
 
   /**
