@@ -74,6 +74,11 @@ test("배당 한 건이면 한 달, 다달이 12 건이면 12 개월", () => {
 	assert.equal(Math.round(load({ dividendData: monthly }).averageMonthSpan() * 1000) / 1000, 12);
 });
 
+test("한 달이 안 되는 기간의 월평균은 받은 총액이다", () => {
+	const s = load({ dividendData: [{ payDate: "2027-01-05", net: 1 }], filterStartDay: "2027-01-01", filterEndDay: "2027-01-05" });
+	assert.equal(s.averageMonthSpan(), 1);
+});
+
 test("필터가 있으면 필터 기간을 쓴다", () => {
 	const s = load({ dividendData: [{ payDate: "2026-03-14", net: 1 }], filterStartDay: "2026-01-01", filterEndDay: "2026-12-31" });
 	assert.equal(Math.round(s.averageMonthSpan() * 100) / 100, 12);

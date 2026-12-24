@@ -42,6 +42,7 @@
 @param LocalDate ttmStartDate = null
 @param LocalDate ttmEndDate = null
 @param long periodDayCount = 0L
+@param boolean wholePeriod = true
 @param BigDecimal periodStartPrincipal = null
 @param BigDecimal periodEndPrincipal = null
 @param BigDecimal periodPrincipalDelta = null
@@ -255,7 +256,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 					<div class="text-xl font-semibold text-dividend" data-best-annualized>${StockViewSupport.msg("stock.dividend.yield.ttm.value", percentFormat.apply(bestYieldStock.annualizedYieldPct()))}</div>
 					<div class="text-xs text-base-content/60 mt-1" data-best-current-value>${currentValueLabel} @if(bestYieldStock.groupId() != null && stockCurrentValues.get(bestYieldStock.groupId()) != null)<span class="font-medium amount-value">₩${decimalFormat.format(stockCurrentValues.get(bestYieldStock.groupId()))}</span>@else<span>${currentValueNoneTitle}</span>@endif <span class="text-base-content/60">· ${heldDaysText.apply(bestYieldStock.heldDayCount())}</span></div>
 <div class="text-xs text-base-content/60 mt-1">${netAmountLabel} <span class="font-medium amount-value">₩${decimalFormat.format(bestYieldStock.totalNetAmount())}</span></div>
-					@template.stock.htmx.fragments.dividend.bestYieldProfit(profit = DividendHoldingProfitUtil.ofRow(bestYieldStock, stockCurrentValues, evaluationProfitByStock, realizedProfitByStock, investedCostByStock))
+					@template.stock.htmx.fragments.dividend.bestYieldProfit(profit = DividendHoldingProfitUtil.ofRow(bestYieldStock, stockCurrentValues, evaluationProfitByStock, realizedProfitByStock, investedCostByStock), wholePeriod = wholePeriod)
 				@else
 					<div class="text-sm text-base-content/60">${noYieldAnalyticsLabel}</div>
 				@endif
@@ -268,7 +269,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 					<div class="text-xl font-semibold text-dividend" data-best-annualized>${StockViewSupport.msg("stock.dividend.yield.ttm.value", percentFormat.apply(bestYieldAccount.annualizedYieldPct()))}</div>
 					<div class="text-xs text-base-content/60 mt-1" data-best-current-value>${currentValueLabel} @if(bestYieldAccount.groupId() != null && accountCurrentValues.get(bestYieldAccount.groupId()) != null)<span class="font-medium amount-value">₩${decimalFormat.format(accountCurrentValues.get(bestYieldAccount.groupId()))}</span>@else<span>${currentValueNoneTitle}</span>@endif <span class="text-base-content/60">· ${heldDaysText.apply(bestYieldAccount.heldDayCount())}</span></div>
 <div class="text-xs text-base-content/60 mt-1">${netAmountLabel} <span class="font-medium amount-value">₩${decimalFormat.format(bestYieldAccount.totalNetAmount())}</span></div>
-					@template.stock.htmx.fragments.dividend.bestYieldProfit(profit = DividendHoldingProfitUtil.ofRow(bestYieldAccount, accountCurrentValues, evaluationProfitByAccount, realizedProfitByAccount, investedCostByAccount))
+					@template.stock.htmx.fragments.dividend.bestYieldProfit(profit = DividendHoldingProfitUtil.ofRow(bestYieldAccount, accountCurrentValues, evaluationProfitByAccount, realizedProfitByAccount, investedCostByAccount), wholePeriod = wholePeriod)
 				@else
 					<div class="text-sm text-base-content/60">${noYieldAnalyticsLabel}</div>
 				@endif

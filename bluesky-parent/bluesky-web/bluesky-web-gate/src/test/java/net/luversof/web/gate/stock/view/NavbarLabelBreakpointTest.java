@@ -86,7 +86,9 @@ class NavbarLabelBreakpointTest {
     assertThat(f.apply("stock.summary.win.rate.basis.tooltip", new Object[] {2L, 9}))
         .startsWith("2 of 9 stocks are in profit");
     assertThat(f.apply("stock.dividend.yield.summary.annualized.note", new Object[] {1L}))
-        .endsWith("(1 day)");
+        .endsWith("(1 day, counted as one month)");
+    assertThat(f.apply("stock.dividend.yield.summary.annualized.note", new Object[] {31L}))
+        .endsWith("(31 days)");
     assertThat(f.apply("stock.admin.ledger.multi.reason.rows", new Object[] {1}))
         .startsWith("1 row has more than one reason");
     assertThat(f.apply("stock.admin.ledger.multi.reason.rows", new Object[] {3}))

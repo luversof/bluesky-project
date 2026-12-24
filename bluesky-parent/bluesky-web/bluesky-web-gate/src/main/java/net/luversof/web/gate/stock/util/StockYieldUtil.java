@@ -13,6 +13,9 @@ import java.math.RoundingMode;
  */
 public final class StockYieldUtil {
 
+  private static final long DAYS_PER_YEAR = 365;
+  private static final long MONTHS_PER_YEAR = 12;
+
   private StockYieldUtil() {}
 
   /** 연 환산 수익률(소수 두 자리). 기간이 0 일 이하이거나 기간 수익률이 없으면 {@code null} &mdash; 화면은 그때 이 줄을 통째로 감춘다. */
@@ -20,9 +23,30 @@ public final class StockYieldUtil {
     if (periodYieldPct == null || periodDayCount <= 0) {
       return null;
     }
+    if (isShorterThanMonth(periodDayCount)) {
+      return periodYieldPct
+          .multiply(BigDecimal.valueOf(MONTHS_PER_YEAR))
+          .setScale(2, RoundingMode.HALF_UP);
+    }
     return periodYieldPct
-        .multiply(BigDecimal.valueOf(365))
+        .multiply(BigDecimal.valueOf(DAYS_PER_YEAR))
         .divide(BigDecimal.valueOf(periodDayCount), 2, RoundingMode.HALF_UP);
+  }
+
+  /** 기간이 한 달(365/12 일)보다 짧은가. 배당은 날마다 쌓이지 않고 한 번에 들어와, 며칠을 1 년으로 늘리면 수십 배가 된다 - 한 달로 센다. */
+  private static boolean isShorterThanMonth(long periodDayCount) {
+    return periodDayCount * MONTHS_PER_YEAR < DAYS_PER_YEAR;
+  }
+
+  /** 연 수익률의 분모(원금 x 일 합). 기간이 한 달보다 짧으면 그 원금을 한 달 동안 들고 있었던 것으로 늘린다. */
+  public static BigDecimal daySumOfAtLeastMonth(
+      BigDecimal principalCostDaySum, long periodDayCount) {
+    if (principalCostDaySum == null || periodDayCount <= 0 || !isShorterThanMonth(periodDayCount)) {
+      return principalCostDaySum;
+    }
+    return principalCostDaySum
+        .multiply(BigDecimal.valueOf(DAYS_PER_YEAR))
+        .divide(BigDecimal.valueOf(periodDayCount * MONTHS_PER_YEAR), 2, RoundingMode.HALF_UP);
   }
 
   /**

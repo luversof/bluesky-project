@@ -88,6 +88,11 @@ class DividendYieldHeadlineRenderTest {
   }
 
   private String render(BigDecimal ttmYield, DividendYieldGroupView extraStock) {
+    return render(ttmYield, extraStock, true);
+  }
+
+  private String render(
+      BigDecimal ttmYield, DividendYieldGroupView extraStock, boolean wholePeriod) {
     List<DividendYieldGroupView> stocks =
         List.of(
             row(UUID.randomUUID(), "A", 365, false, 1000),
@@ -107,6 +112,7 @@ class DividendYieldHeadlineRenderTest {
     model.put("portfolioYieldOnMarketPct", new BigDecimal("7.25"));
     model.put("portfolioYieldAnnualizedPct", new BigDecimal("2.52"));
     model.put("periodDayCount", 2354L);
+    model.put("wholePeriod", wholePeriod);
     model.put("portfolioYield", row(null, "portfolio", 2345, false, 2354));
     model.put("ttmYieldPct", ttmYield);
     model.put("ttmAverageDailyPrincipalCost", new BigDecimal("600000000"));
@@ -265,6 +271,17 @@ class DividendYieldHeadlineRenderTest {
     assertThat(html.split("data-best-combined-profit", -1))
         .as("1위 카드 둘 다 배당만이 아니라 총손익을 함께 적는다")
         .hasSize(2 + 1);
+  }
+
+  /** 기간을 고르면 1위 카드는 평가 손익을 적는다 - 산 뒤의 평가 손익에 그 기간 배당만 더한 총손익은 어느 기간의 손익도 아니다. */
+  @Test
+  void 기간을_고르면_1위_카드는_평가_손익이다() {
+    String combined = MessageUtil.getMessage("stock.dividend.yield.column.combined.profit");
+    String evaluation = MessageUtil.getMessage("stock.dividend.yield.column.evaluation.profit");
+
+    assertThat(text(render(new BigDecimal("5")), "data-best-combined-profit")).isEqualTo(combined);
+    assertThat(text(render(new BigDecimal("5"), null, false), "data-best-combined-profit"))
+        .isEqualTo(evaluation);
   }
 
   /**

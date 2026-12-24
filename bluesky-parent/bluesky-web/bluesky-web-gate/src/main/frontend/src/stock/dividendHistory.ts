@@ -381,7 +381,8 @@ interface MonthRange {
                 from = days[0].slice(0, 7) + '-01';
                 to = lastMonth + '-' + String(lastDay).padStart(2, '0');
             }
-            return monthEquivalent(from, to);
+            // 한 달이 안 되는 기간(이번달 · 연초의 올해)은 한 달로 센다 - 배당은 날마다 쌓이지 않아 24 일치를 0.77 개월로 나누면 받은 돈보다 큰 월평균이 나왔다.
+            return Math.max(1, monthEquivalent(from, to));
         }
 
         function monthlyRange() {
