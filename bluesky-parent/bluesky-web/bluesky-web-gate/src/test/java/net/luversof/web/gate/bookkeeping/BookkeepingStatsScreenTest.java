@@ -76,6 +76,27 @@ class BookkeepingStatsScreenTest {
   }
 
   @Test
+  void convertedContentsAddUpToTheConvertedCategory() {
+    var month = YearMonth.parse("2026-11");
+    var rates = java.util.Map.of(month, java.util.Map.of("USD", new BigDecimal("1350")));
+    var each = new BigDecimal("0.01"); // 13.5원 - 따로 반올림하면 14 + 14 + 14 = 42
+    var rows =
+        java.util.stream.Stream.of("가", "나", "다")
+            .map(n -> new StatsClient.MonthContentTotal(month, n, FOOD.id(), "USD", each, 1))
+            .toList();
+
+    var converted = StatsView.convertContents(rows, "KRW", rates);
+
+    assertThat(converted).hasSize(3);
+    assertThat(
+            converted.stream()
+                .map(StatsClient.MonthContentTotal::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add))
+        .isEqualByComparingTo("41"); // 0.03 USD = 40.5원
+    assertThat(StatsView.convertContents(rows, "KRW", java.util.Map.of())).isEmpty();
+  }
+
+  @Test
   void contentsAddUpSameDescriptionAndFoldTheRest() {
     var rows =
         List.of(
