@@ -66,7 +66,7 @@ public class StockDividendTaxViewController {
       log.warn("tax year input save failed: year={}", form.getYear(), e);
       redirectAttributes.addFlashAttribute("taxInputResult", "save-failed");
     }
-    // 고를 수 있는 해만 싣는다(주소에 아무 값이나 실리지 않게) - 범위 밖이면 화면이 직전 연도로 돌린다.
+    // 고를 수 있는 해만 싣는다(주소에 아무 값이나 실리지 않게) - 범위 밖이면 지금 볼 해로 돌린다.
     int year =
         DividendTaxReportSupport.resolveYear(
             form.getYear(), LocalDate.now(DividendTaxReportSupport.TAX_ZONE));

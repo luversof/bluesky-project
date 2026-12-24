@@ -18,12 +18,22 @@ class DividendTaxReportViewTest {
   private static final LocalDate TODAY = LocalDate.of(2026, 11, 28);
 
   @Test
-  void 귀속연도는_기본이_직전_연도이고_범위_밖이면_직전_연도로_돌린다() {
-    assertThat(DividendTaxReportSupport.resolveYear(null, TODAY)).isEqualTo(2025);
-    assertThat(DividendTaxReportSupport.resolveYear(2026, TODAY)).isEqualTo(2026);
+  void 귀속연도를_안_고르면_신고철까지는_직전_해_유월부터는_올해다() {
+    assertThat(DividendTaxReportSupport.resolveYear(null, LocalDate.of(2027, 1, 1)))
+        .isEqualTo(2026);
+    assertThat(DividendTaxReportSupport.resolveYear(null, LocalDate.of(2027, 5, 31)))
+        .isEqualTo(2026);
+    assertThat(DividendTaxReportSupport.resolveYear(null, LocalDate.of(2027, 6, 1)))
+        .isEqualTo(2027);
+    assertThat(DividendTaxReportSupport.resolveYear(null, TODAY)).isEqualTo(2026);
+  }
+
+  @Test
+  void 고른_귀속연도는_그대로이고_범위_밖이면_지금_볼_해다() {
+    assertThat(DividendTaxReportSupport.resolveYear(2025, TODAY)).isEqualTo(2025);
     assertThat(DividendTaxReportSupport.resolveYear(2023, TODAY)).isEqualTo(2023);
-    assertThat(DividendTaxReportSupport.resolveYear(2022, TODAY)).isEqualTo(2025);
-    assertThat(DividendTaxReportSupport.resolveYear(2027, TODAY)).isEqualTo(2025);
+    assertThat(DividendTaxReportSupport.resolveYear(2022, TODAY)).isEqualTo(2026);
+    assertThat(DividendTaxReportSupport.resolveYear(2027, TODAY)).isEqualTo(2026);
   }
 
   private static Scenario scenario(String financial) {
@@ -75,6 +85,7 @@ class DividendTaxReportViewTest {
         BigDecimal.ZERO,
         0,
         false,
+        null,
         null);
   }
 
@@ -91,6 +102,17 @@ class DividendTaxReportViewTest {
     assertThat(result.lastYearTaxable()).isEqualByComparingTo("9000000");
     assertThat(result.unknownTaxableCount()).isEqualTo(2);
     assertThat(result.separationApplied()).isTrue();
+    assertThat(result.ytdIfNotSeparated()).isEqualByComparingTo("30000000");
+    assertThat(result.exceededIfNotSeparated()).as("신청을 잊으면 기준을 넘는다").isTrue();
+  }
+
+  @Test
+  void 신청하지_않아도_기준_아래면_넘는다고_하지_않는다() {
+    FinancialIncomeThresholdView result =
+        FinancialIncomeThresholdSupport.applyJudgement(
+            view(), null, report("WITH", scenario("15000000"), scenario("9000000")), null);
+
+    assertThat(result.exceededIfNotSeparated()).isFalse();
   }
 
   /** 지금까지는 분리과세 신청 기준인데 더 받을 예상에는 고배당기업 배당이 들어 있어 더할 수 없는 두 수였다(2026-12-24). */
@@ -127,6 +149,7 @@ class DividendTaxReportViewTest {
         new BigDecimal(periodicRest),
         1,
         false,
+        null,
         null);
   }
 

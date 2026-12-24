@@ -102,6 +102,7 @@ class SummaryFinancialIncomeTest {
             BigDecimal.ZERO,
             0,
             false,
+            null,
             null);
     String expected =
         java.text.MessageFormat.format(
@@ -109,6 +110,15 @@ class SummaryFinancialIncomeTest {
 
     assertThat(render(view)).contains(expected);
     assertThat(render(null)).as("조회 실패면 그 말만 빠진다").doesNotContain(expected);
+
+    FinancialIncomeThresholdView separated =
+        view.withJudgement(
+            new BigDecimal("8180000"), 0, null, true, null, new BigDecimal("31000000"));
+    assertThat(render(separated))
+        .as("신청해야 기준 아래인 해는 그 조건을 적는다")
+        .contains(
+            java.text.MessageFormat.format(
+                MessageUtil.getMessage("stock.summary.financial.income.pct.separated"), "40.9"));
   }
 
   /** 작년 같은 기간(2026-10-28): 실현 손익 · 받은 배당 카드 둘째 줄. 배당은 증감률도. 없으면(null) 그 줄이 없다. */

@@ -210,7 +210,10 @@ public class FinancialIncomeThresholdSupport {
             thisYear.unknownTaxableCount(),
             last,
             separation,
-            projectedIfSeparated);
+            projectedIfSeparated,
+            separation && thisYear.withoutSeparation() != null
+                ? thisYear.withoutSeparation().financialIncome()
+                : null);
   }
 
   /** 보유 종목을 모를 때(시험 · 조회 실패) - 아무 종목도 빼지 않는다. */
@@ -352,6 +355,7 @@ public class FinancialIncomeThresholdSupport {
         periodicRest.setScale(0, RoundingMode.HALF_UP),
         periodicCount,
         false,
+        null,
         null);
   }
 
