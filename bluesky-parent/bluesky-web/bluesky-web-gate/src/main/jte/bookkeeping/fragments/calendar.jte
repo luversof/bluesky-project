@@ -5,13 +5,20 @@
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage
 @param MonthPage page
 
-<%-- 달력: 날짜를 누르면 그날 내역만 보인다. 기간은 월 시작일 기준이라 달력 달과 다를 수 있다.
+<%-- 달력: 날짜를 누르면 그날 내역만 보이고, 고른 날을 다시 누르거나 제목 옆 칩의 ✕ 로 푼다. 기간은 월 시작일 기준이라 달력 달과 다를 수 있다.
      금액은 부호(+수입 · -지출)로만 가른다 - 손익 색과 헷갈리지 않게 색을 박지 않는다(AmountColorConventionTest). --%>
 !{ var book = page.book(); }
 !{ var month = page.range().month(); }
 !{ String title = BookkeepingView.msg("bookkeeping.calendar.title"); }
 <section aria-labelledby="bk-calendar-title" class="mb-4">
-	<h2 id="bk-calendar-title" class="text-base font-semibold mb-2">${title}</h2>
+	!{ String monthHref = BookkeepingView.href(book.id(), month, net.luversof.web.gate.bookkeeping.support.Period.with(page.keepFilters(), "view", "calendar")); }
+	<div class="mb-2 flex flex-wrap items-center gap-2">
+		<h2 id="bk-calendar-title" class="text-base font-semibold">${title}</h2>
+		@if(page.day() != null)
+			!{ String dayLabel = BookkeepingView.dayLabel(page.day(), false); }
+			<a href="${monthHref}" class="badge badge-outline gap-1" aria-label="${BookkeepingView.msg("bookkeeping.filter.remove", dayLabel)}">${dayLabel} ✕</a>
+		@endif
+	</div>
 	<div class="overflow-x-auto">
 		<table class="table data-table table-fixed w-full min-w-[20rem] text-xs" aria-label="${title}">
 			<thead>
@@ -29,7 +36,7 @@
 								<td class="p-1"></td>
 							@else
 								<td class="px-0 py-1 sm:px-1 align-top">
-									<a href="${BookkeepingView.href(book.id(), month, net.luversof.web.gate.bookkeeping.support.Period.with(page.keepFilters(), "view", "calendar", "day", cell.date().toString()))}" class="block rounded-box px-0.5 py-1 sm:px-1 min-h-14 hover:bg-base-200 ${cell.date().equals(page.day()) ? "bg-primary/10 ring-1 ring-primary" : ""}" aria-current="${cell.date().equals(page.day()) ? "date" : null}">
+									<a href="${cell.date().equals(page.day()) ? monthHref : BookkeepingView.href(book.id(), month, net.luversof.web.gate.bookkeeping.support.Period.with(page.keepFilters(), "view", "calendar", "day", cell.date().toString()))}" class="block rounded-box px-0.5 py-1 sm:px-1 min-h-14 hover:bg-base-200 ${cell.date().equals(page.day()) ? "bg-primary/10 ring-1 ring-primary" : ""}" aria-current="${cell.date().equals(page.day()) ? "date" : null}">
 										<span class="font-semibold ${cell.today() ? "text-primary" : ""}">${BookkeepingView.calendarDay(cell.date(), page.range())}</span>
 										@for(var t : cell.totals())
 											@if(t.income().signum() > 0)

@@ -678,6 +678,13 @@ class BookkeepingScreenTest {
     private String currency;
     private List<String> fxMissing = List.of();
     private boolean truncated;
+    private LocalDate day;
+
+    Month day(LocalDate v) {
+      day = v;
+      return this;
+    }
+
     private net.luversof.web.gate.bookkeeping.support.AssetLedger ledger;
 
     Month ledger(net.luversof.web.gate.bookkeeping.support.AssetLedger v) {
@@ -772,7 +779,7 @@ class BookkeepingScreenTest {
           BookkeepingView.totals(daily),
           BookkeepingView.calendar(RANGE, daily),
           entries,
-          null,
+          day,
           q,
           categoryIds,
           assetIds,

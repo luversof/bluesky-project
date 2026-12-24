@@ -847,7 +847,10 @@ public class BookkeepingViewController {
             form,
             new QuickForm(
                 mq.quickType() == null ? EntryType.EXPENSE : mq.quickType(),
-                (quickDate == null ? quickDate(range) : quickDate).toString(),
+                (quickDate != null
+                        ? quickDate
+                        : selectedDay != null ? selectedDay : quickDate(range))
+                    .toString(),
                 assetsById.containsKey(mq.quickAsset())
                     ? mq.quickAsset()
                     : assetIds.size() == 1 ? assetIds.get(0) : null),
