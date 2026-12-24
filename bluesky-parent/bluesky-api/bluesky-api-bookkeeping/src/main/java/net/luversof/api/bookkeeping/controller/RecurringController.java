@@ -1,5 +1,6 @@
 package net.luversof.api.bookkeeping.controller;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -155,6 +156,7 @@ public class RecurringController {
    * @param recurringId 틀 id
    * @param userId 요청한 사용자
    * @param date 회차 날짜
+   * @param amount 이번만 다른 금액, 없으면 틀의 금액
    * @return 넣은 내역
    */
   @PostMapping("/{recurringId}/confirm")
@@ -162,8 +164,9 @@ public class RecurringController {
       @PathVariable UUID bookId,
       @PathVariable UUID recurringId,
       @RequestParam UUID userId,
-      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-    return recurringService.confirm(bookId, userId, recurringId, date);
+      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+      @RequestParam(required = false) BigDecimal amount) {
+    return recurringService.confirm(bookId, userId, recurringId, date, amount);
   }
 
   /**

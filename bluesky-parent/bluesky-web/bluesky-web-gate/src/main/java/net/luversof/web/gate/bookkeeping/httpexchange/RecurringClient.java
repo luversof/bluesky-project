@@ -111,10 +111,12 @@ public interface RecurringClient {
       @RequestParam UUID userId,
       @RequestParam String date);
 
+  /** amount 는 이번만 다른 금액(쉼표 없는 숫자), null 이면 틀의 금액. */
   @PostExchange("/{recurringId}/confirm")
   EntryClient.Entry confirm(
       @PathVariable UUID bookId,
       @PathVariable UUID recurringId,
       @RequestParam UUID userId,
-      @RequestParam String date);
+      @RequestParam String date,
+      @RequestParam(required = false) String amount);
 }

@@ -247,13 +247,16 @@ class SecondScopeBindingTest {
         .andExpect(jsonPath("$[0].date").value("2026-11-30"))
         .andExpect(jsonPath("$[0].recurring.dayOfMonth").value(31));
 
-    when(recurringService.confirm(BOOK, USER, r.id(), LocalDate.of(2026, 11, 30)))
+    when(recurringService.confirm(
+            BOOK, USER, r.id(), LocalDate.of(2026, 11, 30), new BigDecimal("1234.5")))
         .thenReturn(ControllerBindingTest.entry(UUID.randomUUID(), UUID.randomUUID()));
     mvc.perform(
             post("/api/books/{bookId}/recurrings/{id}/confirm", BOOK, r.id())
                 .param("userId", USER.toString())
-                .param("date", "2026-11-30"))
-        .andExpect(status().isOk());
+                .param("date", "2026-11-30")
+                .param("amount", "1234.5"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").exists());
     mvc.perform(
             post("/api/books/{bookId}/recurrings/{id}/confirm", BOOK, r.id())
                 .param("userId", USER.toString())
