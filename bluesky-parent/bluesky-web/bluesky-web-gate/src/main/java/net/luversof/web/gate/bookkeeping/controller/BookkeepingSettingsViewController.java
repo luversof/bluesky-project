@@ -438,6 +438,30 @@ public class BookkeepingSettingsViewController {
   }
 
   /** 건너뛴 회차를 다시 예정으로 돌린다. */
+  /** 고른 반복 후보를 한 번에 매월 반복으로. 화면을 연 뒤 이미 반복이 된 것은 건너뛴다. */
+  @PostMapping("/recurrings/suggested")
+  public String saveSuggestedRecurrings(
+      @PathVariable UUID bookId,
+      @RequestParam(name = "entryId", required = false) List<UUID> entryIds,
+      HttpServletResponse response,
+      Model model) {
+    return act(
+        bookId,
+        "plan",
+        userId -> {
+          UUID last = null;
+          var picked = entryIds == null ? List.<UUID>of() : entryIds;
+          for (var e : recurringSuggestions(bookId, userId, recurringClient.list(bookId, userId))) {
+            if (picked.contains(e.id())) {
+              last = recurringClient.create(bookId, userId, RecurringView.monthlyFrom(e)).id();
+            }
+          }
+          return last == null ? back(bookId, "plan", null) : backToRow(bookId, "plan", last);
+        },
+        response,
+        model);
+  }
+
   @PostMapping("/recurrings/{recurringId}/unskip")
   public String unskipRecurring(
       @PathVariable UUID bookId,

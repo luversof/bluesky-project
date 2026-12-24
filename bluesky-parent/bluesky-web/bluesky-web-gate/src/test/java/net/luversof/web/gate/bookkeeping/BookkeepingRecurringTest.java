@@ -120,7 +120,14 @@ class BookkeepingRecurringTest {
     assertThat(html)
         .contains("매달 나오는데 반복에 없는 내역 1건")
         .contains("음악 &lt;구독&gt;")
-        .contains("edit=" + latest.id() + "&date=2027-01-07&recurring=1");
+        .contains("edit=" + latest.id() + "&date=2027-01-07&recurring=1")
+        .contains("/settings/recurrings/suggested")
+        .contains("name=\"entryId\" value=\"" + latest.id() + "\"");
+    // 그대로 만들면 이미 넣은 달 다음부터, 같은 날에
+    var made = RecurringView.monthlyFrom(latest);
+    assertThat(made.startDate()).isEqualTo(LocalDate.of(2027, 1, 7));
+    assertThat(made.dayOfMonth()).isEqualTo(7);
+    assertThat(made.amount()).isEqualTo(latest.amount());
     assertThat(BookkeepingSettingsScreenTest.render(page)).doesNotContain("반복에 없는 내역");
   }
 
