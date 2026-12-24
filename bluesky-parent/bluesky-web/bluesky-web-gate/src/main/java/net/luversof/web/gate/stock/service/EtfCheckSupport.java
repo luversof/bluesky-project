@@ -76,7 +76,31 @@ public final class EtfCheckSupport {
     }
   }
 
+  /**
+   * 합계의 부호를 혼자 정한 종목.
+   *
+   * @param rest 그 종목을 뺀 나머지의 합계. 전체 합계와 부호가 반대다
+   */
+  public record Decisive(Item item, BigDecimal rest) {}
+
   private EtfCheckSupport() {}
+
+  /** 한 종목만 빼도 "산 뒤로 코스피200보다" 합계의 부호가 뒤집히면 그 종목. 아니면, 또는 견줄 종목이 셋보다 적으면 null. */
+  public static Decisive decisive(List<EtfCheck> checks) {
+    List<EtfCheck> comparable = checks.stream().filter(check -> check.sinceBuy() != null).toList();
+    if (comparable.size() < MIN_PEERS) {
+      return null;
+    }
+    BigDecimal total =
+        comparable.stream().map(EtfCheck::sinceBuy).reduce(BigDecimal.ZERO, BigDecimal::add);
+    Comparator<EtfCheck> bySinceBuy = Comparator.comparing(EtfCheck::sinceBuy);
+    EtfCheck largest =
+        comparable.stream()
+            .max(total.signum() < 0 ? bySinceBuy.reversed() : bySinceBuy)
+            .orElseThrow();
+    BigDecimal rest = total.subtract(largest.sinceBuy());
+    return total.signum() * rest.signum() < 0 ? new Decisive(largest.item(), rest) : null;
+  }
 
   /** 월배당 목록 전부의 판정(종목코드로 찾는다). 추천 카드가 점검 탭과 같은 말을 하게 같은 셈을 쓴다. */
   public static Map<String, EtfCheck> bySymbol(Comparison comparison) {

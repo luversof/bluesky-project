@@ -88,6 +88,53 @@ class EtfCheckSupportTest {
         .containsExactly(new BigDecimal("6"), null, null);
   }
 
+  private static Item bought(String symbol, String value, String indexValue) {
+    return item(
+        symbol,
+        "REIT",
+        "1",
+        null,
+        new Money(
+            List.of(), null, null, null, number(value), new BigDecimal(indexValue), null, null));
+  }
+
+  @Test
+  void 한_종목을_빼면_합계의_부호가_뒤집힐_때만_그_종목을_알린다() {
+    var carried =
+        EtfCheckSupport.decisive(
+            check(
+                List.of(
+                    bought("BIG", "100", "40"), bought("B", "10", "25"), bought("C", "9", "14")),
+                List.of()));
+    assertThat(carried.item().symbol()).isEqualTo("BIG");
+    assertThat(carried.rest()).isEqualByComparingTo("-20");
+
+    var dragged =
+        EtfCheckSupport.decisive(
+            check(
+                List.of(
+                    bought("BAD", "40", "100"), bought("B", "25", "10"), bought("C", "14", "9")),
+                List.of()));
+    assertThat(dragged.item().symbol()).isEqualTo("BAD");
+    assertThat(dragged.rest()).isEqualByComparingTo("20");
+
+    assertThat(
+            EtfCheckSupport.decisive(
+                check(
+                    List.of(
+                        bought("BIG", "100", "40"),
+                        bought("B", "30", "25"),
+                        bought("C", "9", "14")),
+                    List.of())))
+        .as("나머지가 0 이면 반대로 간 것이 아니다")
+        .isNull();
+    assertThat(
+            EtfCheckSupport.decisive(
+                check(List.of(bought("BIG", "100", "40"), bought("B", "10", "25")), List.of())))
+        .as("둘뿐이면 표만 봐도 안다")
+        .isNull();
+  }
+
   @Test
   void 시장과_같은_종류를_따로_견주고_나쁜_것부터_놓는다() {
     List<EtfCheck> checks =
