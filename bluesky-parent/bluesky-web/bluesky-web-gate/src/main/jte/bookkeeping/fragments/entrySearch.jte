@@ -106,20 +106,20 @@
 		(function () {
 			var list = document.getElementById("bk-suggest");
 			var timer;
-			document.querySelectorAll("input[data-bk-suggest]").forEach(function (input) {
-				input.addEventListener("input", function () {
-					clearTimeout(timer);
-					var q = input.value.trim();
-					if (q.length < 2) { list.replaceChildren(); return; }
-					timer = setTimeout(function () {
-						fetch("${"/bookkeeping/" + f.bookId() + "/suggestions"}?q=" + encodeURIComponent(q), { headers: { Accept: "application/json" } })
-							.then(function (r) { return r.ok ? r.json() : []; })
-							.then(function (items) {
-								list.replaceChildren.apply(list, items.map(function (t) { var o = document.createElement("option"); o.value = t; return o; }));
-							})
-							.catch(function () { list.replaceChildren(); });
-					}, 200);
-				});
+			document.addEventListener("input", function (e) {
+				var input = e.target;
+				if (!input.matches("input[data-bk-suggest]")) return;
+				clearTimeout(timer);
+				var q = input.value.trim();
+				if (q.length < 2) { list.replaceChildren(); return; }
+				timer = setTimeout(function () {
+					fetch("${"/bookkeeping/" + f.bookId() + "/suggestions"}?q=" + encodeURIComponent(q), { headers: { Accept: "application/json" } })
+						.then(function (r) { return r.ok ? r.json() : []; })
+						.then(function (items) {
+							list.replaceChildren.apply(list, items.map(function (t) { var o = document.createElement("option"); o.value = t; return o; }));
+						})
+						.catch(function () { list.replaceChildren(); });
+				}, 200);
 			});
 		})();
 	</script>

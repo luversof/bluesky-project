@@ -65,6 +65,10 @@
 				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.amount")}</span>
 				@template._components.ui.moneyInput(name = "amount", value = f.amount(), decimal = true, required = true, autofocus = true)
 			</label>
+			<label class="form-control">
+				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.content")}</span>
+				<input type="text" name="content" value="${f.content()}" maxlength="200" autocomplete="off" list="bk-suggest" data-bk-suggest class="input input-bordered input-sm w-full" />
+			</label>
 			@template.bookkeeping.fragments.entryTargetFields(type = f.type(), assets = page.assets(), categories = page.categories(), baseCurrency = book.baseCurrency(), assetId = f.assetId(), toAssetId = f.toAssetId(), toAmount = f.toAmount(), categoryId = f.categoryId())
 			@if(f.type() == EntryType.EXPENSE)
 				<label class="form-control" data-bk-installment>
@@ -79,10 +83,6 @@
 				</label>
 			@endif
 
-			<label class="form-control">
-				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.content")}</span>
-				<input type="text" name="content" value="${f.content()}" maxlength="200" class="input input-bordered input-sm w-full" />
-			</label>
 			<label class="form-control">
 				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.memo")}</span>
 				<textarea name="memo" maxlength="1000" rows="2" class="textarea textarea-bordered w-full">${f.memo()}</textarea>

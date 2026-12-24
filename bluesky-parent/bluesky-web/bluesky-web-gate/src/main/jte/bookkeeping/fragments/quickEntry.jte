@@ -29,6 +29,8 @@
 			</div>
 			<input type="date" name="entryDate" value="${q.date()}" required aria-label="${BookkeepingView.msg("bookkeeping.field.date")}" class="input input-sm input-bordered w-full" />
 			@template._components.ui.moneyInput(name = "amount", label = BookkeepingView.msg("bookkeeping.field.amount"), placeholder = BookkeepingView.msg("bookkeeping.field.amount"), decimal = true, required = true)
+			<%-- 내용이 분류보다 먼저다: 전에 쓴 내용이면 분류가 저절로 골라진다(categoryFill). --%>
+			<input type="text" name="content" maxlength="200" autocomplete="off" list="bk-suggest" placeholder="${BookkeepingView.msg("bookkeeping.field.content")}" aria-label="${BookkeepingView.msg("bookkeeping.field.content")}" class="input input-sm input-bordered w-full" data-bk-suggest />
 			<%-- 종류마다 다른 칸: 지출 · 수입 분류, 이체는 받는 자산. 안 쓰는 칸은 꺼서(disabled) 보내지 않는다. --%>
 			<select name="expenseCategoryId" data-qe-type="EXPENSE" required hidden="${q.type() != EntryType.EXPENSE}" disabled="${q.type() != EntryType.EXPENSE}" aria-label="${BookkeepingView.msg("bookkeeping.field.category")}" class="select select-sm select-bordered w-full">
 				<option value="">${BookkeepingView.msg("bookkeeping.field.category")}</option>
@@ -54,7 +56,6 @@
 					<option value="${o.id().toString()}" selected="${o.id().equals(q.assetId())}">${o.label()}</option>
 				@endfor
 			</select>
-			<input type="text" name="content" maxlength="200" autocomplete="off" list="bk-suggest" placeholder="${BookkeepingView.msg("bookkeeping.field.content")}" aria-label="${BookkeepingView.msg("bookkeeping.field.content")}" class="input input-sm input-bordered w-full" data-bk-suggest />
 			<div class="flex items-center gap-2">
 				<button type="submit" class="btn btn-sm btn-primary">${BookkeepingView.msg("bookkeeping.entry.save")}</button>
 				<a href="${page.here("new", "1", "type", q.type().name(), "date", q.date())}" data-bk-carry class="btn btn-sm btn-ghost">${BookkeepingView.msg("bookkeeping.entry.more")}</a>
