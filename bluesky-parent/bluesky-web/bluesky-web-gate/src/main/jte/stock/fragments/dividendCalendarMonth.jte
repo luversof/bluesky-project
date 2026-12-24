@@ -124,7 +124,7 @@
 			<ul class="space-y-0.5">
 				@for(DividendCalendarView.Entry entry : calendar.undated())
 					<li class="flex items-center justify-between gap-2">
-						<span class="max-w-full min-w-0 inline-block tooltip" data-tip="${entry.name()}"><span class="truncate block">${entry.name()}</span></span>
+						@template.stock.fragments.stockItemLinkTruncated(stockItemId = entry.stockItemId(), name = entry.name())
 						<span class="hidden sm:block min-w-4 flex-1 self-center border-b border-dotted border-base-content/20" aria-hidden="true" data-calendar-entry-leader></span>
 						<span class="shrink-0 tabular-nums text-dividend amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.latest()))}</span>
 					</li>

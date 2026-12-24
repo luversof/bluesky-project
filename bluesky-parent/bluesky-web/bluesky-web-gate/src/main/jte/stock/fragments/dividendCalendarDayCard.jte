@@ -63,8 +63,8 @@
 						: "") + MessageFormat.format(samplePattern, entry.sampleCount()));}
 					!{boolean taxableUnknown = entry.taxableLooksUnregistered();}
 					!{String taxableNote = taxableUnknown ? MessageFormat.format(taxableUnregisteredPattern, StockFormatUtil.pct(entry.historyTaxableRatioPct().doubleValue(), 1)) : "";}
-					<li class="flex flex-col gap-y-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-3 tooltip" data-calendar-entry="${entry.symbol() != null ? entry.symbol() : ""}" data-calendar-entry-name="${entry.name()}" data-tip="${entryNote}">
-						<span class="max-w-full min-w-0 inline-block tooltip" data-tip="${entry.name()}"><span class="truncate text-xs block">${entry.name()}</span></span>
+					<li class="text-xs flex flex-col gap-y-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-3 tooltip" data-calendar-entry="${entry.symbol() != null ? entry.symbol() : ""}" data-calendar-entry-name="${entry.name()}" data-tip="${entryNote}">
+						@template.stock.fragments.stockItemLinkTruncated(stockItemId = entry.stockItemId(), name = entry.name())
 						<%-- 넓은 화면에서 이름(왼쪽)과 금액(오른쪽) 사이가 수백 px 라 줄을 눈으로 잇기 어려웠다 - 점선 길잡이(2026-10-28 12차 자율). --%>
 						<span class="hidden sm:block min-w-4 flex-1 self-center border-b border-dotted border-base-content/20" aria-hidden="true" data-calendar-entry-leader></span>
 						<span class="flex flex-wrap items-baseline gap-x-2 tabular-nums text-2xs sm:shrink-0">

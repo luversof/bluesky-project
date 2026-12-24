@@ -10,9 +10,11 @@ import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import net.luversof.web.gate.stock.dto.response.DividendView;
 import net.luversof.web.gate.stock.dto.view.DividendCalendarView;
@@ -81,6 +83,7 @@ public final class DividendMonthCalendarUtil {
     }
     Map<String, BigDecimal[]> sums = new LinkedHashMap<>();
     Map<String, String> names = new LinkedHashMap<>();
+    Map<String, UUID> itemIds = new HashMap<>();
     Map<String, Integer> days = new LinkedHashMap<>();
     if (dividends != null) {
       for (DividendView dividend : dividends) {
@@ -103,6 +106,7 @@ public final class DividendMonthCalendarUtil {
         sum[1] = sum[1].add(nz(dividend.netAmount()));
         sum[2] = sum[2].add(nz(dividend.taxableAmount()));
         names.putIfAbsent(key, dividend.stockItemName());
+        itemIds.putIfAbsent(key, dividend.stockItemId());
         days.putIfAbsent(key, payDate.getDayOfMonth());
       }
     }
@@ -117,7 +121,19 @@ public final class DividendMonthCalendarUtil {
       int day = days.get(key);
       entries.add(
           new DividendCalendarView.Entry(
-              null, names.get(key), sum[1], sum[0], sum[2], null, day, day, day, 0, true, true));
+              null,
+              names.get(key),
+              sum[1],
+              sum[0],
+              sum[2],
+              null,
+              day,
+              day,
+              day,
+              0,
+              true,
+              true,
+              itemIds.get(key)));
     });
     return new DividendCalendarView(
         month,

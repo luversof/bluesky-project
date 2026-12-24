@@ -1304,7 +1304,7 @@ public class TradeProfitService {
         BigDecimal previousValue = nz(previousPoint.totalHoldingsValue());
         // 보유가 없던 다음 날의 첫 매수도 센다(현금흐름을 알 때) - 분모 = 그날 들어간 돈, 손익 = 그날 종가 평가액 - 들어간 돈.
         // 예전에는 전날 평가액이 0 이면 그날을 건너뛰어 공모주의 상장일 상승분이 통째로 빠졌다(실측 2026-10-02 한 종목: N 에 사
-        // 172,500 에 팔았는데 상장일 종가 255,420 부터만 세어 -32.63% - 실제 +27.8%).
+        // N 에 팔았는데 상장일 종가부터만 세어 손실로 적혔다).
         // 그날 산 돈(총 매수액). 보유가 없던 날은 이것이 그날 운용한 돈이다 - 같은 날 사고팔아 번 날은 순현금흐름이 음수라 0 으로 읽혔다.
         BigDecimal grossInflow =
             point.cumulativeGrossInflow() != null && previousPoint.cumulativeGrossInflow() != null
@@ -1913,7 +1913,7 @@ public class TradeProfitService {
     // 경우가 있다 - 한 종목 공모 35,000 · 상장일 원주가 91,000 · 수정 45,500(뒤의 1:1 무상증자) 을 고쳐 적힌 것으로 읽어 4 주를 2 주로
     // 셌다(2026-10-02). 그래서 수정 종가에서 10% 안일 때만 고쳐 적힌 것으로 본다.
     if (toAdjusted < toRaw && toAdjusted < Math.log(1.1d) && factor >= Math.log(1.15d)) {
-      // 배율은 단순 비율로 맞춘다 - 수정 종가는 분배금까지 조금 깎여 있어(한 종목 2018-04-12 원주가 / 수정 4.99) 그대로 나누면 주식 수가
+      // 배율은 단순 비율로 맞춘다 - 수정 종가는 분배금까지 조금 깎여 있어(한 종목 4.99) 그대로 나누면 주식 수가
       // 0.1% 남짓 어긋나고 그 시점 평균 단가도 N 이 아니라 N 로 그려졌다(2026-10-02).
       BigDecimal splitFactor =
           snapToSimpleRatio(dayRawClose.divide(dayAdjustedClose, 10, RoundingMode.HALF_UP));

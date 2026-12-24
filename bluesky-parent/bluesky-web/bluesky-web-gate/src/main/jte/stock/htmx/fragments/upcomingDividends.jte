@@ -97,7 +97,7 @@
 			<div class="flex items-center justify-between text-sm py-1.5 border-b border-base-200 last:border-0">
 				<span class="flex items-center gap-2 min-w-0">
 					<span class="badge badge-sm w-5 h-5 p-0 flex justify-center shrink-0 badge-outline">${upcomingRank++}</span>
-					<span class="max-w-full min-w-0 inline-block tooltip" data-tip="${row.stockItemName() != null ? row.stockItemName() : row.stockItemSymbol()}"><span class="truncate block">${row.stockItemName() != null ? row.stockItemName() : row.stockItemSymbol()}</span></span>
+					@template.stock.fragments.stockItemLinkTruncated(stockItemId = row.stockItemId(), name = row.stockItemName() != null ? row.stockItemName() : row.stockItemSymbol())
 				</span>
 				<span class="tabular-nums font-semibold text-dividend amount-value shrink-0 tooltip" data-tip="${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(rowLatest))}">${String.format("%,d", StockFormatUtil.displayWon(rowLatest))}@template._components.ui.srExact(text = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(rowLatest)), visible = String.format("%,d", StockFormatUtil.displayWon(rowLatest)))</span>
 			</div>

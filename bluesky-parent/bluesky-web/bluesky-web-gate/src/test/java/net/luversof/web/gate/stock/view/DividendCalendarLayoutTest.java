@@ -78,7 +78,8 @@ class DividendCalendarLayoutTest {
         day,
         0,
         true,
-        true);
+        true,
+        null);
   }
 
   private static String render(List<DividendCalendarView.Entry> entries) {
@@ -141,7 +142,8 @@ class DividendCalendarLayoutTest {
             4,
             0,
             true,
-            true);
+            true,
+            null);
     // 원장에서 온 항목 - 코드를 모른다.
     DividendCalendarView.Entry withoutSymbol =
         new DividendCalendarView.Entry(
@@ -156,7 +158,8 @@ class DividendCalendarLayoutTest {
             28,
             0,
             true,
-            true);
+            true,
+            null);
 
     String html = render(List.of(withSymbol, withoutSymbol));
 
@@ -210,6 +213,31 @@ class DividendCalendarLayoutTest {
         .isBetween(0, afterSrOnly.indexOf("1,200,300"));
   }
 
+  /** 종목을 알면 이름을 눌러 종목 상세로 간다. */
+  @Test
+  void 목록의_종목_이름은_종목_상세로_잇는다() {
+    java.util.UUID id = java.util.UUID.randomUUID();
+    String html =
+        render(
+            List.of(
+                new DividendCalendarView.Entry(
+                    null,
+                    "견본전자",
+                    BigDecimal.ONE,
+                    BigDecimal.ONE,
+                    BigDecimal.ZERO,
+                    null,
+                    4,
+                    4,
+                    4,
+                    0,
+                    true,
+                    true,
+                    id)));
+
+    assertThat(dayList(html)).contains("/stock/item").contains(id.toString());
+  }
+
   /** 종목명과 세 금액은 달력 아래 목록에서 제 크기로 읽힌다. */
   @Test
   void 목록이_종목과_금액을_말한다() {
@@ -256,7 +284,8 @@ class DividendCalendarLayoutTest {
             4,
             0,
             true,
-            true);
+            true,
+            null);
     String list = dayList(render(List.of(noSymbol)));
 
     assertThat(list)
@@ -284,7 +313,8 @@ class DividendCalendarLayoutTest {
         day,
         12,
         false,
-        false);
+        false,
+        null);
   }
 
   /** 센티널이 아니라 진짜 문구로 그린다 - 낭독기가 듣는 것과 같게 만들어야 검사가 의미 있다. */

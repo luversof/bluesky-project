@@ -81,7 +81,8 @@ class DividendCalendarActualAmountTest {
         day,
         12,
         true,
-        actualAmount);
+        actualAmount,
+        null);
   }
 
   private static DividendCalendarView calendar(
@@ -335,7 +336,8 @@ class DividendCalendarActualAmountTest {
             4,
             12,
             true,
-            true);
+            true,
+            null);
     DividendCalendarView.Entry projected =
         new DividendCalendarView.Entry(
             "가",
@@ -349,7 +351,8 @@ class DividendCalendarActualAmountTest {
             4,
             12,
             true,
-            false);
+            false,
+            null);
 
     assertThat(actual.taxableLooksUnregistered())
         .as("원장이 0 이라고 말한 달에 '미등록' 물음표를 달면 안 된다")

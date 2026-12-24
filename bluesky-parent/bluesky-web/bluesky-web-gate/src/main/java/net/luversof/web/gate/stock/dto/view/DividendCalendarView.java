@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Function;
 
 import net.luversof.web.gate.stock.util.MonthlyDividendPayDayUtil;
@@ -58,6 +59,7 @@ public record DividendCalendarView(
    * @param sampleCount 근거가 된 지급 건수
    * @param actualPayDate 그 달의 실제 지급일에 놓였다(추정이 아니다). 지나간 달은 이력이 답을 갖고 있다
    * @param actualAmount 금액도 추정이 아니다 &mdash; 그 달 원장에 적힌 실제 수령액이다
+   * @param stockItemId 종목 상세로 잇는 식별자. 없으면 이름만 적는다
    */
   public record Entry(
       String symbol,
@@ -71,7 +73,8 @@ public record DividendCalendarView(
       int latestDay,
       int sampleCount,
       boolean actualPayDate,
-      boolean actualAmount) {
+      boolean actualAmount,
+      UUID stockItemId) {
 
     /** 금액은 추정이 기본이다 &mdash; 그게 이 화면이 오래도록 해 온 일이고, 앞으로 올 달엔 달리 방법이 없다. */
     public Entry(
@@ -98,7 +101,8 @@ public record DividendCalendarView(
           latestDay,
           sampleCount,
           actualPayDate,
-          false);
+          false,
+          null);
     }
 
     /**

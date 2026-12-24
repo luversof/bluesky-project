@@ -444,7 +444,9 @@ public class StockDividendViewController {
         payDay != null ? payDay.earliest() : 0,
         payDay != null ? payDay.latest() : 0,
         payDay != null ? payDay.sampleCount() : 0,
-        announced);
+        announced,
+        false,
+        row.stockItemId());
   }
 
   /**
