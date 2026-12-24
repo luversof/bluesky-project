@@ -138,7 +138,7 @@
 | `/api/books/{bookId}/entries/{id}` | PUT · DELETE | MEMBER | 수정 · 삭제 |
 | `/api/books/{bookId}/stats/month` | GET `?month=2026-11` | MEMBER | 기간, 일별 수입·지출 합, 분류별 합(통화별) |
 | `/api/books/{bookId}/stats/trend` | GET `?months=12` 또는 `?start&end` | MEMBER | 월별 수입·지출 합(통화별) |
-| `/api/books/{bookId}/stats/categories` | GET `?start&end[&assetId][&q]` | MEMBER | 월 · 분류 · 통화별 합(최대 240개월). `assetId` 는 은행이면 연결된 체크카드 내역까지, `q` 는 내용 · 메모 부분 일치 |
+| `/api/books/{bookId}/stats/categories` | GET `?start&end[&assetId][&q]` | MEMBER | 월 · 분류 · 통화별 합(최대 240개월). `assetId` 는 은행이면 연결된 체크카드 내역까지, `q` 는 내용 · 메모 부분 일치 또는 금액 일치 |
 | `/api/books/{bookId}/stats/balances` | GET `?start&end` | MEMBER | 달마다 그 달 끝의 자산별 잔액(은행은 연결된 체크카드 사용을 뺀다) |
 
 - `q` 는 내용·메모를 부분 일치(`ILIKE`)로 찾는다.
@@ -154,7 +154,7 @@
 |---|---|
 | `/bookkeeping` | 내 가계부 목록·만들기. 1권이면 바로 들어가고, 0권이면 만들기 화면 |
 | `/bookkeeping/invite/{token}` | 초대 미리보기·수락 |
-| `/bookkeeping/{bookId}` | 내역: 한 달(월 시작일 기준) 수입 · 지출 · 합계, 빠른 입력 줄, 검색(내용 · 메모, 자동완성) · 분류 · 자산 필터(여럿), 날짜별 목록 또는 달력, 예정 반복 내역 |
+| `/bookkeeping/{bookId}` | 내역: 한 달(월 시작일 기준) 수입 · 지출 · 합계, 빠른 입력 줄, 검색(내용 · 메모 부분 일치 또는 같은 금액, 자동완성. 메모에서 찾았으면 그 둘레를 줄에 보인다) · 분류 · 자산 필터(여럿), 날짜별 목록 또는 달력, 예정 반복 내역 |
 | `/bookkeeping/{bookId}/stats` | 통계: 월 \| 연. 요약 · 분류별 · 추이 · 표, 누르면 필터가 걸린 내역 |
 | `/bookkeeping/{bookId}/assets` | 자산: 순자산 · 자산 · 부채, 12개월 추이, 종류별 자산 · 잔액, 자산 관리 |
 | `/bookkeeping/{bookId}/settings/{tab}` | 설정: categories · plan(예산 · 반복 · 즐겨찾기) · fx · book · books. 데이터 탭은 `/import` · `/import/mmbak` |

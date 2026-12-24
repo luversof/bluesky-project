@@ -275,6 +275,10 @@ class BookkeepingDbTest {
     assertThat(search(book, owner, month, "lunch", null, null)).hasSize(1);
     assertThat(search(book, owner, month, "100%", null, null)).hasSize(1);
     assertThat(search(book, owner, month, "_", null, null)).isEmpty();
+    // 금액: 숫자만 쓰면 같은 금액, 일부만 같은 금액은 아니다
+    assertThat(search(book, owner, month, "9,000원", null, null)).hasSize(1);
+    assertThat(search(book, owner, month, "1000", null, null)).hasSize(1);
+    assertThat(search(book, owner, month, "900", null, null)).isEmpty();
     assertThat(search(book, owner, month, null, food.id(), null)).hasSize(2);
     assertThat(search(book, owner, month, null, coffee.id(), null)).hasSize(1);
     assertThat(search(book, owner, month, null, null, bank.id())).hasSize(1);

@@ -278,6 +278,22 @@ public final class BookkeepingView {
     return String.join(" · ", parts);
   }
 
+  /** 메모 발췌에서 찾은 말 앞에 남기는 글자 수. */
+  private static final int MEMO_LEAD = 15;
+
+  /** 검색어가 메모에 있으면 그 둘레를 한 줄로(왜 걸렸는지 보이게). 없으면 빈 문자열. 줄 끝은 화면이 자른다. */
+  public static String memoHit(String memo, String q) {
+    if (memo == null || q == null || q.isBlank()) {
+      return "";
+    }
+    var line = memo.strip().replaceAll("\\s+", " ");
+    var at = line.toLowerCase().indexOf(q.strip().replaceAll("\\s+", " ").toLowerCase());
+    if (at < 0) {
+      return "";
+    }
+    return at <= MEMO_LEAD ? line : "…" + line.substring(at - MEMO_LEAD);
+  }
+
   public static String assetName(Map<UUID, AssetBalance> assets, UUID assetId) {
     var a = assetId == null ? null : assets.get(assetId);
     return a == null ? "" : a.asset().name();

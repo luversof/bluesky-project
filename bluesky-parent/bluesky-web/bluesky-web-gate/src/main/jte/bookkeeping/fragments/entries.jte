@@ -59,6 +59,10 @@
 								@if(!sub.isEmpty())
 									<span class="block truncate text-xs text-base-content/60" title="${sub}">${sub}</span>
 								@endif
+								!{ String memoHit = BookkeepingView.memoHit(e.memo(), page.q()); }
+								@if(!memoHit.isEmpty())
+									<span class="block truncate text-xs text-base-content/60" title="${e.memo()}">${BookkeepingView.msg("bookkeeping.field.memo")}: ${memoHit}</span>
+								@endif
 							</span>
 							<span class="shrink-0 text-right text-sm font-semibold amount-value">
 								${sign}${BookkeepingView.amount(e.amount(), currency, page.book().baseCurrency())}

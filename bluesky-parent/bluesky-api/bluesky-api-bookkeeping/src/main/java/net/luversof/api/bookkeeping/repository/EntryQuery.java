@@ -108,7 +108,7 @@ public class EntryQuery {
    *
    * @param from 시작일(포함), null 이면 처음부터
    * @param to 종료일(포함), null 이면 끝까지
-   * @param q 내용 · 메모 부분 일치(대소문자 무시), null 이면 조건 없음
+   * @param q 내용 · 메모 부분 일치(대소문자 무시) 또는 금액 일치({@link #amountOf}), null 이면 조건 없음
    * @param categoryIds 이 분류들 중 하나(대분류를 고르면 서비스가 소분류까지 넣는다), null 이면 조건 없음
    * @param assetIds 이 자산들 중 하나에서 나가거나 들어온 것, null 이면 조건 없음
    * @param limit 최대 행 수
@@ -135,10 +135,7 @@ public class EntryQuery {
       sql.append(" AND \"entryDate\" <= :to");
       params.put("to", to);
     }
-    if (q != null && !q.isBlank()) {
-      sql.append(" AND (\"content\" ILIKE :q ESCAPE '\\' OR \"memo\" ILIKE :q ESCAPE '\\')");
-      params.put("q", "%" + escapeLike(q.strip()) + "%");
-    }
+    appendQ(sql, params, q, "");
     if (categoryIds != null) {
       sql.append(" AND \"category_id\" IN (:categoryIds)");
       params.put("categoryIds", categoryIds);
@@ -272,7 +269,7 @@ public class EntryQuery {
 
   /**
    * @param assetIds 이 자산들의 내역만, null 이면 조건 없음
-   * @param q 내용 · 메모 부분 일치(대소문자 무시), 비면 조건 없음
+   * @param q 내용 · 메모 부분 일치(대소문자 무시) 또는 금액 일치({@link #amountOf}), 비면 조건 없음
    */
   public List<CategoryDayTotal> categoryDailyTotals(
       UUID bookId, LocalDate from, LocalDate to, Collection<UUID> assetIds, String q) {
@@ -285,10 +282,7 @@ public class EntryQuery {
       where.append(" AND e.\"asset_id\" IN (:assetIds)");
       params.put("assetIds", assetIds);
     }
-    if (q != null && !q.isBlank()) {
-      where.append(" AND (e.\"content\" ILIKE :q ESCAPE '\\' OR e.\"memo\" ILIKE :q ESCAPE '\\')");
-      params.put("q", "%" + escapeLike(q.strip()) + "%");
-    }
+    appendQ(where, params, q, "e.");
     return jdbcClient
         .sql(
             """
@@ -340,6 +334,38 @@ public class EntryQuery {
   /** 카드 지출 한 건. installmentMonths 가 null 이면 일시불. */
   public record CardExpense(
       UUID assetId, LocalDate entryDate, BigDecimal amount, Integer installmentMonths) {}
+
+  /** 검색어 조건: 내용 · 메모 부분 일치, 검색어가 금액이면 금액이 같은 내역도. prefix 는 Entry 별칭("e." 또는 ""). */
+  private static void appendQ(
+      StringBuilder sql, Map<String, Object> params, String q, String prefix) {
+    if (q == null || q.isBlank()) {
+      return;
+    }
+    sql.append(" AND (")
+        .append(prefix)
+        .append("\"content\" ILIKE :q ESCAPE '\\' OR ")
+        .append(prefix)
+        .append("\"memo\" ILIKE :q ESCAPE '\\'");
+    params.put("q", "%" + escapeLike(q.strip()) + "%");
+    var amount = amountOf(q);
+    if (amount != null) {
+      sql.append(" OR ")
+          .append(prefix)
+          .append("\"amount\" = :qAmount OR ")
+          .append(prefix)
+          .append("\"toAmount\" = :qAmount");
+      params.put("qAmount", amount);
+    }
+    sql.append(")");
+  }
+
+  /** "12000" · "12,000" · "12,000원" · "3.5" 이면 그 금액, 아니면 null. */
+  static BigDecimal amountOf(String q) {
+    var s = q.strip();
+    return s.matches("[0-9][0-9,]{0,18}(\\.[0-9]{1,4})?원?")
+        ? new BigDecimal(s.replaceAll("[,원]", ""))
+        : null;
+  }
 
   static String escapeLike(String s) {
     return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");

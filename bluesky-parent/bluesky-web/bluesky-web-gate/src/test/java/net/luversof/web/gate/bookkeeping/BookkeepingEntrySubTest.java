@@ -55,6 +55,16 @@ class BookkeepingEntrySubTest {
     assertThat(sub(EntryType.EXPENSE, "가전", 3)).isEqualTo("가전 · 통장 가 · 3개월 할부");
   }
 
+  @Test
+  void memoHitShowsTextAroundMatchOnly() {
+    assertThat(BookkeepingView.memoHit("승인\n동네Mart  본점", "mart 본")).isEqualTo("승인 동네Mart 본점");
+    assertThat(BookkeepingView.memoHit("가".repeat(40) + "마트", "마트"))
+        .isEqualTo("…" + "가".repeat(15) + "마트");
+    assertThat(BookkeepingView.memoHit("승인", "마트")).isEmpty();
+    assertThat(BookkeepingView.memoHit(null, "마트")).isEmpty();
+    assertThat(BookkeepingView.memoHit("승인", null)).isEmpty();
+  }
+
   static String sub(EntryType type, String content, Integer months) {
     var e =
         new Entry(
