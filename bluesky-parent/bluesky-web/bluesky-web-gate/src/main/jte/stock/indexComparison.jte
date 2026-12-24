@@ -214,16 +214,18 @@
 					@template.stock.fragments.dividendEffect(effect = effect, ofPaid = ofPaid)
 				@endif
 
+				<%-- 보유 · 미보유를 섞어 좋은 것부터 놓는다. 보유를 앞에 모으면 스위치를 켜도 화면 밖에서만 바뀐다 --%>
+				!{List<IndexComparisonClient.Item> allEtfs = Stream.concat(comparison.items().stream(), comparison.others().stream()).toList();}
 				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, tableClass = "table data-table phone-tight print-tight", help = MessageUtil.getMessage("stock.indexComparison.follow.help") + " " + reinvestNote, actions = @`@if(!comparison.others().isEmpty())@template.stock.fragments.otherRowsSwitch(key = "indexFollowOthers")@endif@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexFollow")`, bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.up"), tip = MessageUtil.getMessage("stock.indexComparison.follow.up.tip"))
-					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.down"), tip = MessageUtil.getMessage("stock.indexComparison.follow.down.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.down"), tip = MessageUtil.getMessage("stock.indexComparison.follow.down.tip"), sortedDesc = true)
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.drawdown"), tip = MessageUtil.getMessage("stock.indexComparison.follow.drawdown.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.current"), tip = MessageUtil.getMessage("stock.indexComparison.follow.current.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.hold"), tip = MessageUtil.getMessage("stock.indexComparison.follow.hold.tip"))
 				`, rows = @`
-					@for(var item : Stream.concat(comparison.items().stream(), comparison.others().stream()).toList())
+					@for(var item : IndexComparisonViewSupport.bestFirst(allEtfs, item -> item.downCapturePct() == null ? null : item.downCapturePct().negate()))
 						<tr data-other-row="${item.money() == null ? "" : null}">
 							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-50">
 								<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>
@@ -252,13 +254,13 @@
 				`)
 				</div>
 
-				!{var paying = Stream.concat(comparison.items().stream(), comparison.others().stream()).filter(item -> item.payoutChange() != null).toList();}
+				!{var paying = IndexComparisonViewSupport.bestFirst(allEtfs.stream().filter(item -> item.payoutChange() != null).toList(), item -> item.payoutChange().recentChangePct());}
 				@if(!paying.isEmpty())
 					<div id="indexPayout" data-page-section="${MessageUtil.getMessage("stock.indexComparison.payout.nav")}">
 					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.payout.title"), sortable = true, tableClass = "table data-table phone-tight print-tight", help = MessageUtil.getMessage("stock.indexComparison.payout.help"), actions = @`@if(paying.stream().anyMatch(item -> item.money() == null))@template.stock.fragments.otherRowsSwitch(key = "indexPayoutOthers")@endif`, bodyClass = "p-4", cssClass = "", head = @`
 						<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.year"), tip = MessageUtil.getMessage("stock.indexComparison.payout.year.tip"))
-						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.recent"), tip = MessageUtil.getMessage("stock.indexComparison.payout.recent.tip"))
+						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.recent"), tip = MessageUtil.getMessage("stock.indexComparison.payout.recent.tip"), sortedDesc = true)
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.monthly"), tip = MessageUtil.getMessage("stock.indexComparison.payout.monthly.tip"))
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.net"), tip = MessageUtil.getMessage("stock.indexComparison.payout.net.tip"))
 					`, rows = @`

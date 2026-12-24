@@ -14,7 +14,9 @@
 @if(result.error() != null)
 	@template._components.alert(message = result.error(), cssClass = "")
 @elseif(r != null)
-	@if(r.dryRun())
+	@if(r.dryRun() && r.noChange())
+		@template._components.alert(message = BookkeepingView.msg("bookkeeping.mmbak.noChange"), tone = "success", cssClass = "mb-3")
+	@elseif(r.dryRun())
 		@template._components.alert(message = BookkeepingView.msg("bookkeeping.mmbak.previewDone"), tone = "info", cssClass = "mb-3")
 	@else
 		@template._components.alert(tone = "success", cssClass = "mb-3", content = @`<span>${BookkeepingView.msg("bookkeeping.mmbak.applied")}</span> <a href="${BookkeepingView.href(result.bookId(), null, "month", month)}" class="link">${BookkeepingView.msg("bookkeeping.import.toMonth")}</a>`)
@@ -88,7 +90,7 @@
 			</details>
 		@endif
 	@endif
-	@if(r.dryRun())
+	@if(r.dryRun() && !r.noChange())
 		<%-- 결과를 본 뒤 반영한다. 지워지는 내역이 있을 때만 한 번 더 묻는다. 파일은 서버에 없으므로 올리기 폼의 파일을 다시 보낸다 --%>
 		<button type="button" class="btn btn-primary mt-4" hx-post="/bookkeeping/${result.bookId().toString()}/import/mmbak" hx-include="#bk-mmbak-form" hx-encoding="multipart/form-data" hx-target="#bk-mmbak-result" hx-swap="innerHTML show:#bk-mmbak-result:top" hx-disabled-elt="this" hx-vals='{"dryRun": "false"}' hx-confirm="${r.entries().deleted() > 0 ? BookkeepingView.msg("bookkeeping.mmbak.applyConfirm") : null}">${BookkeepingView.msg("bookkeeping.mmbak.apply")}</button>
 	@endif

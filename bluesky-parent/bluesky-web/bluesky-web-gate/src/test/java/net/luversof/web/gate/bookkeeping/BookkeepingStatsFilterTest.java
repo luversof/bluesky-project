@@ -188,6 +188,11 @@ class BookkeepingStatsFilterTest {
 
     var html = BookkeepingScreenTest.render("bookkeeping/statsBalance.jte", Map.of("page", page));
     assertThat(html).contains("총 자산 (KRW)").contains(">종류별 잔액<").contains("+100");
+    assertThat(
+            BookkeepingScreenTest.render(
+                "bookkeeping/statsBalance.jte",
+                Map.of("page", page, "enteredUntil", java.time.LocalDate.of(2026, 3, 2))))
+        .contains("자산 현황 · 2026년 · 3월 2일 (월)까지 입력");
     // 대비 열은 단위 이름(전월 대비), 맨 아래 기간 합계 = 기간 순자산 변화(170 - 100)
     assertThat(html).contains(">전월 대비</th>").doesNotContain("앞 칸").contains(">기간 합계</th>");
     assertThat(html).contains("+70");

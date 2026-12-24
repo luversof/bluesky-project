@@ -22,7 +22,12 @@ import net.luversof.web.gate.bookkeeping.constant.EntryType;
 public interface MmbakClient {
 
   /** 개수. 자산 · 분류는 deleted 대신 hidden, 내역은 linked · hidden 이 늘 0 이다. */
-  record Counts(int created, int linked, int updated, int hidden, int deleted, int unchanged) {}
+  record Counts(int created, int linked, int updated, int hidden, int deleted, int unchanged) {
+
+    boolean noChange() {
+      return created + linked + updated + hidden + deleted == 0;
+    }
+  }
 
   /** monthStartDay: 기준일이 바뀌었을 때만(전 → 후), 아니면 null. */
   record MmbakImportResult(
@@ -32,7 +37,16 @@ public interface MmbakClient {
       Counts entries,
       DayChange monthStartDay,
       List<EntryChange> changes,
-      java.time.LocalDate sourceLastDate) {}
+      java.time.LocalDate sourceLastDate) {
+
+    /** 가계부가 이미 백업과 같다. API 가 저장한 것은 모두 개수에 들어 있다. */
+    public boolean noChange() {
+      return assets.noChange()
+          && categories.noChange()
+          && entries.noChange()
+          && monthStartDay == null;
+    }
+  }
 
   /** 내역 하나의 변화. 추가면 before, 삭제면 after 가 null. 종류마다 최근 것만 온다(전체 개수는 Counts). */
   record EntryChange(EntryLine before, EntryLine after) {}

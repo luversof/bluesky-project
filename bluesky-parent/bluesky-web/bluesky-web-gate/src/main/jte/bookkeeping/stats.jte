@@ -30,6 +30,8 @@
 !{ boolean partial = page.filter().searching() || !page.filter().categoryIds().isEmpty(); }
 !{ var rate = partial ? null : total.savingsRate(); }
 !{ var current = Period.currentMonth(book.monthStartDay()); }
+<%-- 해 단추는 내역이 든 마지막 해로 간다. 새 해가 막 열린 가계부의 올해는 0 뿐이다 --%>
+!{ var latest = Period.filling(current, enteredUntil, book.monthStartDay()); }
 <%-- 견주는 전년: 진행 중인 해면 "전년 1~3월"처럼 같은 달까지(첫 칸 = 기간 전체의 비교 이름) --%>
 !{ String priorWord = yearly ? "" : page.columns().get(0).compareLabel(); }
 !{ String selected = page.selected() == null ? "" : page.selected(); }
@@ -46,7 +48,7 @@
 		<div class="flex flex-wrap items-center gap-3 mb-4 print:hidden">
 			@template.bookkeeping.fragments.statsTabs(active = yearly ? "year" : "month", monthHref = page.href(false, page.month()), yearHref = page.href(true, page.month()), balanceHref = page.balanceHref())
 			@if(!yearly)
-				@template.bookkeeping.fragments.monthNav(action = base, years = page.years(), year = page.month().getYear(), prevHref = page.shiftHref(-1), nextHref = page.shiftHref(1), todayHref = page.month().getYear() == current.getYear() ? null : page.href(false, current), todayLabel = BookkeepingView.msg("bookkeeping.nav.thisYear"), keep = page.navKeep(), yearName = "year")
+				@template.bookkeeping.fragments.monthNav(action = base, years = page.years(), year = page.month().getYear(), prevHref = page.shiftHref(-1), nextHref = page.shiftHref(1), todayHref = page.month().getYear() == latest.getYear() ? null : page.href(false, latest), todayLabel = BookkeepingView.msg(latest.getYear() == current.getYear() ? "bookkeeping.nav.thisYear" : "bookkeeping.nav.latest"), keep = page.navKeep(), yearName = "year")
 			@endif
 			@if(stats.currencies().size() > 1)
 				<form method="get" action="${base}" class="ms-auto" data-bk-autosubmit>
