@@ -430,6 +430,7 @@ public class Poe2ViewController {
       {"waystone-mods.json", "poe2.admin.data.waystonemods"},
       {"rare-name-words.json", "poe2.admin.data.rarenames"},
       {"trade-stats.json", "poe.admin.data.tradestats"},
+      {"craft2-mods.json", "poe.admin.data.craftmods"},
     };
     java.util.List<net.luversof.web.gate.poe.controller.PoeViewController.DataArtifact> artifacts =
         net.luversof.web.gate.poe.controller.PoeViewController.dataArtifacts(dataDir, files);
