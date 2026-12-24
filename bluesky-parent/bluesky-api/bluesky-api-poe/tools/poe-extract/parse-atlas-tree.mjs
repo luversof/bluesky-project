@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR, FILES_DIR, WORK_DIR, loadTable } from "./paths.mjs";
-import { createStatDescriber, showLinks } from "./statDescriptions.mjs";
+import { createStatDescriber } from "./statDescriptions.mjs";
 import { buildKoreanMap, buildTree, joinReminderKo } from "./tree-common.mjs";
 import { applyOfficialKo, applyOfficialReminderKo, loadKakaoTree } from "./kakao-tree.mjs";
 
@@ -25,8 +25,7 @@ try {
 	console.warn("아틀라스 트리 다운로드 실패 — 기존 캐시로 폴백:", e.message);
 }
 
-// 게임 링크 표기 "[Blind]" 는 읽을 때 걷어 낸다 — 서술기 영문(이미 정리됨)과 글자가 같아야 한국어 줄 순서가 맞는다(alignKoToGameOrder)
-const tree = showLinks(JSON.parse(fs.readFileSync(RAW, "utf8")));
+const tree = JSON.parse(fs.readFileSync(RAW, "utf8"));
 
 // 아틀라스 스탯은 전용 설명 파일이 있다(패시브용으로는 308/866 밖에 못 만든다 → 전용 파일로 828/866)
 // 아틀라스 전용 파일 + 그것이 include 하는 map 설명 파일(울티메이텀 등 리그 문구가 여기에 있다)
@@ -61,6 +60,18 @@ try {
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 // 게임 링크 표기 "[ContainsAbyss|심연]" → 보이는 글자(10-23 Q64 — 노드 28개 64건, 패시브 parse-tree.mjs Q55 와 같은 블록).
+//   "[DNT]" 같은 단독 괄호는 남긴다
+{
+	const unlink = (v) =>
+		typeof v === "string"
+			? v.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2")
+			: Array.isArray(v)
+				? v.map(unlink)
+				: v && typeof v === "object"
+					? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unlink(x)]))
+					: v;
+	result.nodes = result.nodes.map(unlink);
+}
 fs.writeFileSync(OUT, JSON.stringify(result));
 console.log(`atlas nodes ${result.nodes.length}, edges ${result.edges.length}, groups ${Object.keys(result.groups).length} → ${OUT}`);
 console.log("size:", (fs.statSync(OUT).size / 1024 / 1024).toFixed(1) + "MB");

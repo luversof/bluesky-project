@@ -142,7 +142,12 @@ public class Poe2HtmxController {
       @RequestParam(required = false, defaultValue = "0") int limit,
       Model model) {
     var items = client.searchBases(blankToNull(q), blankToNull(itemClass), null);
-    boolean armourClass = itemClass != null && Poe2View.ARMOUR_CLASSES.contains(itemClass);
+    boolean armourClass =
+        itemClass != null
+            && switch (itemClass) {
+              case "Helmet", "Body Armour", "Gloves", "Boots", "Shield" -> true;
+              default -> false;
+            };
     if (armourClass && !"all".equals(attr)) {
       items = items.stream().filter(it -> matchesAttr(it.armour(), attr)).toList();
     }

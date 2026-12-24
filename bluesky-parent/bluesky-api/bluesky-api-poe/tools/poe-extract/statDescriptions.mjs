@@ -188,7 +188,6 @@ function formatValue(value) {
  * @param options.fileOrder true 면 줄을 설명 파일 순서(앞 파일 → 뒤 파일, 파일 안 블록 순)로 놓는다 — 게임 · poe2db 젬 툴팁 순서
  *   (10-09 C242, 볼 라이트닝 "번개 피해"(stat_descriptions) → "0.2초마다"(active_skill_gem) → "감전"(skill) → "1.8미터"(전용 파일)).
  *   기본은 예전대로 스탯이 들어온 순서
- * @param options.keepLinks true 면 게임 링크 표기를 원문 그대로 둔다 — PoE2 는 거기서 키워드 Id 를 뽑은 뒤 스스로 정리한다
  * @param options.gemQuality "skip" = gem_quality 표식 변형을 건너뜀(젬 일반 줄) · "prefer" = 그 변형 먼저(퀄리티 줄) · 없으면 예전대로 구분 안 함(10-09 C244)
  */
 export function createStatDescriber(fileDir, extraFiles = [], options = {}) {
@@ -261,7 +260,7 @@ export function createStatDescriber(fileDir, extraFiles = [], options = {}) {
 					return spec && spec.includes("+") && value > 0 ? "+" + formatted : formatted;
 				})
 				.replace(/\\n/g, "\n");
-			result.push(options.keepLinks ? text : showLinks(text));
+			result.push(text);
 			reminders.push(variant.reminders || []);
 			ords.push(orderOf.get(block));
 		}
@@ -288,17 +287,6 @@ export function reportUnknownHandlers() {
  * @param options.keepLineBreaks 게임 설명이 여러 줄("…tree" + "통로" · 아세나스의 두 모드처럼)이고 PoB 도 같은 수의 줄로 쪼갰으면 한국어도 그 줄 수대로 낸다
  *   (10-04 C93). 끄면 예전처럼 공백으로 한 줄 — 고유 툴팁에서 두 옵션이 한 줄로 이어 보이고 영어 · 한국어 줄 수가 어긋났다(PoE1 171종).
  */
-/**
- * 화면에 낼 글의 게임 링크 표기 "[Id|보이는 글자]" → 보이는 글자, "[Blind]" → Blind. 문자열 · 배열 · 객체를 속까지 바꾼다.
- * "[DNT]" · "[UNUSED]" 같은 대문자 개발 표식과 낱말이 여럿인 대괄호는 남긴다(unmark 와 다른 점).
- */
-export function showLinks(value) {
-	if (typeof value === "string") return value.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([A-Z][a-z][A-Za-z]*)\]/g, "$1");
-	if (Array.isArray(value)) return value.map(showLinks);
-	if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, showLinks(v)]));
-	return value;
-}
-
 /** 게임 원문 마크업 "[Id|보이는 글자]" → 보이는 글자, "[Id]" → Id(10-09 C210). */
 export function unmark(text) {
 	return text.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([^\]|]+)\]/g, "$1");

@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR, FILES_DIR, WORK_DIR, loadConfig, loadTable, writeJson } from "./paths.mjs";
 import { createModTranslator } from "../poe-extract/statDescriptions.mjs";
-import { createKeywordIndex, loadKeywords, pobItemTypes } from "./common2.mjs";
+import { createKeywordIndex, loadKeywords } from "./common2.mjs";
 
 const PATCH = loadConfig().patch;
 // 공식 베이스 보정(10-08 C176, PoE1 unique-base-overrides.json 짝) — PoB-PoE2 원문의 베이스가 게임과 다른 고유(영문 고유 이름 → PoB Bases 에 있는 영문 베이스).
@@ -24,7 +24,11 @@ const baseOverrides = (() => {
 })();
 const POB_DIR = path.join(WORK_DIR, "pob-uniques");
 const POB_BRANCH = "dev";
-const POB_FILES = await pobItemTypes();
+const POB_FILES = [
+	"amulet", "axe", "belt", "body", "boots", "bow", "claw", "crossbow", "dagger", "fishing", "flail", "flask",
+	"focus", "gloves", "helmet", "incursionlimb", "jewel", "mace", "quiver", "ring", "sceptre", "shield",
+	"soulcore", "spear", "staff", "sword", "talisman", "tincture", "traptool", "wand",
+];
 
 // ─── PoB 원본 내려받기 ───────────────────────────────────────────────────────────
 // 매 실행 최신본을 받는다(PoE1 에서 existsSync 캐시가 신규 고유를 영원히 막은 적이 있다).

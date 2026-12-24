@@ -3,7 +3,6 @@
 // 게임 테이블 · 서술기로 안 나오는 줄(트리 export 에만 있는 문장, 포인트 노드)을 이 공식 문장으로 채우는 데 쓴다.
 // 받기에 실패하면 캐시, 그것도 없으면 null(예전대로 진행).
 import fs from "node:fs";
-import { showLinks } from "./statDescriptions.mjs";
 
 /** text 에서 marker 뒤 첫 { … } 객체를 문자열 · 이스케이프를 지키며 잘라 JSON 으로 읽는다. */
 export function extractObjectAfter(text, marker) {
@@ -36,11 +35,11 @@ export async function loadKakaoTree(url, cacheFile, label) {
 			if (n.stats?.length) nodes[id] = { name: n.name, stats: n.stats, ...(n.reminderText?.length ? { reminder: n.reminderText } : {}) };
 		fs.writeFileSync(cacheFile, JSON.stringify(nodes));
 		console.log(`한국 공식 ${label}: 노드 ${Object.keys(nodes).length}개 → ${cacheFile}`);
-		return showLinks(nodes);
+		return nodes;
 	} catch (e) {
 		if (fs.existsSync(cacheFile)) {
 			console.warn(`한국 공식 ${label} 받기 실패 — 캐시 사용:`, e.message);
-			return showLinks(JSON.parse(fs.readFileSync(cacheFile, "utf8")));
+			return JSON.parse(fs.readFileSync(cacheFile, "utf8"));
 		}
 		console.warn(`한국 공식 ${label} 받기 실패 — 없이 진행:`, e.message);
 		return null;

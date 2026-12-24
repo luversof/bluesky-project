@@ -1,12 +1,15 @@
 // PoE2 일반(베이스) 아이템 → ~/.poe-gamedata/poe2/base-items.json
 // 목록은 PoB-PoE2 Data/Bases/*.lua 에서 `hidden = true` 가 아닌 것(미출시·내부 베이스 제외), 수치·한국어·아이콘 경로는 게임 테이블에서 붙인다.
-import { CSD_CHAINS, createDescriber, createKeywordIndex, createTranslator, loadKeywords, makeSlugger, pobFile, pobItemTypes, stripMarkup } from "./common2.mjs";
+import { CSD_CHAINS, createDescriber, createKeywordIndex, createTranslator, loadKeywords, makeSlugger, pobFile, stripMarkup } from "./common2.mjs";
 import { DATA_DIR, FILES_DIR, loadConfig, loadTable, writeJson } from "./paths.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
-// 사원 팔다리 · 주화는 장비 목록에 안 보인다
-const FILES = (await pobItemTypes()).filter((t) => t !== "incursionlimb" && t !== "coin");
+const FILES = [
+	"amulet", "axe", "belt", "body", "boots", "bow", "claw", "crossbow", "dagger", "fishing", "flail", "flask", "focus",
+	"gloves", "helmet", "jewel", "mace", "quiver", "ring", "sceptre", "shield", "spear", "staff", "sword", "talisman",
+	"traptool", "wand",
+];
 
 // PoB 베이스 블록 → { id, type, subType, hidden, implicit, req, tags }
 function parseBases(lua) {
@@ -200,7 +203,7 @@ const CATEGORY = {
 	"One Hand Mace": "weapon", "Two Hand Mace": "weapon", Claw: "weapon", Dagger: "weapon", Wand: "weapon", Staff: "weapon",
 	Warstaff: "weapon", Bow: "weapon", Crossbow: "weapon", Spear: "weapon", Flail: "weapon", Sceptre: "weapon", Talisman: "weapon",
 	TrapTool: "weapon", FishingRod: "weapon",
-	TowerShield: "offhand", Targe: "offhand", CrestShield: "offhand", Buckler: "offhand", Focus: "offhand", Quiver: "offhand",
+	Shield: "offhand", Buckler: "offhand", Focus: "offhand", Quiver: "offhand",
 	Helmet: "armour", "Body Armour": "armour", Gloves: "armour", Boots: "armour",
 	Amulet: "jewellery", Ring: "jewellery", Belt: "jewellery",
 	LifeFlask: "flask", ManaFlask: "flask", UtilityFlask: "flask",

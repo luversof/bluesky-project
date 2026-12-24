@@ -255,7 +255,7 @@ public class Poe2CraftService {
     }
   }
 
-  /** 심연의 에센스(C416) — 게임 데이터 EssenceMods 에 옵션이 없어(징표) 추출본엔 빠진다: 부위 29종(poe2db)에 징표 하나로 붙인다. */
+  /** 심연의 에센스(C416) — 게임 데이터 EssenceMods 에 옵션이 없어(징표) 추출본엔 빠진다: 부위 27종(poe2db)에 징표 하나로 붙인다. */
   static final String ABYSS_ESSENCE = "CurrencyCorruptedEssenceAbyss";
 
   static final List<String> ABYSS_CLASSES =
@@ -274,9 +274,7 @@ public class Poe2CraftService {
           "Body Armour",
           "Gloves",
           "Boots",
-          "TowerShield",
-          "Targe",
-          "CrestShield",
+          "Shield",
           "Staff",
           "Wand",
           "Sceptre",

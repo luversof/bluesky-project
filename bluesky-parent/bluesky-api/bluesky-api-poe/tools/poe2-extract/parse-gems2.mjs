@@ -54,7 +54,7 @@ function describerFor(specific, support = false, quality = false) {
 	if (support) files.push("data@statdescriptions@gem_stat_descriptions.csd");
 	cleanCopies(files);
 	// 퀄리티 줄은 gem_quality 변형("연쇄 +1회")을, 일반 줄은 그 밖의 변형("3회 연쇄")을 쓴다(10-09 C244, poe2db 아크)
-	const d = createStatDescriber(CLEAN_DIR, files, { fileOrder: true, keepLinks: true, gemQuality: quality ? "prefer" : "skip" }); // 줄 순서 = 게임 설명 파일 순서(10-09 C242, poe2db)
+	const d = createStatDescriber(CLEAN_DIR, files, { fileOrder: true, gemQuality: quality ? "prefer" : "skip" }); // 줄 순서 = 게임 설명 파일 순서(10-09 C242, poe2db)
 	const fn = (map, lang) => d(map, lang).map((l) => (lang === "English" && markupIds(l).forEach((id) => seenKeywordIds.add(id)), l)).map((l) => stripMarkup(l).replace(/^([^@\n]+)@([^@\n]+)$/, "$1: $2"));
 	describers.set(key, fn);
 	return fn;

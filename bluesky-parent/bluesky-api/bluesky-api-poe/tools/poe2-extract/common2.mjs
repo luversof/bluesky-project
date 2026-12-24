@@ -196,17 +196,6 @@ export async function pobFile(relPath) {
 	return fs.readFileSync(await pobLocal(relPath), "utf8");
 }
 
-/**
- * PoB 가 아이템을 나눠 싣는 파일 이름(Data/Bases · Data/Uniques 의 *.lua) — PoB Modules/Data.lua 의 itemTypes 를 그대로 읽는다.
- * 이름을 여기 적어 두면 PoB 가 파일을 나눌 때 조용히 빠진다(1.0: staff → staff · quarterstaff, shield → towershield · targe · crestshield · buckler).
- */
-export async function pobItemTypes() {
-	const list = (await pobFile("src/Modules/Data.lua")).match(/local itemTypes = \{([^}]*)\}/)?.[1] ?? "";
-	const types = [...list.matchAll(/"(\w+)"/g)].map((m) => m[1]);
-	if (!types.length) throw new Error("PoB Modules/Data.lua 에서 itemTypes 를 찾지 못함");
-	return types.sort();
-}
-
 /** 원본을 work/pob 에 받아 두고 그 경로를 돌려준다. 12시간 지난 캐시는 다시 받고, 실패하면 옛 파일로 계속한다
  *  (예전엔 한 번 받으면 영원히 그대로라 1.0 이 나온 뒤에도 0.5 젬 · 베이스 · 트리를 읽었다). */
 export async function pobLocal(relPath) {

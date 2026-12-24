@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createStatDescriber, reportUnknownHandlers, showLinks } from "./statDescriptions.mjs";
+import { createStatDescriber, reportUnknownHandlers } from "./statDescriptions.mjs";
 import { DATA_DIR, FILES_DIR, WORK_DIR, loadConfig, loadTable } from "./paths.mjs";
 
 const PATCH = loadConfig().patch;
@@ -83,6 +83,8 @@ const scopeBySkill = (() => {
 	return map;
 })();
 const scopeDescribers = new Map();
+/** 게임 링크 표기 "[Id|보이는 글자]" → 보이는 글자(Q50). "[DNT]" 같은 단독 괄호는 남긴다(statDescriptions unmark 와 달리 — 개발 표식은 C299 결정대로 원문). */
+const unlink = (text) => (text == null ? text : text.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2"));
 
 function describerForScope(scope) {
 	if (!scope || scope === "skill_stat_descriptions") return describe;
@@ -159,7 +161,10 @@ for (const gem of en.gems) {
 		.map((t) => ko.tags[t] && ko.tags[t].Tag)
 		.filter((t) => t);
 
-	const desc = gem.IsSupport ? describeSupport : describerForScope(granted && scopeBySkill.get(granted.Id));
+	const descRaw = gem.IsSupport ? describeSupport : describerForScope(granted && scopeBySkill.get(granted.Id));
+	// 게임 링크 표기 "[EmpoweredSpell|강화]" → 보이는 글자(10-23 Q50 — 맹약 젬 4종 스탯 · 퀄리티 줄에 그대로 나왔다). 리마인더는 원래 기술자 것
+	const desc = (...args) => descRaw(...args).map(unlink);
+	Object.defineProperty(desc, "reminders", { get: () => descRaw.reminders });
 	// 레벨별 수치: 요구 레벨/소모/재사용/크리 확률/피해 효율/지원 배율
 	// 한 효과 · 레벨의 스탯 id → 값 (표시 순서: 레벨별 float → 레벨별 int → 상수 → 암시 플래그)
 	const statValuesOf = (geIdx, level) => {
@@ -250,7 +255,9 @@ for (const gem of en.gems) {
 	let secondary = null;
 	const granted2 = effect.GrantedEffect2 != null ? en.granted[effect.GrantedEffect2] : null;
 	if (granted2 && !granted2.IsSupport && !gem.IsSupport) {
-		const desc2 = describerForScope(scopeBySkill.get(granted2.Id));
+		const raw2 = describerForScope(scopeBySkill.get(granted2.Id));
+		const desc2 = (...args) => raw2(...args).map(unlink);
+		Object.defineProperty(desc2, "reminders", { get: () => raw2.reminders });
 		const levels2 = levelsOf(effect.GrantedEffect2, granted2, desc2);
 		if (levels2.length) {
 			keepReminders(levels2);
@@ -319,8 +326,8 @@ for (const gem of en.gems) {
 		reqDexPct: gem.DexterityRequirementPercent || null,
 		reqIntPct: gem.IntelligenceRequirementPercent || null,
 		castTimeMs: granted && !gem.IsSupport ? granted.CastTime : null,
-		description: showLinks(gem.IsSupport ? effect.SupportText : active ? active.Description : null),
-		descriptionKo: showLinks(gem.IsSupport
+		description: unlink(gem.IsSupport ? effect.SupportText : active ? active.Description : null),
+		descriptionKo: unlink(gem.IsSupport
 			? effectKo && effectKo.SupportText
 			: activeKo
 				? activeKo.Description
