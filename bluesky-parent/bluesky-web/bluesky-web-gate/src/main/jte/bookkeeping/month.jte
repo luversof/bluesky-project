@@ -74,7 +74,7 @@
 				!{ var ledger = page.ledger(); }
 				<div class="mt-2">
 					@template._components.ui.statStrip(inline = true, content = @`
-						@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.ledger.opening"), value = BookkeepingView.amount(ledger.opening(), ledger.currency(), book.baseCurrency()))
+						@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.ledger.opening"), value = BookkeepingView.amount(ledger.opening(), ledger.currency(), book.baseCurrency()), tone = ledger.opening().signum() < 0 ? "text-error" : "")
 						@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.ledger.transfers"), value = ledger.transfersText(book.baseCurrency()))
 						@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.ledger.closing"), value = BookkeepingView.amount(ledger.closing(), ledger.currency(), book.baseCurrency()), tone = ledger.closing().signum() < 0 ? "text-error" : "")
 					`)

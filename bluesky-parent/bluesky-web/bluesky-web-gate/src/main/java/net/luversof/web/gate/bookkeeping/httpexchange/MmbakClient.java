@@ -1,5 +1,9 @@
 package net.luversof.web.gate.bookkeeping.httpexchange;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.MediaType;
@@ -10,6 +14,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;
 
+import net.luversof.web.gate.bookkeeping.constant.EntryType;
+
 /** api-bookkeeping 편한가계부 백업(.mmbak) 동기화. 파일은 그대로 넘기고 해석은 API 가 한다. */
 @HttpExchange(url = "/api/books/{bookId}/import/mmbak")
 public interface MmbakClient {
@@ -19,7 +25,28 @@ public interface MmbakClient {
 
   /** monthStartDay: 기준일이 바뀌었을 때만(전 → 후), 아니면 null. */
   record MmbakImportResult(
-      boolean dryRun, Counts assets, Counts categories, Counts entries, DayChange monthStartDay) {}
+      boolean dryRun,
+      Counts assets,
+      Counts categories,
+      Counts entries,
+      DayChange monthStartDay,
+      List<EntryChange> changes) {}
+
+  /** 내역 하나의 변화. 추가면 before, 삭제면 after 가 null. 종류마다 최근 것만 온다(전체 개수는 Counts). */
+  record EntryChange(EntryLine before, EntryLine after) {}
+
+  record EntryLine(
+      EntryType type,
+      LocalDate entryDate,
+      LocalTime entryTime,
+      BigDecimal amount,
+      BigDecimal toAmount,
+      String asset,
+      String toAsset,
+      String category,
+      String content,
+      String memo,
+      Integer installmentMonths) {}
 
   record DayChange(int from, int to) {}
 

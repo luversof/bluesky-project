@@ -1,6 +1,8 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
+@import net.luversof.web.gate.bookkeeping.support.MmbakView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingMmbakImportController.MmbakResult
 @import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.Counts
+@import net.luversof.web.gate.bookkeeping.constant.EntryType
 @param MmbakResult result
 
 <%-- 동기화 결과 조각(htmx). 미리보기면 바뀔 개수, 반영이면 바뀐 개수. --%>
@@ -41,4 +43,31 @@
 					</tr>
 				@endfor
 	`)
+	@if(r.changes() != null && !r.changes().isEmpty())
+		<%-- 어느 내역이 지워지고 바뀌는지: 지워지는 것을 먼저 본다 --%>
+		<h3 class="mt-4 mb-2 text-sm font-semibold">${BookkeepingView.msg(r.dryRun() ? "bookkeeping.mmbak.change.preview" : "bookkeeping.mmbak.change.applied")}</h3>
+		@template._components.card(cssClass = "", bodyClass = "p-0 gap-0", body = @`<ul class="divide-y divide-base-200 text-sm">
+			@for(var c : r.changes())
+				!{ var line = c.before() == null || c.after() != null ? c.after() : c.before(); }
+				!{ String kind = c.after() == null ? "deleted" : c.before() == null ? "created" : "updated"; }
+				<li class="flex items-start gap-3 px-3 py-2">
+					<span class="badge badge-sm shrink-0 ${kind.equals("deleted") ? "badge-error" : kind.equals("created") ? "badge-info" : "badge-warning"}">${BookkeepingView.msg("bookkeeping.mmbak." + kind)}</span>
+					<span class="min-w-0 flex-1">
+						<span class="block break-words">${MmbakView.title(line)}</span>
+						<span class="block text-xs text-base-content/60">${BookkeepingView.dayLabel(line.entryDate(), true)}</span>
+						@if(kind.equals("updated"))
+							@for(var d : MmbakView.diff(c.before(), c.after()))
+								<span class="block break-words text-xs text-base-content/70">${d}</span>
+							@endfor
+						@endif
+					</span>
+					<span class="shrink-0 font-semibold amount-value">${line.type() == EntryType.INCOME ? "+" : line.type() == EntryType.EXPENSE ? "-" : ""}${MmbakView.amount(line.amount())}</span>
+				</li>
+			@endfor
+		</ul>`)
+		!{ int more = r.entries().created() + r.entries().updated() + r.entries().deleted() - r.changes().size(); }
+		@if(more > 0)
+			<p class="mt-2 text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.import.more", more)}</p>
+		@endif
+	@endif
 @endif

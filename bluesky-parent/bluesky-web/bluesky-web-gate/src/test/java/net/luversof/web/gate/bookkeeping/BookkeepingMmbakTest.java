@@ -4,15 +4,21 @@ import static net.luversof.web.gate.bookkeeping.BookkeepingScreenTest.BOOK;
 import static net.luversof.web.gate.bookkeeping.BookkeepingScreenTest.render;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.luversof.web.gate.bookkeeping.constant.EntryType;
 import net.luversof.web.gate.bookkeeping.controller.BookkeepingMmbakImportController.MmbakResult;
 import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.Counts;
 import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.DayChange;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.EntryChange;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.EntryLine;
 import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.MmbakImportResult;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 
@@ -52,15 +58,40 @@ class BookkeepingMmbakTest {
                 new MmbakResult(
                     BOOK,
                     new MmbakImportResult(
-                        true, counts, counts, new Counts(7, 0, 8, 0, 9, 10), new DayChange(1, 25)),
+                        true,
+                        counts,
+                        counts,
+                        new Counts(7, 0, 8, 0, 9, 10),
+                        new DayChange(1, 25),
+                        List.of(
+                            new EntryChange(line("1500", "과자"), null),
+                            new EntryChange(line("1500", "빵"), line("1800", "빵")))),
                     null)));
     assertThat(html)
         .contains(BookkeepingView.msg("bookkeeping.mmbak.previewDone"))
         .doesNotContain(BookkeepingView.msg("bookkeeping.mmbak.applied"))
+        .contains("시험 간식 · 과자 · 현금")
+        .contains(BookkeepingView.msg("bookkeeping.field.amount") + ": 1,500 → 1,800")
+        .contains(BookkeepingView.msg("bookkeeping.import.more", 22))
         .contains(">7</td>")
         .contains(">9</td>")
         .contains(">10</td>")
         .contains(BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", "1", "25"));
+  }
+
+  private static EntryLine line(String amount, String content) {
+    return new EntryLine(
+        EntryType.EXPENSE,
+        LocalDate.of(2026, 11, 3),
+        null,
+        new BigDecimal(amount),
+        null,
+        "현금",
+        null,
+        "시험 간식",
+        content,
+        null,
+        null);
   }
 
   @Test
@@ -71,7 +102,8 @@ class BookkeepingMmbakTest {
             "bookkeeping/fragments/mmbakResult.jte",
             Map.of(
                 "result",
-                new MmbakResult(BOOK, new MmbakImportResult(false, zero, zero, zero, null), null)));
+                new MmbakResult(
+                    BOOK, new MmbakImportResult(false, zero, zero, zero, null, List.of()), null)));
     assertThat(applied)
         .contains(BookkeepingView.msg("bookkeeping.mmbak.applied"))
         .contains("href=\"/bookkeeping/" + BOOK + "\"")
