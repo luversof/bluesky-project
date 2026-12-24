@@ -39,7 +39,7 @@
 		</label>
 		<label class="form-control">
 			<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.memo")}</span>
-			<input type="text" name="memo" value="${memo}" maxlength="1000" class="input input-bordered input-sm w-full" />
+			<textarea name="memo" maxlength="1000" rows="2" class="textarea textarea-bordered w-full">${memo}</textarea>
 		</label>
 		@if(recurring)
 			<label class="form-control">

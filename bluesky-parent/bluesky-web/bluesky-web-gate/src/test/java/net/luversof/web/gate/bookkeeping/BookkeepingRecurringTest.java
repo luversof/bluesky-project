@@ -95,6 +95,8 @@ class BookkeepingRecurringTest {
         .contains("id=\"bk-row-" + RENT.id() + "\"")
         .contains("value=\"500,000\"")
         .contains("name=\"expenseCategoryId\" required")
+        // 메모는 여러 줄일 수 있다 - 한 줄 칸이면 저장할 때 줄바꿈이 사라진다
+        .contains("<textarea name=\"memo\"")
         .contains("name=\"endDate\" value=\"\" min=\"2026-01-31\"")
         // 할부 · 즐겨찾기 이름은 반복에 없다
         .doesNotContain("name=\"installmentMonths\"")
