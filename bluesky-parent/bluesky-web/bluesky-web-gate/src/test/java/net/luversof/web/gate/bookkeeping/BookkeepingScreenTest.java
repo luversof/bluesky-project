@@ -572,6 +572,26 @@ class BookkeepingScreenTest {
         // 이번만 다른 금액으로 고쳐 넣을 수 있다(건너뛰기 쪽에는 없다)
         .containsOnlyOnce("name=\"amount\" value=\"500,000\"")
         .doesNotContain("예정 1");
+    // 날이 된 회차가 둘 이상이면 한 번에 넣는다(하나뿐인 위 화면에는 없다)
+    assertThat(html).doesNotContain("모두 넣기");
+    assertThat(
+            render(
+                "bookkeeping/month.jte",
+                Map.of(
+                    "page",
+                    new Month()
+                        .due(
+                            List.of(
+                                new net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient
+                                    .Due(rent, LocalDate.of(2026, 11, 3)),
+                                new net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient
+                                    .Due(rent, LocalDate.of(2026, 11, 24)),
+                                new net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient
+                                    .Due(rent, LocalDate.of(2999, 1, 1))))
+                        .build())))
+        .contains("오늘까지 온 예정 2건 모두 넣기")
+        .contains("name=\"occurrence\" value=\"" + rent.id() + "/2026-11-24\"")
+        .doesNotContain("/2999-01-01\"");
     // 달력에서는 그 날 칸에 몇 건이 예정인지 보인다
     assertThat(
             render(
@@ -694,6 +714,30 @@ class BookkeepingScreenTest {
         .contains("value=\"" + USD.id() + "\" selected data-currency=\"USD\">");
   }
 
+  /** 지출을 수입으로 바꿔 고치면 옛 분류가 목록에 없다 - 첫 분류를 말없이 고르지 않고 비워 둔다. */
+  @Test
+  void changingTheTypeAsksForTheCategoryAgain() {
+    var form =
+        new EntryForm(
+            true,
+            UUID.randomUUID(),
+            EntryType.INCOME,
+            "2026-11-03",
+            "",
+            "5000",
+            "",
+            CASH.id(),
+            null,
+            COFFEE.id(),
+            "커피",
+            "");
+    var html = render("bookkeeping/month.jte", Map.of("page", new Month().form(form).build()));
+    var modal = html.substring(html.indexOf("name=\"incomeCategoryId\" required"));
+    assertThat(modal.substring(0, modal.indexOf("</select>")))
+        .contains("<option value=\"\">")
+        .doesNotContain("selected");
+  }
+
   @Test
   void deletingAnEntryTakesTwoSteps() {
     var coffee =
@@ -718,6 +762,8 @@ class BookkeepingScreenTest {
     // 펼쳐야 실제 삭제 단추가 보인다(되돌릴 수 없어서)
     assertThat(html)
         .contains("<details class=\"mt-2\">")
+        // 잘못 고른 종류를 지우지 않고 바꾼다
+        .contains("edit=" + coffee.id() + "&amp;type=INCOME\" data-bk-carry")
         .contains(">이 내역 삭제</summary>")
         .contains("지우면 되돌릴 수 없습니다.")
         .contains("/entries/" + coffee.id() + "/delete");

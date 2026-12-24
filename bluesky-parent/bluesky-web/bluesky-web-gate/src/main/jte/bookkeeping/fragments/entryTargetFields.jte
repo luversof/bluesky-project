@@ -52,14 +52,16 @@
 	</label>
 @else
 	!{ var kind = type == EntryType.INCOME ? CategoryKind.INCOME : CategoryKind.EXPENSE; }
+	!{ var options = BookkeepingView.categoryOptions(categories, kind, java.util.Collections.singleton(categoryId)); }
 	<label class="form-control">
 		<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.category")}</span>
 		<select name="${kind == CategoryKind.INCOME ? "incomeCategoryId" : "expenseCategoryId"}" required="${required}" class="select select-bordered select-sm w-full">
 			<%-- 안 고른 채 두면 첫 분류로 저장되던 것을 막는다 --%>
-			@if(categoryId == null || !required)
+			<%-- 종류를 바꿔 고치면 옛 분류가 목록에 없다 - 빈 선택지가 없으면 브라우저가 첫 분류를 말없이 고른다. --%>
+			@if(!required || options.stream().noneMatch(o -> o.id().equals(categoryId)))
 				<option value="">${BookkeepingView.msg(required ? "bookkeeping.field.category" : "bookkeeping.field.none")}</option>
 			@endif
-			@for(var o : BookkeepingView.categoryOptions(categories, kind, java.util.Collections.singleton(categoryId)))
+			@for(var o : options)
 				<option value="${o.id().toString()}" selected="${o.id().equals(categoryId)}">${o.child() ? "  · " + o.label() : o.label()}</option>
 			@endfor
 		</select>
