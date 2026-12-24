@@ -153,4 +153,16 @@ class DividendPeriodDayCountTest {
         null,
         null);
   }
+
+  /** '전체' 는 마지막 배당일이 아니라 오늘까지 센다 - '올해' · 자산 현황의 연 수익률과 같은 잣대. */
+  @Test
+  void 전체_기간은_오늘까지_센다() {
+    LocalDate today = LocalDate.of(2026, 3, 20);
+
+    assertThat(StockDividendHtmxController.openPeriodEnd(LocalDate.of(2026, 3, 3), today))
+        .isEqualTo(today);
+    assertThat(StockDividendHtmxController.openPeriodEnd(LocalDate.of(2026, 3, 31), today))
+        .isEqualTo(LocalDate.of(2026, 3, 31));
+    assertThat(StockDividendHtmxController.openPeriodEnd(null, today)).isEqualTo(today);
+  }
 }

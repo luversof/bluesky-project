@@ -754,7 +754,8 @@ public class StockDividendHtmxController extends StockBaseHtmxController {
     // 시작일 미지정 시엔 가장 이른 배당 기준일을 기간 시작으로 사용한다.
     LocalDate periodStartDate =
         startInstant != null ? startInstant.atZone(zone).toLocalDate() : minBasisDate;
-    LocalDate periodEndDate = resolvePeriodEndDate(endInstant, maxBasisDate, zone);
+    LocalDate periodEndDate =
+        resolvePeriodEndDate(endInstant, openPeriodEnd(maxBasisDate, LocalDate.now(zone)), zone);
     Map<Integer, Long> periodDayCountsByYear =
         buildPeriodDayCountsByYear(periodStartDate, periodEndDate);
     long totalPeriodDayCount =
@@ -1244,6 +1245,14 @@ public class StockDividendHtmxController extends StockBaseHtmxController {
                 DividendYieldGroupView::totalNetAmount,
                 Comparator.nullsLast(Comparator.reverseOrder())));
     return rows;
+  }
+
+  /**
+   * 종료일이 없는 '전체' 의 끝 = 오늘. 마지막 배당일에서 끊으면 그 뒤로 들고 있던 날이 원금 x 일에서 빠져, 같은 종목의 연 수익률이 '올해' 와 자산 현황보다 높게
+   * 나왔다(2026-12-24). 기준일이 오늘보다 뒤인 배당이 있으면 그날까지 센다.
+   */
+  static LocalDate openPeriodEnd(LocalDate lastBasisDate, LocalDate today) {
+    return lastBasisDate != null && lastBasisDate.isAfter(today) ? lastBasisDate : today;
   }
 
   /**
