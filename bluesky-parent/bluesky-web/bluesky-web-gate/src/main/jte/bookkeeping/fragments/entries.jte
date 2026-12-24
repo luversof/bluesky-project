@@ -14,6 +14,9 @@
 	@if(page.recurringDue() == null && !page.search() && !page.filtered())
 		<p role="status" class="mb-2 text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.unavailable")}</p>
 	@endif
+	@if(page.overdue() > 0)
+		<p class="mb-2 text-sm"><a href="${BookkeepingView.href(book.id(), page.range().month().minusMonths(1))}" class="link">${BookkeepingView.msg("bookkeeping.recurring.overdue", page.overdue())}</a></p>
+	@endif
 	@if(dates.isEmpty())
 		!{ String allTime = page.allTimeHref(); }
 		@template._components.emptyState(message = BookkeepingView.msg(page.search() || page.filtered() ? "bookkeeping.search.empty" : "bookkeeping.entries.empty"), boxed = true, action = allTime == null ? null : @`<a href="${allTime}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.search.allTime")}</a>`)
