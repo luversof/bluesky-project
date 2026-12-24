@@ -30,6 +30,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.BookClient.Book;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.AssetMonthBalance;
 import net.luversof.web.gate.bookkeeping.support.AssetGroups;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
@@ -61,12 +62,17 @@ public class BookkeepingAssetViewController {
   private final BookClient bookClient;
   private final AssetClient assetClient;
   private final BookkeepingStatsLoader statsLoader;
+  private final MmbakClient mmbakClient;
 
   public BookkeepingAssetViewController(
-      BookClient bookClient, AssetClient assetClient, BookkeepingStatsLoader statsLoader) {
+      BookClient bookClient,
+      AssetClient assetClient,
+      BookkeepingStatsLoader statsLoader,
+      MmbakClient mmbakClient) {
     this.bookClient = bookClient;
     this.assetClient = assetClient;
     this.statsLoader = statsLoader;
+    this.mmbakClient = mmbakClient;
   }
 
   @GetMapping
@@ -221,6 +227,7 @@ public class BookkeepingAssetViewController {
     model.addAttribute("page", AssetGroups.of(assets));
     model.addAttribute("assets", assets);
     model.addAttribute("editAsset", editAsset);
+    model.addAttribute("synced", editAsset != null && mmbakClient.synced(bookId, userId));
     model.addAttribute("manage", manage);
     model.addAttribute("currencies", BookkeepingView.CURRENCIES);
     if (assets.stream().anyMatch(a -> a.asset().kind() == AssetKind.CREDIT_CARD)) {

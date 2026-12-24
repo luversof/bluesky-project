@@ -11,6 +11,7 @@
 @param java.util.List<net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance> assets = java.util.List.of()
 @param java.util.UUID editAsset = null
 @param boolean manage = false
+@param boolean synced = false
 @param java.util.List<String> currencies = java.util.List.of()
 @param net.luversof.web.gate.bookkeeping.controller.BookkeepingAssetViewController.Worth worth = null
 @param String error = null
@@ -135,6 +136,6 @@
 			</details>
 		@endif
 
-		@template.bookkeeping.fragments.assetEditor(book = book, assets = assets, editAsset = editAsset, manage = manage, currencies = currencies)
+		@template.bookkeeping.fragments.assetEditor(book = book, assets = assets, editAsset = editAsset, manage = manage, synced = synced, currencies = currencies)
 	`
 )
