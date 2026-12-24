@@ -262,10 +262,10 @@
 					<div id="indexPayout" data-page-section="${MessageUtil.getMessage("stock.indexComparison.payout.nav")}">
 					@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.payout.title"), sortable = true, tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.indexComparison.payout.help"), bodyClass = "p-4", cssClass = "", head = @`
 						<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
-						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.monthly"), tip = MessageUtil.getMessage("stock.indexComparison.payout.monthly.tip"))
-						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.net"), tip = MessageUtil.getMessage("stock.indexComparison.payout.net.tip"))
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.year"), tip = MessageUtil.getMessage("stock.indexComparison.payout.year.tip"))
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.recent"), tip = MessageUtil.getMessage("stock.indexComparison.payout.recent.tip"))
+						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.monthly"), tip = MessageUtil.getMessage("stock.indexComparison.payout.monthly.tip"))
+						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.net"), tip = MessageUtil.getMessage("stock.indexComparison.payout.net.tip"))
 					`, rows = @`
 						@for(var item : paying)
 							!{var change = item.payoutChange();}
@@ -275,18 +275,6 @@
 									<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>
 									<div class="whitespace-nowrap text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.latest", item.latestPayoutDate().toString())}</div>
 								</th>
-								<td class="whitespace-nowrap text-right tabular-nums">
-									<div>&#8361;${StockFormatUtil.wonFormat().format(IndexComparisonViewSupport.monthlyOfHundredMillion(change))}</div>
-									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.annual", StockFormatUtil.pct(change.monthlyYieldPct().doubleValue() * 12, 1))}</div>
-								</td>
-								<td class="whitespace-nowrap text-right tabular-nums">
-									@if(net != null)
-										<div>&#8361;${StockFormatUtil.wonFormat().format(net)}</div>
-										<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.taxed", StockFormatUtil.pct(item.taxableRatioPct().doubleValue(), 0))}</div>
-									@else
-										-
-									@endif
-								</td>
 								<td class="whitespace-nowrap text-right tabular-nums">
 									@if(change.yearChangePct() != null)
 										<div class="font-semibold ${StockFormatUtil.rateTone(change.yearChangePct(), 1)}">${StockFormatUtil.signedPct(change.yearChangePct().doubleValue(), 1)}</div>
@@ -298,6 +286,18 @@
 								<td class="whitespace-nowrap text-right tabular-nums">
 									<div class="font-semibold ${StockFormatUtil.rateTone(change.recentChangePct(), 1)}">${StockFormatUtil.signedPct(change.recentChangePct().doubleValue(), 1)}</div>
 									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.perShare", StockFormatUtil.wonFormat().format(change.baseAverage()), StockFormatUtil.wonFormat().format(change.recentAverage()))}</div>
+								</td>
+								<td class="whitespace-nowrap text-right tabular-nums">
+									<div>&#8361;${StockFormatUtil.wonFormat().format(IndexComparisonViewSupport.monthlyOfHundredMillion(change))}</div>
+									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.annual", StockFormatUtil.pct(change.monthlyYieldPct().doubleValue() * 12, 1))}</div>
+								</td>
+								<td class="whitespace-nowrap text-right tabular-nums">
+									@if(net != null)
+										<div>&#8361;${StockFormatUtil.wonFormat().format(net)}</div>
+										<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.payout.taxed", StockFormatUtil.pct(item.taxableRatioPct().doubleValue(), 0))}</div>
+									@else
+										-
+									@endif
 								</td>
 							</tr>
 						@endfor

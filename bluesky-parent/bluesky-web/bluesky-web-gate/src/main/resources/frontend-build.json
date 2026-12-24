@@ -39,7 +39,7 @@
 	"src/stock/multiSelectInit.ts": "1e31b2d44f5273619ec3c777460c0c6a1663045e3a0cb5941d2eeff6f630b02b",
 	"src/stock/rowSelection.ts": "063e07a08eb9410f01572bd3df436b84788ebee90b3baef07e570007e80611cd",
 	"src/stock/selectionStorage.ts": "d3a4eef7a0d62b2cb6a308654fb58cbdf3043384d32dd3143f245207b225465f",
-	"src/stock/stockSimulator.ts": "ba068580c57b8603d348f207c3fa0876f849c49d15a7a836b7991fc58959737e",
+	"src/stock/stockSimulator.ts": "8d2d16acfd58a694dfbc3690f9dc8a23c55257a7282b60bfe3513a1afefc0ff6",
 	"src/stock/submitOverlay.ts": "35e9bd1317e976a85ae9101a45f27893033b5d7dcb627cb5fd96087c67e93384",
 	"src/stock/tableSort.ts": "8bff3bff1f99ac1c62ec92a9fdb2b80dd09fb1751c6b7382f499f84dc9c28cc4",
 	"src/stock/tagFilterChips.ts": "00f70501a0b5c0a757502d4c5758d6a419857159485c59626ca4099199ef5462",

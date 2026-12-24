@@ -420,17 +420,17 @@
 							<thead>
 								<tr>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year")}</th>
+									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.total.wealth")}</th>
+										<th scope="col">${MessageUtil.getMessage("stock.simulator.metric.annual.gap")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.annual.gap"))</th>
+										<th scope="col">${MessageUtil.getMessage("stock.simulator.metric.spending.coverage")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.coverage"))</th>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.price")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.annual.dividend")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.annual.spending")}</th>
-										<th scope="col">${MessageUtil.getMessage("stock.simulator.metric.annual.gap")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.annual.gap"))</th>
-										<th scope="col">${MessageUtil.getMessage("stock.simulator.metric.spending.coverage")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.coverage"))</th>
 										<th scope="col" class="max-xl:min-w-[5.5rem]">${MessageUtil.getMessage("stock.simulator.table.header.annual.sold.shares")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.sold.shares"))</th>
 										<th scope="col" class="max-xl:min-w-[5.5rem]">${MessageUtil.getMessage("stock.simulator.table.header.annual.reinvested.shares")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.reinvested.shares"))</th>
 										<th scope="col" class="max-xl:min-w-[5.5rem]">${MessageUtil.getMessage("stock.simulator.table.header.year.end.shares")}</th>
 										<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.cash.reserve")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.market.value")}</th>
-									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.total.wealth")}</th>
 								</tr>
 							</thead>
 							<tbody id="stockSimulatorYearlyTableBody"></tbody>

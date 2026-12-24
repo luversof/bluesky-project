@@ -1416,17 +1416,17 @@ const simMilestonesPlugin = {
 								<span>${record.year}</span>
 							</button>
 						</td>
+						<td class="amount-value">${formatCurrency(record.totalWealth)}</td>
+						<td class="amount-value ${Math.round(record.annualGap) < 0 ? "font-semibold text-error" : "text-success"}">${formatSignedCurrency(record.annualGap)}</td>
+						<td class="${record.spendingCoveragePct !== null && roundPercent(record.spendingCoveragePct) < 100 ? "font-semibold sim-text-warn" : ""}">${formatCoveragePercent(record.spendingCoveragePct)}</td>
 						<td class="amount-value">${formatCurrency(record.sharePrice)}</td>
 						<td class="amount-value">${formatCurrency(record.annualDividend)}</td>
 						<td class="amount-value">${formatCurrency(record.annualSpending)}</td>
-						<td class="amount-value ${Math.round(record.annualGap) < 0 ? "font-semibold text-error" : "text-success"}">${formatSignedCurrency(record.annualGap)}</td>
-						<td class="${record.spendingCoveragePct !== null && roundPercent(record.spendingCoveragePct) < 100 ? "font-semibold sim-text-warn" : ""}">${formatCoveragePercent(record.spendingCoveragePct)}</td>
 						<td class="amount-value">${formatShares(record.soldSharesForSpending)}</td>
 						<td class="amount-value">${formatShares(record.reinvestedShares)}</td>
 						<td class="amount-value">${formatShares(record.shares)}</td>
 						<td class="amount-value">${formatCurrency(record.cashReserve)}</td>
 						<td class="amount-value">${formatCurrency(record.marketValue)}</td>
-						<td class="amount-value">${formatCurrency(record.totalWealth)}</td>
 					</tr>
 					<tr id="${yearlyDetailRowId(record.year)}" class="${expanded ? "" : "hidden"}">
 						<td colspan="12" class="bg-base-100/80 px-4 py-4">${expanded ? renderMonthlyDetailsTable(record) : ""}</td>
@@ -1456,17 +1456,17 @@ function renderMonthlyDetailsTable(record) {
 						<thead>
 							<tr>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonth)}</th>
+								<th scope="col">${escapeHtml(i18n.tableHeaderMonthEndTotalWealth)}</th>
+								<th scope="col">${escapeHtml(i18n.tableHeaderMonthlyGap)}</th>
+								<th scope="col">${escapeHtml(i18n.tableHeaderSpendingCoverage)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthEndPrice)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthlyDividend)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthlySpending)}</th>
-								<th scope="col">${escapeHtml(i18n.tableHeaderMonthlyGap)}</th>
-								<th scope="col">${escapeHtml(i18n.tableHeaderSpendingCoverage)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderSoldShares)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderReinvestedShares)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthEndShares)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthEndCashReserve)}</th>
 								<th scope="col">${escapeHtml(i18n.tableHeaderMonthEndMarketValue)}</th>
-								<th scope="col">${escapeHtml(i18n.tableHeaderMonthEndTotalWealth)}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -1475,17 +1475,17 @@ function renderMonthlyDetailsTable(record) {
 									(monthRecord) => `
 										<tr class="${resolveMonthlyRowClass(monthRecord)}">
 											<td>${escapeHtml(formatMonthLabel(monthRecord.month))}</td>
+											<td class="amount-value">${formatCurrency(monthRecord.totalWealth)}</td>
+											<td class="amount-value ${Math.round(monthRecord.monthlyGap) < 0 ? "font-semibold text-error" : "text-success"}">${formatSignedCurrency(monthRecord.monthlyGap)}</td>
+											<td class="${monthRecord.monthlyCoveragePct !== null && roundPercent(monthRecord.monthlyCoveragePct) < 100 ? "font-semibold sim-text-warn" : ""}">${formatCoveragePercent(monthRecord.monthlyCoveragePct)}</td>
 											<td class="amount-value">${formatCurrency(monthRecord.sharePrice)}</td>
 											<td class="amount-value">${formatCurrency(monthRecord.monthlyDividend)}</td>
 											<td class="amount-value">${formatCurrency(monthRecord.monthlySpending)}</td>
-											<td class="amount-value ${Math.round(monthRecord.monthlyGap) < 0 ? "font-semibold text-error" : "text-success"}">${formatSignedCurrency(monthRecord.monthlyGap)}</td>
-											<td class="${monthRecord.monthlyCoveragePct !== null && roundPercent(monthRecord.monthlyCoveragePct) < 100 ? "font-semibold sim-text-warn" : ""}">${formatCoveragePercent(monthRecord.monthlyCoveragePct)}</td>
 											<td class="amount-value">${formatShares(monthRecord.soldSharesForSpending)}</td>
 											<td class="amount-value">${formatShares(monthRecord.reinvestedShares)}</td>
 											<td class="amount-value">${formatShares(monthRecord.shares)}</td>
 											<td class="amount-value">${formatCurrency(monthRecord.cashReserve)}</td>
 											<td class="amount-value">${formatCurrency(monthRecord.marketValue)}</td>
-											<td class="amount-value">${formatCurrency(monthRecord.totalWealth)}</td>
 										</tr>`,
 								)
 								.join("")}
