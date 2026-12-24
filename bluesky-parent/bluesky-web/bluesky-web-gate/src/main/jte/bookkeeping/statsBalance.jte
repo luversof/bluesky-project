@@ -7,6 +7,8 @@
 @import net.luversof.web.gate.view.PageContext
 @param BalanceScreen page
 @param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
+<%-- 내역이 들어온 마지막 날. 마지막 칸은 그날의 잔액이다 --%>
+@param java.time.LocalDate enteredUntil = null
 
 <%-- 통계 › 자산 현황(GLOSSARY.md): 칸 끝 시점의 총 자산 · 부채 · 순자산(기준통화 환산). 월말 = 고른 해의 달마다(이번 달까지), 연말 = 해마다(올해는 이번 달 끝).
      요약(마지막 칸) → 총 자산 · 순자산 선 | 칸별 표(전월 · 전년 대비와 기간 합계, 넓은 화면에서 나란히) → 순자산 변화 폭포 | 금액 표 → 종류별 잔액 표.
@@ -26,7 +28,7 @@
 	active = "stats",
 	ctx = ctx,
 	content = @`
-		@template._components.pageHeader(title = title, description = label)
+		@template._components.pageHeader(title = title, description = enteredUntil != null && (yearUnit || Period.monthOf(enteredUntil, book.monthStartDay()).getYear() == page.year()) ? BookkeepingView.msg("bookkeeping.stats.enteredUntil", label, BookkeepingView.dayLabel(enteredUntil, false)) : label)
 
 		<div class="flex flex-wrap items-center gap-3 mb-4 print:hidden">
 			@template.bookkeeping.fragments.statsTabs(active = "balance", monthHref = page.flowHref(false), yearHref = page.flowHref(true), balanceHref = page.href(yearUnit, page.year()))

@@ -545,6 +545,7 @@ public class BookkeepingStatsViewController {
     }
     var now = Period.currentMonth(book.monthStartDay());
     var lastDate = entryClient.enteredUntil(bookId, userId);
+    model.addAttribute("enteredUntil", lastDate);
     var entered = lastDate != null ? lastDate : java.time.LocalDate.now();
     // 비교 · 예산 · "진행 중"은 달력의 이번 달이 아니라 내역이 들어온 달까지로 본다
     var current = Period.filling(now, lastDate, book.monthStartDay());
@@ -743,7 +744,6 @@ public class BookkeepingStatsViewController {
                 data,
                 missing)
             : null;
-    model.addAttribute("enteredUntil", lastDate);
     model.addAttribute(
         "page",
         new StatsScreen(
