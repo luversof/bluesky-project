@@ -25,10 +25,9 @@
 @param IndexComparisonViewSupport.TrendChart trend = null
 @param tools.jackson.databind.json.JsonMapper jsonMapper = null
 
-<%-- 판 적이 없으면 "-" 만 늘어서는 열이라 뺀다 --%>
-!{boolean anySold = groups.stream().anyMatch(group -> group.total().sold().signum() != 0);}
-<%-- 투자 규모가 다른 종목끼리 견줄 수 있게 산 금액 대비 비율을 붙인다 --%>
-!{java.util.function.BiFunction<BigDecimal, BigDecimal, String> ofPaid = (amount, paid) -> paid.signum() <= 0 ? null : StockViewSupport.msg("stock.indexComparison.money.ofPaid", StockFormatUtil.signedPct(100 * amount.doubleValue() / paid.doubleValue(), 1));}
+<%-- 판 금액은 열로 두면 표가 노트북 폭을 넘는다. 판 종목에만 산 금액 아래에 적는다 --%>
+!{java.util.function.Function<BigDecimal, String> soldNote = sold -> sold.signum() == 0 ? null : StockViewSupport.msg("stock.indexComparison.money.sold", StockFormatUtil.compactKrw(StockFormatUtil.displayWon(sold)));}
+!{java.util.function.BiFunction<BigDecimal, BigDecimal, String> ofPaid = StockIndexComparisonLabelUtil::ofPaid;}
 <%-- "80%" 대신 "코스피200 이 10% 움직일 때 8%" 로 읽는다 --%>
 !{String dividendNote = dividends ? MessageUtil.getMessage("stock.indexComparison.dividends.included.note") : MessageUtil.getMessage("stock.indexComparison.dividends.excluded.note");}
 !{String reinvestNote = dividends ? MessageUtil.getMessage("stock.indexComparison.dividends.reinvested.note") : dividendNote;}
@@ -152,14 +151,11 @@
 						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.indexProfit"), tip = MessageUtil.getMessage("stock.indexComparison.money.indexProfit.tip.excluded"))
 					@endif
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.paid"), tip = MessageUtil.getMessage("stock.indexComparison.money.paid.tip"))
-					@if(anySold)
-						@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.sold"), tip = MessageUtil.getMessage("stock.indexComparison.money.sold.tip"))
-					@endif
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.value"), tip = MessageUtil.getMessage("stock.indexComparison.money.value.tip"))
 				`, rows = @`
 					@for(var item : moneyItems)
 						<tr>
-							<th scope="row" class="sticky left-0 z-1 min-w-24 bg-base-100 font-normal sm:min-w-50">
+							<th scope="row" class="sticky left-0 z-1 min-w-24 bg-base-100 font-normal sm:min-w-40">
 								<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>
 								<div class="text-xs text-base-content/60 max-sm:hidden">${String.join(", ", item.money().accountNames())}</div>
 							</th>
@@ -170,10 +166,7 @@
 								@template._components.ui.amountCell(value = item.money().priceProfit(), signed = true)
 								@template._components.ui.amountCell(value = item.money().dividends(), signed = true)
 							@endif
-							@template._components.ui.amountCell(value = item.money().paid())
-							@if(anySold)
-								@template._components.ui.amountCell(value = item.money().sold())
-							@endif
+							@template._components.ui.amountCell(value = item.money().paid(), note = soldNote.apply(item.money().sold()))
 							@template._components.ui.amountCell(value = item.money().value())
 						</tr>
 					@endfor
@@ -188,10 +181,7 @@
 								@template._components.ui.amountCell(value = group.total().priceProfit(), signed = true)
 								@template._components.ui.amountCell(value = group.total().dividends(), signed = true)
 							@endif
-							@template._components.ui.amountCell(value = group.total().paid())
-							@if(anySold)
-								@template._components.ui.amountCell(value = group.total().sold())
-							@endif
+							@template._components.ui.amountCell(value = group.total().paid(), note = soldNote.apply(group.total().sold()))
 							@template._components.ui.amountCell(value = group.total().value())
 						</tr>
 					@endfor
@@ -205,10 +195,7 @@
 								@template._components.ui.amountCell(value = all.priceProfit(), signed = true)
 								@template._components.ui.amountCell(value = all.dividends(), signed = true)
 							@endif
-							@template._components.ui.amountCell(value = all.paid())
-							@if(anySold)
-								@template._components.ui.amountCell(value = all.sold())
-							@endif
+							@template._components.ui.amountCell(value = all.paid(), note = soldNote.apply(all.sold()))
 							@template._components.ui.amountCell(value = all.value())
 						</tr>
 					@endif

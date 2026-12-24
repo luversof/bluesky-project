@@ -985,8 +985,6 @@ interface SeriesChartData {
 	 * 확대만 하면 0% 가 화면 밖 옛날에 남아 같은 기간인데도 순서가 달라 보인다(사용자 2026-12-22: 12개월에서 맨 위인 선이 6개월에서 맨 아래).
 	 */
 	rebase?: string;
-	/** 두 선의 차이(첫째 - 둘째)를 읽는 그래프 - 어디에 올려도 그 칸의 두 값과 이 이름의 차이를 함께 보여 준다. */
-	gap?: string;
 }
 
 /** 기간 막대의 두 손잡이가 이보다 가까워지지 않는다(칸). 겹치면 선이 점 하나가 된다. */
@@ -1463,8 +1461,8 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 		},
 		options: {
 			maintainAspectRatio: false,
-			// 선만 있으면 가장 가까운 선의 말풍선을 띄운다 - 점을 안 그리는 촘촘한 선은 점에 닿을 수 없어 아무것도 안 떴다
-			...(onlyLines ? { interaction: { mode: data.gap ? "index" : "nearest", intersect: false } } : {}),
+			// 선만 있으면 가장 가까운 선의 말풍선을 띄운다(두 칸이면 위아래를 함께 읽게 그 칸 전부) - 점을 안 그리는 촘촘한 선은 점에 닿을 수 없어 아무것도 안 떴다
+			...(onlyLines ? { interaction: { mode: split ? "index" : "nearest", intersect: false } } : {}),
 			...(data.horizontal ? { indexAxis: "y", interaction: { mode: "index", axis: "y", intersect: false } } : {}),
 			...linkOptions(links),
 			plugins: {
@@ -1476,18 +1474,12 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 							const v = data.floating ? c.raw[1] - c.raw[0] : data.horizontal ? c.parsed.x : c.parsed.y;
 							return (data.series.length > 1 ? c.dataset.label + ": " : "") + full.format(v) + (data.percent ? "%" : "");
 						},
-						// 선을 하나 꺼 두면 뺄 짝이 없다
-						footer: (items: any[]) => {
-							const [mine, other] = [0, 1].map((i) => items.find((x) => x.datasetIndex === i)?.parsed.y);
-							if (!data.gap || mine == null || other == null) return "";
-							return data.gap + ": " + new Intl.NumberFormat(locale, { maximumFractionDigits: 2, signDisplay: "exceptZero" } as any).format(mine - other) + (data.percent ? "%p" : "");
-						},
 					},
 				},
 			},
 			scales,
 		},
-		plugins: [...(onlyLines && !data.gap && data.series.length > 1 ? [focusLinePlugin] : []), ...(data.rebase ? [endLabelPlugin] : [])],
+		plugins: [...(onlyLines && !split && data.series.length > 1 ? [focusLinePlugin] : []), ...(data.rebase ? [endLabelPlugin] : [])],
 	});
 	const legend = legendBox ? appendSeriesLegend(legendBox, chart, data, canvas.dataset) : [];
 	if (legendBox && data.rebase) appendRangeBar(legendBox, canvas, chart, data, legend);

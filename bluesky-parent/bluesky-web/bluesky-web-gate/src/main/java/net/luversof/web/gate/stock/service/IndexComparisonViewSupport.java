@@ -373,7 +373,7 @@ public class IndexComparisonViewSupport {
         true);
   }
 
-  /** 내 손익과 지수를 샀을 때의 손익을 주마다. 한 주뿐이면 선이 안 되어 null. */
+  /** 내 손익과 지수를 샀을 때의 손익을 주마다, 그 차이는 아래 칸에(두 선이 붙어 차이가 안 읽혔다). 한 주뿐이면 선이 안 되어 null. */
   public static Map<String, Object> moneyFlow(
       Comparison comparison,
       Comparison other,
@@ -396,13 +396,19 @@ public class IndexComparisonViewSupport {
       series.add(dashed(mineLabel, otherLabel, 1, points, otherByDate, MoneyPoint::profit));
       series.add(dashed(indexLabel, otherLabel, 0, points, otherByDate, MoneyPoint::indexProfit));
     }
+    series.add(
+        series(
+            gapLabel,
+            "line",
+            2,
+            points.stream().map(point -> point.profit().subtract(point.indexProfit())).toList()));
     return Map.of(
         "labels",
         points.stream().map(point -> point.date().toString()).toList(),
         "series",
         series,
-        "gap",
-        gapLabel);
+        "lower",
+        series.size() - 1);
   }
 
   /** 같은 색의 점선. points 의 날짜에 맞추고 그날 값이 없으면 비운다. */

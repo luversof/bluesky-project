@@ -223,7 +223,8 @@ class IndexComparisonViewSupportTest {
             money(first, last), money(other), "내 ETF", "지수", "배당 제외", "지수보다");
 
     assertThat(flow).containsEntry("labels", List.of("2024-12-20", "2024-12-27"));
-    assertThat(flow).containsEntry("gap", "지수보다");
+    assertThat(flow).as("차이는 아래 칸에 따로").containsEntry("lower", 4);
+    assertThat(values(flow, 4)).containsExactly(new BigDecimal("-20"), new BigDecimal("-45"));
     assertThat(values(flow, 0)).containsExactly(new BigDecimal("10"), new BigDecimal("-5"));
     assertThat(values(flow, 1)).containsExactly(new BigDecimal("30"), new BigDecimal("40"));
     assertThat(values(flow, 2)).as("점선은 날짜를 맞춘다").containsExactly(null, new BigDecimal("-9"));
