@@ -177,9 +177,15 @@
 												<tr>
 													<td class="whitespace-nowrap">${c.min() == 0 ? MessageUtil.getMessage("stock.analysis.cut.all") : StockViewSupport.msg("stock.analysis.cut.min", String.valueOf(c.min()))}</td>
 													@for(var h : List.of(List.of(c.hits().d1Hit(), c.hits().d1Graded(), dailyHits.d1Graded()), List.of(c.hits().d5Hit(), c.hits().d5Graded(), dailyHits.d5Graded())))
-														<td class="whitespace-nowrap text-right">${h.get(1) == 0 ? "-" : StockViewSupport.msg("stock.analysis.cut.value",
-																rate.apply(StockAnalysisViewController.DailyHits.ratePct(h.get(0), h.get(1))), String.valueOf(h.get(0)), String.valueOf(h.get(1)),
-																rate.apply(StockAnalysisViewController.DailyHits.ratePct(h.get(1), h.get(2)).setScale(0, java.math.RoundingMode.HALF_UP)))}</td>
+														<td class="text-right">
+															@if(h.get(1) == 0)
+																-
+															@else
+																<div class="font-semibold">${rate.apply(StockAnalysisViewController.DailyHits.ratePct(h.get(0), h.get(1)))}</div>
+																<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.analysis.cut.value", String.valueOf(h.get(0)), String.valueOf(h.get(1)),
+																	rate.apply(StockAnalysisViewController.DailyHits.ratePct(h.get(1), h.get(2)).setScale(0, java.math.RoundingMode.HALF_UP)))}</div>
+															@endif
+														</td>
 													@endfor
 												</tr>
 											@endfor
@@ -191,7 +197,6 @@
 								<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.daily.title")}">
 									<thead><tr>
 										<th scope="col">${MessageUtil.getMessage("stock.analysis.col.baseDate")}</th>
-										<th scope="col">${MessageUtil.getMessage("stock.analysis.col.runTime")}</th>
 										<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.basePrice")}</th>
 										<th scope="col">D+1</th>
 										<th scope="col">D+5</th>
@@ -200,10 +205,10 @@
 										@for(var row : daily)
 											!{var run = row.run();}
 											<tr>
-												<td class="whitespace-nowrap">${String.valueOf(row.baseDate())}</td>
-												<td class="whitespace-nowrap">${run.createdDate() == null ? "-" : runTime.format(run.createdDate())} <span class="opacity-60 text-xs">${run.promptVersion()}</span>
+												<td class="whitespace-nowrap">${String.valueOf(row.baseDate())}
+													<div class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.analysis.daily.run")} ${run.createdDate() == null ? "-" : runTime.format(run.createdDate())} · ${run.promptVersion()}</div>
 													@if(run.replay() != null)
-														<span class="badge badge-sm badge-outline badge-info max-xl:flex max-xl:w-fit">${MessageUtil.getMessage("stock.analysis.runs.replay")} ${run.replay()}</span>
+														<span class="badge badge-sm badge-outline badge-info">${MessageUtil.getMessage("stock.analysis.runs.replay")} ${run.replay()}</span>
 													@endif
 												</td>
 												<td class="whitespace-nowrap text-right">${run.basePrice() == null ? "-" : String.format("%,d", run.basePrice().setScale(0, java.math.RoundingMode.HALF_UP).longValue())}</td>
@@ -329,7 +334,7 @@
 								<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.release.title")}">
 									<thead><tr>
 										<th scope="col">${MessageUtil.getMessage("stock.analysis.release.col.version")}</th>
-										<th scope="col">
+										<th scope="col" class="max-lg:w-full">
 											<div class="grid gap-x-6 lg:grid-cols-2"><span>${MessageUtil.getMessage("stock.analysis.release.col.change")}</span><span class="max-lg:hidden">${MessageUtil.getMessage("stock.analysis.release.col.result")}</span></div>
 										</th>
 									</tr></thead>
@@ -374,8 +379,8 @@
 												!{String priorityClass = switch (n.priority()) { case "HIGH" -> " badge-primary"; case "MEDIUM" -> " badge-info"; default -> ""; };}
 												<tr>
 													<td class="whitespace-nowrap"><span class="badge badge-sm badge-outline${priorityClass}">${MessageUtil.getMessage(priorityKey)}</span></td>
-													<td class="min-w-48 font-semibold">${n.title()}</td>
-													<td class="min-w-64 text-xs text-base-content/70">${n.judgment()}</td>
+													<td class="min-w-28 font-semibold sm:min-w-48">${n.title()}</td>
+													<td class="min-w-28 text-xs text-base-content/70 sm:min-w-64">${n.judgment()}</td>
 												</tr>
 											@endfor
 										</tbody>
@@ -472,7 +477,6 @@
 								<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.items.title")}">
 									<thead><tr>
 										<th scope="col">${MessageUtil.getMessage("stock.analysis.col.stock")}</th>
-										<th scope="col">${MessageUtil.getMessage("stock.analysis.col.baseDate")}</th>
 										<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.close")}</th>
 										<th scope="col" class="text-right">D-1 @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.analysis.term.d1"))</th>
 										<th scope="col" class="text-right">D-5 @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.analysis.term.d5"))</th>
@@ -483,8 +487,7 @@
 									<tbody>
 										@for(var item : input.items())
 											<tr>
-												<td class="whitespace-nowrap">${item.name()} <span class="opacity-60 text-xs">${item.symbol()}</span></td>
-												<td class="whitespace-nowrap">${String.valueOf(item.baseDate())}</td>
+												<td class="whitespace-nowrap">${item.name()} <span class="opacity-60 text-xs">${item.symbol()}</span><div class="text-xs text-base-content/60">${String.valueOf(item.baseDate())}</div></td>
 												<td class="text-right">${StockFormatUtil.quote(item.lastClose())}</td>
 												<td class="text-right ${StockFormatUtil.rateTone(item.indicators().change1dPct(), 2)}">${StockFormatUtil.signedPct(item.indicators().change1dPct(), 2)}</td>
 												<td class="text-right ${StockFormatUtil.rateTone(item.indicators().change5dPct(), 2)}">${StockFormatUtil.signedPct(item.indicators().change5dPct(), 2)}</td>

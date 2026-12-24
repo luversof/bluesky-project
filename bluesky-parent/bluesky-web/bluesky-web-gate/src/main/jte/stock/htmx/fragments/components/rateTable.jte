@@ -20,11 +20,12 @@
 				<th scope="col">${MessageUtil.getMessage("stock.analysis.col.group")}</th>
 				<th scope="col">${MessageUtil.getMessage("stock.analysis.col.horizon")}</th>
 				<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.graded")}</th>
+				<%-- 우위가 결론이라 적중률 바로 옆에 둔다 - 맨 끝이면 좁은 창에서 화면 밖이었다. --%>
 				<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.hitRate")}</th>
+				<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.edge")}</th>
 				<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.alwaysUp")}</th>
 				<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.trend")}</th>
 				<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.majority")}</th>
-				<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.edge")}</th>
 			</tr></thead>
 			<tbody>
 				@for(var r : rows)
@@ -34,14 +35,14 @@
 						<td>D+${r.horizonDays()}</td>
 						<td class="text-right whitespace-nowrap">${r.graded()}
 							@if(r.reanalysisGraded() != null && r.reanalysisGraded() > 0)
-								<span class="text-xs text-base-content/60">${StockViewSupport.msg("stock.analysis.rate.reanalysis", String.valueOf(r.reanalysisGraded()))}</span>
+								<span class="text-xs text-base-content/60 max-sm:block">${StockViewSupport.msg("stock.analysis.rate.reanalysis", String.valueOf(r.reanalysisGraded()))}</span>
 							@endif
 						</td>
 						<td class="text-right font-semibold">${rate.apply(r.hitRatePct())}</td>
+						<td class="text-right font-semibold ${r.graded() < 20 ? "" : StockFormatUtil.rateTone(r.edgePct(), 1)}">${r.edgePct() == null ? "-" : (r.edgePct().signum() > 0 ? "+" : "") + r.edgePct().toPlainString() + "%p"}</td>
 						<td class="text-right">${rate.apply(r.alwaysUpRatePct())}</td>
 						<td class="text-right">${rate.apply(r.trendRatePct())}</td>
 						<td class="text-right">${rate.apply(r.majorityRatePct())}</td>
-						<td class="text-right font-semibold ${r.graded() < 20 ? "" : StockFormatUtil.rateTone(r.edgePct(), 1)}">${r.edgePct() == null ? "-" : (r.edgePct().signum() > 0 ? "+" : "") + r.edgePct().toPlainString() + "%p"}</td>
 					</tr>
 				@endfor
 			</tbody>
