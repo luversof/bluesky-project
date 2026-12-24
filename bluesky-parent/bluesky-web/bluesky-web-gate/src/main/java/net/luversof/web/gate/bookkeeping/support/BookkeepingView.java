@@ -347,6 +347,18 @@ public final class BookkeepingView {
         .toList();
   }
 
+  /** 새 이체의 받는 자산 처음 값: 보내는 자산(null 이면 목록의 첫 자산)이 아닌 첫 자산, 같은 통화 먼저. 없으면 null. */
+  public static UUID otherAsset(List<AssetBalance> all, UUID from) {
+    var shown = all.stream().map(AssetBalance::asset).filter(a -> !a.hidden()).toList();
+    var source = all.stream().map(AssetBalance::asset).filter(a -> a.id().equals(from)).findFirst();
+    var sender = source.orElse(shown.isEmpty() ? null : shown.get(0));
+    return shown.stream()
+        .filter(a -> !a.id().equals(sender.id()))
+        .min(java.util.Comparator.comparing(a -> !a.currency().equals(sender.currency())))
+        .map(a -> a.id())
+        .orElse(null);
+  }
+
   private static boolean visible(boolean hidden, UUID id, Collection<UUID> keep) {
     return !hidden || keep.contains(id);
   }

@@ -190,6 +190,28 @@ class BookkeepingScreenTest {
         .containsExactly("옛 분류", "옛 소분류");
   }
 
+  /** 새 이체가 같은 자산끼리로 시작하면 그대로 저장할 때 거절된다. */
+  @Test
+  void newTransferStartsWithAnotherAsset() {
+    var wallet =
+        new Asset(
+            UUID.randomUUID(),
+            BOOK,
+            AssetKind.CASH,
+            "지갑",
+            "KRW",
+            BigDecimal.ZERO,
+            null,
+            null,
+            3,
+            false);
+    var assets = List.of(balance(CASH), balance(USD), balance(OLD), balance(wallet));
+    assertThat(BookkeepingView.otherAsset(assets, null)).isEqualTo(wallet.id());
+    assertThat(BookkeepingView.otherAsset(assets, USD.id())).isEqualTo(CASH.id());
+    assertThat(BookkeepingView.otherAsset(List.of(balance(CASH)), null)).isNull();
+    assertThat(BookkeepingView.otherAsset(List.of(), null)).isNull();
+  }
+
   // ---- 화면 렌더
 
   @Test

@@ -77,11 +77,12 @@
 			</label>
 
 			@if(f.type() == EntryType.TRANSFER)
+				!{ var toAssetId = f.toAssetId() != null ? f.toAssetId() : BookkeepingView.otherAsset(page.assets(), f.assetId()); }
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.asset.to")}</span>
 					<select name="toAssetId" required class="select select-bordered select-sm w-full">
 						@for(var o : BookkeepingView.assetOptions(page.assets(), java.util.Collections.singleton(f.toAssetId()), page.book().baseCurrency()))
-							<option value="${o.id().toString()}" selected="${o.id().equals(f.toAssetId())}" data-currency="${currencyOf.get(o.id())}">${o.label()}</option>
+							<option value="${o.id().toString()}" selected="${o.id().equals(toAssetId)}" data-currency="${currencyOf.get(o.id())}">${o.label()}</option>
 						@endfor
 					</select>
 				</label>
