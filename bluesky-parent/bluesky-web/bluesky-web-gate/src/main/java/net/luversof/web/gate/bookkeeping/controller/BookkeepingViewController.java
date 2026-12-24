@@ -265,6 +265,10 @@ public class BookkeepingViewController {
       if (recurringDue != null) {
         recurringDue.forEach(d -> dates.add(d.date()));
       }
+      // 달력에서 하루를 골랐으면 예정 줄도 그날 것만(내역은 이미 걸러져 있다)
+      if (day != null) {
+        dates.removeIf(date -> !date.equals(day));
+      }
       return List.copyOf(dates);
     }
 

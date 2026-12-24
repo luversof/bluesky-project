@@ -586,6 +586,22 @@ class BookkeepingScreenTest {
                                     .Due(rent, LocalDate.of(2026, 11, 24))))
                         .build())))
         .containsOnlyOnce("예정 1");
+    // 하루를 고르면 다른 날의 예정 줄은 목록에 없다
+    assertThat(
+            render(
+                "bookkeeping/month.jte",
+                Map.of(
+                    "page",
+                    new Month()
+                        .view("calendar")
+                        .day(LocalDate.of(2026, 11, 3))
+                        .due(
+                            List.of(
+                                new net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient
+                                    .Due(rent, LocalDate.of(2026, 11, 24))))
+                        .build())))
+        .contains("예정 1")
+        .doesNotContain("/recurrings/" + rent.id() + "/confirm");
     assertThat(render("bookkeeping/month.jte", Map.of("page", new Month().due(null).build())))
         .contains("반복 내역을 불러오지 못했습니다.");
   }
