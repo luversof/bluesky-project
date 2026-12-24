@@ -309,8 +309,8 @@ class StockContributionUtilTest {
         .as("end=06-10T00:00(배타) 의 기말은 06-09 다. 06-10 을 찍으면 요약보다 하루 뒤 평가액을 쓴다")
         .isEqualTo(LocalDate.parse("2026-06-09"));
     assertThat(dates.start())
-        .as("기초는 시작일 당일이다(실측: start=06-09 의 기초 = 06-09 스냅샷)")
-        .isEqualTo(LocalDate.parse("2026-06-09"));
+        .as("기초는 시작 전날이다 - 요약과 같이 시작일의 등락도 그 기간에 넣는다")
+        .isEqualTo(LocalDate.parse("2026-06-08"));
   }
 
   /** 자정이 아닌 endDate 는 그날을 포함한다(실측: end=06-09T12:00 의 기말 = 06-09 스냅샷). */
@@ -345,7 +345,7 @@ class StockContributionUtilTest {
             StockContributionUtil.snapshotDates(
                     seoul("2026-06-10T00:00:00+09:00"), null, ZoneId.of("UTC"), TODAY)
                 .start())
-        .as("서울 06-10 자정은 UTC 로 06-09 다 - 시간대를 무시하면 기초가 하루 밀린다")
-        .isEqualTo(LocalDate.parse("2026-06-09"));
+        .as("서울 06-10 자정은 UTC 로 06-09 라 기초는 06-08 이다 - 시간대를 무시하면 하루 밀린다")
+        .isEqualTo(LocalDate.parse("2026-06-08"));
   }
 }
