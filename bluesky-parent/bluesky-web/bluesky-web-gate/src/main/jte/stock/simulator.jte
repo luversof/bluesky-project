@@ -426,9 +426,9 @@
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.price")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.annual.dividend")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.annual.spending")}</th>
-										<th scope="col" class="max-xl:min-w-[5.5rem]">${MessageUtil.getMessage("stock.simulator.table.header.annual.sold.shares")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.sold.shares"))</th>
-										<th scope="col" class="max-xl:min-w-[5.5rem]">${MessageUtil.getMessage("stock.simulator.table.header.annual.reinvested.shares")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.reinvested.shares"))</th>
-										<th scope="col" class="max-xl:min-w-[5.5rem]">${MessageUtil.getMessage("stock.simulator.table.header.year.end.shares")}</th>
+										<th scope="col" class="max-xl:min-w-[5.5rem] print:min-w-0">${MessageUtil.getMessage("stock.simulator.table.header.annual.sold.shares")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.sold.shares"))</th>
+										<th scope="col" class="max-xl:min-w-[5.5rem] print:min-w-0">${MessageUtil.getMessage("stock.simulator.table.header.annual.reinvested.shares")} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.simulator.help.reinvested.shares"))</th>
+										<th scope="col" class="max-xl:min-w-[5.5rem] print:min-w-0">${MessageUtil.getMessage("stock.simulator.table.header.year.end.shares")}</th>
 										<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.cash.reserve")}</th>
 									<th scope="col">${MessageUtil.getMessage("stock.simulator.table.header.year.end.market.value")}</th>
 								</tr>
