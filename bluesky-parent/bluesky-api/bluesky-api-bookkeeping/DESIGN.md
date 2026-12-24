@@ -169,6 +169,11 @@
 - 6-3 자산(`BookkeepingAssetViewController`, `AssetGroups`, `NetWorthView`, `assets.jte`, 2026-12-04 v3): 위에 이번 달 끝 순자산 · 자산 · 부채(`BookkeepingStatsLoader` 의 지난달 · 이번 달 잔액 · 환율로 계산, 체크카드 이번 달 사용액도 이 두 달 잔액), 아래에 종류별 묶음 · 통화별 소계, 숨긴 자산은 접어 둔다. 자산을 누르면 내역의 자산 필터. 자산 추가 · 수정 · 삭제 · 순서는 이 화면(`assetEditor`, POST 뒤 `/assets` 로 PRG, 수정 줄은 `?editAsset=`). 추이 그래프 · 자산별 추이선은 2026-12-05 에 빼고 통계의 자산 현황으로 옮겼다.
 - 6-5 내역 · 통계(2026-12-04 v3, 개요 · 분석 · 자산 추이를 없앴다):
   - 내역(`BookkeepingViewController`, `month.jte`, `entries.jte`, `entrySearch.jte`): 한 달 단위. 검색어(`q`)가 있으면 전체 기간을 찾고 월 이동을 숨긴다. 분류 · 자산 필터는 여러 개(`categoryId` · `assetId` 반복 파라미터)이고 칩으로 보인다. 자동완성은 게이트 `/{bookId}/suggestions` → api `/entries/suggestions`(내용 · 메모, 많이 쓴 순). 달 고르기의 연도 범위는 api `/entries/first-date` 부터.
+  - 내역 보충(2026-12-24):
+    - 저장 · 삭제 뒤에는 보던 화면(달력 · 고른 날 · 여러 달 · 필터)으로 돌아간다(`Back`). 넣은 날짜가 보던 기간 밖이면 그 달로 가고, 필터에 안 맞는 새 내역이면 필터를 푼다.
+    - 자산을 골라 보면 통장처럼 이체에 부호를 붙이고 줄마다 잔액, 위에 기간 전 잔액 · 이체 · 기간 끝 잔액을 보인다(`AssetLedger`). 여럿이면 합치고 그 사이 이체는 0. 카드가 있거나, 통화가 섞이거나, 검색 · 분류 · 날짜 조건이 있으면 보이지 않는다.
+    - 달력에서 고른 날은 다시 누르거나 제목 옆 칩으로 푼다. 빠른 입력 날짜는 고른 날을 따른다.
+  - 지우기 폼은 먼저 묻는다: 공통 `data-confirm`(`common.ts`) 또는 두 단계. `BookkeepingDeleteConfirmGuardTest` 가 빠진 폼을 잡는다.
   - 통계(`BookkeepingStatsViewController.stats`, `StatsView`, `stats.jte`): 월별(`?year=`, 그 해 1~12월, `Period.Unit.MONTH`)과 연별(`?mode=year`, 첫 내역의 해 ~ 올해, `Period.Unit.YEAR`). 자료는 api `/stats/categories` 한 번이고 추이 · 분류 × 칸 표도 거기서 만든다. 월별만 전년 대비와 예산(월 예산 × 지난 달 수, `StatsView.Budgets.times`). 달 칸은 그 달의 내역, 해 칸은 그 해의 월별 통계로 간다.
   - 통계 검색 · 필터(2026-12-05): 내역과 같은 `SearchFilter` · `entrySearch.jte`. 검색어 · 자산(`assetId` 반복)은 api `/stats/categories?assetId=&q=` 가 거르고(자산마다 `AssetService.balanceSources` 를 합친다, 모르는 자산은 `INVALID_REQUEST`), 분류는 게이트가 고른 분류와 그 소분류의 줄만 남긴다(`byCategory`). 조건이 걸리면 예산 열을 뺀다. 탭 · 해 이동 · 칸 링크가 조건을 들고 간다.
   - 자산 현황(`?mode=balance`, `statsBalance.jte`, `BalanceScreen`): 월말(`&year=`, 그 해 1월 ~ 이번 달) · 연말(`&unit=year`, `Period.Unit.YEAR`, 첫 내역의 해 ~ 이번 달). api `/stats/balances` 의 월말 잔액을 `NetWorthView` 로 칸 끝 시점 값(총 자산 · 부채 · 순자산 · 종류별 부호 있는 합)으로 묶는다. 자산 필터만 쓴다.
