@@ -2,6 +2,7 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.BudgetView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage
+@import net.luversof.web.gate.util.CspNonceHolder
 @param SettingsPage page
 @param java.util.Map<String, java.math.BigDecimal> hints = null
 
@@ -32,7 +33,25 @@
 					@endif
 				@endfor
 			</div>
-			<button type="submit" class="btn btn-sm btn-primary mt-3">${BookkeepingView.msg("bookkeeping.settings.budget.save")}</button>
+			<div class="mt-3 flex flex-wrap items-center gap-2">
+				@if(hints != null && hints.values().stream().anyMatch(v -> v.signum() > 0))
+					<button type="button" data-bk-fill-average class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.settings.budget.fillAverage")}</button>
+				@endif
+				<button type="submit" class="btn btn-sm btn-primary">${BookkeepingView.msg("bookkeeping.settings.budget.save")}</button>
+			</div>
 		</form>`)
+		<%-- 평균으로 채우기: 빈 칸에만 적어 넣는다. 저장을 눌러야 예산이 된다. --%>
+		<script nonce="${CspNonceHolder.getNonce()}">
+			document.querySelectorAll("[data-bk-fill-average]").forEach(function (button) {
+				button.addEventListener("click", function () {
+					button.form.querySelectorAll("[data-bk-average]").forEach(function (average) {
+						var input = average.closest("label").querySelector("input");
+						if (input.value.trim() !== "") return;
+						input.value = average.textContent;
+						input.dispatchEvent(new Event("input", { bubbles: true }));
+					});
+				});
+			});
+		</script>
 	@endif
 </section>
