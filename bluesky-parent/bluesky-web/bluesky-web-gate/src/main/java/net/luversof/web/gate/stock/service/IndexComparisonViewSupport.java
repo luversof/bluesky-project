@@ -180,6 +180,21 @@ public class IndexComparisonViewSupport {
         .orElse(null);
   }
 
+  /** 최근 1 년 사이 고점에서 가장 크게 떨어진 폭(%, 0 이하). 주마다 마지막 종가로 센다. 1 년을 덮는 값이 없으면 null. */
+  public static BigDecimal yearDrawdown(List<Point> points, LocalDate asOf) {
+    LocalDate start = asOf.minusMonths(12);
+    if (points.isEmpty() || points.get(0).date().isAfter(start)) {
+      return null;
+    }
+    double peak = 0;
+    double worst = 0;
+    for (BigDecimal value : byDate(points).tailMap(byDate(points).floorKey(start), true).values()) {
+      peak = Math.max(peak, value.doubleValue());
+      worst = Math.min(worst, value.doubleValue() / peak - 1);
+    }
+    return BigDecimal.valueOf(worst * 100).setScale(1, RoundingMode.HALF_UP);
+  }
+
   /** 가진 개별 주식. */
   private static boolean heldStock(Item item) {
     return KIND_STOCK.equals(item.kind()) && item.money() != null;

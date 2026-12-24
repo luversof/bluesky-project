@@ -411,6 +411,24 @@ class IndexComparisonViewSupportTest {
             tuple("견본신규", true, "STOCK2"));
   }
 
+  @Test
+  void 일년_최대_하락은_그_안의_고점에서_센다() {
+    LocalDate asOf = LocalDate.parse("2024-12-31");
+    List<Point> points =
+        List.of(
+            point("2023-06-30", "500"), // 1 년 밖의 고점은 세지 않는다
+            point("2023-12-29", "100"),
+            point("2024-03-29", "200"),
+            point("2024-06-28", "150"),
+            point("2024-12-31", "180"));
+
+    assertThat(IndexComparisonViewSupport.yearDrawdown(points, asOf)).isEqualByComparingTo("-25");
+    assertThat(IndexComparisonViewSupport.yearDrawdown(points.subList(2, 5), asOf))
+        .as("1 년이 안 된 종목은 견주지 않는다")
+        .isNull();
+    assertThat(IndexComparisonViewSupport.yearDrawdown(List.of(), asOf)).isNull();
+  }
+
   private static Item stock(String name, String yearReturn, Money money) {
     return item(
         name,

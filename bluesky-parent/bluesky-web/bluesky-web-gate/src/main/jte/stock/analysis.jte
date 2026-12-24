@@ -44,7 +44,7 @@
 	ctx = ctx,
 	contentStock = @`
 		<div class="space-y-6">
-			@template._components.pageHeader(title = MessageUtil.getMessage("stock.analysis.title"), description = MessageUtil.getMessage("stock.analysis.note"))
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.analysis.title"), actions = @`<a href="/stock/index-comparison" class="btn btn-sm btn-outline">${MessageUtil.getMessage("stock.analysis.toCompare")}</a>`, description = MessageUtil.getMessage("stock.analysis.note"))
 
 			@if(loadError || summary == null)
 				@template._components.alert(message = MessageUtil.getMessage("stock.analysis.loadError"), tone = "warning", cssClass = "")
