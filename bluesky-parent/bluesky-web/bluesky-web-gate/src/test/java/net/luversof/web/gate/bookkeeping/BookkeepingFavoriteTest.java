@@ -97,7 +97,22 @@ class BookkeepingFavoriteTest {
     assertThat(BookkeepingSettingsScreenTest.render(settings(null))).contains("즐겨찾기를 불러오지 못했습니다.");
   }
 
+  @Test
+  void settingsEditsOneFavoriteInPlaceWithOptionalFields() {
+    var html = BookkeepingSettingsScreenTest.render(settings(List.of(LUNCH), LUNCH.id()));
+    assertThat(html)
+        .contains("action=\"/bookkeeping/" + BOOK + "/settings/favorites/" + LUNCH.id() + "\"")
+        .contains("name=\"name\" value=\"점심 &lt;김밥>\"")
+        .contains("비워 두기")
+        .doesNotContain("name=\"assetId\" required")
+        .doesNotContain("name=\"endDate\"");
+  }
+
   static SettingsPage settings(List<Favorite> favorites) {
+    return settings(favorites, null);
+  }
+
+  static SettingsPage settings(List<Favorite> favorites, UUID editRow) {
     var p = BookkeepingSettingsScreenTest.page("plan", BookRole.MEMBER, null, null, null);
     return new SettingsPage(
         p.tab(),
@@ -106,13 +121,14 @@ class BookkeepingFavoriteTest {
         p.categories(),
         p.assets(),
         p.members(),
-        null,
+        editRow,
         null,
         null,
         List.of(),
         favorites,
         List.of(),
         null,
+        List.of(),
         List.of());
   }
 

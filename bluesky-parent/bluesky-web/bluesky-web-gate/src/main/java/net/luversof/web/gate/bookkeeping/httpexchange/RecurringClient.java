@@ -14,6 +14,7 @@ import org.springframework.web.service.annotation.DeleteExchange;
 import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;
+import org.springframework.web.service.annotation.PutExchange;
 
 import net.luversof.web.gate.bookkeeping.constant.EntryType;
 
@@ -44,6 +45,8 @@ public interface RecurringClient {
       UUID createdBy,
       Instant createdDate) {}
 
+  record Skip(UUID recurringId, LocalDate date) {}
+
   record RecurringCommand(
       EntryType type,
       BigDecimal amount,
@@ -69,6 +72,26 @@ public interface RecurringClient {
   @PostExchange
   Recurring create(
       @PathVariable UUID bookId, @RequestParam UUID userId, @RequestBody RecurringCommand command);
+
+  /** 종류 · 주기 · 시작일은 보내도 바뀌지 않는다. */
+  @PutExchange("/{recurringId}")
+  Recurring update(
+      @PathVariable UUID bookId,
+      @PathVariable UUID recurringId,
+      @RequestParam UUID userId,
+      @RequestBody RecurringCommand command);
+
+  /** 건너뛴 회차, 최근 것부터. */
+  @GetExchange("/skips")
+  List<Skip> skips(@PathVariable UUID bookId, @RequestParam UUID userId);
+
+  /** 건너뛴 회차를 다시 예정으로 돌린다. */
+  @PostExchange("/{recurringId}/unskip")
+  void unskip(
+      @PathVariable UUID bookId,
+      @PathVariable UUID recurringId,
+      @RequestParam UUID userId,
+      @RequestParam String date);
 
   @DeleteExchange("/{recurringId}")
   void delete(@PathVariable UUID bookId, @PathVariable UUID recurringId, @RequestParam UUID userId);

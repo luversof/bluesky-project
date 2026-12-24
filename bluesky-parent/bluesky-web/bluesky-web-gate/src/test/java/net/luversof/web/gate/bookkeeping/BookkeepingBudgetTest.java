@@ -152,6 +152,7 @@ class BookkeepingBudgetTest {
                 List.of(),
                 List.of(),
                 null,
+                List.of(),
                 List.of()));
     assertThat(html).contains("action=\"/bookkeeping/" + BOOK + "/settings/budgets\"");
     assertThat(html).contains("name=\"budget.total\" value=\"100,000\"");
@@ -181,6 +182,7 @@ class BookkeepingBudgetTest {
                 List.of(),
                 List.of(),
                 null,
+                List.of(),
                 List.of()));
     assertThat(failed).contains("예산을 불러오지 못했습니다.").doesNotContain("/settings/budgets\"");
   }

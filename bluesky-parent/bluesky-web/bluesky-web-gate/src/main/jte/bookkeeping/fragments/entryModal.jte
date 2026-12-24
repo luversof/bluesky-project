@@ -1,5 +1,3 @@
-@import net.luversof.web.gate.bookkeeping.constant.AssetKind
-@import net.luversof.web.gate.bookkeeping.constant.CategoryKind
 @import net.luversof.web.gate.bookkeeping.constant.EntryType
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.support.RecurringView
@@ -13,10 +11,6 @@
 !{ var book = page.book(); }
 !{ var f = page.form(); }
 !{ boolean editing = f.entryId() != null; }
-<%-- 할부 칸은 고른 자산이 신용카드일 때만 보인다(main.css 의 [data-bk-installment] - JS 없이 고른 선택지의 data-credit 으로) --%>
-!{ var credit = page.assets().stream().filter(a -> a.asset().kind() == AssetKind.CREDIT_CARD).map(a -> a.asset().id()).toList(); }
-<%-- 이체의 받는 금액 칸은 두 자산의 통화가 다를 때만 보인다(main.css 의 [data-bk-toamount] - 선택지의 data-currency 로) --%>
-!{ var currencyOf = page.assets().stream().collect(java.util.stream.Collectors.toMap(a -> a.asset().id(), a -> a.asset().currency())); }
 !{ String closeHref = page.here(); }
 !{ String title = BookkeepingView.msg(editing ? "bookkeeping.entry.edit" : "bookkeeping.entry.add"); }
 <%-- 이 게이트는 daisyUI 플러그인이 없어(main.css 가 컴포넌트를 직접 정의, modal 없음) 유틸리티로 그린다. 배경 링크가 닫기다. --%>
@@ -71,56 +65,18 @@
 				<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.amount")}</span>
 				@template._components.ui.moneyInput(name = "amount", value = f.amount(), decimal = true, required = true, autofocus = true)
 			</label>
-			<label class="form-control">
-				<span class="label-text mb-1">${BookkeepingView.msg(f.type() == EntryType.INCOME ? "bookkeeping.field.asset.income" : f.type() == EntryType.EXPENSE ? "bookkeeping.field.asset.expense" : "bookkeeping.field.asset.from")}</span>
-				<select name="assetId" required class="select select-bordered select-sm w-full">
-					@for(var o : BookkeepingView.assetOptions(page.assets(), java.util.Collections.singleton(f.assetId()), page.book().baseCurrency()))
-						<option value="${o.id().toString()}" selected="${o.id().equals(f.assetId())}" data-credit="${credit.contains(o.id())}" data-currency="${currencyOf.get(o.id())}">${o.label()}</option>
-					@endfor
-				</select>
-			</label>
-
-			@if(f.type() == EntryType.TRANSFER)
-				!{ var toAssetId = f.toAssetId() != null ? f.toAssetId() : BookkeepingView.otherAsset(page.assets(), f.assetId()); }
-				<label class="form-control">
-					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.asset.to")}</span>
-					<select name="toAssetId" required class="select select-bordered select-sm w-full">
-						@for(var o : BookkeepingView.assetOptions(page.assets(), java.util.Collections.singleton(f.toAssetId()), page.book().baseCurrency()))
-							<option value="${o.id().toString()}" selected="${o.id().equals(toAssetId)}" data-currency="${currencyOf.get(o.id())}">${o.label()}</option>
+			@template.bookkeeping.fragments.entryTargetFields(type = f.type(), assets = page.assets(), categories = page.categories(), baseCurrency = book.baseCurrency(), assetId = f.assetId(), toAssetId = f.toAssetId(), toAmount = f.toAmount(), categoryId = f.categoryId())
+			@if(f.type() == EntryType.EXPENSE)
+				<label class="form-control" data-bk-installment>
+					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.installment")}</span>
+					<select name="installmentMonths" class="select select-bordered select-sm w-full">
+						<option value="">${BookkeepingView.msg("bookkeeping.field.installment.none")}</option>
+						@for(int n = 2; n <= 36; n++)
+							<option value="${n}" selected="${f.installmentMonths() != null && f.installmentMonths() == n}">${BookkeepingView.msg("bookkeeping.field.installment.months", n)}</option>
 						@endfor
 					</select>
+					<span class="label-text-alt text-base-content/60 mt-1">${BookkeepingView.msg("bookkeeping.field.installment.hint")}</span>
 				</label>
-				<label class="form-control" data-bk-toamount>
-					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.toAmount")}</span>
-					@template._components.ui.moneyInput(name = "toAmount", value = f.toAmount(), decimal = true)
-					<span class="label-text-alt text-base-content/60 mt-1">${BookkeepingView.msg("bookkeeping.field.toAmount.hint")}</span>
-				</label>
-			@else
-				!{ var kind = f.type() == EntryType.INCOME ? CategoryKind.INCOME : CategoryKind.EXPENSE; }
-				<label class="form-control">
-					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.category")}</span>
-					<select name="${kind == CategoryKind.INCOME ? "incomeCategoryId" : "expenseCategoryId"}" required class="select select-bordered select-sm w-full">
-						<%-- 안 고른 채 두면 첫 분류로 저장되던 것을 막는다 --%>
-						@if(f.categoryId() == null)
-							<option value="">${BookkeepingView.msg("bookkeeping.field.category")}</option>
-						@endif
-						@for(var o : BookkeepingView.categoryOptions(page.categories(), kind, java.util.Collections.singleton(f.categoryId())))
-							<option value="${o.id().toString()}" selected="${o.id().equals(f.categoryId())}">${o.child() ? "  · " + o.label() : o.label()}</option>
-						@endfor
-					</select>
-				</label>
-				@if(f.type() == EntryType.EXPENSE)
-					<label class="form-control" data-bk-installment>
-						<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.installment")}</span>
-						<select name="installmentMonths" class="select select-bordered select-sm w-full">
-							<option value="">${BookkeepingView.msg("bookkeeping.field.installment.none")}</option>
-							@for(int n = 2; n <= 36; n++)
-								<option value="${n}" selected="${f.installmentMonths() != null && f.installmentMonths() == n}">${BookkeepingView.msg("bookkeeping.field.installment.months", n)}</option>
-							@endfor
-						</select>
-						<span class="label-text-alt text-base-content/60 mt-1">${BookkeepingView.msg("bookkeeping.field.installment.hint")}</span>
-					</label>
-				@endif
 			@endif
 
 			<label class="form-control">

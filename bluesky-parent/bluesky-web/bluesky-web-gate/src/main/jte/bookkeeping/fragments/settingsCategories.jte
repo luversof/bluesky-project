@@ -3,7 +3,7 @@
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage
 @param SettingsPage page
 
-<%-- 분류: 수입 · 지출마다 대분류와 그 소분류. 이름 · 숨김은 ?editCategory= 로 그 줄을 폼으로 그린다. 쓰인 분류는 지우면 숨겨진다. --%>
+<%-- 분류: 수입 · 지출마다 대분류와 그 소분류. 이름 · 숨김은 ?editRow= 로 그 줄을 폼으로 그린다. 쓰인 분류는 지우면 숨겨진다. --%>
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings"; }
 <section aria-labelledby="bk-set-categories" class="mb-6">
 	<h2 data-page-section id="bk-set-categories" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.settings.categories")}</h2>

@@ -13,6 +13,7 @@ import org.springframework.web.service.annotation.DeleteExchange;
 import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;
+import org.springframework.web.service.annotation.PutExchange;
 
 import net.luversof.web.gate.bookkeeping.constant.EntryType;
 
@@ -53,6 +54,13 @@ public interface FavoriteClient {
   @PostExchange
   Favorite create(
       @PathVariable UUID bookId, @RequestParam UUID userId, @RequestBody FavoriteCommand command);
+
+  @PutExchange("/{favoriteId}")
+  Favorite update(
+      @PathVariable UUID bookId,
+      @PathVariable UUID favoriteId,
+      @RequestParam UUID userId,
+      @RequestBody FavoriteCommand command);
 
   @DeleteExchange("/{favoriteId}")
   void delete(@PathVariable UUID bookId, @PathVariable UUID favoriteId, @RequestParam UUID userId);

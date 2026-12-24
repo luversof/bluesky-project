@@ -9,7 +9,7 @@
 <%-- 순서는 같은 상위 · 같은 종류 안에서 바뀐다(API). 맨 앞의 ↑ · 맨 뒤의 ↓ 는 눌러도 그대로라 끈다. --%>
 !{ var sibs = page.categories().stream().filter(o -> o.kind() == c.kind() && java.util.Objects.equals(o.parentId(), c.parentId())).map(o -> o.id()).toList(); }
 <li id="bk-row-${c.id().toString()}" class="scroll-mt-24 py-2 ${child ? "pl-5" : ""}">
-	@if(c.id().equals(page.editCategory()))
+	@if(c.id().equals(page.editRow()))
 		<form method="post" action="${base}" class="flex flex-wrap items-center gap-2">
 			<input type="text" name="name" value="${c.name()}" required maxlength="100" aria-label="${BookkeepingView.msg("bookkeeping.settings.category.name")}" class="input input-sm input-bordered w-36" />
 			<label class="flex items-center gap-1 text-xs">
@@ -38,7 +38,7 @@
 				<input type="hidden" name="direction" value="down" />
 				<button type="submit" class="btn btn-xs btn-ghost" disabled="${sibs.get(sibs.size() - 1).equals(c.id())}" aria-label="${BookkeepingView.msg("bookkeeping.settings.down", c.name())}">↓</button>
 			</form>
-			<a href="/bookkeeping/${page.book().id().toString()}/settings/categories?editCategory=${c.id().toString()}#bk-row-${c.id().toString()}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.edit")}</a>
+			<a href="/bookkeeping/${page.book().id().toString()}/settings/categories?editRow=${c.id().toString()}#bk-row-${c.id().toString()}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.edit")}</a>
 			<form method="post" action="${base}/delete" class="contents" data-confirm="${BookkeepingView.msg("bookkeeping.settings.delete.confirmUsed", c.name())}">
 				<button type="submit" class="btn btn-xs btn-ghost text-error">${BookkeepingView.msg("bookkeeping.settings.delete")}</button>
 			</form>

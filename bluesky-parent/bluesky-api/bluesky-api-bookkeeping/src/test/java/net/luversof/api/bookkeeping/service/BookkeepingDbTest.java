@@ -1109,6 +1109,49 @@ class BookkeepingDbTest {
         () -> recurringService.skip(book.id(), owner, monthly.id(), april),
         BookkeepingErrorCode.RECURRING_ALREADY_DONE);
 
+    // 건너뛴 회차는 되돌릴 수 있고, 내역으로 넣은 회차는 이 길로 돌아오지 않는다
+    assertThat(recurringService.skips(book.id(), owner))
+        .containsExactly(new RecurringService.Skip(monthly.id(), april));
+    assertError(
+        () -> recurringService.unskip(book.id(), owner, monthly.id(), LocalDate.of(2026, 2, 28)),
+        BookkeepingErrorCode.NOT_RECURRING_OCCURRENCE);
+    recurringService.unskip(book.id(), owner, monthly.id(), april);
+    assertThat(recurringService.skips(book.id(), owner)).isEmpty();
+    assertThat(recurringService.due(book.id(), owner, april, april)).hasSize(1);
+
+    // 수정: 금액 · 내용 · 종료일은 바뀌고 종류 · 주기 · 시작일은 보내도 그대로, 넣은 회차도 그대로
+    recurringService.update(
+        book.id(),
+        owner,
+        monthly.id(),
+        new RecurringCommand(
+            EntryType.INCOME,
+            new BigDecimal("550000"),
+            null,
+            cash.id(),
+            null,
+            rent.id(),
+            "월세 인상",
+            null,
+            RecurringCycle.WEEKLY,
+            1,
+            1,
+            1,
+            LocalDate.of(2020, 1, 1),
+            LocalDate.of(2026, 12, 31)));
+    var raised = recurringService.list(book.id(), owner).getFirst();
+    assertThat(raised.amount()).isEqualByComparingTo("550000");
+    assertThat(raised.content()).isEqualTo("월세 인상");
+    assertThat(raised.endDate()).isEqualTo(LocalDate.of(2026, 12, 31));
+    assertThat(raised.type()).isEqualTo(EntryType.EXPENSE);
+    assertThat(raised.cycle()).isEqualTo(RecurringCycle.MONTHLY);
+    assertThat(raised.dayOfMonth()).isEqualTo(31);
+    assertThat(raised.startDate()).isEqualTo(LocalDate.of(2026, 1, 31));
+    assertThat(
+            recurringService.due(
+                book.id(), owner, LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)))
+        .isEmpty();
+
     // 넣은 내역을 지우면 그 회차가 다시 보인다
     entryService.delete(book.id(), owner, entry.id());
     assertThat(
@@ -1268,6 +1311,27 @@ class BookkeepingDbTest {
         () -> favoriteService.list(book.id(), UUID.randomUUID()),
         BookkeepingErrorCode.NOT_BOOK_MEMBER);
 
+    // 수정: 종류와 순서는 그대로, 비운 값은 비워진다
+    var dinner =
+        favoriteService.update(
+            book.id(),
+            owner,
+            lunch.id(),
+            new FavoriteCommand(
+                "저녁",
+                EntryType.INCOME,
+                new BigDecimal("12000"),
+                null,
+                null,
+                null,
+                food.id(),
+                null,
+                null));
+    assertThat(dinner.name()).isEqualTo("저녁");
+    assertThat(dinner.type()).isEqualTo(EntryType.EXPENSE);
+    assertThat(dinner.assetId()).isNull();
+    assertThat(dinner.memo()).isNull();
+    assertThat(dinner.displayOrder()).isEqualTo(lunch.displayOrder());
     favoriteService.delete(book.id(), owner, bare.id());
     assertThat(favoriteService.list(book.id(), owner))
         .extracting(f -> f.id())
