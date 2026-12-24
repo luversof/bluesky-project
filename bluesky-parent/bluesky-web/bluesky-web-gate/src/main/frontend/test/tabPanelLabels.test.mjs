@@ -68,3 +68,15 @@ test("패널이 없거나 tabpanel 이 아니면 건너뛴다", () => {
 	assert.equal(t1.id, "", "패널이 없으면 id 도 만들지 않는다");
 	assert.equal("aria-labelledby" in notPanel.attrs, false);
 });
+
+test("id 없는 탭 둘이 한 패널을 나눠 써도 id 가 겹치지 않고, 고른 탭이 이름이 된다", () => {
+	const panel = el({ id: "sharedPanel", role: "tabpanel" }); byId[panel.id] = panel;
+	const first = el({ "aria-controls": "sharedPanel", "aria-selected": "false" });
+	const second = el({ "aria-controls": "sharedPanel", "aria-selected": "true" });
+	const find = document.getElementById;
+	document.getElementById = (id) => [first, second].find((t) => t.id === id) || find(id);
+	mod.labelTabPanels(root([first, second]));
+	document.getElementById = find;
+	assert.notEqual(first.id, second.id);
+	assert.equal(panel.attrs["aria-labelledby"], second.id);
+});

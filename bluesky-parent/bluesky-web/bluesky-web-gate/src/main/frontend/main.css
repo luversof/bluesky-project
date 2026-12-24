@@ -200,6 +200,8 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	[data-heat="2"] { background: color-mix(in oklab, var(--color-warning) 36%, transparent); }
 	[data-heat="3"] { background: color-mix(in oklab, var(--color-warning) 58%, transparent); }
 	[data-heat="4"] { background: color-mix(in oklab, var(--color-warning) 82%, transparent); color: var(--color-warning-content); }
+	/* 오늘 · 이번 달: 칠한 칸 위의 파란 글자는 대비가 4.1 이라, 글자색은 두고 굵기와 밑줄로 알린다(2026-12-24). */
+	.spend-heat-now { font-weight: 600; text-decoration: underline 2px var(--color-primary); text-underline-offset: 2px; }
 	.spend-heat-swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; vertical-align: middle; margin-inline: 1px; }
 	.spend-heat-swatch[data-heat="0"] { background: var(--color-base-200); }
 	/* ---- 지표 카드 ---- */

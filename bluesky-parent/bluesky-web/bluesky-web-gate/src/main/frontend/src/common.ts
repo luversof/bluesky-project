@@ -1137,7 +1137,12 @@ function labelTabPanels(root: ParentNode = document): number {
 		if (!panelId) return;
 		const panel = document.getElementById(panelId);
 		if (!panel || panel.getAttribute("role") !== "tabpanel") return;
-		if (!tab.id) tab.id = "tab-for-" + panelId;
+		if (!tab.id) {
+			// 한 패널을 나눠 쓰는 탭들이 같은 id 를 받으면 패널 이름이 늘 첫 탭으로 읽힌다(2026-12-24 도넛의 종목별 · 계좌별).
+			let id = "tab-for-" + panelId;
+			for (let i = 2; document.getElementById(id); i++) id = "tab-for-" + panelId + "-" + i;
+			tab.id = id;
+		}
 		// 여러 탭이 한 패널을 나눠 쓰면(도넛 지표/그룹) 선택된 탭이 이름이다.
 		if (panel.getAttribute("aria-labelledby") === tab.id) return;
 		if (tab.getAttribute("aria-selected") === "true" || !panel.hasAttribute("aria-labelledby")) {

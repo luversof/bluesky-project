@@ -22,7 +22,7 @@
 			!{ boolean future = m.isAfter(page.spending().entered()); }
 			<li>
 				<a href="${page.selectHref(r.label())}" data-bk-pick="${r.label()}" class="spend-heat block rounded-box px-1 py-2 text-center hover:ring-1 hover:ring-base-content/30" data-heat="${future ? -1 : StatsView.heatLevel(r.expense(), max)}" title="${future || r.expense().signum() == 0 ? null : BookkeepingView.amount(r.expense(), currency)}">
-					<span class="${m.equals(current) ? "font-semibold text-primary" : ""}">${BookkeepingView.msg("bookkeeping.nav.monthOption", m.getMonthValue())}</span>
+					<span class="${m.equals(current) ? "spend-heat-now" : ""}">${BookkeepingView.msg("bookkeeping.nav.monthOption", m.getMonthValue())}</span>
 					<span class="block truncate amount-value text-[0.65rem] leading-tight min-h-[1em]">${future || r.expense().signum() == 0 ? "" : BookkeepingView.shortAmount(r.expense())}</span>
 				</a>
 			</li>
