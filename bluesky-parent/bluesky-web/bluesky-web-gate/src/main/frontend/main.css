@@ -2083,3 +2083,6 @@ form:has(select[name="assetId"] option:checked[data-currency="JPY"]):has(select[
 form:has(select[name="assetId"] option:checked[data-currency="EUR"]):has(select[name="toAssetId"] option:checked[data-currency="EUR"]) [data-bk-toamount] { display: none; }
 form:has(select[name="assetId"] option:checked[data-currency="CNY"]):has(select[name="toAssetId"] option:checked[data-currency="CNY"]) [data-bk-toamount] { display: none; }
 form:has(select[name="assetId"] option:checked[data-currency="GBP"]):has(select[name="toAssetId"] option:checked[data-currency="GBP"]) [data-bk-toamount] { display: none; }
+
+/* 설정 · 자산에서 저장하고 돌아온 줄(#bk-row-…): 줄이 여럿이면 어느 것이 방금 넣거나 고친 줄인지 보이지 않았다(2026-12-25). */
+[id^="bk-row-"]:target { background: color-mix(in oklab, var(--color-primary) 8%, transparent); box-shadow: inset 3px 0 0 var(--color-primary); }
