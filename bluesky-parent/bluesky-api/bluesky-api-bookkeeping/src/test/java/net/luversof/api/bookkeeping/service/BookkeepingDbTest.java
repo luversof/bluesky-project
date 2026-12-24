@@ -1275,6 +1275,27 @@ class BookkeepingDbTest {
         BookkeepingErrorCode.INVALID_ENTRY_COLUMNS);
     assertError(
         () ->
+            recurringService.create(
+                book.id(),
+                owner,
+                new RecurringService.RecurringCommand(
+                    EntryType.EXPENSE,
+                    BigDecimal.TEN,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    RecurringCycle.WEEKLY,
+                    null,
+                    1,
+                    null,
+                    LocalDate.of(2026, 1, 2),
+                    LocalDate.of(2026, 1, 1))),
+        BookkeepingErrorCode.INVALID_RECURRING_PERIOD);
+    assertError(
+        () ->
             recurringService.due(
                 book.id(), owner, LocalDate.of(2026, 1, 1), LocalDate.of(2027, 6, 1)),
         BookkeepingErrorCode.INVALID_REQUEST);

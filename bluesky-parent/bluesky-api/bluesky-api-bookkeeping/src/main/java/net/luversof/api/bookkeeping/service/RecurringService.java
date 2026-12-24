@@ -128,8 +128,11 @@ public class RecurringService {
 
   private BookRecurring build(
       UUID id, UUID bookId, RecurringCommand c, UUID createdBy, Instant createdDate) {
-    if (c.startDate() == null || (c.endDate() != null && c.endDate().isBefore(c.startDate()))) {
+    if (c.startDate() == null) {
       throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+    }
+    if (c.endDate() != null && c.endDate().isBefore(c.startDate())) {
+      throw BookkeepingErrorCode.INVALID_RECURRING_PERIOD.exception();
     }
     var cycle =
         RecurringRules.cycleColumns(c.cycle(), c.dayOfMonth(), c.dayOfWeek(), c.monthOfYear());

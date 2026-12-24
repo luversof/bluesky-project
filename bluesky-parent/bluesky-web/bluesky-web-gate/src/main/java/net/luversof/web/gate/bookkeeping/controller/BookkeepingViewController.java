@@ -1412,7 +1412,10 @@ public class BookkeepingViewController {
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
+    // 저장이 실패해 다시 그릴 때 고른 주기 · 종료일을 지킨다: 매월로 돌아가 다시 누르면 다른 주기로 저장됐다(2026-12-25)
     model.addAttribute("recurringOpen", recurring != null);
+    model.addAttribute("recurringCycle", cycle);
+    model.addAttribute("recurringEnd", endDate);
     var categoryId =
         switch (type) {
           case INCOME -> incomeCategoryId;
@@ -1434,28 +1437,33 @@ public class BookkeepingViewController {
             categoryId,
             nullToEmpty(content),
             nullToEmpty(memo));
+    UUID recurringId;
     try {
       var start = LocalDate.parse(entryDate);
-      recurringClient.create(
-          bookId,
-          userId,
-          new RecurringCommand(
-              type,
-              number(amount),
-              transfer
-                  ? transferToAmount(assetClient, bookId, userId, assetId, toAssetId, toAmount)
-                  : null,
-              assetId,
-              transfer ? toAssetId : null,
-              categoryId,
-              content,
-              memo,
-              cycle,
-              start.getDayOfMonth(),
-              start.getDayOfWeek().getValue(),
-              start.getMonthValue(),
-              start,
-              endDate == null || endDate.isBlank() ? null : LocalDate.parse(endDate)));
+      recurringId =
+          recurringClient
+              .create(
+                  bookId,
+                  userId,
+                  new RecurringCommand(
+                      type,
+                      number(amount),
+                      transfer
+                          ? transferToAmount(
+                              assetClient, bookId, userId, assetId, toAssetId, toAmount)
+                          : null,
+                      assetId,
+                      transfer ? toAssetId : null,
+                      categoryId,
+                      content,
+                      memo,
+                      cycle,
+                      start.getDayOfMonth(),
+                      start.getDayOfWeek().getValue(),
+                      start.getMonthValue(),
+                      start,
+                      endDate == null || endDate.isBlank() ? null : LocalDate.parse(endDate)))
+              .id();
     } catch (DateTimeParseException | NumberFormatException e) {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(ERROR, BookkeepingView.msg("bookkeeping.error.input"));
@@ -1464,10 +1472,12 @@ public class BookkeepingViewController {
       failed(e, response, model);
       return monthView(bookId, userId, back.query(), form, response, model);
     }
-    // 설정에서 왔으면 설정으로: redirect 주소에 모델 값이 붙지 않게 비운다
-    model.asMap().remove("recurringOpen");
+    // 설정에서 왔으면 설정의 새 줄로: redirect 주소에 모델 값이 붙지 않게 비운다
+    model.asMap().keySet().removeAll(List.of("recurringOpen", "recurringCycle", "recurringEnd"));
     return "redirect:"
-        + (recurring == null ? back.url(bookId) : "/bookkeeping/" + bookId + "/settings/plan");
+        + (recurring == null
+            ? back.url(bookId)
+            : "/bookkeeping/" + bookId + "/settings/plan#bk-row-" + recurringId);
   }
 
   /** 반복 회차 하나를 내역으로 넣는다. */

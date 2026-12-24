@@ -5,7 +5,7 @@
 <script nonce="${CspNonceHolder.getNonce()}">
 	(function () {
 		var KEY = "bkEntryCarry";
-		var NAMES = ["entryDate", "entryTime", "amount", "assetId", "toAssetId", "expenseCategoryId", "incomeCategoryId", "content", "memo"];
+		var NAMES = ["entryDate", "entryTime", "amount", "assetId", "toAssetId", "expenseCategoryId", "incomeCategoryId", "content", "memo", "cycle", "endDate"];
 		var modal = document.querySelector("[aria-labelledby=bk-entry-title] form");
 		try {
 			var kept = JSON.parse(sessionStorage.getItem(KEY)) || {};
