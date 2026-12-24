@@ -24,6 +24,23 @@
 			<button type="submit" class="btn btn-xs btn-primary">${BookkeepingView.msg("bookkeeping.settings.save")}</button>
 			<a href="/bookkeeping/${page.book().id().toString()}/settings/categories#bk-row-${c.id().toString()}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.cancel")}</a>
 		</form>
+		<%-- 합치기: 비슷한 분류를 하나로. 소분류가 있으면 옮길 곳이 정해지지 않아 두지 않는다. 되돌릴 수 없어 두 번 눌러야 한다(펼치기 - 단추). --%>
+		!{ var targets = BookkeepingView.categoryOptions(page.categories(), c.kind(), java.util.Set.of()).stream().filter(o -> !o.id().equals(c.id())).toList(); }
+		@if(!targets.isEmpty() && page.categories().stream().noneMatch(o -> c.id().equals(o.parentId())))
+			<details class="mt-2">
+				<summary class="tap-target-24 cursor-pointer text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.settings.category.merge")}</summary>
+				<form method="post" action="${base}/merge" class="mt-2 flex flex-wrap items-center gap-2">
+					<p class="w-full text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.settings.category.merge.hint", c.name())}</p>
+					<select name="targetId" required aria-label="${BookkeepingView.msg("bookkeeping.settings.category.merge.target")}" class="select select-bordered select-sm">
+						<option value="">${BookkeepingView.msg("bookkeeping.settings.category.merge.target")}</option>
+						@for(var o : targets)
+							<option value="${o.id().toString()}">${o.child() ? "  · " + o.label() : o.label()}</option>
+						@endfor
+					</select>
+					<button type="submit" class="btn btn-sm btn-error">${BookkeepingView.msg("bookkeeping.settings.category.merge.apply")}</button>
+				</form>
+			</details>
+		@endif
 	@else
 		<div class="flex flex-wrap items-center gap-2">
 			<span class="min-w-0 flex-1 text-sm wrap-anywhere ${c.hidden() ? "text-base-content/60" : ""}">${child ? "· " : ""}${c.name()}
