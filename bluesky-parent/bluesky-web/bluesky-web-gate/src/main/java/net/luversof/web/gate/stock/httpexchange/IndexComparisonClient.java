@@ -97,6 +97,7 @@ public interface IndexComparisonClient {
   record HoldResult(int starts, int wins, BigDecimal medianGapPct) {}
 
   record Item(
+      UUID stockItemId,
       String symbol,
       String name,
       String kind,

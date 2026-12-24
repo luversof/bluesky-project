@@ -181,7 +181,10 @@ public class StockAnalysisViewController {
         LocalDate from = periodStart(p, LocalDate.now(KST));
         // 시점 고르기(2026-11-27): 버전은 같은 (기준일, 시점) 에서만 비교한다 - 일자별 표 · 버전 비교 · 확신도는 고른 시점만.
         List<RecentPrediction> ofSlot = ofSlot(history.predictions(), dailySlot);
-        model.addAttribute("upcoming", upcoming(history.predictions()));
+        Upcoming upcoming = upcoming(history.predictions());
+        model.addAttribute("upcoming", upcoming);
+        model.addAttribute(
+            "predictionStopped", upcoming != null && upcoming.stopped(LocalDate.now(KST)));
         model.addAttribute("slotHits", slotHits(history.predictions(), dailyVersion, from));
         List<DailyRow> daily = dailyRows(ofSlot, dailyVersion, from);
         Page<DailyRow> dailyRows = pageOf(daily, dailyPage);
@@ -327,6 +330,11 @@ public class StockAnalysisViewController {
       RecentPrediction d5) {}
 
   public record Upcoming(LocalDate baseDate, List<UpcomingRun> runs) {
+    /** 예측을 멈춘 종목인가. 긴 연휴(열흘 안팎)에는 켜지지 않게 두 주를 본다. */
+    public boolean stopped(LocalDate today) {
+      return baseDate.isBefore(today.minusDays(14));
+    }
+
     /** 예측 대상일(D+1): 채점됐으면 그 날, 아니면 기준일 다음 거래일. */
     public LocalDate targetDate() {
       return runs.stream()

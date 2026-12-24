@@ -86,4 +86,14 @@ class StockAnalysisSlotViewTest {
     assertThat(StockAnalysisViewController.ofSlot(PREDS, "CLOSE")).hasSize(3);
     assertThat(StockAnalysisViewController.ofSlot(PREDS, "all")).hasSize(PREDS.size());
   }
+
+  @Test
+  void 두_주_넘게_예측이_없으면_멈춘_종목이다() {
+    var upcoming =
+        new StockAnalysisViewController.Upcoming(
+            java.time.LocalDate.of(2026, 9, 1), java.util.List.of());
+
+    assertThat(upcoming.stopped(java.time.LocalDate.of(2026, 9, 15))).isFalse();
+    assertThat(upcoming.stopped(java.time.LocalDate.of(2026, 9, 16))).isTrue();
+  }
 }

@@ -247,6 +247,7 @@ public class IndexComparisonService {
       (held ? items : others)
           .add(
               new IndexComparisonResponse.Item(
+                  id,
                   stockItem.getSymbol(),
                   stockItem.getName(),
                   kind(stockItem.getName(), tagsByItem.getOrDefault(id, Set.of())),
@@ -334,6 +335,7 @@ public class IndexComparisonService {
       }
       result.add(
           priceItem(
+              null,
               etf.symbol(),
               etf.name(),
               etf.kind(),
@@ -423,6 +425,7 @@ public class IndexComparisonService {
       }
       result.add(
           priceItem(
+              id,
               stockItem.getSymbol(),
               stockItem.getName(),
               company ? KIND_STOCK : kind(stockItem.getName(), Set.of()),
@@ -466,6 +469,7 @@ public class IndexComparisonService {
 
   /** 분배금 이력 없이 시세만으로 세는 종목. 고점에서 내린 폭은 가진 종목만 낸다. */
   private static IndexComparisonResponse.Item priceItem(
+      UUID stockItemId,
       String symbol,
       String name,
       String kind,
@@ -476,6 +480,7 @@ public class IndexComparisonService {
       IndexComparisonResponse.Money money) {
     LocalDate start = series.firstKey();
     return new IndexComparisonResponse.Item(
+        stockItemId,
         symbol,
         name,
         kind,

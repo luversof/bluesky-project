@@ -93,6 +93,7 @@ class IndexComparisonViewSupportTest {
 
   private static Item paying(PayoutChange change, String taxableRatioPct) {
     return new Item(
+        null,
         "A00001",
         "견본A",
         "REIT",
@@ -470,6 +471,7 @@ class IndexComparisonViewSupportTest {
       Money money,
       Point... points) {
     return new Item(
+        null,
         "A00001",
         name,
         kind,

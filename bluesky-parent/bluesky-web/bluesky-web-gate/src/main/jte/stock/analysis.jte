@@ -32,6 +32,7 @@
 @param List<String> slots = List.of()
 @param String dailySlot = "PREMARKET"
 @param StockAnalysisViewController.Upcoming upcoming = null
+@param boolean predictionStopped = false
 @param List<StockAnalysisViewController.SlotHits> slotHits = null
 
 !{java.util.function.Function<BigDecimal, String> pct = v -> v == null ? "-" : (v.signum() > 0 ? "+" : "") + v.stripTrailingZeros().toPlainString() + "%";}
@@ -92,6 +93,9 @@
 				</form>
 				@if(focus != null)
 					<p class="text-sm font-semibold" role="status">${StockViewSupport.msg("stock.analysis.focus", focus.name(), focus.symbol())}</p>
+					@if(predictionStopped)
+						<p class="text-sm text-warning" data-prediction-stopped>${StockViewSupport.msg("stock.analysis.stopped", String.valueOf(upcoming.baseDate()))}</p>
+					@endif
 				@endif
 				@if(adoptedVersion != null)
 					<p class="text-sm" role="status"><span class="badge badge-sm badge-outline badge-primary">${MessageUtil.getMessage("stock.analysis.adopted.badge")}</span> ${StockViewSupport.msg("stock.analysis.adopted.now", adoptedVersion)}</p>

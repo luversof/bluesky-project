@@ -31,6 +31,7 @@ class EtfCheckSupportTest {
   private static Item item(
       String symbol, String kind, String yearReturn, String payoutChange, Money money) {
     return new Item(
+        null,
         symbol,
         symbol,
         kind,
