@@ -38,6 +38,19 @@ public record Period(String preset, YearMonth start, YearMonth end, Unit unit) {
     return last.isBefore(current) ? last : current;
   }
 
+  /** 가계부 달의 첫날. 월 시작일이 1일이 아니면 전달 그날부터다(12월 = 11.25 ~ 12.24). */
+  public static LocalDate firstDay(YearMonth month, int startDay) {
+    return startDay == 1 ? month.atDay(1) : month.minusMonths(1).atDay(startDay);
+  }
+
+  /** 그 달에 내역이 들어온 날수. 마지막 날까지 다 찼으면 null. */
+  public static Integer filledDays(YearMonth month, LocalDate entered, int startDay) {
+    var first = firstDay(month, startDay);
+    return entered.plusDays(1).isBefore(firstDay(month.plusMonths(1), startDay))
+        ? (int) java.time.temporal.ChronoUnit.DAYS.between(first, entered) + 1
+        : null;
+  }
+
   public static YearMonth monthOf(LocalDate date, int startDay) {
     var month = YearMonth.from(date);
     return startDay > 1 && date.getDayOfMonth() >= startDay ? month.plusMonths(1) : month;

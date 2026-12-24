@@ -105,6 +105,7 @@ public class StatsController {
    * @param end 마지막 달(양 끝 포함, 최대 240개월)
    * @param assetIds 이 자산들의 내역만(은행이면 연결된 체크카드 내역까지), 없으면 전부
    * @param q 내용 · 메모 부분 일치, 없으면 전부
+   * @param endDays 마지막 달은 앞에서 이만큼의 날만(1~31), 없으면 달 전체
    * @return 월 · 분류 · 통화별 합계
    */
   @GetMapping("/categories")
@@ -114,8 +115,9 @@ public class StatsController {
       @RequestParam YearMonth start,
       @RequestParam YearMonth end,
       @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
-      @RequestParam(required = false) String q) {
-    return statsService.categories(bookId, userId, start, end, assetIds, q);
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) Integer endDays) {
+    return statsService.categories(bookId, userId, start, end, assetIds, q, endDays);
   }
 
   /** 월 · 내용(가게) · 분류 · 통화별 지출 합과 건수. 조건은 /categories 와 같다. */
@@ -126,7 +128,8 @@ public class StatsController {
       @RequestParam YearMonth start,
       @RequestParam YearMonth end,
       @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
-      @RequestParam(required = false) String q) {
-    return statsService.contents(bookId, userId, start, end, assetIds, q);
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) Integer endDays) {
+    return statsService.contents(bookId, userId, start, end, assetIds, q, endDays);
   }
 }

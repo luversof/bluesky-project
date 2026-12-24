@@ -72,7 +72,8 @@ class BookkeepingMmbakTest {
                         new DayChange(1, 25),
                         List.of(
                             new EntryChange(line("1500", "과자"), null),
-                            new EntryChange(line("1500", "빵"), line("1800", "빵")))),
+                            new EntryChange(line("1500", "빵"), line("1800", "빵"))),
+                        LocalDate.of(2026, 11, 3)),
                     null)));
     assertThat(html)
         .contains(BookkeepingView.msg("bookkeeping.mmbak.previewDone"))
@@ -86,6 +87,32 @@ class BookkeepingMmbakTest {
         .contains(">9</td>")
         .contains(">10</td>")
         .contains(BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", "1", "25"));
+  }
+
+  /** 옛 백업을 올리면 미리보기에서 알리고, 반영하면 위쪽 마지막 날도 바뀐다. */
+  @Test
+  void resultTellsWhereTheBackupEnds() {
+    var none = new Counts(0, 0, 0, 0, 0, 1);
+    var last = LocalDate.of(2026, 11, 3);
+    java.util.function.BiFunction<Boolean, LocalDate, String> at =
+        (dryRun, source) ->
+            render(
+                "bookkeeping/fragments/mmbakResult.jte",
+                Map.of(
+                    "result",
+                    new MmbakResult(
+                        BOOK,
+                        new MmbakImportResult(dryRun, none, none, none, null, List.of(), source),
+                        null),
+                    "lastDate",
+                    last));
+    assertThat(at.apply(true, last.plusDays(1)))
+        .contains("백업의 마지막 내역: 2026-11-04")
+        .doesNotContain("옛 백업");
+    assertThat(at.apply(true, last.minusDays(1))).contains("옛 백업이 아닌지 확인하세요");
+    assertThat(at.apply(false, last))
+        .contains("id=\"bk-mmbak-last\" hx-swap-oob=\"true\"", "2026-11-03")
+        .doesNotContain("옛 백업");
   }
 
   /** 지워지는 내역이 없으면 다시 묻지 않고, 추가는 접어 "반영" 단추가 가까이 온다. */
@@ -105,7 +132,8 @@ class BookkeepingMmbakTest {
                         none,
                         new Counts(70, 0, 0, 0, 0, 10),
                         null,
-                        List.of(new EntryChange(null, line("1500", "과자")))),
+                        List.of(new EntryChange(null, line("1500", "과자"))),
+                        null),
                     null)));
     assertThat(html)
         .containsSubsequence("<details", "추가 70건</summary>", "시험 간식 · 과자", "외 69건", "</details>")
@@ -138,7 +166,9 @@ class BookkeepingMmbakTest {
             Map.of(
                 "result",
                 new MmbakResult(
-                    BOOK, new MmbakImportResult(false, zero, zero, zero, null, List.of()), null)));
+                    BOOK,
+                    new MmbakImportResult(false, zero, zero, zero, null, List.of(), null),
+                    null)));
     assertThat(applied)
         .contains(BookkeepingView.msg("bookkeeping.mmbak.applied"))
         .contains("href=\"/bookkeeping/" + BOOK + "\"")
@@ -152,7 +182,7 @@ class BookkeepingMmbakTest {
                     "result",
                     new MmbakResult(
                         BOOK,
-                        new MmbakImportResult(false, zero, zero, zero, null, List.of()),
+                        new MmbakImportResult(false, zero, zero, zero, null, List.of(), null),
                         null),
                     "month",
                     "2026-12")))

@@ -1163,10 +1163,10 @@ class BookkeepingDbTest {
         .containsExactly(0, -700);
     // 통계 필터: 은행을 고르면 연결된 체크카드 지출까지, 검색어가 안 맞으면 빈 합
     var oct = YearMonth.of(2026, 10);
-    assertThat(statsService.categories(book.id(), owner, oct, oct, List.of(bank.id()), null))
+    assertThat(statsService.categories(book.id(), owner, oct, oct, List.of(bank.id()), null, null))
         .singleElement()
         .satisfies(t -> assertThat(t.amount()).isEqualByComparingTo("700"));
-    assertThat(statsService.categories(book.id(), owner, oct, oct, null, "없는말")).isEmpty();
+    assertThat(statsService.categories(book.id(), owner, oct, oct, null, "없는말", null)).isEmpty();
     // 은행이 아닌 종류로 바꾸면 옛 연결이 남아 있어도 카드 사용을 쌓지 않는다
     assetService.update(
         book.id(), owner, bank.id(), command(AssetKind.INVESTMENT, "은행", "KRW", "0"));
@@ -1174,7 +1174,7 @@ class BookkeepingDbTest {
     assertError(
         () ->
             statsService.categories(
-                book.id(), owner, oct, oct, List.of(bank.id(), UUID.randomUUID()), null),
+                book.id(), owner, oct, oct, List.of(bank.id(), UUID.randomUUID()), null, null),
         BookkeepingErrorCode.INVALID_REQUEST);
     bookService.delete(book.id(), owner);
   }
@@ -1196,16 +1196,27 @@ class BookkeepingDbTest {
     addContent(book.id(), owner, EntryType.EXPENSE, 9, "300", cash.id(), food.id(), null);
     addContent(book.id(), owner, EntryType.INCOME, 9, "9000", cash.id(), pay.id(), "김밥");
 
-    assertThat(statsService.contents(book.id(), owner, oct, oct, null, null))
+    assertThat(statsService.contents(book.id(), owner, oct, oct, null, null, null))
         .extracting(t -> t.content() + " " + t.amount().intValue() + " " + t.count())
         .containsExactlyInAnyOrder("김밥 3000 2", "김밥나라 5000 1", "null 300 1");
     // 따옴표로 감싸면 똑같은 내용만, 아니면 부분 일치
-    assertThat(statsService.contents(book.id(), owner, oct, oct, null, "\"김밥\""))
+    assertThat(statsService.contents(book.id(), owner, oct, oct, null, "\"김밥\"", null))
         .extracting(t -> t.content())
         .containsExactly("김밥");
-    assertThat(statsService.contents(book.id(), owner, oct, oct, null, "김밥")).hasSize(2);
+    assertThat(statsService.contents(book.id(), owner, oct, oct, null, "김밥", null)).hasSize(2);
+    // 마지막 달을 앞에서 며칠까지만
+    assertThat(statsService.contents(book.id(), owner, oct, oct, null, null, 8))
+        .extracting(t -> t.content() + " " + t.amount().intValue())
+        .containsExactly("김밥 1000");
+    assertThat(statsService.categories(book.id(), owner, oct, oct, null, null, 8))
+        .extracting(t -> t.amount().intValue())
+        .containsExactly(1000);
+    assertThat(statsService.contents(book.id(), owner, oct, oct, null, null, 31)).hasSize(3);
     assertError(
-        () -> statsService.contents(book.id(), UUID.randomUUID(), oct, oct, null, null),
+        () -> statsService.contents(book.id(), owner, oct, oct, null, null, 0),
+        BookkeepingErrorCode.INVALID_REQUEST);
+    assertError(
+        () -> statsService.contents(book.id(), UUID.randomUUID(), oct, oct, null, null, null),
         BookkeepingErrorCode.NOT_BOOK_MEMBER);
     bookService.delete(book.id(), owner);
   }

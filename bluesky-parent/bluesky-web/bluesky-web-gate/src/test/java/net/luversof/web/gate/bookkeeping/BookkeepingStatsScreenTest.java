@@ -274,6 +274,24 @@ class BookkeepingStatsScreenTest {
         UUID.randomUUID(), name, new BigDecimal(amount), new BigDecimal(percent), null, false);
   }
 
+  /** 진행 중인 달은 들어온 날수까지만 전월과 견준다. 다 찬 달은 달 전체끼리. */
+  @Test
+  void runningMonthIsComparedWithTheSameDaysOfLastMonth() {
+    var dec = YearMonth.of(2026, 12);
+    assertThat(Period.filledDays(dec, LocalDate.of(2026, 12, 2), 25)).isEqualTo(8);
+    assertThat(Period.filledDays(dec, LocalDate.of(2026, 12, 2), 1)).isEqualTo(2);
+    assertThat(Period.filledDays(dec, LocalDate.of(2026, 12, 23), 25)).isEqualTo(29);
+    assertThat(Period.filledDays(dec, LocalDate.of(2026, 12, 24), 25)).isNull();
+    var nov = YearMonth.of(2026, 11);
+    assertThat(
+            BookkeepingStatsViewController.replaceMonth(
+                List.of("2026-10 a", "2026-11 b", "2026-12 c"),
+                r -> YearMonth.parse(r.substring(0, 7)),
+                nov,
+                List.of("2026-11 d")))
+        .containsExactly("2026-10 a", "2026-12 c", "2026-11 d");
+  }
+
   @Test
   void runningYearIsComparedWithTheSameMonthsOfLastYear() {
     var year =
@@ -282,11 +300,12 @@ class BookkeepingStatsScreenTest {
         BookkeepingStatsViewController.sameMonths(year.previous(), year, YearMonth.of(2026, 3));
     assertThat(running.start()).isEqualTo(YearMonth.of(2025, 1));
     assertThat(running.end()).isEqualTo(YearMonth.of(2025, 3));
-    assertThat(BookkeepingStatsViewController.priorYearLabel(running)).isEqualTo("전년 1~3월 ");
+    assertThat(BookkeepingStatsViewController.priorYearLabel(running, false)).isEqualTo("전년 1~3월 ");
+    assertThat(BookkeepingStatsViewController.priorYearLabel(running, true)).isEqualTo("전년 같은 기간 ");
     var past =
         BookkeepingStatsViewController.sameMonths(year.previous(), year, YearMonth.of(2027, 2));
     assertThat(past).isEqualTo(year.previous());
-    assertThat(BookkeepingStatsViewController.priorYearLabel(past)).isEqualTo("전년 ");
+    assertThat(BookkeepingStatsViewController.priorYearLabel(past, false)).isEqualTo("전년 ");
   }
 
   @Test
