@@ -78,7 +78,7 @@ class FindingDetailAccountSuffixTest {
     assertThat(offenders)
         .as(
             "tradeRule 이 문장 끝에 계좌를 붙이므로 여기서 또 붙이면 화면에 두 번 나온다"
-                + " (실측: \"… 거래세=0 [동양증권] (…) [동양증권]\")")
+                + " (실측: \"… 거래세=0 [대양증권] (…) [대양증권]\")")
         .isEmpty();
   }
 

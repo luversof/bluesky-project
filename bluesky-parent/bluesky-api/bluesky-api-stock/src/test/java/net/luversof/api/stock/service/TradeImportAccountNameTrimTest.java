@@ -64,7 +64,7 @@ class TradeImportAccountNameTrimTest {
     samsung.setName("삼성전자");
     when(stockItemRepository.findAll()).thenReturn(List.of(samsung));
     when(stockGoogleSheetService.getGoogleSheetTradeList(USER))
-        .thenReturn(new ArrayList<>(List.of(row("KB증권 위탁"), row(" KB증권 위탁 "))));
+        .thenReturn(new ArrayList<>(List.of(row("AB증권 위탁"), row(" AB증권 위탁 "))));
     when(accountService.findByUserId(USER)).thenReturn(List.of());
     UUID created = UUID.randomUUID();
     when(accountService.createAccount(any(Account.class)))
@@ -85,7 +85,7 @@ class TradeImportAccountNameTrimTest {
 
     ArgumentCaptor<Account> createdAccount = ArgumentCaptor.forClass(Account.class);
     verify(accountService, times(1)).createAccount(createdAccount.capture());
-    assertThat(createdAccount.getValue().getName()).isEqualTo("KB증권 위탁");
+    assertThat(createdAccount.getValue().getName()).isEqualTo("AB증권 위탁");
 
     ArgumentCaptor<Iterable<Trade>> saved = ArgumentCaptor.forClass(Iterable.class);
     verify(tradeRepository).saveAll(saved.capture());

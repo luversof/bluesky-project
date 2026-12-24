@@ -64,10 +64,10 @@ class AccountJsonConfigCarryOverTest {
   void 보내지_않은_설정_키는_저장된_값을_이어받는다() {
     Account stored =
         account(
-            "한국투자증권 ISA",
+            "한빛투자증권 ISA",
             Map.of("isTaxDeferred", true, "manualPrincipalAmount", new BigDecimal("60000000")));
     // 이름만 고치려는 호출. jsonConfig 는 아예 보내지 않았다.
-    Account incoming = account("한국투자증권 ISA", null);
+    Account incoming = account("한빛투자증권 ISA", null);
 
     Account result = saved(incoming, stored);
 
@@ -79,9 +79,9 @@ class AccountJsonConfigCarryOverTest {
   @Test
   void 보낸_값이_저장된_값을_이긴다() {
     Account stored =
-        account("한국투자증권 ISA", Map.of("manualPrincipalAmount", new BigDecimal("60000000")));
+        account("한빛투자증권 ISA", Map.of("manualPrincipalAmount", new BigDecimal("60000000")));
     Account incoming =
-        account("한국투자증권 ISA", Map.of("manualPrincipalAmount", new BigDecimal("70000000")));
+        account("한빛투자증권 ISA", Map.of("manualPrincipalAmount", new BigDecimal("70000000")));
 
     assertThat(saved(incoming, stored).getJsonConfig())
         .containsEntry("manualPrincipalAmount", new BigDecimal("70000000"));
@@ -90,9 +90,9 @@ class AccountJsonConfigCarryOverTest {
   /** 이름에서 파생되는 키는 이어받지 않는다. 이어받으면 이름을 바꿔도 옛 값이 남는다. */
   @Test
   void 과세이연은_이름에서_다시_만들어진다() {
-    Account stored = account("한국투자증권 ISA", Map.of("isTaxDeferred", true));
+    Account stored = account("한빛투자증권 ISA", Map.of("isTaxDeferred", true));
     // 과세 계좌로 이름을 바꿔 저장한다.
-    Account incoming = account("한국투자증권 위탁", null);
+    Account incoming = account("한빛투자증권 위탁", null);
 
     assertThat(saved(incoming, stored).getJsonConfig())
         .as("이름이 조건을 만족하지 않으면 과세이연은 지워져야 한다")
@@ -101,7 +101,7 @@ class AccountJsonConfigCarryOverTest {
 
   @Test
   void 새_계좌는_이어받을_것이_없다() {
-    Account incoming = account("한국투자증권 위탁", null);
+    Account incoming = account("한빛투자증권 위탁", null);
     incoming.setId(null);
     when(accountRepository.save(any(Account.class))).thenAnswer(call -> call.getArgument(0));
 

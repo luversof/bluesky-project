@@ -80,13 +80,13 @@ class AccountJsonConfigTest {
 
     var account = new net.luversof.api.stock.domain.Account();
     account.setUserId(java.util.UUID.randomUUID());
-    account.setName("한국투자증권 ISA");
+    account.setName("한빛투자증권 ISA");
     var saved = service.createAccount(account);
     assertThat(saved.getJsonConfig()).containsEntry("isTaxDeferred", true);
 
     var renamed = new net.luversof.api.stock.domain.Account();
     renamed.setUserId(account.getUserId());
-    renamed.setName("한국투자증권 일반");
+    renamed.setName("한빛투자증권 일반");
     renamed.setJsonConfig(new java.util.HashMap<>(saved.getJsonConfig()));
     var after = service.createAccount(renamed);
 
@@ -103,7 +103,7 @@ class AccountJsonConfigTest {
 
     var account = new net.luversof.api.stock.domain.Account();
     account.setUserId(java.util.UUID.randomUUID());
-    account.setName("한국투자증권 일반");
+    account.setName("한빛투자증권 일반");
     var config = new java.util.HashMap<String, Object>();
     config.put("manualPrincipalAmount", 60000000);
     account.setJsonConfig(config);

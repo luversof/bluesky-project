@@ -40,7 +40,7 @@ class TradeProfitAggregatorTest {
         null,
         "삼성전자",
         null,
-        "한국투자증권 위탁",
+        "한빛투자증권 위탁",
         new BigDecimal(totalBuyAmount),
         new BigDecimal(averageBuyPrice),
         0,

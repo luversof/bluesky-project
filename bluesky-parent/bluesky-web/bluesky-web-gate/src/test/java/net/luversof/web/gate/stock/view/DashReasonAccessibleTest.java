@@ -61,14 +61,7 @@ class DashReasonAccessibleTest {
 
   @Test
   void 대시가_아닌_까닭도_보조기술에_닿는다() throws IOException {
-    // 실측 2026-09-11(대시 말고 title 만 있는 것들): 매매 "이 계좌 기준" 3 곳과 배당 "N개월 평균" 1 곳이 마우스 전용이었다.
-    assertThat(read("src/main/jte/stock/htmx/fragments/trade/tradeRealizedSections.jte"))
-        .contains(
-            "sr-only"
-                + (char) 34
-                + ">${MessageUtil.getMessage("
-                + (char) 34
-                + "stock.trade.realized.basis.gap.title");
+    // 실측 2026-09-11(대시 말고 title 만 있는 것들): 배당 "N개월 평균" 1 곳이 마우스 전용이었다.
     String script = read("src/main/frontend/src/stock/dividendHistory.ts");
     assertThat(script).contains("srSpan.className = " + (char) 34 + "sr-only" + (char) 34);
     assertThat(script).contains("descEl.appendChild(srSpan)");

@@ -59,18 +59,4 @@ class MessagePatternApostropheTest {
     assertThat(checked).as("인자를 받는 문구를 찾지 못했다").isGreaterThan(200);
     assertThat(bad).as("홑따옴표는 '' 로 쓰거나 다른 말로").isEmpty();
   }
-
-  /**
-   * 계좌 상세는 이 문구를 자리표시자 앞뒤로 잘라(MessageFormat 없이) 쓴다 - 여기만은 {@code ''} 도 안 된다(화면에 두 개가 찍힌다). 매매 화면은
-   * 같은 문구를 MessageFormat 으로 끼우므로 홑따옴표 하나도 안 된다. 그래서 따옴표 자체가 없어야 한다.
-   */
-  @Test
-  void 앞뒤로_잘라_쓰는_문구에는_따옴표가_아예_없다() throws IOException {
-    for (String bundle : new String[] {"uiMessage.properties", "uiMessage_ko.properties"}) {
-      assertThat(load(bundle).getProperty("stock.trade.realized.basis.gap"))
-          .as(bundle)
-          .isNotNull()
-          .doesNotContain("'");
-    }
-  }
 }

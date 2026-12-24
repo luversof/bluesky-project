@@ -278,7 +278,7 @@ class LedgerIntegrityPanelTest {
                 new LedgerIntegrityResponse.RowFindingSummary(
                     "2026-07-20",
                     "KODEX 한국부동산리츠인프라",
-                    "KB증권 위탁",
+                    "AB증권 위탁",
                     List.of(
                         "DIVIDEND_TAXABLE_EXCEEDS_GROSS",
                         "DIVIDEND_PER_SHARE_MISMATCH",
@@ -295,7 +295,7 @@ class LedgerIntegrityPanelTest {
     String html = render(response);
     assertThat(html).as("행 묶음 자체가 없다").contains("data-ledger-multi-rows=\"1\"");
     assertThat(html).as("그 행에 사유가 몇 개인지 없다").contains("data-ledger-row-codes=\"4\"");
-    assertThat(html).contains("2026-07-20").contains("KB증권 위탁");
+    assertThat(html).contains("2026-07-20").contains("AB증권 위탁");
     // 코드가 아니라 로케일 문구로 그려야 한다.
     assertThat(html).doesNotContain("DIVIDEND_TAXABLE_EXCEEDS_GROSS");
   }
@@ -333,9 +333,9 @@ class LedgerIntegrityPanelTest {
             250L,
             29L,
             List.of(
-                new LedgerIntegrityResponse.AccountFindingSummary("KB증권 위탁", 24L, 8L),
-                new LedgerIntegrityResponse.AccountFindingSummary("동양증권", 12L, 12L),
-                new LedgerIntegrityResponse.AccountFindingSummary("한국투자증권 위탁", 7L, 7L)),
+                new LedgerIntegrityResponse.AccountFindingSummary("AB증권 위탁", 24L, 8L),
+                new LedgerIntegrityResponse.AccountFindingSummary("대양증권", 12L, 12L),
+                new LedgerIntegrityResponse.AccountFindingSummary("한빛투자증권 위탁", 7L, 7L)),
             List.of(),
             List.of(
                 new LedgerIntegrityResponse.Finding(
@@ -345,7 +345,7 @@ class LedgerIntegrityPanelTest {
 
     String html = render(response);
     assertThat(html).contains("data-ledger-accounts=\"3\"");
-    assertThat(html).contains("KB증권 위탁 24").contains("동양증권 12").contains("한국투자증권 위탁 7");
+    assertThat(html).contains("AB증권 위탁 24").contains("대양증권 12").contains("한빛투자증권 위탁 7");
   }
 
   @Test

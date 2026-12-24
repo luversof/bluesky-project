@@ -76,7 +76,7 @@ class LedgerImportDroppedRowsTest {
     Account account = new Account();
     account.setId(ACCOUNT);
     account.setUserId(USER);
-    account.setName("KB증권 위탁");
+    account.setName("AB증권 위탁");
     return account;
   }
 
@@ -95,7 +95,7 @@ class LedgerImportDroppedRowsTest {
     GoogleSheetDividend row = new GoogleSheetDividend();
     row.set지급일("2026-10-15");
     row.set종목(stockName);
-    row.set계좌("KB증권 위탁");
+    row.set계좌("AB증권 위탁");
     row.set주식수(10);
     row.set분배금액(new BigDecimal("100"));
     row.set배당금(new BigDecimal("1000"));
@@ -108,7 +108,7 @@ class LedgerImportDroppedRowsTest {
     when(stockItemRepository.findAll()).thenReturn(List.of(samsung()));
     when(accountService.findByUserId(USER)).thenReturn(List.of(account()));
     when(stockGoogleSheetService.getGoogleSheetTradeList(USER))
-        .thenReturn(new ArrayList<>(List.of(trade("KB증권 위탁"), trade(" "), trade(null))));
+        .thenReturn(new ArrayList<>(List.of(trade("AB증권 위탁"), trade(" "), trade(null))));
 
     LedgerImportResult result = service().tradeBulkInsert(USER);
 
@@ -130,10 +130,10 @@ class LedgerImportDroppedRowsTest {
   void 날짜를_못_읽은_매매_행은_그_행만_버린다() {
     when(stockItemRepository.findAll()).thenReturn(List.of(samsung()));
     when(accountService.findByUserId(USER)).thenReturn(List.of(account()));
-    GoogleSheetTrade undated = trade("KB증권 위탁");
+    GoogleSheetTrade undated = trade("AB증권 위탁");
     undated.set날짜(null);
     when(stockGoogleSheetService.getGoogleSheetTradeList(USER))
-        .thenReturn(new ArrayList<>(List.of(trade("KB증권 위탁"), undated)));
+        .thenReturn(new ArrayList<>(List.of(trade("AB증권 위탁"), undated)));
 
     LedgerImportResult result = service().tradeBulkInsert(USER);
 
@@ -149,13 +149,13 @@ class LedgerImportDroppedRowsTest {
   void 구분_칸은_다듬어_매수_매도만_받고_나머지는_버린다() {
     when(stockItemRepository.findAll()).thenReturn(List.of(samsung()));
     when(accountService.findByUserId(USER)).thenReturn(List.of(account()));
-    GoogleSheetTrade buyWithSpace = trade("KB증권 위탁");
+    GoogleSheetTrade buyWithSpace = trade("AB증권 위탁");
     buyWithSpace.set구분("매수 ");
-    GoogleSheetTrade sell = trade("KB증권 위탁");
+    GoogleSheetTrade sell = trade("AB증권 위탁");
     sell.set구분("매도");
-    GoogleSheetTrade blank = trade("KB증권 위탁");
+    GoogleSheetTrade blank = trade("AB증권 위탁");
     blank.set구분("");
-    GoogleSheetTrade typo = trade("KB증권 위탁");
+    GoogleSheetTrade typo = trade("AB증권 위탁");
     typo.set구분("매수수");
     when(stockGoogleSheetService.getGoogleSheetTradeList(USER))
         .thenReturn(new ArrayList<>(List.of(buyWithSpace, sell, blank, typo)));

@@ -128,7 +128,7 @@ class DividendTableCompactOutputTest {
 
   @Test
   void 행은_공백_들여쓰기를_싣지_않는다() {
-    String html = render(List.of(row("삼성전자", "KB증권", "1000"), row("TIGER 리츠", "미래에셋", "2000")));
+    String html = render(List.of(row("삼성전자", "AB증권", "1000"), row("TIGER 리츠", "미래에셋", "2000")));
 
     assertThat(html).contains("삼성전자").contains("TIGER 리츠");
     assertThat(SPACE_INDENTED_TAG.matcher(html).find())
@@ -163,11 +163,11 @@ class DividendTableCompactOutputTest {
   }
 
   private int rowCost(RowFactory factory) {
-    int one = render(List.of(factory.create("삼성전자", "KB증권", "1000"))).length();
+    int one = render(List.of(factory.create("삼성전자", "AB증권", "1000"))).length();
     int two =
         render(
                 List.of(
-                    factory.create("삼성전자", "KB증권", "1000"), factory.create("삼성전자", "KB증권", "1000")))
+                    factory.create("삼성전자", "AB증권", "1000"), factory.create("삼성전자", "AB증권", "1000")))
             .length();
     return two - one;
   }

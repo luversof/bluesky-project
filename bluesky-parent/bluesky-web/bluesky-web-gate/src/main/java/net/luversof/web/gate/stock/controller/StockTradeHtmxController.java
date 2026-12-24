@@ -531,9 +531,9 @@ public class StockTradeHtmxController extends StockBaseHtmxController {
   }
 
   /**
-   * 계좌별 실현손익 표의 줄 - 손익 행을 계좌 id 로 묶어 계좌 이름 순(이름 없으면 뒤로)으로 세우고 매도액 · 기록된 실현손익 · 매도 원가(매도액 - 거래세 -
-   * 실현손익) · 그 계좌 매매로 다시 계산한 보조 실현손익(realizedOwnBasis - 화면은 차이를 밝힐 때만 쓴다)을 낸다. 값 없는 합은 0. 판정 근거와 실측은
-   * 아래 주석. 2026-10-22 까지 매매 목록 핸들러 안에 적혀 있었다(StockTradeHtmxControllerAccountRealizedTest).
+   * 계좌별 실현손익 표의 줄 - 손익 행을 계좌 id 로 묶어 계좌 이름 순(이름 없으면 뒤로)으로 세우고 매도액 · 실현손익 · 매도 원가(매도액 - 거래세 - 수수료 -
+   * 실현손익)를 낸다. 값 없는 합은 0. 판정 근거와 실측은 아래 주석. 2026-10-22 까지 매매 목록 핸들러 안에 적혀
+   * 있었다(StockTradeHtmxControllerAccountRealizedTest).
    */
   static List<AccountRealizedRow> accountRealizedRows(List<TradeProfit> enriched) {
     List<AccountRealizedRow> accountRealizedList = new ArrayList<>();
@@ -548,10 +548,7 @@ public class StockTradeHtmxController extends StockBaseHtmxController {
           var s = TradeProfitAggregator.aggregate(entry.getValue());
           String rowAccountName =
               entry.getValue().isEmpty() ? null : entry.getValue().get(0).accountName();
-          // 실현손익은 매도 거래에 기록된 값(증권사 기준)을 쓴다. 앱이 평균단가로 다시 계산한
-          // realizedProfitNet 을 쓰면 같은 화면의 헤드라인/거래목록(기록값 합계)과 어긋난다
-          // (실측: 헤드라인과 계좌별/종목별 합이 0.11% 어긋났다).
-          // 화면의 다른 곳(자산현황 등)도 기록값을 쓰므로 여기만 예외였다.
+          // 거래목록 합계와 같은 값(매수 수수료를 빼지 않은 실현손익)을 쓴다.
           BigDecimal realized = s.realizedProfit() != null ? s.realizedProfit() : BigDecimal.ZERO;
           BigDecimal sellAmount =
               s.totalSellAmount() != null ? s.totalSellAmount() : BigDecimal.ZERO;
@@ -559,20 +556,12 @@ public class StockTradeHtmxController extends StockBaseHtmxController {
           if (sellAmount.signum() == 0 && realized.signum() == 0) {
             return;
           }
-          // 기록된 실현손익은 <b>계좌를 합친</b> 원가를 따른다(실측 2026-08-23: 매도 54 건 중 종목 단위
-          // 원가로 50 건이 재현되고 계좌x종목 단위로는 38 건뿐이다). 그래서 이 행의 실현손익과
-          // 매도원가는 이 계좌의 매수와 맞지 않을 수 있다 - 연금 계좌 는 그 계좌 매매만으로 계산하면
-          // 화면값의 5.0 배가 되고, ISA 는 반대로 화면값이 그 계좌 기준의 104 배다.
-          // 두 값이 크게 갈리면 그 사실을 화면이 밝힌다(값 자체는 다른 화면과 맞추기 위해 기록값 유지).
-          BigDecimal realizedOwnBasis =
-              s.realizedProfitNet() != null ? s.realizedProfitNet() : BigDecimal.ZERO;
           accountRealizedList.add(
               new AccountRealizedRow(
                   rowAccountName,
                   sellAmount,
                   realized,
                   TradeProfit.soldCost(sellAmount, s.totalSellTax(), s.totalSellFee(), realized),
-                  realizedOwnBasis,
                   entry.getKey()));
         });
     return accountRealizedList;
@@ -584,15 +573,13 @@ public class StockTradeHtmxController extends StockBaseHtmxController {
    * <p>매수금액은 담지 않는다 - 이 절의 다른 값은 전부 '판 것' 기준인데 매수금액만 '산 것 전체' 기준이라 종목별 표와 합이 6.79% 달랐다(실측
    * 2026-08-24). 화면은 수익률의 실제 분모인 {@code soldCost} 를 보여준다.
    *
-   * @param realizedNet 화면에 찍는 값 &mdash; 매도 거래에 <b>기록된</b> 실현손익의 합
-   * @param realizedOwnBasis 같은 계좌의 매매만으로 앱이 평균단가로 계산한 실현손익
+   * @param realizedNet 화면에 찍는 값 &mdash; 매도 거래 실현손익의 합
    */
   public record AccountRealizedRow(
       String name,
       BigDecimal sellAmount,
       BigDecimal realizedNet,
       BigDecimal soldCost,
-      BigDecimal realizedOwnBasis,
       UUID accountId) {}
 
   public record Activity(

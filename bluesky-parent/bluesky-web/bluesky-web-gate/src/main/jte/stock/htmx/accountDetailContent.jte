@@ -14,7 +14,6 @@
 @import java.time.format.DateTimeFormatter
 @import java.time.LocalDate
 @import java.time.Instant
-@import net.luversof.web.gate.stock.util.RealizedBasisGap
 @import net.luversof.web.gate.stock.util.ChartSeriesJs
 @import net.luversof.web.gate.stock.util.StockDetailLinkUtil
 @import net.luversof.web.gate.stock.support.StockViewSupport
@@ -22,7 +21,6 @@
 @import net.luversof.web.gate.stock.domain.DetailNavEntry
 @import net.luversof.web.gate.stock.dto.response.TradeProfitPeriodSummary
 @import net.luversof.web.gate.stock.util.StockHoldingReturnUtil
-@import net.luversof.web.gate.stock.util.StockMessageSplitUtil
 @import net.luversof.web.gate.stock.util.StockPriceBasisUtil
 @import net.luversof.web.gate.stock.util.StockZoneUtil
 
@@ -34,10 +32,8 @@
 @param BigDecimal totalBuyCost = BigDecimal.ZERO
 @param BigDecimal evaluationProfit = BigDecimal.ZERO
 @param BigDecimal realizedProfit = BigDecimal.ZERO
-@param BigDecimal realizedProfitOwnBasis = BigDecimal.ZERO
-<%-- 실현 손익 카드의 수익률 분모 - 카드 금액(기록값) 기준과 '이 계좌 기준' 줄의 기준 둘. 이 기간에 판 적이 없으면 0. --%>
+<%-- 실현 손익 카드의 수익률 분모(판 주식의 원가). 이 기간에 판 적이 없으면 0. --%>
 @param BigDecimal realizedCostBasis = BigDecimal.ZERO
-@param BigDecimal realizedOwnCostBasis = BigDecimal.ZERO
 @param BigDecimal totalDividend = BigDecimal.ZERO
 <%-- 이 계좌 전체 거래의 연평균(XIRR)과 그 시작일(최초 매수). 기간 선택과 무관하다. --%>
 @param StockHoldingReturnUtil.Row accountReturn = null
@@ -83,10 +79,6 @@
 	String holdingBasisLabel = MessageUtil.getMessage("stock.item.detail.rate.basis.holding");
 	boolean realizedRateKnown = realizedCostBasis != null && realizedCostBasis.signum() > 0;
 	double realizedCostRatePct = realizedRateKnown && realizedProfit != null ? realizedProfit.doubleValue() * 100.0 / realizedCostBasis.doubleValue() : 0.0;
-	// '이 계좌 기준' 줄에는 그 기준의 비율을 붙인다 - 카드 금액은 계좌를 합친 원가라 같은 매도가 두 비율을 갖는다
-	// (실측 2026-09-17 연금 계좌: 카드 금액 기준 +5.3%, 이 계좌 매매로는 +33.6%). 비율은 늘 바로 옆 금액과 같은 기준이다.
-	boolean realizedOwnRateKnown = realizedOwnCostBasis != null && realizedOwnCostBasis.signum() > 0;
-	double realizedOwnRatePct = realizedOwnRateKnown && realizedProfitOwnBasis != null ? realizedProfitOwnBasis.doubleValue() * 100.0 / realizedOwnCostBasis.doubleValue() : 0.0;
 	boolean dividendRateKnown = evalCostBasis.signum() > 0 && holdingCount > 0;
 	double dividendCostRatePct = dividendRateKnown && totalDividend != null ? totalDividend.doubleValue() * 100.0 / evalCostBasis.doubleValue() : 0.0;
 	// 이 계좌 전체 거래의 보유 기간 · 연평균. 보유가 없는 계좌에는 적지 않는다(종목 상세와 같다).
@@ -176,16 +168,6 @@
 			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(evaluationProfit)),
 			sub = evalRateKnown ? StockFormatUtil.signedPct(evalProfitRatePct, 1) + " · " + holdingBasisLabel : "",
 			tone = evalColor)
-		<%-- 기록된 실현손익은 계좌를 합친 원가를 따르므로 이 계좌의 매매와 크게 다를 수 있다
-		     (실측 2026-08-23: 연금 계좌 는 그 계좌 매매 기준의 1/5, ISA 는 반대로 104 배).
-		     매매 화면의 계좌별 표와 같은 규칙(RealizedBasisGap)·같은 문구를 쓴다. --%>
-		<%-- 금액을 sub 로 넘기면 통째로 글자라 금액 숨김이 안 걸린다 - 실측 2026-09-12(숨김 켜고 10 화면 · 금액 텍스트 540 개):
-			 이 줄 "이 계좌 기준 +N" 한 곳만 흐려지지 않았다. 자리표시자 위치가 로케일마다 달라
-			 (한국어는 뒤, 영어는 앞) 앞/뒤 글자를 박을 수 없으므로 패턴을 쪼개 금액만 따로 넘긴다. --%>
-		!{
-			boolean basisGapNotable = RealizedBasisGap.isNotable(realizedProfit, realizedProfitOwnBasis);
-			String basisGapPattern = MessageUtil.getMessage("stock.trade.realized.basis.gap");
-		}
 		@template._components.ui.statCard(
 			label = MessageUtil.getMessage("stock.profit.realized"),
 			value = StockFormatUtil.signedWon(StockFormatUtil.displayWon(realizedProfit)),
@@ -193,15 +175,6 @@
 			sub = realizedRateKnown
 				? StockFormatUtil.signedPct(realizedCostRatePct, 1) + " · " + MessageUtil.getMessage("stock.item.detail.rate.basis.sold")
 				: MessageUtil.getMessage("stock.item.detail.rate.none.sold"),
-			subBefore = basisGapNotable
-				? StockMessageSplitUtil.beforePlaceholder(basisGapPattern)
-				: "",
-			subAmount = basisGapNotable
-				? StockFormatUtil.signedWon(StockFormatUtil.displayWon(realizedProfitOwnBasis))
-				: "",
-			subAfter = basisGapNotable
-				? StockMessageSplitUtil.afterPlaceholder(basisGapPattern) + (realizedOwnRateKnown ? " · " + StockFormatUtil.signedPct(realizedOwnRatePct, 1) : "")
-				: "",
 			tone = realizedRateKnown ? realizedColor : "")
 		@template._components.ui.statCard(
 			label = MessageUtil.getMessage("stock.item.detail.period.dividend"),

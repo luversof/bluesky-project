@@ -33,12 +33,7 @@ import net.luversof.web.gate.stock.util.StockHoldingReturnUtil;
 /**
  * 계좌 상세 카드도 손익마다 <b>그 돈의 원금 대비</b> 비율을 적고, 이 계좌 전체 거래의 연평균을 카드로 보여 준다.
  *
- * <p>2026-09-17 종목 상세에 같은 카드를 넣은 뒤 사용자가 계좌 상세에도 고른 방식이다. 계좌에서만 생기는 갈림이 하나 있다 &mdash; 카드 금액(기록
- * 실현손익)은 여러 계좌를 합친 원가를 따라서 같은 매도가 두 비율을 갖는다. 사용자 선택: <b>카드 금액 기준 비율</b> + 차이가 큰 계좌의 '이 계좌 기준' 줄에
- * <b>그 기준의 비율</b>. 그래서 어느 비율이든 바로 옆 금액과 기준이 같다.
- *
- * <p>실측 2026-09-17 연금 계좌(전체 기간): 평가 -N / 보유 원가 N = N% · 실현 +N / 판 주식 원가 N = +5.3% · 이 계좌 기준 +N / N
- * = +33.6% · 배당 N / 보유 원가 = 7.8%.
+ * <p>2026-09-17 종목 상세에 같은 카드를 넣은 뒤 사용자가 계좌 상세에도 고른 방식이다.
  */
 class AccountDetailCardRatesTest {
 
@@ -68,20 +63,16 @@ class AccountDetailCardRatesTest {
     return MessageUtil.getMessage(key);
   }
 
-  /** 연금 계좌 와 같은 모양(실측 값). */
+  /** 보유 원가 1,000만, 판 주식 원가 600만(지어낸 값). */
   private static Map<String, Object> pension() {
     Map<String, Object> model = new HashMap<>();
-    model.put(
-        "account",
-        new Account(UUID.randomUUID(), UUID.randomUUID(), "한국투자증권 연금저축1", null, Map.of()));
+    model.put("account", new Account(UUID.randomUUID(), UUID.randomUUID(), "가계좌", null, Map.of()));
     model.put("holdingCount", 4);
-    model.put("evaluationAmount", new BigDecimal("13622290"));
-    model.put("evaluationProfit", new BigDecimal("-1591181"));
-    model.put("realizedProfit", new BigDecimal("415053"));
-    model.put("realizedProfitOwnBasis", new BigDecimal("2063739"));
-    model.put("realizedCostBasis", new BigDecimal("7788782"));
-    model.put("realizedOwnCostBasis", new BigDecimal("6139752"));
-    model.put("totalDividend", new BigDecimal("1183752"));
+    model.put("evaluationAmount", new BigDecimal("8950000"));
+    model.put("evaluationProfit", new BigDecimal("-1050000"));
+    model.put("realizedProfit", new BigDecimal("420000"));
+    model.put("realizedCostBasis", new BigDecimal("6000000"));
+    model.put("totalDividend", new BigDecimal("780000"));
     model.put("accountFirstTradeDate", FIRST_TRADE);
     model.put(
         "accountReturn",
@@ -89,11 +80,11 @@ class AccountDetailCardRatesTest {
             FIRST_TRADE,
             TODAY,
             List.of(
-                new StockCashFlowResponse(FIRST_TRADE, new BigDecimal("-21352966")),
+                new StockCashFlowResponse(FIRST_TRADE, new BigDecimal("-15000000")),
                 new StockCashFlowResponse(
-                    LocalDate.parse("2026-02-10"), new BigDecimal("9387087"))),
-            new BigDecimal("13622290"),
-            new BigDecimal("-1591181"),
+                    LocalDate.parse("2026-02-10"), new BigDecimal("6420000"))),
+            new BigDecimal("8950000"),
+            new BigDecimal("-1050000"),
             BigDecimal.ZERO));
     return model;
   }
@@ -133,50 +124,19 @@ class AccountDetailCardRatesTest {
         .containsExactly("-10.5% · " + message("stock.item.detail.rate.basis.holding"));
     String realized = card(html, message("stock.profit.realized"));
     assertThat(subs(realized).get(0))
-        .as("415,053 / 7,788,782 = 5.33% - 카드 금액과 같은 기준(이 계좌 기준 +33.6% 가 아니다)")
-        .isEqualTo("+5.3% · " + message("stock.item.detail.rate.basis.sold"));
+        .as("420,000 / 6,000,000")
+        .isEqualTo("+7.0% · " + message("stock.item.detail.rate.basis.sold"));
     assertThat(realized).contains("text-profit");
     assertThat(subs(card(html, message("stock.item.detail.period.dividend"))))
-        .as("1,183,752 / 15,213,471 = 7.78% - 배당은 음수가 없어 부호를 안 붙인다")
+        .as("780,000 / 10,000,000 = 7.8% - 배당은 음수가 없어 부호를 안 붙인다")
         .containsExactly("7.8% · " + message("stock.item.detail.rate.basis.holding"));
-  }
-
-  @Test
-  void 차이가_크면_이_계좌_기준_줄에_그_기준의_비율을_붙인다() {
-    String realized = card(render(pension()), message("stock.profit.realized"));
-    List<String> lines = subs(realized);
-
-    assertThat(lines).as("두 비율은 두 줄이다 - 한 알약에 이으면 어느 비율이 어느 금액의 것인지 갈리지 않는다").hasSize(2);
-    assertThat(lines.get(1))
-        .as("2,063,739 / 6,139,752 = 33.61%")
-        .isEqualTo(
-            java.text.MessageFormat.format(message("stock.trade.realized.basis.gap"), "+2,063,739")
-                + " · +33.6%");
-    assertThat(realized)
-        .as("금액 숨김이 걸리도록 금액만 따로 감싼다")
-        .contains("<span class=\"amount-value\">+2,063,739</span>");
-  }
-
-  /** 위탁 계좌와 같은 모양: 두 기준 차이가 값의 0.01% 라 '이 계좌 기준' 줄이 없다 - 비율 줄 하나다. */
-  @Test
-  void 차이가_작으면_비율_줄만_있다() {
-    Map<String, Object> model = pension();
-    model.put("realizedProfit", new BigDecimal("190075456"));
-    model.put("realizedProfitOwnBasis", new BigDecimal("190053537"));
-    model.put("realizedCostBasis", new BigDecimal("794943974"));
-    model.put("realizedOwnCostBasis", new BigDecimal("793057336"));
-
-    assertThat(subs(card(render(model), message("stock.profit.realized"))))
-        .containsExactly("+23.9% · " + message("stock.item.detail.rate.basis.sold"));
   }
 
   @Test
   void 판_적이_없으면_실현_비율_대신_사유를_적고_0_을_이득색으로_칠하지_않는다() {
     Map<String, Object> model = pension();
     model.put("realizedProfit", BigDecimal.ZERO);
-    model.put("realizedProfitOwnBasis", BigDecimal.ZERO);
     model.put("realizedCostBasis", BigDecimal.ZERO);
-    model.put("realizedOwnCostBasis", BigDecimal.ZERO);
     String realized = card(render(model), message("stock.profit.realized"));
 
     assertThat(subs(realized)).containsExactly(message("stock.item.detail.rate.none.sold"));
@@ -245,11 +205,10 @@ class AccountDetailCardRatesTest {
   }
 
   /**
-   * 분모 둘은 실현손익과 같은 기간 행(profits)에서, 연평균은 이 계좌 흐름에서 기간 없이 만든다. 소스 한 파일에 종목 상세의 같은 식이 있어 계좌 메서드 안만
-   * 본다.
+   * 분모는 실현손익과 같은 기간 행(profits)에서, 연평균은 이 계좌 흐름에서 기간 없이 만든다. 소스 한 파일에 종목 상세의 같은 식이 있어 계좌 메서드 안만 본다.
    */
   @Test
-  void 컨트롤러가_계좌_메서드_안에서_두_분모와_계좌_흐름을_만든다() throws IOException {
+  void 컨트롤러가_계좌_메서드_안에서_분모와_계좌_흐름을_만든다() throws IOException {
     String source =
         source(
             "src/main/java/net/luversof/web/gate/stock/controller/StockDetailViewController.java");
@@ -260,14 +219,7 @@ class AccountDetailCardRatesTest {
             account.indexOf(squash("var accCashFlowFuture")));
 
     assertThat(account)
-        .contains(
-            squash(
-                "BigDecimal periodSellAmount = sumTradeProfit(profits, TradeProfit::totalSellAmount);"))
         .contains(squash("\"realizedCostBasis\", sumTradeProfit(profits, TradeProfit::soldCost));"))
-        .as("이 계좌 기준 분모는 수수료 · 세금을 뺀 총수령액에서 이 계좌 기준(Net) 실현손익을 뺀다")
-        .contains(
-            squash(
-                "sumTradeProfit(profits, TradeProfit::totalSellProceeds).subtract(realizedProfitOwnBasis)"))
         .contains(squash("tradeClient.findCashFlowsByStockItem(accCashFlowParams)"))
         .contains(squash("StockHoldingReturnUtil.combine("))
         .contains(squash("StockHoldingReturnUtil.firstDate(accountCashFlows)"));
@@ -279,7 +231,6 @@ class AccountDetailCardRatesTest {
     // 컨트롤러가 내용 템플릿을 바로 돌려주므로(껍데기를 거치지 않는다) 내용 템플릿이 값을 받으면 된다.
     assertThat(source("src/main/jte/stock/htmx/accountDetailContent.jte"))
         .contains(squash("@param BigDecimal realizedCostBasis"))
-        .contains(squash("@param BigDecimal realizedOwnCostBasis"))
         .contains(squash("StockHoldingReturnUtil.Row accountReturn"))
         .contains(squash("@param LocalDate accountFirstTradeDate"));
   }
@@ -362,15 +313,15 @@ class AccountDetailCardRatesTest {
   @Test
   void 합산_손익_상자는_평가_변동과_기록_실현과_배당을_더한다() {
     Map<String, Object> model = pension();
-    model.put("periodUnrealizedDelta", new BigDecimal("-1925676"));
+    model.put("periodUnrealizedDelta", new BigDecimal("-1500000"));
     model.put("periodProfitRatePct", -0.71);
     model.put("periodCapitalBase", new BigDecimal("46000000"));
 
     String html = render(model);
 
     assertThat(html).contains("data-combined-profit-box");
-    // -1,925,676 + 415,053 + 1,183,752 = -326,871
-    assertThat(html).contains("-326,871").contains("-0.71%");
+    // -1,500,000 + 420,000 + 780,000 = -300,000
+    assertThat(html).contains("-300,000").contains("-0.71%");
     assertThat(html.indexOf("data-combined-profit-box"))
         .as("상자는 카드 줄 위")
         .isLessThan(html.indexOf("stat-card-grid"));

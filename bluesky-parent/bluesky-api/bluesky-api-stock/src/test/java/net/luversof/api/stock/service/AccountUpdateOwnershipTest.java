@@ -110,7 +110,7 @@ class AccountUpdateOwnershipTest {
     UUID id = UUID.randomUUID();
     Mockito.when(accountRepository.findById(id)).thenReturn(Optional.of(stored(id)));
 
-    Account saved = accountService.createAccount(request(id, OWNER, "한국투자증권 ISA"));
+    Account saved = accountService.createAccount(request(id, OWNER, "한빛투자증권 ISA"));
 
     assertThat(saved.getJsonConfig()).containsEntry("isTaxDeferred", true);
   }

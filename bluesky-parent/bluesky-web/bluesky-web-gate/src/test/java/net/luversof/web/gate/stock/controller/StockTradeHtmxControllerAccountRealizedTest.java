@@ -42,7 +42,7 @@ class StockTradeHtmxControllerAccountRealizedTest {
   }
 
   private static TradeProfit sale(
-      UUID account, String name, String sell, String tax, String realized, String own) {
+      UUID account, String name, String sell, String tax, String realized) {
     return row(
         Map.of(
             "accountId", account,
@@ -50,8 +50,7 @@ class StockTradeHtmxControllerAccountRealizedTest {
             "totalSellAmount", new BigDecimal(sell),
             "totalSellTax", new BigDecimal(tax),
             "totalSellFee", new BigDecimal("100"),
-            "realizedProfit", new BigDecimal(realized),
-            "realizedProfitNet", new BigDecimal(own)));
+            "realizedProfit", new BigDecimal(realized)));
   }
 
   @Test
@@ -59,9 +58,9 @@ class StockTradeHtmxControllerAccountRealizedTest {
     List<StockTradeHtmxController.AccountRealizedRow> rows =
         StockTradeHtmxController.accountRealizedRows(
             List.of(
-                sale(B, "위탁", "1000000", "1800", "50000", "48000"),
-                sale(A, "ISA", "300000", "0", "-20000", "-15000"),
-                sale(B, "위탁", "500000", "900", "30000", "31000")));
+                sale(B, "위탁", "1000000", "1800", "50000"),
+                sale(A, "ISA", "300000", "0", "-20000"),
+                sale(B, "위탁", "500000", "900", "30000")));
 
     assertThat(rows)
         .extracting(StockTradeHtmxController.AccountRealizedRow::name)
@@ -72,7 +71,6 @@ class StockTradeHtmxControllerAccountRealizedTest {
     assertThat(wituk.realizedNet()).isEqualByComparingTo("80000");
     // 1,500,000 - 2,700(거래세) - 200(수수료) - 80,000
     assertThat(wituk.soldCost()).isEqualByComparingTo("1417100");
-    assertThat(wituk.realizedOwnBasis()).isEqualByComparingTo("79000");
     assertThat(rows.get(0).soldCost()).as("손실이면 원가가 매도액보다 크다").isEqualByComparingTo("319900");
   }
 
@@ -81,7 +79,7 @@ class StockTradeHtmxControllerAccountRealizedTest {
   void 같은_이름의_계좌도_따로_센다() {
     List<StockTradeHtmxController.AccountRealizedRow> rows =
         StockTradeHtmxController.accountRealizedRows(
-            List.of(sale(A, "위탁", "100", "0", "10", "10"), sale(C, "위탁", "200", "0", "20", "20")));
+            List.of(sale(A, "위탁", "100", "0", "10"), sale(C, "위탁", "200", "0", "20")));
     assertThat(rows).hasSize(2);
     assertThat(rows)
         .extracting(StockTradeHtmxController.AccountRealizedRow::accountId)
@@ -92,7 +90,7 @@ class StockTradeHtmxControllerAccountRealizedTest {
   void 판_적_없는_계좌는_뺀다() {
     assertThat(
             StockTradeHtmxController.accountRealizedRows(
-                List.of(sale(A, "ISA", "0", "0", "0", "0"), sale(B, "위탁", "100", "0", "10", "10"))))
+                List.of(sale(A, "ISA", "0", "0", "0"), sale(B, "위탁", "100", "0", "10"))))
         .extracting(StockTradeHtmxController.AccountRealizedRow::name)
         .containsExactly("위탁");
   }

@@ -23,14 +23,14 @@ class AccountPrincipalBasisTest {
 
   private static final List<AccountRow> ACCOUNTS =
       List.of(
-          new AccountRow("동양증권", "0", "0", null),
-          new AccountRow("한국투자증권 위탁", "1200000000", "800000000", null),
+          new AccountRow("대양증권", "0", "0", null),
+          new AccountRow("한빛투자증권 위탁", "1200000000", "800000000", null),
           // 직접 입력 원금이 보유원가보다 작은 경우
-          new AccountRow("한국투자증권 ISA", "60000000", "-6000000", "50000000"),
-          new AccountRow("한국투자증권 연금저축1", "13000000", "-1000000", "10000000"),
+          new AccountRow("한빛투자증권 ISA", "60000000", "-6000000", "50000000"),
+          new AccountRow("한빛투자증권 연금저축1", "13000000", "-1000000", "10000000"),
           // 반대로 직접 입력 원금이 보유원가보다 큰 경우
-          new AccountRow("한국투자증권 연금저축2", "17000000", "-2000000", "20000000"),
-          new AccountRow("KB증권 위탁", "115000000", "-11000000", null));
+          new AccountRow("한빛투자증권 연금저축2", "17000000", "-2000000", "20000000"),
+          new AccountRow("AB증권 위탁", "115000000", "-11000000", null));
 
   private BigDecimal holdingCost(AccountRow row) {
     return new BigDecimal(row.evaluation()).subtract(new BigDecimal(row.profit()));

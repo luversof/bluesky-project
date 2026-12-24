@@ -826,25 +826,9 @@ public class StockDetailViewController {
     model.addAttribute("totalBuyCost", totalBuyCost);
     model.addAttribute("evaluationProfit", evaluationProfit);
     model.addAttribute("realizedProfit", realizedProfit);
-    // 기록된 실현손익은 계좌를 합친 원가를 따르므로 이 계좌 페이지의 헤드라인이 이 계좌의 매매와
-    // 크게 다를 수 있다(실측 2026-08-23: 연금 계좌 는 그 계좌 매매 기준의 1/5, ISA 는 반대로 104 배).
-    // 매매 화면의 계좌별 표와 같은 규칙·같은 문구를 쓴다. 종목 상세에는 붙이지 않는다 - 기록값이
-    // 종목 단위 기준이라 36 종목 전부 값의 0.009% 안에서 맞는다.
-    BigDecimal realizedProfitOwnBasis = sumTradeProfit(profits, TradeProfit::realizedProfitNet);
-    model.addAttribute("realizedProfitOwnBasis", realizedProfitOwnBasis);
     // 실현 손익 카드의 수익률 분모 - 종목 상세와 같은 규칙(판 주식의 원가, 같은 기간 행).
-    // 기록값이 계좌를 합친 원가를 따르므로 '이 계좌 기준' 줄에는 그 기준의 분모를 따로 둔다 - 이 계좌 매매로 다시 계산한 원가
-    // (매도 총수령액 - 이 계좌 기준 실현손익). 실측 2026-09-17 연금 계좌: 기록 +N / N = N%,
-    // 이 계좌 기준 +2,063,739 / 6,139,752 = +33.6% (사용자 선택: 카드 금액 기준 + 차이 줄에 그 기준 비율).
-    // 이 기간에 판 적이 없으면 둘 다 0 이고 카드는 비율 대신 사유를 적는다.
-    BigDecimal periodSellAmount = sumTradeProfit(profits, TradeProfit::totalSellAmount);
+    // 이 기간에 판 적이 없으면 0 이고 카드는 비율 대신 사유를 적는다.
     model.addAttribute("realizedCostBasis", sumTradeProfit(profits, TradeProfit::soldCost));
-    model.addAttribute(
-        "realizedOwnCostBasis",
-        periodSellAmount.signum() > 0
-            ? sumTradeProfit(profits, TradeProfit::totalSellProceeds)
-                .subtract(realizedProfitOwnBasis)
-            : BigDecimal.ZERO);
     // 연평균 수익률(XIRR) - 이 계좌의 모든 종목 흐름을 합치고 지금 평가액을 오늘 들어온 돈으로 친다(종목 상세 · 자산 현황과 같은 계산).
     // 기간은 이 계좌의 첫 흐름(= 최초 매수)부터 오늘까지. 실측 2026-09-17: 위탁 +30.1% · KB +2.3% · ISA -0.1% ·
     // 연금 계좌 +12.6% · 연금 계좌 -4.4%.

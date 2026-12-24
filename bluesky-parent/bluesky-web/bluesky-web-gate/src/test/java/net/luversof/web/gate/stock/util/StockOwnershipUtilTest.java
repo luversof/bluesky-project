@@ -22,7 +22,7 @@ class StockOwnershipUtilTest {
   private static final UUID OTHER = UUID.randomUUID();
 
   private Account account(UUID ownerId) {
-    return new Account(UUID.randomUUID(), ownerId, "한국투자증권 ISA", null, Map.of());
+    return new Account(UUID.randomUUID(), ownerId, "한빛투자증권 ISA", null, Map.of());
   }
 
   @Test

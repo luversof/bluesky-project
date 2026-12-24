@@ -44,7 +44,7 @@ class OwnedAccountNarrowingTest {
 
   private CompletableFuture<List<Account>> accounts() {
     return CompletableFuture.completedFuture(
-        List.of(new Account(OWNED, null, "한국투자증권 위탁", null, null)));
+        List.of(new Account(OWNED, null, "한빛투자증권 위탁", null, null)));
   }
 
   /** 필터가 없으면 좁힐 것이 없고, 계좌 조회를 기다리지도 않는다. */

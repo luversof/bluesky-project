@@ -143,7 +143,6 @@ class RealizedRateDenominatorRenderTest {
                     bd("1000000"),
                     bd("97000"),
                     bd("900000"),
-                    bd("97000"),
                     UUID.fromString("00000000-0000-0000-0000-000000000001"))));
 
     assertThat(html).as("두 표를 그리지 못했다 - 검사가 무력해진다").contains("가종목").contains("가계좌");
@@ -169,7 +168,6 @@ class RealizedRateDenominatorRenderTest {
             bd("1000000"),
             bd("97000"),
             bd("900000"),
-            bd("97000"),
             UUID.fromString("00000000-0000-0000-0000-000000000001"));
 
     String html = render(List.of(), List.of(account));

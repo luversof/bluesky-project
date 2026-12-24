@@ -2,11 +2,6 @@ package net.luversof.web.gate.stock.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 import org.junit.jupiter.api.Test;
 
 /**
@@ -37,51 +32,5 @@ class StockMessageSplitUtilTest {
     assertThat(StockMessageSplitUtil.afterPlaceholder("자리 없음")).isEmpty();
     assertThat(StockMessageSplitUtil.beforePlaceholder(null)).isEmpty();
     assertThat(StockMessageSplitUtil.afterPlaceholder(null)).isEmpty();
-  }
-
-  /** 계좌 상세가 실제로 이 규칙을 거쳐야 한다 - sub 로 되돌아가면 다시 샌다. */
-  @Test
-  void 계좌_상세는_금액을_따로_넘긴다() throws IOException {
-    String template =
-        Files.readString(
-            Path.of("src/main/jte/stock/htmx/accountDetailContent.jte"), StandardCharsets.UTF_8);
-    String flat = flatten(template);
-    assertThat(flat).contains("subAmount = basisGapNotable");
-    assertThat(flat).contains("StockMessageSplitUtil.beforePlaceholder(basisGapPattern)");
-    assertThat(flat).contains("StockMessageSplitUtil.afterPlaceholder(basisGapPattern)");
-    assertThat(flat)
-        .as("금액을 sub 로 통째로 넘기면 흐려지지 않는다")
-        .doesNotContain("sub = RealizedBasisGap.isNotable(");
-  }
-
-  /** 두 로케일 모두 자리표시자를 가져야 쪼개기가 뜻을 가진다. */
-  @Test
-  void 두_번들의_문구에_자리표시자가_있다() throws IOException {
-    for (String bundle : new String[] {"uiMessage.properties", "uiMessage_ko.properties"}) {
-      String text =
-          Files.readString(Path.of("src/main/resources").resolve(bundle), StandardCharsets.UTF_8);
-      int at = text.indexOf("stock.trade.realized.basis.gap ");
-      assertThat(at).as(bundle).isGreaterThan(-1);
-      int end = text.indexOf(10, at);
-      assertThat(text.substring(at, end < 0 ? text.length() : end)).as(bundle).contains("{0}");
-    }
-  }
-
-  private String flatten(String source) {
-    StringBuilder out = new StringBuilder();
-    boolean lastWasSpace = false;
-    for (int i = 0; i < source.length(); i++) {
-      char c = source.charAt(i);
-      if (Character.isWhitespace(c)) {
-        if (!lastWasSpace) {
-          out.append(' ');
-        }
-        lastWasSpace = true;
-      } else {
-        out.append(c);
-        lastWasSpace = false;
-      }
-    }
-    return out.toString();
   }
 }

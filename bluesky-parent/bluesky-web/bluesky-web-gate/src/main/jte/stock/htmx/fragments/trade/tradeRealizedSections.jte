@@ -6,7 +6,6 @@
 @import net.luversof.web.gate.stock.controller.StockTradeHtmxController.AccountRealizedRow
 @import io.github.luversof.boot.context.support.MessageUtil
 @import net.luversof.web.gate.stock.util.StockFormatUtil
-@import net.luversof.web.gate.stock.util.RealizedBasisGap
 @import net.luversof.web.gate.stock.util.StockDetailLinkUtil
 @import net.luversof.web.gate.stock.support.StockViewSupport
 @import java.util.function.Function
@@ -124,20 +123,6 @@
 						<td class="text-right amount-value">${decimalFormat.format(row.sellAmount() != null ? row.sellAmount() : BigDecimal.ZERO)}</td>
 						<td class="text-right font-semibold amount-value ${StockFormatUtil.amountTone(rowNet)}">
 							${StockFormatUtil.signedWon(StockFormatUtil.displayWon(rowNet))}
-							<%-- 기록된 실현손익은 계좌를 합친 원가를 따른다(실측 2026-08-23: 매도 54건 중
-								 종목 단위 원가로 50건이 재현되고 계좌x종목 단위로는 38건뿐). 그래서 이 값은
-								 이 계좌의 매수와 맞지 않을 수 있다 - 연금 계좌 는 그 계좌 매매 기준의 1/5,
-								 ISA 는 반대로 104 배. 크게 갈릴 때만 밝힌다(작은 차이까지 적으면 소음). --%>
-							!{BigDecimal rowOwn = row.realizedOwnBasis() != null ? row.realizedOwnBasis() : BigDecimal.ZERO;}
-							!{BigDecimal rowBasisGap = RealizedBasisGap.amount(rowNet, rowOwn);}
-							@if(RealizedBasisGap.isNotable(rowNet, rowOwn))
-								<span class="block text-2xs font-normal text-base-content/60 tooltip" data-realized-basis-gap="${StockFormatUtil.displayWon(rowBasisGap)}"
-									  data-tip="${MessageUtil.getMessage("stock.trade.realized.basis.gap.title")}">
-									${StockViewSupport.msg("stock.trade.realized.basis.gap", StockFormatUtil.signedWon(StockFormatUtil.displayWon(rowOwn)))}
-									<%-- 까닭이 title 에만 있으면 마우스 전용이다(2026-09-10 실측). 같은 문구를 보조기술에도 남긴다. --%>
-									<span class="sr-only">${MessageUtil.getMessage("stock.trade.realized.basis.gap.title")}</span>
-								</span>
-							@endif
 						</td>
 						@if(rowHasRate)
 						<td class="text-right font-semibold ${StockFormatUtil.rateTone(rowRate, 2)}">${StockFormatUtil.signedPct(rowRate, 2)}</td>

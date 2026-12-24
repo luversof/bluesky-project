@@ -104,7 +104,7 @@ class ActivityListRenderTest {
     params.put("dataFirstDate", "2009-10-01");
     params.put("accountList", List.of());
     params.put("stockItemList", List.of());
-    params.put("accountNames", Map.of(ACCOUNT_ID, "한국투자증권 ISA"));
+    params.put("accountNames", Map.of(ACCOUNT_ID, "한빛투자증권 ISA"));
     // long 파라미터는 Map 렌더에서 기본값이 Integer 로 들어가 ClassCastException 이 난다. 명시적으로 넘긴다.
     params.put("buyCount", 0L);
     params.put("sellCount", 0L);
@@ -150,7 +150,7 @@ class ActivityListRenderTest {
     assertThat(from).as("접은 줄이 없다").isGreaterThan(-1);
     assertThat(html.substring(from, html.indexOf("</div>", from)))
         .contains(">10</span>")
-        .contains(" · 한국투자증권 ISA");
+        .contains(" · 한빛투자증권 ISA");
   }
 
   /**

@@ -49,7 +49,7 @@ class FeeRecordsUnavailableNoticeTest {
   private String render(Map<String, Object> jsonConfig) {
     Map<String, Object> model = new HashMap<>();
     model.put(
-        "account", new Account(UUID.randomUUID(), UUID.randomUUID(), "동양증권", null, jsonConfig));
+        "account", new Account(UUID.randomUUID(), UUID.randomUUID(), "대양증권", null, jsonConfig));
 
     StringOutput output = new StringOutput();
     TemplateEngine.createPrecompiled(ContentType.Html).render(TEMPLATE, model, output);

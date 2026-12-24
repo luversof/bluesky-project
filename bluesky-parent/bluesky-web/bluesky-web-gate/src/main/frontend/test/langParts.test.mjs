@@ -80,12 +80,12 @@ test("한국어 문서에서는 아무것도 하지 않는다(문서 언어가 �
 });
 
 test("이미 표시된 요소·가지는 다시 붙이지 않는다(여러 번 불러도 안전)", () => {
-	const marked = el("span", "한국투자증권");
+	const marked = el("span", "한빛투자증권");
 	marked.setAttribute("lang", "ko");
 	const insideKo = el("span", "위탁");
 	const koBranch = el("div", null, [insideKo]);
 	koBranch.setAttribute("lang", "ko");
-	const fresh = el("span", "KB증권 위탁");
+	const fresh = el("span", "AB증권 위탁");
 	const root = el("div", null, [marked, koBranch, fresh]);
 	assert.equal(mod.markKoreanParts(root, "en-US"), 1, "새로 붙는 것은 표시 없는 하나뿐");
 	assert.equal(fresh.getAttribute("lang"), "ko");
@@ -114,7 +114,7 @@ test("문서 전체를 반복해 훑어도 새로 붙는 것만 센다(교체 �
 	assert.equal(mod.markKoreanParts(root, "en-US"), 2, "한글 없는 표기(KODEX 200)는 세지 않는다");
 	assert.equal(latin.getAttribute("lang"), null);
 	assert.equal(mod.markKoreanParts(root, "en-US"), 0, "두 번째 훑기는 새로 붙일 것이 없다");
-	const added = el("a", "한국투자증권 위탁");
+	const added = el("a", "한빛투자증권 위탁");
 	added.parentElement = root; root.childNodes.push(added);
 	assert.equal(mod.markKoreanParts(root, "en-US"), 1, "교체로 들어온 새 요소만 표시한다");
 	assert.equal(added.getAttribute("lang"), "ko");

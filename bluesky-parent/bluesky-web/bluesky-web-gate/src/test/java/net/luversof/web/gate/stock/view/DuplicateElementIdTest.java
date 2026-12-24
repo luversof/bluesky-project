@@ -94,7 +94,7 @@ class DuplicateElementIdTest {
     params.put("dataFirstDate", "2009-10-01");
     params.put("accountList", List.of());
     params.put("stockItemList", List.of());
-    params.put("accountNames", Map.of(ACCOUNT_ID, "한국투자증권 ISA"));
+    params.put("accountNames", Map.of(ACCOUNT_ID, "한빛투자증권 ISA"));
     params.put("buyCount", 0L);
     params.put("sellCount", 0L);
     params.put("dividendCount", 0L);

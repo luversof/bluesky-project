@@ -62,7 +62,7 @@ class CreateValidationTest {
     var thrown =
         assertThrows(
             ResponseStatusException.class,
-            () -> accountService.createAccount(account("동양증권", null)));
+            () -> accountService.createAccount(account("대양증권", null)));
     assertEquals(HttpStatus.BAD_REQUEST, thrown.getStatusCode());
     assertTrue(thrown.getMessage().contains("userId"));
   }

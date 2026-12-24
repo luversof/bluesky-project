@@ -62,7 +62,7 @@ test("내부 함수가 노출돼 있고 afterSettle 훅이 걸려 있다", () =>
 
 test("이름이 있으면 '이름 · Bluesky Stock'", () => {
 	assert.equal(mod.pageTitleFor("TIGER 리츠부동산인프라", "종목 상세 · Bluesky Stock"), "TIGER 리츠부동산인프라 · Bluesky Stock");
-	assert.equal(mod.pageTitleFor("  KB증권 위탁  ", "x"), "KB증권 위탁 · Bluesky Stock");
+	assert.equal(mod.pageTitleFor("  AB증권 위탁  ", "x"), "AB증권 위탁 · Bluesky Stock");
 });
 
 test("이름이 비면 지금 제목을 그대로 둔다(없는 id 화면)", () => {

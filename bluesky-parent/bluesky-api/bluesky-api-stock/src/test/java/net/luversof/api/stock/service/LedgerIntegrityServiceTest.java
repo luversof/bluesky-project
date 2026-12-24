@@ -256,7 +256,7 @@ class LedgerIntegrityServiceTest {
     var account = new net.luversof.api.stock.domain.Account();
     account.setId(accountId);
     account.setUserId(USER_ID);
-    account.setName("KB증권 위탁");
+    account.setName("AB증권 위탁");
     when(accountRepository.findByUserId(USER_ID)).thenReturn(List.of(account));
 
     Dividend dividend = dividend("1000", "0", "2000", 10, null);
@@ -267,7 +267,7 @@ class LedgerIntegrityServiceTest {
     assertThat(found).isNotNull();
     assertThat(found.examples().get(0).detail())
         .as("어느 계좌의 입력 경로가 문제인지 알아야 한다")
-        .contains("[KB증권 위탁]");
+        .contains("[AB증권 위탁]");
   }
 
   /**
@@ -530,11 +530,11 @@ class LedgerIntegrityServiceTest {
     var accountA = new net.luversof.api.stock.domain.Account();
     accountA.setId(firstAccountId);
     accountA.setUserId(USER_ID);
-    accountA.setName("KB증권 위탁");
+    accountA.setName("AB증권 위탁");
     var accountB = new net.luversof.api.stock.domain.Account();
     accountB.setId(secondAccountId);
     accountB.setUserId(USER_ID);
-    accountB.setName("한국투자증권 ISA");
+    accountB.setName("한빛투자증권 ISA");
     when(accountRepository.findByUserId(USER_ID)).thenReturn(List.of(accountA, accountB));
 
     var first = dividendInAccount("300000", "46200", "300000", 10000, "30");
@@ -733,7 +733,7 @@ class LedgerIntegrityServiceTest {
     var feeless = new net.luversof.api.stock.domain.Account();
     feeless.setId(feelessId);
     feeless.setUserId(USER_ID);
-    feeless.setName("동양증권");
+    feeless.setName("대양증권");
     when(accountRepository.findByUserId(USER_ID)).thenReturn(List.of(feeless));
 
     List<Trade> trades = new java.util.ArrayList<>();
@@ -916,7 +916,7 @@ class LedgerIntegrityServiceTest {
     UUID feeless = UUID.randomUUID();
     UUID normal = UUID.randomUUID();
     when(accountRepository.findByUserId(USER_ID))
-        .thenReturn(List.of(account(feeless, "동양증권"), account(normal, "한국투자증권 위탁")));
+        .thenReturn(List.of(account(feeless, "대양증권"), account(normal, "한빛투자증권 위탁")));
 
     List<Trade> trades = new java.util.ArrayList<>();
     for (int i = 0; i < 12; i++) {
@@ -929,7 +929,7 @@ class LedgerIntegrityServiceTest {
     LedgerIntegrityFinding found = finding(response, "ACCOUNT_WITHOUT_ANY_FEE");
     assertThat(found).isNotNull();
     assertThat(found.count()).as("수수료가 붙는 계좌까지 세면 안 된다").isEqualTo(1);
-    assertThat(found.examples().get(0).stockItemName()).isEqualTo("동양증권");
+    assertThat(found.examples().get(0).stockItemName()).isEqualTo("대양증권");
     assertThat(found.examples().get(0).detail()).contains("거래=12건").contains("거래대금=1200000");
   }
 
@@ -974,7 +974,7 @@ class LedgerIntegrityServiceTest {
   void 기록을_되받을_수_없다고_밝힌_계좌는_지적하지_않는다() {
     UUID excused = UUID.randomUUID();
     UUID other = UUID.randomUUID();
-    var excusedAccount = account(excused, "동양증권");
+    var excusedAccount = account(excused, "대양증권");
     excusedAccount.setJsonConfig(java.util.Map.of("feeRecordsUnavailable", Boolean.TRUE));
     when(accountRepository.findByUserId(USER_ID))
         .thenReturn(List.of(excusedAccount, account(other, "다른 폐쇄 계좌")));
@@ -1001,7 +1001,7 @@ class LedgerIntegrityServiceTest {
   @Test
   void 계좌_지적을_빼도_매도_지적이_되살아나지_않는다() {
     UUID excused = UUID.randomUUID();
-    var excusedAccount = account(excused, "동양증권");
+    var excusedAccount = account(excused, "대양증권");
     excusedAccount.setJsonConfig(java.util.Map.of("feeRecordsUnavailable", Boolean.TRUE));
     when(accountRepository.findByUserId(USER_ID)).thenReturn(List.of(excusedAccount));
 
@@ -1467,7 +1467,7 @@ class LedgerIntegrityServiceTest {
     var account = new net.luversof.api.stock.domain.Account();
     account.setId(accountId);
     account.setUserId(USER_ID);
-    account.setName("동양증권");
+    account.setName("대양증권");
     when(accountRepository.findByUserId(USER_ID)).thenReturn(List.of(account));
 
     Trade baseline = sellOn("2020-01-31", 100, "10000", "1000", "2500");
@@ -1480,7 +1480,7 @@ class LedgerIntegrityServiceTest {
     assertThat(found).isNotNull();
     assertThat(found.examples().get(0).detail())
         .as("어느 계좌인지 알아야 같은 계좌의 다른 발견과 이어진다")
-        .contains("[동양증권]");
+        .contains("[대양증권]");
   }
 
   @Test
@@ -1506,7 +1506,7 @@ class LedgerIntegrityServiceTest {
     var account = new net.luversof.api.stock.domain.Account();
     account.setId(accountId);
     account.setUserId(USER_ID);
-    account.setName("동양증권");
+    account.setName("대양증권");
     when(accountRepository.findByUserId(USER_ID)).thenReturn(List.of(account));
 
     Trade baseline = sellOn("2020-01-31", 100, "10000", "1000", "2500");
@@ -1523,7 +1523,7 @@ class LedgerIntegrityServiceTest {
         .as("발견 자체는 두 건이다")
         .isEqualTo(2);
     assertThat(response.accountSummary()).hasSize(1);
-    assertThat(response.accountSummary().get(0).accountName()).isEqualTo("동양증권");
+    assertThat(response.accountSummary().get(0).accountName()).isEqualTo("대양증권");
     assertThat(response.accountSummary().get(0).findingCount())
         .as("계좌를 아는 한 건만 세야 한다")
         .isEqualTo(1);

@@ -151,7 +151,7 @@ test("이미 맞으면 행을 건드리지 않는다", () => {
 });
 
 test("첫 칸의 펼침 버튼·끌기 손잡이는 이름에서 걷어낸다", () => {
-	const tr = row({ label: "KB증권 위탁" });
+	const tr = row({ label: "AB증권 위탁" });
 	const td = tr.querySelector("td");
 	const handle = new FakeElement("span");
 	handle.setAttribute("data-profile-order-handle", "");
@@ -161,7 +161,7 @@ test("첫 칸의 펼침 버튼·끌기 손잡이는 이름에서 걷어낸다", 
 	button.textContent = "보유 종목 보기 (3)";
 	td.appendChild(button);
 	mod.ensureRowCheckbox(tr);
-	assert.equal(tr.querySelector("[data-row-select-checkbox]").getAttribute("aria-label"), "KB증권 위탁 선택");
+	assert.equal(tr.querySelector("[data-row-select-checkbox]").getAttribute("aria-label"), "AB증권 위탁 선택");
 });
 
 test("{0} 이 없는 이름틀은 그대로 쓴다", () => {
@@ -207,10 +207,10 @@ test("첫 칸이 td 면 이름을 붙이지 않는다 - 행 머리가 아니라 
 });
 
 test("행 머리 이름에는 '선택' 이 붙지 않는다", () => {
-	const tr = headerRow({ label: "KB증권 위탁" });
+	const tr = headerRow({ label: "AB증권 위탁" });
 	mod.ensureRowCheckbox(tr);
 	const name = tr.querySelector("th").getAttribute("aria-label");
-	assert.equal(name, "KB증권 위탁");
+	assert.equal(name, "AB증권 위탁");
 	assert.ok(!name.includes("선택"), "행 머리 이름에 체크박스 문구가 섞였다");
 });
 
