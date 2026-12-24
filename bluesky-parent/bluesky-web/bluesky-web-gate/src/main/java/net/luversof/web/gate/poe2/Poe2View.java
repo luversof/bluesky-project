@@ -166,21 +166,34 @@ public final class Poe2View {
     return m.find() && !slot.startsWith("Weapon") ? s + " " + m.group(1) : s;
   }
 
+  /** 방어구 · 방패 · 집중구 분류 — 방어 속성(방어도 · 회피 · 에너지 보호막)으로 거를 수 있는 종류. */
+  public static final List<String> ARMOUR_CLASSES =
+      List.of(
+          "Helmet",
+          "Body Armour",
+          "Gloves",
+          "Boots",
+          "TowerShield",
+          "Targe",
+          "CrestShield",
+          "Buckler",
+          "Focus");
+
   /** 증강물 효과를 아이템 종류로 거를 때 — API 와 같은 규칙(분류 대상 클래스, 없으면 분류 이름). */
   public static boolean appliesTo(Poe2.AugmentEffect e, String itemClass) {
     if (itemClass == null || itemClass.isBlank()) {
       return true;
     }
     String t = e.target() == null ? "" : e.target();
-    List<String> armour =
-        List.of("Helmet", "Body Armour", "Gloves", "Boots", "Shield", "Buckler", "Focus");
     List<String> nonMartial =
         List.of(
             "Helmet",
             "Body Armour",
             "Gloves",
             "Boots",
-            "Shield",
+            "TowerShield",
+            "Targe",
+            "CrestShield",
             "Buckler",
             "Focus",
             "Wand",
@@ -200,7 +213,7 @@ public final class Poe2View {
     }
     return switch (t) {
       case "All" -> true;
-      case "Armour" -> armour.contains(itemClass);
+      case "Armour" -> ARMOUR_CLASSES.contains(itemClass);
       case "Martial Weapon" -> !nonMartial.contains(itemClass);
       default -> t.equals(itemClass);
     };

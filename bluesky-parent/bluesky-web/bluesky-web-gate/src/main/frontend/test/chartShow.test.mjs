@@ -26,3 +26,9 @@ test("부른 이름이 없는 차트와 선택을 기억하지 않는 차트는 
 	assert.deepEqual(hidden({ chartKeep: "other" }, [line("기준"), line("가"), line("나", true)]), [false, false, true]);
 	assert.deepEqual(hidden({}, [line("기준"), line("내 것"), line("가")]), [false, false, false]);
 });
+
+test("줄이 많은 그래프는 움직임 없이 그린다", () => {
+	const animation = (n) => C.createSeriesChart({ dataset: {}, closest: () => null }, { labels: ["1", "2"], series: Array.from({ length: n }, (_, i) => line("줄" + i)) }).config.options.animation;
+	assert.equal(animation(20), undefined);
+	assert.equal(animation(21), false);
+});

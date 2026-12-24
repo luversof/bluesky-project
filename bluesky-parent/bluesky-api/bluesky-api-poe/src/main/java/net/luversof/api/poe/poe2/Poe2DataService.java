@@ -487,13 +487,23 @@ public class Poe2DataService {
     }
     return switch (t) {
       case "All" -> true;
-      case "Armour" ->
-          List.of("Helmet", "Body Armour", "Gloves", "Boots", "Shield", "Buckler", "Focus")
-              .contains(itemClass);
+      case "Armour" -> ARMOUR.contains(itemClass);
       case "Martial Weapon" -> !NON_MARTIAL.contains(itemClass);
       default -> t.equals(itemClass);
     };
   }
+
+  private static final List<String> ARMOUR =
+      List.of(
+          "Helmet",
+          "Body Armour",
+          "Gloves",
+          "Boots",
+          "TowerShield",
+          "Targe",
+          "CrestShield",
+          "Buckler",
+          "Focus");
 
   /** 무도 무기가 아닌 장착 대상 — 방어구 · 시전 무기 · 장신구. */
   private static final List<String> NON_MARTIAL =
@@ -502,7 +512,9 @@ public class Poe2DataService {
           "Body Armour",
           "Gloves",
           "Boots",
-          "Shield",
+          "TowerShield",
+          "Targe",
+          "CrestShield",
           "Buckler",
           "Focus",
           "Wand",

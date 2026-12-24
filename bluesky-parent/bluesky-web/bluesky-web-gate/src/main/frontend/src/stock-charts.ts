@@ -1374,6 +1374,9 @@ const endLabelPlugin = {
 	},
 };
 
+/** 이보다 줄이 많은 그래프는 움직임 없이 그린다. */
+const MANY_SERIES = 20;
+
 /** 칸마다 막대 · 선 계열. 색은 팔레트 번호(없으면 계열 순서). 값 null 은 칸을 비운다. 선 계열은 막대 위에 겹친다. */
 function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, links?: (string | null)[] | null) {
 	// 세로축은 짧게(1.2억 · 3,500만) - 전체 금액은 칸에 올리면 툴팁으로 본다.
@@ -1476,6 +1479,8 @@ function createSeriesChart(canvas: HTMLCanvasElement, data: SeriesChartData, lin
 		},
 		options: {
 			maintainAspectRatio: false,
+			// 줄이 많으면 바로 그린다 - 숨은 줄의 움직임까지 계산해 갱신 한 번이 세 배 걸렸다(72줄: 82 → 27ms)
+			...(data.series.length > MANY_SERIES ? { animation: false as const } : {}),
 			// 선만 있으면 가장 가까운 선의 말풍선을 띄운다(두 칸이면 위아래를 함께 읽게 그 칸 전부) - 점을 안 그리는 촘촘한 선은 점에 닿을 수 없어 아무것도 안 떴다
 			...(onlyLines ? { interaction: { mode: split ? "index" : "nearest", intersect: false } } : {}),
 			...(data.horizontal ? { indexAxis: "y", interaction: { mode: "index", axis: "y", intersect: false } } : {}),
