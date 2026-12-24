@@ -543,7 +543,11 @@ public class BookkeepingStatsViewController {
     } catch (BlueskyException e) {
       return BookkeepingViewController.forbidden(e, response, model);
     }
-    var current = Period.currentMonth(book.monthStartDay());
+    var now = Period.currentMonth(book.monthStartDay());
+    var lastDate = entryClient.enteredUntil(bookId, userId);
+    var entered = lastDate != null ? lastDate : java.time.LocalDate.now();
+    // 비교 · 예산 · "진행 중"은 달력의 이번 달이 아니라 내역이 들어온 달까지로 본다
+    var current = Period.filling(now, lastDate, book.monthStartDay());
     var cats =
         categoryIds == null ? List.<UUID>of() : List.copyOf(new LinkedHashSet<>(categoryIds));
     var assetFilter =
@@ -559,7 +563,7 @@ public class BookkeepingStatsViewController {
             ? year
             : parsed != null && !yearMode
                 ? parsed.getYear()
-                : openYear(enteredUntil(bookId, userId), book.monthStartDay());
+                : openYear(entered, book.monthStartDay());
     if ("balance".equals(mode)) {
       var yearUnit = "year".equals(unit);
       var keep =
@@ -573,7 +577,7 @@ public class BookkeepingStatsViewController {
           };
       var filter = filter(book, keep, query, cats, assetFilter, false, assets, categories);
       model.addAttribute(
-          "page", balance(bookId, userId, book, current, yearUnit, shownYear, filter, assets));
+          "page", balance(bookId, userId, book, now, yearUnit, shownYear, filter, assets));
       return "bookkeeping/statsBalance";
     }
     var shown = YearMonth.of(shownYear, 1);
@@ -706,10 +710,12 @@ public class BookkeepingStatsViewController {
                 book,
                 rows,
                 previous == null ? List.of() : StatsView.flowRows(monthly, previous),
-                current,
+                now,
+                entered,
                 data,
                 missing)
             : null;
+    model.addAttribute("enteredUntil", lastDate);
     model.addAttribute(
         "page",
         new StatsScreen(
@@ -926,6 +932,7 @@ public class BookkeepingStatsViewController {
       List<StatsView.FlowRow> rows,
       List<StatsView.FlowRow> priorRows,
       YearMonth current,
+      java.time.LocalDate until,
       BookkeepingStatsLoader.Picked<?> data,
       java.util.Set<String> missing) {
     try {
@@ -933,7 +940,6 @@ public class BookkeepingStatsViewController {
       var budget = display.equals(book.baseCurrency()) ? monthBudget(bookId, userId) : null;
       var all = rows.stream().map(r -> YearMonth.parse(r.label())).toList();
       int year = all.get(0).getYear();
-      var until = enteredUntil(bookId, userId);
       var entered = Period.monthOf(until, book.monthStartDay());
       var yearBurnUp =
           StatsView.yearBurnUpJson(
@@ -1003,12 +1009,6 @@ public class BookkeepingStatsViewController {
   /** 해를 고르지 않았을 때 여는 해: 마지막 내역이 든 가계부 해. 새해 첫 내역을 넣기 전에는 통계가 비어 있었다(기준일 25 면 12월 25일부터). */
   public static int openYear(java.time.LocalDate enteredUntil, int monthStartDay) {
     return Period.monthOf(enteredUntil, monthStartDay).getYear();
-  }
-
-  /** 내역을 입력한 마지막 날(오늘까지). 내역이 없거나 못 받으면 오늘. */
-  private java.time.LocalDate enteredUntil(UUID bookId, UUID userId) {
-    var date = entryClient.enteredUntil(bookId, userId);
-    return date != null ? date : java.time.LocalDate.now();
   }
 
   private static String monthName(YearMonth m) {

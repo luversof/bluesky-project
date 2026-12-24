@@ -26,6 +26,18 @@ public record Period(String preset, YearMonth start, YearMonth end, Unit unit) {
     return monthOf(LocalDate.now(), startDay);
   }
 
+  /**
+   * 채우는 중인 달: 이번 달과 마지막 내역이 든 달 가운데 앞선 달. 백업을 가끔 올리는 가계부는 지난달도 다 차지 않아, 온전한 달로 치면 평균이 낮고 전년보다 크게 준
+   * 것으로 보였다. enteredUntil 이 null 이면 이번 달.
+   */
+  public static YearMonth filling(YearMonth current, LocalDate enteredUntil, int startDay) {
+    if (enteredUntil == null) {
+      return current;
+    }
+    var last = monthOf(enteredUntil, startDay);
+    return last.isBefore(current) ? last : current;
+  }
+
   public static YearMonth monthOf(LocalDate date, int startDay) {
     var month = YearMonth.from(date);
     return startDay > 1 && date.getDayOfMonth() >= startDay ? month.plusMonths(1) : month;
