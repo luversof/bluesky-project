@@ -7,6 +7,7 @@ import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -102,14 +103,18 @@ public class FinancialIncomeThresholdSupport {
           "startDate",
           LocalDate.of(today.getYear() - 1, 1, 1).atStartOfDay(zone).toInstant().toString());
       params.add("endDate", today.plusDays(1).atStartOfDay(zone).toInstant().toString());
-      FinancialIncomeThresholdView view =
-          compute(
-              dividendClient.findDividends(params),
-              deferredAccountIds,
-              today,
-              zone,
-              loadHeldTaxableItemsQuietly(userId, deferredAccountIds));
-      return applyJudgementQuietly(view, userId, today.getYear());
+      List<DividendResponse> dividends = dividendClient.findDividends(params);
+      Set<UUID> held = loadHeldTaxableItemsQuietly(userId, deferredAccountIds);
+      DividendTaxReport thisYear = loadReportQuietly(userId, today.getYear());
+      DividendTaxReport lastYear = loadReportQuietly(userId, today.getYear() - 1);
+      Set<UUID> highDividendItems = highDividendItems(thisYear, lastYear);
+      return applyJudgement(
+          compute(dividends, deferredAccountIds, today, zone, held),
+          highDividendItems.isEmpty()
+              ? null
+              : compute(dividends, deferredAccountIds, today, zone, held, highDividendItems),
+          thisYear,
+          lastYear);
     } catch (RuntimeException ex) {
       log.warn("금융소득 종합과세 기준 계산용 배당 조회 실패: userId={}", userId, ex);
       return null;
@@ -143,27 +148,48 @@ public class FinancialIncomeThresholdSupport {
     }
   }
 
-  /**
-   * 지금까지 합 · 작년 합을 종소세 신고 자료의 판정 금액으로 바꾼다(2026-11-28) - 신고 자료 화면과 같은 수를 보이려고. 신고 자료를 못 읽으면 직접 더한 값을
-   * 그대로 둔다. 연말 예상(더 받을 몫)은 직접 센 값 그대로다.
-   */
-  FinancialIncomeThresholdView applyJudgementQuietly(
-      FinancialIncomeThresholdView view, UUID userId, int year) {
-    if (view == null || dividendTaxReportClient == null) {
-      return view;
+  private DividendTaxReport loadReportQuietly(UUID userId, int year) {
+    if (dividendTaxReportClient == null) {
+      return null;
     }
     try {
-      DividendTaxReport thisYear = dividendTaxReportClient.report(userId, year);
-      DividendTaxReport lastYear = dividendTaxReportClient.report(userId, year - 1);
-      return applyJudgement(view, thisYear, lastYear);
+      return dividendTaxReportClient.report(userId, year);
     } catch (RuntimeException ex) {
-      log.warn("종소세 신고 자료 조회 실패 - 직접 더한 합을 쓴다: userId={}", userId, ex);
-      return view;
+      log.warn("종소세 신고 자료 조회 실패 - 직접 더한 합을 쓴다: userId={}, year={}", userId, year, ex);
+      return null;
     }
   }
 
+  /** 고배당기업 배당을 준 종목. 올해 아직 받은 것이 없을 때(연초)를 위해 작년 자료도 본다. 분리과세 규칙이 없는 해면 비운다. */
+  static Set<UUID> highDividendItems(DividendTaxReport thisYear, DividendTaxReport lastYear) {
+    if (thisYear == null || !thisYear.highDividendRule()) {
+      return Set.of();
+    }
+    Set<UUID> items = new HashSet<>();
+    for (DividendTaxReport report : Arrays.asList(thisYear, lastYear)) {
+      if (report != null && report.rows() != null) {
+        report.rows().stream()
+            .filter(row -> "HIGH_DIVIDEND".equals(row.category()) && row.stockItemId() != null)
+            .forEach(row -> items.add(row.stockItemId()));
+      }
+    }
+    return items;
+  }
+
+  /**
+   * 지금까지 합 · 작년 합을 종소세 신고 자료의 판정 금액으로 바꾼다(2026-11-28) - 신고 자료 화면과 같은 수를 보이려고. 신고 자료를 못 읽으면 직접 더한 값을
+   * 그대로 둔다.
+   *
+   * <p>더 받을 예상도 같은 기준이어야 더할 수 있다(2026-12-24): 분리과세 신청 기준이면 고배당기업 종목을 뺀 예상을 쓴다. 아직 신청 기준이 아니면 신청했을
+   * 때의 연말 예상을 따로 싣는다.
+   *
+   * @param separated 고배당기업 종목을 뺀 예상. 그런 종목이 없으면 null
+   */
   static FinancialIncomeThresholdView applyJudgement(
-      FinancialIncomeThresholdView view, DividendTaxReport thisYear, DividendTaxReport lastYear) {
+      FinancialIncomeThresholdView view,
+      FinancialIncomeThresholdView separated,
+      DividendTaxReport thisYear,
+      DividendTaxReport lastYear) {
     if (thisYear == null || thisYear.chosen() == null) {
       return view;
     }
@@ -171,11 +197,20 @@ public class FinancialIncomeThresholdSupport {
         lastYear != null && lastYear.chosen() != null
             ? lastYear.chosen().financialIncome()
             : view.lastYearTaxable();
-    return view.withJudgement(
-        thisYear.chosen().financialIncome(),
-        thisYear.unknownTaxableCount(),
-        last,
-        thisYear.chosen() == thisYear.withSeparation());
+    boolean separation = thisYear.chosen() == thisYear.withSeparation();
+    BigDecimal projectedIfSeparated = null;
+    if (!separation && separated != null) {
+      DividendTaxReport.Scenario scenario =
+          thisYear.withSeparation() != null ? thisYear.withSeparation() : thisYear.chosen();
+      projectedIfSeparated = scenario.financialIncome().add(separated.projectedRest());
+    }
+    return (separation && separated != null ? separated : view)
+        .withJudgement(
+            thisYear.chosen().financialIncome(),
+            thisYear.unknownTaxableCount(),
+            last,
+            separation,
+            projectedIfSeparated);
   }
 
   /** 보유 종목을 모를 때(시험 · 조회 실패) - 아무 종목도 빼지 않는다. */
@@ -199,6 +234,19 @@ public class FinancialIncomeThresholdSupport {
       LocalDate today,
       ZoneId zone,
       Set<UUID> heldTaxableItems) {
+    return compute(dividends, deferredAccountIds, today, zone, heldTaxableItems, Set.of());
+  }
+
+  /**
+   * @param excludedFromRest 더 받을 예상에서 뺄 종목(분리과세를 신청할 고배당기업)
+   */
+  static FinancialIncomeThresholdView compute(
+      List<DividendResponse> dividends,
+      Set<UUID> deferredAccountIds,
+      LocalDate today,
+      ZoneId zone,
+      Set<UUID> heldTaxableItems,
+      Set<UUID> excludedFromRest) {
     int year = today.getYear();
     LocalDate recentStart = today.minusDays(RECENT_WINDOW_DAYS - 1L);
     BigDecimal ytd = BigDecimal.ZERO;
@@ -206,6 +254,7 @@ public class FinancialIncomeThresholdSupport {
     long unknown = 0;
     // 종목 -> 지급일 -> 그날 과세표준 합(한 종목이 한 날 여러 줄일 수 있다 - 계좌 · 매수 묶음). 연말 예상을 종목마다 나눠 세려고 모은다.
     Map<UUID, TreeMap<LocalDate, BigDecimal>> payDaysByItem = new HashMap<>();
+    Map<UUID, Map<LocalDate, Integer>> quantitiesByItem = new HashMap<>();
     if (dividends != null) {
       for (DividendResponse dividend : dividends) {
         if (dividend == null || dividend.payDate() == null) {
@@ -232,6 +281,9 @@ public class FinancialIncomeThresholdSupport {
           payDaysByItem
               .computeIfAbsent(dividend.stockItemId(), key -> new TreeMap<>())
               .merge(payDay, taxable, BigDecimal::add);
+          quantitiesByItem
+              .computeIfAbsent(dividend.stockItemId(), key -> new HashMap<>())
+              .merge(payDay, dividend.quantity() == null ? 0 : dividend.quantity(), Integer::sum);
         }
       }
     }
@@ -242,7 +294,8 @@ public class FinancialIncomeThresholdSupport {
     int periodicCount = 0;
     for (Map.Entry<UUID, TreeMap<LocalDate, BigDecimal>> item : payDaysByItem.entrySet()) {
       // 과세 계좌에서 판 종목은 앞으로 안 나온다(보유를 모르면 빼지 않는다).
-      if (heldTaxableItems != null && !heldTaxableItems.contains(item.getKey())) {
+      if ((heldTaxableItems != null && !heldTaxableItems.contains(item.getKey()))
+          || excludedFromRest.contains(item.getKey())) {
         continue;
       }
       TreeMap<LocalDate, BigDecimal> payDays = item.getValue();
@@ -263,14 +316,25 @@ public class FinancialIncomeThresholdSupport {
         }
         continue;
       }
-      // 분기 · 연 배당: 작년 이맘때 ~ 12 월 31 일에 받은 횟수 x 가장 최근 1 회 금액(수량이 바뀐 것을 따른다).
-      Map.Entry<LocalDate, BigDecimal> latest = payDays.lastEntry();
+      // 분기 · 연 배당: 작년 같은 차례에 받은 금액을 요즘 수량으로 바꿔 더한다. 가장 최근 1 회 금액을 횟수만큼 곱하면 평소보다 큰 결산 · 특별배당이
+      // 남은 차례마다 들어간다(2026-12-24: 새해 첫날 예상이 기준의 다섯 배로 나왔다).
       // 12 월 31 일엔 늦는 차례도 올해 안에 더 들어올 날이 없다(검토 2026-10-20: "더 받을 예상 0" 아래 "분기 1 회 = X" 가 함께 나왔다).
-      int times =
-          today.equals(LocalDate.of(year, 12, 31)) ? 0 : pendingCyclesThisYear(payDays, today);
-      if (times > 0) {
-        periodicRest = periodicRest.add(latest.getValue().multiply(BigDecimal.valueOf(times)));
-        periodicCount += times;
+      if (today.equals(LocalDate.of(year, 12, 31))) {
+        continue;
+      }
+      Map<LocalDate, Integer> quantities = quantitiesByItem.get(item.getKey());
+      int latestQuantity = quantities.get(payDays.lastKey());
+      for (LocalDate cycle : pendingCyclesThisYear(payDays, today)) {
+        BigDecimal amount = payDays.get(cycle);
+        int quantity = quantities.get(cycle);
+        if (quantity > 0 && latestQuantity > 0) {
+          amount =
+              amount
+                  .multiply(BigDecimal.valueOf(latestQuantity))
+                  .divide(BigDecimal.valueOf(quantity), 0, RoundingMode.HALF_UP);
+        }
+        periodicRest = periodicRest.add(amount);
+        periodicCount++;
       }
     }
     long remainingDays = ChronoUnit.DAYS.between(today, LocalDate.of(year, 12, 31));
@@ -287,7 +351,8 @@ public class FinancialIncomeThresholdSupport {
         remainingDays,
         periodicRest.setScale(0, RoundingMode.HALF_UP),
         periodicCount,
-        false);
+        false,
+        null);
   }
 
   /** 달마다 나오는 종목이 올해 더 줄 횟수. 이번 달에 아직 안 들어왔으면 이번 달도 센다(12 월 31 일은 더 들어올 날이 없다). */
@@ -303,8 +368,8 @@ public class FinancialIncomeThresholdSupport {
   static final int CYCLE_MATCH_DAYS = 20;
 
   /**
-   * 분기 · 연 배당 종목이 올해 남은 기간에 더 받을 횟수. 작년 지급일 L 마다 올해 같은 차례(L + 1 년 앞뒤 {@value #CYCLE_MATCH_DAYS} 일)를
-   * 본다:
+   * 분기 · 연 배당 종목이 올해 남은 기간에 더 받을 차례(작년 지급일로 돌려준다). 작년 지급일 L 마다 올해 같은 차례(L + 1 년 앞뒤 {@value
+   * #CYCLE_MATCH_DAYS} 일)를 본다:
    *
    * <ul>
    *   <li>그 차례를 올해 이미 받았으면(오늘까지 짝이 있으면) 세지 않는다 - 지금까지 합에 이미 들어 있다(2026-10-20 검토: 작년 11-20 · 올해
@@ -313,9 +378,10 @@ public class FinancialIncomeThresholdSupport {
    *       아직 올 것으로 본다.
    * </ul>
    */
-  static int pendingCyclesThisYear(TreeMap<LocalDate, BigDecimal> payDays, LocalDate today) {
+  static List<LocalDate> pendingCyclesThisYear(
+      TreeMap<LocalDate, BigDecimal> payDays, LocalDate today) {
     int year = today.getYear();
-    int times = 0;
+    List<LocalDate> pending = new ArrayList<>();
     for (LocalDate last :
         payDays
             .subMap(
@@ -332,10 +398,10 @@ public class FinancialIncomeThresholdSupport {
       boolean paidThisYear =
           !matchFrom.isAfter(matchTo) && !payDays.subMap(matchFrom, true, matchTo, true).isEmpty();
       if (!paidThisYear && due.getYear() == year) {
-        times++;
+        pending.add(last);
       }
     }
-    return times;
+    return pending;
   }
 
   /** 지급 간격(이웃한 지급일 사이 날 수)의 중앙값이 {@value #MONTHLY_MEDIAN_GAP_DAYS} 일 이하면 달마다 나오는 종목. 한 번뿐이면 아니다. */

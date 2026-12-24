@@ -28,7 +28,7 @@
 			<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 				<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.financial.income.rest")}</dt>
 				<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-financial-income-rest>${restText}</dd>
-				<%-- 종목마다 나눠 센다(2026-10-20 검토): 달마다 나오는 종목은 최근 흐름, 분기 · 연 배당은 작년 이맘때 횟수 x 최근 금액. --%>
+				<%-- 종목마다 나눠 센다(2026-10-20 검토): 달마다 나오는 종목은 최근 흐름, 분기 · 연 배당은 작년 같은 차례의 금액을 요즘 수량으로. --%>
 				<dd class="mt-0.5 text-2xs text-base-content/60 wrap-anywhere" data-financial-income-rest-basis>${view.monthlyCount() == 0 ? MessageUtil.getMessage("stock.dividend.financial.income.rest.basis.none") : StockViewSupport.msg("stock.dividend.financial.income.rest.basis", view.monthlyCount(), String.valueOf(view.recentWindowDays()), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.monthlyRest())))}</dd>
 				@if(view.periodicCount() > 0)
 					<dd class="text-2xs text-base-content/60 wrap-anywhere" data-financial-income-rest-periodic>${StockViewSupport.msg("stock.dividend.financial.income.rest.periodic", view.periodicCount(), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.periodicRest())))}</dd>
@@ -38,6 +38,9 @@
 				<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.financial.income.projected")}</dt>
 				<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-financial-income-projected>${projectedText}</dd>
 				<dd class="mt-0.5 text-2xs text-base-content/60" data-financial-income-projected-pct>${StockViewSupport.msg("stock.dividend.financial.income.pct.of.threshold", view.projectedPct().toPlainString())}</dd>
+				@if(view.projectedToExceed() && view.projectedIfSeparated() != null)
+					<dd class="text-2xs text-base-content/60 wrap-anywhere" data-financial-income-if-separated>${StockViewSupport.msg("stock.dividend.financial.income.if.separated", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.projectedIfSeparated())))}</dd>
+				@endif
 			</div>
 		</dl>
 

@@ -101,7 +101,8 @@ class SummaryFinancialIncomeTest {
             72,
             BigDecimal.ZERO,
             0,
-            false);
+            false,
+            null);
     String expected =
         java.text.MessageFormat.format(
             MessageUtil.getMessage("stock.summary.financial.income.pct"), "40.9");

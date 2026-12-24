@@ -10,6 +10,14 @@
 @param List<StockAnalysisClient.RateRow> rows
 @param String label
 @param Function<BigDecimal, String> rate
+@param boolean folded = false
+
+!{
+	// 채점이 몇 건뿐인 줄이 많으면(버전별 표는 24 줄 중 18 줄) 견줄 줄이 묻힌다 - 아래에 접어 둔다.
+	List<StockAnalysisClient.RateRow> few = rows == null || folded ? List.of() : rows.stream().filter(r -> r.graded() < 20).toList();
+	boolean fold = few.size() >= 3 && few.size() < rows.size();
+	List<StockAnalysisClient.RateRow> shown = fold ? rows.stream().filter(r -> r.graded() >= 20).toList() : rows;
+}
 
 @if(rows == null || rows.isEmpty())
 	<p class="text-sm opacity-70">${MessageUtil.getMessage("stock.analysis.empty")}</p>
@@ -28,7 +36,7 @@
 				<th scope="col" class="text-right">${MessageUtil.getMessage("stock.analysis.col.majority")}</th>
 			</tr></thead>
 			<tbody>
-				@for(var r : rows)
+				@for(var r : shown)
 					<%-- 표본이 적으면 흐리게: 적중률이 우연에 크게 흔들린다. --%>
 					<tr class="${r.graded() < 20 ? "text-base-content/60" : null}">
 						<td class="${r.group().contains(" ") ? null : "whitespace-nowrap"}">${r.group()}</td>
@@ -48,5 +56,13 @@
 			</tbody>
 		</table>
 	</div>
-	<p class="mt-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.analysis.rate.note")}</p>
+	@if(fold)
+		<details class="mt-2" data-rate-few>
+			<summary class="cursor-pointer py-1 text-sm text-base-content/70">${StockViewSupport.msg("stock.analysis.rate.few", few.size())}</summary>
+			@template.stock.htmx.fragments.components.rateTable(rows = few, label = label, rate = rate, folded = true)
+		</details>
+	@endif
+	@if(!folded)
+		<p class="mt-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.analysis.rate.note")}</p>
+	@endif
 @endif

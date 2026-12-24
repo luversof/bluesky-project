@@ -60,4 +60,29 @@ class RateTableToneRenderTest {
         .contains("<tr class=\"text-base-content/60\">")
         .doesNotContain("text-profit");
   }
+
+  @Test
+  void manyFewSampleRowsAreFoldedBelowTheTable() {
+    BigDecimal pct = new BigDecimal("50.0");
+    java.util.function.BiFunction<String, Integer, RateRow> row =
+        (group, graded) -> new RateRow(group, 1, graded, pct, pct, pct, pct, pct, 0);
+    Function<BigDecimal, String> rate = String::valueOf;
+    StringOutput output = new StringOutput();
+    TemplateEngine.createPrecompiled(ContentType.Html)
+        .render(
+            "stock/htmx/fragments/components/rateTable.jte",
+            Map.of(
+                "rows",
+                List.of(
+                    row.apply("a", 1), row.apply("big", 60), row.apply("b", 2), row.apply("c", 3)),
+                "label",
+                "l",
+                "rate",
+                rate),
+            output);
+    String[] parts = output.toString().split("data-rate-few");
+    assertThat(parts).hasSize(2);
+    assertThat(parts[0]).contains(">big<").doesNotContain(">a<");
+    assertThat(parts[1]).contains(">a<", ">b<", ">c<").doesNotContain(">big<");
+  }
 }

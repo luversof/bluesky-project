@@ -21,7 +21,7 @@ import net.luversof.web.gate.stock.util.StockAmountUtil;
  *   <li><b>달마다 나오는 종목</b>(지급 간격 중앙값 45 일 이하): 종목마다 최근 {@code recentWindowDays} 일의 한 달 평균 &times; 올해
  *       남은 지급 횟수. 하루 평균 &times; 남은 날로 세면 12 월분을 다 받은 뒤에도 며칠 치가 붙어, 같은 화면의 "이번 달 남은 예정 0 원" 과
  *       어긋났다(2026-12-24). 그만둔 종목은 최근 합이 0 이라 저절로 빠진다.
- *   <li><b>분기 · 연 배당 종목</b>: 작년 오늘 뒤 ~ 12 월 31 일에 받은 횟수 &times; 가장 최근 1 회 금액(보유 수량이 바뀐 것을 따른다).
+ *   <li><b>분기 · 연 배당 종목</b>: 작년 오늘 뒤 ~ 12 월 31 일의 차례마다 그때 받은 금액을 요즘 수량으로 바꿔 더한다.
  * </ul>
  *
  * <p>둘 다 과세 계좌에 지금 들고 있는 종목만 센다(판 종목은 앞으로 안 나온다). 보유를 못 읽으면 빼지 않는다.
@@ -38,7 +38,8 @@ import net.luversof.web.gate.stock.util.StockAmountUtil;
  * @param remainingDays 오늘 다음 날부터 12 월 31 일까지 남은 날
  * @param periodicRest 분기 · 연 배당 종목의 올해 남은 예상(원)
  * @param periodicCount 그 예상에 든 지급 횟수(작년 같은 때 기준)
- * @param separationApplied 지금까지 합이 고배당 분리과세 신청 기준이다(신청이 유리할 때)
+ * @param separationApplied 지금까지 합과 예상이 고배당 분리과세 신청 기준이다(신청이 유리할 때)
+ * @param projectedIfSeparated 아직 신청 기준이 아닐 때, 분리과세를 신청했다면의 연말 예상. 고배당기업 종목이 없으면 null
  */
 public record FinancialIncomeThresholdView(
     int year,
@@ -53,14 +54,19 @@ public record FinancialIncomeThresholdView(
     long remainingDays,
     BigDecimal periodicRest,
     int periodicCount,
-    boolean separationApplied) {
+    boolean separationApplied,
+    BigDecimal projectedIfSeparated) {
 
   /**
    * 지금까지 합 · 빈 과세금액 수 · 작년 합을 종소세 신고 자료(api-stock)의 판정 금액으로 바꾼 사본(2026-11-28). 판정 금액은 신고 자료 화면과 같은
    * 수다 - 앱 밖 금융소득을 넣었으면 그것까지, 고배당 분리과세가 유리하면 그 기준.
    */
   public FinancialIncomeThresholdView withJudgement(
-      BigDecimal ytd, long unknown, BigDecimal lastYear, boolean separation) {
+      BigDecimal ytd,
+      long unknown,
+      BigDecimal lastYear,
+      boolean separation,
+      BigDecimal projectedIfSeparated) {
     return new FinancialIncomeThresholdView(
         year,
         asOf,
@@ -74,7 +80,8 @@ public record FinancialIncomeThresholdView(
         remainingDays,
         periodicRest,
         periodicCount,
-        separation);
+        separation,
+        projectedIfSeparated);
   }
 
   /** 금융소득 종합과세 기준 금액(이자 · 배당 합 2,000 만 원 초과분이 다른 소득과 합산된다). */

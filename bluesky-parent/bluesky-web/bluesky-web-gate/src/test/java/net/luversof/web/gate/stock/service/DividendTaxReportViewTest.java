@@ -74,7 +74,8 @@ class DividendTaxReportViewTest {
         33,
         BigDecimal.ZERO,
         0,
-        false);
+        false,
+        null);
   }
 
   @Test
@@ -82,6 +83,7 @@ class DividendTaxReportViewTest {
     FinancialIncomeThresholdView result =
         FinancialIncomeThresholdSupport.applyJudgement(
             view(),
+            null,
             report("WITH", scenario("30000000"), scenario("12000000")),
             report("WITHOUT", scenario("9000000"), null));
 
@@ -89,6 +91,43 @@ class DividendTaxReportViewTest {
     assertThat(result.lastYearTaxable()).isEqualByComparingTo("9000000");
     assertThat(result.unknownTaxableCount()).isEqualTo(2);
     assertThat(result.separationApplied()).isTrue();
+  }
+
+  /** 지금까지는 분리과세 신청 기준인데 더 받을 예상에는 고배당기업 배당이 들어 있어 더할 수 없는 두 수였다(2026-12-24). */
+  @Test
+  void 더_받을_예상도_지금까지와_같은_기준이다() {
+    FinancialIncomeThresholdView all = rest("21000000");
+    FinancialIncomeThresholdView separated = rest("1000000");
+
+    FinancialIncomeThresholdView applied =
+        FinancialIncomeThresholdSupport.applyJudgement(
+            all, separated, report("WITH", scenario("30000000"), scenario("12000000")), null);
+    assertThat(applied.projectedYearEnd()).isEqualByComparingTo("13000000");
+    assertThat(applied.projectedIfSeparated()).isNull();
+
+    FinancialIncomeThresholdView notYet =
+        FinancialIncomeThresholdSupport.applyJudgement(
+            all, separated, report("NONE_NEEDED", scenario("3000000"), scenario("500000")), null);
+    assertThat(notYet.projectedYearEnd()).isEqualByComparingTo("24000000");
+    assertThat(notYet.projectedIfSeparated()).isEqualByComparingTo("1500000");
+  }
+
+  private static FinancialIncomeThresholdView rest(String periodicRest) {
+    return new FinancialIncomeThresholdView(
+        2026,
+        TODAY,
+        BigDecimal.ZERO,
+        0,
+        BigDecimal.ZERO,
+        FinancialIncomeThresholdView.THRESHOLD,
+        90,
+        BigDecimal.ZERO,
+        0,
+        33,
+        new BigDecimal(periodicRest),
+        1,
+        false,
+        null);
   }
 
   @Test
@@ -164,7 +203,7 @@ class DividendTaxReportViewTest {
   @Test
   void 신고_자료가_없으면_직접_더한_값을_그대로_둔다() {
     FinancialIncomeThresholdView result =
-        FinancialIncomeThresholdSupport.applyJudgement(view(), null, null);
+        FinancialIncomeThresholdSupport.applyJudgement(view(), null, null, null);
 
     assertThat(result.ytdTaxable()).isEqualByComparingTo("100");
     assertThat(result.separationApplied()).isFalse();
@@ -174,7 +213,7 @@ class DividendTaxReportViewTest {
   void 신청_안_함이면_신청_안_함_기준이고_작년_자료가_없으면_작년_값을_둔다() {
     FinancialIncomeThresholdView result =
         FinancialIncomeThresholdSupport.applyJudgement(
-            view(), report("WITHOUT", scenario("25000000"), scenario("10000000")), null);
+            view(), null, report("WITHOUT", scenario("25000000"), scenario("10000000")), null);
 
     assertThat(result.ytdTaxable()).isEqualByComparingTo("25000000");
     assertThat(result.lastYearTaxable()).isEqualByComparingTo("200");

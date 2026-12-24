@@ -30,7 +30,7 @@ class FinancialIncomeThresholdCyclesTest {
     assertThat(
             FinancialIncomeThresholdSupport.pendingCyclesThisYear(
                 payDays, LocalDate.parse("2026-10-22")))
-        .isEqualTo(2);
+        .hasSize(2);
   }
 
   @Test
@@ -42,7 +42,7 @@ class FinancialIncomeThresholdCyclesTest {
             FinancialIncomeThresholdSupport.pendingCyclesThisYear(
                 payDays, LocalDate.parse("2026-11-25")))
         .as("11 월 차례는 받았고 12 월 차례만 남았다")
-        .isEqualTo(1);
+        .hasSize(1);
   }
 
   @Test
@@ -53,22 +53,22 @@ class FinancialIncomeThresholdCyclesTest {
             FinancialIncomeThresholdSupport.pendingCyclesThisYear(
                 payDays, LocalDate.parse("2026-12-05")))
         .as("예정일 + 15 일 - 아직 창 안")
-        .isEqualTo(1);
+        .hasSize(1);
     assertThat(
             FinancialIncomeThresholdSupport.pendingCyclesThisYear(
                 payDays, LocalDate.parse("2026-12-09")))
         .as("예정일 + 19 일 - 창 안 마지막 날")
-        .isEqualTo(1);
+        .hasSize(1);
     assertThat(
             FinancialIncomeThresholdSupport.pendingCyclesThisYear(
                 payDays, LocalDate.parse("2026-12-10")))
         .as("예정일 + 20 일 - 창의 아래 끝은 들지 않는다")
-        .isZero();
+        .isEmpty();
     assertThat(
             FinancialIncomeThresholdSupport.pendingCyclesThisYear(
                 payDays, LocalDate.parse("2026-12-15")))
         .as("예정일 + 25 일 - 작년 지급일이 보는 창(오늘 - 1 년 - 20 일 보다 뒤) 밖이라 세지 않는다")
-        .isZero();
+        .isEmpty();
   }
 
   @Test
