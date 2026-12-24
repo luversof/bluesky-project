@@ -876,6 +876,45 @@ class BookkeepingScreenTest {
   }
 
   @Test
+  void contentComesBeforeCategoryInBothEntryForms() {
+    var html = render("bookkeeping/month.jte", Map.of("page", new Month().build()));
+    assertThat(html.indexOf("name=\"content\""))
+        .isPositive()
+        .isLessThan(html.indexOf("name=\"expenseCategoryId\""));
+    assertThat(html).contains("last\\-category");
+    var lunch =
+        entry(
+            EntryType.EXPENSE,
+            LocalDate.of(2026, 11, 3),
+            "9000",
+            null,
+            CASH.id(),
+            null,
+            FOOD.id(),
+            "점심");
+    var modal =
+        render(
+            "bookkeeping/month.jte",
+            Map.of("page", new Month().entries(lunch).form(EntryForm.of(lunch)).build()));
+    modal = modal.substring(modal.indexOf("bk-entry-title"));
+    assertThat(modal.indexOf("name=\"content\""))
+        .isPositive()
+        .isLessThan(modal.indexOf("name=\"expenseCategoryId\""));
+  }
+
+  @Test
+  void lastCategoryIsTheLatestOfTheSameType() {
+    var day = LocalDate.of(2026, 11, 3);
+    var refund = entry(EntryType.INCOME, day, "1", null, CASH.id(), null, UUID.randomUUID(), "점심");
+    var coffee = entry(EntryType.EXPENSE, day, "1", null, CASH.id(), null, COFFEE.id(), "점심");
+    var food = entry(EntryType.EXPENSE, day, "1", null, CASH.id(), null, FOOD.id(), "점심");
+    var latestFirst = List.of(refund, coffee, food);
+    assertThat(BookkeepingViewController.lastCategory(latestFirst, EntryType.EXPENSE))
+        .isEqualTo(COFFEE.id());
+    assertThat(BookkeepingViewController.lastCategory(List.of(refund), EntryType.EXPENSE)).isNull();
+  }
+
+  @Test
   void editModalCopiesTheEntryAsNew() {
     var lunch =
         entry(

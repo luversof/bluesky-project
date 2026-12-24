@@ -638,6 +638,22 @@ public class BookkeepingStatsViewController {
             period,
             compared,
             monthBudgets == null ? null : monthBudgets.times(budgetMonths(period, current)));
+    var contentRows =
+        loader.contents(
+            bookId,
+            userId,
+            book,
+            previous == null ? period.start() : previous.start(),
+            period.end(),
+            data.currency(),
+            assetFilter,
+            query);
+    var shops =
+        contentRows == null
+            ? List.<StatsClient.MonthContentTotal>of()
+            : byCategory(contentRows, StatsClient.MonthContentTotal::categoryId, cats, categories);
+    var contents = new java.util.HashMap<String, StatsView.ContentView>();
+    putContents(contents, "", shops, period, compared);
     var columns = new ArrayList<Column>();
     columns.add(
         new Column(
@@ -678,17 +694,8 @@ public class BookkeepingStatsViewController {
                   : label,
               compareLabel,
               kindViews(picked, categories, display, slice, prior, monthBudgets)));
+      putContents(contents, r.label(), shops, slice, prior);
     }
-    var contents =
-        loader.contents(
-            bookId,
-            userId,
-            book,
-            period.start(),
-            period.end(),
-            data.currency(),
-            assetFilter,
-            query);
     // 환율 없음(missing)이 요약 위 배지에 들어가도록 화면을 만들기 전에 받는다
     var spending =
         !yearMode && unconditioned
@@ -727,7 +734,7 @@ public class BookkeepingStatsViewController {
             List.copyOf(columns),
             selected,
             currencyTotals(data.currencies(), data.all(), cats, categories, period),
-            contentViews(contents, cats, categories, columns, period, yearMode)));
+            contents));
     return "bookkeeping/stats";
   }
 
@@ -784,6 +791,19 @@ public class BookkeepingStatsViewController {
     return byCategory(rows, MonthCategoryTotal::categoryId, categoryIds, categories);
   }
 
+  /** 칸(기간 전체 · 달 · 해) 하나의 내용별 지출. 지출이 없는 칸은 싣지 않는다. */
+  private static void putContents(
+      Map<String, StatsView.ContentView> contents,
+      String key,
+      List<StatsClient.MonthContentTotal> rows,
+      Period slice,
+      Period prior) {
+    var view = StatsView.contents(rows, slice, prior, CONTENT_TOP);
+    if (!view.top().isEmpty()) {
+      contents.put(key, view);
+    }
+  }
+
   /** 고른 분류(대분류면 그 소분류까지)의 행만. 고르지 않았으면 전부. */
   private static <T> List<T> byCategory(
       List<T> rows,
@@ -798,37 +818,6 @@ public class BookkeepingStatsViewController {
         .filter(c -> c.parentId() != null && categoryIds.contains(c.parentId()))
         .forEach(c -> picked.add(c.id()));
     return rows.stream().filter(r -> picked.contains(categoryOf.apply(r))).toList();
-  }
-
-  /** 칸(기간 전체 · 달 · 해)마다 내용별 지출 한 벌. 지출이 없는 칸은 뺀다. */
-  private static Map<String, StatsView.ContentView> contentViews(
-      List<StatsClient.MonthContentTotal> rows,
-      List<UUID> categoryIds,
-      List<Category> categories,
-      List<Column> columns,
-      Period period,
-      boolean yearMode) {
-    if (rows == null) {
-      return Map.of();
-    }
-    var picked =
-        byCategory(rows, StatsClient.MonthContentTotal::categoryId, categoryIds, categories);
-    var out = new java.util.HashMap<String, StatsView.ContentView>();
-    for (var c : columns) {
-      Period slice = period;
-      if (!c.key().isEmpty()) {
-        var first =
-            yearMode ? YearMonth.of(Integer.parseInt(c.key()), 1) : YearMonth.parse(c.key());
-        slice =
-            new Period(
-                Period.CUSTOM, first, yearMode ? first.plusMonths(11) : first, Period.Unit.MONTH);
-      }
-      var view = StatsView.contents(picked, slice, CONTENT_TOP);
-      if (!view.top().isEmpty()) {
-        out.put(c.key(), view);
-      }
-    }
-    return out;
   }
 
   /** 자산 현황. 월말 = 고른 해의 1월 ~ 12월(이번 달까지), 연말 = 첫 내역의 해 ~ 올해(올해 칸은 이번 달 끝). 자산 필터가 있으면 그 자산만 센다. */

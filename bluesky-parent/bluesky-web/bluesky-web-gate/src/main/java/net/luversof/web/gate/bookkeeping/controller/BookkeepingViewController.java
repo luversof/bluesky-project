@@ -1135,6 +1135,44 @@ public class BookkeepingViewController {
     }
   }
 
+  /** 같은 내용의 가장 최근 내역의 분류. 없거나 실패하면 null - 입력은 그대로 된다. */
+  public record LastCategory(UUID categoryId) {}
+
+  /** 내용을 적으면 분류를 저절로 고르는 데 쓴다(categoryFill.jte). */
+  @GetMapping(value = "/{bookId}/last-category", produces = MediaType.APPLICATION_JSON_VALUE)
+  @org.springframework.web.bind.annotation.ResponseBody
+  public LastCategory lastCategory(
+      @PathVariable UUID bookId, @RequestParam EntryType type, @RequestParam String content) {
+    if (StockViewSupport.isNotAuthenticated() || content.isBlank()) {
+      return new LastCategory(null);
+    }
+    try {
+      return new LastCategory(
+          lastCategory(
+              entryClient.search(
+                  bookId,
+                  UserUtil.requireUserId(),
+                  null,
+                  null,
+                  '"' + content.strip() + '"',
+                  null,
+                  null),
+              type));
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping last category unavailable", e);
+      return new LastCategory(null);
+    }
+  }
+
+  /** 최근 순으로 받은 내역에서 그 종류의 첫 분류. */
+  public static UUID lastCategory(List<Entry> latestFirst, EntryType type) {
+    return latestFirst.stream()
+        .filter(e -> e.type() == type && e.categoryId() != null)
+        .map(Entry::categoryId)
+        .findFirst()
+        .orElse(null);
+  }
+
   /**
    * 할부는 신용카드 지출에만 둔다. 입력 창은 다른 자산을 고르면 할부 칸을 숨길 뿐이라(JS 없음), 신용카드로 할부를 고른 뒤 자산을 바꾸면 숨은 값이 그대로 넘어온다.
    * 자산을 못 불러오면 받은 값을 그대로 둔다.
