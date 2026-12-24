@@ -49,6 +49,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.FavoriteCom
 import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient.FxRateCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.MemberClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Recurring;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.RecurringCommand;
@@ -144,6 +145,7 @@ public class BookkeepingSettingsViewController {
   private final FxRateClient fxRateClient;
   private final StatsClient statsClient;
   private final BoardUserInfoService userInfoService;
+  private final MmbakClient mmbakClient;
 
   public BookkeepingSettingsViewController(
       BookClient bookClient,
@@ -156,7 +158,8 @@ public class BookkeepingSettingsViewController {
       EntryClient entryClient,
       FxRateClient fxRateClient,
       StatsClient statsClient,
-      BoardUserInfoService userInfoService) {
+      BoardUserInfoService userInfoService,
+      MmbakClient mmbakClient) {
     this.bookClient = bookClient;
     this.memberClient = memberClient;
     this.assetClient = assetClient;
@@ -168,6 +171,7 @@ public class BookkeepingSettingsViewController {
     this.fxRateClient = fxRateClient;
     this.statsClient = statsClient;
     this.userInfoService = userInfoService;
+    this.mmbakClient = mmbakClient;
   }
 
   @GetMapping({"", "/{tab}"})
@@ -778,6 +782,7 @@ public class BookkeepingSettingsViewController {
     if ("categories".equals(tab)) {
       var counts = entryCountsOrNull(bookId, userId);
       model.addAttribute("entryCounts", counts);
+      model.addAttribute("synced", editRow != null && mmbakClient.synced(bookId, userId));
       model.addAttribute("unusedCategories", unusedCategories(bookId, userId, categories, counts));
     }
     if (plan) {

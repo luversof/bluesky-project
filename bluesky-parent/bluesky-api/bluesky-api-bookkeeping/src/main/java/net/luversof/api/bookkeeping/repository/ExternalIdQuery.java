@@ -66,6 +66,17 @@ public class ExternalIdQuery {
     return result;
   }
 
+  /** 동기화로 들어온 내역이 하나라도 있나. */
+  public boolean hasImportedEntries(UUID bookId) {
+    return jdbcClient
+        .sql(
+            "SELECT EXISTS(SELECT 1 FROM \"Entry\""
+                + " WHERE \"book_id\" = :bookId AND \"externalId\" IS NOT NULL)")
+        .param("bookId", bookId)
+        .query(Boolean.class)
+        .single();
+  }
+
   public void setExternalId(Table table, UUID id, String externalId) {
     jdbcClient
         .sql("UPDATE " + table.sql + " SET \"externalId\" = :externalId WHERE \"id\" = :id")

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;
 
@@ -49,6 +50,23 @@ public interface MmbakClient {
       Integer installmentMonths) {}
 
   record DayChange(int from, int to) {}
+
+  record SyncStatus(boolean synced) {}
+
+  /** 동기화로 들어온 내역이 있나. */
+  @GetExchange
+  SyncStatus status(@PathVariable UUID bookId, @RequestParam UUID userId);
+
+  /** 안내용 - 못 불러오면 false(안내만 빠진다). */
+  default boolean synced(UUID bookId, UUID userId) {
+    try {
+      return status(bookId, userId).synced();
+    } catch (RuntimeException e) {
+      org.slf4j.LoggerFactory.getLogger(MmbakClient.class)
+          .warn("bookkeeping sync status unavailable", e);
+      return false;
+    }
+  }
 
   @PostExchange(contentType = MediaType.MULTIPART_FORM_DATA_VALUE)
   MmbakImportResult importMmbak(

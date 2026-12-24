@@ -233,6 +233,19 @@ class BookkeepingSettingsScreenTest {
     assertThat(render(page)).doesNotContain("건</span>");
   }
 
+  /** 동기화한 가계부면 고치는 자리에서 다음 동기화가 되돌린다고 알린다. */
+  @Test
+  void editingACategoryOfASyncedBookWarnsAboutTheNextSync() {
+    var page = page("categories", BookRole.OWNER, FOOD.id(), null, null);
+    var hint = "다음 동기화 때 원본 값으로 돌아갑니다";
+    assertThat(
+            BookkeepingScreenTest.render(
+                "bookkeeping/settings.jte",
+                Map.of("page", page, "currencies", BookkeepingView.CURRENCIES, "synced", true)))
+        .containsOnlyOnce(hint);
+    assertThat(render(page)).doesNotContain(hint);
+  }
+
   /** 안 쓰는 분류: 숨긴 것, 쓰는 소분류가 있는 대분류, 쓰는 분류가 없는 종류는 뺀다. */
   @Test
   void unusedCategoriesKeepParentsAndUntouchedKinds() {

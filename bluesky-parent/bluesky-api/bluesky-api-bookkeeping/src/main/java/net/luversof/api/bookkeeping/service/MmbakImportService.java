@@ -85,6 +85,8 @@ public class MmbakImportService {
 
   public record DayChange(int from, int to) {}
 
+  public record SyncStatus(boolean synced) {}
+
   private static final String CURRENCY =
       "KRW"; // shortcut: 원본이 원화뿐이라 고정, 외화 자산이 생기면 ZCURRENCYUID 를 읽는다
 
@@ -116,6 +118,12 @@ public class MmbakImportService {
     this.transactionTemplate = new TransactionTemplate(transactionManager);
   }
 
+  /** 동기화한 적이 있나: 가져온 행을 화면에서 고치면 다음 동기화가 되돌린다고 알릴 때 쓴다. */
+  public SyncStatus status(UUID bookId, UUID userId) {
+    bookAccess.requireMember(bookId, userId);
+    return new SyncStatus(externalIdQuery.hasImportedEntries(bookId));
+  }
+
   /** dryRun 이면 같은 계산을 하고 롤백한다. 올린 파일은 트랜잭션 밖에서 읽는다 - 읽기가 오래 걸려도 DB 연결을 잡지 않는다. */
   public MmbakImportResult importFile(UUID bookId, UUID userId, Path file, boolean dryRun) {
     bookAccess.requireOwner(bookId, userId);
@@ -133,7 +141,7 @@ public class MmbakImportService {
     var assetCounts = new Tally();
     var assets = syncAssets(bookId, data.assets(), assetCounts);
     var categoryCounts = new Tally();
-    var categories = syncCategories(bookId, data.categories(), categoryCounts);
+    var categories = syncCategories(bookId, data, categoryCounts);
     var entryCounts = new Tally();
     var changes = syncEntries(bookId, userId, data.entries(), assets, categories, entryCounts);
     var dayChange = syncMonthStartDay(bookId, data.monthStartDay());
@@ -285,8 +293,10 @@ public class MmbakImportService {
 
   // ---- 분류
 
-  private Map<String, Category> syncCategories(
-      UUID bookId, List<Mmbak.SourceCategory> sources, Tally tally) {
+  private Map<String, Category> syncCategories(UUID bookId, Mmbak.Data data, Tally tally) {
+    var sources = data.categories();
+    var used =
+        data.entries().stream().map(Mmbak.SourceEntry::categoryId).collect(Collectors.toSet());
     var existing = categoryRepository.findByBookIdOrderByDisplayOrder(bookId);
     var externalIds = externalIdQuery.externalIds(Table.CATEGORY, bookId);
     var byExternalId = index(existing, externalIds, Category::id);
@@ -320,7 +330,7 @@ public class MmbakImportService {
         result.put(s.externalId(), created);
         continue;
       }
-      // 연결한 기존 분류의 대 · 소 위치(parentId)는 그대로 둔다
+      // 연결한 기존 분류의 대 · 소 위치(parentId)는 그대로 둔다. 원본에 숨김이 없으니, 숨긴 분류는 원본 내역이 쓸 때만 다시 보인다
       var wanted =
           new Category(
               current.id(),
@@ -329,7 +339,7 @@ public class MmbakImportService {
               s.kind(),
               s.name(),
               s.displayOrder(),
-              false,
+              current.hidden() && !used.contains(s.externalId()),
               current.statsExcluded());
       if (wanted.equals(current)) {
         if (byExternalId.containsKey(s.externalId())) {

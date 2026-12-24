@@ -4,6 +4,7 @@
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage
 @import net.luversof.web.gate.util.CspNonceHolder
 @param MonthPage page
+@param boolean synced = false
 @param String error = null
 @param boolean recurringOpen = false
 @param String recurringCycle = null
@@ -98,6 +99,7 @@
 			</label>
 
 			@if(!recurringOnly)
+			@template.bookkeeping.fragments.syncedHint(synced = synced && editing)
 			<%-- 저장이 먼저 와야 Enter 가 "저장"이 된다(폼의 첫 제출 단추). --%>
 			<div class="mt-2 flex flex-wrap justify-end gap-2">
 				<button type="submit" class="btn btn-primary">${BookkeepingView.msg("bookkeeping.entry.save")}</button>

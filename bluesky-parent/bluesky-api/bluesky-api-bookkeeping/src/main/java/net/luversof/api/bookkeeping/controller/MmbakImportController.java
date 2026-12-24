@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.util.UUID;
 
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -14,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import net.luversof.api.bookkeeping.service.MmbakImportService;
 import net.luversof.api.bookkeeping.service.MmbakImportService.MmbakImportResult;
+import net.luversof.api.bookkeeping.service.MmbakImportService.SyncStatus;
 
 /**
  * 편한가계부 백업 가져오기
@@ -27,6 +29,18 @@ public class MmbakImportController {
 
   public MmbakImportController(MmbakImportService mmbakImportService) {
     this.mmbakImportService = mmbakImportService;
+  }
+
+  /**
+   * 편한가계부 동기화 여부 조회
+   *
+   * @param bookId 가계부 id
+   * @param userId 요청한 사용자
+   * @return 동기화로 들어온 내역이 있으면 synced 가 true
+   */
+  @GetMapping("/api/books/{bookId}/import/mmbak")
+  public SyncStatus status(@PathVariable UUID bookId, @RequestParam UUID userId) {
+    return mmbakImportService.status(bookId, userId);
   }
 
   /**

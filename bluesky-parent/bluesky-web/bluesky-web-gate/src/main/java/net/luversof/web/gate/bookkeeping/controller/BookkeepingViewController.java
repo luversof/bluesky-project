@@ -44,6 +44,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.Favorite;
 import net.luversof.web.gate.bookkeeping.httpexchange.FavoriteClient.FavoriteCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.FxRateClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.MemberClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.RecurringCommand;
@@ -472,6 +473,7 @@ public class BookkeepingViewController {
   private final FavoriteClient favoriteClient;
   private final RecurringClient recurringClient;
   private final FxRateClient fxRateClient;
+  private final MmbakClient mmbakClient;
 
   public BookkeepingViewController(
       BookClient bookClient,
@@ -482,7 +484,8 @@ public class BookkeepingViewController {
       StatsClient statsClient,
       FavoriteClient favoriteClient,
       RecurringClient recurringClient,
-      FxRateClient fxRateClient) {
+      FxRateClient fxRateClient,
+      MmbakClient mmbakClient) {
     this.bookClient = bookClient;
     this.memberClient = memberClient;
     this.assetClient = assetClient;
@@ -492,6 +495,7 @@ public class BookkeepingViewController {
     this.favoriteClient = favoriteClient;
     this.recurringClient = recurringClient;
     this.fxRateClient = fxRateClient;
+    this.mmbakClient = mmbakClient;
   }
 
   // ---- 목록 · 만들기
@@ -973,6 +977,9 @@ public class BookkeepingViewController {
                     assetFilter,
                     (span == null ? range : span).month()),
             due == null ? 0 : due.size() - dueSince(due, range.from()).size()));
+    model.addAttribute(
+        "synced",
+        (search || (form.open() && form.entryId() != null)) && mmbakClient.synced(bookId, userId));
     return "bookkeeping/month";
   }
 

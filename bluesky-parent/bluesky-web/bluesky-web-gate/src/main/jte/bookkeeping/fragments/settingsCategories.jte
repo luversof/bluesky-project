@@ -2,6 +2,7 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage
 @param SettingsPage page
+@param boolean synced = false
 @param java.util.Map<java.util.UUID, Long> entryCounts = null
 <%-- 한 번도 안 쓴 분류(BookkeepingSettingsViewController.unused). 비어 있으면 권하지 않는다 --%>
 @param java.util.List<net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category> unused = java.util.List.of()
@@ -28,10 +29,10 @@
 				<ul class="divide-y divide-base-200">
 					@for(var c : page.categories())
 						@if(c.kind() == kind && c.parentId() == null)
-							@template.bookkeeping.fragments.settingsCategoryRow(page = page, c = c, child = false, entryCounts = entryCounts)
+							@template.bookkeeping.fragments.settingsCategoryRow(page = page, c = c, child = false, entryCounts = entryCounts, synced = synced)
 							@for(var child : page.categories())
 								@if(c.id().equals(child.parentId()))
-									@template.bookkeeping.fragments.settingsCategoryRow(page = page, c = child, child = true, entryCounts = entryCounts)
+									@template.bookkeeping.fragments.settingsCategoryRow(page = page, c = child, child = true, entryCounts = entryCounts, synced = synced)
 								@endif
 							@endfor
 						@endif

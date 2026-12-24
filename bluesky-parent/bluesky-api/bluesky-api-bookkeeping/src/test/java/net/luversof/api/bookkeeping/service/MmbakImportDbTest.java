@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import javax.sql.DataSource;
@@ -181,6 +182,37 @@ class MmbakImportDbTest {
         .filteredOn(c -> c.name().equals("급여"))
         .singleElement()
         .satisfies(c -> assertThat(c.hidden()).isTrue());
+    bookService.delete(book.id(), owner);
+  }
+
+  /** 화면에서 숨긴 분류는 원본 내역이 쓰지 않으면 숨긴 채 두고, 쓰면 다시 보인다. */
+  @Test
+  void hiddenCategoryStaysHiddenUntilTheSourceUsesIt() {
+    var owner = UUID.randomUUID();
+    var book = newBook(owner);
+    var fixture = source("hidden.mmbak");
+    fixture.sql(
+        "INSERT INTO ZCATEGORY (ZUID, ZDOTYPE, ZNAME, ZISDEL, ZORDER) VALUES"
+            + " ('k-unused', 1, '안 쓰는 분류', 0, 2)");
+    assertThat(mmbakImportService.status(book.id(), owner).synced()).isFalse();
+    mmbakImportService.importFile(book.id(), owner, fixture.file(), false);
+    assertThat(mmbakImportService.status(book.id(), owner).synced()).isTrue();
+    for (var c : categoryService.list(book.id(), owner)) {
+      if (List.of("안 쓰는 분류", "시험 간식").contains(c.name())) {
+        categoryService.update(
+            book.id(),
+            owner,
+            c.id(),
+            new CategoryService.CategoryCommand(null, null, c.name(), true, null));
+      }
+    }
+
+    mmbakImportService.importFile(book.id(), owner, fixture.file(), false);
+
+    assertThat(categoryService.list(book.id(), owner))
+        .filteredOn(c -> c.hidden())
+        .extracting(c -> c.name())
+        .containsExactly("안 쓰는 분류");
     bookService.delete(book.id(), owner);
   }
 

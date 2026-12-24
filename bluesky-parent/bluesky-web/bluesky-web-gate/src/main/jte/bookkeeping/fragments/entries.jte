@@ -5,6 +5,7 @@
 @import net.luversof.web.gate.bookkeeping.support.RecurringView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage
 @param MonthPage page
+@param boolean synced = false
 
 <%-- 날짜별 내역(최근 날짜 먼저). 날짜 머리에 그날 수입 · 지출. 아직 안 넣은 반복 회차는 그날에 "예정" 줄로 - "넣기"를 눌러야 내역이 된다.
      줄을 누르면 수정 모달이 열린다. 검색 결과는 여러 해에 걸치므로 날짜에 연도를 붙인다. --%>
@@ -42,6 +43,7 @@
 					<input type="hidden" name="${page.back()[i]}" value="${page.back()[i + 1]}" />
 				@endfor
 				<p class="w-full text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.bulkCategory.hint", bulkType, bulkCount)}</p>
+				@template.bookkeeping.fragments.syncedHint(synced = synced)
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.bulkCategory.to")}</span>
 					<select name="newCategoryId" required class="select select-bordered select-sm">

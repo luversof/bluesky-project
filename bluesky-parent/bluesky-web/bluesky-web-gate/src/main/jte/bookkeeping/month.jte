@@ -5,6 +5,7 @@
 @param MonthPage page
 @param String error = null
 @param boolean recurringOpen = false
+@param boolean synced = false
 @param String recurringCycle = null
 @param String recurringEnd = null
 @param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
@@ -106,10 +107,10 @@
 		@if(page.calendar())
 			@template.bookkeeping.fragments.calendar(page = page)
 		@endif
-		@template.bookkeeping.fragments.entries(page = page)
+		@template.bookkeeping.fragments.entries(page = page, synced = synced)
 
 		@if(page.form().open())
-			@template.bookkeeping.fragments.entryModal(page = page, error = error, recurringOpen = recurringOpen, recurringCycle = recurringCycle, recurringEnd = recurringEnd)
+			@template.bookkeeping.fragments.entryModal(page = page, synced = synced, error = error, recurringOpen = recurringOpen, recurringCycle = recurringCycle, recurringEnd = recurringEnd)
 		@endif
 		@template.bookkeeping.fragments.entryCarry()
 		@template.bookkeeping.fragments.categoryFill(bookId = book.id())

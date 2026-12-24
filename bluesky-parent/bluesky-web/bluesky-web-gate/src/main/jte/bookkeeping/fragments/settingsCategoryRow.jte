@@ -4,6 +4,7 @@
 @param SettingsPage page
 @param Category c
 @param boolean child
+@param boolean synced = false
 <%-- 분류마다 내역 건수. null 이면(못 불러옴) 적지 않는다 --%>
 @param java.util.Map<java.util.UUID, Long> entryCounts = null
 
@@ -26,6 +27,7 @@
 			<button type="submit" class="btn btn-xs btn-primary">${BookkeepingView.msg("bookkeeping.settings.save")}</button>
 			<a href="/bookkeeping/${page.book().id().toString()}/settings/categories#bk-row-${c.id().toString()}" class="btn btn-xs btn-ghost">${BookkeepingView.msg("bookkeeping.settings.cancel")}</a>
 		</form>
+		@template.bookkeeping.fragments.syncedHint(synced = synced)
 		<%-- 합치기: 비슷한 분류를 하나로. 소분류가 있으면 옮길 곳이 정해지지 않아 두지 않는다. 되돌릴 수 없어 두 번 눌러야 한다(펼치기 - 단추). --%>
 		!{ var targets = BookkeepingView.categoryOptions(page.categories(), c.kind(), java.util.Set.of()).stream().filter(o -> !o.id().equals(c.id())).toList(); }
 		@if(!targets.isEmpty() && page.categories().stream().noneMatch(o -> c.id().equals(o.parentId())))
