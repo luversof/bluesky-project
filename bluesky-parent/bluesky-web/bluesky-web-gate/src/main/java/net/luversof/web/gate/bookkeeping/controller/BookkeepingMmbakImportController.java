@@ -112,8 +112,12 @@ public class BookkeepingMmbakImportController {
       }
     }
     model.addAttribute("result", result);
-    if (result.result() != null && !dryRun) {
-      model.addAttribute("month", lastMonth(bookId, userId));
+    if (result.result() != null) {
+      // 미리보기는 되돌려지므로 지금 가계부의 마지막 날, 반영이면 반영한 뒤의 마지막 날이다
+      model.addAttribute("lastDate", entryClient.enteredUntil(bookId, userId));
+      if (!dryRun) {
+        model.addAttribute("month", lastMonth(bookId, userId));
+      }
     }
     return "bookkeeping/fragments/mmbakResult";
   }

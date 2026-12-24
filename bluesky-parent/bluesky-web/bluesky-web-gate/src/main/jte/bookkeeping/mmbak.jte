@@ -24,9 +24,7 @@
 			@template._components.card(cssClass = "mb-6", bodyClass = "p-4", body = @`<section aria-labelledby="bk-mmbak-upload">
 				<h2 id="bk-mmbak-upload" class="text-base font-semibold mb-2">${BookkeepingView.msg("bookkeeping.import.upload")}</h2>
 				<p class="text-sm text-base-content/70 mb-3">${BookkeepingView.msg("bookkeeping.mmbak.help")}</p>
-				@if(lastDate != null)
-					<p class="text-sm mb-3">${BookkeepingView.msg("bookkeeping.mmbak.lastDate", lastDate.toString())}</p>
-				@endif
+				@template.bookkeeping.fragments.mmbakLastDate(lastDate = lastDate)
 				<form id="bk-mmbak-form" hx-encoding="multipart/form-data" hx-target="#bk-mmbak-result" hx-swap="innerHTML" hx-indicator="#bk-mmbak-loading" class="flex flex-wrap items-end gap-3">
 					<label class="form-control">
 						<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.mmbak.file")}</span>

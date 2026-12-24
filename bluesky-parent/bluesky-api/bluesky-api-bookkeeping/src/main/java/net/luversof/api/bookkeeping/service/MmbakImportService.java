@@ -54,14 +54,19 @@ public class MmbakImportService {
   public record Counts(
       int created, int linked, int updated, int hidden, int deleted, int unchanged) {}
 
-  /** 기준일이 바뀌었을 때만 monthStartDay(전 → 후), 아니면 null. changes 는 삭제 → 바뀜 → 추가 순. */
+  /**
+   * 기준일이 바뀌었을 때만 monthStartDay(전 → 후), 아니면 null. changes 는 삭제 → 바뀜 → 추가 순.
+   *
+   * <p>sourceLastDate: 백업에서 오늘까지 든 마지막 내역의 날. 옛 백업을 올렸는지 가릴 때 쓴다.
+   */
   public record MmbakImportResult(
       boolean dryRun,
       Counts assets,
       Counts categories,
       Counts entries,
       DayChange monthStartDay,
-      List<EntryChange> changes) {}
+      List<EntryChange> changes,
+      LocalDate sourceLastDate) {}
 
   /** 내역 하나의 변화. 추가면 before, 삭제면 after 가 null. */
   public record EntryChange(EntryLine before, EntryLine after) {}
@@ -152,7 +157,12 @@ public class MmbakImportService {
         categoryCounts.counts(),
         entryCounts.counts(),
         dayChange,
-        changes);
+        changes,
+        data.entries().stream()
+            .map(Mmbak.SourceEntry::entryDate)
+            .filter(d -> !d.isAfter(LocalDate.now()))
+            .max(java.util.Comparator.naturalOrder())
+            .orElse(null));
   }
 
   /** 기준일도 원본이 이긴다(2026-12-06 사용자). 원본에 없으면 그대로 둔다. */
