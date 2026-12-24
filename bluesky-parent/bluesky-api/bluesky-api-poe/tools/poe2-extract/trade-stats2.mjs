@@ -6,9 +6,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "./paths.mjs";
+import { showLinks } from "../poe-extract/statDescriptions.mjs";
 
 const HOST = "https://poe.kakaogames.com";
-const norm = (s) => s.replace(/[0-9]+(\.[0-9]+)?/g, "#").replace(/\s+/g, " ").trim();
+// 옵션 줄 쪽은 링크 표기를 푼 글이라 사전 열쇠도 똑같이 푼다(깨진 링크 "Block막아낼]")
+const norm = (s) => showLinks(s).replace(/[0-9]+(\.[0-9]+)?/g, "#").replace(/\s+/g, " ").trim();
 const get = async (p) => {
 	const res = await fetch(HOST + p, { headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" } });
 	if (!res.ok) throw new Error(`HTTP ${res.status} ${p}`);

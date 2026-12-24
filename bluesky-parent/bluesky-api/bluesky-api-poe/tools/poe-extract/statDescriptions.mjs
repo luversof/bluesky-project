@@ -299,18 +299,21 @@ export function reportUnknownHandlers() {
  * "[DNT]" · "[UNUSED]" 같은 대문자 개발 표식과 낱말이 여럿인 대괄호는 남긴다(unmark 와 다른 점).
  */
 export function showLinks(value) {
-	if (typeof value === "string") return value.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([A-Z][a-z][A-Za-z]*)\]/g, "$1");
+	if (typeof value === "string") return showBrokenLinks(value.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([A-Z][a-z][A-Za-z]*)\]/g, "$1"));
 	if (Array.isArray(value)) return value.map(showLinks);
 	if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, showLinks(v)]));
 	return value;
 }
+
+/** 게임 한국어 원문의 깨진 링크 — "[BlightThread역병 실낱]" · "Block막아낼]"(막대 · 여는 괄호 빠짐) · "[EnergyShield|에너지 보호막 400"(닫는 괄호 빠짐). 온전한 링크를 푼 뒤에 부른다 */
+export const showBrokenLinks = (text) => text.replace(/\[?[A-Za-z]+([가-힣][^[\]]*)\]/g, "$1").replace(/\[[A-Za-z]+\|/g, "");
 
 /** 게임에 안 나오는 개발용 글("[DNT] Supports bla" · "DNT-UNUSED …" · "DNT Maximum 15 Mushrooms")인가 */
 export const isDevText = (text) => /^\[?DNT\b/.test(text || "");
 
 /** 게임 원문 마크업 "[Id|보이는 글자]" → 보이는 글자, "[Id]" → Id(10-09 C210). */
 export function unmark(text) {
-	return text.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([^\]|]+)\]/g, "$1");
+	return showBrokenLinks(text.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2")).replace(/\[([^\]|]+)\]/g, "$1");
 }
 
 export function createModTranslator(fileDir, extraFiles = [], options = {}) {
