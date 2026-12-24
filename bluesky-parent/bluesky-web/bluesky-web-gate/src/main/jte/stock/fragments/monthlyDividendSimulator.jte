@@ -261,7 +261,7 @@
 						<div class="flex items-end">
 							<button type="submit" class="btn btn-primary w-full max-sm:h-auto max-sm:min-h-0 max-sm:py-2 max-sm:whitespace-normal max-sm:break-keep max-sm:wrap-anywhere btn-sm">${MessageUtil.getMessage("stock.simulator.monthly.form.submit")}</button>
 						</div>
-						<p class="text-xs leading-5 text-base-content/60 md:col-span-2 xl:col-span-4">${MessageUtil.getMessage("stock.simulator.monthly.form.hint")}</p>
+						<p class="text-xs leading-5 text-base-content/60 min-[480px]:col-span-2 xl:col-span-4">${MessageUtil.getMessage("stock.simulator.monthly.form.hint")}</p>
 					</form>
 			`)
 

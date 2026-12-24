@@ -61,11 +61,11 @@
 				<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.admin.high.dividend.field.pay.date.to")}</span></div>
 				<input name="payDateTo" type="date" required value="${edit != null ? String.valueOf(edit.payDateTo()) : ""}" class="input input-bordered w-full min-w-0 input-sm" />
 			</label>
-			<label class="form-control min-w-0 md:col-span-2">
+			<label class="form-control min-w-0 min-[480px]:col-span-2">
 				<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.admin.high.dividend.field.note")}</span></div>
 				<input name="note" type="text" maxlength="1000" value="${edit != null && edit.note() != null ? edit.note() : ""}" class="input input-bordered w-full min-w-0 input-sm" />
 			</label>
-			<div class="flex flex-wrap gap-2 md:col-span-2">
+			<div class="flex flex-wrap gap-2 min-[480px]:col-span-2">
 				<button type="submit" class="btn btn-primary btn-sm">${MessageUtil.getMessage("stock.admin.high.dividend.submit")}</button>
 				@if(edit != null)
 					<a href="/stock/admin?tab=high-dividend" class="btn btn-outline btn-sm">${MessageUtil.getMessage("stock.admin.high.dividend.cancel")}</a>
