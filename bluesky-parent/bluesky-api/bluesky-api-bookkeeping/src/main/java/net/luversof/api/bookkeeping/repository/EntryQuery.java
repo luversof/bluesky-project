@@ -331,14 +331,74 @@ public class EntryQuery {
         .list();
   }
 
+  /** 하루 · 내용 · 분류 · 통화별 지출 합과 건수. 내용이 없으면 content 는 null. */
+  public record ContentDayTotal(
+      LocalDate date,
+      String content,
+      UUID categoryId,
+      String currency,
+      BigDecimal amount,
+      int count) {}
+
+  /** 조건은 {@link #categoryDailyTotals} 와 같고 지출만 센다. */
+  public List<ContentDayTotal> contentDailyTotals(
+      UUID bookId, LocalDate from, LocalDate to, Collection<UUID> assetIds, String q) {
+    var where = new StringBuilder();
+    var params = new HashMap<String, Object>();
+    params.put("bookId", bookId);
+    params.put("from", from);
+    params.put("to", to);
+    if (assetIds != null) {
+      where.append(" AND e.\"asset_id\" IN (:assetIds)");
+      params.put("assetIds", assetIds);
+    }
+    appendQ(where, params, q, "e.");
+    return jdbcClient
+        .sql(
+            """
+            SELECT e."entryDate" AS "date", NULLIF(BTRIM(e."content"), '') AS "text",
+                   e."category_id" AS "categoryId", a."currency" AS "currency",
+                   SUM(e."amount") AS "amount", COUNT(*) AS "count"
+              FROM "Entry" e
+              JOIN "Asset" a ON a."id" = e."asset_id"
+             WHERE e."book_id" = :bookId AND e."type" = 'EXPENSE'
+               AND e."entryDate" BETWEEN :from AND :to\
+            """
+                + COUNTED_IN_STATS
+                + where
+                + """
+
+                 GROUP BY 1, 2, 3, 4
+                """)
+        .params(params)
+        .query((rs, rowNum) ->
+            new ContentDayTotal(
+                rs.getObject("date", LocalDate.class),
+                rs.getString("text"),
+                rs.getObject("categoryId", UUID.class),
+                rs.getString("currency"),
+                rs.getBigDecimal("amount"),
+                rs.getInt("count")))
+        .list();
+  }
+
   /** 카드 지출 한 건. installmentMonths 가 null 이면 일시불. */
   public record CardExpense(
       UUID assetId, LocalDate entryDate, BigDecimal amount, Integer installmentMonths) {}
 
-  /** 검색어 조건: 내용 · 메모 부분 일치, 검색어가 금액이면 금액이 같은 내역도. prefix 는 Entry 별칭("e." 또는 ""). */
+  /**
+   * 검색어 조건: 내용 · 메모 부분 일치, 검색어가 금액이면 금액이 같은 내역도. "김밥" 처럼 따옴표로 감싸면 내용이 똑같은 것만. prefix 는 Entry
+   * 별칭("e." 또는 "").
+   */
   private static void appendQ(
       StringBuilder sql, Map<String, Object> params, String q, String prefix) {
     if (q == null || q.isBlank()) {
+      return;
+    }
+    var exact = q.strip();
+    if (exact.length() > 2 && exact.startsWith("\"") && exact.endsWith("\"")) {
+      sql.append(" AND BTRIM(").append(prefix).append("\"content\") = :q");
+      params.put("q", exact.substring(1, exact.length() - 1).strip());
       return;
     }
     sql.append(" AND (")

@@ -36,6 +36,25 @@ public interface StatsClient {
   record MonthCategoryTotal(
       YearMonth month, UUID categoryId, CategoryKind kind, String currency, BigDecimal amount) {}
 
+  /** 가계부 월 · 내용(가게) · 분류 · 통화별 지출. 내용 없는 내역은 content 가 null. */
+  record MonthContentTotal(
+      YearMonth month,
+      String content,
+      UUID categoryId,
+      String currency,
+      BigDecimal amount,
+      int count) {}
+
+  /** 내용(가게)별 지출. 조건은 categories 와 같다. */
+  @GetExchange("/contents")
+  List<MonthContentTotal> contents(
+      @PathVariable UUID bookId,
+      @RequestParam UUID userId,
+      @RequestParam String start,
+      @RequestParam String end,
+      @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
+      @RequestParam(required = false) String q);
+
   @GetExchange("/month")
   MonthStats month(
       @PathVariable UUID bookId,

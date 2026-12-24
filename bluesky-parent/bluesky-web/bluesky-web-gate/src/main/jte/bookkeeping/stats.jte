@@ -223,6 +223,15 @@
 					</div>
 				@endfor
 			</div>
+			@if(!page.contents().isEmpty())
+				<div data-page-section="${BookkeepingView.msg("bookkeeping.stats.contents")}">
+					@for(var column : page.columns())
+						<div data-bk-col="${column.key()}" hidden="${!column.key().equals(selected)}">
+							@template.bookkeeping.fragments.statsContents(page = page, view = page.contents().get(column.key()), column = column)
+						</div>
+					@endfor
+				</div>
+			@endif
 		</div>
 
 		@template.bookkeeping.fragments.charts()

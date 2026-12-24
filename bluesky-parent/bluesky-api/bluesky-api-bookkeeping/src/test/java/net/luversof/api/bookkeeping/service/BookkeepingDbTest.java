@@ -1040,6 +1040,62 @@ class BookkeepingDbTest {
     bookService.delete(book.id(), owner);
   }
 
+  @Test
+  void contentsSumExpensesPerShopAndQuotedSearchMatchesExactly() {
+    var owner = UUID.randomUUID();
+    var book = newBook(owner, 1);
+    var cash = assetService.list(book.id(), owner).get(0).asset();
+    var categories = categoryService.list(book.id(), owner);
+    var food =
+        categories.stream().filter(c -> c.kind() == CategoryKind.EXPENSE).findFirst().orElseThrow();
+    var pay =
+        categories.stream().filter(c -> c.kind() == CategoryKind.INCOME).findFirst().orElseThrow();
+    var oct = YearMonth.of(2026, 10);
+    addContent(book.id(), owner, EntryType.EXPENSE, 3, "1000", cash.id(), food.id(), "김밥");
+    addContent(book.id(), owner, EntryType.EXPENSE, 9, "2000", cash.id(), food.id(), "김밥");
+    addContent(book.id(), owner, EntryType.EXPENSE, 9, "5000", cash.id(), food.id(), "김밥나라");
+    addContent(book.id(), owner, EntryType.EXPENSE, 9, "300", cash.id(), food.id(), null);
+    addContent(book.id(), owner, EntryType.INCOME, 9, "9000", cash.id(), pay.id(), "김밥");
+
+    assertThat(statsService.contents(book.id(), owner, oct, oct, null, null))
+        .extracting(t -> t.content() + " " + t.amount().intValue() + " " + t.count())
+        .containsExactlyInAnyOrder("김밥 3000 2", "김밥나라 5000 1", "null 300 1");
+    // 따옴표로 감싸면 똑같은 내용만, 아니면 부분 일치
+    assertThat(statsService.contents(book.id(), owner, oct, oct, null, "\"김밥\""))
+        .extracting(t -> t.content())
+        .containsExactly("김밥");
+    assertThat(statsService.contents(book.id(), owner, oct, oct, null, "김밥")).hasSize(2);
+    assertError(
+        () -> statsService.contents(book.id(), UUID.randomUUID(), oct, oct, null, null),
+        BookkeepingErrorCode.NOT_BOOK_MEMBER);
+    bookService.delete(book.id(), owner);
+  }
+
+  private void addContent(
+      UUID bookId,
+      UUID userId,
+      EntryType type,
+      int day,
+      String amount,
+      UUID assetId,
+      UUID categoryId,
+      String content) {
+    entryService.create(
+        bookId,
+        userId,
+        new EntryCommand(
+            type,
+            LocalDate.of(2026, 10, day),
+            null,
+            new BigDecimal(amount),
+            null,
+            assetId,
+            null,
+            categoryId,
+            content,
+            null));
+  }
+
   // ---- 반복
 
   @Test

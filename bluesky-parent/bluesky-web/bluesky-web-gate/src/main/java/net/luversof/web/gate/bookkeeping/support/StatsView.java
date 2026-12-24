@@ -22,6 +22,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.DailyTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthContentTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthTotal;
 
@@ -47,12 +48,14 @@ public final class StatsView {
       UUID drillParentId,
       boolean ownOfParent) {
 
-    /** "45.9%". 금액이 있는데 0.0 으로 반올림되면 "<0.1%". */
     public String percentText() {
-      return amount.signum() != 0 && percent.signum() == 0
-          ? "<0.1%"
-          : percent.toPlainString() + "%";
+      return StatsView.percentText(amount, percent);
     }
+  }
+
+  /** "45.9%". 금액이 있는데 0.0 으로 반올림되면 "<0.1%". */
+  static String percentText(BigDecimal amount, BigDecimal percent) {
+    return amount.signum() != 0 && percent.signum() == 0 ? "<0.1%" : percent.toPlainString() + "%";
   }
 
   /** 통화 선택지 "기준통화 환산"의 값. */
@@ -293,6 +296,74 @@ public final class StatsView {
         missing.add(t.currency() + " " + t.month());
       } else {
         result.add(new MonthCategoryTotal(t.month(), t.categoryId(), t.kind(), base, amount));
+      }
+    }
+    return result;
+  }
+
+  /** 내용(가게) 한 줄. name 이 null 이면 내용을 적지 않은 내역. */
+  public record ContentSlice(String name, int count, BigDecimal amount, BigDecimal percent) {
+
+    public String percentText() {
+      return StatsView.percentText(amount, percent);
+    }
+  }
+
+  /**
+   * 내용(가게)별 지출 한 벌.
+   *
+   * @param top 많이 쓴 순
+   * @param others top 에 들지 못한 내용의 수(0 이면 other 는 null)
+   * @param other 그 합
+   */
+  public record ContentView(
+      List<ContentSlice> top, int others, ContentSlice other, ContentSlice total) {}
+
+  /** 기간 안 달의 지출을 내용끼리 더한다. 행의 통화는 하나여야 한다(고른 통화 또는 환산). */
+  public static ContentView contents(List<MonthContentTotal> rows, Period period, int limit) {
+    var amounts = new java.util.HashMap<String, BigDecimal>();
+    var counts = new java.util.HashMap<String, Integer>();
+    for (var t : rows) {
+      if (period.contains(t.month())) {
+        amounts.merge(t.content(), t.amount(), BigDecimal::add);
+        counts.merge(t.content(), t.count(), Integer::sum);
+      }
+    }
+    var total = amounts.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+    var all =
+        amounts.entrySet().stream()
+            .map(e ->
+                new ContentSlice(
+                    e.getKey(), counts.get(e.getKey()), e.getValue(), percent(e.getValue(), total)))
+            .sorted(
+                java.util.Comparator.comparing(ContentSlice::amount)
+                    .reversed()
+                    .thenComparing(s -> s.name() == null ? "" : s.name()))
+            .toList();
+    var rest = all.subList(Math.min(limit, all.size()), all.size());
+    return new ContentView(
+        all.subList(0, all.size() - rest.size()),
+        rest.size(),
+        rest.isEmpty() ? null : contentSum(rest, total),
+        contentSum(all, total));
+  }
+
+  private static ContentSlice contentSum(List<ContentSlice> slices, BigDecimal total) {
+    var amount = slices.stream().map(ContentSlice::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
+    return new ContentSlice(
+        null, slices.stream().mapToInt(ContentSlice::count).sum(), amount, percent(amount, total));
+  }
+
+  /** 내용별 지출을 달마다 그 달 환율로 기준통화로. 환율이 없는 통화 · 달은 뺀다(배지는 분류별이 이미 낸다). */
+  public static List<MonthContentTotal> convertContents(
+      List<MonthContentTotal> rows, String base, Map<YearMonth, Map<String, BigDecimal>> rates) {
+    var result = new ArrayList<MonthContentTotal>();
+    for (var t : rows) {
+      var amount =
+          FxView.toBase(t.amount(), t.currency(), base, rates.getOrDefault(t.month(), Map.of()));
+      if (amount != null) {
+        result.add(
+            new MonthContentTotal(t.month(), t.content(), t.categoryId(), base, amount, t.count()));
       }
     }
     return result;
