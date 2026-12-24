@@ -8,7 +8,7 @@ $JobName = 'evening'
 try {
     Write-Log "start ($Api)"
     Wait-Api
-    Update-PriceHistory
+    Update-Prices
     Update-News
     Update-MarketDaily
     $grade = Invoke-Api POST '/api/stock/analysis/grades'
