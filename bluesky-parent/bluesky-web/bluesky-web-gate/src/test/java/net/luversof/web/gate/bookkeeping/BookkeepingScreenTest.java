@@ -570,7 +570,22 @@ class BookkeepingScreenTest {
         .contains("/recurrings/" + rent.id() + "/skip\" data-confirm=\"2026-11-24 회차를 건너뜁니다.")
         .contains("name=\"date\" value=\"2026-11-24\"")
         // 이번만 다른 금액으로 고쳐 넣을 수 있다(건너뛰기 쪽에는 없다)
-        .containsOnlyOnce("name=\"amount\" value=\"500,000\"");
+        .containsOnlyOnce("name=\"amount\" value=\"500,000\"")
+        .doesNotContain("예정 1");
+    // 달력에서는 그 날 칸에 몇 건이 예정인지 보인다
+    assertThat(
+            render(
+                "bookkeeping/month.jte",
+                Map.of(
+                    "page",
+                    new Month()
+                        .view("calendar")
+                        .due(
+                            List.of(
+                                new net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient
+                                    .Due(rent, LocalDate.of(2026, 11, 24))))
+                        .build())))
+        .containsOnlyOnce("예정 1");
     assertThat(render("bookkeeping/month.jte", Map.of("page", new Month().due(null).build())))
         .contains("반복 내역을 불러오지 못했습니다.");
   }
