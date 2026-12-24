@@ -258,4 +258,15 @@ class TradePeriodBreakdownRenderTest {
     assertThat(foot).as("줄은 '-' 인데 합계만 0 원이면 한 열이 위아래로 다르게 읽힌다").doesNotContain("&#8361;0<");
     assertThat(foot).as("0 이 아닌 열은 그대로 적는다 - 수수료 1,000 + 2,000").contains("3,000");
   }
+
+  /** 휴대폰 폭에서는 매수 · 매도 금액을 실현 손익 아래에 적는다 - 실현 손익이 화면 밖이었다. */
+  @Test
+  void 좁은_화면은_매수와_매도를_실현_손익_아래에_적는다() {
+    String html = renderTrades(trades());
+
+    assertThat(html.split("data-narrow-parts", -1)).as("두 달과 합계 줄").hasSize(3 + 1);
+    assertThat(html.substring(html.indexOf("data-trade-breakdown-total")))
+        .as("매수 1,000,000 + 2,000,000 / 매도 3,000,000")
+        .contains(">300만<");
+  }
 }

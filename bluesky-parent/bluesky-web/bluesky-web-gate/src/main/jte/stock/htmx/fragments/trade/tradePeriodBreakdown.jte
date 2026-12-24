@@ -50,9 +50,9 @@
 					<thead>
 						<tr>
 							<th scope="col">${periodLabel}</th>
-							<%-- 건수는 기간 아래의 매수 · 매도 수와 같은 값이라 휴대폰에서는 뺀다. 수수료 · 거래세도 위 요약에 합계가 있어 함께 접는다 - 실현 손익이 화면 밖 맨 끝이었다. --%><th scope="col" class="text-right hidden sm:table-cell print:table-cell">${countLabel}</th>
-							<th scope="col" class="text-right">${buyLabel}</th>
-							<th scope="col" class="text-right">${sellLabel}</th>
+							<%-- 건수는 기간 아래의 매수 · 매도 수와 같은 값이라 휴대폰에서는 뺀다. 수수료 · 거래세는 위 요약에 합계가 있어 접고, 매수 · 매도 금액은 실현 손익 아래에 적는다 - 실현 손익이 화면 밖 맨 끝이었다. --%><th scope="col" class="text-right hidden sm:table-cell print:table-cell">${countLabel}</th>
+							<th scope="col" class="text-right hidden sm:table-cell print:table-cell">${buyLabel}</th>
+							<th scope="col" class="text-right hidden sm:table-cell print:table-cell">${sellLabel}</th>
 							<th scope="col" class="text-right hidden sm:table-cell print:table-cell">${feeLabel}</th>
 							<th scope="col" class="text-right hidden sm:table-cell print:table-cell">${tradingTaxLabel}</th>
 							@template._components.ui.numberHeader(label = realizedProfitLabel, tip = MessageUtil.getMessage("stock.realized.basis.note"))
@@ -73,14 +73,14 @@
 									</div>
 								</th>
 								<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">${String.valueOf(row.count())}</td>
-								<td class="text-right tabular-nums">
+								<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">
 									@if(row.buyAmount().signum() != 0)
 										<span class="amount-value text-base-content/70">&#8361;${amountFormat.format(row.buyAmount())}</span>
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>
 									@endif
 								</td>
-								<td class="text-right tabular-nums">
+								<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">
 									@if(row.sellAmount().signum() != 0)
 										<span class="amount-value text-base-content/70">&#8361;${amountFormat.format(row.sellAmount())}</span>
 									@else
@@ -109,6 +109,7 @@
 									@else
 										<span class="amount-value font-semibold ${StockFormatUtil.amountTone(realized)}">${realized.signum() == 0 ? "" : (realizedUp ? "+" : "-")}&#8361;${amountFormat.format(realized.abs())}</span>
 									@endif
+									@template.stock.htmx.fragments.components.narrowCellParts(firstLabel = buyLabel, firstText = StockFormatUtil.compactKrw(StockFormatUtil.displayWon(row.buyAmount())), secondLabel = sellLabel, secondText = StockFormatUtil.compactKrw(StockFormatUtil.displayWon(row.sellAmount())))
 								</td>
 							</tr>
 						@endfor
@@ -128,14 +129,14 @@
 							</th>
 							<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">${String.valueOf(totals.count())}</td>
 							<%-- 0 이면 '-' 로 둔다 - 줄과 같은 규칙이어야 한 열이 위아래로 다르게 읽히지 않는다. --%>
-							<td class="text-right tabular-nums">
+							<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">
 								@if(totals.buyAmount().signum() != 0)
 									<span class="amount-value text-base-content/70">&#8361;${amountFormat.format(totals.buyAmount())}</span>
 								@else
 									<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${zeroAmountTitle}">-</span><span class="sr-only">${zeroAmountTitle}</span>
 								@endif
 							</td>
-							<td class="text-right tabular-nums">
+							<td class="text-right tabular-nums hidden sm:table-cell print:table-cell">
 								@if(totals.sellAmount().signum() != 0)
 									<span class="amount-value text-base-content/70">&#8361;${amountFormat.format(totals.sellAmount())}</span>
 								@else
@@ -164,6 +165,7 @@
 								@else
 									<span class="amount-value font-semibold ${StockFormatUtil.amountTone(totals.realizedProfit())}">${totals.realizedProfit().signum() == 0 ? "" : (totalRealizedUp ? "+" : "-")}&#8361;${amountFormat.format(totals.realizedProfit().abs())}</span>
 								@endif
+								@template.stock.htmx.fragments.components.narrowCellParts(firstLabel = buyLabel, firstText = StockFormatUtil.compactKrw(StockFormatUtil.displayWon(totals.buyAmount())), secondLabel = sellLabel, secondText = StockFormatUtil.compactKrw(StockFormatUtil.displayWon(totals.sellAmount())))
 							</td>
 						</tr>
 					</tfoot>
