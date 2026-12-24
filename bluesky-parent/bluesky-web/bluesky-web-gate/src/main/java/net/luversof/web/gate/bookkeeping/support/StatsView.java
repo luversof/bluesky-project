@@ -45,7 +45,15 @@ public final class StatsView {
       BigDecimal amount,
       BigDecimal percent,
       UUID drillParentId,
-      boolean ownOfParent) {}
+      boolean ownOfParent) {
+
+    /** "45.9%". 금액이 있는데 0.0 으로 반올림되면 "<0.1%". */
+    public String percentText() {
+      return amount.signum() != 0 && percent.signum() == 0
+          ? "<0.1%"
+          : percent.toPlainString() + "%";
+    }
+  }
 
   /** 통화 선택지 "기준통화 환산"의 값. */
   public static final String CONVERTED = "FX";

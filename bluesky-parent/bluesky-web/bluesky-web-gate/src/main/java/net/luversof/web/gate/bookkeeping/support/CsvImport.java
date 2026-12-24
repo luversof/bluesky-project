@@ -3,6 +3,7 @@ package net.luversof.web.gate.bookkeeping.support;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -28,6 +29,9 @@ public final class CsvImport {
   public static final int MAX_ROWS = 2000;
 
   private static final int COLUMNS = CsvExport.HEADER_KEYS.size();
+
+  /** 엑셀은 저장하면서 09:05 를 9:05 로 바꾼다. */
+  private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("H:mm[:ss]");
 
   /** line 은 파일의 줄 번호(머리글 = 1, 칸 안의 줄바꿈도 센다). command 는 오류가 없을 때만. */
   public record Row(int line, EntryCommand command, String summary) {}
@@ -98,7 +102,7 @@ public final class CsvImport {
     LocalTime time;
     try {
       date = LocalDate.parse(r.get(0).strip());
-      time = r.get(1).isBlank() ? null : LocalTime.parse(r.get(1).strip());
+      time = r.get(1).isBlank() ? null : LocalTime.parse(r.get(1).strip(), TIME);
     } catch (DateTimeParseException e) {
       throw new RowException("bookkeeping.import.error.date", (r.get(0) + " " + r.get(1)).strip());
     }

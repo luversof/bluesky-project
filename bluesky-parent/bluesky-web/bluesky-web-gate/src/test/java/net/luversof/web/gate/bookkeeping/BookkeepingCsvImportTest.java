@@ -103,6 +103,18 @@ class BookkeepingCsvImportTest {
   }
 
   @Test
+  void timeWithoutLeadingZeroIsRead() {
+    var csv =
+        "날짜,시간,종류,대분류,소분류,자산,받는 자산,금액,받는 금액,통화,내용,메모\r\n"
+            + "2026-11-01,9:05,지출,식비,커피,현금,,1000,,KRW,,\r\n"
+            + "2026-11-01,09:05:00,지출,식비,커피,현금,,1000,,KRW,,\r\n";
+    var result = CsvImport.read(csv, ASSETS, CATS);
+    assertThat(result.errors()).isEmpty();
+    assertThat(result.rows())
+        .allSatisfy(r -> assertThat(r.command().entryTime()).hasToString("09:05"));
+  }
+
+  @Test
   void rowErrorsNameTheLineAndBlockImport() {
     var csv =
         "날짜,시간,종류,대분류,소분류,자산,받는 자산,금액,받는 금액,통화,내용,메모\r\n"

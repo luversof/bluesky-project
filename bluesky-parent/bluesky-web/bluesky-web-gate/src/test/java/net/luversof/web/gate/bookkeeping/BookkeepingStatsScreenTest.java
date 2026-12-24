@@ -190,6 +190,13 @@ class BookkeepingStatsScreenTest {
     assertThat(StatsView.donutShown(List.of(a, b, c, d))).isEqualTo(4);
   }
 
+  @Test
+  void tinyShareIsNotShownAsZero() {
+    assertThat(slice("a", "5", "0.0").percentText()).isEqualTo("<0.1%");
+    assertThat(slice("b", "0", "0").percentText()).isEqualTo("0%");
+    assertThat(slice("c", "50", "45.9").percentText()).isEqualTo("45.9%");
+  }
+
   private static StatsView.Slice slice(String name, String amount, String percent) {
     return new StatsView.Slice(
         UUID.randomUUID(), name, new BigDecimal(amount), new BigDecimal(percent), null, false);
