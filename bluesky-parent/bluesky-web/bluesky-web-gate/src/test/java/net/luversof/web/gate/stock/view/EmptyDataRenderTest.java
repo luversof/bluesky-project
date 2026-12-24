@@ -83,6 +83,8 @@ class EmptyDataRenderTest {
           "stock/htmx/itemCheck.jte",
           // 가진 주식이 없으면 대시보드에 점검 요약을 놓지 않는다
           "stock/htmx/holdingsCheck.jte",
+          // 배당 수익률 1위 카드의 총손익 줄 - 산 기록이 없으면 적을 손익이 없다
+          "stock/htmx/fragments/dividend/bestYieldProfit.jte",
           "stock/htmx/fragments/adminActions.jte",
           "stock/htmx/fragments/assetGrowthYearlySummary.jte",
           // 구간이 하나뿐이면 바로 위의 '합산 손익' 을 그대로 되풀이할 뿐이라 그리지 않는다.

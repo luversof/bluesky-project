@@ -262,6 +262,9 @@ class DividendYieldHeadlineRenderTest {
     assertThat(stockTable.substring(total, stockTable.indexOf("</td>", total)))
         .contains("1,234,567");
     assertThat(html).as("최고 효율 카드도 평균 투입원금 대신 현재 평가금액").contains("data-best-current-value");
+    assertThat(html.split("data-best-combined-profit", -1))
+        .as("1위 카드 둘 다 배당만이 아니라 총손익을 함께 적는다")
+        .hasSize(2 + 1);
   }
 
   /**
