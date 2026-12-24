@@ -28,8 +28,8 @@
 			<h2 id="${titleId}" data-page-section>${resolvedTitle}</h2>
 			@if(metricTabs)
 			<div role="tablist" class="tabs tabs-box w-full bg-base-200/70 p-1">
-				<a class="tab flex-1" data-donut-redraw="${redraw}" data-choice-tab="${choice}Metric:profit" tabindex="0" role="tab" aria-controls="${canvasId}Panel">${profitLabel}</a>
-				<a class="tab flex-1 tab-active" data-donut-redraw="${redraw}" data-choice-tab="${choice}Metric:buy" tabindex="0" role="tab" aria-controls="${canvasId}Panel">${buyAmountLabel}</a>
+				<a class="tab h-auto min-h-8 flex-1 px-2 leading-tight" data-donut-redraw="${redraw}" data-choice-tab="${choice}Metric:profit" tabindex="0" role="tab" aria-controls="${canvasId}Panel">${profitLabel}</a>
+				<a class="tab h-auto min-h-8 flex-1 px-2 leading-tight tab-active" data-donut-redraw="${redraw}" data-choice-tab="${choice}Metric:buy" tabindex="0" role="tab" aria-controls="${canvasId}Panel">${buyAmountLabel}</a>
 			</div>
 			@endif
 		</div>
@@ -45,8 +45,8 @@
 			</div>
 			<div class="flex flex-col min-w-[min(10rem,100%)] flex-1">
 				<div role="tablist" class="tabs tabs-box w-full bg-base-200/70 p-1 mb-1">
-					<a class="tab flex-1 tab-active" data-donut-redraw="${redraw}" data-choice-tab="${choice}Group:stock" tabindex="0" role="tab" aria-controls="${legendId}">${byStockLabel}</a>
-					<a class="tab flex-1" data-donut-redraw="${redraw}" data-choice-tab="${choice}Group:account" tabindex="0" role="tab" aria-controls="${legendId}">${byAccountLabel}</a>
+					<a class="tab h-auto min-h-8 flex-1 px-2 leading-tight tab-active" data-donut-redraw="${redraw}" data-choice-tab="${choice}Group:stock" tabindex="0" role="tab" aria-controls="${legendId}">${byStockLabel}</a>
+					<a class="tab h-auto min-h-8 flex-1 px-2 leading-tight" data-donut-redraw="${redraw}" data-choice-tab="${choice}Group:account" tabindex="0" role="tab" aria-controls="${legendId}">${byAccountLabel}</a>
 				</div>
 				<div id="${legendId}" role="tabpanel" tabindex="0" class="text-[0.72rem]"></div>
 			</div>
