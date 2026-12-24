@@ -48,7 +48,58 @@
 				@if(!dividends && excludedSince != null)
 					@template._components.alert(message = StockViewSupport.msg("stock.indexComparison.dividends.excluded.since", excludedSince.toString()), tone = "info", cssClass = "")
 				@endif
-				<%-- 결론 먼저: 같은 날 같은 돈으로 지수를 샀을 때와의 차이 --%>
+				<%-- 어느 종목이 더 나은가부터(2026-12-24). 산 돈을 견주는 부분은 ETF 만 세므로 그 아래에 둔다 --%>
+				<div>
+					@if(trend != null)
+						!{String trendTitle = StockViewSupport.msg("stock.indexComparison.trend.title", trend.start().toString());}
+						@template._components.ui.chartCard(id = "indexTrend", title = trendTitle, nav = MessageUtil.getMessage("stock.indexComparison.trend.nav"), tip = MessageUtil.getMessage("stock.indexComparison.trend.tip") + " " + reinvestNote + (dividends ? " " + MessageUtil.getMessage("stock.indexComparison.stocks.note") : ""), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexTrend")`, controls = @`
+					<div class="flex flex-wrap items-center gap-2" role="group" aria-label="${MessageUtil.getMessage("stock.indexComparison.trend.period")}">
+						@for(var entry : trend.starts().entrySet())
+							<button type="button" class="btn btn-sm ${entry.getValue().equals(trend.start()) ? "btn-primary" : "btn-outline"}" aria-pressed="${entry.getValue().equals(trend.start()) ? "true" : "false"}" data-range-start="${entry.getValue().toString()}">${StockIndexComparisonLabelUtil.period(entry.getKey())}</button>
+						@endfor
+						<button type="button" class="tooltip btn btn-sm btn-outline" aria-pressed="false" data-range-common data-tip="${MessageUtil.getMessage("stock.indexComparison.trend.common.tip")}">${MessageUtil.getMessage("stock.indexComparison.trend.common")}</button>
+					</div>
+						`, chart = @`<canvas data-rate-only data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(trend.data())}" data-legend-none="${MessageUtil.getMessage("stock.indexComparison.trend.none")}" data-legend-all="${MessageUtil.getMessage("stock.indexComparison.trend.all")}" data-legend-group-none="${MessageUtil.getMessage("stock.indexComparison.trend.groupNone")}" data-legend-more="${StockViewSupport.msg("stock.indexComparison.trend.more", comparison.others().size())}" data-chart-keep="indexTrend" data-range-since="${MessageUtil.getMessage("stock.indexComparison.since")}" data-range-title="${MessageUtil.getMessage("stock.indexComparison.trend.title")}" data-range-from="${MessageUtil.getMessage("stock.indexComparison.trend.from")}" data-range-to="${MessageUtil.getMessage("stock.indexComparison.trend.to")}" data-range-missing-more="${MessageUtil.getMessage("stock.indexComparison.trend.missingMore")}" data-range-missing="${MessageUtil.getMessage("stock.indexComparison.trend.missing")}" role="img" aria-label="${trendTitle}"></canvas>`)
+					@endif
+				</div>
+
+				!{String returnsHelp = dividends ? MessageUtil.getMessage("stock.indexComparison.returns.help") : MessageUtil.getMessage("stock.indexComparison.returns.help.excluded");}
+				<%-- 기간별 · 연도별은 같은 모양의 표라 한 번에 하나만 보인다. 고른 탭은 이 브라우저가 기억한다(common.ts restorePanelTabs) --%>
+				<div id="indexReturns" data-page-section="${MessageUtil.getMessage("stock.indexComparison.returns.nav")}">
+					<div role="tablist" class="tabs tabs-box mb-3 w-full bg-base-200/70 p-1" aria-label="${MessageUtil.getMessage("stock.indexComparison.returns.nav")}" data-panel-tab-group="indexReturns">
+						<a role="tab" data-panel-tab="period" aria-controls="indexReturns-period" class="tab flex-1 cursor-pointer text-base-content/60 hover:text-base-content" tabindex="0">${MessageUtil.getMessage("stock.indexComparison.period.nav")}</a>
+						<a role="tab" data-panel-tab="year" aria-controls="indexReturns-year" class="tab flex-1 cursor-pointer text-base-content/60 hover:text-base-content" tabindex="0">${MessageUtil.getMessage("stock.indexComparison.year.nav")}</a>
+					</div>
+					<div id="indexReturns-period" role="tabpanel" data-panel-group="indexReturns" data-panel="period">
+						@template.stock.fragments.indexReturnTable(
+							key = "period",
+							title = MessageUtil.getMessage("stock.indexComparison.period.title"),
+							help = MessageUtil.getMessage("stock.indexComparison.period.help") + " " + returnsHelp,
+							dividends = dividends,
+							columns = Stream.concat(IndexComparisonViewSupport.PERIOD_MONTHS.stream().map(StockIndexComparisonLabelUtil::period), Stream.of(MessageUtil.getMessage("stock.indexComparison.period.all"))).toList(),
+							indexCells = IndexComparisonViewSupport.indexPeriodCells(comparison, IndexComparisonViewSupport.PERIOD_MONTHS),
+							items = comparison.items(),
+							others = comparison.others(),
+							markets = comparison.markets(),
+							cellsOf = item -> IndexComparisonViewSupport.periodCells(item, IndexComparisonViewSupport.PERIOD_MONTHS))
+					</div>
+					<div id="indexReturns-year" role="tabpanel" data-panel-group="indexReturns" data-panel="year" class="hidden">
+						@template.stock.fragments.indexReturnTable(
+							key = "year",
+							title = MessageUtil.getMessage("stock.indexComparison.year.title"),
+							help = MessageUtil.getMessage("stock.indexComparison.year.help") + " " + returnsHelp,
+							dividends = dividends,
+							columns = years.stream().map(String::valueOf).toList(),
+							indexCells = IndexComparisonViewSupport.indexYearCells(comparison, years),
+							items = comparison.items(),
+							others = comparison.others(),
+							markets = comparison.markets(),
+							cellsOf = item -> IndexComparisonViewSupport.yearCells(item, years),
+							note = MessageUtil.getMessage("stock.indexComparison.year.note"))
+					</div>
+				</div>
+
+				<%-- 산 돈의 결론: 같은 날 같은 돈으로 지수를 샀을 때와의 차이 --%>
 				!{var all = IndexComparisonViewSupport.total(comparison.items());}
 				@template._components.ui.statStrip(cols = "grid-cols-1 sm:grid-cols-3", content = @`
 					@if(groups.size() > 1)
@@ -165,56 +216,6 @@
 						@template._components.ui.chartCard(id = "indexMoneyFlow", title = moneyFlowTitle, nav = MessageUtil.getMessage("stock.indexComparison.moneyFlow.nav"), tip = MessageUtil.getMessage("stock.indexComparison.moneyFlow.tip") + " " + dividendNote + " " + StockViewSupport.msg("stock.indexComparison.moneyFlow.tip.dashed", otherLabel), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyFlow")`, chart = @`<canvas class="amount-chart" data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(moneyFlow)}" role="img" aria-label="${moneyFlowTitle}"></canvas>`)
 					</div>
 				@endif
-
-				<div>
-					@if(trend != null)
-						!{String trendTitle = StockViewSupport.msg("stock.indexComparison.trend.title", trend.start().toString());}
-						@template._components.ui.chartCard(id = "indexTrend", title = trendTitle, nav = MessageUtil.getMessage("stock.indexComparison.trend.nav"), tip = MessageUtil.getMessage("stock.indexComparison.trend.tip") + " " + reinvestNote + (dividends ? " " + MessageUtil.getMessage("stock.indexComparison.stocks.note") : ""), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexTrend")`, controls = @`
-					<div class="flex flex-wrap items-center gap-2" role="group" aria-label="${MessageUtil.getMessage("stock.indexComparison.trend.period")}">
-						@for(var entry : trend.starts().entrySet())
-							<button type="button" class="btn btn-sm ${entry.getValue().equals(trend.start()) ? "btn-primary" : "btn-outline"}" aria-pressed="${entry.getValue().equals(trend.start()) ? "true" : "false"}" data-range-start="${entry.getValue().toString()}">${StockIndexComparisonLabelUtil.period(entry.getKey())}</button>
-						@endfor
-						<button type="button" class="tooltip btn btn-sm btn-outline" aria-pressed="false" data-range-common data-tip="${MessageUtil.getMessage("stock.indexComparison.trend.common.tip")}">${MessageUtil.getMessage("stock.indexComparison.trend.common")}</button>
-					</div>
-						`, chart = @`<canvas data-rate-only data-bk-chart="line" data-bk-data="${jsonMapper.writeValueAsString(trend.data())}" data-legend-none="${MessageUtil.getMessage("stock.indexComparison.trend.none")}" data-legend-all="${MessageUtil.getMessage("stock.indexComparison.trend.all")}" data-legend-group-none="${MessageUtil.getMessage("stock.indexComparison.trend.groupNone")}" data-legend-more="${StockViewSupport.msg("stock.indexComparison.trend.more", comparison.others().size())}" data-chart-keep="indexTrend" data-range-since="${MessageUtil.getMessage("stock.indexComparison.since")}" data-range-title="${MessageUtil.getMessage("stock.indexComparison.trend.title")}" data-range-from="${MessageUtil.getMessage("stock.indexComparison.trend.from")}" data-range-to="${MessageUtil.getMessage("stock.indexComparison.trend.to")}" data-range-missing-more="${MessageUtil.getMessage("stock.indexComparison.trend.missingMore")}" data-range-missing="${MessageUtil.getMessage("stock.indexComparison.trend.missing")}" role="img" aria-label="${trendTitle}"></canvas>`)
-					@endif
-				</div>
-
-				!{String returnsHelp = dividends ? MessageUtil.getMessage("stock.indexComparison.returns.help") : MessageUtil.getMessage("stock.indexComparison.returns.help.excluded");}
-				<%-- 기간별 · 연도별은 같은 모양의 표라 한 번에 하나만 보인다. 고른 탭은 이 브라우저가 기억한다(common.ts restorePanelTabs) --%>
-				<div id="indexReturns" data-page-section="${MessageUtil.getMessage("stock.indexComparison.returns.nav")}">
-					<div role="tablist" class="tabs tabs-box mb-3 w-full bg-base-200/70 p-1" aria-label="${MessageUtil.getMessage("stock.indexComparison.returns.nav")}" data-panel-tab-group="indexReturns">
-						<a role="tab" data-panel-tab="period" aria-controls="indexReturns-period" class="tab flex-1 cursor-pointer text-base-content/60 hover:text-base-content" tabindex="0">${MessageUtil.getMessage("stock.indexComparison.period.nav")}</a>
-						<a role="tab" data-panel-tab="year" aria-controls="indexReturns-year" class="tab flex-1 cursor-pointer text-base-content/60 hover:text-base-content" tabindex="0">${MessageUtil.getMessage("stock.indexComparison.year.nav")}</a>
-					</div>
-					<div id="indexReturns-period" role="tabpanel" data-panel-group="indexReturns" data-panel="period">
-						@template.stock.fragments.indexReturnTable(
-							key = "period",
-							title = MessageUtil.getMessage("stock.indexComparison.period.title"),
-							help = MessageUtil.getMessage("stock.indexComparison.period.help") + " " + returnsHelp,
-							dividends = dividends,
-							columns = Stream.concat(IndexComparisonViewSupport.PERIOD_MONTHS.stream().map(StockIndexComparisonLabelUtil::period), Stream.of(MessageUtil.getMessage("stock.indexComparison.period.all"))).toList(),
-							indexCells = IndexComparisonViewSupport.indexPeriodCells(comparison, IndexComparisonViewSupport.PERIOD_MONTHS),
-							items = comparison.items(),
-							others = comparison.others(),
-							markets = comparison.markets(),
-							cellsOf = item -> IndexComparisonViewSupport.periodCells(item, IndexComparisonViewSupport.PERIOD_MONTHS))
-					</div>
-					<div id="indexReturns-year" role="tabpanel" data-panel-group="indexReturns" data-panel="year" class="hidden">
-						@template.stock.fragments.indexReturnTable(
-							key = "year",
-							title = MessageUtil.getMessage("stock.indexComparison.year.title"),
-							help = MessageUtil.getMessage("stock.indexComparison.year.help") + " " + returnsHelp,
-							dividends = dividends,
-							columns = years.stream().map(String::valueOf).toList(),
-							indexCells = IndexComparisonViewSupport.indexYearCells(comparison, years),
-							items = comparison.items(),
-							others = comparison.others(),
-							markets = comparison.markets(),
-							cellsOf = item -> IndexComparisonViewSupport.yearCells(item, years),
-							note = MessageUtil.getMessage("stock.indexComparison.year.note"))
-					</div>
-				</div>
 
 				<div id="indexFollow" data-page-section="${MessageUtil.getMessage("stock.indexComparison.follow.nav")}">
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.follow.title"), sortable = true, tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.indexComparison.follow.help") + " " + reinvestNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexFollow")`, bodyClass = "p-4", cssClass = "", head = @`

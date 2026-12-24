@@ -62,7 +62,7 @@
 		<tr data-other-row="${held || market ? null : ""}" data-market-row="${market && !stock ? "" : null}" data-stock-row="${stock && !held ? "" : null}">
 			<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">
 				<div>${item.name()}</div>
-				<div class="text-xs text-base-content/60">@if(market)${StockIndexComparisonLabelUtil.kind(item.kind())} · @if(held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.held")} · @endif@elseif(!held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.not.held")} · @endif${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</div>
+				<div class="text-xs text-base-content/60">@if(market)${StockIndexComparisonLabelUtil.kind(item.kind())} · @if(held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.held")} · @endif@elseif(!held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.not.held")} · @endif<span class="whitespace-nowrap">${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</span></div>
 			</th>
 			@for(ReturnCell cell : cells)
 				<td class="whitespace-nowrap text-right tabular-nums">
