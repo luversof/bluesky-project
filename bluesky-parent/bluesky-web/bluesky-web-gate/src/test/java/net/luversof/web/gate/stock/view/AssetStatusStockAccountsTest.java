@@ -205,7 +205,8 @@ class AssetStatusStockAccountsTest {
                 MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.action.aria"),
                 show,
                 "SAMSUNG"))
-        .contains(">" + show + "</span>")
+        .as("보이는 글자는 짧게, 긴 이름은 aria-label 이 든다")
+        .contains(">" + MessageUtil.getMessage("stock.analytics.toggle.accounts") + "</span>")
         .contains("(2)");
     int detail = html.indexOf("id=" + QUOTE + rowId + QUOTE);
     assertThat(detail).as("펼칠 줄이 없다").isGreaterThan(0);

@@ -100,6 +100,10 @@
 	String stockAccountsDetailLabel = MessageUtil.getMessage("stock.analytics.stock.accounts.detail.title");
 	String stockAccountsDetailNamedPattern = MessageUtil.getMessage("stock.analytics.stock.accounts.detail.named");
 	String stockWeightInStockLabel = MessageUtil.getMessage("stock.analytics.stock.accounts.weight.stock");
+	// 보이는 글자는 짧게 - "보유 종목 보기 (3)" 은 좁은 이름 칸에서 세 줄로 접혀 줄이 두 배로 높았다(2026-12-24). 긴 이름은 aria-label 이 든다.
+	String stocksToggleLabel = MessageUtil.getMessage("stock.analytics.toggle.stocks");
+	String accountsToggleLabel = MessageUtil.getMessage("stock.analytics.toggle.accounts");
+	String closeToggleLabel = MessageUtil.getMessage("stock.analytics.toggle.close");
 	// 펼침 버튼도 줄마다 같은 글자다 - 실측 2026-09-12: "보유 종목 보기 (3) ▼" 2개 · "(4) ▼" 3개가 이름으로 갈리지 않았다.
 	String accountHoldingsToggleAriaPattern = MessageUtil.getMessage("stock.page.dividend.monthly.reference.profile.action.aria");
 	String accountSelectionHelpLabel = MessageUtil.getMessage("stock.analytics.account.selection.helper");
@@ -258,11 +262,11 @@
 										aria-controls="${detailRowId}"
 										aria-expanded="false"
 										aria-label="${MessageFormat.format(accountHoldingsToggleAriaPattern, showHoldingsLabel, entry.getValue().accountName() != null ? entry.getValue().accountName() : "")}"
-										data-expand-label="${showHoldingsLabel}"
-										data-collapse-label="${hideHoldingsLabel}"
+										data-expand-label="${stocksToggleLabel}"
+										data-collapse-label="${closeToggleLabel}"
 										data-expand-aria="${MessageFormat.format(accountHoldingsToggleAriaPattern, showHoldingsLabel, entry.getValue().accountName() != null ? entry.getValue().accountName() : "")}"
 										data-collapse-aria="${MessageFormat.format(accountHoldingsToggleAriaPattern, hideHoldingsLabel, entry.getValue().accountName() != null ? entry.getValue().accountName() : "")}">
-									<span data-label>${showHoldingsLabel}</span>
+									<span data-label>${stocksToggleLabel}</span>
 									<span class="text-base-content/60">(${holdings.size()})</span>
 									<span data-icon class="opacity-85">▼</span>
 								</button>
@@ -605,11 +609,11 @@
 												aria-controls="${stockDetailRowId}"
 												aria-expanded="false"
 												aria-label="${MessageFormat.format(accountHoldingsToggleAriaPattern, showStockAccountsLabel, stockRowName)}"
-												data-expand-label="${showStockAccountsLabel}"
-												data-collapse-label="${hideStockAccountsLabel}"
+												data-expand-label="${accountsToggleLabel}"
+												data-collapse-label="${closeToggleLabel}"
 												data-expand-aria="${MessageFormat.format(accountHoldingsToggleAriaPattern, showStockAccountsLabel, stockRowName)}"
 												data-collapse-aria="${MessageFormat.format(accountHoldingsToggleAriaPattern, hideStockAccountsLabel, stockRowName)}">
-											<span data-label>${showStockAccountsLabel}</span>
+											<span data-label>${accountsToggleLabel}</span>
 											<span class="text-base-content/60">(${holdingAccounts.size()})</span>
 											<span data-icon class="opacity-85">▼</span>
 										</button>
