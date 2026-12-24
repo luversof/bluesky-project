@@ -1407,10 +1407,12 @@ public class BookkeepingViewController {
       @RequestParam(required = false) String memo,
       @RequestParam String cycle,
       @RequestParam(required = false) String endDate,
+      @RequestParam(required = false) String recurring,
       Back back,
       HttpServletResponse response,
       Model model) {
     var userId = UserUtil.requireUserId();
+    model.addAttribute("recurringOpen", recurring != null);
     var categoryId =
         switch (type) {
           case INCOME -> incomeCategoryId;
@@ -1462,7 +1464,10 @@ public class BookkeepingViewController {
       failed(e, response, model);
       return monthView(bookId, userId, back.query(), form, response, model);
     }
-    return "redirect:" + back.url(bookId);
+    // 설정에서 왔으면 설정으로: redirect 주소에 모델 값이 붙지 않게 비운다
+    model.asMap().remove("recurringOpen");
+    return "redirect:"
+        + (recurring == null ? back.url(bookId) : "/bookkeeping/" + bookId + "/settings/plan");
   }
 
   /** 반복 회차 하나를 내역으로 넣는다. */

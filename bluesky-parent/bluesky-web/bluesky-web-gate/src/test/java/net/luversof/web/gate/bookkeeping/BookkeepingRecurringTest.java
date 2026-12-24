@@ -132,6 +132,13 @@ class BookkeepingRecurringTest {
         BookkeepingScreenTest.render(
             "bookkeeping/month.jte", Map.of("page", page, "recurringOpen", true));
     assertThat(opened).containsPattern("<details open>\\s*<summary[^>]*>반복으로 저장");
+    // 반복 저장만 있는 창: 일반 저장 단추가 없고 닫으면 설정으로
+    assertThat(opened)
+        .contains("name=\"recurring\" value=\"1\"")
+        .contains("id=\"bk-entry-close\" href=\"/bookkeeping/" + BOOK + "/settings/plan\"")
+        .doesNotContain("저장 후 계속 입력")
+        .doesNotContain("즐겨찾기로 저장");
+    assertThat(render(page)).contains("저장 후 계속 입력").doesNotContain("name=\"recurring\"");
     assertThat(render(page)).doesNotContainPattern("<details open>\\s*<summary[^>]*>반복으로 저장");
   }
 
