@@ -37,7 +37,7 @@
 		@if(!editing)
 			<div class="join mb-4" role="group" aria-label="${BookkeepingView.msg("bookkeeping.field.type")}">
 				@for(var t : EntryType.values())
-					<a href="${page.here("new", "1", "type", t.name(), "date", f.date())}" class="btn btn-sm join-item ${t == f.type() ? "btn-primary" : ""}" aria-current="${t == f.type() ? "true" : null}">${BookkeepingView.msg("bookkeeping.type." + t.name())}</a>
+					<a href="${page.here("new", "1", "type", t.name(), "date", f.date())}" data-bk-type class="btn btn-sm join-item ${t == f.type() ? "btn-primary" : ""}" aria-current="${t == f.type() ? "true" : null}">${BookkeepingView.msg("bookkeeping.type." + t.name())}</a>
 				@endfor
 			</div>
 		@else
@@ -153,7 +153,7 @@
 							<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.recurring.cycle")}</span>
 							<select name="cycle" class="select select-sm select-bordered">
 								@for(var c : RecurringView.CYCLES)
-									<option value="${c}">${RecurringView.cycleOption(c, cycleDate)}</option>
+									<option value="${c}">${BookkeepingView.msg("bookkeeping.recurring.option." + c)}</option>
 								@endfor
 							</select>
 						</label>
@@ -188,4 +188,23 @@
 	document.addEventListener("keydown", function (e) {
 		if (e.key === "Escape" && !e.isComposing) { location.href = document.getElementById("bk-entry-close").href; }
 	});
+	// 종류를 바꾸면 모달을 다시 연다 - 적던 값(종류와 상관없는 칸)을 들고 간다. 금액이 주소에 남지 않게 sessionStorage 로.
+	(function () {
+		var KEY = "bkEntryCarry";
+		var NAMES = ["entryDate", "entryTime", "amount", "assetId", "content", "memo"];
+		var field = function (name) { return document.querySelector("[aria-labelledby=bk-entry-title] form [name=" + name + "]"); };
+		try {
+			var kept = JSON.parse(sessionStorage.getItem(KEY));
+			sessionStorage.removeItem(KEY);
+			if (kept) { NAMES.forEach(function (n) { if (kept[n]) { field(n).value = kept[n]; } }); }
+		} catch (e) { /* 저장소를 못 쓰면 빈 폼 */ }
+		document.querySelectorAll("a[data-bk-type]").forEach(function (a) {
+			a.addEventListener("click", function (e) {
+				if (e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+				var now = {};
+				NAMES.forEach(function (n) { now[n] = field(n).value; });
+				try { sessionStorage.setItem(KEY, JSON.stringify(now)); } catch (x) { /* 저장소를 못 쓰면 빈 폼 */ }
+			});
+		});
+	})();
 </script>

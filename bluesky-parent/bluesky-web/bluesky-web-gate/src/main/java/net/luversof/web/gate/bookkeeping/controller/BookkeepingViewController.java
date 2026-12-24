@@ -1075,11 +1075,6 @@ public class BookkeepingViewController {
   }
 
   /**
-   * 내역 추가(entryId 없음) · 수정. next=continue 면 같은 날짜 · 종류로 모달을 다시 연다.
-   *
-   * <p>분류는 종류마다 다른 칸(incomeCategoryId · expenseCategoryId)으로 받는다 — 한 칸이면 종류를 바꿨을 때 다른 종류의 분류가 남는다.
-   */
-  /**
    * 할부는 신용카드 지출에만 둔다. 입력 창은 다른 자산을 고르면 할부 칸을 숨길 뿐이라(JS 없음), 신용카드로 할부를 고른 뒤 자산을 바꾸면 숨은 값이 그대로 넘어온다.
    * 자산을 못 불러오면 받은 값을 그대로 둔다.
    */
@@ -1118,6 +1113,11 @@ public class BookkeepingViewController {
     }
   }
 
+  /**
+   * 내역 추가(entryId 없음) · 수정. next=continue 면 같은 날짜 · 종류로 모달을 다시 연다.
+   *
+   * <p>분류는 종류마다 다른 칸(incomeCategoryId · expenseCategoryId)으로 받는다 — 한 칸이면 종류를 바꿨을 때 다른 종류의 분류가 남는다.
+   */
   @PostMapping("/{bookId}/entries")
   public String saveEntry(
       @PathVariable UUID bookId,

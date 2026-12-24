@@ -1,7 +1,6 @@
 package net.luversof.web.gate.bookkeeping.support;
 
 import java.time.DayOfWeek;
-import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Map;
@@ -31,19 +30,6 @@ public final class RecurringView {
           BookkeepingView.msg(
               "bookkeeping.recurring.cycle.YEARLY", r.monthOfYear(), r.dayOfMonth());
       default -> BookkeepingView.msg("bookkeeping.recurring.cycle.MONTHLY", r.dayOfMonth());
-    };
-  }
-
-  /** 모달 선택지 문구: 그 날짜 기준. */
-  public static String cycleOption(String cycle, LocalDate date) {
-    return switch (cycle) {
-      case "WEEKLY" ->
-          BookkeepingView.msg(
-              "bookkeeping.recurring.cycle.WEEKLY", weekday(date.getDayOfWeek().getValue()));
-      case "YEARLY" ->
-          BookkeepingView.msg(
-              "bookkeeping.recurring.cycle.YEARLY", date.getMonthValue(), date.getDayOfMonth());
-      default -> BookkeepingView.msg("bookkeeping.recurring.cycle.MONTHLY", date.getDayOfMonth());
     };
   }
 

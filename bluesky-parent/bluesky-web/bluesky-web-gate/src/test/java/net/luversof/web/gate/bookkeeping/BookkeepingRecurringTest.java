@@ -60,10 +60,6 @@ class BookkeepingRecurringTest {
   @Test
   void cycleLabels() {
     assertThat(RecurringView.cycleLabel(RENT)).isEqualTo("매월 31일");
-    var date = LocalDate.of(2026, 11, 3); // 화요일
-    assertThat(RecurringView.cycleOption("WEEKLY", date)).isEqualTo("매주 화요일");
-    assertThat(RecurringView.cycleOption("YEARLY", date)).isEqualTo("매년 11월 3일");
-    assertThat(RecurringView.cycleOption("MONTHLY", date)).isEqualTo("매월 3일");
   }
 
   @Test
@@ -74,7 +70,7 @@ class BookkeepingRecurringTest {
     var html = render(with(form, List.of()));
     assertThat(html)
         .contains("formaction=\"/bookkeeping/" + BOOK + "/recurrings\"")
-        .contains("<option value=\"WEEKLY\">매주 화요일</option>")
+        .contains("<option value=\"WEEKLY\">매주 - 위 날짜의 요일</option>")
         .contains("name=\"endDate\"");
   }
 
