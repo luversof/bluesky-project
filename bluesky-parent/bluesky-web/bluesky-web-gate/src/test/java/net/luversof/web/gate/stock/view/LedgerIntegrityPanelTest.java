@@ -108,7 +108,8 @@ class LedgerIntegrityPanelTest {
         .as("원장에서 그 줄을 찾아갈 단서가 없다")
         .contains("2026-08-19")
         .contains("KODEX 한국부동산리츠인프라")
-        .contains("taxable=2000, gross=1000");
+        .contains("2,000", "1,000")
+        .doesNotContain("taxable=", "gross=");
   }
 
   /** 검사가 돌아서 깨끗한 것과, 검사 자체가 못 돈 것은 다른 상태다. */

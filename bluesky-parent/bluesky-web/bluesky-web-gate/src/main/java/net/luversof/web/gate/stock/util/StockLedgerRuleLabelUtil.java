@@ -1,6 +1,10 @@
 package net.luversof.web.gate.stock.util;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import io.github.luversof.boot.context.support.MessageUtil;
+import net.luversof.web.gate.stock.support.StockViewSupport;
 
 /**
  * 원장 점검 규칙 코드를 사람이 읽는 말로 바꾼다.
@@ -28,5 +32,43 @@ public final class StockLedgerRuleLabelUtil {
     }
     String trimmed = code.trim();
     return MessageUtil.getMessage(PREFIX + trimmed, trimmed);
+  }
+
+  private static final String FIELD_PREFIX = "stock.admin.ledger.field.";
+
+  /** api-stock 이 보기 문장에 쓰는 영어 이름. {@code expectedTax@15.4%} 는 세율이 붙는다. */
+  private static final Pattern FIELD = Pattern.compile("\\b([a-z][A-Za-z]*)(?:@([\\d.]+)%)?=");
+
+  private static final Pattern KOREAN_FIELD = Pattern.compile("(\\p{IsHangul})=");
+
+  /** 네 자리 이상 수. 날짜(2026-08-21) · 연도(2026년)는 건드리지 않는다. {@code \x{B144}} 는 "년". */
+  private static final Pattern LONG_NUMBER =
+      Pattern.compile("(?<![\\d.,\\-/])(\\d{4,18})(?![\\d\\-/\\x{B144}])");
+
+  /**
+   * 점검에 걸린 줄의 보기 문장. api-stock 은 {@code gross=…, tax=0} 처럼 값 이름 그대로 보낸다 - 화면 언어의 말과 쉼표 있는 수로 바꾼다.
+   * 모르는 이름은 그대로 둔다. 끝의 {@code [계좌 이름]} 은 바꾸지 않는다.
+   */
+  public static String detail(String text) {
+    if (text == null || text.isBlank()) {
+      return "";
+    }
+    int account = text.endsWith("]") ? text.lastIndexOf(" [") : -1;
+    String body = account < 0 ? text : text.substring(0, account);
+    body =
+        FIELD
+            .matcher(body)
+            .replaceAll(m -> {
+              String key = FIELD_PREFIX + m.group(1);
+              return Matcher.quoteReplacement(
+                  MessageUtil.getMessage(key).isBlank()
+                      ? m.group()
+                      : StockViewSupport.msg(key, m.group(2)) + " ");
+            });
+    body = KOREAN_FIELD.matcher(body).replaceAll("$1 ");
+    body =
+        LONG_NUMBER.matcher(body).replaceAll(m -> String.format("%,d", Long.parseLong(m.group(1))));
+    body = body.replace(" != ", " ≠ ").replace(" x ", " × ");
+    return account < 0 ? body : body + text.substring(account);
   }
 }

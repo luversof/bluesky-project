@@ -79,6 +79,26 @@ class StockLedgerRuleLabelTest {
   }
 
   @Test
+  void 보기_문장의_값_이름과_수를_사람_말로_바꾼다() {
+    String text =
+        StockLedgerRuleLabelUtil.detail(
+            "gross=100000, tax=0, expectedTax@15.4%=15400 [계좌 20260101]");
+    assertThat(text).doesNotContain("=").contains("100,000", "15.4%", "15,400");
+    assertThat(text).as("계좌 이름은 그대로").endsWith(" [계좌 20260101]");
+    assertThat(StockLedgerRuleLabelUtil.detail("perShare=1000 x 3 != gross=2000"))
+        .contains("1,000 × 3 ≠ ", "2,000");
+  }
+
+  @Test
+  void 날짜와_모르는_이름은_건드리지_않는다() {
+    assertThat(StockLedgerRuleLabelUtil.detail("기준일=2026-08-21, 거래대금=1234567"))
+        .isEqualTo("기준일 2026-08-21, 거래대금 1,234,567");
+    assertThat(StockLedgerRuleLabelUtil.detail("2026-07 배당이 없다, zzz=1"))
+        .isEqualTo("2026-07 배당이 없다, zzz=1");
+    assertThat(StockLedgerRuleLabelUtil.detail(null)).isEmpty();
+  }
+
+  @Test
   void 아는_코드는_문구로_보여준다() {
     String label = StockLedgerRuleLabelUtil.label("TRADE_ON_WEEKEND");
 
