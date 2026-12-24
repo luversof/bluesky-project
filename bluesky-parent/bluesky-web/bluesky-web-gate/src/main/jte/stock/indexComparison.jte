@@ -75,7 +75,7 @@
 					<div id="indexReturns-period" role="tabpanel" data-panel-group="indexReturns" data-panel="period">
 						@template.stock.fragments.indexReturnTable(
 							key = "period",
-							sortColumn = IndexComparisonViewSupport.PERIOD_MONTHS.indexOf(12),
+							sortColumn = 0,
 							title = MessageUtil.getMessage("stock.indexComparison.period.title"),
 							help = MessageUtil.getMessage("stock.indexComparison.period.help") + " " + returnsHelp,
 							dividends = dividends,

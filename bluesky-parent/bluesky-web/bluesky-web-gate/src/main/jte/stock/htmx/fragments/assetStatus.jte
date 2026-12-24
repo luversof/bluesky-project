@@ -212,7 +212,7 @@
 				<thead>
 					<tr>
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "account", sortType = "text", label = accountLabel, buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "buyAmount", sortType = "number", label = buyAmountLabel, cellClass = "text-right", hint = MessageUtil.getMessage("stock.asset.status.tip.buy.amount"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "buyAmount", sortType = "number", label = buyAmountLabel, cellClass = "text-right hidden sm:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.buy.amount"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationAmount", sortType = "number", label = evaluationAmountLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationProfit", sortType = "number", label = evaluationProfitLabel, cellClass = "text-right", hint = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "principal", sortType = "number", label = principalLabel, cellClass = "text-right hidden min-[850px]:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.principal"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
@@ -274,7 +274,7 @@
 							@endif
 							</div>
 						</th>
-						<td class="text-right amount-value text-base-content/60">
+						<td class="text-right hidden sm:table-cell print:table-cell amount-value text-base-content/60">
 							${String.format("%,d", StockFormatUtil.displayWon(buyAmount))}
 						</td>
 						<td class="text-right font-semibold amount-value text-principal">
@@ -384,7 +384,7 @@
 					!{double totalPrincipalReturnRate = accountTotals.principalReturnRate();}
 					<tr>
 						<th scope="row">${totalLabel}</th>
-						<td class="text-right amount-value text-base-content/60">
+						<td class="text-right hidden sm:table-cell print:table-cell amount-value text-base-content/60">
 							${String.format("%,d", StockFormatUtil.displayWon(totalBuyAmount))}
 						</td>
 						<td class="text-right amount-value text-principal">
