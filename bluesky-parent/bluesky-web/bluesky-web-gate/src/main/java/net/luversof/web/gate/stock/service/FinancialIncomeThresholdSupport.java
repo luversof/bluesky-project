@@ -211,9 +211,17 @@ public class FinancialIncomeThresholdSupport {
             last,
             separation,
             projectedIfSeparated,
-            separation && thisYear.withoutSeparation() != null
-                ? thisYear.withoutSeparation().financialIncome()
-                : null);
+            ifNotSeparated(thisYear),
+            ifNotSeparated(lastYear));
+  }
+
+  /** 신청 기준으로 센 해의, 신청하지 않았다면의 합. 신청 기준이 아니거나 자료가 없으면 null. */
+  private static BigDecimal ifNotSeparated(DividendTaxReport report) {
+    return report != null
+            && report.withoutSeparation() != null
+            && report.chosen() == report.withSeparation()
+        ? report.withoutSeparation().financialIncome()
+        : null;
   }
 
   /** 보유 종목을 모를 때(시험 · 조회 실패) - 아무 종목도 빼지 않는다. */
@@ -355,6 +363,7 @@ public class FinancialIncomeThresholdSupport {
         periodicRest.setScale(0, RoundingMode.HALF_UP),
         periodicCount,
         false,
+        null,
         null,
         null);
   }

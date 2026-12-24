@@ -86,6 +86,7 @@ class DividendTaxReportViewTest {
         0,
         false,
         null,
+        null,
         null);
   }
 
@@ -104,6 +105,20 @@ class DividendTaxReportViewTest {
     assertThat(result.separationApplied()).isTrue();
     assertThat(result.ytdIfNotSeparated()).isEqualByComparingTo("30000000");
     assertThat(result.exceededIfNotSeparated()).as("신청을 잊으면 기준을 넘는다").isTrue();
+  }
+
+  @Test
+  void 작년에_신청_기준이었으면_신청하지_않았을_때의_작년_합도_싣는다() {
+    FinancialIncomeThresholdView result =
+        FinancialIncomeThresholdSupport.applyJudgement(
+            view(),
+            null,
+            report("NONE_NEEDED", scenario("100"), null),
+            report("WITH", scenario("31000000"), scenario("9000000")));
+
+    assertThat(result.lastYearTaxable()).isEqualByComparingTo("9000000");
+    assertThat(result.lastYearIfNotSeparated()).isEqualByComparingTo("31000000");
+    assertThat(result.lastYearFilingDue()).as("11월에는 작년 신고가 끝났다").isFalse();
   }
 
   @Test
@@ -149,6 +164,7 @@ class DividendTaxReportViewTest {
         new BigDecimal(periodicRest),
         1,
         false,
+        null,
         null,
         null);
   }

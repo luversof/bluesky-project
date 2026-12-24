@@ -20,6 +20,11 @@
 		<h2 data-page-section="${MessageUtil.getMessage("stock.dividend.financial.income.nav")}">${MessageUtil.getMessage("stock.dividend.financial.income.title")}</h2>
 		<p class="mt-1 text-xs text-base-content/60">${StockViewSupport.msg("stock.dividend.financial.income.desc", String.valueOf(view.year()))} @template._components.ui.infoTip(desc = MessageUtil.getMessage("stock.dividend.financial.income.note"))</p>
 
+		<%-- 작년 몫 신고(1 ~ 5월) - 올해 숫자보다 먼저 할 일이라 맨 위에 둔다. --%>
+		@if(view.lastYearFilingDue())
+			<p class="mt-2 text-xs" data-financial-income-filing-due><span class="inline-block rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-base-content">${view.lastYearIfNotSeparated() != null ? StockViewSupport.msg("stock.dividend.financial.income.filing.due.separate", String.valueOf(view.year() - 1), String.valueOf(view.year()), StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.lastYearIfNotSeparated()))) : StockViewSupport.msg("stock.dividend.financial.income.filing.due", String.valueOf(view.year() - 1), String.valueOf(view.year()))}</span> <a href="/stock/dividend/tax?taxYear=${view.year() - 1}" class="link link-hover">${MessageUtil.getMessage("stock.dividend.financial.income.must.separate.link")}</a></p>
+		@endif
+
 		<dl class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
 			<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 				<dt class="text-xs text-base-content/60">${StockViewSupport.msg("stock.dividend.financial.income.ytd", view.asOf().toString())}</dt>

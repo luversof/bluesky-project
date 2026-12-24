@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import net.luversof.web.gate.stock.domain.Account;
 import net.luversof.web.gate.stock.dto.response.DividendTaxReport;
+import net.luversof.web.gate.stock.dto.view.FinancialIncomeThresholdView;
 import net.luversof.web.gate.stock.httpexchange.AccountClient;
 import net.luversof.web.gate.stock.httpexchange.DividendTaxReportClient;
 
@@ -37,9 +38,6 @@ public class DividendTaxReportSupport {
   public record View(
       int year, List<Integer> years, DividendTaxReport report, Map<UUID, String> accountNames) {}
 
-  /** 이 달부터는 직전 해 신고(5월)가 끝났다. */
-  private static final int FILING_DONE_MONTH = 6;
-
   /**
    * 요청한 해가 고를 수 있는 범위 밖이면 지금 볼 해: 5월까지는 신고할 직전 해, 6월부터는 아직 쌓이는 올해. 늘 직전 해를 열면 12월에도 끝난 신고만 보이고 올해
    * 기준을 넘었는지는 눌러야 나왔다(2026-12-25).
@@ -49,7 +47,9 @@ public class DividendTaxReportSupport {
     if (requested != null && requested <= thisYear && requested > thisYear - YEAR_CHOICES) {
       return requested;
     }
-    return today.getMonthValue() >= FILING_DONE_MONTH ? thisYear : thisYear - 1;
+    return today.getMonthValue() >= FinancialIncomeThresholdView.FILING_DONE_MONTH
+        ? thisYear
+        : thisYear - 1;
   }
 
   public View load(UUID userId, Integer requestedYear) {

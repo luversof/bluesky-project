@@ -103,6 +103,7 @@ class SummaryFinancialIncomeTest {
             0,
             false,
             null,
+            null,
             null);
     String expected =
         java.text.MessageFormat.format(
@@ -113,7 +114,7 @@ class SummaryFinancialIncomeTest {
 
     FinancialIncomeThresholdView separated =
         view.withJudgement(
-            new BigDecimal("8180000"), 0, null, true, null, new BigDecimal("31000000"));
+            new BigDecimal("8180000"), 0, null, true, null, new BigDecimal("31000000"), null);
     assertThat(render(separated))
         .as("신청해야 기준 아래인 해는 그 조건을 적는다")
         .contains(
