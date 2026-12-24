@@ -56,7 +56,6 @@ class LedgerIntegrityPanelTest {
           "TRADE_BUY_WITH_TAX",
           "TRADE_SELL_WITHOUT_REALIZED_PROFIT",
           "TRADE_BUY_WITH_REALIZED_PROFIT",
-          "TRADE_REALIZED_PROFIT_MISMATCH",
           "TRADE_QUANTITY_NOT_POSITIVE",
           "TRADE_NEGATIVE_PRICE");
 

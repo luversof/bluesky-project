@@ -23,8 +23,14 @@ public class PeriodSummaryService {
 
   @Autowired private DividendRepository dividendRepository;
 
+  @Autowired private TradeService tradeService;
+
   public void setTradeRepository(TradeRepository tradeRepository) {
     this.tradeRepository = tradeRepository;
+  }
+
+  public void setTradeService(TradeService tradeService) {
+    this.tradeService = tradeService;
   }
 
   public void setDividendRepository(DividendRepository dividendRepository) {
@@ -47,7 +53,7 @@ public class PeriodSummaryService {
         trade != null ? nz(trade.sellAmount()) : BigDecimal.ZERO,
         trade != null ? nz(trade.fee()) : BigDecimal.ZERO,
         trade != null ? nz(trade.tax()) : BigDecimal.ZERO,
-        trade != null ? nz(trade.realizedProfit()) : BigDecimal.ZERO,
+        AccountRealizedProfit.sum(tradeService.findByUserId(userId), startDate, endDate),
         trade != null ? trade.buyCount() : 0L,
         trade != null ? trade.sellCount() : 0L,
         dividendGross,

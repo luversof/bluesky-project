@@ -45,6 +45,7 @@ class YearlyCostFilterTest {
     service = new YearlyCostService();
     service.setTradeRepository(tradeRepository);
     service.setDividendRepository(dividendRepository);
+    service.setTradeService(mock(TradeService.class));
   }
 
   private String[] capture() {

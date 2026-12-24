@@ -137,37 +137,6 @@ class LedgerIntegrityServiceTest {
   }
 
   @Test
-  void 다_판_종목의_실현손익이_매매_차액과_다르면_찾는다() {
-    // 산 금액 100,000 · 판 금액 120,000 -> 차익 20,000
-    assertThat(finding(run(List.of(), soldOut("20000")), "TRADE_REALIZED_PROFIT_MISMATCH"))
-        .isNull();
-    assertThat(finding(run(List.of(), soldOut("19750")), "TRADE_REALIZED_PROFIT_MISMATCH"))
-        .as("수수료 · 세금을 뺀 값도 맞는 값이다")
-        .isNull();
-
-    LedgerIntegrityFinding finding =
-        finding(run(List.of(), soldOut("35000")), "TRADE_REALIZED_PROFIT_MISMATCH");
-    assertThat(finding.count()).isEqualTo(1);
-    assertThat(finding.examples().get(0).detail()).contains("20000").contains("35000");
-
-    List<Trade> stillHeld = soldOut("35000");
-    stillHeld.get(0).setQuantity(150);
-    assertThat(finding(run(List.of(), stillHeld), "TRADE_REALIZED_PROFIT_MISMATCH"))
-        .as("남은 수량이 있으면 차액으로 따질 수 없다")
-        .isNull();
-  }
-
-  private List<Trade> soldOut(String realized) {
-    UUID account = UUID.randomUUID();
-    List<Trade> trades =
-        List.of(
-            trade(TradeType.BUY, 100, "1000", "50", "0", "0"),
-            trade(TradeType.SELL, 100, "1200", "50", "150", realized));
-    trades.forEach(trade -> trade.setAccountId(account));
-    return trades;
-  }
-
-  @Test
   void 나머지_규칙도_각각_잡는다() {
     LedgerIntegrityResponse response =
         run(

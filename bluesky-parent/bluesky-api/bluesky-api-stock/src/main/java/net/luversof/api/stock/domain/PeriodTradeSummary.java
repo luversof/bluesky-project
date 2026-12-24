@@ -13,6 +13,5 @@ public record PeriodTradeSummary(
     BigDecimal sellAmount,
     BigDecimal fee,
     BigDecimal tax,
-    BigDecimal realizedProfit,
     long buyCount,
     long sellCount) {}

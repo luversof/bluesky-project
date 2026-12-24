@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -35,8 +36,14 @@ public class YearlyCostService {
 
   @Autowired private DividendRepository dividendRepository;
 
+  @Autowired private TradeService tradeService;
+
   public void setTradeRepository(TradeRepository tradeRepository) {
     this.tradeRepository = tradeRepository;
+  }
+
+  public void setTradeService(TradeService tradeService) {
+    this.tradeService = tradeService;
   }
 
   public void setDividendRepository(DividendRepository dividendRepository) {
@@ -83,9 +90,20 @@ public class YearlyCostService {
       BigDecimal[] slot = byYear.computeIfAbsent(row.year(), k -> newSlot());
       slot[0] = nz(row.fee());
       slot[1] = nz(row.tax());
-      slot[2] = nz(row.realizedProfit());
       sellCountByYear.put(row.year(), row.sellCount());
     }
+    tradeService.findByUserId(userId).stream()
+        .filter(trade -> trade.getTradeDate() != null)
+        .filter(trade -> accountIds == null || accountIdList.contains(trade.getAccountId()))
+        .filter(trade -> stockItemIds == null || stockItemIdList.contains(trade.getStockItemId()))
+        .collect(
+            Collectors.groupingBy(trade -> trade.getTradeDate().atZone(ZoneId.of(zone)).getYear()))
+        .forEach((year, trades) -> {
+          BigDecimal[] slot = byYear.get(year);
+          if (slot != null) {
+            slot[2] = AccountRealizedProfit.sum(trades, startDate, endDate);
+          }
+        });
     for (YearlyDividendIncome row :
         dividendRepository.findYearlyIncome(
             userId, startDate, endDate, zone, accountIds, stockItemIds)) {

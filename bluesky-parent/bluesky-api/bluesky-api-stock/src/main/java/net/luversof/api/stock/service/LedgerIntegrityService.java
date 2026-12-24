@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -25,7 +24,6 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -110,9 +108,6 @@ public class LedgerIntegrityService {
    * 하나로 합쳤다(2026-08-23).
    */
   private static final BigDecimal WITHHOLDING_RATE = new BigDecimal("0.154");
-
-  /** 단가를 반올림해 생기는 차이. 산 금액의 0.1% 까지는 넘긴다. */
-  private static final BigDecimal REALIZED_PROFIT_TOLERANCE = new BigDecimal("0.001");
 
   /**
    * 계좌 수수료율 중앙값을 믿을 만큼의 최소 거래 건수. 한두 건이면 중앙값이 곧 그 값이라 의미가 없다.
@@ -478,7 +473,6 @@ public class LedgerIntegrityService {
         "TRADE_NEGATIVE_PRICE",
         t -> negative(t.getPrice()),
         t -> "price=" + nz(t.getPrice()));
-    checkRealizedProfitAgainstTrades(ctx, trades);
 
     List<LedgerIntegrityResponse.AccountFindingSummary> accountSummary =
         accountFindingCounts.entrySet().stream()
@@ -1377,55 +1371,6 @@ public class LedgerIntegrityService {
                 + "배. 이 계좌의 최저 수수료는 "
                 + nz(minFeeByAccount.get(t.getAccountId())).setScale(0, RoundingMode.HALF_UP)
                 + "원이라 최소수수료로는 설명되지 않는다");
-  }
-
-  /**
-   * 다 판 계좌 x 종목의 저장된 실현손익 합이 판 금액 - 산 금액과 다르다(TRADE_REALIZED_PROFIT_MISMATCH). 실현손익은 원장 시트의 값인데,
-   * 시트가 여러 계좌를 합친 평균 단가로 계산해 같은 종목을 두 계좌 이상에서 팔면 계좌별 손익과 어긋난다(실측 2026-12-24: 매도 56 건이 모두 합친 평균 단가와
-   * 같았고 13 건이 계좌별 값과 달랐다). 마지막 매도를 예시로 든다.
-   */
-  private void checkRealizedProfitAgainstTrades(RuleContext ctx, List<Trade> trades) {
-    Map<List<UUID>, List<Trade>> byPosition =
-        trades.stream()
-            .filter(t ->
-                t.getAccountId() != null
-                    && t.getStockItemId() != null
-                    && t.getTradeDate() != null
-                    && t.getType() != null
-                    && tradeAmount(t) != null)
-            .collect(Collectors.groupingBy(t -> List.of(t.getAccountId(), t.getStockItemId())));
-    Map<Trade, String> mismatches = new IdentityHashMap<>();
-    for (List<Trade> position : byPosition.values()) {
-      long quantity = 0;
-      BigDecimal bought = BigDecimal.ZERO;
-      BigDecimal sold = BigDecimal.ZERO;
-      BigDecimal realized = BigDecimal.ZERO;
-      BigDecimal cost = BigDecimal.ZERO;
-      for (Trade trade : position) {
-        cost = cost.add(nz(trade.getFee())).add(nz(trade.getTax()));
-        if (trade.getType() == TradeType.BUY) {
-          quantity += trade.getQuantity();
-          bought = bought.add(tradeAmount(trade));
-        } else {
-          quantity -= trade.getQuantity();
-          sold = sold.add(tradeAmount(trade));
-          realized = realized.add(nz(trade.getRealizedProfit()));
-        }
-      }
-      BigDecimal expected = sold.subtract(bought);
-      BigDecimal tolerance = cost.add(bought.multiply(REALIZED_PROFIT_TOLERANCE));
-      if (quantity != 0 || expected.subtract(realized).abs().compareTo(tolerance) <= 0) {
-        continue;
-      }
-      String detail =
-          "판 금액 - 산 금액=" + expected.toBigInteger() + ", 저장된 실현손익 합=" + realized.toBigInteger();
-      position.stream()
-          .filter(t -> t.getType() == TradeType.SELL)
-          .max(Comparator.comparing(Trade::getTradeDate))
-          .ifPresent(last -> mismatches.put(last, detail));
-    }
-    tradeRule(
-        ctx, trades, "TRADE_REALIZED_PROFIT_MISMATCH", mismatches::containsKey, mismatches::get);
   }
 
   /** 규칙 18 곳이 함께 채우는 것(발견 목록 · 종목 이름 · 예시 수 · 행 색인 · 계좌 집계). */

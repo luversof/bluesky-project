@@ -810,10 +810,7 @@ public class TradeProfitService {
     // 3) 거래 정렬 (날짜 오름차순)
     // 같은 날짜 내에서는 BUY 먼저 처리 (논리적 재고 확보)
     // 마지막 id 비교는 유형까지 같은 동률을 없애 DB 행 순서 의존을 끊는다(쿼리에 ORDER BY 가 없다).
-    allTrades.sort(
-        Comparator.comparing(Trade::getTradeDate)
-            .thenComparing(trade -> trade.getType() == TradeType.BUY ? 0 : 1)
-            .thenComparing(Trade::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+    allTrades.sort(AccountRealizedProfit.TRADE_ORDER);
 
     // 4) 시뮬레이션 상태 관리 (WMA)
     Map<String, WmaState> stateMap = new HashMap<>();
@@ -1473,7 +1470,7 @@ public class TradeProfitService {
   }
 
   /**
-   * 매도로 빠져나가는 원가(COGS)를 증권사 기록 실현손익에서 역산한다.
+   * 매도로 빠져나가는 원가(COGS)를 실현손익({@link AccountRealizedProfit})에서 역산한다.
    *
    * <p>기록 실현손익의 정의는 {@code 매도금액 - 원가 - 세금 - 매도 수수료} 다(매수 수수료는 원가에 없다). 실측 2026-12-23: 매도 56 건 전부 이
    * 정의와 2 원 이내, 합계 오차 0 원. 2026-10 까지 가져온 기록은 수수료를 빼지 않은 값이었다 &mdash; 기록의 정의가 바뀌면 이 식도 같이 바꿔야 한다.
@@ -1482,7 +1479,7 @@ public class TradeProfitService {
    * @param sellAmount 매도금액(단가 x 수량, 수수료·세금 차감 전)
    * @param tax 매도 세금
    * @param fee 매도 수수료
-   * @param recordedProfit 증권사가 기록한 실현손익
+   * @param recordedProfit 그 매도의 실현손익
    */
   static BigDecimal costOfGoodsSold(
       BigDecimal sellAmount, BigDecimal tax, BigDecimal fee, BigDecimal recordedProfit) {

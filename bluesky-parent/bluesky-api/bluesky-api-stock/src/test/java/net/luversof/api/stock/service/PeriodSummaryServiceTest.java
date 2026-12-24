@@ -48,6 +48,7 @@ class PeriodSummaryServiceTest {
         .thenReturn(dividend);
     target.setTradeRepository(tradeRepository);
     target.setDividendRepository(dividendRepository);
+    target.setTradeService(org.mockito.Mockito.mock(TradeService.class));
     return target;
   }
 
@@ -60,7 +61,6 @@ class PeriodSummaryServiceTest {
                     new BigDecimal("200"),
                     new BigDecimal("3"),
                     new BigDecimal("4"),
-                    new BigDecimal("50"),
                     9L,
                     1L),
                 new PeriodDividendSummary(

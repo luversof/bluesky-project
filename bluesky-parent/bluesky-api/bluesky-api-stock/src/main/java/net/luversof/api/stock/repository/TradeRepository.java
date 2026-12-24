@@ -37,7 +37,7 @@ public interface TradeRepository extends CrudRepository<Trade, UUID> {
   Instant findFirstTradeDate(UUID userId, UUID stockItemId, UUID accountId);
 
   /**
-   * 연도별 매매 비용·실현손익.
+   * 연도별 매매 비용. 실현손익은 계좌별 평균 단가가 필요해 여기서 세지 않는다(AccountRealizedProfit).
    *
    * <p>합계를 DB 에서 낸다 - 화면이 원장을 통째로 받아 더하면 응답이 원장 크기를 따라간다(실측 2026-09-01: 거래 251 행 80.7 KB).
    *
@@ -48,7 +48,6 @@ public interface TradeRepository extends CrudRepository<Trade, UUID> {
           SELECT EXTRACT(YEAR FROM (t."tradeDate" AT TIME ZONE :zone))::int AS year,
                  COALESCE(SUM(t."fee"), 0)            AS fee,
                  COALESCE(SUM(t."tax"), 0)            AS tax,
-                 COALESCE(SUM(t."realizedProfit"), 0) AS realized_profit,
                  COUNT(*) FILTER (WHERE t."type" = 'SELL') AS sell_count
           FROM "Trade" t
           JOIN "Account" a ON t."account_id" = a."id"
@@ -81,7 +80,6 @@ public interface TradeRepository extends CrudRepository<Trade, UUID> {
                  COALESCE(SUM(CASE WHEN t."type" = 'SELL' THEN t."price" * t."quantity" ELSE 0 END), 0) AS sell_amount,
                  COALESCE(SUM(t."fee"), 0)            AS fee,
                  COALESCE(SUM(t."tax"), 0)            AS tax,
-                 COALESCE(SUM(t."realizedProfit"), 0) AS realized_profit,
                  COUNT(*) FILTER (WHERE t."type" = 'BUY')  AS buy_count,
                  COUNT(*) FILTER (WHERE t."type" = 'SELL') AS sell_count
           FROM "Trade" t

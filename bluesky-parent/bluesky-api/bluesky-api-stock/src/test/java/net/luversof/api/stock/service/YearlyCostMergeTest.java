@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
@@ -13,6 +14,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import net.luversof.api.stock.constant.TradeType;
+import net.luversof.api.stock.domain.Trade;
 import net.luversof.api.stock.domain.YearlyDividendIncome;
 import net.luversof.api.stock.domain.YearlyTradeCost;
 import net.luversof.api.stock.repository.DividendRepository;
@@ -35,6 +38,7 @@ class YearlyCostMergeTest {
 
   private TradeRepository tradeRepository;
   private DividendRepository dividendRepository;
+  private final TradeService tradeService = mock(TradeService.class);
   private YearlyCostService service;
 
   private BigDecimal won(String value) {
@@ -48,6 +52,7 @@ class YearlyCostMergeTest {
     service = new YearlyCostService();
     service.setTradeRepository(tradeRepository);
     service.setDividendRepository(dividendRepository);
+    service.setTradeService(tradeService);
   }
 
   private void given(List<YearlyTradeCost> trades, List<YearlyDividendIncome> dividends) {
@@ -57,6 +62,14 @@ class YearlyCostMergeTest {
         .thenReturn(dividends);
   }
 
+  private static Trade sell(String at, String realizedProfit) {
+    Trade trade = new Trade();
+    trade.setType(TradeType.SELL);
+    trade.setTradeDate(Instant.parse(at));
+    trade.setRealizedProfit(new BigDecimal(realizedProfit));
+    return trade;
+  }
+
   private YearlyCostSummary yearOf(List<YearlyCostSummary> rows, int year) {
     return rows.stream().filter(r -> r.year() == year).findFirst().orElseThrow();
   }
@@ -64,9 +77,17 @@ class YearlyCostMergeTest {
   @Test
   void 한_해에_매매와_배당이_모두_있으면_한_줄로_합친다() {
     given(
-        List.of(new YearlyTradeCost(2025, won("1000"), won("2000"), won("30000"), 7L)),
+        List.of(new YearlyTradeCost(2025, won("1000"), won("2000"), 7L)),
         List.of(
             new YearlyDividendIncome(2025, won("50000"), won("40000"), won("6000"), won("500"))));
+
+    // 한국 시각으로는 2025-01-01 이고 UTC 로는 전해다
+    when(tradeService.findByUserId(USER))
+        .thenReturn(
+            List.of(
+                sell("2024-12-31T16:00:00Z", "10000"),
+                sell("2025-06-02T03:00:00Z", "20000"),
+                sell("2026-01-02T03:00:00Z", "7")));
 
     YearlyCostSummary row = yearOf(service.findYearlyCost(USER, null, null, KST), 2025);
     assertThat(row.tradeFee()).isEqualByComparingTo(won("1000"));
@@ -84,7 +105,7 @@ class YearlyCostMergeTest {
   @Test
   void 배당만_있는_해도_줄이_나온다() {
     given(
-        List.of(new YearlyTradeCost(2025, won("1000"), won("2000"), won("30000"), 7L)),
+        List.of(new YearlyTradeCost(2025, won("1000"), won("2000"), 7L)),
         List.of(
             new YearlyDividendIncome(
                 2024, won("9000"), won("8000"), won("1200"), BigDecimal.ZERO)));
@@ -104,10 +125,12 @@ class YearlyCostMergeTest {
   @Test
   void 매매만_있는_해도_줄이_나온다() {
     given(
-        List.of(new YearlyTradeCost(2023, won("10"), won("20"), won("-500"), 1L)),
+        List.of(new YearlyTradeCost(2023, won("10"), won("20"), 1L)),
         List.of(
             new YearlyDividendIncome(
                 2024, won("9000"), won("8000"), won("1200"), BigDecimal.ZERO)));
+
+    when(tradeService.findByUserId(USER)).thenReturn(List.of(sell("2023-05-02T03:00:00Z", "-500")));
 
     YearlyCostSummary only = yearOf(service.findYearlyCost(USER, null, null, KST), 2023);
     assertThat(only.realizedProfit()).as("손실도 그대로 나간다").isEqualByComparingTo(won("-500"));
@@ -121,8 +144,8 @@ class YearlyCostMergeTest {
   void 최근_해가_위에_온다() {
     given(
         List.of(
-            new YearlyTradeCost(2023, won("10"), won("20"), won("30"), 1L),
-            new YearlyTradeCost(2026, won("40"), won("50"), won("60"), 2L)),
+            new YearlyTradeCost(2023, won("10"), won("20"), 1L),
+            new YearlyTradeCost(2026, won("40"), won("50"), 2L)),
         List.of(new YearlyDividendIncome(2024, won("70"), won("60"), won("10"), BigDecimal.ZERO)));
 
     List<YearlyCostSummary> rows = service.findYearlyCost(USER, null, null, KST);
@@ -134,7 +157,7 @@ class YearlyCostMergeTest {
   @Test
   void 널은_0으로_읽는다() {
     given(
-        List.of(new YearlyTradeCost(2025, null, null, null, 0L)),
+        List.of(new YearlyTradeCost(2025, null, null, 0L)),
         List.of(new YearlyDividendIncome(2025, null, null, null, null)));
 
     YearlyCostSummary row = yearOf(service.findYearlyCost(USER, null, null, KST), 2025);

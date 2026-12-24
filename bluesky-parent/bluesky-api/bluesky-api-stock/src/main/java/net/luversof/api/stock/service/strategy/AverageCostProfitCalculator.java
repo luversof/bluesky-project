@@ -7,7 +7,6 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -20,6 +19,7 @@ import net.luversof.api.stock.constant.TradeType;
 import net.luversof.api.stock.domain.StockDailyClosePrice;
 import net.luversof.api.stock.domain.Trade;
 import net.luversof.api.stock.domain.TradeProfit;
+import net.luversof.api.stock.service.AccountRealizedProfit;
 import net.luversof.api.stock.service.StockPriceService;
 import net.luversof.api.stock.web.dto.request.TradeProfitRequest;
 import net.luversof.api.stock.web.dto.request.TradeProfitRequestGroup;
@@ -54,10 +54,7 @@ public class AverageCostProfitCalculator implements ProfitCalculator {
     // 마지막 id 비교는 남은 동률까지 없애 결과를 입력 순서와 무관하게 만든다.
     // 시계열 경로(TradeProfitService)도 같은 규칙으로 정렬한다.
     List<Trade> sortedTrades = new ArrayList<>(trades);
-    sortedTrades.sort(
-        Comparator.comparing(Trade::getTradeDate)
-            .thenComparing(trade -> trade.getType() == TradeType.BUY ? 0 : 1)
-            .thenComparing(Trade::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+    sortedTrades.sort(AccountRealizedProfit.TRADE_ORDER);
 
     // 3. Period accumulators
     BigDecimal periodTotalBuyAmount = BigDecimal.ZERO;
