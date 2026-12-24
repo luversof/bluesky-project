@@ -32,7 +32,7 @@ test("제목 칸의 ⓘ 설명을 눌러도 정렬하지 않는다", () => {
 	let asked = 0;
 	const target = (inNote) => ({
 		closest: (selector) => {
-			if (selector === "th") {
+			if (selector === "thead th") {
 				asked++;
 				return null;
 			}
@@ -43,6 +43,20 @@ test("제목 칸의 ⓘ 설명을 눌러도 정렬하지 않는다", () => {
 	assert.equal(asked, 0, "ⓘ 를 누르면 제목 칸까지 가지 않는다");
 	click({ target: target(false) });
 	assert.equal(asked, 1, "제목 글자를 누르면 정렬로 간다");
+});
+
+test("본문 줄의 이름 칸(th)을 눌러도 정렬하지 않는다", () => {
+	const click = listeners.find(([type]) => type === "click")[1];
+	const asked = [];
+	const target = {
+		closest: (selector) => {
+			asked.push(selector);
+			return null;
+		},
+	};
+	assert.doesNotThrow(() => click({ target }));
+	assert.ok(asked.includes("thead th"), asked.join());
+	assert.ok(!asked.includes("th"), "맨 th 로 찾으면 줄 제목 칸도 걸린다");
 });
 
 test("내부 규칙이 노출돼 있다", () => {

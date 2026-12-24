@@ -237,7 +237,7 @@
 		var target = ev.target as HTMLElement;
 		if (!target || typeof target.closest !== "function") return;
 		if (target.closest(NOT_SORT)) return;
-		var th = target.closest("th") as HTMLElement | null;
+		var th = target.closest("thead th") as HTMLElement | null;
 		if (!th) return;
 		var table = th.closest("table") as HTMLTableElement | null;
 		if (!table || !table.hasAttribute("data-sortable")) return;
@@ -262,7 +262,7 @@
 		var target = e.target as HTMLElement;
 		if (!target || typeof target.closest !== "function") return;
 		if (target.closest(NOT_SORT)) return;
-		var th = target.closest("th") as HTMLElement | null;
+		var th = target.closest("thead th") as HTMLElement | null;
 		if (!th) return;
 		var table = th.closest("table") as HTMLTableElement | null;
 		if (!table || !table.hasAttribute("data-sortable")) return;

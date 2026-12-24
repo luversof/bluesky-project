@@ -161,6 +161,14 @@
 		@endif
 	`)
 
+	@if(stockItem != null && holdingQuantity > 0)
+		<div hx-get="/stock/htmx/item-check?stockItemId=${String.valueOf(stockItem.id())}" hx-trigger="load" hx-swap="outerHTML">
+			<div class="mb-3 flex min-h-32 items-center justify-center rounded-box border border-base-300/60 bg-base-100/80">
+				@template._components.ui.spinner()
+			</div>
+		</div>
+	@endif
+
 	<%-- 보유/손익 요약 --%>
 	<%-- 이 카드 여덟 장 중 셋(실현 손익·기간 매수·기간 배당)은 고른 기간의 값이고, 나머지 다섯(수량·평균 단가·
 	     현재가·평가 금액·평가 손익)은 지금 보유분이다. 라벨이 축을 말하지 않으면 나란히 놓인 값끼리 검산이 안 된다 -
