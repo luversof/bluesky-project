@@ -2985,7 +2985,12 @@ function syncStickyStackTop(): void {
 	const stuck = holder != null && getComputedStyle(holder).position === "sticky";
 	const holderHeight = stuck ? holder!.getBoundingClientRect().height : 0;
 	const top = headerHeight + holderHeight;
+	// 구역 막대는 칩이 넘치면 가로 막대가 생겨 11px 커진다(2026-12-21 배당 내역). 고정값으로 두면 그만큼 열 이름이 가린다.
+	const nav = document.querySelector<HTMLElement>("#mainContent [data-page-section-nav]");
+	const navHeight = nav ? nav.offsetHeight : 0;
+	// html 에 쓰는 값은 화면 전체의 스타일을 다시 계산하게 하므로 다 잰 다음 함께 쓴다.
 	if (top > 0) document.documentElement.style.setProperty("--table-head-sticky-top", top + "px");
+	if (nav) document.documentElement.style.setProperty("--section-nav-height", navHeight + "px");
 	syncStickyTheadHeights();
 	markStickyTables();
 }
@@ -3046,16 +3051,18 @@ function tableTitleRow(box: Element, main: Element): HTMLElement | null {
 }
 
 /** 붙은 제목 줄의 높이. 위아래 8px 을 안쪽 여백으로 옮기므로(.sticky-card-title) 처음 볼 때 원래 여백을 적어 둔다 - 자리가 밀리지 않게. */
-function stickyTitleHeight(title: HTMLElement): number {
+function stickyTitleHeight(title: HTMLElement, writes: (() => void)[]): number {
 	if (title.classList.contains("sticky-card-title")) return title.offsetHeight;
 	const style = getComputedStyle(title);
 	const top = parseFloat(style.marginTop) || 0;
 	const bottom = parseFloat(style.marginBottom) || 0;
 	const pad = Math.min(8, Math.max(0, bottom));
 	const height = title.offsetHeight + 8 + pad;
-	title.style.setProperty("--sticky-title-mt", top - 8 + "px");
-	title.style.setProperty("--sticky-title-mb", bottom - pad + "px");
-	title.style.setProperty("--sticky-title-pb", pad + "px");
+	writes.push(() => {
+		title.style.setProperty("--sticky-title-mt", top - 8 + "px");
+		title.style.setProperty("--sticky-title-mb", bottom - pad + "px");
+		title.style.setProperty("--sticky-title-pb", pad + "px");
+	});
 	return height;
 }
 
@@ -3066,9 +3073,6 @@ function stickyTitleHeight(title: HTMLElement): number {
 function markStickyTables(): void {
 	const main = document.getElementById("mainContent");
 	if (!main) return;
-	// 구역 막대는 칩이 넘치면 가로 막대가 생겨 11px 커진다(2026-12-21 배당 내역). 고정값으로 두면 그만큼 열 이름이 가린다.
-	const nav = main.querySelector<HTMLElement>("[data-page-section-nav]");
-	if (nav) document.documentElement.style.setProperty("--section-nav-height", nav.offsetHeight + "px");
 	// 구역 안에서 따로 붙는 줄(가계부 통계의 칸 고르기) 아래에 붙인다.
 	main.querySelectorAll<HTMLElement>(".sticky-below-nav").forEach((bar) => {
 		if (bar.parentElement) {
@@ -3110,7 +3114,7 @@ function markStickyTables(): void {
 		});
 		if (mode === "none") return;
 		// 단추가 여러 줄로 접힌 제목 줄은 화면을 너무 가려 붙이지 않는다.
-		const titleHeight = title && !titleClipped ? stickyTitleHeight(title) : 0;
+		const titleHeight = title && !titleClipped ? stickyTitleHeight(title, writes) : 0;
 		const stickTitle = titleHeight > 0 && titleHeight <= 88;
 		if (stickTitle) titles.add(title!);
 		const headHeight = head.offsetHeight;

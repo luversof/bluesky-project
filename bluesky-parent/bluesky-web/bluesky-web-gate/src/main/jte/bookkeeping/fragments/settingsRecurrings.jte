@@ -81,7 +81,7 @@
 					@endfor
 				</ul>
 				<%-- 하나라도 골라야 보인다: 빈 채로 누를 일이 없다. --%>
-				<button type="submit" class="btn btn-sm btn-primary mt-2 hidden group-has-checked:inline-flex">${BookkeepingView.msg("bookkeeping.recurring.suggest.makeAll")}</button>
+				<button type="submit" class="btn btn-sm btn-primary mt-2 hidden [.group:has(:checked)_&]:inline-flex">${BookkeepingView.msg("bookkeeping.recurring.suggest.makeAll")}</button>
 			</form>
 		</details>
 	@endif
