@@ -18,6 +18,8 @@
 @param IndexComparisonClient.Comparison comparison = null
 <%-- 배당을 반대로 센 비교. 손익 흐름에 점선으로 겹친다 --%>
 @param IndexComparisonClient.Comparison otherComparison = null
+<%-- 산 돈을 견줄 종목. 월배당 ETF 에 가진 개별 주식을 더한 것(2026-12-24) --%>
+@param List<IndexComparisonClient.Item> moneyItems = List.of()
 @param List<IndexComparisonViewSupport.Group> groups = List.of()
 @param List<Integer> years = List.of()
 @param IndexComparisonViewSupport.TrendChart trend = null
@@ -50,7 +52,7 @@
 				@if(!dividends && excludedSince != null)
 					@template._components.alert(message = StockViewSupport.msg("stock.indexComparison.dividends.excluded.since", excludedSince.toString()), tone = "info", cssClass = "")
 				@endif
-				<%-- 어느 종목이 더 나은가부터(2026-12-24). 산 돈을 견주는 부분은 ETF 만 세므로 그 아래에 둔다 --%>
+				<%-- 어느 종목이 더 나은가부터(2026-12-24). 산 돈을 견주는 부분은 그 아래에 둔다 --%>
 				<div>
 					@if(trend != null)
 						!{String trendTitle = StockViewSupport.msg("stock.indexComparison.trend.title", trend.start().toString());}
@@ -105,8 +107,8 @@
 				</div>
 
 				<%-- 산 돈의 결론: 같은 날 같은 돈으로 지수를 샀을 때와의 차이 --%>
-				!{var all = IndexComparisonViewSupport.total(comparison.items());}
-				@template._components.ui.statStrip(cols = "grid-cols-1 sm:grid-cols-3", content = @`
+				!{var all = IndexComparisonViewSupport.total(moneyItems);}
+				@template._components.ui.statStrip(cols = groups.size() > 2 ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-3", content = @`
 					@if(groups.size() > 1)
 						@template._components.ui.statCard(
 							label = MessageUtil.getMessage("stock.indexComparison.summary.labelAll"),
@@ -134,7 +136,7 @@
 
 				<div id="indexMoney">
 				!{String moneyChartTitle = MessageUtil.getMessage("stock.indexComparison.money.chart");}
-				@template._components.ui.chartCard(id = "indexMoneyChart", title = moneyChartTitle, nav = MessageUtil.getMessage("stock.indexComparison.money.nav"), tip = MessageUtil.getMessage("stock.indexComparison.money.chart.tip") + " " + dividendNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyChart")`, boxClass = "chart-box-full h-96", chart = @`<canvas data-rate-only data-bk-chart="bar" data-bk-data="${jsonMapper.writeValueAsString(IndexComparisonViewSupport.moneyChart(comparison.items(), MessageUtil.getMessage("stock.indexComparison.money.totalAll"), MessageUtil.getMessage("stock.indexComparison.money.mine"), MessageUtil.getMessage("stock.indexComparison.index")))}" role="img" aria-label="${moneyChartTitle}"></canvas>`)
+				@template._components.ui.chartCard(id = "indexMoneyChart", title = moneyChartTitle, nav = MessageUtil.getMessage("stock.indexComparison.money.nav"), tip = MessageUtil.getMessage("stock.indexComparison.money.chart.tip") + " " + dividendNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyChart")`, boxClass = "chart-box-full h-96", chart = @`<canvas data-rate-only data-bk-chart="bar" data-bk-data="${jsonMapper.writeValueAsString(IndexComparisonViewSupport.moneyChart(moneyItems, MessageUtil.getMessage("stock.indexComparison.money.totalAll"), MessageUtil.getMessage("stock.indexComparison.money.mine"), MessageUtil.getMessage("stock.indexComparison.index")))}" role="img" aria-label="${moneyChartTitle}"></canvas>`)
 				@template._components.ui.tableCard(title = MessageUtil.getMessage("stock.indexComparison.money.title"), sortable = true, tableClass = "table data-table print-tight phone-tight", help = MessageUtil.getMessage("stock.indexComparison.money.help") + " " + dividendNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexMoneyTable")`, id = "indexMoneyTable", bodyClass = "p-4", cssClass = "", head = @`
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<%-- 배당 제외면 손익이 곧 시세 손익이라 시세 손익 · 받은 배당 열이 없다 --%>
@@ -155,7 +157,7 @@
 					@endif
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.value"), tip = MessageUtil.getMessage("stock.indexComparison.money.value.tip"))
 				`, rows = @`
-					@for(var item : comparison.items())
+					@for(var item : moneyItems)
 						<tr>
 							<th scope="row" class="sticky left-0 z-1 min-w-24 bg-base-100 font-normal sm:min-w-50">
 								<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>

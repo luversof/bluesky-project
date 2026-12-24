@@ -58,20 +58,30 @@ public class StockIndexComparisonViewController {
       CompletableFuture<Comparison> excludedFuture =
           CompletableFuture.supplyAsync(
               () -> indexComparisonClient.compare(userId, false), stockRemoteCallExecutor);
-      CompletableFuture<List<Item>> stocksFuture = stocksFuture(userId, withDividends);
+      CompletableFuture<List<Item>> includedStocksFuture = stocksFuture(userId, true);
+      CompletableFuture<List<Item>> excludedStocksFuture = stocksFuture(userId, false);
       Comparison included = indexComparisonClient.compare(userId, true);
       Comparison excluded = excludedFuture.join();
+      List<Item> includedStocks = includedStocksFuture.join();
+      List<Item> excludedStocks = excludedStocksFuture.join();
+      List<Item> includedItems = IndexComparisonViewSupport.moneyItems(included, includedStocks);
+      List<Item> excludedItems = IndexComparisonViewSupport.moneyItems(excluded, excludedStocks);
+      List<Item> moneyItems = withDividends ? includedItems : excludedItems;
       Comparison comparison =
           IndexComparisonViewSupport.withStocks(
-              withDividends ? included : excluded, stocksFuture.join());
+              withDividends ? included : excluded, withDividends ? includedStocks : excludedStocks);
       model.addAttribute("comparison", comparison);
       model.addAttribute("otherComparison", withDividends ? excluded : included);
-      model.addAttribute("effect", indexComparisonViewSupport.dividendEffect(included, excluded));
+      model.addAttribute("moneyItems", moneyItems);
+      model.addAttribute(
+          "effect",
+          indexComparisonViewSupport.dividendEffect(
+              included, excluded, includedItems, excludedItems));
       model.addAttribute(
           "excludedSince", IndexComparisonViewSupport.excludedSince(included, excluded));
       if (comparison != null && comparison.asOf() != null) {
         String indexLabel = StockViewSupport.msg("stock.indexComparison.index");
-        model.addAttribute("groups", indexComparisonViewSupport.groups(comparison));
+        model.addAttribute("groups", indexComparisonViewSupport.groups(moneyItems));
         model.addAttribute("years", indexComparisonViewSupport.years(comparison));
         model.addAttribute(
             "trend",

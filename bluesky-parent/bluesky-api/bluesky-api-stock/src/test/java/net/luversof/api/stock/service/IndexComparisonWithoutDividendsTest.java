@@ -224,6 +224,41 @@ class IndexComparisonWithoutDividendsTest {
                 .add(comparison.items().get(0).money().dividends()));
   }
 
+  @Test
+  void 손익_흐름은_월배당_목록_밖의_보유_종목까지_더한다() {
+    prices(List.of(price(priceIndex, "2025-01-02", 100), price(priceIndex, "2025-03-03", 120)));
+    StockItem stock = item("견본전자");
+    when(tradeRepository.findByAccountId(any()))
+        .thenReturn(List.of(buy(stock, "2025-01-02T03:00:00Z")));
+    when(stockPriceService.getAdjustedClosePricesForItems(any(), any()))
+        .thenReturn(
+            Map.of(
+                stock.getId(),
+                List.of(price(stock, "2025-01-02", 1000), price(stock, "2025-03-03", 1500))));
+
+    var last = service.compare(userId, false).moneyPoints().getLast();
+    // 월배당 종목 -1,000 원 + 개별 주식 +5,000 원. 지수였다면 두 번 산 20,000 원이 20% 오른다.
+    assertThat(last.profit()).isEqualByComparingTo("4000");
+    assertThat(last.indexProfit()).isEqualByComparingTo("4000");
+
+    when(tradeRepository.findByAccountId(any()))
+        .thenReturn(List.of(buy(stock, "2024-01-02T03:00:00Z")));
+    assertThat(service.compare(userId, false).moneyPoints().getLast().profit())
+        .as("지수보다 먼저 산 종목은 손익 표처럼 뺀다")
+        .isEqualByComparingTo("-1000");
+  }
+
+  private static Trade buy(StockItem item, String at) {
+    Trade buy = new Trade();
+    buy.setAccountId(UUID.randomUUID());
+    buy.setStockItemId(item.getId());
+    buy.setType(TradeType.BUY);
+    buy.setQuantity(10);
+    buy.setPrice(new BigDecimal("1000"));
+    buy.setTradeDate(Instant.parse(at));
+    return buy;
+  }
+
   private void prices(List<StockDailyClosePrice> priceIndexPrices) {
     when(stockPriceService.getRawClosePricesForItems(any(), any()))
         .thenReturn(

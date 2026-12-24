@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -45,7 +46,7 @@ public class IndexComparisonViewSupport {
   /** 개별 주식의 종류 코드. */
   public static final String KIND_STOCK = "STOCK";
 
-  /** 한 갈래(커버드콜 · 리츠)의 합계. */
+  /** 한 갈래(커버드콜 · 리츠 · 개별 주식)의 합계. */
   public record Group(String kind, List<Item> items, Money total) {
 
     /** 지수에 투자한 것보다 많이 번 종목 수. */
@@ -119,7 +120,11 @@ public class IndexComparisonViewSupport {
   }
 
   /** 배당을 더한 비교와 뺀 비교를 나란히. 어느 한쪽이라도 없거나 기준일이 다르면 null(다른 날의 값끼리는 견줄 수 없다). */
-  public DividendEffectTable dividendEffect(Comparison included, Comparison excluded) {
+  public DividendEffectTable dividendEffect(
+      Comparison included,
+      Comparison excluded,
+      List<Item> includedItems,
+      List<Item> excludedItems) {
     if (included == null
         || included.asOf() == null
         || excluded == null
@@ -127,11 +132,17 @@ public class IndexComparisonViewSupport {
       return null;
     }
     Map<String, Money> excludedMoney =
-        excluded.items().stream().collect(Collectors.toMap(Item::symbol, Item::money));
+        excludedItems.stream().collect(Collectors.toMap(Item::symbol, Item::money));
+    // 한쪽에만 있는 종목(지수 시세가 늦게 시작해 한쪽만 견줄 수 있을 때)은 빼야 줄과 합계가 맞는다
+    List<Item> both =
+        includedItems.stream().filter(item -> excludedMoney.containsKey(item.symbol())).toList();
+    Set<String> symbols = both.stream().map(Item::symbol).collect(Collectors.toSet());
+    List<Item> excludedBoth =
+        excludedItems.stream().filter(item -> symbols.contains(item.symbol())).toList();
     Map<String, Money> excludedTotals =
-        groups(excluded).stream().collect(Collectors.toMap(Group::kind, Group::total));
+        groups(excludedBoth).stream().collect(Collectors.toMap(Group::kind, Group::total));
     return new DividendEffectTable(
-        included.items().stream()
+        both.stream()
             .map(item ->
                 DividendEffect.of(
                     item.stockItemId(),
@@ -139,12 +150,12 @@ public class IndexComparisonViewSupport {
                     item.money(),
                     excludedMoney.get(item.symbol())))
             .toList(),
-        groups(included).stream()
+        groups(both).stream()
             .map(group ->
                 DividendEffect.of(
                     null, group.kind(), group.total(), excludedTotals.get(group.kind())))
             .toList(),
-        DividendEffect.of(null, null, total(included.items()), total(excluded.items())));
+        DividendEffect.of(null, null, total(both), total(excludedBoth)));
   }
 
   /** 배당을 뺀 지수 시세가 더한 쪽보다 늦게 시작하면 그 첫날(시세 갱신이 앞을 채우기 전). 같은 구간이면 null. */
@@ -157,6 +168,17 @@ public class IndexComparisonViewSupport {
     }
     LocalDate since = excluded.indexPoints().get(0).date();
     return since.isAfter(included.indexPoints().get(0).date()) ? since : null;
+  }
+
+  /** 산 돈을 견줄 종목: 월배당 ETF 와, 지수로 샀다면 얼마였을지 셀 수 있는 그 밖의 보유 종목. */
+  public static List<Item> moneyItems(Comparison comparison, List<Item> stocks) {
+    return comparison == null || comparison.asOf() == null
+        ? List.of()
+        : Stream.concat(
+                comparison.items().stream(),
+                stocks.stream()
+                    .filter(item -> item.money() != null && item.money().indexValue() != null))
+            .toList();
   }
 
   /** 견줄 상대(markets)에 개별 주식을 더한다. 최근 1 년 수익률이 높은 것부터. 월배당 목록 밖의 보유 ETF 는 시장 ETF 와 겹쳐 뺀다. */
@@ -213,9 +235,9 @@ public class IndexComparisonViewSupport {
     return KIND_STOCK.equals(item.kind()) && item.money() != null;
   }
 
-  public List<Group> groups(Comparison comparison) {
+  public List<Group> groups(List<Item> items) {
     Map<String, List<Item>> byKind =
-        comparison.items().stream()
+        items.stream()
             .collect(Collectors.groupingBy(Item::kind, LinkedHashMap::new, Collectors.toList()));
     return byKind.entrySet().stream()
         .map(entry -> new Group(entry.getKey(), entry.getValue(), total(entry.getValue())))

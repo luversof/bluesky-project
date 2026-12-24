@@ -258,16 +258,7 @@ class IndexComparisonViewSupportTest {
   void 갈래마다_돈을_더한다() {
     var a = item("견본A", "COVERED_CALL", List.of());
     var b = item("견본B", "COVERED_CALL", List.of());
-    var groups =
-        support.groups(
-            new Comparison(
-                LocalDate.parse("2024-12-31"),
-                List.of(),
-                List.of(),
-                List.of(),
-                List.of(a, b),
-                List.of(),
-                List.of()));
+    var groups = support.groups(List.of(a, b));
 
     assertThat(groups).singleElement();
     // 한 종목: 1,000 원에 사서 100 원 받고 지금 950 원, 지수였다면 1,200 원.
@@ -280,6 +271,39 @@ class IndexComparisonViewSupportTest {
   }
 
   @Test
+  void 산_돈은_가진_개별_주식까지_견준다() {
+    var etf = held("견본A", "100", "1200");
+    var mine = stock("견본전자", "10", stockMoney("1500"));
+    var beforeIndex = stock("견본옛주식", "10", stockMoney(null));
+    var peer = stock("견본화학", "20", null);
+
+    var items =
+        IndexComparisonViewSupport.moneyItems(
+            comparison("2020-01-03", etf), List.of(mine, beforeIndex, peer));
+
+    assertThat(items)
+        .as("지수보다 먼저 산 종목과 가지지 않은 종목은 견줄 수 없다")
+        .extracting(Item::name)
+        .containsExactly("견본A", "견본전자");
+    assertThat(support.groups(items))
+        .extracting(IndexComparisonViewSupport.Group::kind)
+        .containsExactly("REIT", "STOCK");
+    assertThat(IndexComparisonViewSupport.total(items).gap()).isEqualByComparingTo("250");
+  }
+
+  private static Money stockMoney(String indexValue) {
+    return new Money(
+        List.of("견본 계좌"),
+        new BigDecimal("1000"),
+        BigDecimal.ZERO,
+        BigDecimal.ZERO,
+        new BigDecimal("2000"),
+        indexValue == null ? null : new BigDecimal(indexValue),
+        null,
+        null);
+  }
+
+  @Test
   void 배당이_바꾼_금액은_받은_배당에서_지수의_배당을_뺀_값이다() {
     // 배당 포함: 1,000 원에 사서 100 원 받고 지금 950 원, 지수였다면 1,200 원. 배당 제외: 지수가 1,230 원.
     var included = held("견본A", "100", "1200");
@@ -287,7 +311,10 @@ class IndexComparisonViewSupportTest {
 
     var effect =
         support.dividendEffect(
-            comparison("2020-01-03", included), comparison("2020-01-03", excluded));
+            comparison("2020-01-03", included),
+            comparison("2020-01-03", excluded),
+            List.of(included),
+            List.of(excluded));
 
     var row = effect.items().get(0);
     assertThat(row.withoutGap()).isEqualByComparingTo("-280");
@@ -303,7 +330,9 @@ class IndexComparisonViewSupportTest {
             support.dividendEffect(
                 comparison("2020-01-03", included),
                 new Comparison(
-                    null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of())))
+                    null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of()),
+                List.of(included),
+                List.of()))
         .isNull();
     assertThat(
             support.dividendEffect(
@@ -315,7 +344,9 @@ class IndexComparisonViewSupportTest {
                     List.of(),
                     List.of(),
                     List.of(),
-                    List.of())))
+                    List.of()),
+                List.of(included),
+                List.of(excluded)))
         .as("기준일이 다르면 견주지 않는다")
         .isNull();
   }
