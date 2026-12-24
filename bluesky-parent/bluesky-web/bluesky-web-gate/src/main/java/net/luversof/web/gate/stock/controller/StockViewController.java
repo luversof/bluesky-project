@@ -631,6 +631,9 @@ public class StockViewController {
     model.addAttribute(
         "monthlyDividendCurrentQuantityTotal",
         monthlyDividendQuantityBasis.totalAtCurrentQuantity());
+    model.addAttribute(
+        "monthlyDividendCurrentQuantityLatestTotal",
+        monthlyDividendQuantityBasis.latestTotalAtCurrentQuantity());
     model.addAttribute("monthlyDividendPayoutWindowBySymbol", monthlyDividendPayoutWindowBySymbol);
     model.addAttribute("monthlyDividendProfileDisplayOrders", monthlyDividendProfileDisplayOrders);
     model.addAttribute(

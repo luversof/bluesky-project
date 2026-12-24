@@ -49,12 +49,13 @@ class SimulatorStaleQuantityWarningTest {
     MessageUtil.setMessageSourceAccessor(null);
   }
 
-  private String render(long staleCount, String currentTotal) {
+  private String render(long staleCount, String latestTotal, String averageTotal) {
     Map<String, Object> model = new HashMap<>();
     model.put("ctx", PageContext.of(true, "probe", "local"));
     model.put("simulatorTab", "monthly-dividend");
     model.put("monthlyDividendStaleQuantityCount", staleCount);
-    model.put("monthlyDividendCurrentQuantityTotal", new BigDecimal(currentTotal));
+    model.put("monthlyDividendCurrentQuantityLatestTotal", new BigDecimal(latestTotal));
+    model.put("monthlyDividendCurrentQuantityTotal", new BigDecimal(averageTotal));
     StringOutput output = new StringOutput();
     TemplateEngine.createPrecompiled(ContentType.Html).render(PAGE, model, output);
     return output.toString();
@@ -62,14 +63,15 @@ class SimulatorStaleQuantityWarningTest {
 
   @Test
   void 수량이_어긋나면_경고와_현재_수량_기준_합계를_적는다() {
-    String html = render(7L, "3100000");
+    String html = render(7L, "2900000", "3100000");
 
     // 숫자 하나만 찾으면 화면 어딘가의 7 에 걸려 늘 통과한다 - 문구 전체로 본다.
     String expected =
         java.text.MessageFormat.format(
-            MessageUtil.getMessage("stock.summary.upcoming.dividend.stale.quantity"),
+            MessageUtil.getMessage("stock.summary.upcoming.dividend.stale.quantity.both"),
             7,
             // 2026-09-29: 세 곳의 표기를 로케일을 따르는 fullKrw 하나로 맞췄다(예전 여기만 "₩N").
+            net.luversof.web.gate.stock.util.StockFormatUtil.fullKrw(2900000L),
             net.luversof.web.gate.stock.util.StockFormatUtil.fullKrw(3100000L));
 
     assertThat(html).as("전달이 빠지면 조각이 기본값 0 을 써서 경고가 통째로 사라진다").contains(expected);
@@ -77,12 +79,13 @@ class SimulatorStaleQuantityWarningTest {
 
   @Test
   void 어긋난_것이_없으면_경고를_적지_않는다() {
-    String html = render(0L, "0");
+    String html = render(0L, "0", "0");
 
     String expected =
         java.text.MessageFormat.format(
-            MessageUtil.getMessage("stock.summary.upcoming.dividend.stale.quantity"),
+            MessageUtil.getMessage("stock.summary.upcoming.dividend.stale.quantity.both"),
             0,
+            net.luversof.web.gate.stock.util.StockFormatUtil.fullKrw(0L),
             net.luversof.web.gate.stock.util.StockFormatUtil.fullKrw(0L));
 
     assertThat(html).as("어긋난 종목이 없는데 경고를 띄우면 늘 켜져 있는 경고가 된다").doesNotContain(expected);

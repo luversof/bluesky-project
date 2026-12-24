@@ -34,6 +34,7 @@
      경고가 한 번도 렌더되지 않았다(같은 경고가 배당 캘린더에서는 정상 동작했다). --%>
 @param long monthlyDividendStaleQuantityCount = 0L
 @param BigDecimal monthlyDividendCurrentQuantityTotal = BigDecimal.ZERO
+@param BigDecimal monthlyDividendCurrentQuantityLatestTotal = BigDecimal.ZERO
 @param Map<UUID, BigDecimal> monthlyDividendReferenceTaxableRatios = Map.of()
 @param Map<UUID, MonthlyDividendReferenceSupport.TaxableRatioBasis> monthlyDividendTaxableRatioBasis = Map.of()
 @param BigDecimal monthlyDividendReferenceTaxableTotal = null
@@ -223,6 +224,7 @@
 					monthlyDividendCurrentHoldingsUnavailable = monthlyDividendCurrentHoldingsUnavailable,
 					monthlyDividendStaleQuantityCount = monthlyDividendStaleQuantityCount,
 					monthlyDividendCurrentQuantityTotal = monthlyDividendCurrentQuantityTotal,
+					monthlyDividendCurrentQuantityLatestTotal = monthlyDividendCurrentQuantityLatestTotal,
 					monthlyDividendReferenceTaxableRatios = monthlyDividendReferenceTaxableRatios,
 					monthlyDividendTaxableRatioBasis = monthlyDividendTaxableRatioBasis,
 					monthlyDividendReferenceTaxableTotal = monthlyDividendReferenceTaxableTotal,

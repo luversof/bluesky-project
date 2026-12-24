@@ -35,6 +35,7 @@
 @param Map<UUID, Integer> monthlyDividendCurrentQuantities = Map.of()
 @param long monthlyDividendStaleQuantityCount = 0L
 @param BigDecimal monthlyDividendCurrentQuantityTotal = BigDecimal.ZERO
+@param BigDecimal monthlyDividendCurrentQuantityLatestTotal = BigDecimal.ZERO
 <%-- 원장의 현재 평균단가. 스냅샷 평단과 다르면 표에 함께 적는다 - 원가기준 수익률이 이 값으로 계산되기 때문이다. --%>
 @param Map<UUID, BigDecimal> monthlyDividendCurrentAverageBuyPrices = Map.of()
 @param MonthlyDividendSimulatorSummaryView monthlyDividendSummary = null
@@ -311,7 +312,8 @@
 						@if(monthlyDividendStaleQuantityCount > 0)
 						<%-- 금액이 든 안내라 금액 가리기 대상이다(amount-value) - 2026-09-29 보유가 바뀌어 처음 나타나자 가리기를 켜도 금액이 보였다. --%>
 						<div class="text-2xs text-warning amount-value" data-stale-quantity-notice>
-							${StockViewSupport.msg("stock.summary.upcoming.dividend.stale.quantity", monthlyDividendStaleQuantityCount,
+							${StockViewSupport.msg("stock.summary.upcoming.dividend.stale.quantity.both", monthlyDividendStaleQuantityCount,
+								StockFormatUtil.fullKrw(StockFormatUtil.displayWon(monthlyDividendCurrentQuantityLatestTotal)),
 								StockFormatUtil.fullKrw(StockFormatUtil.displayWon(monthlyDividendCurrentQuantityTotal)))}
 						</div>
 						@endif
