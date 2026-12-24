@@ -123,13 +123,19 @@ class BookkeepingBudgetTest {
   @Test
   void settingsBudgetFormListsTotalAndExpenseParents() {
     var page = BookkeepingSettingsScreenTest.page("plan", BookRole.MEMBER, null, null, null);
+    // 숨긴 분류: 예산이 남아 있으면 칸을 보여 지울 수 있게 하고, 없으면 두지 않는다
+    var hidden = hiddenCategory("옛 분류");
+    var hiddenWithout = hiddenCategory("예산 없는 옛 분류");
+    var categories = new java.util.ArrayList<>(page.categories());
+    categories.add(hidden);
+    categories.add(hiddenWithout);
     var html =
         BookkeepingSettingsScreenTest.render(
             new SettingsPage(
                 page.tab(),
                 page.book(),
                 page.myRole(),
-                page.categories(),
+                categories,
                 page.assets(),
                 page.members(),
                 null,
@@ -141,7 +147,8 @@ class BookkeepingBudgetTest {
                         UUID.randomUUID(),
                         BOOK,
                         BookkeepingSettingsScreenTest.FOOD.id(),
-                        new BigDecimal("30000"))),
+                        new BigDecimal("30000")),
+                    new Budget(UUID.randomUUID(), BOOK, hidden.id(), new BigDecimal("7000"))),
                 List.of(),
                 List.of(),
                 null,
@@ -153,6 +160,10 @@ class BookkeepingBudgetTest {
             "name=\"budget." + BookkeepingSettingsScreenTest.FOOD.id() + "\" value=\"30,000\"");
     assertThat(html)
         .doesNotContain("name=\"budget." + BookkeepingSettingsScreenTest.COFFEE.id() + "\"");
+
+    assertThat(html)
+        .contains("name=\"budget." + hidden.id() + "\" value=\"7,000\"")
+        .doesNotContain("name=\"budget." + hiddenWithout.id() + "\"");
 
     var failed =
         BookkeepingSettingsScreenTest.render(
@@ -172,5 +183,11 @@ class BookkeepingBudgetTest {
                 null,
                 List.of()));
     assertThat(failed).contains("예산을 불러오지 못했습니다.").doesNotContain("/settings/budgets\"");
+  }
+
+  private static net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category
+      hiddenCategory(String name) {
+    return new net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category(
+        UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, name, 0, true, false);
   }
 }
