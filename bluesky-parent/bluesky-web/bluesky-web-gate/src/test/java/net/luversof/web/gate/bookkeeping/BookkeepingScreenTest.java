@@ -866,6 +866,39 @@ class BookkeepingScreenTest {
     }
   }
 
+  @Test
+  void editModalCopiesTheEntryAsNew() {
+    var lunch =
+        entry(
+            EntryType.EXPENSE,
+            LocalDate.of(2026, 11, 3),
+            "9000",
+            null,
+            CASH.id(),
+            null,
+            FOOD.id(),
+            "점심");
+    var edit =
+        render(
+            "bookkeeping/month.jte",
+            Map.of("page", new Month().entries(lunch).form(EntryForm.of(lunch)).build()));
+    assertThat(edit).containsPattern("href=\"[^\"]*new=1[^\"]*edit=" + lunch.id() + "\"");
+
+    var copy = EntryForm.copy(lunch, LocalDate.of(2026, 12, 24));
+    assertThat(copy.entryId()).isNull();
+    assertThat(copy.date()).isEqualTo("2026-12-24");
+    assertThat(copy.amount()).isEqualTo("9000");
+    assertThat(copy.content()).isEqualTo("점심");
+    var html =
+        render(
+            "bookkeeping/month.jte", Map.of("page", new Month().entries(lunch).form(copy).build()));
+    // 베낀 창은 새 내역이다 - 원래 내역을 고치거나 지우지 않는다
+    assertThat(html)
+        .doesNotContain("name=\"entryId\"")
+        .doesNotContain("/entries/" + lunch.id() + "/delete")
+        .contains("name=\"entryDate\" value=\"2026-12-24\"");
+  }
+
   static Entry entry(
       EntryType type,
       LocalDate day,

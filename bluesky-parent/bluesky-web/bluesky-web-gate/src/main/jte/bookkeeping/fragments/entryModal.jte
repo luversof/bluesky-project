@@ -91,6 +91,9 @@
 			<%-- 저장이 먼저 와야 Enter 가 "저장"이 된다(폼의 첫 제출 단추). --%>
 			<div class="mt-2 flex flex-wrap justify-end gap-2">
 				<button type="submit" class="btn btn-primary">${BookkeepingView.msg("bookkeeping.entry.save")}</button>
+				@if(editing)
+					<a href="${page.here("new", "1", "edit", f.entryId().toString())}" class="btn btn-outline">${BookkeepingView.msg("bookkeeping.entry.copy")}</a>
+				@endif
 				@if(!editing)
 					<button type="submit" name="next" value="continue" class="btn btn-outline">${BookkeepingView.msg("bookkeeping.entry.saveAndContinue")}</button>
 				@endif

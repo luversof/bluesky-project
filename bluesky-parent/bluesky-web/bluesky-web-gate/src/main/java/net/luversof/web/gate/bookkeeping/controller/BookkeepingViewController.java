@@ -386,6 +386,25 @@ public class BookkeepingViewController {
           e.installmentMonths());
     }
 
+    /** 있는 내역을 베낀 새 내역. 날짜만 새로 정하고 시간은 비운다. */
+    public static EntryForm copy(Entry e, LocalDate date) {
+      var f = of(e);
+      return new EntryForm(
+          true,
+          null,
+          f.type(),
+          date.toString(),
+          "",
+          f.amount(),
+          f.toAmount(),
+          f.assetId(),
+          f.toAssetId(),
+          f.categoryId(),
+          f.content(),
+          f.memo(),
+          f.installmentMonths());
+    }
+
     /** 즐겨찾기로 채운 새 내역. 날짜는 모달이 보던 날. */
     public static EntryForm of(Favorite f, String date) {
       return new EntryForm(
@@ -796,7 +815,9 @@ public class BookkeepingViewController {
             entries.stream()
                 .filter(e -> e.id().equals(mq.edit()))
                 .findFirst()
-                .map(EntryForm::of)
+                // new 와 함께 오면 그 내역을 베낀 새 내역
+                .map(e ->
+                    mq.newEntry() == null ? EntryForm.of(e) : EntryForm.copy(e, LocalDate.now()))
                 .orElse(form);
       } else if (mq.newEntry() != null) {
         var formDate = BookkeepingView.parseDate(mq.date());
