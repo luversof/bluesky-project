@@ -124,7 +124,14 @@ class DividendYieldHeadlineRenderTest {
     if (extraStock != null) {
       stocks = List.of(stocks.get(0), stocks.get(1), extraStock);
     }
-    model.put("currentValueByStock", Map.of(stocks.get(0).groupId(), new BigDecimal("1234567")));
+    // 이 기간에 배당이 없어 표에 줄이 없는 종목도 들고 있다 - 합계 줄은 보이는 줄만 더해야 한다.
+    model.put(
+        "currentValueByStock",
+        Map.of(
+            stocks.get(0).groupId(),
+            new BigDecimal("1234567"),
+            UUID.randomUUID(),
+            new BigDecimal("7000000")));
     model.put("currentValueByAccount", Map.of());
     model.put("bestYieldStock", stocks.get(0));
     model.put("bestYieldAccount", stocks.get(0));
