@@ -48,6 +48,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.Due;
 import net.luversof.web.gate.bookkeeping.httpexchange.RecurringClient.RecurringCommand;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange;
+import net.luversof.web.gate.bookkeeping.support.AssetLedger;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CalendarDay;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CurrencyTotal;
@@ -76,7 +77,8 @@ public class BookkeepingViewController {
    * 내역 화면 한 장. search 면 검색어가 있어 전체 기간(월 이동 없음), 아니면 range 한 달. 분류 · 자산 필터(categoryIds · assetIds)는
    * 둘 다에 걸린다. totals 는 보이는 내역의 통화별 수입 · 지출(필터가 없으면 그 달 전체). recurringDue 는 필터 · 검색이 없을 때만 채운다(목록 안의
    * "예정" 줄). span 은 여러 달에 걸쳐 볼 때(통계의 분류 → 내역) 첫 달 시작 ~ 끝 달 끝(month 는 끝 달), 한 달이면 null. currency 는
-   * 통계에서 고른 통화(그 통화 자산의 내역만) 또는 FX(기준통화 환산 - totals 가 기준통화 한 줄), 없으면 null.
+   * 통계에서 고른 통화(그 통화 자산의 내역만) 또는 FX(기준통화 환산 - totals 가 기준통화 한 줄), 없으면 null. ledger 는 자산 하나만 볼 때의 이체
+   * · 잔액, 아니면 null.
    */
   public record MonthPage(
       Book book,
@@ -102,7 +104,8 @@ public class BookkeepingViewController {
       MonthRange span,
       String currency,
       List<String> fxMissing,
-      boolean truncated) {
+      boolean truncated,
+      AssetLedger ledger) {
 
     /** 여러 달에 걸쳐 보나(월 이동 · 달력 · 빠른 입력 없음). */
     public boolean spanned() {
@@ -604,9 +607,20 @@ public class BookkeepingViewController {
       String day,
       String until) {
 
-    /** 검색어 · 필터를 푼 자리 - 연달아 넣을 때 방금 넣은 내역이 필터에 가리지 않게. */
-    Back unfiltered() {
-      return new Back(month, null, null, null, null, view, day, until);
+    /** 새로 넣은 내역이 가리지 않는 자리: 그 내역이 자산 · 분류 필터에 맞으면 그대로, 아니면 검색어 · 필터를 푼다. */
+    public Back revealing(UUID assetId, UUID toAssetId, UUID entryCategoryId) {
+      var assetShown =
+          filterAssetId == null
+              || filterAssetId.isEmpty()
+              || filterAssetId.contains(assetId)
+              || (toAssetId != null && filterAssetId.contains(toAssetId));
+      var categoryShown =
+          categoryId == null
+              || categoryId.isEmpty()
+              || (entryCategoryId != null && categoryId.contains(entryCategoryId));
+      return assetShown && categoryShown && !searching() && (currency == null || currency.isBlank())
+          ? this
+          : new Back(month, null, null, null, null, view, day, until);
     }
 
     /** date 의 내역이 보이는 자리: 보던 기간 밖이면 그 날의 달로, 하루만 보던 중이면 그 날로. 검색은 전체 기간이라 그대로. */
@@ -834,13 +848,29 @@ public class BookkeepingViewController {
             new QuickForm(
                 mq.quickType() == null ? EntryType.EXPENSE : mq.quickType(),
                 (quickDate == null ? quickDate(range) : quickDate).toString(),
-                assetsById.containsKey(mq.quickAsset()) ? mq.quickAsset() : null),
+                assetsById.containsKey(mq.quickAsset())
+                    ? mq.quickAsset()
+                    : assetIds.size() == 1 ? assetIds.get(0) : null),
             form.open() && form.entryId() == null ? favorites(bookId, userId) : List.of(),
             filtered || currency != null ? List.of() : recurringDue(bookId, userId, range),
             span,
             currency,
             List.copyOf(fxMissing),
-            truncated));
+            truncated,
+            search
+                    || selectedDay != null
+                    || currency != null
+                    || truncated
+                    || !categoryIds.isEmpty()
+                    || assetIds.size() != 1
+                ? null
+                : ledger(
+                    bookId,
+                    userId,
+                    assetsById.get(assetIds.get(0)).asset(),
+                    entries,
+                    assetFilter,
+                    (span == null ? range : span).month())));
     return "bookkeeping/month";
   }
 
@@ -964,6 +994,29 @@ public class BookkeepingViewController {
     var result = new java.util.ArrayList<CurrencyTotal>();
     sums.forEach((currency, s) -> result.add(new CurrencyTotal(currency, s[0], s[1])));
     return result;
+  }
+
+  /** 자산 하나의 이체 · 잔액. 카드는 잔액이 사용 누적이라 뺀다. 곁가지 - 못 불러오면 null(잔액 없이 그린다). */
+  private AssetLedger ledger(
+      UUID bookId,
+      UUID userId,
+      AssetClient.Asset asset,
+      List<Entry> entries,
+      List<UUID> sources,
+      YearMonth last) {
+    if (!asset.kind().inNetWorth()) {
+      return null;
+    }
+    try {
+      return statsClient.balances(bookId, userId, last.toString(), last.toString()).stream()
+          .filter(b -> b.assetId().equals(asset.id()))
+          .findFirst()
+          .map(b -> AssetLedger.of(asset.currency(), entries, sources, b.balance()))
+          .orElse(null);
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping asset balance unavailable", e);
+      return null;
+    }
   }
 
   /** 빠른 입력 줄의 날짜: 오늘이 그 달 안이면 오늘, 아니면 그 달 첫날. */
@@ -1133,18 +1186,17 @@ public class BookkeepingViewController {
       failed(e, response, model);
       return monthView(bookId, userId, back.query(), form, response, model);
     }
+    // 새 내역은 필터가 가리면 푼다. 고친 내역은 보던 필터를 지킨다
     var shown =
-        back.showing(LocalDate.parse(entryDate), bookClient.get(bookId, userId).monthStartDay());
+        (entryId == null ? back.revealing(assetId, toAssetId, categoryId) : back)
+            .showing(LocalDate.parse(entryDate), bookClient.get(bookId, userId).monthStartDay());
     if ("continue".equals(next)) {
-      return "redirect:"
-          + shown.unfiltered().url(bookId, "new", "1", "type", type.name(), "date", entryDate);
+      return "redirect:" + shown.url(bookId, "new", "1", "type", type.name(), "date", entryDate);
     }
     if ("quick".equals(next)) {
       // 빠른 입력 줄: 같은 화면에 남고(다른 달 날짜면 그 달로) 종류 · 날짜 · 자산은 직전 값 그대로
       return "redirect:"
-          + shown
-              .unfiltered()
-              .url(bookId, "qt", type.name(), "qa", assetId.toString(), "qd", entryDate);
+          + shown.url(bookId, "qt", type.name(), "qa", assetId.toString(), "qd", entryDate);
     }
     return "redirect:" + shown.url(bookId);
   }

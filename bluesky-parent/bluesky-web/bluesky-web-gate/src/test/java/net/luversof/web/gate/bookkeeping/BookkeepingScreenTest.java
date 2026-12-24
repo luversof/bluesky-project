@@ -678,6 +678,12 @@ class BookkeepingScreenTest {
     private String currency;
     private List<String> fxMissing = List.of();
     private boolean truncated;
+    private net.luversof.web.gate.bookkeeping.support.AssetLedger ledger;
+
+    Month ledger(net.luversof.web.gate.bookkeeping.support.AssetLedger v) {
+      ledger = v;
+      return this;
+    }
 
     Month truncated(boolean v) {
       truncated = v;
@@ -783,7 +789,8 @@ class BookkeepingScreenTest {
           span,
           currency,
           fxMissing,
-          truncated);
+          truncated,
+          ledger);
     }
   }
 

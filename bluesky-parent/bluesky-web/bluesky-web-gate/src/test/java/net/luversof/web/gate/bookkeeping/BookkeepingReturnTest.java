@@ -72,6 +72,17 @@ class BookkeepingReturnTest {
   }
 
   @Test
+  void newEntryIsNotHiddenByFilter() {
+    var bank = UUID.randomUUID();
+    var food = UUID.randomUUID();
+    var filtered = new Back("2026-11", null, null, List.of(bank), null, null, null, null);
+    assertThat(filtered.revealing(bank, null, food)).isEqualTo(filtered);
+    assertThat(filtered.revealing(UUID.randomUUID(), bank, null)).isEqualTo(filtered);
+    assertThat(filtered.revealing(UUID.randomUUID(), null, food).url(BOOK))
+        .endsWith("?month=2026-11");
+  }
+
+  @Test
   void formFieldsBindToBack() throws Exception {
     var asset = UUID.randomUUID();
     MockMvcBuilders.standaloneSetup(new Echo())

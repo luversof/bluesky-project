@@ -69,6 +69,17 @@
 					@endfor
 				</div>
 			@endif
+			<%-- 자산 하나만 볼 때: 합계에 안 드는 이체와, 그래서 남은 잔액. --%>
+			@if(page.ledger() != null)
+				!{ var ledger = page.ledger(); }
+				<div class="mt-2">
+					@template._components.ui.statStrip(inline = true, content = @`
+						@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.ledger.opening"), value = BookkeepingView.amount(ledger.opening(), ledger.currency(), book.baseCurrency()))
+						@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.ledger.transfers"), value = ledger.transfersText(book.baseCurrency()))
+						@template._components.ui.statCard(label = BookkeepingView.msg("bookkeeping.ledger.closing"), value = BookkeepingView.amount(ledger.closing(), ledger.currency(), book.baseCurrency()), tone = ledger.closing().signum() < 0 ? "text-error" : "")
+					`)
+				</div>
+			@endif
 		</section>
 
 		@if(!page.search() && !page.spanned())
