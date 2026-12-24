@@ -182,7 +182,8 @@ public final class StockContributionUtil {
    * <p>요약(기간 손익)의 규칙과 같아야 종목별 기여의 합이 요약과 맞는다. 그 규칙은 api-stock 이 실제로 답한 값으로 확인했다(실측 2026-09-08):
    *
    * <ul>
-   *   <li>기초 = {@code startDate} 당일의 스냅샷 (start=06-09 &rarr; 06-09 종가 기준 N)
+   *   <li>기초 = {@code startDate} <b>전날</b>의 스냅샷. 시작일의 등락도 그 기간의 손익이다(api-stock 은 2026-11-02 부터 이
+   *       규칙인데 여기만 시작일 당일로 남아, 시작일이 거래일이면 첫날 등락만큼 요약과 어긋났다)
    *   <li>기말 = {@code endDate} <b>직전 순간</b>의 날짜. endDate 는 배타적이라 자정이면 하루 전이다 (end=06-10T00:00
    *       &rarr; 06-09 의 N, 06-10 의 N 가 아니다). 자정이 아니면 그날이다 (end=06-09T12:00 &rarr; 06-09).
    *   <li>endDate 가 없으면 오늘 &mdash; 요약의 기말도 현재 시점이다.
@@ -196,7 +197,7 @@ public final class StockContributionUtil {
    */
   public static SnapshotDates snapshotDates(
       Instant start, Instant end, ZoneId zone, LocalDate today) {
-    LocalDate startDate = start != null ? start.atZone(zone).toLocalDate() : null;
+    LocalDate startDate = start != null ? start.atZone(zone).toLocalDate().minusDays(1) : null;
     LocalDate endDate = end != null ? end.minusNanos(1).atZone(zone).toLocalDate() : today;
     return new SnapshotDates(startDate, endDate);
   }
