@@ -108,6 +108,8 @@ class BookkeepingMmbakTest {
                     last));
     assertThat(at.apply(true, last.plusDays(1)))
         .contains("백업의 마지막 내역: 2026-11-04")
+        .contains("반영할 것이 없습니다")
+        .doesNotContain("hx-post")
         .doesNotContain("옛 백업");
     assertThat(at.apply(true, last.minusDays(1))).contains("옛 백업이 아닌지 확인하세요");
     assertThat(at.apply(false, last))
