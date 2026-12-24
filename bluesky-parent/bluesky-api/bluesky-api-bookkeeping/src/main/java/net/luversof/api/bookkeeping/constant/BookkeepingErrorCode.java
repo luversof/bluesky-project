@@ -41,6 +41,7 @@ public enum BookkeepingErrorCode implements BlueskyErrorCode<BookkeepingErrorCod
   INVALID_ENTRY_COLUMNS,
   INVALID_AMOUNT,
   TRANSFER_AMOUNT_MISMATCH,
+  TRANSFER_SAME_ASSET,
   INVALID_INSTALLMENT,
   IMPORT_ROW_INVALID,
 
