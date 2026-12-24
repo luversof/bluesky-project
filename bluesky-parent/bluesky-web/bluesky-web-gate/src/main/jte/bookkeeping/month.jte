@@ -101,5 +101,6 @@
 		@if(page.form().open())
 			@template.bookkeeping.fragments.entryModal(page = page)
 		@endif
+		@template.bookkeeping.fragments.entryCarry()
 	`
 )

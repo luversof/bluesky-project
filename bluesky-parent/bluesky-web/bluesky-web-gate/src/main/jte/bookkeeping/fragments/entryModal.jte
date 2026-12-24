@@ -37,7 +37,7 @@
 		@if(!editing)
 			<div class="join mb-4" role="group" aria-label="${BookkeepingView.msg("bookkeeping.field.type")}">
 				@for(var t : EntryType.values())
-					<a href="${page.here("new", "1", "type", t.name(), "date", f.date())}" class="btn btn-sm join-item ${t == f.type() ? "btn-primary" : ""}" aria-current="${t == f.type() ? "true" : null}">${BookkeepingView.msg("bookkeeping.type." + t.name())}</a>
+					<a href="${page.here("new", "1", "type", t.name(), "date", f.date())}" data-bk-carry class="btn btn-sm join-item ${t == f.type() ? "btn-primary" : ""}" aria-current="${t == f.type() ? "true" : null}">${BookkeepingView.msg("bookkeeping.type." + t.name())}</a>
 				@endfor
 			</div>
 		@else
@@ -77,11 +77,12 @@
 			</label>
 
 			@if(f.type() == EntryType.TRANSFER)
+				!{ var toAssetId = f.toAssetId() != null ? f.toAssetId() : BookkeepingView.otherAsset(page.assets(), f.assetId()); }
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.asset.to")}</span>
 					<select name="toAssetId" required class="select select-bordered select-sm w-full">
 						@for(var o : BookkeepingView.assetOptions(page.assets(), java.util.Collections.singleton(f.toAssetId()), page.book().baseCurrency()))
-							<option value="${o.id().toString()}" selected="${o.id().equals(f.toAssetId())}" data-currency="${currencyOf.get(o.id())}">${o.label()}</option>
+							<option value="${o.id().toString()}" selected="${o.id().equals(toAssetId)}" data-currency="${currencyOf.get(o.id())}">${o.label()}</option>
 						@endfor
 					</select>
 				</label>
@@ -153,7 +154,7 @@
 							<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.recurring.cycle")}</span>
 							<select name="cycle" class="select select-sm select-bordered">
 								@for(var c : RecurringView.CYCLES)
-									<option value="${c}">${RecurringView.cycleOption(c, cycleDate)}</option>
+									<option value="${c}">${BookkeepingView.msg("bookkeeping.recurring.option." + c)}</option>
 								@endfor
 							</select>
 						</label>

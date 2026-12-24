@@ -5,7 +5,7 @@
 @param SettingsPage page
 @param java.util.Map<String, java.math.BigDecimal> hints = null
 
-<%-- 월 예산: 전체 + 보이는 지출 대분류. 한 폼으로 저장하고 바뀐 칸만 보낸다. 빈 칸 = 예산 없음.
+<%-- 월 예산: 전체 + 보이는 지출 대분류(숨긴 분류는 예산이 남아 있을 때만 - 안 보이면 지울 수 없는데 예산 합에는 든다). 한 폼으로 저장하고 바뀐 칸만 보낸다. 빈 칸 = 예산 없음.
      hints: 칸 아래 참고값(지난 3달 평균 지출, BudgetView.recentAverages) - 얼마로 정할지 감을 준다. 없으면(못 불러옴 · 내역 없음) 줄을 두지 않는다. --%>
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings"; }
 !{ String currency = page.book().baseCurrency(); }
@@ -23,7 +23,7 @@
 					@template.bookkeeping.fragments.budgetHint(value = hints == null ? null : hints.get(BudgetView.TOTAL), currency = currency)
 				</label>
 				@for(var c : page.categories())
-					@if(c.kind() == CategoryKind.EXPENSE && c.parentId() == null && !c.hidden())
+					@if(c.kind() == CategoryKind.EXPENSE && c.parentId() == null && (!c.hidden() || !BudgetView.input(page.budgets(), c.id()).isEmpty()))
 						<label class="form-control w-full">
 							<span class="label-text text-sm mb-1">${c.name()}</span>
 							@template._components.ui.moneyInput(name = "budget." + c.id(), value = BudgetView.input(page.budgets(), c.id()), decimal = true)
