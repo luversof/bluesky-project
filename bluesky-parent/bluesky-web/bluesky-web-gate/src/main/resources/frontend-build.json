@@ -19,6 +19,7 @@
 	"src/date-range-picker.ts": "0c6e01d8c346b21070bd36a8e1970bb827065856537636f3ab2f946f697e820a",
 	"src/errorHandler.ts": "e67906087c468350294572c7152f55c85cc0a0a74968ec8e150e49d5a113f92f",
 	"src/fetchClient.ts": "3a923e1136199a836f743045ee38b1c5a451cafc315ef89359fa8712bb57b21f",
+	"src/poe/defenceChips.ts": "293873b6a41c9d9ee3752a5be0b3e3c0a80011a4bd8270f8757a820c0f32536c",
 	"src/poe/filterUrl.ts": "8af06cfb8fecd0ee2c2b8aec99f2ab18af578d3993405bbc2edd3131e13b3cdd",
 	"src/poe/multiSelect.ts": "2c4bcf14f42f3657e5f6f214914179ab9c74c35ae7970ae94a17ecfcefe29d85",
 	"src/poe/regex.ts": "448c246f463c24ac943163f97af5a6ed575b881eddfe07ecbd858f9af7089154",

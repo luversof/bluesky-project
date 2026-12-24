@@ -327,14 +327,18 @@ public class IndexComparisonViewSupport {
   /** 수익률 표의 처음 차례: 그 열의 수익률이 높은 것부터. 값이 없는 종목은 맨 뒤, 같으면 넘겨받은 차례. */
   public static List<Item> bestFirst(
       List<Item> items, Function<Item, List<ReturnCell>> cellsOf, int column) {
+    return bestFirst(
+        items,
+        item -> {
+          ReturnCell cell = cellsOf.apply(item).get(column);
+          return cell == null ? null : cell.total();
+        });
+  }
+
+  /** 큰 값부터. 모르는 값은 맨 뒤. */
+  public static List<Item> bestFirst(List<Item> items, Function<Item, BigDecimal> value) {
     return items.stream()
-        .sorted(
-            Comparator.comparing(
-                item -> {
-                  ReturnCell cell = cellsOf.apply(item).get(column);
-                  return cell == null ? null : cell.total();
-                },
-                Comparator.nullsLast(Comparator.reverseOrder())))
+        .sorted(Comparator.comparing(value, Comparator.nullsLast(Comparator.reverseOrder())))
         .toList();
   }
 

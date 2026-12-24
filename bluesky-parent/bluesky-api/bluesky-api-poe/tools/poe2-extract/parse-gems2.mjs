@@ -2,7 +2,7 @@
 // 출시 여부는 PoB-PoE2 Data/Gems.lua(게임 파일에서 생성, 967개)를 기준표로 쓴다 — 게임 테이블엔 [DNT]·미사용 행과 같은 이름 중복(65건)이 섞여 있다.
 // 이름·설명·태그의 한국어는 게임 테이블(Korean) 같은 행에서, 마크업("[Spell|주문]")은 표시 문구만 남긴다.
 import { createStatDescriber } from "../poe-extract/statDescriptions.mjs";
-import { CLEAN_DIR, CSD_CHAINS, cleanCopies, loadKeywords, makeSlugger, markupIds, pobFile, stripMarkup } from "./common2.mjs";
+import { CLEAN_DIR, CSD_CHAINS, cleanCopies, loadKeywords, makeSlugger, markupIds, pobFile, skillNames, stripMarkup } from "./common2.mjs";
 import { localName } from "./export-skill-desc-name.mjs";
 import { loadConfig, loadTable, writeJson } from "./paths.mjs";
 
@@ -28,7 +28,7 @@ const [labelsEn, labelsKo] = T("GrantedEffectLabels");
 const labelOf = (setIdx) => {
 	const i = statSets[setIdx]?.Label;
 	if (i == null || !labelsEn[i]) return null;
-	return { en: labelsEn[i].Text || null, ko: labelsKo[i]?.Text || null, id: labelsEn[i].Id };
+	return { ...skillNames(labelsEn[i].Text || null, labelsKo[i]?.Text || null), id: labelsEn[i].Id };
 };
 const shownLabel = (l) => l && l.en && l.id !== "Hidden" && l.en !== "Hidden";
 // 추가 묶음 k 의 스킬 전용 설명 = 같은 폴더 statset_k.csd(export-skill-desc 가 받아 둔다)
@@ -300,10 +300,11 @@ for (let i = 0; i < gems.length; i++) {
 		if (a2.DisplayedName.startsWith("[")) continue;
 		const lv2 = levelsOf(gi, a2.StatDescription || null, info.maxLevel, false);
 		if (!lv2.length || !lv2.some((x) => x.statLines.length)) continue;
+		const names2 = skillNames(a2.DisplayedName, a2Ko?.DisplayedName || a2.DisplayedName);
 		grantedSkills.push({
 			...(shownLabel(lab2) ? { label: lab2.en, labelKo: lab2.ko } : {}),
-			name: stripMarkup(a2.DisplayedName),
-			nameKo: stripMarkup(a2Ko?.DisplayedName || a2.DisplayedName),
+			name: names2.en,
+			nameKo: names2.ko,
 			description: stripMarkup(a2.Description) || null,
 			descriptionKo: stripMarkup(a2Ko?.Description) || null,
 			// 레벨별 행(GrantedEffectsPerLevel)이 없는 부여 스킬은 속성 줄 없이 스탯 줄만(poe2db 석궁 사격 "탄약") — 소모 종류가 비어 있는 것으로 가른다

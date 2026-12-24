@@ -2,14 +2,28 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { createModTranslator, createStatDescriber, parsedBlocks } from "../poe-extract/statDescriptions.mjs";
+import { createModTranslator, createStatDescriber, parsedBlocks, showBrokenLinks } from "../poe-extract/statDescriptions.mjs";
 import { findLuaJit } from "../poe-extract/paths.mjs";
 import { FILES_DIR, REPO_DIR, WORK_DIR } from "./paths.mjs";
 
 /** PoE2 문구 마크업 "[Critical|Critical Hit]" → "Critical Hit", "[Spirit]" → "Spirit". 한국어도 같은 규칙. */
 export function stripMarkup(text) {
 	if (text == null) return text;
-	return String(text).replace(/\[([^\]|]*)\|([^\]]*)\]/g, "$2").replace(/\[([^\]|]*)\]/g, "$1");
+	const plain = showBrokenLinks(String(text).replace(/\[([^\]|]*)\|([^\]]*)\]/g, "$2")).replace(/\[([^\]|]*)\]/g, "$1");
+	const words = SUPPORT_CONTEXT[/[가-힣]/.test(plain) ? "ko" : "en"];
+	return plain.replace(CONTEXT_MARK, (m, kind) => words[kind]);
+}
+// 보조 젬이 주는 스킬의 공격판 · 주문판 표식 — 게임은 그림으로 그린다. 한국어 원문엔 닫는 괄호가 하나인 것도 있다
+const CONTEXT_MARK = /<<support_context_(attack|spell)>{1,2}/g;
+const SUPPORT_CONTEXT = { en: { attack: "Attack", spell: "Spell" }, ko: { attack: "공격", spell: "주문" } };
+
+/** 영어 · 한국어 이름 짝을 화면 글자로. 공격판 · 주문판 표식은 한국어 원문이 자주 틀려(두 판이 다 "공격") 영어 쪽을 따른다 */
+export function skillNames(en, ko) {
+	const kindOf = { A: "attack", S: "spell" };
+	const mark = (s) => s?.replace(/\[Matching\|([^\]]+)\]/g, (m, k) => `<<support_context_${kindOf[k] || kind}>>`);
+	const kind = (en?.match(/support_context_(attack|spell)/) || [])[1] || kindOf[(en?.match(/\[Matching\|([AS])\]/) || [])[1]];
+	const fixed = mark(ko)?.replace(CONTEXT_MARK, `<<support_context_${kind}>>`);
+	return { en: stripMarkup(mark(en)) ?? null, ko: stripMarkup(fixed) ?? null };
 }
 
 /** 영문 이름 → 소문자 kebab slug(중복이면 -2, -3 …). */
