@@ -15,6 +15,9 @@
 	@for(var verdict : EtfCheckSupport.Verdict.values())
 		!{var group = checks.stream().filter(check -> check.verdict() == verdict).toList();}
 		!{int count = group.size();}
-		@template._components.ui.statCard(label = StockEtfCheckLabelUtil.verdict(verdict), value = String.valueOf(count), amount = false, sub = count == 0 ? "" : weight.apply(group.stream().map(check -> check.item().money().value()).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add)), tone = verdict == EtfCheckSupport.Verdict.BEHIND && count > 0 ? "warning" : "")
+		<%-- 판단 보류는 있을 때만 - 0 은 알려 줄 것이 없다. --%>
+		@if(count > 0 || verdict != EtfCheckSupport.Verdict.UNKNOWN)
+			@template._components.ui.statCard(label = StockEtfCheckLabelUtil.verdict(verdict), value = String.valueOf(count), amount = false, sub = count == 0 ? "" : weight.apply(group.stream().map(check -> check.item().money().value()).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add)), tone = verdict == EtfCheckSupport.Verdict.BEHIND && count > 0 ? "warning" : "")
+		@endif
 	@endfor
 `)
