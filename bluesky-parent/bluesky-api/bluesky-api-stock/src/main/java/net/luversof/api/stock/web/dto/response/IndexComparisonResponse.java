@@ -79,7 +79,7 @@ public record IndexComparisonResponse(
       BigDecimal indexValue) {}
 
   /**
-   * @param kind COVERED_CALL · REIT · OTHER
+   * @param kind COVERED_CALL · REIT · OTHER, 개별 주식은 STOCK
    * @param startDate 비교를 시작한 날(상장일, 지급 이력이 늦게 시작하면 그 첫 기준일)
    * @param living 배당을 모두 썼을 때 남는 돈. livingFromPeak 는 지수가 가장 높던 날부터 센 것(그날보다 늦게 상장했거나 그날이 한 달 안이면
    *     null)

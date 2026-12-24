@@ -1,5 +1,6 @@
 package net.luversof.api.stock.web.controller;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,5 +34,16 @@ public class IndexComparisonController {
   public IndexComparisonResponse compare(
       @RequestParam UUID userId, @RequestParam(defaultValue = "true") boolean dividends) {
     return indexComparisonService.compare(userId, dividends);
+  }
+
+  /**
+   * 월배당 목록 밖의 보유 종목과, 견줄 개별 주식
+   *
+   * @param userId 사용자
+   * @return money 가 있으면 보유 종목이다. 지수 시세가 없으면 빈 목록
+   */
+  @GetMapping("/stocks")
+  public List<IndexComparisonResponse.Item> stocks(@RequestParam UUID userId) {
+    return indexComparisonService.stocks(userId);
   }
 }

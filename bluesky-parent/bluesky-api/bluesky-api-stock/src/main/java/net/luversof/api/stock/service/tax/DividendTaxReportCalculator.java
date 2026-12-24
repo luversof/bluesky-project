@@ -182,7 +182,8 @@ public final class DividendTaxReportCalculator {
             otherNonWageIncome));
   }
 
-  static boolean grossUpEligible(String stockItemName) {
+  /** 국내 회사 주식인가(ETF · 리츠가 아닌가). 지수 비교도 개별 주식을 이것으로 가른다. */
+  public static boolean grossUpEligible(String stockItemName) {
     return stockItemName != null && !NOT_GROSS_UP.matcher(stockItemName.trim()).matches();
   }
 

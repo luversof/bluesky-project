@@ -7,11 +7,14 @@
 @import net.luversof.web.gate.stock.util.StockFormatUtil
 @import net.luversof.web.gate.stock.util.StockIndexComparisonLabelUtil
 
-<%-- 내 ETF 점검(2026-12-23): 가진 월배당 ETF 가 괜찮은지 한 표로. 자세한 비교는 지수 비교 화면. --%>
+<%-- 내 주식 점검(2026-12-23, 개별 주식은 2026-12-24): 가진 것이 시장과 같은 종류에 견줘 괜찮은지 한 표로. 자세한 비교는 지수 비교 화면. --%>
 @param net.luversof.web.gate.view.PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param boolean loadError = false
 @param IndexComparisonClient.Comparison comparison = null
 @param List<EtfCheckSupport.EtfCheck> checks = List.of()
+
+!{var total = checks.stream().map(check -> check.item().money().value()).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);}
+!{java.util.function.Function<java.math.BigDecimal, String> weight = value -> total.signum() <= 0 ? "" : StockViewSupport.msg("stock.etf.check.weight", String.format("%.1f", 100 * value.doubleValue() / total.doubleValue()));}
 
 @template._layout.stockLayout(
 	pageTitle = MessageUtil.getMessage("stock.etf.check.title"),
@@ -28,8 +31,9 @@
 			@else
 				@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-4", content = @`
 					@for(var verdict : EtfCheckSupport.Verdict.values())
-						!{long count = checks.stream().filter(check -> check.verdict() == verdict).count();}
-						@template._components.ui.statCard(label = StockEtfCheckLabelUtil.verdict(verdict), value = String.valueOf(count), amount = false, sub = StockEtfCheckLabelUtil.verdictHelp(verdict), tone = verdict == EtfCheckSupport.Verdict.CHECK && count > 0 ? "warning" : "")
+						!{var group = checks.stream().filter(check -> check.verdict() == verdict).toList();}
+						!{int count = group.size();}
+						@template._components.ui.statCard(label = StockEtfCheckLabelUtil.verdict(verdict), value = String.valueOf(count), amount = false, sub = count == 0 ? "" : weight.apply(group.stream().map(check -> check.item().money().value()).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add)), tone = verdict == EtfCheckSupport.Verdict.BEHIND && count > 0 ? "warning" : "")
 					@endfor
 				`)
 
@@ -37,6 +41,7 @@
 					<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 					<th scope="col">${MessageUtil.getMessage("stock.etf.check.verdict")}</th>
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.year"), tip = MessageUtil.getMessage("stock.etf.check.year.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.quarter"), tip = MessageUtil.getMessage("stock.etf.check.quarter.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.rank"), tip = MessageUtil.getMessage("stock.etf.check.rank.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.payout.recent"), tip = MessageUtil.getMessage("stock.indexComparison.payout.recent.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.follow.current"), tip = MessageUtil.getMessage("stock.indexComparison.follow.current.tip"))
@@ -48,19 +53,22 @@
 						<tr data-etf-check="${check.verdict().name()}">
 							<th scope="row" class="sticky left-0 z-1 min-w-26 bg-base-100 font-normal sm:min-w-40">
 								<div>${item.name()}</div>
-								<div class="text-xs text-base-content/60">${StockIndexComparisonLabelUtil.kind(item.kind())}</div>
+								<div class="text-xs text-base-content/60">${StockIndexComparisonLabelUtil.kind(item.kind())} · <span class="whitespace-nowrap">${weight.apply(item.money().value())}</span></div>
+								<a href="/stock/analysis?symbol=${java.net.URLEncoder.encode(item.symbol(), java.nio.charset.StandardCharsets.UTF_8)}" class="link link-hover text-xs tap-target-24 print:hidden" aria-label="${item.name()} ${MessageUtil.getMessage("stock.etf.check.analysis")}">${MessageUtil.getMessage("stock.etf.check.analysis")}</a>
 							</th>
 							<td class="min-w-32" data-sort-value="${String.valueOf(check.verdict().ordinal())}">
 								@template.stock.fragments.etfCheckVerdict(check = check)
 							</td>
-							<td class="whitespace-nowrap text-right tabular-nums">
-								@if(check.yearReturn() != null)
-									<div class="font-semibold ${StockFormatUtil.rateTone(check.yearReturn(), 1)}">${StockFormatUtil.signedPct(check.yearReturn().doubleValue(), 1)}</div>
-									@if(check.indexReturn() != null)<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.indexComparison.cell.index", StockFormatUtil.signedPct(check.indexReturn().doubleValue(), 1))}</div>@endif
-								@else
-									-
-								@endif
-							</td>
+							@for(var period : new net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn[] {check.year(), check.quarter()})
+								<td class="whitespace-nowrap text-right tabular-nums">
+									@if(period != null)
+										<div class="font-semibold ${StockFormatUtil.rateTone(period.returnPct(), 1)}">${StockFormatUtil.signedPct(period.returnPct().doubleValue(), 1)}</div>
+										@if(period.indexReturnPct() != null)<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.etf.check.gap", StockFormatUtil.signedPct(period.returnPct().subtract(period.indexReturnPct()).doubleValue(), 1))}</div>@endif
+									@else
+										-
+									@endif
+								</td>
+							@endfor
 							<td class="text-right tabular-nums" data-sort-value="${check.rank() > 0 ? String.valueOf(check.rank()) : "-"}">
 								@if(check.rank() > 0)
 									<div class="whitespace-nowrap">${StockViewSupport.msg("stock.etf.check.rank.value", check.peerCount(), check.rank())}</div>

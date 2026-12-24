@@ -9,10 +9,12 @@ import org.junit.jupiter.api.Test;
 
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PayoutChange;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.EtfCheck;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.Reason;
+import net.luversof.web.gate.stock.service.EtfCheckSupport.Standing;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.Verdict;
 
 /** 내 ETF 점검의 가르기. 수치는 지어낸 값이다. */
@@ -23,6 +25,11 @@ class EtfCheckSupportTest {
   }
 
   private static Item item(String symbol, String kind, String yearReturn, String payoutChange) {
+    return item(symbol, kind, yearReturn, payoutChange, null);
+  }
+
+  private static Item item(
+      String symbol, String kind, String yearReturn, String payoutChange, Money money) {
     return new Item(
         symbol,
         symbol,
@@ -48,35 +55,73 @@ class EtfCheckSupportTest {
             ? List.of()
             : List.of(new PeriodReturn(12, number(yearReturn), number("30"), null)),
         List.of(),
-        null);
+        money);
+  }
+
+  private static Money money() {
+    return new Money(List.of(), null, null, null, BigDecimal.TEN, null);
+  }
+
+  private static Comparison comparison(List<Item> held, List<Item> others) {
+    return new Comparison(null, List.of(), List.of(), List.of(), held, others, List.of());
   }
 
   private static List<EtfCheck> check(List<Item> held, List<Item> others) {
-    return EtfCheckSupport.check(
-        new Comparison(null, List.of(), List.of(), List.of(), held, others, List.of()));
+    return EtfCheckSupport.check(comparison(held, others), List.of());
   }
 
   @Test
-  void 신호를_세어_나쁜_것부터_놓는다() {
+  void 시장과_같은_종류를_따로_견주고_나쁜_것부터_놓는다() {
     List<EtfCheck> checks =
         check(
             List.of(
-                item("GOOD", "COVERED_CALL", "25", "0"),
-                item("WATCH", "COVERED_CALL", "5", "-1"),
-                item("TWO", "COVERED_CALL", "3", "-5"),
-                item("LOSS", "REIT", "-1", "2"),
+                item("BOTH", "COVERED_CALL", "35", "0"),
+                item("PEERS", "COVERED_CALL", "25", "0"),
+                item("NEITHER", "COVERED_CALL", "3", "-5"),
+                item("LONELY", "REIT", "-1", "2"),
                 item("NEW", "COVERED_CALL", null, "-9")),
-            List.of(item("TOP", "COVERED_CALL", "28", null)));
+            List.of(item("LOW", "COVERED_CALL", "1", null)));
 
     assertThat(checks)
         .extracting(check -> check.item().symbol())
-        .containsExactly("LOSS", "TWO", "WATCH", "GOOD", "NEW");
+        .containsExactly("LONELY", "NEITHER", "PEERS", "BOTH", "NEW");
     assertThat(checks)
         .extracting(EtfCheck::verdict)
         .containsExactly(
-            Verdict.CHECK, Verdict.CHECK, Verdict.WATCH, Verdict.GOOD, Verdict.UNKNOWN);
-    assertThat(checks.get(1).reasons()).containsExactly(Reason.BEHIND_PEERS, Reason.PAYOUT_CUT);
-    assertThat(checks.get(4).reasons()).containsExactly(Reason.PAYOUT_CUT);
+            Verdict.BEHIND, Verdict.BEHIND, Verdict.MIXED, Verdict.AHEAD, Verdict.UNKNOWN);
+    assertThat(checks)
+        .extracting(EtfCheck::market)
+        .containsExactly(
+            Standing.BEHIND, Standing.BEHIND, Standing.BEHIND, Standing.AHEAD, Standing.UNKNOWN);
+    assertThat(checks)
+        .extracting(EtfCheck::peers)
+        .as("하나뿐인 종류는 견주지 않는다")
+        .containsExactly(
+            Standing.UNKNOWN, Standing.BEHIND, Standing.AHEAD, Standing.AHEAD, Standing.UNKNOWN);
+    assertThat(checks.get(0).reasons()).containsExactly(Reason.LOSS);
+    assertThat(checks.get(1).reasons()).containsExactly(Reason.PAYOUT_CUT);
+  }
+
+  @Test
+  void 가진_개별_주식은_개별_주식끼리_견준다() {
+    List<EtfCheck> checks =
+        EtfCheckSupport.check(
+            comparison(List.of(), List.of(item("ETF", "OTHER", "90", null))),
+            List.of(
+                item("MINE", "STOCK", "40", null, money()),
+                item("TOP", "STOCK", "80", null),
+                item("LOW", "STOCK", "-5", null)));
+
+    assertThat(checks)
+        .singleElement()
+        .satisfies(mine -> {
+          assertThat(mine.item().symbol()).as("money 가 없으면 견줄 상대일 뿐이다").isEqualTo("MINE");
+          assertThat(mine.rank()).isEqualTo(2);
+          assertThat(mine.peerCount()).isEqualTo(3);
+          assertThat(mine.best().symbol()).isEqualTo("TOP");
+          assertThat(mine.peers()).as("한가운데는 위쪽이다").isEqualTo(Standing.AHEAD);
+          assertThat(mine.verdict()).isEqualTo(Verdict.AHEAD);
+        });
   }
 
   @Test
@@ -93,25 +138,20 @@ class EtfCheckSupportTest {
     assertThat(mine.rank()).isEqualTo(2);
     assertThat(mine.peerCount()).as("12개월 값이 없는 종목과 다른 종류는 뺀다").isEqualTo(2);
     assertThat(mine.best().symbol()).isEqualTo("TOP");
-    assertThat(mine.reasons()).as("둘뿐이면 아래쪽 절반이라 하지 않는다").isEmpty();
-    assertThat(mine.verdict()).as("지수(30)에 진 것은 신호가 아니다").isEqualTo(Verdict.GOOD);
+    assertThat(mine.peers()).as("둘뿐이면 종류는 견주지 않는다").isEqualTo(Standing.UNKNOWN);
+    assertThat(mine.verdict()).as("시장(30)에 뒤진 것만 남는다").isEqualTo(Verdict.BEHIND);
   }
 
   @Test
   void 미보유_종목도_종목코드로_판정을_찾는다() {
     var bySymbol =
         EtfCheckSupport.bySymbol(
-            new Comparison(
-                null,
-                List.of(),
-                List.of(),
-                List.of(),
-                List.of(item("MINE", "REIT", "10", null)),
-                List.of(item("OTHER", "REIT", "-3", null)),
-                List.of()));
+            comparison(
+                List.of(item("MINE", "REIT", "40", null)),
+                List.of(item("OTHER", "REIT", "-3", null))));
 
-    assertThat(bySymbol.get("MINE").verdict()).isEqualTo(Verdict.GOOD);
-    assertThat(bySymbol.get("OTHER").verdict()).isEqualTo(Verdict.CHECK);
+    assertThat(bySymbol.get("MINE").verdict()).isEqualTo(Verdict.AHEAD);
+    assertThat(bySymbol.get("OTHER").verdict()).isEqualTo(Verdict.BEHIND);
   }
 
   @Test
