@@ -89,12 +89,18 @@ public final class BookkeepingView {
   }
 
   /** "2026-11" → YearMonth. 형식이 틀리면 null(오늘이 속한 월). */
+  /** 주소로 들어온 해. 날짜 계산이나 DB 가 못 받는 값은 없는 것으로 본다. */
+  public static boolean validYear(Integer year) {
+    return year != null && year >= 1900 && year <= 2999;
+  }
+
   public static YearMonth parseMonth(String value) {
     if (value == null || value.isBlank()) {
       return null;
     }
     try {
-      return YearMonth.parse(value.strip());
+      var month = YearMonth.parse(value.strip());
+      return validYear(month.getYear()) ? month : null;
     } catch (DateTimeParseException e) {
       return null;
     }

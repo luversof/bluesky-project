@@ -1,7 +1,6 @@
 package net.luversof.web.gate.bookkeeping.controller;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
@@ -85,8 +84,8 @@ public class BookkeepingImportController {
       Model model)
       throws IOException {
     var userId = UserUtil.requireUserId();
-    var csv = new String(file.getBytes(), StandardCharsets.UTF_8);
-    if (csv.indexOf('�') >= 0) {
+    var csv = CsvImport.decode(file.getBytes());
+    if (csv == null) {
       response.setStatus(HttpStatus.BAD_REQUEST.value());
       model.addAttribute(
           BookkeepingViewController.ERROR,

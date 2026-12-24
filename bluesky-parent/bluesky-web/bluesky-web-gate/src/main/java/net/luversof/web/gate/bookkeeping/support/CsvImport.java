@@ -1,6 +1,10 @@
 package net.luversof.web.gate.bookkeeping.support;
 
 import java.math.BigDecimal;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -50,6 +54,18 @@ public final class CsvImport {
   }
 
   private CsvImport() {}
+
+  /** 파일의 글자. UTF-8 이 아니면 한국어 엑셀의 "CSV(쉼표로 분리)" 가 쓰는 MS949 로 읽고, 그것도 아니면 null. */
+  public static String decode(byte[] bytes) {
+    for (var charset : List.of(StandardCharsets.UTF_8, Charset.forName("MS949"))) {
+      try {
+        return charset.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+      } catch (CharacterCodingException e) {
+        // 다음 인코딩으로
+      }
+    }
+    return null;
+  }
 
   public static Result read(String csv, List<AssetBalance> assets, List<Category> categories) {
     List<List<String>> records;
