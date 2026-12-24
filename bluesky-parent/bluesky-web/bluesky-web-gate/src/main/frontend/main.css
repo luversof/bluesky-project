@@ -2063,6 +2063,10 @@ thead [data-sort-key] {
    숨은 칸의 값은 서버가 버린다(신용카드가 아니면 일시불). 체크카드 · 통장 내역에도 "할부(신용카드)" 칸이 보였다(2026-12-08). */
 form:has(select[name="assetId"] option:checked:not([data-credit])) [data-bk-installment] { display: none; }
 
+/* 자산 폼(assetForm.jte): 결제일은 신용카드, 연결 계좌는 체크카드를 고를 때만 보인다. 다른 종류면 API 가 무시하는 칸이다. */
+form:has(select[name="kind"] option:checked:not([value="CREDIT_CARD"])) [data-bk-payment-day] { display: none; }
+form:has(select[name="kind"] option:checked:not([value="DEBIT_CARD"])) [data-bk-linked-asset] { display: none; }
+
 /* 이체의 받는 금액 칸: 나가는 · 받는 자산이 같은 통화면 숨긴다(받는 금액 = 금액). 서버도 같은 통화면 받은 값을 버린다.
    통화마다 한 줄(BookkeepingView.CURRENCIES) - CSS 로는 두 선택지의 값을 바로 견줄 수 없다. */
 form:has(select[name="assetId"] option:checked[data-currency="KRW"]):has(select[name="toAssetId"] option:checked[data-currency="KRW"]) [data-bk-toamount] { display: none; }

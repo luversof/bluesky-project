@@ -574,6 +574,23 @@ class BookkeepingScreenTest {
     assertThat(html).contains("value=\"continue\"").contains("내역이 없습니다.");
   }
 
+  /** 저장이 안 되면 오류는 다시 열린 모달 안에 한 번만. 분류를 안 고른 새 내역은 빈 선택지로 시작한다. */
+  @Test
+  void failedEntryShowsTheErrorInsideTheModal() {
+    var form =
+        new EntryForm(
+            true, null, EntryType.EXPENSE, "2026-11-03", "", "1", "", null, null, null, "", "");
+    var html =
+        render(
+            "bookkeeping/month.jte",
+            Map.of("page", page(List.of(), List.of(), form), "error", "저장하지 못했습니다"));
+    assertThat(html)
+        .containsOnlyOnce("저장하지 못했습니다")
+        .containsSubsequence("id=\"bk-entry-title\"", "저장하지 못했습니다", "name=\"entryDate\"")
+        .containsPattern(
+            "name=\"expenseCategoryId\" required class=\"[^\"]*\">\\s*<option value=\"\">");
+  }
+
   @Test
   void indexAndInviteRender() {
     var model = new HashMap<String, Object>();
