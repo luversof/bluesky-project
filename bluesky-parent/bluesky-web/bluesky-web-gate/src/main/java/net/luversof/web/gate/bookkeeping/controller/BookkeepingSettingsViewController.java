@@ -307,6 +307,29 @@ public class BookkeepingSettingsViewController {
         model);
   }
 
+  /** 화면에 보이던 안 쓰는 분류들을 숨긴다(지우지 않는다 - 줄마다 "고치기"에서 다시 보이게 한다). */
+  @PostMapping("/categories/hide")
+  public String hideCategories(
+      @PathVariable UUID bookId,
+      @RequestParam List<UUID> categoryIds,
+      HttpServletResponse response,
+      Model model) {
+    return act(
+        bookId,
+        "categories",
+        userId -> {
+          for (var c : categoryClient.list(bookId, userId)) {
+            if (categoryIds.contains(c.id()) && !c.hidden()) {
+              categoryClient.update(
+                  bookId, c.id(), userId, new CategoryCommand(null, null, c.name(), true, null));
+            }
+          }
+          return back(bookId, "categories", "hiddenUnused");
+        },
+        response,
+        model);
+  }
+
   /** 다른 분류로 합치고 남은 분류의 줄로 돌아간다. */
   @PostMapping("/categories/{categoryId}/merge")
   public String mergeCategory(
@@ -753,7 +776,9 @@ public class BookkeepingSettingsViewController {
             ? categoryClient.list(bookId, userId)
             : List.<Category>of();
     if ("categories".equals(tab)) {
-      model.addAttribute("entryCounts", entryCountsOrNull(bookId, userId));
+      var counts = entryCountsOrNull(bookId, userId);
+      model.addAttribute("entryCounts", counts);
+      model.addAttribute("unusedCategories", unusedCategories(bookId, userId, categories, counts));
     }
     if (plan) {
       model.addAttribute("budgetHints", budgetHints(bookId, userId, book, categories));
@@ -803,6 +828,41 @@ public class BookkeepingSettingsViewController {
       rates = null;
     }
     return new FxForm(shown, foreign, rates);
+  }
+
+  /** 이만큼은 적은 가계부에서만 안 쓰는 분류를 가린다 - 갓 만든 가계부는 모두 0건이다. */
+  private static final int UNUSED_MIN_ENTRIES = 100;
+
+  /** 반복 · 즐겨찾기가 쓰는 분류는 내역이 없어도 뺀다. 하나라도 못 불러오면 권하지 않는다(빈 목록). */
+  private List<Category> unusedCategories(
+      UUID bookId, UUID userId, List<Category> categories, Map<UUID, Long> counts) {
+    if (counts == null
+        || counts.values().stream().mapToLong(Long::longValue).sum() < UNUSED_MIN_ENTRIES) {
+      return List.of();
+    }
+    var recurrings = recurringsOrNull(bookId, userId);
+    var favorites = favoritesOrNull(bookId, userId);
+    if (recurrings == null || favorites == null) {
+      return List.of();
+    }
+    var used = new java.util.HashSet<>(counts.keySet());
+    recurrings.forEach(r -> used.add(r.categoryId()));
+    favorites.forEach(f -> used.add(f.categoryId()));
+    return unused(categories, used);
+  }
+
+  /** 숨기지 않은 분류 가운데 쓰이지 않는 것. 쓰는 소분류가 있는 대분류와, 쓰는 분류가 하나도 없는 종류(수입 · 지출)는 뺀다. */
+  public static List<Category> unused(List<Category> categories, java.util.Set<UUID> used) {
+    var keep = new java.util.HashSet<>(used);
+    categories.stream()
+        .filter(c -> used.contains(c.id()) && c.parentId() != null)
+        .forEach(c -> keep.add(c.parentId()));
+    return categories.stream()
+        .filter(c -> !c.hidden() && !keep.contains(c.id()))
+        .filter(c ->
+            categories.stream()
+                .anyMatch(o -> o.kind() == c.kind() && !o.hidden() && keep.contains(o.id())))
+        .toList();
   }
 
   /** 분류 줄의 내역 건수는 곁가지 - 못 불러오면 null(건수만 빠진다). */
@@ -908,7 +968,8 @@ public class BookkeepingSettingsViewController {
 
   /** 알림 키는 정해진 것만 받는다(주소로 아무 문구나 띄우지 못하게). */
   private static String notice(String notice) {
-    return notice != null && List.of("saved", "deleted", "hidden", "merged").contains(notice)
+    return notice != null
+            && List.of("saved", "deleted", "hidden", "merged", "hiddenUnused").contains(notice)
         ? BookkeepingView.msg("bookkeeping.settings.notice." + notice)
         : null;
   }

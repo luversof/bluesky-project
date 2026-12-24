@@ -6,6 +6,7 @@
 @param List<String> currencies
 @param java.util.Map<String, java.math.BigDecimal> budgetHints = null
 @param java.util.Map<java.util.UUID, Long> entryCounts = null
+@param java.util.List<net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category> unusedCategories = java.util.List.of()
 @param java.util.List<net.luversof.web.gate.bookkeeping.httpexchange.EntryClient.Entry> recurringSuggestions = java.util.List.of()
 @param String error = null
 @param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
@@ -29,7 +30,7 @@
 			@template._components.alert(message = page.notice(), tone = "success")
 		@endif
 		@if("categories".equals(tab))
-			@template.bookkeeping.fragments.settingsCategories(page = page, entryCounts = entryCounts)
+			@template.bookkeeping.fragments.settingsCategories(page = page, entryCounts = entryCounts, unused = unusedCategories)
 		@elseif("plan".equals(tab))
 			<%-- xl 이상 2열. 칸 높이가 달라 위쪽 정렬. --%>
 			<div class="grid gap-x-6 xl:grid-cols-2 items-start">

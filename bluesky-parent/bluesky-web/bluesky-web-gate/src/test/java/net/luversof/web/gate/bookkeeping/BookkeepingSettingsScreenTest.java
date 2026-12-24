@@ -233,6 +233,39 @@ class BookkeepingSettingsScreenTest {
     assertThat(render(page)).doesNotContain("건</span>");
   }
 
+  /** 안 쓰는 분류: 숨긴 것, 쓰는 소분류가 있는 대분류, 쓰는 분류가 없는 종류는 뺀다. */
+  @Test
+  void unusedCategoriesKeepParentsAndUntouchedKinds() {
+    var drink =
+        new Category(
+            UUID.randomUUID(), BOOK, FOOD.id(), CategoryKind.EXPENSE, "음료", 1, false, false);
+    var bus =
+        new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "교통", 1, false, false);
+    var pay =
+        new Category(UUID.randomUUID(), BOOK, null, CategoryKind.INCOME, "급여", 0, false, false);
+    var all = List.of(FOOD, COFFEE, drink, bus, pay); // COFFEE 는 숨긴 소분류
+    assertThat(
+            net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.unused(
+                all, java.util.Set.of(drink.id())))
+        .containsExactly(bus);
+
+    var page = page("categories", BookRole.OWNER, null, null, null);
+    var html =
+        BookkeepingScreenTest.render(
+            "bookkeeping/settings.jte",
+            Map.of(
+                "page",
+                page,
+                "currencies",
+                BookkeepingView.CURRENCIES,
+                "unusedCategories",
+                List.of(bus)));
+    assertThat(html)
+        .contains("한 번도 안 쓴 분류 1개")
+        .contains("name=\"categoryIds\" value=\"" + bus.id() + "\"");
+    assertThat(render(page)).doesNotContain("한 번도 안 쓴 분류");
+  }
+
   /** 고치는 줄에서 같은 종류의 다른 분류로 합친다. 소분류가 있는 분류에는 없다. */
   @Test
   void categoryMergesIntoAnotherOfTheSameKind() {
