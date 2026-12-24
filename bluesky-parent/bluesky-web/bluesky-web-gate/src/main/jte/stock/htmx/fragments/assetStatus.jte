@@ -38,6 +38,8 @@
 @param List<TradeProfit> stockAggregated
 @param Map<UUID, StockCombinedProfitUtil.Breakdown> stockProfitBreakdown = Map.of()
 @param StockCombinedProfitUtil.Breakdown stockProfitBreakdownTotal = StockCombinedProfitUtil.Breakdown.ZERO
+@param int notListedAccountCount = 0
+@param BigDecimal notListedAccountProfit = BigDecimal.ZERO
 @param int soldOutStockCount = 0
 @param BigDecimal soldOutRealizedProfit = BigDecimal.ZERO
 @param BigDecimal soldOutDividend = BigDecimal.ZERO
@@ -149,6 +151,11 @@
 		@if(accountTotalMap != null && !accountTotalMap.isEmpty())
 			<div class="mb-3 flex flex-col gap-3">
 				<p class="text-xs text-base-content/60 print:hidden">${accountSelectionHelpLabel}</p>
+			<%-- 합계의 총손익이 대시보드보다 작거나 큰 까닭(다 비운 계좌의 몫)을 숫자로 적는다 - 종목 표와 같은 방식. --%>
+			@if(notListedAccountCount > 0)
+				!{String notListedAccountNote = MessageFormat.format(MessageUtil.getMessage("stock.asset.status.combined.held.only.account"), String.valueOf(notListedAccountCount), StockFormatUtil.signedWon(StockFormatUtil.displayWon(notListedAccountProfit)));}
+				<p class="text-xs text-base-content/60" data-asset-status-account-gap-note data-amount-basis-text data-amount-basis="${notListedAccountNote}">${notListedAccountNote}</p>
+			@endif
 				<div class="selection-reveal"><div>
 				<div class="rounded-box border border-secondary/15 bg-secondary/5 px-4 py-3"
 					 data-asset-status-account-selection-summary

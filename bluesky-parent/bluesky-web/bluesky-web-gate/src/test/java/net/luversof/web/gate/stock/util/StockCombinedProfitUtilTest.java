@@ -140,6 +140,18 @@ class StockCombinedProfitUtilTest {
     assertThat(byAccount.get(B).combinedProfit()).as("배당이 없는 계좌").isEqualByComparingTo(bd("40"));
   }
 
+  /** 거래 행 없이 배당만 있는 계좌를 빼면 계좌 합이 대시보드 총손익보다 작다. */
+  @Test
+  void 계좌별로는_배당만_있는_계좌도_센다() {
+    var byAccount =
+        StockCombinedProfitUtil.byAccount(
+            List.of(accountStock(A, 10, "-300", "0", "1000")), Map.of(B, bd("70")));
+
+    assertThat(byAccount.get(B).combinedProfit()).isEqualByComparingTo(bd("70"));
+    assertThat(StockCombinedProfitUtil.total(byAccount).combinedProfit())
+        .isEqualByComparingTo(bd("-230"));
+  }
+
   /** 합계는 세 값을 각각 더한 것이다. */
   @Test
   void 합계는_세_값을_각각_더한다() {

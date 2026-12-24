@@ -239,6 +239,14 @@ public class StockPortfolioHtmxController extends StockBaseHtmxController {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
     model.addAttribute("accountTotalMap", accountTotalMap);
+    // 표에 없는(지금 보유가 없는) 계좌의 몫 - 합계가 대시보드의 총손익과 다른 까닭을 표 위에 숫자로 적는다.
+    Map<UUID, StockCombinedProfitUtil.Breakdown> notListedAccounts =
+        new LinkedHashMap<>(accountProfitBreakdown);
+    notListedAccounts.keySet().removeAll(accountTotalMap.keySet());
+    model.addAttribute("notListedAccountCount", notListedAccounts.size());
+    model.addAttribute(
+        "notListedAccountProfit",
+        StockCombinedProfitUtil.total(notListedAccounts).combinedProfit());
     // 표에 있는(지금 보유가 있는) 계좌만 남겨 합계 줄이 줄들의 합과 같게 한다.
     accountProfitBreakdown.keySet().retainAll(accountTotalMap.keySet());
     model.addAttribute("accountProfitBreakdown", accountProfitBreakdown);

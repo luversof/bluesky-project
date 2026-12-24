@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import net.luversof.web.gate.stock.domain.TradeProfit;
@@ -98,6 +99,10 @@ public final class StockCombinedProfitUtil {
         rowsByAccount.computeIfAbsent(row.accountId(), id -> new ArrayList<>()).add(row);
       }
     }
+    // 거래 없이 배당만 있는 계좌도 센다 - 빼면 계좌 합이 대시보드의 총손익보다 작다.
+    dividendByAccount.keySet().stream()
+        .filter(Objects::nonNull)
+        .forEach(id -> rowsByAccount.computeIfAbsent(id, key -> new ArrayList<>()));
     Map<UUID, Breakdown> result = new LinkedHashMap<>();
     rowsByAccount.forEach((accountId, list) -> {
       BigDecimal realized = StockAmountUtil.sum(list, TradeProfit::realizedProfit);
