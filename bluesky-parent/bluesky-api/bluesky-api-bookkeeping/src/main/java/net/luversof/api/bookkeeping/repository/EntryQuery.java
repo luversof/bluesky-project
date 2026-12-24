@@ -103,6 +103,17 @@ public class EntryQuery {
         .single();
   }
 
+  /** 이 분류를 쓰는 내역 · 반복 · 즐겨찾기를 모두 다른 분류로 옮긴다(분류 합치기). */
+  public void moveCategory(UUID from, UUID to) {
+    for (var table : List.of("Entry", "BookRecurring", "BookFavorite")) {
+      jdbcClient
+          .sql("UPDATE \"" + table + "\" SET \"category_id\" = :to WHERE \"category_id\" = :from")
+          .param("to", to)
+          .param("from", from)
+          .update();
+    }
+  }
+
   /**
    * 내역 검색. 최근 날짜 · 시간 먼저.
    *

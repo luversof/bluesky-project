@@ -215,6 +215,42 @@ class BookkeepingSettingsScreenTest {
         .contains("action=\"/bookkeeping\"");
   }
 
+  /** 고치는 줄에서 같은 종류의 다른 분류로 합친다. 소분류가 있는 분류에는 없다. */
+  @Test
+  void categoryMergesIntoAnotherOfTheSameKind() {
+    var bus =
+        new Category(UUID.randomUUID(), BOOK, null, CategoryKind.EXPENSE, "교통", 1, false, false);
+    var pay =
+        new Category(UUID.randomUUID(), BOOK, null, CategoryKind.INCOME, "급여", 0, false, false);
+    java.util.function.Function<UUID, String> editing =
+        id -> {
+          var p = page("categories", BookRole.OWNER, id, null, null);
+          return render(
+              new SettingsPage(
+                  p.tab(),
+                  p.book(),
+                  p.myRole(),
+                  List.of(FOOD, COFFEE, bus, pay),
+                  p.assets(),
+                  p.members(),
+                  p.editRow(),
+                  null,
+                  null,
+                  List.of(),
+                  List.of(),
+                  List.of(),
+                  null,
+                  List.of(),
+                  List.of()));
+        };
+    var html = editing.apply(bus.id());
+    var form = html.substring(html.indexOf("/categories/" + bus.id() + "/merge\""));
+    assertThat(form.substring(0, form.indexOf("</form>")))
+        .contains("value=\"" + FOOD.id() + "\"")
+        .doesNotContain("value=\"" + bus.id() + "\"", "value=\"" + pay.id() + "\"");
+    assertThat(editing.apply(FOOD.id())).doesNotContain("/merge\"");
+  }
+
   @Test
   void moveButtonsAreOffAtTheEndsOfEachGroup() {
     var p = page("categories", BookRole.OWNER, null, null, null);

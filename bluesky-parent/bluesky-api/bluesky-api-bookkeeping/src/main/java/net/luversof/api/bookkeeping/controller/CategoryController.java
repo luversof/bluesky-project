@@ -94,6 +94,25 @@ public class CategoryController {
   }
 
   /**
+   * 분류 합치기
+   *
+   * <p>내역 · 반복 · 즐겨찾기를 다른 분류로 옮기고 이 분류를 지운다. 되돌릴 수 없다. 소분류가 있으면 거절한다.
+   *
+   * @param bookId 가계부 id
+   * @param categoryId 없어질 분류 id
+   * @param userId 요청한 사용자
+   * @param targetId 남을 분류 id(같은 종류)
+   */
+  @PostMapping("/{categoryId}/merge")
+  public void merge(
+      @PathVariable UUID bookId,
+      @PathVariable UUID categoryId,
+      @RequestParam UUID userId,
+      @RequestParam UUID targetId) {
+    categoryService.merge(bookId, userId, categoryId, targetId);
+  }
+
+  /**
    * 분류 순서 변경
    *
    * <p>같은 부모 · 같은 종류 안에서 한 칸 옮긴다.

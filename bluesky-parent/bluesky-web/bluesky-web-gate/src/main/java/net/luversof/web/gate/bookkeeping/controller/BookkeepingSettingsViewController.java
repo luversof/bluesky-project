@@ -307,6 +307,25 @@ public class BookkeepingSettingsViewController {
         model);
   }
 
+  /** 다른 분류로 합치고 남은 분류의 줄로 돌아간다. */
+  @PostMapping("/categories/{categoryId}/merge")
+  public String mergeCategory(
+      @PathVariable UUID bookId,
+      @PathVariable UUID categoryId,
+      @RequestParam UUID targetId,
+      HttpServletResponse response,
+      Model model) {
+    return act(
+        bookId,
+        "categories",
+        userId -> {
+          categoryClient.merge(bookId, categoryId, userId, targetId);
+          return back(bookId, "categories", "merged") + "#bk-row-" + targetId;
+        },
+        response,
+        model);
+  }
+
   @PostMapping("/categories/{categoryId}/move")
   public String moveCategory(
       @PathVariable UUID bookId,
@@ -876,7 +895,7 @@ public class BookkeepingSettingsViewController {
 
   /** 알림 키는 정해진 것만 받는다(주소로 아무 문구나 띄우지 못하게). */
   private static String notice(String notice) {
-    return notice != null && List.of("saved", "deleted", "hidden").contains(notice)
+    return notice != null && List.of("saved", "deleted", "hidden", "merged").contains(notice)
         ? BookkeepingView.msg("bookkeeping.settings.notice." + notice)
         : null;
   }

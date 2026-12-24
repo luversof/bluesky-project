@@ -141,6 +141,27 @@ public class CategoryService {
     return false;
   }
 
+  /**
+   * 다른 분류로 합친다: 내역 · 반복 · 즐겨찾기를 옮기고 이 분류를 지운다(예산도 함께). 되돌릴 수 없다.
+   *
+   * <p>종류가 다르면 CATEGORY_KIND_MISMATCH, 소분류가 있거나 자신으로 합치면 INVALID_REQUEST.
+   */
+  @Transactional(transactionManager = "bookkeepingTransactionManager")
+  public void merge(UUID bookId, UUID userId, UUID categoryId, UUID targetId) {
+    bookAccess.requireMember(bookId, userId);
+    var c = find(bookId, categoryId);
+    var target = find(bookId, targetId);
+    if (c.kind() != target.kind()) {
+      throw BookkeepingErrorCode.CATEGORY_KIND_MISMATCH.exception();
+    }
+    if (categoryId.equals(targetId) || selfAndChildIds(bookId, categoryId).size() > 1) {
+      throw BookkeepingErrorCode.INVALID_REQUEST.exception();
+    }
+    entryQuery.moveCategory(categoryId, targetId);
+    budgetRepository.deleteByCategoryId(categoryId);
+    categoryRepository.delete(c);
+  }
+
   /** 같은 부모 · 같은 종류 안에서 한 칸 위(up) / 아래로. */
   @Transactional(transactionManager = "bookkeepingTransactionManager")
   public void move(UUID bookId, UUID userId, UUID categoryId, boolean up) {

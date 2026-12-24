@@ -57,6 +57,14 @@ public interface CategoryClient {
   DeleteResult delete(
       @PathVariable UUID bookId, @PathVariable UUID categoryId, @RequestParam UUID userId);
 
+  /** 이 분류를 쓰는 내역 · 반복 · 즐겨찾기를 targetId 로 옮기고 지운다. */
+  @PostExchange("/{categoryId}/merge")
+  void merge(
+      @PathVariable UUID bookId,
+      @PathVariable UUID categoryId,
+      @RequestParam UUID userId,
+      @RequestParam UUID targetId);
+
   /** direction: up · down. */
   @PostExchange("/{categoryId}/move")
   void move(

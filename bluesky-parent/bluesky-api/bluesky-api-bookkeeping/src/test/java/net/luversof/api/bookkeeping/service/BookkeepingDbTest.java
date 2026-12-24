@@ -641,6 +641,78 @@ class BookkeepingDbTest {
     bookService.delete(book.id(), owner);
   }
 
+  @Test
+  void mergeCategoryMovesEverythingAndDeletesIt() {
+    var owner = UUID.randomUUID();
+    var book = newBook(owner, 1);
+    var cash = assetService.list(book.id(), owner).get(0).asset();
+    var categories = categoryService.list(book.id(), owner);
+    var expense = categories.stream().filter(c -> c.kind() == CategoryKind.EXPENSE).toList();
+    var income =
+        categories.stream().filter(c -> c.kind() == CategoryKind.INCOME).findFirst().orElseThrow();
+    var from = expense.get(0);
+    var to = expense.get(1);
+    var other = expense.get(2);
+    for (var c : List.of(from, other)) {
+      entryService.create(
+          book.id(),
+          owner,
+          new EntryCommand(
+              EntryType.EXPENSE,
+              LocalDate.of(2026, 11, 1),
+              null,
+              new BigDecimal("1000"),
+              null,
+              cash.id(),
+              null,
+              c.id(),
+              c.name(),
+              null));
+    }
+    recurring(book, owner, EntryType.EXPENSE, cash.id(), null, from.id());
+    favoriteService.create(
+        book.id(),
+        owner,
+        new FavoriteCommand(
+            "즐겨찾기",
+            EntryType.EXPENSE,
+            BigDecimal.ONE,
+            null,
+            cash.id(),
+            null,
+            from.id(),
+            null,
+            null));
+    budgetService.set(book.id(), owner, new BudgetCommand(from.id(), new BigDecimal("200000")));
+
+    assertError(
+        () -> categoryService.merge(book.id(), owner, from.id(), income.id()),
+        BookkeepingErrorCode.CATEGORY_KIND_MISMATCH);
+    assertError(
+        () -> categoryService.merge(book.id(), owner, from.id(), from.id()),
+        BookkeepingErrorCode.INVALID_REQUEST);
+    assertError(
+        () -> categoryService.merge(book.id(), owner, from.id(), UUID.randomUUID()),
+        BookkeepingErrorCode.NOT_EXIST_CATEGORY);
+    var child =
+        categoryService.create(
+            book.id(), owner, new CategoryCommand(from.id(), null, "소분류", null, null));
+    assertError(
+        () -> categoryService.merge(book.id(), owner, from.id(), to.id()),
+        BookkeepingErrorCode.INVALID_REQUEST);
+    categoryService.delete(book.id(), owner, child.id());
+
+    categoryService.merge(book.id(), owner, from.id(), to.id());
+    assertThat(entryService.search(book.id(), owner, new EntrySearch(null, null, null, null, null)))
+        .extracting(e -> e.categoryId())
+        .containsExactlyInAnyOrder(to.id(), other.id()); // 다른 분류의 내역은 그대로
+    assertThat(recurringService.list(book.id(), owner).get(0).categoryId()).isEqualTo(to.id());
+    assertThat(favoriteService.list(book.id(), owner).get(0).categoryId()).isEqualTo(to.id());
+    assertThat(budgetService.list(book.id(), owner)).isEmpty();
+    assertThat(byId(categoryService.list(book.id(), owner))).doesNotContainKey(from.id());
+    bookService.delete(book.id(), owner);
+  }
+
   // ---- 초대 · 멤버
 
   @Test
