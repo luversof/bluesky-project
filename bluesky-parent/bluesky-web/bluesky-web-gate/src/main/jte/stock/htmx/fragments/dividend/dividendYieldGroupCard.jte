@@ -34,7 +34,6 @@
 @param Map<UUID, BigDecimal> evaluationProfits
 @param Map<UUID, BigDecimal> realizedProfits
 @param Map<UUID, BigDecimal> investedCosts
-@param BigDecimal currentValueTotal
 <%-- 종목 카드만 - 계좌 카드는 null(속성이 빠진다). --%>
 @param Function<String, String> tagTooltipByName = null
 @param DecimalFormat decimalFormat
@@ -286,7 +285,7 @@
 								<tr class="bg-base-200 font-semibold">
 									<th scope="row">${totalLabel}</th>
 										!{var holdingProfitTotal = DividendHoldingProfitUtil.total(groupRows, currentValues, evaluationProfits, realizedProfits, investedCosts);}
-										<td class="text-right amount-value" data-current-value-total>${decimalFormat.format(currentValueTotal)}</td>
+										<td class="text-right amount-value" data-current-value-total>${decimalFormat.format(holdingProfitTotal != null && holdingProfitTotal.held() ? holdingProfitTotal.currentValue() : BigDecimal.ZERO)}</td>
 										<td class="text-right" data-evaluation-profit-total>@if(holdingProfitTotal != null && holdingProfitTotal.held())<span class="amount-value font-semibold ${profitClass.apply(holdingProfitTotal.evaluationProfit())}">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(holdingProfitTotal.evaluationProfit()))}</span> <div class="text-2xs whitespace-nowrap ${profitClass.apply(holdingProfitTotal.evaluationProfitPct())}">(${signedPctText.apply(holdingProfitTotal.evaluationProfitPct())})</div>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${evaluationProfitNoneTitle}">-</span><span class="sr-only">${evaluationProfitNoneTitle}</span>@endif</td>
 										<td class="text-right" data-realized-profit-total>@if(holdingProfitTotal != null && holdingProfitTotal.realizedProfit() != null)<span class="amount-value font-semibold ${profitClass.apply(holdingProfitTotal.realizedProfit())}">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(holdingProfitTotal.realizedProfit()))}</span>@else<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${realizedProfitNoneTitle}">-</span><span class="sr-only">${realizedProfitNoneTitle}</span>@endif</td>
 									<td class="text-right yield-extra-col amount-value">${decimalFormat.format(footerGrossAmount)}</td>

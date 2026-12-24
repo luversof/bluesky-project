@@ -117,8 +117,6 @@
 	Map<UUID, BigDecimal> accountInvestedCosts = investedCostByAccount != null ? investedCostByAccount : Map.of();
 	Map<UUID, BigDecimal> stockEvaluationProfits = evaluationProfitByStock != null ? evaluationProfitByStock : Map.of();
 	Map<UUID, BigDecimal> accountEvaluationProfits = evaluationProfitByAccount != null ? evaluationProfitByAccount : Map.of();
-	BigDecimal stockCurrentValueTotal = stockCurrentValues.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
-	BigDecimal accountCurrentValueTotal = accountCurrentValues.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
 	String annualizedYieldLabel = MessageUtil.getMessage("stock.dividend.yield.column.annualized");
 	String heldTermDesc = MessageUtil.getMessage("stock.dividend.yield.term.held.average.principal.desc");
 	String annualizedTermDesc = MessageUtil.getMessage("stock.dividend.yield.term.annualized.desc");
@@ -367,7 +365,6 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 			evaluationProfits = stockEvaluationProfits,
 			realizedProfits = stockRealizedProfits,
 			investedCosts = stockInvestedCosts,
-			currentValueTotal = stockCurrentValueTotal,
 			tagTooltipByName = stockTagTooltipByName,
 			decimalFormat = decimalFormat,
 			percentFormat = percentFormat,
@@ -396,7 +393,6 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 			evaluationProfits = accountEvaluationProfits,
 			realizedProfits = accountRealizedProfits,
 			investedCosts = accountInvestedCosts,
-			currentValueTotal = accountCurrentValueTotal,
 			tagTooltipByName = null,
 			decimalFormat = decimalFormat,
 			percentFormat = percentFormat,
