@@ -36,7 +36,7 @@
 			<h2 id="high-dividend-form-title" class="card-title">${MessageUtil.getMessage(edit != null ? "stock.admin.high.dividend.form.edit.title" : "stock.admin.high.dividend.form.title")}</h2>
 			<p class="text-sm leading-6 text-base-content/60">${MessageUtil.getMessage("stock.admin.high.dividend.form.desc")}</p>
 		</div>
-		<form method="post" action="/stock/admin/high-dividend" class="grid gap-4 md:grid-cols-2">
+		<form method="post" action="/stock/admin/high-dividend" class="grid gap-4 min-[480px]:grid-cols-2">
 			@if(edit != null)
 				<input type="hidden" name="id" value="${String.valueOf(edit.id())}" />
 			@endif

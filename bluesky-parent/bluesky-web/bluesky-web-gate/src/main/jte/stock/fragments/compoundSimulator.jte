@@ -55,7 +55,7 @@
 				<%-- 저장 안내는 위 머리 상자에만 둔다(2026-10-01, 같은 문장이 한 화면에 두 번이었다). --%>
 			</div>
 			<%-- 우측 결과 영역과 높이 균형을 맞추기 위해 md 이상에서 2열 배치 --%>
-			<form id="stockCompoundForm" class="grid gap-4 md:grid-cols-2">
+			<form id="stockCompoundForm" class="grid gap-4 min-[480px]:grid-cols-2">
 				<label class="form-control">
 					<div class="label"><span class="label-text font-medium">${initialLabel}</span></div>
 					@template._components.ui.moneyInput(name = "initial", value = "0", id = "stockCompoundInitial", label = initialLabel, min = "0")
@@ -84,7 +84,7 @@
 				</label>
 				<%-- 연/12 로 나눈다는 사실만으로는 그 결과를 알 수 없다. 입력 연 12%는 월복리로 실효 연 12.68%가 되고,
 				     20년이면 최종 자산이 실효 12% 가정보다 8.6% 커진다(실측 2026-09-11). 그 수치를 함께 적는다. --%>
-				<p id="stockCompoundMonthlyNote" class="hidden text-xs leading-5 text-base-content/60 md:col-span-2">${monthlyNote}
+				<p id="stockCompoundMonthlyNote" class="hidden text-xs leading-5 text-base-content/60 min-[480px]:col-span-2">${monthlyNote}
 					<span data-compound-effective data-template="${effectiveRateTemplate}"></span></p>
 				<label class="form-control">
 					<div class="label"><span class="label-text font-medium">${timingLabel}</span></div>

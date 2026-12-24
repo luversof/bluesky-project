@@ -296,7 +296,7 @@
 								     1440px 에서 두 줄짜리 큰 알약이 되어 설명 옆을 눌렀다. --%>
 							</div>
 
-							<form id="stockSimulatorForm" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+							<form id="stockSimulatorForm" class="grid gap-4 min-[480px]:grid-cols-2 xl:grid-cols-3">
 								<label class="form-control">
 									<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.field.name")}</span></div>
 									<input id="stockSimulatorName" name="name" type="text" maxlength="40" class="input input-bordered w-full input-sm" />
@@ -333,7 +333,7 @@
 									<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.field.years")}</span></div>
 									<input id="stockSimulatorYears" name="years" type="number" min="1" max="100" step="1" class="input input-bordered w-full input-sm" />
 								</label>
-								<div class="form-control md:col-span-2 xl:col-span-2">
+								<div class="form-control min-[480px]:col-span-2 xl:col-span-2">
 									<div class="label"><span class="label-text font-medium">${MessageUtil.getMessage("stock.simulator.field.reinvest")}</span></div>
 									<div class="rounded-field border border-base-300 bg-base-100 px-4 py-4">
 										<label class="label cursor-pointer justify-start gap-3 p-0">
@@ -345,7 +345,7 @@
 							</form>
 					`)
 
-					<div id="stockSimulatorSummaryCards" class="grid gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
+					<div id="stockSimulatorSummaryCards" class="grid gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4"></div>
 				</div>
 			</div>
 

@@ -234,7 +234,7 @@
 						@template._components.alert(message = MessageUtil.getMessage("stock.simulator.monthly.reference.empty"), tone = "warning", cssClass = "",
 						action = @`<a href="${monthlyDividendReferenceManageUrl}" class="btn btn-warning btn-sm">${MessageUtil.getMessage("stock.simulator.monthly.reference.manage")}</a>`)
 					@endif
-					<form method="post" action="/stock/simulator/monthly-dividend" class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+					<form method="post" action="/stock/simulator/monthly-dividend" class="grid gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
 						<%-- 저장 뒤에도 표 좁히기 · 정렬이 그대로(2026-10-13 자율). 표 구역을 바꿔 끼울 때 이 묶음도 함께 새 값으로 바꾼다(hx-select-oob) -
 						     폼은 입력 중이라 통째로 바꾸지 않는다. 시트 가져오기 폼도 같다. --%>
 						<div id="monthlyDividendFilterCarrySave" class="hidden"><input type="hidden" name="sort" value="${monthlyDividendSort}" /><input type="hidden" name="direction" value="${monthlyDividendDirection}" /><input type="hidden" name="keyword" value="${monthlyDividendKeyword}" /><input type="hidden" name="minAnnualYield" value="${monthlyDividendMinAnnualYield != null ? monthlyDividendMinAnnualYield.toPlainString() : ""}" />@if(monthlyDividendPositiveOnly)<input type="hidden" name="positiveOnly" value="true" />@endif<input type="hidden" name="payoutWindow" value="${monthlyDividendPayoutWindowFilter}" /><input type="hidden" name="account" value="${monthlyDividendAccountFilter}" /></div>
@@ -280,7 +280,7 @@
 		     data-swap-anchor: 비교표 제목을 교체 전후 화면의 같은 자리에 둔다 - 위 적립 추천 카드는 지급 시기에 따라 길이가 바뀌어 scrollY 만 지키면
 		     칩 · 폼이 위아래로 밀렸다(사용자 지적 2026-10-13: 전체 ↔ 월중 · 월말 위치가 달랐다). --%>
 		<div class="space-y-6" id="monthlyDividendResults" hx-target="#monthlyDividendResults" hx-select="#monthlyDividendResults" hx-select-oob="#simulatorTabs,#monthlyDividendFilterCarrySave,#monthlyDividendFilterCarryImport" hx-swap="outerHTML show:none" hx-push-url="false" hx-replace-url="true" data-swap-anchor="#monthlyDividendCompareTable" data-swap-announce="${MessageUtil.getMessage("stock.simulator.monthly.section.table.title")}">
-			<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+			<div class="grid gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
 				@template._components.card(cssClass = "", bodyClass = "px-4 py-4 block", body = @`
 					<div class="text-xs text-base-content/60">${selectionOverviewLabel}</div>
 					<div class="mt-3 space-y-3">
@@ -414,7 +414,7 @@
 					<%-- 표 좁히기. 서버는 오래전부터 keyword · minAnnualYield · positiveOnly 를 받았지만 화면에 입력 칸이 없어 주소를 직접 쳐야만
 					     걸렸다(실측 2026-09-21: name="keyword" 입력 요소 0 개). 사용자 선택 2026-09-21: "검색·필터를 화면으로".
 					     이 표는 보유 종목만 다룬다 - 안 가진 종목은 '월배당 ETF' 화면에서 본다. --%>
-					<form method="get" action="/stock/simulator" class="grid gap-3 rounded-box bg-base-200/40 p-3 md:grid-cols-2 xl:grid-cols-5" hx-boost="true" data-monthly-filter-form>
+					<form method="get" action="/stock/simulator" class="grid grid-cols-2 items-end gap-3 rounded-box bg-base-200/40 p-3 xl:grid-cols-5" hx-boost="true" data-monthly-filter-form>
 						<input type="hidden" name="tab" value="monthly-dividend" />
 						<input type="hidden" name="sort" value="${monthlyDividendSort}" />
 						<input type="hidden" name="direction" value="${monthlyDividendDirection}" />
