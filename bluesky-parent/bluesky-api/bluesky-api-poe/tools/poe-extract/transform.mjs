@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createStatDescriber, reportUnknownHandlers, showLinks } from "./statDescriptions.mjs";
+import { createStatDescriber, reportUnknownHandlers, showLinks, isDevText } from "./statDescriptions.mjs";
 import { DATA_DIR, FILES_DIR, WORK_DIR, loadConfig, loadTable } from "./paths.mjs";
 
 const PATCH = loadConfig().patch;
@@ -124,6 +124,11 @@ const ko = {
 // GemColour: 1=힘(빨강), 2=민첩(초록), 3=지능(파랑), 그 외=화이트
 const COLORS = { 1: "red", 2: "green", 3: "blue" };
 
+/** 젬 설명 원문. 출시된 젬인데 개발용 글이 남은 것(교화 · 자력 · 수호 · 참혹한 인파 보조 "[DNT] Supports bla")은 없는 셈 친다 */
+function gemDescription(gem, effect, active) {
+	const text = (gem.IsSupport ? effect?.SupportText : active?.Description) ?? null;
+	return gem.IsSupport && isDevText(text) ? null : text;
+}
 // 개발용 더미 항목: DNT(Do Not Translate), [UNUSED], WIP(미완성 표시명 — 예 "WIP Support"), 이름이 점뿐인 것
 const junkName = /\bDNT\b|\[UNUSED\]|\bWIP\b|^[. ]+$/i;
 
@@ -319,12 +324,8 @@ for (const gem of en.gems) {
 		reqDexPct: gem.DexterityRequirementPercent || null,
 		reqIntPct: gem.IntelligenceRequirementPercent || null,
 		castTimeMs: granted && !gem.IsSupport ? granted.CastTime : null,
-		description: showLinks(gem.IsSupport ? effect.SupportText : active ? active.Description : null),
-		descriptionKo: showLinks(gem.IsSupport
-			? effectKo && effectKo.SupportText
-			: activeKo
-				? activeKo.Description
-				: null),
+		description: showLinks(gemDescription(gem, effect, active)),
+		descriptionKo: showLinks(gemDescription(gem, effectKo, activeKo)),
 		tags: tagNames,
 		tagsKo: tagNamesKo,
 		qualityStatLines,
@@ -343,7 +344,7 @@ for (const gem of en.gems) {
 	const before = gems.length;
 	// 설명만 개발용 표식인 미출시 액티브 젬도(10-13 C299): 가연성 사격 · 강철 분리 "[UNUSED] …", 어둠의 칼날 "WIP", 바알 분할 화살 "[DNT] …" —
 	//   이름은 멀쩡해 junkName 을 통과했다. PoB 젬 목록에 없고 다른 데이터 참조도 없다. 보조 젬(교화 · 자력 · 수호 · 참혹한 인파 "[DNT] Supports bla")은
-	//   아이템 옵션("장착된 젬에 3레벨 교화 보조 효과 적용")이 가리키는 실제 숨은 보조라 남긴다(설명도 게임 원문 그대로 — poedb 같음)
+	//   아이템 옵션("장착된 젬에 3레벨 교화 보조 효과 적용")이 가리키는 실제 숨은 보조라 남긴다(개발용 설명은 gemDescription 이 비운다)
 	const devDescription = (g) => !g.isSupport && /^\s*(\[(DNT|UNUSED)\]|WIP\s*$)/.test(g.description || "");
 	const kept = gems.filter((g) => !/Playtest/i.test(g.slug) && !devDescription(g));
 	if (kept.length !== before) {

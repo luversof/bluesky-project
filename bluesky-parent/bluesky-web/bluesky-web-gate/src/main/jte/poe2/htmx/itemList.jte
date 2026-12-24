@@ -73,12 +73,12 @@
 											</div>
 											!{ String summary = net.luversof.web.gate.poe2.Poe2View.cardSummary(b); List<String> impl = net.luversof.web.gate.poe2.Poe2View.implicitLines(b); }
 											<div class="flex items-center gap-2 text-sm text-base-content/70">
-												<span class="font-mono truncate" data-card-summary>${summary}</span>
+												<span class="font-mono min-w-0" data-card-summary>${summary}</span>
 												<span class="ml-auto shrink-0 text-base-content/60">${MessageUtil.getMessage("poe.gems.detail.required.level")} ${nz(b.reqLevel())}</span>
 											</div>
-											@if(!impl.isEmpty())
-												<p class="text-xs leading-5 text-sky-600/80 dark:text-sky-300/80 line-clamp-1" data-card-implicit>${impl.get(0)}</p>
-											@endif
+											@for(String line : impl)
+												<p class="text-xs leading-5 text-sky-600/80 dark:text-sky-300/80" data-card-implicit>${line}</p>
+											@endfor
 										</div>
 									</div>
 								</div>

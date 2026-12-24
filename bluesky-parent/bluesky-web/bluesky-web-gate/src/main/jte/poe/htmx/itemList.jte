@@ -82,12 +82,13 @@
 						<span class="badge badge-xs badge-ghost ml-auto shrink-0">${displayClass}</span>
 					</div>
 					<div class="flex items-center gap-2 text-sm text-base-content/70">
-						<span class="font-mono truncate">${summary.toString()}</span>
+						<span class="font-mono min-w-0" data-card-summary>${summary.toString()}</span>
 						<span class="ml-auto shrink-0 text-base-content/60">${MessageUtil.getMessage("poe.gems.detail.required.level")} ${item.requiredLevel()}</span>
 					</div>
 					@if(!item.implicits().isEmpty())
-						!{String implicitPreview = net.luversof.web.gate.poe.PoeText.name(item.implicits().get(0).ko(), item.implicits().get(0).en());}
-						<p class="text-xs leading-5 text-sky-600/80 dark:text-sky-300/80 line-clamp-1">${implicitPreview}</p>
+						@for(var implicit : item.implicits())
+							<p class="text-xs leading-5 text-sky-600/80 dark:text-sky-300/80" data-card-implicit>${net.luversof.web.gate.poe.PoeText.name(implicit.ko(), implicit.en())}</p>
+						@endfor
 					@endif
 						</div>
 					</div>
