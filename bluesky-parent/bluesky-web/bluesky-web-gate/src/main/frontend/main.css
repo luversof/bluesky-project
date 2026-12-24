@@ -360,7 +360,7 @@ html.poe-theme [data-theme-toggle] { display: none; }
 		/* 금액 두세 열의 끝자리가 몇 px 차이로 잘리는 표만 한 번 더 조인다. */
 		.data-table.phone-tight :is(th, td) { padding-inline: 0.25rem; font-size: 0.75rem; }
 		:lang(ko) .data-table.phone-tight thead .text-right { overflow-wrap: anywhere; }
-		[data-dividend-yield-selection-section] .data-table.phone-tight:has(tr[data-row-select]) tbody tr > :first-child { min-width: 6.5rem; }
+		[data-dividend-yield-selection-section] table.data-table.phone-tight > tbody > tr[data-row-select] > :first-child { min-width: 6.5rem; }
 		/* numberHeader 가 긴 이름에 주는 최소 폭(.th-phone-*)은 영어에서 금액 열을 화면 밖으로 민다. */
 		.data-table.phone-tight thead th[class*="th-phone-"].text-right { min-width: 6rem !important; }
 	}
@@ -380,9 +380,9 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	   - 실측 2026-09-10: 최대 행 높이 81 → 99px, 페이지 N → 7,733px. 첫 칸에 최소 폭을 준다
 	   (130px 로 주면 끊김이 사라져 행 63px·페이지 7,247px 로 체크박스가 없던 때보다도 짧아진다). */
 	/* 본문 줄에만 준다 - 머리글이 두 줄인 표에서 둘째 줄의 첫 칸은 표의 첫 열이 아니다("주당 월배당금" 이 내용 65px 에 130px 을 차지했다, 2026-12-23). */
-	table:has(tr[data-row-select]) tbody tr > :first-child { min-width: 8.125rem; }
+	table > tbody > tr[data-row-select] > :first-child { min-width: 8.125rem; }
 	/* 360px 에서는 130px 이 자산 현황 종목별 표를 상자보다 9px 넓혀 총손익 끝을 잘랐다. */
-	@media (max-width: 39.99rem) { table:has(tr[data-row-select]) tbody tr > :first-child { min-width: 7.5rem; } }
+	@media (max-width: 39.99rem) { table > tbody > tr[data-row-select] > :first-child { min-width: 7.5rem; } }
 	/* ---- 활동 달력 날짜 칸 ---- 유틸리티 묶음(min-h-14 rounded-lg p-1 text-[11px] text-center border)과 같은 토큰.
 	   칸이 전체 기간에 2,625개라 클래스 문자열이 조각의 1/4 이었다(실측 2026-09-09). 테두리 색·투명도는 유틸리티(border-primary, opacity-30)가 덧입힌다. */
 	.cal-day { min-height: calc(var(--spacing) * 14); border-radius: var(--radius-lg); padding: calc(var(--spacing) * 1);
@@ -658,7 +658,7 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	   첫 칸 최소 폭(8.125rem = 130px)이 인쇄에도 남아 폭을 붙잡고 있었다 - 실측 2026-09-11(816px, print):
 	   배당 '종목별/계좌별 배당 수익률' 이 첫 칸 130px 탓에 표폭 775px 가 되어 컨테이너(750)를 넘었다.
 	   최소 폭을 풀면 첫 칸 61·41px, 표폭 750px 로 들어간다(자산 현황 종목별은 다른 열이 하한이라 782px 그대로). */
-	table:has(tr[data-row-select]) tbody tr > :first-child {
+	table > tbody > tr[data-row-select] > :first-child {
 		min-width: 0;
 	}
 	/* 차트 범례의 색 점은 캔버스 조각 색과 짝지어 읽는 유일한 단서다. 배경색은 종이에 기본으로 찍히지 않아
@@ -2003,7 +2003,7 @@ thead [data-sort-key] {
 	[data-density="compact"] .date-range-bar ~ details[data-detail-filter]:not([open]) { display: inline-block; vertical-align: middle; margin-bottom: 0.5rem; }
 	/* 부모가 세로 flex(카드 본문 - 자산 성장)면 inline 이 블록으로 바뀐다. 그 부모만 줄바꿈 가로 flex 로 두고 나머지 칸은 한 줄 전체. */
 	[data-density="compact"] .card-body:has(> .date-range-bar) { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 0; }
-	[data-density="compact"] .card-body:has(> .date-range-bar) > :not(.date-range-bar):not(details[data-detail-filter]:not([open])) { flex-basis: 100%; }
+	[data-density="compact"] .card-body > .date-range-bar ~ :not(details[data-detail-filter]:not([open])) { flex-basis: 100%; }
 	/* 그래프 높이는 폭을 따른다(그래프 틀마다 chart-box, 2026-12-03 2차): 가로 3.2 : 세로 1, 240 ~ 400px.
 	   1차의 높이 상한 200px 는 1920 폭에서 8 ~ 11 : 1 띠였다(실측: 캔들 1615 x 200, 활동 1625 x 150 - 휴대폰 크기 그래프).
 	   width 100% 를 빼면 max-height 가 비율을 타고 폭 상한(400 x 3.2 = 1280px)이 되어 틀이 좁아진다.
@@ -2067,13 +2067,16 @@ thead [data-sort-key] {
 	& .stat-card-sub { padding: 0; background: none; }
 }
 
+/* :has() 를 쓰는 규칙은 (1) 괄호 안에 :not(...) 이나 * 를 두지 않고 (2) 꾸미는 대상에 태그 · 클래스 · 속성 이름을 적는다. 어기면 표시 하나만
+   바뀌어도 화면 전체의 스타일을 다시 계산한다(5천 요소 화면에서 한 번에 약 50ms). 아래는 모두 "고른 것이 있으면" 을 :has 로, 부정은 그 바깥 :not 으로 적은 것이다(HasSelectorCostTest). */
+
 /* 내역 입력 창의 할부 칸: 고른 자산이 신용카드(data-credit)가 아니면 숨긴다. 창은 JS 없이 서버가 그려서 고른 선택지로 가린다.
    숨은 칸의 값은 서버가 버린다(신용카드가 아니면 일시불). 체크카드 · 통장 내역에도 "할부(신용카드)" 칸이 보였다(2026-12-08). */
-form:has(select[name="assetId"] option:checked:not([data-credit])) [data-bk-installment] { display: none; }
+form:not(:has(select[name="assetId"] option[data-credit]:checked)) [data-bk-installment] { display: none; }
 
 /* 자산 폼(assetForm.jte): 결제일은 신용카드, 연결 계좌는 체크카드를 고를 때만 보인다. 다른 종류면 API 가 무시하는 칸이다. */
-form:has(select[name="kind"] option:checked:not([value="CREDIT_CARD"])) [data-bk-payment-day] { display: none; }
-form:has(select[name="kind"] option:checked:not([value="DEBIT_CARD"])) [data-bk-linked-asset] { display: none; }
+form:not(:has(select[name="kind"] option[value="CREDIT_CARD"]:checked)) [data-bk-payment-day] { display: none; }
+form:not(:has(select[name="kind"] option[value="DEBIT_CARD"]:checked)) [data-bk-linked-asset] { display: none; }
 
 /* 이체의 받는 금액 칸: 나가는 · 받는 자산이 같은 통화면 숨긴다(받는 금액 = 금액). 서버도 같은 통화면 받은 값을 버린다.
    통화마다 한 줄(BookkeepingView.CURRENCIES) - CSS 로는 두 선택지의 값을 바로 견줄 수 없다. */

@@ -30,8 +30,7 @@ class PrintRowSelectWidthTest {
   void 화면에는_체크박스_자리를_준다() throws IOException {
     assertThat(read())
         .as("화면에서 최소 폭을 없애면 이름이 한 글자씩 끊긴다")
-        .contains(
-            "table:has(tr[data-row-select]) tbody tr > :first-child { min-width: 8.125rem; }");
+        .contains("table > tbody > tr[data-row-select] > :first-child { min-width: 8.125rem; }");
   }
 
   @Test
@@ -44,7 +43,7 @@ class PrintRowSelectWidthTest {
 
     assertThat(block)
         .as("인쇄에서 체크박스를 숨기면서 그 자리는 그대로 두면 폭이 낭비된다")
-        .contains("table:has(tr[data-row-select]) tbody tr > :first-child {")
+        .contains("table > tbody > tr[data-row-select] > :first-child {")
         .contains("min-width: 0;");
     assertThat(block).as("체크박스는 인쇄에서 숨긴다").contains(".row-select-box");
   }

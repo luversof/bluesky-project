@@ -156,12 +156,13 @@
 	int taxableBasisRows = monthlyDividendReferenceSummary != null ? monthlyDividendReferenceSummary.taxableRatioBasisRowCount() : 0;
 	String basisRowsTemplate = MessageUtil.getMessage("stock.page.dividend.monthly.reference.summary.basis.rows");
 	int payoutCount = monthlyDividendReferenceSummary != null ? monthlyDividendReferenceSummary.payoutCount() : 0;
+	boolean anyResultNotice = !successMessage.isEmpty() || java.util.stream.Stream.of(monthlyDividendReferenceErrorMessage, monthlyDividendReferenceResultMessage, monthlyDividendReferenceWarningMessage).anyMatch(m -> m != null && !m.isEmpty());
 }
 
 <div class="space-y-6">
 	<%-- 결과 알림 묶음. 목록 행의 "출처에서 가져오기" 는 페이지를 새로 부르지 않고 목록만 바꿔 끼우므로(2026-10-14) 이 묶음도 함께 바꾼다
 	     (hx-select-oob). 늘 그려 두고, 알림이 없으면 숨긴다(빈 칸이 위에 틈을 만들지 않게). --%>
-	<div id="monthlyReferenceResultArea" class="space-y-4 [&:not(:has(*))]:hidden">
+	<div id="monthlyReferenceResultArea" class="space-y-4 ${anyResultNotice ? "" : "hidden"}">
 	@if(!successMessage.isEmpty())
 		@template._components.alert(message = successMessage, tone = "success", cssClass = "")
 	@endif
