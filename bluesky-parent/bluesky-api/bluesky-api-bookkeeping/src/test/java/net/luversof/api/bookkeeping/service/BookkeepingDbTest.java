@@ -702,6 +702,8 @@ class BookkeepingDbTest {
         BookkeepingErrorCode.INVALID_REQUEST);
     categoryService.delete(book.id(), owner, child.id());
 
+    assertThat(categoryService.entryCounts(book.id(), owner))
+        .isEqualTo(java.util.Map.of(from.id(), 1L, other.id(), 1L));
     categoryService.merge(book.id(), owner, from.id(), to.id());
     assertThat(entryService.search(book.id(), owner, new EntrySearch(null, null, null, null, null)))
         .extracting(e -> e.categoryId())

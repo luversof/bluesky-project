@@ -2,6 +2,7 @@ package net.luversof.api.bookkeeping.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -61,6 +62,12 @@ public class CategoryService {
   public List<Category> list(UUID bookId, UUID userId) {
     bookAccess.requireMember(bookId, userId);
     return categoryRepository.findByBookIdOrderByDisplayOrder(bookId);
+  }
+
+  /** 분류마다 내역 건수(내역이 없는 분류는 없다). */
+  public Map<UUID, Long> entryCounts(UUID bookId, UUID userId) {
+    bookAccess.requireMember(bookId, userId);
+    return entryQuery.countByCategory(bookId);
   }
 
   @Transactional(transactionManager = "bookkeepingTransactionManager")

@@ -16,7 +16,7 @@
 		<p role="status" class="mb-2 text-sm text-base-content/60">${BookkeepingView.msg("bookkeeping.recurring.unavailable")}</p>
 	@endif
 	@if(page.overdue() > 0)
-		<p class="mb-2 text-sm"><a href="${BookkeepingView.href(book.id(), page.range().month().minusMonths(1))}" class="link">${BookkeepingView.msg("bookkeeping.recurring.overdue", page.overdue())}</a></p>
+		<p class="mb-2 text-sm"><a href="${BookkeepingView.href(book.id(), page.range().month().minusMonths(1))}" class="tap-target-24 link">${BookkeepingView.msg("bookkeeping.recurring.overdue", page.overdue())}</a></p>
 	@endif
 	!{ var ready = page.dueByToday(); }
 	@if(!ready.isEmpty())

@@ -42,6 +42,10 @@ public interface CategoryClient {
   @GetExchange
   List<Category> list(@PathVariable UUID bookId, @RequestParam UUID userId);
 
+  /** 분류마다 내역 건수(내역이 없는 분류는 없다). */
+  @GetExchange("/entry-counts")
+  java.util.Map<UUID, Long> entryCounts(@PathVariable UUID bookId, @RequestParam UUID userId);
+
   @PostExchange
   Category create(
       @PathVariable UUID bookId, @RequestParam UUID userId, @RequestBody CategoryCommand command);

@@ -2,6 +2,7 @@
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingSettingsViewController.SettingsPage
 @param SettingsPage page
+@param java.util.Map<java.util.UUID, Long> entryCounts = null
 
 <%-- 분류: 수입 · 지출마다 대분류와 그 소분류. 이름 · 숨김은 ?editRow= 로 그 줄을 폼으로 그린다. 쓰인 분류는 지우면 숨겨진다. --%>
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings"; }
@@ -14,10 +15,10 @@
 				<ul class="divide-y divide-base-200">
 					@for(var c : page.categories())
 						@if(c.kind() == kind && c.parentId() == null)
-							@template.bookkeeping.fragments.settingsCategoryRow(page = page, c = c, child = false)
+							@template.bookkeeping.fragments.settingsCategoryRow(page = page, c = c, child = false, entryCounts = entryCounts)
 							@for(var child : page.categories())
 								@if(c.id().equals(child.parentId()))
-									@template.bookkeeping.fragments.settingsCategoryRow(page = page, c = child, child = true)
+									@template.bookkeeping.fragments.settingsCategoryRow(page = page, c = child, child = true, entryCounts = entryCounts)
 								@endif
 							@endfor
 						@endif

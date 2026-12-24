@@ -1,6 +1,7 @@
 package net.luversof.api.bookkeeping.controller;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.MediaType;
@@ -91,6 +92,18 @@ public class CategoryController {
   public DeleteResult delete(
       @PathVariable UUID bookId, @PathVariable UUID categoryId, @RequestParam UUID userId) {
     return new DeleteResult(categoryService.delete(bookId, userId, categoryId));
+  }
+
+  /**
+   * 분류별 내역 건수 조회
+   *
+   * @param bookId 가계부 id
+   * @param userId 요청한 사용자
+   * @return 분류 id 마다 건수. 내역이 없는 분류는 없다
+   */
+  @GetMapping("/entry-counts")
+  public Map<UUID, Long> entryCounts(@PathVariable UUID bookId, @RequestParam UUID userId) {
+    return categoryService.entryCounts(bookId, userId);
   }
 
   /**

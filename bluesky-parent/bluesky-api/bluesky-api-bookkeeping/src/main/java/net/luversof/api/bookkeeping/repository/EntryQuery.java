@@ -103,6 +103,21 @@ public class EntryQuery {
         .single();
   }
 
+  /** 분류마다 내역 건수(내역이 없는 분류는 없다). 소분류의 내역은 대분류에 더하지 않는다. */
+  public Map<UUID, Long> countByCategory(UUID bookId) {
+    var counts = new HashMap<UUID, Long>();
+    jdbcClient
+        .sql(
+            "SELECT \"category_id\", COUNT(*) FROM \"Entry\""
+                + " WHERE \"book_id\" = :bookId AND \"category_id\" IS NOT NULL"
+                + " GROUP BY \"category_id\"")
+        .param("bookId", bookId)
+        .query(rs -> {
+          counts.put(rs.getObject(1, UUID.class), rs.getLong(2));
+        });
+    return counts;
+  }
+
   /** 이 분류를 쓰는 내역 · 반복 · 즐겨찾기를 모두 다른 분류로 옮긴다(분류 합치기). */
   public void moveCategory(UUID from, UUID to) {
     for (var table : List.of("Entry", "BookRecurring", "BookFavorite")) {

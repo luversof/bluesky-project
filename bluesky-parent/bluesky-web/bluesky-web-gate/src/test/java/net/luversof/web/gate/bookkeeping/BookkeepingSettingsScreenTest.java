@@ -215,6 +215,24 @@ class BookkeepingSettingsScreenTest {
         .contains("action=\"/bookkeeping\"");
   }
 
+  @Test
+  void categoryRowsShowHowManyEntriesUseThem() {
+    var page = page("categories", BookRole.OWNER, null, null, null);
+    var html =
+        BookkeepingScreenTest.render(
+            "bookkeeping/settings.jte",
+            Map.of(
+                "page",
+                page,
+                "currencies",
+                BookkeepingView.CURRENCIES,
+                "entryCounts",
+                Map.of(FOOD.id(), 1234L)));
+    assertThat(html).contains(">1,234건</span>").contains(">0건</span>");
+    // 못 불러오면 건수만 빠진다
+    assertThat(render(page)).doesNotContain("건</span>");
+  }
+
   /** 고치는 줄에서 같은 종류의 다른 분류로 합친다. 소분류가 있는 분류에는 없다. */
   @Test
   void categoryMergesIntoAnotherOfTheSameKind() {

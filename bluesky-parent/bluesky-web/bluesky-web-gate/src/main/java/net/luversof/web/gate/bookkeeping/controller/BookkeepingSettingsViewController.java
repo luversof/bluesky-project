@@ -752,6 +752,9 @@ public class BookkeepingSettingsViewController {
         "categories".equals(tab) || plan
             ? categoryClient.list(bookId, userId)
             : List.<Category>of();
+    if ("categories".equals(tab)) {
+      model.addAttribute("entryCounts", entryCountsOrNull(bookId, userId));
+    }
     if (plan) {
       model.addAttribute("budgetHints", budgetHints(bookId, userId, book, categories));
     }
@@ -800,6 +803,16 @@ public class BookkeepingSettingsViewController {
       rates = null;
     }
     return new FxForm(shown, foreign, rates);
+  }
+
+  /** 분류 줄의 내역 건수는 곁가지 - 못 불러오면 null(건수만 빠진다). */
+  private Map<UUID, Long> entryCountsOrNull(UUID bookId, UUID userId) {
+    try {
+      return categoryClient.entryCounts(bookId, userId);
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping category entry counts unavailable", e);
+      return null;
+    }
   }
 
   /** 예산 칸 옆 참고값: 이번 달을 뺀 지난 3달의 평균 지출. 곁가지 - 못 불러오면 null(참고값 없이 뜬다). */

@@ -4,6 +4,8 @@
 @param SettingsPage page
 @param Category c
 @param boolean child
+<%-- 분류마다 내역 건수. null 이면(못 불러옴) 적지 않는다 --%>
+@param java.util.Map<java.util.UUID, Long> entryCounts = null
 
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings/categories/" + c.id(); }
 <%-- 순서는 같은 상위 · 같은 종류 안에서 바뀐다(API). 맨 앞의 ↑ · 맨 뒤의 ↓ 는 눌러도 그대로라 끈다. --%>
@@ -47,6 +49,9 @@
 				@if(c.hidden())<span class="badge badge-sm badge-ghost ml-1">${BookkeepingView.msg("bookkeeping.settings.hidden")}</span>@endif
 				@if(c.statsExcluded())<span class="badge badge-sm badge-ghost ml-1">${BookkeepingView.msg("bookkeeping.settings.statsExcluded")}</span>@endif
 			</span>
+			@if(entryCounts != null)
+				<span class="text-xs tabular-nums text-base-content/60">${BookkeepingView.msg("bookkeeping.settings.category.entries", entryCounts.getOrDefault(c.id(), 0L))}</span>
+			@endif
 			<form method="post" action="${base}/move" class="contents">
 				<input type="hidden" name="direction" value="up" />
 				<button type="submit" class="btn btn-xs btn-ghost" disabled="${sibs.get(0).equals(c.id())}" aria-label="${BookkeepingView.msg("bookkeeping.settings.up", c.name())}">↑</button>
