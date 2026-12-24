@@ -2704,7 +2704,9 @@ StockCharts.candleChartConfig = function (series: any, texts: any) {
 				const extra = bump ? 9 : 0;
 				let ty = isMax ? py - 6 - extra : py + 15 + extra;
 				if (ty < area.top + 11) ty = area.top + 11;
-				if (ty > area.bottom - 3) ty = area.bottom - 3;
+				// 분배락 ◆ 이 있으면 그 줄(축 위 8px) 위에서 멈춘다 - 글자와 겹쳐 둘 다 읽히지 않았다(2026-12-24).
+				const floor = area.bottom - (candles.some((c: any) => c.dist > 0) ? 11 : 3);
+				if (ty > floor) ty = floor;
 				// 글자 뒤에 바탕색을 깐다(봉 · 평단 점선 위에 얹혀도 읽히게 - 보유 평가액 차트와 같은 처리).
 				ctx.fillStyle = backColor;
 				ctx.globalAlpha = 0.85;

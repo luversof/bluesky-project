@@ -51,6 +51,13 @@
 							</th>
 							<td class="min-w-32" data-sort-value="${String.valueOf(check.verdict().ordinal())}">
 								@template.stock.fragments.etfCheckVerdict(check = check)
+								<%-- 휴대폰 폭에서는 수익률 열이 화면 밖이라 결과의 까닭이 안 보인다 - 같은 값을 결과 아래에 한 번 더 적는다. --%>
+								@if(check.year() != null)
+									<div class="mt-1 text-xs text-base-content/70 min-[30rem]:hidden print:hidden" data-check-year>
+										<div>${MessageUtil.getMessage("stock.etf.check.year")} <span class="whitespace-nowrap font-semibold tabular-nums ${StockFormatUtil.rateTone(check.year().returnPct(), 1)}">${StockFormatUtil.signedPct(check.year().returnPct().doubleValue(), 1)}</span></div>
+										@if(check.year().indexReturnPct() != null)<div class="tabular-nums">${StockViewSupport.msg("stock.etf.check.gap", StockFormatUtil.signedPct(check.year().returnPct().subtract(check.year().indexReturnPct()).doubleValue(), 1))}</div>@endif
+									</div>
+								@endif
 							</td>
 							@for(var period : new net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn[] {check.year(), check.quarter()})
 								<td class="whitespace-nowrap text-right tabular-nums">

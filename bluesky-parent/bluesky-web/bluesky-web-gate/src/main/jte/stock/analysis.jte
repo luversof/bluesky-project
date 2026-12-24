@@ -110,8 +110,6 @@
 				@if(upcoming != null && !upcoming.runs().isEmpty())
 					@template._components.ui.tableCard(title = StockViewSupport.msg("stock.analysis.upcoming.title", String.valueOf(upcoming.targetDate()), String.valueOf(upcoming.baseDate())), label = MessageUtil.getMessage("stock.analysis.upcoming.aria"), help = MessageUtil.getMessage("stock.analysis.upcoming.note"), bodyClass = "p-4", cssClass = "", head = @`
 									<th scope="col">${MessageUtil.getMessage("stock.analysis.col.runTime")}</th>
-									<th scope="col">${MessageUtil.getMessage("stock.analysis.slot")}</th>
-									<th scope="col">${MessageUtil.getMessage("stock.analysis.version")}</th>
 									<th scope="col">D+1</th>
 									<th scope="col">D+5</th>
 					`, rows = @`
@@ -119,9 +117,9 @@
 										<tr>
 											<td class="whitespace-nowrap">${r.createdDate() == null ? "-" : runTime.format(r.createdDate())}
 												<span class="badge badge-sm badge-outline ${r.live() ? "badge-primary" : "badge-info"}">${MessageUtil.getMessage(r.live() ? "stock.analysis.upcoming.live" : "stock.analysis.upcoming.backfill")}</span>
+												<%-- 시점 · 버전은 시각 아래에 - 따로 열이면 휴대폰 폭에서 예측 열이 화면 밖으로 나갔다. --%>
+												<div class="text-xs text-base-content/60">${StockAnalysisLabelUtil.slot(r.slot())} · ${r.version()}</div>
 											</td>
-											<td class="whitespace-nowrap">${StockAnalysisLabelUtil.slot(r.slot())}</td>
-											<td class="whitespace-nowrap">${r.version()}</td>
 											@for(var p : java.util.Arrays.asList(r.d1(), r.d5()))
 												<td class="whitespace-nowrap">
 													@if(p == null)
@@ -330,12 +328,10 @@
 							<div class="overflow-x-auto">
 								<table class="table data-table" aria-label="${MessageUtil.getMessage("stock.analysis.release.title")}">
 									<thead><tr>
-										<th scope="col">${MessageUtil.getMessage("stock.analysis.release.col.date")}</th>
 										<th scope="col">${MessageUtil.getMessage("stock.analysis.release.col.version")}</th>
-										<th scope="col">${MessageUtil.getMessage("stock.analysis.release.col.area")}</th>
-										<th scope="col">${MessageUtil.getMessage("stock.analysis.release.col.verdict")}</th>
-										<th scope="col">${MessageUtil.getMessage("stock.analysis.release.col.change")}</th>
-										<th scope="col">${MessageUtil.getMessage("stock.analysis.release.col.result")}</th>
+										<th scope="col">
+											<div class="grid gap-x-6 lg:grid-cols-2"><span>${MessageUtil.getMessage("stock.analysis.release.col.change")}</span><span class="max-lg:hidden">${MessageUtil.getMessage("stock.analysis.release.col.result")}</span></div>
+										</th>
 									</tr></thead>
 									<tbody>
 										<%-- 가장 위(최신)의 채택 줄이 지금 쓰는 버전(사용자 요청 2026-11-22: 어떤 게 최근 채택인지 보기 편하게). --%>
@@ -344,16 +340,20 @@
 											!{String verdictKey = switch (r.verdict()) { case "ADOPTED" -> "stock.analysis.release.verdict.adopted"; case "REJECTED" -> "stock.analysis.release.verdict.rejected"; case "HOLD" -> "stock.analysis.release.verdict.hold"; default -> "stock.analysis.release.verdict.baseline"; };}
 											!{String verdictClass = switch (r.verdict()) { case "ADOPTED" -> " badge-success"; case "REJECTED" -> " badge-error"; case "HOLD" -> " badge-warning"; default -> ""; };}
 											<tr class="${r == current ? "bg-primary/10" : null}">
-												<td class="whitespace-nowrap">${String.valueOf(r.date())}</td>
-												<td class="min-w-32 sm:whitespace-nowrap font-semibold">${r.version()}
-													@if(r == current)
-														<span class="badge badge-sm badge-outline badge-primary">${MessageUtil.getMessage("stock.analysis.adopted.badge")}</span>
-													@endif
+												<td class="align-top">
+													<div class="font-semibold">${r.version()}</div>
+													<div class="flex flex-wrap gap-1">
+														@if(r == current)
+															<span class="badge badge-sm badge-outline badge-primary">${MessageUtil.getMessage("stock.analysis.adopted.badge")}</span>
+														@endif
+														<span class="badge badge-sm badge-outline${verdictClass}">${MessageUtil.getMessage(verdictKey)}</span>
+													</div>
+													<div class="whitespace-nowrap text-xs text-base-content/60">${String.valueOf(r.date())}@if(r.area() != null) · ${r.area()}@endif</div>
 												</td>
-												<td class="whitespace-nowrap">${r.area() == null ? "-" : r.area()}</td>
-												<td class="whitespace-nowrap"><span class="badge badge-sm badge-outline${verdictClass}">${MessageUtil.getMessage(verdictKey)}</span></td>
-												<td class="min-w-64">${r.change()}</td>
-												<td class="min-w-64 text-xs text-base-content/70">${r.result() == null ? "-" : r.result()}</td>
+												<%-- 바꾼 것과 결과는 넓으면 나란히, 좁으면 위아래로 - 열 여섯이 좁은 창에서 390px 밀렸다. --%>
+												<td class="align-top">
+													<div class="grid gap-x-6 gap-y-1 lg:grid-cols-2"><div>${r.change()}</div><div class="text-xs text-base-content/70">${r.result() == null ? "-" : r.result()}</div></div>
+												</td>
 											</tr>
 										@endfor
 									</tbody>
