@@ -17,7 +17,7 @@
 			<span class="max-sm:order-last max-sm:basis-full text-xs text-base-content/60">${MessageUtil.getMessage("stock.etf.check.dashboard.caption")}</span>
 			<a href="/stock/index-comparison/check" class="link link-hover ml-auto text-xs shrink-0 tap-target-24">${MessageUtil.getMessage("stock.etf.check.dashboard.more")} <span aria-hidden="true">→</span></a>
 		</div>
-		@template.stock.fragments.etfCheckCounts(checks = checks, inline = true)
+		@template.stock.fragments.etfCheckCounts(checks = checks)
 		@if(!behind.isEmpty())
 			<div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs" data-holdings-behind>
 				<span class="text-base-content/60">${MessageUtil.getMessage("stock.etf.check.dashboard.behind")}</span>

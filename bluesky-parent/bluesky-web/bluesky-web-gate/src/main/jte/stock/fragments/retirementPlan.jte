@@ -154,7 +154,7 @@
 					</tr>
 				@endfor
 			`,
-			note = MessageUtil.getMessage("stock.retirement.result.note"))
+			note = StockViewSupport.msg("stock.retirement.result.note", String.valueOf(plan.getUntilAge())))
 		@endif
 
 		@if(result.salePlan() != null)

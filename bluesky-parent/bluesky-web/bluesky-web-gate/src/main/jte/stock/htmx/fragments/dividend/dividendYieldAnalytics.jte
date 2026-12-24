@@ -250,7 +250,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${bestYieldStockLabel}</div>
 				@if(bestYieldStock != null)
-					<div class="block tooltip" data-tip="${bestYieldStock.label()}"><div class="text-sm font-semibold truncate">${bestYieldStock.label()}</div></div>
+					<div class="block tooltip" data-tip="${bestYieldStock.label()}"><div class="text-sm font-semibold leading-6 truncate">@template.stock.fragments.stockItemLink(stockItemId = bestYieldStock.groupId(), name = bestYieldStock.label())</div></div>
 					<div class="text-xl font-semibold text-dividend" data-best-annualized>${StockViewSupport.msg("stock.dividend.yield.ttm.value", percentFormat.apply(bestYieldStock.annualizedYieldPct()))}</div>
 					<div class="text-xs text-base-content/60 mt-1" data-best-current-value>${currentValueLabel} @if(bestYieldStock.groupId() != null && stockCurrentValues.get(bestYieldStock.groupId()) != null)<span class="font-medium amount-value">₩${decimalFormat.format(stockCurrentValues.get(bestYieldStock.groupId()))}</span>@else<span>${currentValueNoneTitle}</span>@endif <span class="text-base-content/60">· ${heldDaysText.apply(bestYieldStock.heldDayCount())}</span></div>
 <div class="text-xs text-base-content/60 mt-1">${netAmountLabel} <span class="font-medium amount-value">₩${decimalFormat.format(bestYieldStock.totalNetAmount())}</span></div>
@@ -262,7 +262,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 		@template._components.card(bodyClass = "p-4", cssClass = "", body = @`
 				<div class="text-xs text-base-content/60 mb-1">${bestYieldAccountLabel}</div>
 				@if(bestYieldAccount != null)
-					<div class="block tooltip" data-tip="${bestYieldAccount.label()}"><div class="text-sm font-semibold truncate">${bestYieldAccount.label()}</div></div>
+					<div class="block tooltip" data-tip="${bestYieldAccount.label()}"><div class="text-sm font-semibold leading-6 truncate">@if(bestYieldAccount.groupId() != null)<a class="link link-hover" href="${net.luversof.web.gate.stock.util.StockDetailLinkUtil.account(bestYieldAccount.groupId().toString())}">${bestYieldAccount.label()}</a>@else${bestYieldAccount.label()}@endif</div></div>
 					<div class="text-xl font-semibold text-dividend" data-best-annualized>${StockViewSupport.msg("stock.dividend.yield.ttm.value", percentFormat.apply(bestYieldAccount.annualizedYieldPct()))}</div>
 					<div class="text-xs text-base-content/60 mt-1" data-best-current-value>${currentValueLabel} @if(bestYieldAccount.groupId() != null && accountCurrentValues.get(bestYieldAccount.groupId()) != null)<span class="font-medium amount-value">₩${decimalFormat.format(accountCurrentValues.get(bestYieldAccount.groupId()))}</span>@else<span>${currentValueNoneTitle}</span>@endif <span class="text-base-content/60">· ${heldDaysText.apply(bestYieldAccount.heldDayCount())}</span></div>
 <div class="text-xs text-base-content/60 mt-1">${netAmountLabel} <span class="font-medium amount-value">₩${decimalFormat.format(bestYieldAccount.totalNetAmount())}</span></div>

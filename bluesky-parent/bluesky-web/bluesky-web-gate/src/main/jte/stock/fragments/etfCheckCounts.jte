@@ -6,12 +6,11 @@
 
 <%-- 내 주식 점검의 결과별 종목 수와 평가액 비중. 점검 탭과 대시보드가 같이 쓴다. --%>
 @param List<EtfCheckSupport.EtfCheck> checks
-@param boolean inline = false
 
 !{var total = checks.stream().map(check -> check.item().money().value()).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);}
 !{java.util.function.Function<java.math.BigDecimal, String> weight = value -> total.signum() <= 0 ? "" : StockViewSupport.msg("stock.etf.check.weight", String.format("%.1f", 100 * value.doubleValue() / total.doubleValue()));}
 
-@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-4", inline = inline, content = @`
+@template._components.ui.statStrip(cols = "grid-cols-2 lg:grid-cols-4", inline = true, content = @`
 	@for(var verdict : EtfCheckSupport.Verdict.values())
 		!{var group = checks.stream().filter(check -> check.verdict() == verdict).toList();}
 		!{int count = group.size();}

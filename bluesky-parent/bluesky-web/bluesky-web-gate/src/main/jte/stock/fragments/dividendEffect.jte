@@ -39,7 +39,7 @@
 `, rows = @`
 	@for(DividendEffect row : effect.items())
 		<tr>
-			<th scope="row" class="sticky left-0 z-1 min-w-26 bg-base-100 font-normal sm:min-w-40">${row.label()}</th>
+			<th scope="row" class="sticky left-0 z-1 min-w-26 bg-base-100 font-normal sm:min-w-40">@template.stock.fragments.stockItemLink(stockItemId = row.stockItemId(), name = row.label())</th>
 			${cells.apply(row)}
 		</tr>
 	@endfor

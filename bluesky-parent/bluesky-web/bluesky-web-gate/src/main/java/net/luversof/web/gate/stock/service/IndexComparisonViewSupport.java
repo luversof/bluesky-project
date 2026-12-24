@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -56,10 +57,12 @@ public class IndexComparisonViewSupport {
   /**
    * 배당이 코스피200 과의 차이를 얼마나 바꾸는지 한 줄. 배당 제외 차이 + 받은 배당 - 지수의 배당 = 배당 포함 차이.
    *
+   * @param stockItemId 종목 상세로 잇는 식별자, 갈래 합계면 null
    * @param label 종목 이름 또는 갈래 코드
    * @param indexGain 지수를 샀다면 배당 덕에 더 벌었을 돈(배당을 더한 지수 손익 - 뺀 지수 손익)
    */
   public record DividendEffect(
+      UUID stockItemId,
       String label,
       BigDecimal paid,
       BigDecimal withoutGap,
@@ -67,8 +70,9 @@ public class IndexComparisonViewSupport {
       BigDecimal indexGain,
       BigDecimal withGap) {
 
-    static DividendEffect of(String label, Money included, Money excluded) {
+    static DividendEffect of(UUID stockItemId, String label, Money included, Money excluded) {
       return new DividendEffect(
+          stockItemId,
           label,
           included.paid(),
           excluded.gap(),
@@ -129,13 +133,18 @@ public class IndexComparisonViewSupport {
     return new DividendEffectTable(
         included.items().stream()
             .map(item ->
-                DividendEffect.of(item.name(), item.money(), excludedMoney.get(item.symbol())))
+                DividendEffect.of(
+                    item.stockItemId(),
+                    item.name(),
+                    item.money(),
+                    excludedMoney.get(item.symbol())))
             .toList(),
         groups(included).stream()
             .map(group ->
-                DividendEffect.of(group.kind(), group.total(), excludedTotals.get(group.kind())))
+                DividendEffect.of(
+                    null, group.kind(), group.total(), excludedTotals.get(group.kind())))
             .toList(),
-        DividendEffect.of(null, total(included.items()), total(excluded.items())));
+        DividendEffect.of(null, null, total(included.items()), total(excluded.items())));
   }
 
   /** 배당을 뺀 지수 시세가 더한 쪽보다 늦게 시작하면 그 첫날(시세 갱신이 앞을 채우기 전). 같은 구간이면 null. */

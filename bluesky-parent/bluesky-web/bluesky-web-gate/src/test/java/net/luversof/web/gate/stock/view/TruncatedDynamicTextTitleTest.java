@@ -40,7 +40,7 @@ class TruncatedDynamicTextTitleTest {
         Matcher m = TRUNCATE.matcher(src);
         while (m.find()) {
           String inner = src.substring(m.end()).split("</", 2)[0];
-          if (!inner.contains("${")) continue;
+          if (!inner.contains("${") && !inner.contains("stockItemLink(")) continue;
           dynamic++;
           // 2026-11-10 title 을 공용 툴팁으로 바꿨다. 잘리는 칸(overflow hidden)은 자기 말풍선도 잘라 버리므로
           // 바로 바깥 감싸개가 툴팁이다(class="... tooltip" data-tip="...") - 그 감싸개를 본다.
