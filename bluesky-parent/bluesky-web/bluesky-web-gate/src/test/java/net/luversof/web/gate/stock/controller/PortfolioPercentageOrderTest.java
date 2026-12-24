@@ -44,8 +44,8 @@ class PortfolioPercentageOrderTest {
   /** 실제로 걸렸던 값으로 두 순서를 견준다. */
   @Test
   void 곱하기를_먼저_해야_표시값이_맞는다() {
-    BigDecimal amount = new BigDecimal("8847600");
-    BigDecimal base = new BigDecimal("1622109770");
+    BigDecimal amount = new BigDecimal("8181000");
+    BigDecimal base = new BigDecimal("1500000000");
 
     BigDecimal wrong =
         amount.divide(base, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
@@ -61,7 +61,7 @@ class PortfolioPercentageOrderTest {
   @Test
   void 공용_도우미가_곱하기를_먼저_한다() {
     BigDecimal pct =
-        StockAmountUtil.percentOrNull(new BigDecimal("8847600"), new BigDecimal("1622109770"), 4);
+        StockAmountUtil.percentOrNull(new BigDecimal("8181000"), new BigDecimal("1500000000"), 4);
     assertThat(pct).isEqualByComparingTo("0.5454");
     assertThat(pct.setScale(1, RoundingMode.HALF_UP)).isEqualByComparingTo("0.5");
     // 자릿수는 부르는 쪽이 정한다(화면마다 1 · 2 · 4).

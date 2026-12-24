@@ -67,8 +67,8 @@ class AssetStatusCombinedProfitRenderTest {
         100,
         bd("19000"),
         bd("1900000"),
-        bd("-12444645"),
-        bd("906369"),
+        bd("-12000000"),
+        bd("900000"),
         bd("2000000"));
   }
 
@@ -136,7 +136,7 @@ class AssetStatusCombinedProfitRenderTest {
     model.put("stockProfitBreakdown", breakdown);
     model.put("stockProfitBreakdownTotal", StockCombinedProfitUtil.total(breakdown));
     model.put("totalEvaluationAmount", bd("1900000"));
-    model.put("totalEvaluationProfit", bd("-12444645"));
+    model.put("totalEvaluationProfit", bd("-12000000"));
     model.put("priceBasisDate", LocalDate.parse("2026-09-02"));
     model.put("firstBuyDateByStockItem", firstBuyDates);
     model.put("holdingBasisDate", holdingBasisDate);
@@ -183,7 +183,7 @@ class AssetStatusCombinedProfitRenderTest {
 
   @Test
   void 종목마다_실현손익과_누적배당과_합산손익을_적는다() {
-    String table = stockTable(render(List.of(stock()), Map.of(STOCK, bd("5385714"))));
+    String table = stockTable(render(List.of(stock()), Map.of(STOCK, bd("5400000"))));
 
     assertThat(table)
         .as("세 값이 종목 상세에만 있어 종목끼리 견줄 수가 없었다")
@@ -192,24 +192,24 @@ class AssetStatusCombinedProfitRenderTest {
         .contains(MessageUtil.getMessage("stock.asset.status.col.combined.profit"));
 
     assertThat(table)
-        .as("실현 906,369 · 배당 5,385,714 · 합산 -12,444,645+906,369+5,385,714 = -6,152,562")
-        .contains("+906,369")
-        .contains("5,385,714")
-        .contains("-6,152,562");
+        .as("실현 900,000 · 배당 5,400,000 · 합산 -12,000,000+900,000+5,400,000 = -5,700,000")
+        .contains("+900,000")
+        .contains("5,400,000")
+        .contains("-5,700,000");
   }
 
   /** 정렬은 data 속성으로 한다. 열만 넣고 속성을 빠뜨리면 머리글은 눌리는데 아무 일도 안 일어난다. */
   @Test
   void 새_열도_정렬할_수_있다() {
-    String table = stockTable(render(List.of(stock()), Map.of(STOCK, bd("5385714"))));
+    String table = stockTable(render(List.of(stock()), Map.of(STOCK, bd("5400000"))));
 
     assertThat(table)
         .contains("data-sort-key=\"realizedProfit\"")
         .contains("data-sort-key=\"dividendTotal\"")
         .contains("data-sort-key=\"combinedProfit\"")
-        .contains("data-realized-profit=\"906369\"")
-        .contains("data-dividend-total=\"5385714\"")
-        .contains("data-combined-profit=\"-6152562\"");
+        .contains("data-realized-profit=\"900000\"")
+        .contains("data-dividend-total=\"5400000\"")
+        .contains("data-combined-profit=\"-5700000\"");
   }
 
   /**
@@ -219,7 +219,7 @@ class AssetStatusCombinedProfitRenderTest {
    */
   @Test
   void 머리글과_본문과_합계의_칸_수가_같다() {
-    String table = stockTable(render(List.of(stock()), Map.of(STOCK, bd("5385714"))));
+    String table = stockTable(render(List.of(stock()), Map.of(STOCK, bd("5400000"))));
 
     int head = count(table.substring(0, table.indexOf("</thead>")), "<th ");
     // 종목 줄 하나만 센다 - 펼칠 보유 계좌 줄(안에 표를 품는다)은 colspan 한 칸이다(아래 검사).
@@ -275,7 +275,7 @@ class AssetStatusCombinedProfitRenderTest {
     model.put("stockAggregated", stocks);
     model.put("stockProfitBreakdown", breakdown);
     model.put("totalEvaluationAmount", bd("1900000"));
-    model.put("totalEvaluationProfit", bd("-12444645"));
+    model.put("totalEvaluationProfit", bd("-12000000"));
     model.put("stockHoldingAccountMap", accounts);
     StringOutput output = new StringOutput();
     TemplateEngine.createPrecompiled(ContentType.Html).render(TEMPLATE, model, output);
@@ -298,7 +298,7 @@ class AssetStatusCombinedProfitRenderTest {
    */
   @Test
   void 보유_중인_종목만_나온다는_것을_밝힌다() {
-    String html = render(List.of(stock()), Map.of(STOCK, bd("5385714")));
+    String html = render(List.of(stock()), Map.of(STOCK, bd("5400000")));
 
     assertThat(html)
         .as("밝히지 않으면 합계를 전체 누적으로 오해한다")
@@ -347,7 +347,7 @@ class AssetStatusCombinedProfitRenderTest {
         stockTable(
             render(
                 List.of(stock()),
-                Map.of(STOCK, bd("5385714")),
+                Map.of(STOCK, bd("5400000")),
                 Map.of(STOCK, LocalDate.parse("2020-03-04")),
                 LocalDate.parse("2026-09-14")));
 
@@ -389,7 +389,7 @@ class AssetStatusCombinedProfitRenderTest {
         stockTable(
             render(
                 List.of(stock()),
-                Map.of(STOCK, bd("5385714")),
+                Map.of(STOCK, bd("5400000")),
                 Map.of(STOCK, LocalDate.parse("2020-03-04")),
                 LocalDate.parse("2026-09-14")));
 
@@ -397,20 +397,20 @@ class AssetStatusCombinedProfitRenderTest {
     assertThat(table).as("정렬 값은 행의 일수여야 한다").contains("data-holding-days=\"2385\"");
   }
 
-  /** 실측의 한 종목(평가 -N · 배당 N)은 배당이 손실의 43% 를 덮었다. */
+  /** 한 종목은 배당이 손실의 45% 를 덮었다. */
   @Test
   void 배당_상쇄율을_평가손익_칸에_적는다() {
     String table =
         stockTable(
             render(
                 List.of(stock()),
-                Map.of(STOCK, bd("5385714")),
+                Map.of(STOCK, bd("5400000")),
                 Map.of(STOCK, LocalDate.parse("2020-03-04")),
                 LocalDate.parse("2026-09-14")));
 
-    assertThat(table).contains("data-coverage-pct=\"43\"");
+    assertThat(table).contains("data-coverage-pct=\"45\"");
     assertThat(table)
-        .contains(MessageFormat.format(message("stock.asset.status.cell.coverage"), "43"));
+        .contains(MessageFormat.format(message("stock.asset.status.cell.coverage"), "45"));
   }
 
   /** 평가익 종목은 덮을 손실이 없다 - 배당을 받았어도 상쇄율을 적지 않는다. */
@@ -431,7 +431,7 @@ class AssetStatusCombinedProfitRenderTest {
         stockTable(
             render(
                 List.of(gaining),
-                Map.of(STOCK, bd("5385714")),
+                Map.of(STOCK, bd("5400000")),
                 Map.of(STOCK, LocalDate.parse("2020-03-04")),
                 LocalDate.parse("2026-09-14")));
 
@@ -495,7 +495,7 @@ class AssetStatusCombinedProfitRenderTest {
         stockTable(
             render(
                 List.of(stock()),
-                Map.of(STOCK, bd("5385714")),
+                Map.of(STOCK, bd("5400000")),
                 Map.of(STOCK, LocalDate.parse("2020-03-04")),
                 LocalDate.parse("2026-09-14")));
 

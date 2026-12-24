@@ -421,7 +421,7 @@
 					 합계를 전체 누적으로 오해한다(실측 2026-09-03: 이미 다 판 34 종목에
 					 실현 N · 배당 N 이 더 있다). --%>
 				<%-- 얼마나 작은지도 적는다 - 실측 2026-09-11: 이 합계의 실현손익은 N 인데 대시보드·매매·
-					 자산 성장은 N 를 적는다(차이 85,279,840, 37.8%). 차이를 숫자로 밝히지 않으면
+					 자산 성장은 N 를 적는다(차이 37.8%). 차이를 숫자로 밝히지 않으면
 					 같은 이름의 값이 화면마다 다른 이유를 알 길이 없다. 판 종목이 없으면 종전 문구 그대로. --%>
 				<p class="text-xs text-base-content/60" data-asset-status-held-only-note data-amount-basis-text data-amount-basis="${soldOutStockCount > 0 ? MessageFormat.format(heldOnlyDetailNote, String.valueOf(soldOutStockCount), String.format("%,d", StockFormatUtil.displayWon(soldOutRealizedProfit)), String.format("%,d", StockFormatUtil.displayWon(soldOutDividend))) : heldOnlyNote}">${soldOutStockCount > 0 ? MessageFormat.format(heldOnlyDetailNote, String.valueOf(soldOutStockCount), String.format("%,d", StockFormatUtil.displayWon(soldOutRealizedProfit)), String.format("%,d", StockFormatUtil.displayWon(soldOutDividend))) : heldOnlyNote}</p>
 				<div class="selection-reveal"><div>

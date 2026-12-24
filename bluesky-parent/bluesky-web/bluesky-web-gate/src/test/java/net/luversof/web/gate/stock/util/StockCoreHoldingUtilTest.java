@@ -68,31 +68,31 @@ class StockCoreHoldingUtilTest {
 
   // ---------------------------------------------------------------- 가르기
 
-  /** 실측의 모양: 한 종목 13.6 억(태그) + ETF 둘 + 다 판 종목 하나. */
+  /** 한 종목(태그) + ETF 둘 + 다 판 종목 하나. */
   @Test
   void 태그_종목을_핵심으로_떼고_나머지를_합친다() {
     Split split =
         StockCoreHoldingUtil.split(
             List.of(
-                row(CORE, "삼성전자", "1361610000", "999084921", "138569333"),
-                row(ETF1, "KODEX 리츠", "75935770", "-12715200", "906369"),
-                row(ETF2, "RISE 200", "72853290", "-234419", "0"),
-                row(SOLD, "삼성SDI", "0", "0", "11097312")),
-            Map.of(CORE, bd("35340449"), ETF1, bd("5385714"), ETF2, bd("9149432")),
+                row(CORE, "삼성전자", "1360000000", "1000000000", "138000000"),
+                row(ETF1, "KODEX 리츠", "76000000", "-12700000", "900000"),
+                row(ETF2, "RISE 200", "73000000", "-230000", "0"),
+                row(SOLD, "삼성SDI", "0", "0", "11100000")),
+            Map.of(CORE, bd("35000000"), ETF1, bd("5400000"), ETF2, bd("9100000")),
             Set.of(CORE));
 
     assertThat(split).isNotNull();
     assertThat(split.core().label()).as("핵심이 하나면 그 이름").isEqualTo("삼성전자");
     assertThat(split.core().weightPct()).isEqualByComparingTo("90.1");
-    assertThat(split.core().combinedProfit()).as("평가 + 실현 + 배당").isEqualByComparingTo("1172994703");
+    assertThat(split.core().combinedProfit()).as("평가 + 실현 + 배당").isEqualByComparingTo("1173000000");
     assertThat(split.rest().stockCount()).as("보유 중인 ETF 둘 - 다 판 종목은 세지 않는다").isEqualTo(2);
-    assertThat(split.rest().evaluationAmount()).isEqualByComparingTo("148789060");
+    assertThat(split.rest().evaluationAmount()).isEqualByComparingTo("149000000");
     assertThat(split.rest().weightPct()).isEqualByComparingTo("9.9");
     assertThat(split.rest().realizedProfit())
         .as("다 판 종목의 실현손익도 나머지에 든다")
-        .isEqualByComparingTo("12003681");
-    assertThat(split.rest().dividendTotal()).isEqualByComparingTo("14535146");
-    assertThat(split.rest().combinedProfit()).isEqualByComparingTo("13589208");
+        .isEqualByComparingTo("12000000");
+    assertThat(split.rest().dividendTotal()).isEqualByComparingTo("14500000");
+    assertThat(split.rest().combinedProfit()).isEqualByComparingTo("13570000");
   }
 
   /** 핵심이 여럿이면 이름 대신 개수로 적는다(화면이 그렇게 쓴다). */

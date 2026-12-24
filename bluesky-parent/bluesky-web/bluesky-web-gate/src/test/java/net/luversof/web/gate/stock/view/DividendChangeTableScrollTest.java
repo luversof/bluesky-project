@@ -82,9 +82,9 @@ class DividendChangeTableScrollTest {
     return List.of(
         new DividendChange(
             "TIGER 코리아배당다우존스위클리커버드콜",
-            new BigDecimal("1886082"),
+            new BigDecimal("1700500"),
             new BigDecimal("0"),
-            new BigDecimal("1886082"),
+            new BigDecimal("1700500"),
             UUID.randomUUID()),
         new DividendChange(
             "RISE 200위클리커버드콜",

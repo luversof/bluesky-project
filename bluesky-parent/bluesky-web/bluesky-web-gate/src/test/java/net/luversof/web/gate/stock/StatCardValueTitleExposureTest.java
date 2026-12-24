@@ -63,7 +63,7 @@ class StatCardValueTitleExposureTest {
     assertThat(component).as("숫자가 같은데 덧붙이면 같은 금액을 두 번 읽힌다").contains("redundant");
     assertThat(component).contains("textDigits.equals(visibleDigits)");
 
-    assertThat(render("3,054,754원", "3,054,754"))
+    assertThat(render("3,000,754원", "3,000,754"))
         .as("화면이 이미 전체 자릿수인데 덧붙이면 같은 금액을 두 번 읽힌다 (배당 달력 탭 24건)")
         .isEmpty();
     assertThat(render("991,175,852원", "9억 9,117만"))

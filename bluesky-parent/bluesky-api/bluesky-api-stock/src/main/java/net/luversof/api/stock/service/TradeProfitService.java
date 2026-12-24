@@ -1338,7 +1338,7 @@ public class TradeProfitService {
                   .add(dividendGain);
           // 현금흐름을 알면 그것으로 잰다: 하루 손익 = 평가액 변화 - 순현금흐름 + 배당. 원가 변동 + 실현손익은 실현손익이
           // 증권사 기록값이라 장부 원가와 어긋나면 그 차가 판 날 손익으로 튄다(실측 2026-10-01 한 ETF 2025-10-22:
-          // 장부 원가 5,966,415 인 403 주를 증권사는 실현 +405,412 로 기록 -> 하루 -19.23%, 현금 기준 +1.47%).
+          // 장부 원가 N 인 403 주를 증권사는 실현 +N 로 기록 -> 하루 -19.23%, 현금 기준 +1.47%).
           if (point.cumulativeNetCashFlow() != null
               && previousPoint.cumulativeNetCashFlow() != null) {
             cashFlow =

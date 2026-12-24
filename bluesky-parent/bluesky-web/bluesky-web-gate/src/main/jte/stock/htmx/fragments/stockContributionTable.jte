@@ -28,7 +28,7 @@
 	String realizedProfitLabel = MessageUtil.getMessage("stock.profit.realized");
 	// 이 표는 기간이 걸린다 - 열 이름이 "누적 배당" 이면 안 된다.
 	// 실측 2026-09-12: 전체 N / 2025 년 N 로 값이 기간을 따라갔다(2025 년 배당 세후와 일치).
-	// 같은 이름을 쓰던 자산 현황(/stock/analytics)은 두 기간에서 59,067,537 로 같아 그쪽은 진짜 누적이다.
+	// 같은 이름을 쓰던 자산 현황(/stock/analytics)은 두 기간에서 값이 같아 그쪽은 진짜 누적이다.
 	String dividendLabel = MessageUtil.getMessage("stock.asset.growth.contribution.col.dividend");
 	String soldOutLabel = MessageUtil.getMessage("stock.asset.growth.contribution.sold.out");
 	String sumLabel = MessageUtil.getMessage("stock.asset.growth.cost.sum.row");

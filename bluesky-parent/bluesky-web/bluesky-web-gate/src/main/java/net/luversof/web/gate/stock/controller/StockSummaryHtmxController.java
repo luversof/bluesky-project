@@ -663,7 +663,7 @@ public class StockSummaryHtmxController extends StockBaseHtmxController {
                 Comparator.comparing(MonthlyDividendCalculator::latestMonthlyDividend).reversed())
             .toList();
     // 평균과 최근을 함께 낸다 - 배당 내역의 다가올 배당은 같은 날을 최근으로만 더해 두 화면 금액이 달랐다(2026-10-13 사용자 지적: 10월 17일분
-    // 997,459 vs 1,601,445). 합계는 배당 내역 칸과 같은 규칙(종목마다 원 단위로 반올림한 뒤 더한다)이라 두 화면이 원 단위까지 같다.
+    // N vs N). 합계는 배당 내역 칸과 같은 규칙(종목마다 원 단위로 반올림한 뒤 더한다)이라 두 화면이 원 단위까지 같다.
     BigDecimal windowTotal =
         windowRows.stream()
             .map(row ->

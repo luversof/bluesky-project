@@ -144,9 +144,9 @@ class DividendMonthCalendarUtilTest {
     DividendCalendarView view =
         DividendMonthCalendarUtil.build(
             List.of(
-                row(RISE, "RISE 200", "2026-08-04", 1341850, 1337470, 28550),
+                row(RISE, "RISE 200", "2026-08-04", 1200300, 1196100, 28550),
                 row(RISE, "RISE 200", "2026-08-19", 100, 90, 10),
-                row(SAMSUNG, "SAMSUNG", "2026-08-28", 1886082, 1595632, 1886082),
+                row(SAMSUNG, "SAMSUNG", "2026-08-28", 1700500, 1438600, 1700500),
                 row(SAMSUNG, "SAMSUNG", "2026-07-28", 999, 999, 999)),
             YearMonth.of(2026, 8),
             TODAY,
@@ -155,15 +155,15 @@ class DividendMonthCalendarUtilTest {
     assertThat(view.payDays()).extracting(d -> d.date().getDayOfMonth()).containsExactly(4, 19, 28);
     DividendCalendarView.Entry samsung = view.payDays().get(2).entries().get(0);
     assertThat(samsung.name()).isEqualTo("SAMSUNG");
-    assertThat(samsung.latest()).as("큰 숫자는 세전").isEqualByComparingTo("1886082");
-    assertThat(samsung.average()).as("둘째 줄은 실수령").isEqualByComparingTo("1595632");
-    assertThat(samsung.taxable()).isEqualByComparingTo("1886082");
+    assertThat(samsung.latest()).as("큰 숫자는 세전").isEqualByComparingTo("1700500");
+    assertThat(samsung.average()).as("둘째 줄은 실수령").isEqualByComparingTo("1438600");
+    assertThat(samsung.taxable()).isEqualByComparingTo("1700500");
     assertThat(entries(view))
         .allMatch(DividendCalendarView.Entry::actualAmount)
         .allMatch(DividendCalendarView.Entry::actualPayDate);
     assertThat(entries(view)).as("다른 달 행은 넣지 않는다").hasSize(3);
     assertThat(view.actualMonthTotal())
-        .isEqualByComparingTo(String.valueOf(1341850 + 100 + 1886082));
+        .isEqualByComparingTo(String.valueOf(1200300 + 100 + 1700500));
     assertThat(view.isSettledEmpty()).isFalse();
   }
 
@@ -180,7 +180,7 @@ class DividendMonthCalendarUtilTest {
 
     DividendCalendarView current =
         DividendMonthCalendarUtil.build(
-            List.of(row(RISE, "RISE 200", "2026-09-02", 1377840, 1372540, 34446)),
+            List.of(row(RISE, "RISE 200", "2026-09-02", 1250600, 1246000, 34446)),
             YearMonth.of(2026, 9),
             TODAY,
             KST);
@@ -193,8 +193,8 @@ class DividendMonthCalendarUtilTest {
     DividendCalendarView view =
         DividendMonthCalendarUtil.build(
             List.of(
-                row(RISE, "RISE 200", "2026-08-04", 1341850, 1337470, 28550),
-                row(SAMSUNG, "SAMSUNG", "2026-08-28", 1886082, 1595632, 1886082)),
+                row(RISE, "RISE 200", "2026-08-04", 1200300, 1196100, 28550),
+                row(SAMSUNG, "SAMSUNG", "2026-08-28", 1700500, 1438600, 1700500)),
             YearMonth.of(2026, 8),
             TODAY,
             KST);
@@ -208,7 +208,7 @@ class DividendMonthCalendarUtilTest {
     String html = output.toString();
 
     assertThat(html).contains(MessageUtil.getMessage("stock.dividend.calendar.actual"));
-    assertThat(html).contains("data-calendar-actual-month-total").contains("3,227,932");
+    assertThat(html).contains("data-calendar-actual-month-total").contains("2,900,800");
     assertThat(html)
         .as("달 이동은 기간 선택기가 한다")
         .doesNotContain("data-calendar-prev")

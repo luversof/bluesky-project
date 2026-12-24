@@ -201,7 +201,7 @@ public class StockPortfolioHtmxController extends StockBaseHtmxController {
                     StockAsyncSupport.join(rawStockGroupedFuture), userId, tradeProfitNames));
     // 걸러내기 전에 '이미 다 판 종목' 을 따로 잡는다(셈은 soldOutSummary). 이 표의 합계는 보유 종목만이라 전체 누적보다 작은데,
     // 얼마나 작은지는 화면 어디에도 없었다 - 실측 2026-09-11: 실현손익 합계가 자산 현황 N 인데
-    // 대시보드·매매·자산 성장은 225,630,135 를 적는다(차이 85,279,840, 37.8%). 그 차이를 숫자로 밝힌다.
+    // 대시보드·매매·자산 성장은 N 를 적는다(차이 37.8%). 그 차이를 숫자로 밝힌다.
     List<TradeProfit> soldOutList =
         stockGroupedList.stream().filter(tp -> tp.holdingQuantity() == 0).toList();
     // 종목 단위 손익에서 보유량 0 을 먼저 걸러낸다(예전 getStockGroupedTradeProfits(request, false) 와 같은 순서).

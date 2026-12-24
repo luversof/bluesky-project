@@ -36,7 +36,7 @@ class PeriodSummaryDeserializationTest {
         "maxDrawdownTroughDate": "2026-07-30",
         "currentDrawdownPct": -26.8,
         "periodProfitRatePct": -13.14895,
-        "peakValue": 2098800125,
+        "peakValue": 2000000000,
         "peakValueDate": "2026-06-18",
         "troughValue": 1272702805,
         "troughValueDate": "2026-05-28"
@@ -54,7 +54,7 @@ class PeriodSummaryDeserializationTest {
     assertThat(summary.periodProfitRatePct())
         .as("기간 손익률을 못 읽으면 화면이 '계산 불가' 를 그린다 - api 가 못 낸 것과 구분되지 않는다")
         .isEqualTo(-13.14895d);
-    assertThat(summary.peakValue()).isEqualByComparingTo("2098800125");
+    assertThat(summary.peakValue()).isEqualByComparingTo("2000000000");
     assertThat(summary.peakValueDate()).hasToString("2026-06-18");
     assertThat(summary.troughValue()).isEqualByComparingTo("1272702805");
     assertThat(summary.troughValueDate()).hasToString("2026-05-28");

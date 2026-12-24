@@ -48,14 +48,14 @@ class StockCombinedProfitUtilTest {
   void 합산은_평가손익과_실현손익과_배당을_더한_값이다() {
     var byStock =
         StockCombinedProfitUtil.byStockItem(
-            List.of(stock(A, "-12444645", "906369")), Map.of(A, bd("5385714")), Map.of());
+            List.of(stock(A, "-12000000", "900000")), Map.of(A, bd("5400000")), Map.of());
 
     var row = byStock.get(A);
-    assertThat(row.realizedProfit()).isEqualByComparingTo(bd("906369"));
-    assertThat(row.dividendTotal()).isEqualByComparingTo(bd("5385714"));
+    assertThat(row.realizedProfit()).isEqualByComparingTo(bd("900000"));
+    assertThat(row.dividendTotal()).isEqualByComparingTo(bd("5400000"));
     assertThat(row.combinedProfit())
-        .as("-12,444,645 + 906,369 + 5,385,714 = -6,152,562 (실측 2026-09-03 값)")
-        .isEqualByComparingTo(bd("-6152562"));
+        .as("-12,000,000 + 900,000 + 5,400,000 = -5,700,000 (지어낸 값)")
+        .isEqualByComparingTo(bd("-5700000"));
   }
 
   /** 배당이 없는 종목은 0 으로 읽는다. 배당 맵에는 배당을 받은 종목만 들어 있다(실측: 보유 43 종목 중 18). */

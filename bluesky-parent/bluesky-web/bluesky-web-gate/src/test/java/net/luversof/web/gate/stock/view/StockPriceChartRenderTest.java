@@ -52,7 +52,7 @@ class StockPriceChartRenderTest {
   private Map<String, Object> model(List<StockPriceHistoryPoint> prices) {
     Map<String, Object> model = new HashMap<>();
     model.put("stockItem", new StockItem(UUID.randomUUID(), "005930", "표본종목", "KOSPI", List.of()));
-    model.put("averageBuyPrice", new BigDecimal("71886.79"));
+    model.put("averageBuyPrice", new BigDecimal("60000.79"));
     model.put("priceHistory", prices);
     return model;
   }
@@ -97,7 +97,7 @@ class StockPriceChartRenderTest {
     String html = render(prices());
 
     // 원 단위로 반올림해 넘긴다(차트 축이 원 단위다). 2026-09-10 부터 점선은 ChartSeriesJs 가 종가와 같은 길이의 배열로 채운다.
-    assertThat(html).contains("cost:new Array(2).fill(71887)");
+    assertThat(html).contains("cost:new Array(2).fill(60001)");
     assertThat(html).contains(MessageUtil.getMessage("stock.item.detail.price.chart.average"));
   }
 
@@ -170,7 +170,7 @@ class StockPriceChartRenderTest {
         .contains("avgAboveLabel");
     assertThat(html)
         .as("지금 평단 고정선(예전 선 차트)은 그리지 않는다")
-        .doesNotContain("cost:new Array(2).fill(71887)")
+        .doesNotContain("cost:new Array(2).fill(60001)")
         .doesNotContain(MessageUtil.getMessage("stock.item.detail.price.chart.desc"));
   }
 

@@ -15,7 +15,7 @@
 	"main.css": "cc5da65ec5e7d01a957ee067a3285e2f878c52f56db90d17b16bc93ff8f47501",
 	"package.json": "f7b041b93be3f9706302fd0fccc2c9a6e3eaeba85598edd5df870336e5d8f53f",
 	"src/board/board.ts": "5ceb7e5b5de3ec1b33582f0436630dc735236d8d7b5be3d6c2c532025524eb6e",
-	"src/common.ts": "c8135552bdbe8a0c7ab4fcac96727b03c339cac11704c43bfe0582f34aef0625",
+	"src/common.ts": "34b7b4568f059c0116de3036ec90d21a7e0f12cd8d38f0ab3aaa033d4fb5ef8b",
 	"src/date-range-picker.ts": "0c6e01d8c346b21070bd36a8e1970bb827065856537636f3ab2f946f697e820a",
 	"src/errorHandler.ts": "e67906087c468350294572c7152f55c85cc0a0a74968ec8e150e49d5a113f92f",
 	"src/fetchClient.ts": "3a923e1136199a836f743045ee38b1c5a451cafc315ef89359fa8712bb57b21f",

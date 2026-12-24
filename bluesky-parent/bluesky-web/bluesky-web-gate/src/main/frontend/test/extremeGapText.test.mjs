@@ -1,6 +1,6 @@
 // 차트의 최고 · 최저 표시 옆 "지금 대비" 글자가 위 요약 카드와 같은 규칙인지.
 //
-// 실측 2026-10-01(자산 성장 '전체'): 카드는 최저 평가액 대비를 "x4,189" 로 적는데 차트만 "+418794.23%" 로 적었다.
+// 실측 2026-10-01(자산 성장 '전체'): 카드는 최저 평가액 대비를 "x4,000" 로 적는데 차트만 "+418794.23%" 로 적었다.
 // 카드 규칙(assetGrowthPeriodReturnSummary.jte): |비율| >= 1000% 이면 배수(지금 / 그 지점, 반올림), 아니면 부호 붙은 소수 둘째 자리.
 // 그리고 그 글자 뒤에는 바탕색을 깐다 - 매매 표시(▲▼)에 덮여 "최저" 를 못 읽었다.
 //
@@ -20,10 +20,10 @@ globalThis.document = globalThis.document ?? {
 await import("../../resources/static/js/stock-charts.js");
 const SC = globalThis.window.StockCharts;
 
-test("1,000% 이상은 배수로 - 카드와 같은 x4,189", () => {
-	// 실측 값: 지금 1,618,858,655 / 최저 386,460
-	assert.equal(SC.extremeGapText(1618858655, 386460), "x" + SC.formatNumber(4189));
-	assert.match(SC.extremeGapText(1618858655, 386460), /^x4[,.\s ]?189$/);
+test("1,000% 이상은 배수로 - 카드와 같은 x4,000", () => {
+	// 지금 1,500,000,000 / 최저 375,000
+	assert.equal(SC.extremeGapText(1500000000, 375000), "x" + SC.formatNumber(4000));
+	assert.match(SC.extremeGapText(1500000000, 375000), /^x4[,.\s ]?000$/);
 });
 
 test("경계: 999.99% 는 비율, 1,000% 는 배수", () => {
@@ -32,7 +32,7 @@ test("경계: 999.99% 는 비율, 1,000% 는 배수", () => {
 });
 
 test("최고 대비 하락은 그대로 비율", () => {
-	assert.equal(SC.extremeGapText(1618858655, 2098800125), "-22.87%");
+	assert.equal(SC.extremeGapText(1500000000, 2000000000), "-25.00%");
 });
 
 test("0 에는 부호가 없고, 기준이 0 이면 글자 없음", () => {

@@ -132,8 +132,8 @@ class DividendCalendarLayoutTest {
         new DividendCalendarView.Entry(
             "475720",
             "RISE 200위클리커버드콜",
-            BigDecimal.valueOf(1337470),
-            BigDecimal.valueOf(1341850),
+            BigDecimal.valueOf(1196100),
+            BigDecimal.valueOf(1200300),
             BigDecimal.ZERO,
             null,
             4,
@@ -147,8 +147,8 @@ class DividendCalendarLayoutTest {
         new DividendCalendarView.Entry(
             null,
             "삼성전자",
-            BigDecimal.valueOf(1595632),
-            BigDecimal.valueOf(1886082),
+            BigDecimal.valueOf(1438600),
+            BigDecimal.valueOf(1700500),
             BigDecimal.ZERO,
             null,
             28,
@@ -176,8 +176,8 @@ class DividendCalendarLayoutTest {
     String html =
         render(
             List.of(
-                entry("RISE 200위클리커버드콜", 4, 1341850L, 1337470L),
-                entry("TIGER 리츠부동산인프라", 4, 453684L, 453684L)));
+                entry("RISE 200위클리커버드콜", 4, 1200300L, 1196100L),
+                entry("TIGER 리츠부동산인프라", 4, 400200L, 400200L)));
     String august4 = cell(html, "2026-08-04");
 
     assertThat(august4).contains("data-calendar-day-total");
@@ -187,27 +187,27 @@ class DividendCalendarLayoutTest {
         .doesNotContain("TIGER 리츠부동산인프라");
     assertThat(august4)
         .as("종목별 금액도 칸에 남으면 안 된다")
-        .doesNotContain("1,341,850")
-        .doesNotContain("453,684");
+        .doesNotContain("1,200,300")
+        .doesNotContain("400,200");
     assertThat(august4)
         .as("칸이 말하는 건 그 날 합계다")
-        .contains(StockFormatUtil.compactKrw(1341850L + 453684L));
+        .contains(StockFormatUtil.compactKrw(1200300L + 400200L));
   }
 
   /** 압축 표기는 눈으로만 읽는다 - 낭독기에는 정확한 금액을 준다. */
   @Test
   void 압축_금액_옆에_정확한_금액을_둔다() {
-    String august4 = cell(render(List.of(entry("가", 4, 1341850L, 1337470L))), "2026-08-04");
+    String august4 = cell(render(List.of(entry("가", 4, 1200300L, 1196100L))), "2026-08-04");
 
     assertThat(august4).contains("aria-hidden=" + String.valueOf((char) 34) + "true");
     assertThat(august4).contains("sr-only");
-    assertThat(august4).as("낭독기가 '134만' 만 듣게 두면 안 된다").contains("1,341,850");
+    assertThat(august4).as("낭독기가 '120만' 만 듣게 두면 안 된다").contains("1,200,300");
     // 낭독기용 금액도 amount-value 안에 있어야 '금액 숨김' 이 닿는다 -
     // 클래스만 빠져도 율은 그대로라 눈에 안 띄는 결함이다.
     String afterSrOnly = august4.substring(august4.indexOf("sr-only"));
     assertThat(afterSrOnly.indexOf("amount-value"))
         .as("낭독기용 금액이 amount-value 밖에 있으면 '금액 숨김' 이 그것만 못 가린다")
-        .isBetween(0, afterSrOnly.indexOf("1,341,850"));
+        .isBetween(0, afterSrOnly.indexOf("1,200,300"));
   }
 
   /** 종목명과 세 금액은 달력 아래 목록에서 제 크기로 읽힌다. */
@@ -216,12 +216,12 @@ class DividendCalendarLayoutTest {
     String html =
         render(
             List.of(
-                entry("RISE 200위클리커버드콜", 4, 1341850L, 1337470L),
+                entry("RISE 200위클리커버드콜", 4, 1200300L, 1196100L),
                 entry("KODEX 한국부동산리츠인프라", 19, 523073L, 493863L)));
     String list = dayList(html);
 
     assertThat(list).contains("RISE 200위클리커버드콜").contains("KODEX 한국부동산리츠인프라");
-    assertThat(list).contains("1,341,850").contains("1,337,470");
+    assertThat(list).contains("1,200,300").contains("1,196,100");
     assertThat(list).contains("523,073").contains("493,863");
     assertThat(list)
         .as("지급일마다 한 블록 - 실측상 한 달에 한두 날뿐이다")
@@ -248,7 +248,7 @@ class DividendCalendarLayoutTest {
             null,
             "삼성전자",
             BigDecimal.valueOf(1858716L),
-            BigDecimal.valueOf(2197046L),
+            BigDecimal.valueOf(2100700L),
             BigDecimal.ZERO,
             null,
             4,
@@ -343,7 +343,7 @@ class DividendCalendarLayoutTest {
   void 종목_줄의_값마다_이름이_있다() {
     String html =
         renderWithRealLabels(
-            List.of(entry("실제종목", 4, 1341850L, 1337470L), projected("추정종목", 19, 500L, 400L)));
+            List.of(entry("실제종목", 4, 1200300L, 1196100L), projected("추정종목", 19, 500L, 400L)));
 
     java.util.List<String> rows = entryRows(html);
     assertThat(rows).as("종목 줄을 못 읽으면 검사가 헛돈다").hasSize(2);

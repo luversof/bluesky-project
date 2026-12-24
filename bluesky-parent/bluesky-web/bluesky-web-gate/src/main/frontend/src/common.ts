@@ -2077,7 +2077,7 @@ function chartSummaryValue(point: unknown): number | null {
 }
 // 금액 가리기(hide-amounts)는 화면을 흐리게만 한다 - 차트 요약은 sr-only 글자라 보조기술에는 그대로 읽힌다.
 // 실측 2026-09-11(가리기를 켠 채 9 화면): 요약 14 곳이 금액을 그대로 담고 있었다
-// (예: "투자원금: 39개 지점, 처음 2026-01-01 637,902,360, 끝 ..."). 라벨과 비중(%)은 화면에서도 안 가리므로 그대로 두고
+// (예: "투자원금: 39개 지점, 처음 2026-01-01 600,000,360, 끝 ..."). 라벨과 비중(%)은 화면에서도 안 가리므로 그대로 두고
 // 금액만 뺀다.
 function chartSummaryAmountsHidden(): boolean {
 	const root = document.documentElement;

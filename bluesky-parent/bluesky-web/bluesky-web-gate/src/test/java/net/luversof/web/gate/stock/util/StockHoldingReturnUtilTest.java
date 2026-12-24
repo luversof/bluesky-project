@@ -221,24 +221,24 @@ class StockHoldingReturnUtilTest {
 
   // ---------------------------------------------------------------- 배당 상쇄율
 
-  /** 실측의 한 종목: 평가 -N 에 배당 N -> 43%. */
+  /** 평가 -12,000,000 에 배당 5,400,000 -> 45%. */
   @Test
   void 배당이_평가손실의_몇_퍼센트를_덮었는지_센다() {
-    assertThat(StockHoldingReturnUtil.coveragePct(bd("-12444645"), bd("5385714"))).isEqualTo(43);
+    assertThat(StockHoldingReturnUtil.coveragePct(bd("-12000000"), bd("5400000"))).isEqualTo(45);
   }
 
   /** 배당이 손실을 넘으면 100 을 넘는 값이 그대로 나온다 - 화면이 "전부 상쇄"로 바꿔 적는다. */
   @Test
   void 배당이_손실보다_크면_백을_넘는다() {
-    assertThat(StockHoldingReturnUtil.coveragePct(bd("-148304"), bd("9149432"))).isEqualTo(6169);
+    assertThat(StockHoldingReturnUtil.coveragePct(bd("-150000"), bd("9000000"))).isEqualTo(6000);
   }
 
   /** 평가익이면 덮을 것이 없다. 0% 가 아니라 "해당 없음"이다. */
   @Test
   void 평가손실이_없으면_상쇄율이_없다() {
-    assertThat(StockHoldingReturnUtil.coveragePct(bd("1000000"), bd("5385714"))).isNull();
-    assertThat(StockHoldingReturnUtil.coveragePct(BigDecimal.ZERO, bd("5385714"))).isNull();
-    assertThat(StockHoldingReturnUtil.coveragePct(null, bd("5385714"))).isNull();
+    assertThat(StockHoldingReturnUtil.coveragePct(bd("1000000"), bd("5400000"))).isNull();
+    assertThat(StockHoldingReturnUtil.coveragePct(BigDecimal.ZERO, bd("5400000"))).isNull();
+    assertThat(StockHoldingReturnUtil.coveragePct(null, bd("5400000"))).isNull();
   }
 
   /** 손실은 있는데 배당이 없으면 0% 다 - 이건 "해당 없음"과 다른 말이다. */

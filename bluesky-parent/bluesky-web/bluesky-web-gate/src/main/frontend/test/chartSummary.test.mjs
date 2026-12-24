@@ -127,7 +127,7 @@ test("동기화: 캔버스 뒤에 sr-only 요약을 만들고 aria-describedby �
 // 금액 가리기를 켜면 요약에서도 금액을 뺀다.
 //
 // 실측 2026-09-11(가리기를 켠 채 9 화면): sr-only 요약 14곳이 금액을 그대로 담고 있었다 - 화면은 흐려지는데
-// 보조기술에는 "투자원금: 39개 지점, 처음 2026-01-01 637,902,360 ..." 이 그대로 읽혔다.
+// 보조기술에는 "투자원금: 39개 지점, 처음 2026-01-01 600,000,360 ..." 이 그대로 읽혔다.
 test("가리기를 켜면 선/막대 요약에서 금액이 빠진다(라벨·지점 수는 남는다)", () => {
 	const chart = { config: { type: "line" }, data: { labels: ["2026-01", "2026-02"], datasets: [{ label: "투자원금", data: [1000, 2000] }] } };
 	const shown = mod.chartSummaryText(chart, "ko-KR");
@@ -166,15 +166,15 @@ test("영어도 같은 규칙", () => {
 
 // 근거 문구(툴팁 data-tip + sr-only)의 금액도 가린다. 2026-11-10 브라우저 title 을 공용 툴팁(.tooltip + data-tip)으로 바꿨다.
 //
-// 실측 2026-09-11: 가리기를 켠 채 대시보드 합산 수익률에 hover 하면 "수익률 = 총 합산 수익 1,271,376,178 ÷ 기준 원금 642,..."
+// 실측 2026-09-11: 가리기를 켠 채 대시보드 합산 수익률에 hover 하면 "수익률 = 총 합산 수익 1,200,000,178 ÷ 기준 원금 642,..."
 // 가 그대로 떴다(그 요소는 백분율이라 가림 대상이 아니었다).
 // 흐리게 하는 자리(.amount-value)에 붙은 title 은 흐림이 안 걸린다 - 켜 놓고 hover 하면 정확한 금액이 그대로 뜬다.
-// 실측 2026-09-12(가리기 켜고 9 화면): 31 개가 그랬다(대시보드 "1,622,109,770원" · 종목 상세 "1,359,088,500원" 등).
+// 실측 2026-09-12(가리기 켜고 9 화면): 31 개가 그랬다(대시보드 "1,500,000,770원" · 종목 상세 "1,300,000,500원" 등).
 // 템플릿 52 곳이 이런 title 을 내므로 하나씩 표식을 다는 대신 공통 처리에서 가린다.
 test("가리기를 켜면 amount-value 의 툴팁 문구도 가려지고, 끄면 되돌아온다", () => {
-	const original = "1,622,109,770원";
+	const original = "1,500,000,770원";
 	// srExact 짝(sr-only)도 같은 값을 낭독기에 준다 - 2026-09-12 에 title 만 가렸더니 대시보드 10 곳에서
-	// title 은 "가림" 인데 sr-only 는 "1,622,109,770원" 그대로였다.
+	// title 은 "가림" 인데 sr-only 는 "1,500,000,770원" 그대로였다.
 	const sr = { textContent: original };
 	const el = {
 		attrs: { "data-tip": original },
@@ -189,7 +189,7 @@ test("가리기를 켜면 amount-value 의 툴팁 문구도 가려지고, 끄면
 
 	document.documentElement.classList.contains = (name) => name === "hide-amounts";
 	assert.equal(mod.maskAmountBasis(document), 1);
-	assert.ok(!/1,622,109,770/.test(el.attrs["data-tip"]), el.attrs["data-tip"]);
+	assert.ok(!/1,500,000,770/.test(el.attrs["data-tip"]), el.attrs["data-tip"]);
 	assert.equal(el.attrs["data-amount-title"], original, "되돌리려면 원본을 남겨야 한다");
 	assert.equal(el.attrs["data-tip"], "가림", "숫자에 붙은 원도 같이 가려 \"가림원\" 이 되지 않게 한다");
 	assert.equal(sr.textContent, "가림", "낭독기가 읽는 짝도 같이 가린다");
@@ -202,7 +202,7 @@ test("가리기를 켜면 amount-value 의 툴팁 문구도 가려지고, 끄면
 });
 
 test("가리기를 켜면 근거 문구의 금액만 가려지고 백분율은 남는다", () => {
-	const original = "수익률 = 총 합산 수익 1,271,376,178 ÷ 기준 원금 642,014,000 = +12.34%. 기준 원금은 ...";
+	const original = "수익률 = 총 합산 수익 1,200,000,178 ÷ 기준 원금 600,014,000 = +12.34%. 기준 원금은 ...";
 	const sr = { textContent: original };
 	const el = {
 		attrs: { "data-tip": original, "data-amount-basis": original },
@@ -217,8 +217,8 @@ test("가리기를 켜면 근거 문구의 금액만 가려지고 백분율은 �
 
 	document.documentElement.classList.contains = (name) => name === "hide-amounts";
 	assert.equal(mod.maskAmountBasis(document), 1);
-	assert.ok(!/1,271,376,178/.test(el.attrs["data-tip"]), el.attrs["data-tip"]);
-	assert.ok(!/642,014,000/.test(el.attrs["data-tip"]), el.attrs["data-tip"]);
+	assert.ok(!/1,200,000,178/.test(el.attrs["data-tip"]), el.attrs["data-tip"]);
+	assert.ok(!/600,014,000/.test(el.attrs["data-tip"]), el.attrs["data-tip"]);
 	assert.ok(el.attrs["data-tip"].includes("+12.34%"), "백분율은 화면에서도 안 가린다");
 	assert.equal(sr.textContent, el.attrs["data-tip"], "보조기술이 읽는 값도 같이 가린다");
 

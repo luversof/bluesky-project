@@ -13,10 +13,10 @@ class TradeProfitAggregatorTest {
   void avgBuyPriceUsesCurrentHoldingBasisInsteadOfHistoricalBuyTotals() {
     var sums =
         TradeProfitAggregator.aggregate(
-            List.of(tradeProfit("466231000", "71886.79", "71887.13", 5043)));
+            List.of(tradeProfit("300000000", "60000.79", "60001.13", 5000)));
 
-    assertThat(sums.avgBuyPrice()).isEqualByComparingTo("71886.79");
-    assertThat(sums.avgBuyPriceNet()).isEqualByComparingTo("71887.13");
+    assertThat(sums.avgBuyPrice()).isEqualByComparingTo("60000.79");
+    assertThat(sums.avgBuyPriceNet()).isEqualByComparingTo("60001.13");
   }
 
   @Test

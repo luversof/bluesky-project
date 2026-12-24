@@ -610,7 +610,7 @@ public class StockViewController {
     model.addAttribute(
         "monthlyDividendTaxableRatioBasis", StockAsyncSupport.join(taxableRatioBasisFuture));
     // 행마다 "지급 이력 기준 N%" 를 알려도 합계 카드는 저장값으로만 계산된다 - 실측 2026-09-11:
-    // 총 예상 월 과세표준액이 220,539 인데 지급 이력 기준이면 994,375(4.5 배)였다. 세금은 이 값에 붙는다.
+    // 총 예상 월 과세표준액이 200,539 인데 지급 이력 기준이면 900,000(4.5 배)였다. 세금은 이 값에 붙는다.
     ReferenceTaxableSummary referenceTaxable =
         referenceTaxableSummary(filteredRows, monthlyDividendReferenceTaxableRatios);
     model.addAttribute("monthlyDividendReferenceTaxableTotal", referenceTaxable.total());

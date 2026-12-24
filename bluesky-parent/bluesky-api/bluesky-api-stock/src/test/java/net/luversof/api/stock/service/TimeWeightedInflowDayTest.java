@@ -42,19 +42,19 @@ class TimeWeightedInflowDayTest {
         date);
   }
 
-  /** 실측 그대로: 1/2 보유 N(원가 N), 1/5 원가 N · 평가 N. */
+  /** 1/2 보유 N(원가 N), 1/5 원가 N · 평가 N. */
   @Test
   void 큰_매수일의_손익은_그날_들어온_돈까지_합친_분모로_나눈다() {
     TradeProfitTimeSeriesSummary summary =
         TradeProfitService.summarizeSeries(
             List.of(
-                point(LocalDate.of(2026, 1, 2), "2050200", "2036745", "0"),
-                point(LocalDate.of(2026, 1, 5), "27597306", "27901925", "0")),
+                point(LocalDate.of(2026, 1, 2), "2000000", "1990000", "0"),
+                point(LocalDate.of(2026, 1, 5), "27000000", "27300000", "0")),
             KST,
             false);
 
-    // -318,074 / (2,050,200 + 25,865,180) = -1.1394% (예전 -318,074 / 2,050,200 = -15.51%)
-    assertEquals(-1.1394d, summary.timeWeightedReturnPct(), 0.0001d);
+    // -310,000 / (2,000,000 + 25,310,000) = -1.1351% (예전 -310,000 / 2,000,000 = -15.5%)
+    assertEquals(-1.1351d, summary.timeWeightedReturnPct(), 0.0001d);
   }
 
   /** 판 날은 판 돈이 그날 끝까지 운용됐다 - 분모는 전날 평가액 그대로다(나간 돈을 분모에 더하거나 빼면 틀린다). */
@@ -117,16 +117,16 @@ class TimeWeightedInflowDayTest {
     TradeProfitTimeSeriesSummary summary =
         TradeProfitService.summarizeSeries(
             List.of(
-                withCash(point(LocalDate.of(2026, 1, 2), "2050200", "2036745", "0"), "2036745"),
-                withCash(point(LocalDate.of(2026, 1, 5), "27597306", "27901925", "0"), "27901925")),
+                withCash(point(LocalDate.of(2026, 1, 2), "2000000", "1990000", "0"), "1990000"),
+                withCash(point(LocalDate.of(2026, 1, 5), "27000000", "27300000", "0"), "27300000")),
             KST,
             false);
-    assertEquals(-1.1394d, summary.timeWeightedReturnPct(), 0.0001d);
+    assertEquals(-1.1351d, summary.timeWeightedReturnPct(), 0.0001d);
   }
 
   /**
-   * 보유가 없던 다음 날의 첫 매수도 센다 - 분모는 그날 들어간 돈. 실측 2026-10-02 한 종목 꼴: 공모가 N x 2 주(N)를 사서 상장일 종가 N x 2 =
-   * 510,840, 이튿날 다 팔아 N. 예전에는 첫날을 건너뛰어 -32.5%(상장일 종가부터), 지금은 +27.8%(실제).
+   * 보유가 없던 다음 날의 첫 매수도 센다 - 분모는 그날 들어간 돈. 공모주 250,000 원어치를 사서 상장일에 500,000 이 되고, 이튿날 325,000 에 다
+   * 팔았다. 예전에는 첫날을 건너뛰어 -35%(상장일 종가부터), 지금은 +30%(실제).
    */
   @Test
   void 첫_매수일의_손익도_센다() {
@@ -134,13 +134,13 @@ class TimeWeightedInflowDayTest {
         TradeProfitService.summarizeSeries(
             List.of(
                 withCash(point(LocalDate.of(2020, 10, 14), "0", "0", "0"), "0"),
-                withCash(point(LocalDate.of(2020, 10, 15), "510840", "270000", "0"), "270000"),
+                withCash(point(LocalDate.of(2020, 10, 15), "500000", "250000", "0"), "250000"),
                 withCash(point(LocalDate.of(2020, 10, 16), "0", "0", "75000"), "-75000")),
             KST,
             false);
-    // 첫날 (510,840 - 270,000) / 270,000 = +89.2%, 이튿날 (0 - 510,840 + 345,000) / 510,840 = -32.46% ->
-    // 곱 +27.78%
-    assertEquals(27.7778d, summary.timeWeightedReturnPct(), 0.001d);
+    // 첫날 (500,000 - 250,000) / 250,000 = +100%, 이튿날 (0 - 500,000 + 325,000) / 500,000 = -35% ->
+    // 곱 +30%
+    assertEquals(30.0d, summary.timeWeightedReturnPct(), 0.001d);
   }
 
   private TradeProfitTimeSeriesPoint withGross(
@@ -188,21 +188,21 @@ class TimeWeightedInflowDayTest {
 
   /**
    * 종목 하나의 시계열은 매수일이 첫 점이다(앞에 0 인 날이 없다). 이력 맨 앞부터(zeroOpening)면 그 앞을 0 으로 본다 - 실측 2026-10-02 한 종목은
-   * 이 꼴이라 위 고침 뒤에도 -33.3% 였다(원주가 평가 N = 상장일 종가 N x 2).
+   * 이 꼴이라 위 고침 뒤에도 음수였다(원주가 평가 N = 상장일 종가 N x 2).
    */
   @Test
   void 매수일이_첫_점이어도_이력_맨_앞이면_센다() {
     var series =
         List.of(
-            withCash(point(LocalDate.of(2020, 10, 15), "516000", "270000", "0"), "270000"),
+            withCash(point(LocalDate.of(2020, 10, 15), "500000", "250000", "0"), "250000"),
             withCash(point(LocalDate.of(2020, 12, 15), "0", "0", "75000"), "-75000"));
     assertEquals(
-        27.7778d,
+        30.0d,
         TradeProfitService.summarizeSeries(series, KST, true).timeWeightedReturnPct(),
         0.001d);
     // 이력 중간에서 자른 구간이면 첫 점은 기초다 - 예전과 같다(첫날을 세지 않는다).
     assertEquals(
-        -33.1395d,
+        -35.0d,
         TradeProfitService.summarizeSeries(series, KST, false).timeWeightedReturnPct(),
         0.001d);
   }

@@ -118,14 +118,14 @@ class DividendCalendarActualAmountTest {
   /** 실제 수령액으로 적힌 칸은 "최근/평균" 이 아니라 "세전/실수령" 이라고 말한다. */
   @Test
   void 실제_수령액_칸은_기준_이름이_다르다() {
-    String html = render(calendar(List.of(entry("가", 4, 1341850L, 1337470L, true)), List.of()));
+    String html = render(calendar(List.of(entry("가", 4, 1200300L, 1196100L, true)), List.of()));
 
     assertThat(html).contains("ACTUAL-GROSS").contains("ACTUAL-NET");
     assertThat(html)
         .as("실제 수령액에 '최근'·'평균' 이라고 적으면 예상치로 읽힌다")
         .doesNotContain("LATEST-BASIS")
         .doesNotContain("AVG-BASIS");
-    assertThat(html).contains("1,341,850").contains("1,337,470");
+    assertThat(html).contains("1,200,300").contains("1,196,100");
   }
 
   /** 추정으로 적힌 칸은 그대로 "최근/평균" 이다. */
@@ -160,21 +160,21 @@ class DividendCalendarActualAmountTest {
   void 못_놓은_종목을_금액과_함께_밝힌다() {
     DividendCalendarView view =
         calendar(
-            List.of(entry("가", 4, 3096324L, 3000000L, true)),
-            List.of(new DividendCalendarView.Missing("삼성전자", BigDecimal.valueOf(1886082L))));
+            List.of(entry("가", 4, 3100000L, 3000000L, true)),
+            List.of(new DividendCalendarView.Missing("삼성전자", BigDecimal.valueOf(1700500L))));
     String html = render(view);
 
     assertThat(html).contains("data-calendar-missing=" + QUOTE + "1" + QUOTE);
     assertThat(html).contains("삼성전자");
     assertThat(html).contains(MessageUtil.getMessage("stock.dividend.calendar.missing"));
-    assertThat(html).contains("1,886,082");
+    assertThat(html).contains("1,700,500");
     // 합이 맞아야 밝힌 보람이 있다: 달력에 놓인 것 + 놓지 못한 것 = 그 달 실제 수령.
-    assertThat(view.actualMonthTotal()).isEqualByComparingTo(BigDecimal.valueOf(4982406L));
-    assertThat(html).contains("4,982,406");
+    assertThat(view.actualMonthTotal()).isEqualByComparingTo(BigDecimal.valueOf(4800500L));
+    assertThat(html).contains("4,800,500");
     assertThat(html).contains("data-calendar-actual-month-total");
 
     String block = html.substring(html.indexOf("data-calendar-missing"));
-    assertThat(block.indexOf("1,886,082"))
+    assertThat(block.indexOf("1,700,500"))
         .as("금액이 amount-value 밖에 있으면 '금액 숨김' 이 못 가린다")
         .isGreaterThan(block.indexOf("amount-value"));
   }
@@ -274,7 +274,7 @@ class DividendCalendarActualAmountTest {
     DividendCalendarView view =
         calendar(
             List.of(),
-            List.of(new DividendCalendarView.Missing("삼성전자", BigDecimal.valueOf(2197046L))));
+            List.of(new DividendCalendarView.Missing("삼성전자", BigDecimal.valueOf(2100700L))));
     String html = render(view);
 
     assertThat(view.hasPlacedEntries()).isFalse();
@@ -285,7 +285,7 @@ class DividendCalendarActualAmountTest {
     assertThat(html)
         .as("가리킬 칸이 없는데 '금액은 예상치' 라고 하면 없는 칸을 설명하는 셈이다")
         .doesNotContain(MessageUtil.getMessage("stock.dividend.calendar.settled"));
-    assertThat(html).contains("2,197,046");
+    assertThat(html).contains("2,100,700");
   }
 
   /** 칸이 하나라도 차면 그 달은 '전부 달력 밖' 이 아니다. */
