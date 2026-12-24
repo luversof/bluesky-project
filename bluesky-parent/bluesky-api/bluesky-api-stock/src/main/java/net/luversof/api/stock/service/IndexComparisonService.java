@@ -538,13 +538,15 @@ public class IndexComparisonService {
    * 한 종목을 지금 보유한 계좌의 거래 · 배당 · 종가.
    *
    * <p>다 판 계좌를 넣으면 판 뒤에도 가상의 지수가 계속 불어 차이가 부푼다. 그 계좌의 산 금액과 손익은 종목 전체 손익에만 쓴다.
+   *
+   * @param totalAdjustment 보유 계좌의 손익에 더하면 종목 전체 총손익이 되는 값(다 판 계좌의 손익 + 살 때 낸 수수료)
    */
   record Position(
       List<Trade> trades,
       List<Dividend> dividends,
       NavigableMap<LocalDate, BigDecimal> prices,
       BigDecimal closedPaid,
-      BigDecimal closedProfit) {
+      BigDecimal totalAdjustment) {
 
     static Position of(
         Collection<Trade> trades,
@@ -560,21 +562,25 @@ public class IndexComparisonService {
       NavigableMap<LocalDate, BigDecimal> prices = new TreeMap<>();
       closePrices.forEach(price -> prices.put(price.tradeDate(), price.closePrice()));
       BigDecimal closedPaid = BigDecimal.ZERO;
-      BigDecimal closedProfit = BigDecimal.ZERO;
+      BigDecimal totalAdjustment = BigDecimal.ZERO;
       for (Trade trade : trades) {
+        if (trade.getType() == TradeType.BUY) {
+          // 다른 화면의 총손익은 살 때 낸 수수료를 빼지 않는다 - 같은 이름의 값이 갈리지 않게 되돌린다
+          totalAdjustment = totalAdjustment.add(cost(trade));
+        }
         if (quantityByAccount.containsKey(trade.getAccountId())) {
           continue;
         }
         if (trade.getType() == TradeType.BUY) {
           closedPaid = closedPaid.add(cash(trade));
-          closedProfit = closedProfit.subtract(cash(trade));
+          totalAdjustment = totalAdjustment.subtract(cash(trade));
         } else {
-          closedProfit = closedProfit.add(cash(trade));
+          totalAdjustment = totalAdjustment.add(cash(trade));
         }
       }
       for (Dividend dividend : dividends) {
         if (!quantityByAccount.containsKey(dividend.getAccountId())) {
-          closedProfit = closedProfit.add(cash(dividend));
+          totalAdjustment = totalAdjustment.add(cash(dividend));
         }
       }
       return new Position(
@@ -582,14 +588,19 @@ public class IndexComparisonService {
           dividends.stream().filter(x -> quantityByAccount.containsKey(x.getAccountId())).toList(),
           prices,
           closedPaid,
-          closedProfit);
+          totalAdjustment);
     }
 
     /** 수수료 · 세금까지 넣어 산 값, 또는 빼고 받은 값. */
     private static BigDecimal cash(Trade trade) {
       BigDecimal gross = trade.getPrice().multiply(BigDecimal.valueOf(trade.getQuantity()));
-      BigDecimal cost = nz(trade.getFee()).add(nz(trade.getTax()));
-      return trade.getType() == TradeType.BUY ? gross.add(cost) : gross.subtract(cost);
+      return trade.getType() == TradeType.BUY
+          ? gross.add(cost(trade))
+          : gross.subtract(cost(trade));
+    }
+
+    private static BigDecimal cost(Trade trade) {
+      return nz(trade.getFee()).add(nz(trade.getTax()));
     }
 
     private static BigDecimal cash(Dividend dividend) {
@@ -646,7 +657,7 @@ public class IndexComparisonService {
               BigDecimal.valueOf(
                   indexUnits * (indexPrice != null ? indexPrice : index.firstEntry()).getValue())),
           won(paid.add(closedPaid)),
-          won(value.add(sold).add(dividendsNet).subtract(paid).add(closedProfit)));
+          won(value.add(sold).add(dividendsNet).subtract(paid).add(totalAdjustment)));
     }
   }
 

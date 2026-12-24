@@ -351,6 +351,8 @@ class IndexComparisonTest {
   void 종목_전체_손익에는_다_판_계좌의_손익과_배당도_들어간다() {
     UUID held = UUID.randomUUID();
     UUID closed = UUID.randomUUID();
+    Trade heldBuy = trade(held, TradeType.BUY, "2025-01-02T03:00:00Z");
+    heldBuy.setFee(new BigDecimal("30"));
     Dividend dividend = new Dividend();
     dividend.setAccountId(closed);
     dividend.setGrossAmount(new BigDecimal("500"));
@@ -360,17 +362,17 @@ class IndexComparisonTest {
     var money =
         IndexComparisonService.Position.of(
                 List.of(
-                    trade(held, TradeType.BUY, "2025-01-02T03:00:00Z"),
+                    heldBuy,
                     trade(closed, TradeType.BUY, "2025-01-02T03:00:00Z"),
                     trade(closed, TradeType.SELL, "2025-06-02T03:00:00Z")),
                 List.of(dividend),
                 List.of(close("2025-12-01", "900")))
             .money(index, LocalDate.MAX, Map.of(held, "견본 계좌"));
 
-    assertThat(money.paid()).isEqualByComparingTo("10000");
+    assertThat(money.paid()).isEqualByComparingTo("10030");
     assertThat(money.dividends()).isZero();
-    assertThat(money.totalPaid()).isEqualByComparingTo("20000");
-    // 가진 계좌 9,000 - 10,000, 다 판 계좌 10,000 - 10,000 + 배당 500
+    assertThat(money.totalPaid()).isEqualByComparingTo("20030");
+    // 가진 계좌 9,000 - 10,000, 다 판 계좌 10,000 - 10,000 + 배당 500. 살 때 낸 수수료는 빼지 않는다
     assertThat(money.totalProfit()).isEqualByComparingTo("-500");
   }
 
