@@ -352,7 +352,9 @@ class IndexComparisonViewSupportTest {
             BigDecimal.ZERO,
             new BigDecimal(dividends),
             new BigDecimal("950"),
-            new BigDecimal(indexValue)));
+            new BigDecimal(indexValue),
+            null,
+            null));
   }
 
   @SuppressWarnings("unchecked")
@@ -454,7 +456,9 @@ class IndexComparisonViewSupportTest {
             BigDecimal.ZERO,
             new BigDecimal("100"),
             new BigDecimal("950"),
-            new BigDecimal("1200"));
+            new BigDecimal("1200"),
+            null,
+            null);
     return item(name, kind, years, periods, money, points);
   }
 

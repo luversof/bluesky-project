@@ -59,7 +59,7 @@ class EtfCheckSupportTest {
   }
 
   private static Money money() {
-    return new Money(List.of(), null, null, null, BigDecimal.TEN, null);
+    return new Money(List.of(), null, null, null, BigDecimal.TEN, null, null, null);
   }
 
   private static Comparison comparison(List<Item> held, List<Item> others) {

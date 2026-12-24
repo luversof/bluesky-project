@@ -85,7 +85,9 @@ public record IndexComparisonResponse(
       BigDecimal sold,
       BigDecimal dividends,
       BigDecimal value,
-      BigDecimal indexValue) {}
+      BigDecimal indexValue,
+      BigDecimal totalPaid,
+      BigDecimal totalProfit) {}
 
   /**
    * @param kind COVERED_CALL · REIT · OTHER, 개별 주식은 STOCK

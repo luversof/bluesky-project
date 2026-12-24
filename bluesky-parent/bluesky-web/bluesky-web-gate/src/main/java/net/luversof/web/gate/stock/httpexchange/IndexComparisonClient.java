@@ -55,13 +55,16 @@ public interface IndexComparisonClient {
 
   record Point(LocalDate date, BigDecimal value) {}
 
+  /** totalPaid · totalProfit 만 그 종목을 다 판 계좌까지 센다. 나머지는 지금 가진 계좌만이다. */
   record Money(
       List<String> accountNames,
       BigDecimal paid,
       BigDecimal sold,
       BigDecimal dividends,
       BigDecimal value,
-      BigDecimal indexValue) {
+      BigDecimal indexValue,
+      BigDecimal totalPaid,
+      BigDecimal totalProfit) {
 
     /** 배당을 뺀 매매 · 평가 손익. */
     public BigDecimal priceProfit() {

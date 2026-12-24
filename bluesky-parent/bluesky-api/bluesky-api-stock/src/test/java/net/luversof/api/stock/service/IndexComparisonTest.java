@@ -348,6 +348,33 @@ class IndexComparisonTest {
   }
 
   @Test
+  void 종목_전체_손익에는_다_판_계좌의_손익과_배당도_들어간다() {
+    UUID held = UUID.randomUUID();
+    UUID closed = UUID.randomUUID();
+    Dividend dividend = new Dividend();
+    dividend.setAccountId(closed);
+    dividend.setGrossAmount(new BigDecimal("500"));
+    dividend.setPayDate(Instant.parse("2025-05-02T03:00:00Z"));
+    var index = series("2025-01-02", 1.0, "2025-06-02", 2.0, "2025-12-01", 3.0);
+
+    var money =
+        IndexComparisonService.Position.of(
+                List.of(
+                    trade(held, TradeType.BUY, "2025-01-02T03:00:00Z"),
+                    trade(closed, TradeType.BUY, "2025-01-02T03:00:00Z"),
+                    trade(closed, TradeType.SELL, "2025-06-02T03:00:00Z")),
+                List.of(dividend),
+                List.of(close("2025-12-01", "900")))
+            .money(index, LocalDate.MAX, Map.of(held, "견본 계좌"));
+
+    assertThat(money.paid()).isEqualByComparingTo("10000");
+    assertThat(money.dividends()).isZero();
+    assertThat(money.totalPaid()).isEqualByComparingTo("20000");
+    // 가진 계좌 9,000 - 10,000, 다 판 계좌 10,000 - 10,000 + 배당 500
+    assertThat(money.totalProfit()).isEqualByComparingTo("-500");
+  }
+
+  @Test
   void 손익_흐름은_처음_산_주부터_그때까지의_거래만_세고_마지막은_표와_같다() {
     UUID account = UUID.randomUUID();
     Dividend dividend = new Dividend();

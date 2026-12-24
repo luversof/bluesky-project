@@ -458,7 +458,9 @@ public class IndexComparisonService {
             money.sold(),
             money.dividends(),
             money.value(),
-            null)
+            null,
+            money.totalPaid(),
+            money.totalProfit())
         : money;
   }
 
@@ -535,10 +537,14 @@ public class IndexComparisonService {
   /**
    * 한 종목을 지금 보유한 계좌의 거래 · 배당 · 종가.
    *
-   * <p>다 판 계좌를 넣으면 판 뒤에도 가상의 지수가 계속 불어 차이가 부푼다.
+   * <p>다 판 계좌를 넣으면 판 뒤에도 가상의 지수가 계속 불어 차이가 부푼다. 그 계좌의 산 금액과 손익은 종목 전체 손익에만 쓴다.
    */
   record Position(
-      List<Trade> trades, List<Dividend> dividends, NavigableMap<LocalDate, BigDecimal> prices) {
+      List<Trade> trades,
+      List<Dividend> dividends,
+      NavigableMap<LocalDate, BigDecimal> prices,
+      BigDecimal closedPaid,
+      BigDecimal closedProfit) {
 
     static Position of(
         Collection<Trade> trades,
@@ -553,10 +559,43 @@ public class IndexComparisonService {
       quantityByAccount.values().removeIf(quantity -> quantity <= 0);
       NavigableMap<LocalDate, BigDecimal> prices = new TreeMap<>();
       closePrices.forEach(price -> prices.put(price.tradeDate(), price.closePrice()));
+      BigDecimal closedPaid = BigDecimal.ZERO;
+      BigDecimal closedProfit = BigDecimal.ZERO;
+      for (Trade trade : trades) {
+        if (quantityByAccount.containsKey(trade.getAccountId())) {
+          continue;
+        }
+        if (trade.getType() == TradeType.BUY) {
+          closedPaid = closedPaid.add(cash(trade));
+          closedProfit = closedProfit.subtract(cash(trade));
+        } else {
+          closedProfit = closedProfit.add(cash(trade));
+        }
+      }
+      for (Dividend dividend : dividends) {
+        if (!quantityByAccount.containsKey(dividend.getAccountId())) {
+          closedProfit = closedProfit.add(cash(dividend));
+        }
+      }
       return new Position(
           trades.stream().filter(x -> quantityByAccount.containsKey(x.getAccountId())).toList(),
           dividends.stream().filter(x -> quantityByAccount.containsKey(x.getAccountId())).toList(),
-          prices);
+          prices,
+          closedPaid,
+          closedProfit);
+    }
+
+    /** 수수료 · 세금까지 넣어 산 값, 또는 빼고 받은 값. */
+    private static BigDecimal cash(Trade trade) {
+      BigDecimal gross = trade.getPrice().multiply(BigDecimal.valueOf(trade.getQuantity()));
+      BigDecimal cost = nz(trade.getFee()).add(nz(trade.getTax()));
+      return trade.getType() == TradeType.BUY ? gross.add(cost) : gross.subtract(cost);
+    }
+
+    private static BigDecimal cash(Dividend dividend) {
+      return nz(dividend.getGrossAmount())
+          .subtract(nz(dividend.getTax()))
+          .subtract(nz(dividend.getFee()));
     }
 
     /** until 까지 같은 날 같은 돈으로 지수를 사고팔았다면(받은 배당은 지수를 그만큼 판 것으로 센다) 그날 얼마인가. */
@@ -572,10 +611,8 @@ public class IndexComparisonService {
         if (dateOf(trade.getTradeDate()).isAfter(until)) {
           continue;
         }
-        BigDecimal gross = trade.getPrice().multiply(BigDecimal.valueOf(trade.getQuantity()));
-        BigDecimal cost = nz(trade.getFee()).add(nz(trade.getTax()));
         boolean buy = trade.getType() == TradeType.BUY;
-        BigDecimal amount = buy ? gross.add(cost) : gross.subtract(cost);
+        BigDecimal amount = cash(trade);
         if (buy) {
           paid = paid.add(amount);
         } else {
@@ -589,27 +626,27 @@ public class IndexComparisonService {
         if (dateOf(dividend.getPayDate()).isAfter(until)) {
           continue;
         }
-        BigDecimal net =
-            nz(dividend.getGrossAmount())
-                .subtract(nz(dividend.getTax()))
-                .subtract(nz(dividend.getFee()));
+        BigDecimal net = cash(dividend);
         dividendsNet = dividendsNet.add(net);
         indexUnits -= net.doubleValue() / at(index, dividend.getPayDate());
       }
       Map.Entry<LocalDate, BigDecimal> price = prices.floorEntry(until);
       Map.Entry<LocalDate, Double> indexPrice = index.floorEntry(until);
+      BigDecimal value =
+          (price != null ? price : prices.firstEntry())
+              .getValue()
+              .multiply(BigDecimal.valueOf(quantity));
       return new IndexComparisonResponse.Money(
           List.copyOf(names),
           won(paid),
           won(sold),
           won(dividendsNet),
-          won(
-              (price != null ? price : prices.firstEntry())
-                  .getValue()
-                  .multiply(BigDecimal.valueOf(quantity))),
+          won(value),
           won(
               BigDecimal.valueOf(
-                  indexUnits * (indexPrice != null ? indexPrice : index.firstEntry()).getValue())));
+                  indexUnits * (indexPrice != null ? indexPrice : index.firstEntry()).getValue())),
+          won(paid.add(closedPaid)),
+          won(value.add(sold).add(dividendsNet).subtract(paid).add(closedProfit)));
     }
   }
 

@@ -45,7 +45,7 @@
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.rank"), tip = MessageUtil.getMessage("stock.etf.check.rank.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.payout"), tip = MessageUtil.getMessage("stock.indexComparison.payout.recent.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.drawdown"), tip = MessageUtil.getMessage("stock.indexComparison.follow.current.tip"))
-					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.profit"), tip = MessageUtil.getMessage("stock.indexComparison.money.profit.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.profit"), tip = MessageUtil.getMessage("stock.etfCheck.profit.tip"))
 				`, rows = @`
 					@for(var check : checks)
 						!{var item = check.item();}
@@ -85,7 +85,7 @@
 								@endif
 							</td>
 							<td class="whitespace-nowrap text-right tabular-nums">${item.currentDrawdownPct() != null ? StockFormatUtil.signedPct(item.currentDrawdownPct().doubleValue(), 1) : "-"}</td>
-							@template._components.ui.amountCell(value = item.money().profit(), signed = true, bold = true, note = item.money().paid().signum() <= 0 ? null : StockViewSupport.msg("stock.indexComparison.money.ofPaid", StockFormatUtil.signedPct(100 * item.money().profit().doubleValue() / item.money().paid().doubleValue(), 1)))
+							@template._components.ui.amountCell(value = item.money().totalProfit(), signed = true, bold = true, note = item.money().totalPaid().signum() <= 0 ? null : StockViewSupport.msg("stock.indexComparison.money.ofPaid", StockFormatUtil.signedPct(100 * item.money().totalProfit().doubleValue() / item.money().totalPaid().doubleValue(), 1)))
 						</tr>
 					@endfor
 				`)

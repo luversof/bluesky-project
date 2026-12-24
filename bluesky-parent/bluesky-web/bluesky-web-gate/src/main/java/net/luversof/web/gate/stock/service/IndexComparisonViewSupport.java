@@ -299,7 +299,7 @@ public class IndexComparisonViewSupport {
       value = value.add(item.money().value());
       indexValue = indexValue.add(item.money().indexValue());
     }
-    return new Money(List.of(), paid, sold, dividends, value, indexValue);
+    return new Money(List.of(), paid, sold, dividends, value, indexValue, null, null);
   }
 
   /** 종목마다 내 손익과 지수를 샀을 때의 손익을 가로 막대 둘로. 투자 규모가 다른 종목을 함께 보게 산 금액 대비 % 로 그린다. 맨 위는 전체. */
