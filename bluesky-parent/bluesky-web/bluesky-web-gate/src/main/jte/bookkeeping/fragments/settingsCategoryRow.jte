@@ -8,7 +8,7 @@
 !{ String base = "/bookkeeping/" + page.book().id() + "/settings/categories/" + c.id(); }
 <%-- 순서는 같은 상위 · 같은 종류 안에서 바뀐다(API). 맨 앞의 ↑ · 맨 뒤의 ↓ 는 눌러도 그대로라 끈다. --%>
 !{ var sibs = page.categories().stream().filter(o -> o.kind() == c.kind() && java.util.Objects.equals(o.parentId(), c.parentId())).map(o -> o.id()).toList(); }
-<li id="bk-row-${c.id().toString()}" class="scroll-mt-24 py-2 ${child ? "pl-5" : ""}">
+<li id="bk-row-${c.id().toString()}" class="scroll-mt-24 -mx-2 py-2 pr-2 ${child ? "pl-7" : "pl-2"}">
 	@if(c.id().equals(page.editRow()))
 		<form method="post" action="${base}" class="flex flex-wrap items-center gap-2">
 			<input type="text" name="name" value="${c.name()}" required maxlength="100" aria-label="${BookkeepingView.msg("bookkeeping.settings.category.name")}" class="input input-sm input-bordered w-36" />
