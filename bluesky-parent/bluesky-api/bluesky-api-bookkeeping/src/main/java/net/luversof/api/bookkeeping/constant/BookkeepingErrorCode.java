@@ -32,6 +32,7 @@ public enum BookkeepingErrorCode implements BlueskyErrorCode<BookkeepingErrorCod
   // 자산 · 분류
   NOT_EXIST_ASSET,
   ASSET_CURRENCY_LOCKED,
+  INVALID_LINKED_ASSET,
   NOT_EXIST_CATEGORY,
   CATEGORY_DEPTH_EXCEEDED,
   CATEGORY_KIND_MISMATCH,

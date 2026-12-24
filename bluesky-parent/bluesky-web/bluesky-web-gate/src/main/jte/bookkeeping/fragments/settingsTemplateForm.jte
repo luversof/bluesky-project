@@ -17,10 +17,14 @@
 @param String memo
 @param boolean recurring = false
 @param String startDate = null
+@param String schedule = null
 @param String endDate = null
 
 <%-- 반복 · 즐겨찾기 틀 수정. 즐겨찾기만 이름이 있고 나머지 칸을 비워 둘 수 있다. 반복은 종료일이 있다. --%>
 <form method="post" action="${action}" class="w-full">
+	@if(schedule != null)
+		<p class="mb-2 text-sm"><span class="badge badge-sm">${BookkeepingView.msg("bookkeeping.type." + type.name())}</span> ${schedule}</p>
+	@endif
 	<div class="grid gap-3 sm:grid-cols-2">
 		@if(!recurring)
 			<label class="form-control">

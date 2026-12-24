@@ -23,7 +23,7 @@
 				!{ var skipped = page.skips().stream().filter(s -> s.recurringId().equals(r.id())).toList(); }
 				<li id="bk-row-${r.id().toString()}" class="scroll-mt-24 flex flex-wrap items-center gap-3 px-3 py-2">
 				@if(r.id().equals(page.editRow()))
-					@template.bookkeeping.fragments.settingsTemplateForm(page = page, action = base + "/recurrings/" + r.id(), id = r.id(), type = r.type(), amount = r.amount(), toAmount = r.toAmount(), assetId = r.assetId(), toAssetId = r.toAssetId(), categoryId = r.categoryId(), content = r.content(), memo = r.memo(), recurring = true, startDate = r.startDate().toString(), endDate = r.endDate() == null ? "" : r.endDate().toString())
+					@template.bookkeeping.fragments.settingsTemplateForm(page = page, action = base + "/recurrings/" + r.id(), id = r.id(), type = r.type(), amount = r.amount(), toAmount = r.toAmount(), assetId = r.assetId(), toAssetId = r.toAssetId(), categoryId = r.categoryId(), content = r.content(), memo = r.memo(), recurring = true, startDate = r.startDate().toString(), schedule = RecurringView.cycleLabel(r) + " · " + BookkeepingView.msg("bookkeeping.recurring.period", r.startDate().toString(), ""), endDate = r.endDate() == null ? "" : r.endDate().toString())
 				@else
 					<span class="badge badge-sm">${BookkeepingView.msg("bookkeeping.type." + r.type().name())}</span>
 					<span class="min-w-0 flex-1 text-sm">

@@ -251,7 +251,7 @@ public class AssetService {
         hidden);
   }
 
-  /** 체크카드의 연결 계좌는 같은 가계부 · 같은 통화의 BANK 자산이다(자기 자신 · 다른 종류 · 다른 통화면 INVALID_REQUEST). */
+  /** 체크카드의 연결 계좌는 같은 가계부 · 같은 통화의 BANK 자산이다(자기 자신 · 다른 종류 · 다른 통화면 INVALID_LINKED_ASSET). */
   private UUID linkedAssetId(UUID bookId, UUID selfId, String currency, AssetCommand command) {
     if (command.kind() != AssetKind.DEBIT_CARD || command.linkedAssetId() == null) {
       return null;
@@ -261,7 +261,7 @@ public class AssetService {
             .findById(command.linkedAssetId())
             .filter(a -> a.bookId().equals(bookId) && a.kind() == AssetKind.BANK)
             .filter(a -> !a.id().equals(selfId) && a.currency().equals(currency))
-            .orElseThrow(BookkeepingErrorCode.INVALID_REQUEST::exception);
+            .orElseThrow(BookkeepingErrorCode.INVALID_LINKED_ASSET::exception);
     return linked.id();
   }
 
