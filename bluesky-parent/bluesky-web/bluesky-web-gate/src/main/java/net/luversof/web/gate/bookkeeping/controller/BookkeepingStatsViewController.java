@@ -636,14 +636,6 @@ public class BookkeepingStatsViewController {
         !yearMode && display.equals(book.baseCurrency()) && unconditioned
             ? budgets(bookId, userId, 1)
             : null;
-    var kinds =
-        kindViews(
-            picked,
-            categories,
-            display,
-            period,
-            compared,
-            monthBudgets == null ? null : monthBudgets.times(budgetMonths(period, current)));
     var contentRows =
         loader.contents(
             bookId,
@@ -660,52 +652,46 @@ public class BookkeepingStatsViewController {
             ? List.<StatsClient.MonthContentTotal>of()
             : byCategory(contentRows, StatsClient.MonthContentTotal::categoryId, cats, categories);
     var contents = new java.util.HashMap<String, StatsView.ContentView>();
-    putContents(contents, "", shops, period, compared);
+    // 진행 중인 달은 전월 · 전년도 같은 날수까지만 센 것과 견준다 - 한 달 전체와 견주면 크게 준 것으로 보였다
+    var days =
+        period.contains(current) ? Period.filledDays(current, entered, book.monthStartDay()) : null;
+    var full = new Rows(picked, shops);
+    java.util.function.Function<YearMonth, Rows> clip =
+        m ->
+            days == null
+                ? null
+                : sameDays(
+                    bookId,
+                    userId,
+                    book,
+                    m,
+                    data.currency(),
+                    assetFilter,
+                    query,
+                    days,
+                    cats,
+                    categories,
+                    full);
+    var yearClip = clip.apply(current.minusYears(1));
+    var yearRows = yearClip == null ? full : yearClip;
+    var monthClip = yearMode ? null : clip.apply(current.minusMonths(1));
+    var kinds =
+        kindViews(
+            yearRows.categories(),
+            categories,
+            display,
+            period,
+            compared,
+            monthBudgets == null ? null : monthBudgets.times(budgetMonths(period, current)));
+    putContents(contents, "", yearRows.contents(), period, compared);
     var columns = new ArrayList<Column>();
     columns.add(
         new Column(
             "",
             BookkeepingView.msg(
                 yearMode ? "bookkeeping.stats.column.all" : "bookkeeping.stats.column.year"),
-            yearMode ? null : priorYearLabel(compared),
+            yearMode ? null : priorYearLabel(compared, yearClip != null),
             kinds));
-    // 진행 중인 달은 전월도 같은 날수까지만 센 것과 견준다 - 한 달 전체와 견주면 크게 준 것으로 보였다
-    var days =
-        yearMode || !period.contains(current)
-            ? null
-            : Period.filledDays(current, entered, book.monthStartDay());
-    var before = current.minusMonths(1);
-    var samePicked = picked;
-    var sameShops = shops;
-    boolean sameDays = false;
-    if (days != null) {
-      try {
-        var clipped =
-            loader.categories(
-                bookId, userId, book, before, before, data.currency(), assetFilter, query, days);
-        var clippedShops =
-            loader.contents(
-                bookId, userId, book, before, before, data.currency(), assetFilter, query, days);
-        if (clippedShops != null) {
-          samePicked =
-              replaceMonth(
-                  picked,
-                  MonthCategoryTotal::month,
-                  before,
-                  byCategory(clipped.rows(), cats, categories));
-          sameShops =
-              replaceMonth(
-                  shops,
-                  StatsClient.MonthContentTotal::month,
-                  before,
-                  byCategory(
-                      clippedShops, StatsClient.MonthContentTotal::categoryId, cats, categories));
-          sameDays = true;
-        }
-      } catch (RuntimeException e) {
-        log.warn("bookkeeping same-day comparison unavailable", e);
-      }
-    }
     for (var r : rows) {
       Period slice;
       Period prior;
@@ -717,7 +703,7 @@ public class BookkeepingStatsViewController {
             new Period(Period.CUSTOM, YearMonth.of(y, 1), YearMonth.of(y, 12), Period.Unit.YEAR);
         prior = sameMonths(slice.previous(), slice, current);
         label = BookkeepingView.msg("bookkeeping.nav.yearOption", r.label());
-        compareLabel = priorYearLabel(prior);
+        compareLabel = priorYearLabel(prior, yearClip != null && slice.contains(current));
       } else {
         var m = YearMonth.parse(r.label());
         slice = new Period(Period.CUSTOM, m, m, Period.Unit.MONTH);
@@ -727,10 +713,12 @@ public class BookkeepingStatsViewController {
             BookkeepingView.msg(
                 days == null || !m.equals(current)
                     ? "bookkeeping.stats.vsPrevMonth"
-                    : sameDays
+                    : monthClip != null
                         ? "bookkeeping.stats.vsPrevMonth.sameDays"
                         : "bookkeeping.stats.vsPrevMonth.whole");
       }
+      var clipped = slice.contains(current) ? (yearMode ? yearClip : monthClip) : null;
+      var source = clipped == null ? full : clipped;
       columns.add(
           new Column(
               r.label(),
@@ -738,19 +726,8 @@ public class BookkeepingStatsViewController {
                   ? BookkeepingView.msg("bookkeeping.stats.inProgress", label)
                   : label,
               compareLabel,
-              kindViews(
-                  sameDays && slice.contains(current) ? samePicked : picked,
-                  categories,
-                  display,
-                  slice,
-                  prior,
-                  monthBudgets)));
-      putContents(
-          contents,
-          r.label(),
-          sameDays && slice.contains(current) ? sameShops : shops,
-          slice,
-          prior);
+              kindViews(source.categories(), categories, display, slice, prior, monthBudgets)));
+      putContents(contents, r.label(), source.contents(), slice, prior);
     }
     // 환율 없음(missing)이 요약 위 배지에 들어가도록 화면을 만들기 전에 받는다
     var spending =
@@ -784,7 +761,9 @@ public class BookkeepingStatsViewController {
             StatsView.flowTotal(rows, totalLabel),
             previous == null
                 ? null
-                : StatsView.flowTotal(StatsView.flowRows(monthly, compared), totalLabel),
+                : StatsView.flowTotal(
+                    StatsView.flowRows(StatsView.monthTotals(yearRows.categories()), compared),
+                    totalLabel),
             filter(book, keep, query, cats, assetFilter, true, assets, categories),
             StatsView.kindTrendJson(
                 picked, categories, display, CategoryKind.EXPENSE, period, KIND_TREND_TOP),
@@ -859,6 +838,47 @@ public class BookkeepingStatsViewController {
     var view = StatsView.contents(rows, slice, prior, CONTENT_TOP);
     if (!view.top().isEmpty()) {
       contents.put(key, view);
+    }
+  }
+
+  /** 통계가 세는 행: 월 · 분류별 합과 월 · 내용별 지출. */
+  private record Rows(
+      List<MonthCategoryTotal> categories, List<StatsClient.MonthContentTotal> contents) {}
+
+  /** month 만 앞에서 days 일까지 센 것으로 바꾼 행. 못 받으면 null(달 전체와 견준다). */
+  private Rows sameDays(
+      UUID bookId,
+      UUID userId,
+      Book book,
+      YearMonth month,
+      String currency,
+      List<UUID> assetIds,
+      String q,
+      int days,
+      List<UUID> categoryIds,
+      List<Category> categories,
+      Rows full) {
+    try {
+      var totals =
+          loader.categories(bookId, userId, book, month, month, currency, assetIds, q, days);
+      var shops = loader.contents(bookId, userId, book, month, month, currency, assetIds, q, days);
+      return shops == null
+          ? null
+          : new Rows(
+              replaceMonth(
+                  full.categories(),
+                  MonthCategoryTotal::month,
+                  month,
+                  byCategory(totals.rows(), categoryIds, categories)),
+              replaceMonth(
+                  full.contents(),
+                  StatsClient.MonthContentTotal::month,
+                  month,
+                  byCategory(
+                      shops, StatsClient.MonthContentTotal::categoryId, categoryIds, categories)));
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping same-day comparison unavailable", e);
+      return null;
     }
   }
 
@@ -1123,8 +1143,11 @@ public class BookkeepingStatsViewController {
         prior.unit());
   }
 
-  /** 전년 비교의 이름: 열두 달이면 "전년", 일부면 "전년 1~3월". */
-  public static String priorYearLabel(Period prior) {
+  /** 전년 비교의 이름: 열두 달이면 "전년", 일부면 "전년 1~3월", 마지막 달을 날수까지 맞췄으면 "전년 같은 기간". */
+  public static String priorYearLabel(Period prior, boolean sameDays) {
+    if (sameDays) {
+      return BookkeepingView.msg("bookkeeping.stats.vsPrevYear.sameDays");
+    }
     return prior.months() == 12
         ? BookkeepingView.msg("bookkeeping.stats.vsPrevYear")
         : BookkeepingView.msg(
