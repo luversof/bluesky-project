@@ -35,12 +35,12 @@ public final class StockEtfCheckLabelUtil {
     };
   }
 
-  /** 배지 색. 앞서면 success, 뒤지면 warning, 모르면 neutral. */
+  /** 배지 색. 앞서면 success, 뒤지면 warning, 모르면 ghost. */
   public static String badge(Standing standing) {
     return switch (standing) {
       case AHEAD -> "badge-success";
       case BEHIND -> "badge-warning";
-      case UNKNOWN -> "badge-neutral";
+      case UNKNOWN -> "badge-ghost";
     };
   }
 
