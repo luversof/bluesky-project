@@ -38,6 +38,7 @@
 	contentStock = @`
 		<div id="indexComparison" class="space-y-6">
 			@template._components.pageHeader(title = MessageUtil.getMessage("stock.indexComparison.title"), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends)`, description = MessageUtil.getMessage("stock.indexComparison.description") + " " + dividendNote + (comparison == null || comparison.asOf() == null ? "" : " " + StockViewSupport.msg("stock.indexComparison.note", StockViewSupport.unbrokenDate(comparison.asOf()))))
+			@template.stock.fragments.stockCompareTabs(current = "compare")
 
 			@if(loadError || comparison == null)
 				@template._components.alert(message = MessageUtil.getMessage("stock.indexComparison.loadError"), tone = "warning", cssClass = "")
@@ -168,7 +169,7 @@
 				<div>
 					@if(trend != null)
 						!{String trendTitle = StockViewSupport.msg("stock.indexComparison.trend.title", trend.start().toString());}
-						@template._components.ui.chartCard(id = "indexTrend", title = trendTitle, nav = MessageUtil.getMessage("stock.indexComparison.trend.nav"), tip = MessageUtil.getMessage("stock.indexComparison.trend.tip") + " " + reinvestNote, actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexTrend")`, controls = @`
+						@template._components.ui.chartCard(id = "indexTrend", title = trendTitle, nav = MessageUtil.getMessage("stock.indexComparison.trend.nav"), tip = MessageUtil.getMessage("stock.indexComparison.trend.tip") + " " + reinvestNote + (dividends ? " " + MessageUtil.getMessage("stock.indexComparison.stocks.note") : ""), actions = @`@template.stock.fragments.dividendSwitch(dividends = dividends, key = "indexTrend")`, controls = @`
 					<div class="flex flex-wrap items-center gap-2" role="group" aria-label="${MessageUtil.getMessage("stock.indexComparison.trend.period")}">
 						@for(var entry : trend.starts().entrySet())
 							<button type="button" class="btn btn-sm ${entry.getValue().equals(trend.start()) ? "btn-primary" : "btn-outline"}" aria-pressed="${entry.getValue().equals(trend.start()) ? "true" : "false"}" data-range-start="${entry.getValue().toString()}">${StockIndexComparisonLabelUtil.period(entry.getKey())}</button>

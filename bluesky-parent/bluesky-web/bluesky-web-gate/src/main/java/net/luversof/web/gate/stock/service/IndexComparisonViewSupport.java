@@ -14,6 +14,7 @@ import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Component;
 
@@ -38,6 +39,9 @@ public class IndexComparisonViewSupport {
   public static final List<Integer> PERIOD_MONTHS = List.of(1, 3, 6, 12, 24, 36, 60, 120);
 
   private static final int DEFAULT_CHART_MONTHS = 12;
+
+  /** 개별 주식의 종류 코드. */
+  public static final String KIND_STOCK = "STOCK";
 
   /** 한 갈래(커버드콜 · 리츠)의 합계. */
   public record Group(String kind, List<Item> items, Money total) {
@@ -143,6 +147,42 @@ public class IndexComparisonViewSupport {
     }
     LocalDate since = excluded.indexPoints().get(0).date();
     return since.isAfter(included.indexPoints().get(0).date()) ? since : null;
+  }
+
+  /** 견줄 상대(markets)에 개별 주식을 더한다. 최근 1 년 수익률이 높은 것부터. 월배당 목록 밖의 보유 ETF 는 시장 ETF 와 겹쳐 뺀다. */
+  public static Comparison withStocks(Comparison comparison, List<Item> stocks) {
+    if (comparison == null) {
+      return null;
+    }
+    List<Item> markets = new ArrayList<>(comparison.markets());
+    stocks.stream()
+        .filter(item -> KIND_STOCK.equals(item.kind()))
+        .sorted(
+            Comparator.comparing(
+                IndexComparisonViewSupport::yearReturn,
+                Comparator.nullsLast(Comparator.reverseOrder())))
+        .forEach(markets::add);
+    return new Comparison(
+        comparison.asOf(),
+        comparison.indexYears(),
+        comparison.indexPoints(),
+        comparison.moneyPoints(),
+        comparison.items(),
+        comparison.others(),
+        markets);
+  }
+
+  private static BigDecimal yearReturn(Item item) {
+    return item.periods().stream()
+        .filter(period -> period.months() == 12)
+        .findFirst()
+        .map(PeriodReturn::returnPct)
+        .orElse(null);
+  }
+
+  /** 가진 개별 주식. */
+  private static boolean heldStock(Item item) {
+    return KIND_STOCK.equals(item.kind()) && item.money() != null;
   }
 
   public List<Group> groups(Comparison comparison) {
@@ -352,7 +392,12 @@ public class IndexComparisonViewSupport {
         List.copyOf(index.tailMap(Collections.min(starts.values()), true).keySet());
     List<Map<String, Object>> series = new ArrayList<>();
     series.add(series(indexLabel, "line", 0, valuesOn(index, dates)));
-    for (Item item : comparison.items()) {
+    List<Item> held =
+        Stream.concat(
+                comparison.items().stream(),
+                comparison.markets().stream().filter(IndexComparisonViewSupport::heldStock))
+            .toList();
+    for (Item item : held) {
       series.add(
           series(item.name(), "line", series.size(), valuesOn(byDate(item.points()), dates)));
     }
@@ -363,6 +408,7 @@ public class IndexComparisonViewSupport {
     // 시장 ETF 는 묶음마다 범례의 접힌 목록 하나에 둔다
     Map<String, List<Item>> markets =
         comparison.markets().stream()
+            .filter(item -> !heldStock(item))
             .collect(Collectors.groupingBy(Item::kind, LinkedHashMap::new, Collectors.toList()));
     markets.forEach((kind, items) -> {
       for (int i = 0; i < items.size(); i++) {

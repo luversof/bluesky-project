@@ -1062,9 +1062,10 @@ html.hide-amounts .amount-chart { filter: blur(15px); opacity: 0.3; user-select:
 	table[data-sustain-yearly-table] :is(th, td):nth-child(11) { display: none; }
 }
 
-/* 지수 비교 수익률 표의 보유하지 않은 종목 · 시장 ETF 줄. 표 위 스위치를 켜야 보인다. */
+/* 지수 비교 수익률 표의 보유하지 않은 종목 · 시장 ETF · 개별 주식 줄. 표 위 스위치를 켜야 보인다. */
 .card:not(:has([data-other-rows-toggle]:checked)) [data-other-row],
-.card:not(:has([data-market-rows-toggle]:checked)) [data-market-row] {
+.card:not(:has([data-market-rows-toggle]:checked)) [data-market-row],
+.card:not(:has([data-stock-rows-toggle]:checked)) [data-stock-row] {
 	display: none;
 }
 

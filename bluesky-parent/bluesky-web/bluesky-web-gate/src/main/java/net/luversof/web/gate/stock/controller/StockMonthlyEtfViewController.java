@@ -62,27 +62,6 @@ public class StockMonthlyEtfViewController {
 
   @Autowired private IndexComparisonClient indexComparisonClient;
 
-  /** 내 주식 점검 탭(2026-12-23, 2026-12-24 부터 개별 주식도). 셈의 재료는 지수 비교와 같다 - 두 화면의 수익률이 어긋날 수 없다. */
-  @BlueskyPreAuthorize
-  @GetMapping("/monthly-etf/check")
-  public String etfCheckPage(HttpServletRequest request, Model model) {
-    if (StockViewSupport.isNotAuthenticated()) {
-      return StockViewSupport.loginRedirectView(request);
-    }
-    try {
-      UUID userId = UserUtil.getUserId();
-      var stocksFuture = stockAsync.supply(() -> indexComparisonClient.stocks(userId));
-      IndexComparisonClient.Comparison comparison = indexComparisonClient.compare(userId, true);
-      model.addAttribute("comparison", comparison);
-      model.addAttribute(
-          "checks", EtfCheckSupport.check(comparison, StockAsyncSupport.join(stocksFuture)));
-    } catch (RuntimeException ex) {
-      log.warn("etf check load failed", ex);
-      model.addAttribute("loadError", true);
-    }
-    return "stock/etfCheck";
-  }
-
   @BlueskyPreAuthorize
   @GetMapping("/monthly-etf")
   public String monthlyEtfPage(

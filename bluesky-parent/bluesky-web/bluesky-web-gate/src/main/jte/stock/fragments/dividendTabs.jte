@@ -3,7 +3,7 @@
 @param String current = "history"
 <nav aria-label="${MessageUtil.getMessage("stock.page.dividend.title")}">
 	<div class="tabs tabs-box w-full bg-base-200/70 p-1">
-		<a href="/stock/dividend" aria-current="${"history".equals(current) ? "page" : null}" class="${"history".equals(current) ? "tab tab-lg flex-1 font-semibold tab-active !bg-primary !text-primary-content shadow-sm" : "tab tab-lg flex-1 text-base-content/60 hover:text-base-content"}">${MessageUtil.getMessage("stock.page.dividend.tab.history")}</a>
-		<a href="/stock/dividend/tax" aria-current="${"tax".equals(current) ? "page" : null}" class="${"tax".equals(current) ? "tab tab-lg flex-1 font-semibold tab-active !bg-primary !text-primary-content shadow-sm" : "tab tab-lg flex-1 text-base-content/60 hover:text-base-content"}">${MessageUtil.getMessage("stock.page.dividend.tab.tax")}</a>
+		@template._components.ui.pageTab(href = "/stock/dividend", label = MessageUtil.getMessage("stock.page.dividend.tab.history"), current = "history".equals(current))
+		@template._components.ui.pageTab(href = "/stock/dividend/tax", label = MessageUtil.getMessage("stock.page.dividend.tab.tax"), current = "tax".equals(current))
 	</div>
 </nav>

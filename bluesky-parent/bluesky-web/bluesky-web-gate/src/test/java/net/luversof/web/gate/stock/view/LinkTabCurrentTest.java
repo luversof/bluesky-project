@@ -36,21 +36,10 @@ class LinkTabCurrentTest {
     String template =
         Files.readString(Path.of("src/main/jte/stock/simulator.jte"), StandardCharsets.UTF_8);
 
-    assertThat(count(template, "aria-current=" + (char) 34 + "${")).as("탭 넷").isEqualTo(4);
+    assertThat(count(template, "@template._components.ui.pageTab(")).as("탭 넷").isEqualTo(4);
     for (String flag :
         new String[] {"sustainabilityTab", "retirementTab", "monthlyDividendTab", "compoundTab"}) {
-      assertThat(template)
-          .as(flag + " 탭")
-          .contains(
-              "aria-current="
-                  + (char) 34
-                  + "${"
-                  + flag
-                  + " ? "
-                  + (char) 34
-                  + "page"
-                  + (char) 34
-                  + " : null}");
+      assertThat(template).as(flag + " 탭").contains("current = " + flag + ")");
     }
   }
 
@@ -59,9 +48,31 @@ class LinkTabCurrentTest {
     String template =
         Files.readString(Path.of("src/main/jte/stock/admin.jte"), StandardCharsets.UTF_8);
 
-    assertThat(count(template, "aria-current=" + (char) 34 + "${")).as("탭 셋").isEqualTo(3);
-    assertThat(template).contains("\"data-management\".equals(adminTab) ? \"page\" : null");
-    assertThat(template).contains("\"monthly-reference\".equals(adminTab) ? \"page\" : null");
-    assertThat(template).contains("\"high-dividend\".equals(adminTab) ? \"page\" : null");
+    assertThat(count(template, "@template._components.ui.pageTab(")).as("탭 셋").isEqualTo(3);
+    for (String tab : new String[] {"data-management", "monthly-reference", "high-dividend"}) {
+      assertThat(template)
+          .contains("current = " + (char) 34 + tab + (char) 34 + ".equals(adminTab)");
+    }
+  }
+
+  @Test
+  void 공용_탭이_현재를_알리고_주식_화면은_탭을_손으로_쓰지_않는다() throws IOException {
+    assertThat(
+            Files.readString(
+                Path.of("src/main/jte/_components/ui/pageTab.jte"), StandardCharsets.UTF_8))
+        .contains("aria-current=\"${current ? \"page\" : null}\"");
+    try (var files = Files.walk(Path.of("src/main/jte/stock"))) {
+      assertThat(files.filter(Files::isRegularFile).filter(LinkTabCurrentTest::handWritten))
+          .as("화면을 옮기는 큰 탭은 _components/ui/pageTab.jte 를 쓴다")
+          .isEmpty();
+    }
+  }
+
+  private static boolean handWritten(Path path) {
+    try {
+      return Files.readString(path, StandardCharsets.UTF_8).contains("tab tab-lg flex-1");
+    } catch (IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
   }
 }

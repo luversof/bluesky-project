@@ -48,10 +48,7 @@ class MonthlyEtfParallelCallTest {
     assertThat(count(source, catalog)).as("카탈로그를 따로 던진다").isEqualTo(1);
     assertThat(count(source, holdings)).as("원장 보유를 따로 던진다").isEqualTo(1);
 
-    // 점검 탭의 join 은 다른 화면 것이다 - 목록 화면 메서드부터 찾는다.
-    int listPage = source.indexOf("@GetMapping(\"/monthly-etf\")");
-    assertThat(listPage).as("목록 화면 메서드가 없다").isGreaterThan(0);
-    int firstJoin = source.indexOf("StockAsyncSupport.join(", listPage);
+    int firstJoin = source.indexOf("StockAsyncSupport.join(");
     assertThat(firstJoin).as("받는 자리가 없다").isGreaterThan(0);
     assertThat(source.indexOf(catalog)).as("카탈로그를 받기 전에 던진다").isLessThan(firstJoin);
     assertThat(source.indexOf(holdings)).as("원장 보유를 첫 join 전에 던진다").isLessThan(firstJoin);

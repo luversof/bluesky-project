@@ -115,8 +115,6 @@
 	String assumptionsTitle = MessageUtil.getMessage("stock.simulator.section.assumptions.title");
 	String yearlyTitle = MessageUtil.getMessage("stock.simulator.section.yearly.title");
 	String yearlyDescription = MessageUtil.getMessage("stock.simulator.section.yearly.desc");
-	String activeSimulatorTabClass = "tab tab-lg flex-1 font-semibold tab-active !bg-primary !text-primary-content shadow-sm";
-	String inactiveSimulatorTabClass = "tab tab-lg flex-1 text-base-content/60 hover:text-base-content";
 }
 
 @template._layout.stockLayout(
@@ -208,10 +206,10 @@
 			     들렸다. 링크형 탭의 표준 표식인 aria-current="page" 를 단다. --%>
 			<%-- id: 월배당 비교표가 구역만 바꿔 끼울 때 탭 링크(지금 조건을 싣는다)도 함께 바꾼다(hx-select-oob, 2026-10-13). --%>
 			<div class="tabs tabs-scroll tabs-box w-full bg-base-200/70 p-1" id="simulatorTabs">
-				<a href="${simulatorTabHrefSustainability}" aria-current="${sustainabilityTab ? "page" : null}" class="${sustainabilityTab ? activeSimulatorTabClass : inactiveSimulatorTabClass}">${sustainabilityTabLabel}</a>
-				<a href="${simulatorTabHrefRetirement}" aria-current="${retirementTab ? "page" : null}" class="${retirementTab ? activeSimulatorTabClass : inactiveSimulatorTabClass}">${retirementTabLabel}</a>
-				<a href="${simulatorTabHrefMonthlyDividend}" aria-current="${monthlyDividendTab ? "page" : null}" class="${monthlyDividendTab ? activeSimulatorTabClass : inactiveSimulatorTabClass}">${monthlyDividendTabLabel}</a>
-				<a href="${simulatorTabHrefCompound}" aria-current="${compoundTab ? "page" : null}" class="${compoundTab ? activeSimulatorTabClass : inactiveSimulatorTabClass}">${compoundTabLabel}</a>
+				@template._components.ui.pageTab(href = simulatorTabHrefSustainability, label = sustainabilityTabLabel, current = sustainabilityTab)
+				@template._components.ui.pageTab(href = simulatorTabHrefRetirement, label = retirementTabLabel, current = retirementTab)
+				@template._components.ui.pageTab(href = simulatorTabHrefMonthlyDividend, label = monthlyDividendTabLabel, current = monthlyDividendTab)
+				@template._components.ui.pageTab(href = simulatorTabHrefCompound, label = compoundTabLabel, current = compoundTab)
 			</div>
 
 			@if(monthlyDividendTab)

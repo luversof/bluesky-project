@@ -78,11 +78,12 @@ class StockTabLinkUtilTest {
           "simulatorTabHrefMonthlyDividend",
           "simulatorTabHrefCompound"
         }) {
-      assertThat(jte).as(attr + " 를 써야 한다").contains("href=" + q + "${" + attr + "}" + q);
+      assertThat(jte).as(attr + " 를 써야 한다").contains("pageTab(href = " + attr + ",");
     }
     assertThat(jte)
         .as("고정 주소가 남아 있으면 그 탭만 조건을 잃는다")
-        .doesNotContain("href=" + q + "/stock/simulator?tab=");
+        .doesNotContain(
+            "href=" + q + "/stock/simulator?tab=", "href = " + q + "/stock/simulator?tab=");
 
     String controller =
         Files.readString(

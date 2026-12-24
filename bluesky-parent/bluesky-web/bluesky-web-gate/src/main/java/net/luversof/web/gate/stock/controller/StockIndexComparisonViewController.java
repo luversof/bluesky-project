@@ -1,5 +1,6 @@
 package net.luversof.web.gate.stock.controller;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -19,6 +20,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import net.luversof.client.user.util.UserUtil;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
+import net.luversof.web.gate.stock.service.EtfCheckSupport;
 import net.luversof.web.gate.stock.service.IndexComparisonViewSupport;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 import net.luversof.web.gate.stock.util.StockIndexComparisonLabelUtil;
@@ -55,9 +58,12 @@ public class StockIndexComparisonViewController {
       CompletableFuture<Comparison> excludedFuture =
           CompletableFuture.supplyAsync(
               () -> indexComparisonClient.compare(userId, false), stockRemoteCallExecutor);
+      CompletableFuture<List<Item>> stocksFuture = stocksFuture(userId);
       Comparison included = indexComparisonClient.compare(userId, true);
       Comparison excluded = excludedFuture.join();
-      Comparison comparison = withDividends ? included : excluded;
+      Comparison comparison =
+          IndexComparisonViewSupport.withStocks(
+              withDividends ? included : excluded, stocksFuture.join());
       model.addAttribute("comparison", comparison);
       model.addAttribute("otherComparison", withDividends ? excluded : included);
       model.addAttribute("effect", indexComparisonViewSupport.dividendEffect(included, excluded));
@@ -73,15 +79,42 @@ public class StockIndexComparisonViewController {
                 comparison,
                 indexLabel,
                 (kind, count) ->
-                    StockViewSupport.msg(
-                        "stock.indexComparison.trend.market",
-                        StockIndexComparisonLabelUtil.kind(kind),
-                        count)));
+                    IndexComparisonViewSupport.KIND_STOCK.equals(kind)
+                        ? StockViewSupport.msg("stock.indexComparison.trend.stocks", count)
+                        : StockViewSupport.msg(
+                            "stock.indexComparison.trend.market",
+                            StockIndexComparisonLabelUtil.kind(kind),
+                            count)));
       }
     } catch (RuntimeException e) {
       log.warn("index comparison load failed", e);
       model.addAttribute("loadError", true);
     }
     return "stock/indexComparison";
+  }
+
+  /** 내 주식 점검 탭(2026-12-23, 2026-12-24 부터 개별 주식도). 셈의 재료는 옆 탭과 같다 - 두 화면의 수익률이 어긋날 수 없다. */
+  @BlueskyPreAuthorize
+  @GetMapping("/index-comparison/check")
+  public String etfCheckPage(HttpServletRequest request, Model model) {
+    if (StockViewSupport.isNotAuthenticated()) {
+      return StockViewSupport.loginRedirectView(request);
+    }
+    try {
+      UUID userId = UserUtil.getUserId();
+      CompletableFuture<List<Item>> stocksFuture = stocksFuture(userId);
+      Comparison comparison = indexComparisonClient.compare(userId, true);
+      model.addAttribute("comparison", comparison);
+      model.addAttribute("checks", EtfCheckSupport.check(comparison, stocksFuture.join()));
+    } catch (RuntimeException ex) {
+      log.warn("etf check load failed", ex);
+      model.addAttribute("loadError", true);
+    }
+    return "stock/etfCheck";
+  }
+
+  private CompletableFuture<List<Item>> stocksFuture(UUID userId) {
+    return CompletableFuture.supplyAsync(
+        () -> indexComparisonClient.stocks(userId), stockRemoteCallExecutor);
   }
 }

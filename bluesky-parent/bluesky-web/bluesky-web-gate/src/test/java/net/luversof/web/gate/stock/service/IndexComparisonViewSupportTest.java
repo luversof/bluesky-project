@@ -1,6 +1,7 @@
 package net.luversof.web.gate.stock.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -376,6 +377,49 @@ class IndexComparisonViewSupportTest {
 
   private static Item withPeriods(PeriodReturn... periods) {
     return item("견본A", "REIT", List.of(), Arrays.asList(periods));
+  }
+
+  @Test
+  void 개별_주식은_견줄_묶음에_넣고_가진_것만_처음부터_켠다() {
+    var base = comparison("2024-01-02", held("견본 종목", "100", "1200"));
+    var money = base.items().get(0).money();
+    Item mine = stock("견본전자", "20", money);
+    Item top = stock("견본화학", "50", null);
+    Item young = stock("견본신규", null, null);
+    Item marketEtf = item("KODEX 견본", "OTHER", List.of(), List.of(), money);
+
+    Comparison merged =
+        IndexComparisonViewSupport.withStocks(base, List.of(young, mine, marketEtf, top));
+
+    assertThat(merged.markets())
+        .as("수익률이 높은 것부터, 개별 주식만")
+        .extracting(Item::name)
+        .containsExactly("견본화학", "견본전자", "견본신규");
+    assertThat(merged.items()).as("산 돈을 견주는 쪽은 그대로다").isEqualTo(base.items());
+    var trend = support.trendChart(merged, "지수", (kind, count) -> kind + count);
+    assertThat(trend).isNotNull();
+    assertThat((List<?>) trend.data().get("series"))
+        .extracting(
+            row -> ((Map<?, ?>) row).get("label"),
+            row -> ((Map<?, ?>) row).get("off"),
+            row -> ((Map<?, ?>) row).get("group"))
+        .containsExactly(
+            tuple("지수", null, null),
+            tuple("견본 종목", null, null),
+            tuple("견본전자", null, null),
+            tuple("견본화학", true, "STOCK2"),
+            tuple("견본신규", true, "STOCK2"));
+  }
+
+  private static Item stock(String name, String yearReturn, Money money) {
+    return item(
+        name,
+        "STOCK",
+        List.of(),
+        yearReturn == null
+            ? List.of()
+            : List.of(new PeriodReturn(12, new BigDecimal(yearReturn), null, null)),
+        money);
   }
 
   private static Item item(String name, String kind, List<YearReturn> years, Point... points) {

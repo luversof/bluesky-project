@@ -7,7 +7,7 @@
 @import net.luversof.web.gate.stock.util.StockFormatUtil
 @import net.luversof.web.gate.stock.util.StockIndexComparisonLabelUtil
 
-<%-- 내 주식 점검(2026-12-23, 개별 주식은 2026-12-24): 가진 것이 시장과 같은 종류에 견줘 괜찮은지 한 표로. 자세한 비교는 지수 비교 화면. --%>
+<%-- 내 주식 점검(2026-12-23, 개별 주식은 2026-12-24): 가진 것이 시장과 같은 종류에 견줘 괜찮은지 한 표로. 자세한 비교는 옆 탭. --%>
 @param net.luversof.web.gate.view.PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param boolean loadError = false
 @param IndexComparisonClient.Comparison comparison = null
@@ -21,8 +21,8 @@
 	ctx = ctx,
 	contentStock = @`
 		<div class="space-y-6">
-			@template._components.pageHeader(title = MessageUtil.getMessage("stock.page.monthly.etf.title"), description = MessageUtil.getMessage("stock.etf.check.desc") + (comparison == null || comparison.asOf() == null ? "" : " " + StockViewSupport.msg("stock.indexComparison.note", StockViewSupport.unbrokenDate(comparison.asOf()))))
-			@template.stock.fragments.monthlyEtfTabs(current = "check")
+			@template._components.pageHeader(title = MessageUtil.getMessage("stock.indexComparison.title"), description = MessageUtil.getMessage("stock.etf.check.desc") + (comparison == null || comparison.asOf() == null ? "" : " " + StockViewSupport.msg("stock.indexComparison.note", StockViewSupport.unbrokenDate(comparison.asOf()))))
+			@template.stock.fragments.stockCompareTabs(current = "check")
 
 			@if(loadError || comparison == null)
 				@template._components.alert(message = MessageUtil.getMessage("stock.etf.check.loadError"), tone = "warning", cssClass = "")
@@ -89,7 +89,6 @@
 						</tr>
 					@endfor
 				`)
-				<p class="text-sm"><a class="link link-hover" href="/stock/index-comparison">${MessageUtil.getMessage("stock.etf.check.more")}</a></p>
 			@endif
 		</div>
 	`
