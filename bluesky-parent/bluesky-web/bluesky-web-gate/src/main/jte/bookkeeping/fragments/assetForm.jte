@@ -15,7 +15,7 @@
 @param boolean editing
 @param String cancelHref
 
-<%-- 자산 추가 · 수정 폼. 결제일은 신용카드, 연결 계좌는 체크카드가 아니면 API 가 무시한다. 내역이 있는 자산은 통화를 바꿀 수 없다(API 가 거절). --%>
+<%-- 자산 추가 · 수정 폼. 결제일은 신용카드, 연결 계좌는 체크카드가 아니면 API 가 무시하므로 칸도 숨긴다(main.css). 내역이 있는 자산은 통화를 바꿀 수 없다(API 가 거절). --%>
 <%-- 입력칸 id: 한 화면에 폼이 여럿(자산마다 고치기 + 새 자산)이라 action 으로 가른다 --%>
 !{ String idp = "af" + Integer.toHexString(action.hashCode()); }
 <form method="post" action="${action}" class="grid gap-2 sm:grid-cols-3 items-end">
@@ -43,11 +43,11 @@
 		<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.settings.asset.openingBalance")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.openingBalance"), forId = idp + "-openingBalance")</span>
 		@template._components.ui.moneyInput(name = "openingBalance", value = openingBalance, id = idp + "-openingBalance", describedBy = idp + "-openingBalance-tip", decimal = true)
 	</label>
-	<label class="form-control w-full">
+	<label class="form-control w-full" data-bk-payment-day>
 		<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.settings.asset.paymentDay")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.paymentDay"), forId = idp + "-paymentDay")</span>
 		<input id="${idp}-paymentDay" aria-describedby="${idp}-paymentDay-tip" type="number" name="paymentDay" value="${paymentDay == null ? "" : paymentDay.toString()}" min="1" max="31" class="input input-sm input-bordered w-full" />
 	</label>
-	<label class="form-control w-full">
+	<label class="form-control w-full" data-bk-linked-asset>
 		<span class="label-text text-xs mb-1">${BookkeepingView.msg("bookkeeping.settings.asset.linkedAsset")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.linkedAsset"), forId = idp + "-linkedAsset")</span>
 		<select id="${idp}-linkedAsset" aria-describedby="${idp}-linkedAsset-tip" name="linkedAssetId" class="select select-sm select-bordered w-full">
 			<option value="">-</option>

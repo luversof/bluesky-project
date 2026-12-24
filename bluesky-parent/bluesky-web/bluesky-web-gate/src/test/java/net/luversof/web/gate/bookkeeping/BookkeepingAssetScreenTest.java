@@ -135,6 +135,20 @@ class BookkeepingAssetScreenTest {
         .contains("/assets/" + cash.asset().id() + "/move");
   }
 
+  /** 결제일 · 연결 계좌 칸은 그 종류를 고를 때만 보인다 - 폼의 표지와 main.css 의 규칙이 짝이다. */
+  @Test
+  void assetFormFieldsFollowTheKind() throws java.io.IOException {
+    var dir = java.nio.file.Path.of("src/main");
+    var form =
+        java.nio.file.Files.readString(dir.resolve("jte/bookkeeping/fragments/assetForm.jte"));
+    var css = java.nio.file.Files.readString(dir.resolve("resources/static/main.css"));
+    for (var mark : List.of("data-bk-payment-day", "data-bk-linked-asset")) {
+      assertThat(form).contains("w-full\" " + mark + ">");
+      assertThat(css).contains("[" + mark + "]");
+    }
+    assertThat(form).contains("<select name=\"kind\"");
+  }
+
   /** 같은 종류의 자산 조건이 넷 이상이면 칩 하나로 묶고, ✕ 는 그 종류만 푼다. */
   @Test
   void manyAssetsOfOneKindShareOneFilterChip() {
