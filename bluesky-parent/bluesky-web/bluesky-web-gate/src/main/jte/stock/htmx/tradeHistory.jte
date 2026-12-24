@@ -114,12 +114,12 @@ ${historyTitle}
 )
 
 <div class="overflow-x-auto">
-<table class="table data-table w-full table-pin-rows pin-top-nav" aria-label="${historyTitle}">
+<table class="table data-table phone-tight w-full table-pin-rows pin-top-nav" aria-label="${historyTitle}">
 <thead>
 <tr>
 <th scope="col">${dateLabel}</th>
 <th scope="col" class="hidden sm:table-cell">${typeLabel}</th>
-<th scope="col" class="max-sm:min-w-34">${stockLabel}</th>
+<th scope="col" class="max-sm:min-w-30">${stockLabel}</th>
 <th scope="col" class="hidden sm:table-cell">${accountLabel}</th>
 <th scope="col" class="text-right hidden sm:table-cell">${unitPriceLabel}</th>
 <th scope="col" class="text-right hidden sm:table-cell" aria-label="${quantityLabel}"><abbr data-tip="${quantityLabel}" class="no-underline tooltip">${quantityShortLabel}</abbr></th>

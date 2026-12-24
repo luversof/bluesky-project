@@ -130,7 +130,7 @@
 		@endif
 		@if(!result.rows().isEmpty())
 		@template._components.ui.tableCard(
-			title = MessageUtil.getMessage("stock.retirement.result.title"),
+			title = MessageUtil.getMessage("stock.retirement.result.title"), tableClass = "table data-table phone-tight",
 			cssClass = "",
 			intro = @`<p class="mb-2 text-sm text-base-content/60">${MessageUtil.getMessage("stock.retirement.result.assets")} <span class="font-medium text-base-content tabular-nums amount-value">${won.apply(view.totalValue())}</span> · ${MessageUtil.getMessage("stock.retirement.annualSpending")} <span class="font-medium text-base-content tabular-nums amount-value">${won.apply(plan.getAnnualSpending())}</span></p>`,
 			head = @`
