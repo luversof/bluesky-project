@@ -134,3 +134,15 @@ test("고정 첫 열 폭은 rowspan 으로 내려온 칸에서 잰다 - 그 칸 
 		globalThis.getComputedStyle = saved;
 	}
 });
+
+test("[data-scroll-end] 상자는 처음 한 번만 끝까지 민다", () => {
+	const wide = { clientWidth: 300, scrollWidth: 900, scrollLeft: 0, dataset: { scrollEnd: "" } };
+	const fits = { clientWidth: 300, scrollWidth: 300, scrollLeft: 0, dataset: { scrollEnd: "" } };
+	const root = { querySelectorAll: () => [wide, fits] };
+	mod.scrollToEnd(root);
+	assert.equal(wide.scrollLeft, 900);
+	assert.equal(fits.scrollLeft, 0);
+	wide.scrollLeft = 40; // 사용자가 옮긴 뒤 다른 조각이 갱신돼도 그대로
+	mod.scrollToEnd(root);
+	assert.equal(wide.scrollLeft, 40);
+});
