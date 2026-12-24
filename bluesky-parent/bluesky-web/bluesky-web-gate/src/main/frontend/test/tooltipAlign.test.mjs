@@ -12,10 +12,12 @@ const stubEl = () => ({
 	closest: () => null, matches: () => false, appendChild: noop, remove: noop,
 	classList: { contains: () => false, add: noop, remove: noop, toggle: noop }, dataset: {}, style: {}, children: [],
 });
+const documentClicks = [];
+globalThis.Element = class {};
 globalThis.document = Object.assign(stubEl(), {
 	documentElement: Object.assign(stubEl(), { lang: "ko-KR", clientWidth: 375 }), body: stubEl(), head: stubEl(), title: "t",
 	getElementById: () => null, createElement: () => stubEl(), createTextNode: () => ({}), readyState: "complete",
-	addEventListener: noop,
+	addEventListener: (type, fn) => type === "click" && documentClicks.push(fn),
 });
 globalThis.window = globalThis;
 globalThis.MutationObserver = class { observe() {} disconnect() {} };
@@ -154,4 +156,25 @@ test("트리거가 상자 가장자리에 걸치면 걸친 만큼 안쪽으로 �
 	assert.equal(mod.tooltipShift("start", -30, 20, 275), 30);
 	assert.equal(mod.tooltipShift("end", 200, 260, 275), 0);
 	assert.equal(mod.tooltipShift("center", 100, 160, 275), 0);
+});
+
+// 2026-12-25 자산 성장: 숨은 탭의 툴팁은 폭을 못 재 맞춤이 빠졌고, 탭을 열면 마지막 열 말풍선이 페이지를 88px 옆으로 늘렸다.
+test("탭을 누르면 새로 보인 툴팁을 다시 맞춘다", async () => {
+	const classes = new Set();
+	const tooltip = Object.assign(stubEl(), {
+		classList: { contains: (c) => classes.has(c), add: (c) => classes.add(c), remove: noop, toggle: noop },
+		querySelector() { return { parentElement: this, getBoundingClientRect: () => ({ width: 176, height: 40 }) }; },
+		getBoundingClientRect: () => ({ left: 309, right: 335, width: 26, top: 300, bottom: 320 }),
+	});
+	globalThis.document.querySelectorAll = (selector) => (selector === ".tooltip" ? [tooltip] : []);
+	const target = Object.assign(Object.create(globalThis.Element.prototype), stubEl());
+	const click = async (closest) => {
+		target.closest = closest;
+		documentClicks.forEach((fn) => fn({ target, preventDefault: noop }));
+		await new Promise((done) => setTimeout(done, 5));
+	};
+	await click(() => null);
+	assert.equal(classes.size, 0, "아무 데나 누르면 다시 재지 않는다");
+	await click((selector) => (selector.includes('[role="tab"]') && selector.includes("summary") ? target : null));
+	assert.ok(classes.has(mod.TOOLTIP_ALIGN_END));
 });

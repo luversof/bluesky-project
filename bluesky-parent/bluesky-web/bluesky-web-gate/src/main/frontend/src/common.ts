@@ -1602,6 +1602,11 @@ function scheduleTooltipAlign(): void {
 document.addEventListener("DOMContentLoaded", () => alignTooltips());
 document.addEventListener("htmx:afterSettle", () => alignTooltips());
 window.addEventListener("resize", scheduleTooltipAlign);
+// 숨은 탭 · 접힌 칸의 툴팁은 폭을 못 재 맞춤이 빠져 있다. 연 뒤에 맞추지 않으면 마지막 열의 말풍선이 페이지를 옆으로 늘린다(2026-12-25 자산 성장 종목별 기여 88px).
+document.addEventListener("click", (event) => {
+	const target = event.target;
+	if (target instanceof Element && target.closest('[role="tab"], summary, input.toggle, [aria-expanded]')) setTimeout(() => alignTooltips());
+});
 // 열리기 직전에 한 번 더 잰다(표 가로 스크롤·접힘 펼침으로 트리거가 움직인 경우).
 document.addEventListener("pointerenter", (event) => {
 	const target = event.target;
