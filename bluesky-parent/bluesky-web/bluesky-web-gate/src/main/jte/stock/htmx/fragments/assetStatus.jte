@@ -171,7 +171,7 @@
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${evaluationProfitLabel}</div>
-							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-evaluation-profit>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-evaluation-profit data-selection-key>0</div>
 							<div class="text-xs text-base-content/60" data-account-selection-profit-rate>(0.0%)</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
@@ -468,7 +468,7 @@
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${combinedProfitLabel}</div>
-							<div class="mt-1 tabular-nums font-semibold amount-value" data-selection-combined-profit>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-selection-combined-profit data-selection-key>0</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${stockSelectionWeightLabel}</div>

@@ -139,6 +139,85 @@ document.addEventListener("click", (event) => {
 	const el = (event.target as Element | null)?.closest?.("[data-row-select]");
 	pressedRow = el ? { el, top: el.getBoundingClientRect().top } : null;
 }, true);
+
+// 표 아래쪽 줄을 고르면 표 위의 합산 칸이 화면 밖에서 펴져 고른 결과가 보이지 않았다(2026-12-24 매매 내역 종목별 실현 손익).
+// 그동안 "N개 선택 · 핵심 값" 알약을 화면 아래에 띄우고, 누르면 합산 칸으로 간다. 핵심 값은 칸의 [data-selection-key] 다.
+let selectionPill: HTMLButtonElement | null = null;
+let pillPanel: Element | null = null;
+let pillTable: Element | null = null;
+const selectionPanelObservers = new WeakMap<Element, MutationObserver>();
+
+/** 합산 칸이 고정 줄 위로 넘어갔고 고른 표는 아직 보일 때만 알약을 띄운다. */
+function selectionPillNeeded(keyBottom: number, stickyTop: number, table: { top: number; bottom: number } | null, viewHeight: number): boolean {
+	return keyBottom <= stickyTop && (!table || (table.bottom > stickyTop && table.top < viewHeight));
+}
+(globalThis as any).__selectionPillNeeded = selectionPillNeeded;
+
+function placeSelectionPill(): void {
+	const key = pillPanel?.isConnected && pillPanel.classList.contains("is-open") ? pillPanel.querySelector("[data-selection-key]") : null;
+	if (!key) {
+		selectionPill?.remove();
+		return;
+	}
+	const stickyTop = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+	const table = pillTable?.isConnected ? pillTable.getBoundingClientRect() : null;
+	if (!selectionPillNeeded(key.getBoundingClientRect().bottom, stickyTop, table, window.innerHeight)) {
+		selectionPill?.remove();
+		return;
+	}
+	if (!selectionPill) {
+		selectionPill = document.createElement("button");
+		selectionPill.type = "button";
+		selectionPill.className = "btn btn-sm selection-pill";
+		selectionPill.addEventListener("click", () => {
+			const panel = pillPanel;
+			panel?.scrollIntoView({ block: "start" });
+			panel?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+			placeSelectionPill();
+		});
+	}
+	const part = (text: string | null | undefined, cssClass = "") => {
+		const span = document.createElement("span");
+		span.className = cssClass;
+		span.textContent = (text ?? "").trim();
+		return span;
+	};
+	const tone = ["amount-value", "text-profit", "text-loss"].filter((c) => key.classList.contains(c)).join(" ");
+	const arrow = part("↑");
+	arrow.setAttribute("aria-hidden", "true");
+	selectionPill.replaceChildren(
+		part(pillPanel?.querySelector(".badge")?.textContent),
+		part(key.previousElementSibling?.firstChild?.textContent, "font-normal text-base-content/70"),
+		part(key.textContent, "tabular-nums " + tone),
+		arrow,
+	);
+	if (!selectionPill.isConnected) document.body.append(selectionPill);
+}
+
+function watchSelectionPanel(panel: Element, open: boolean): void {
+	selectionPanelObservers.get(panel)?.disconnect();
+	if (open) {
+		const changed = () => {
+			pillPanel = panel;
+			pillTable = (pressedRow?.el ?? document.activeElement)?.closest?.("table") ?? null;
+			placeSelectionPill();
+		};
+		const observer = new MutationObserver(changed);
+		observer.observe(panel, { childList: true, characterData: true, subtree: true });
+		selectionPanelObservers.set(panel, observer);
+		changed();
+	} else if (pillPanel === panel) {
+		pillPanel = null;
+		placeSelectionPill();
+	}
+}
+document.addEventListener("scroll", () => {
+	if (pillPanel) placeSelectionPill();
+}, { passive: true });
+document.addEventListener("htmx:afterSettle", () => {
+	if (pillPanel) placeSelectionPill();
+});
+
 const selectionRevealTimers = new WeakMap<Element, number>();
 new MutationObserver((records) => {
 	for (const r of records) {
@@ -149,7 +228,12 @@ new MutationObserver((records) => {
 		clearTimeout(selectionRevealTimers.get(el));
 		el.classList.remove("is-settled");
 		if (pressedRow) holdInPlace(pressedRow.el, pressedRow.top, SELECTION_REVEAL_MS + 40);
-		if (open) selectionRevealTimers.set(el, window.setTimeout(() => el.classList.toggle("is-settled", el.classList.contains("is-open")), SELECTION_REVEAL_MS));
+		if (!open) watchSelectionPanel(el, false);
+		else selectionRevealTimers.set(el, window.setTimeout(() => {
+			const still = el.classList.contains("is-open");
+			el.classList.toggle("is-settled", still);
+			if (still) watchSelectionPanel(el, true);
+		}, SELECTION_REVEAL_MS));
 	}
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"], attributeOldValue: true, subtree: true });
 

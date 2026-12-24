@@ -351,3 +351,27 @@ test("합산 칸이 펴지며 밀린 만큼 화면을 굴려 누른 줄을 제�
 		[globalThis.requestAnimationFrame, window.scrollBy, Date.now] = saved;
 	}
 });
+
+test("합산 칸이 고정 줄 위로 넘어갔고 고른 표가 보일 때만 알약을 띄운다", () => {
+	const needed = globalThis.__selectionPillNeeded;
+	const table = { top: 50, bottom: 900 };
+	assert.equal(needed(80, 120, table, 800), true);
+	assert.equal(needed(300, 120, table, 800), false, "합산 칸이 보이면 없다");
+	assert.equal(needed(-2000, 120, { top: -1800, bottom: 100 }, 800), false, "표를 지나갔으면 없다");
+	assert.equal(needed(80, 120, null, 800), true);
+});
+
+test("선택 합산 칸마다 알약에 실을 핵심 값이 하나 있다", async () => {
+	const { readdirSync, readFileSync } = await import("node:fs");
+	const root = new URL("../../jte/", import.meta.url);
+	let panels = 0;
+	for (const file of readdirSync(root, { recursive: true })) {
+		if (!String(file).endsWith(".jte")) continue;
+		const source = readFileSync(new URL(String(file).replaceAll("\\", "/"), root), "utf8");
+		const count = source.split(/\sdata-count-template="/).length - 1;
+		if (!count || !source.includes('class="selection-reveal')) continue;
+		assert.equal(source.split(" data-selection-key>").length - 1, count, String(file));
+		panels += count;
+	}
+	assert.ok(panels >= 7, `합산 칸 ${panels}`);
+});

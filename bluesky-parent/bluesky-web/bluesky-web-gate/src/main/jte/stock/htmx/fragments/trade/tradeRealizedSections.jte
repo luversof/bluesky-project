@@ -89,7 +89,7 @@
 				</div>
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${realizedProfitLabel}</div>
-					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-net>0</div>
+					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-net data-selection-key>0</div>
 				</div>
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${returnRateLabel}</div>
@@ -186,7 +186,7 @@
 				</div>
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${realizedProfitLabel}</div>
-					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-net>0</div>
+					<div class="mt-1 tabular-nums font-semibold amount-value" data-trade-realized-sel-net data-selection-key>0</div>
 				</div>
 				<div class="rounded-box bg-base-100/80 px-3 py-2">
 					<div class="text-xs text-base-content/60">${returnRateLabel}</div>

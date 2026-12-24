@@ -217,7 +217,7 @@
 					</div>
 					<div class="rounded-box bg-base-100/80 px-3 py-2">
 						<div class="text-xs text-base-content/60">${selectionDeltaLabel}</div>
-						<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-change-selection-delta>0</div>
+						<div class="mt-1 tabular-nums font-semibold amount-value" data-dividend-change-selection-delta data-selection-key>0</div>
 					</div>
 				</div>
 			</div>

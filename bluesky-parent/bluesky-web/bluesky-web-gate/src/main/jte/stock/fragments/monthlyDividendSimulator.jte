@@ -518,7 +518,7 @@
 										<div class="mt-3 space-y-3">
 											<div>
 												<div class="text-2xs text-base-content/60">${totalLatestMonthlyDividendLabel}</div>
-												<div class="mt-1 tabular-nums font-semibold amount-value" data-monthly-selection-latest>₩0</div>
+												<div class="mt-1 tabular-nums font-semibold amount-value" data-monthly-selection-latest data-selection-key>₩0</div>
 													<div class="mt-0.5 flex flex-wrap gap-x-2 text-2xs text-base-content/60"><span>${payoutWindowMidMonthLabel} <span class="tabular-nums amount-value" data-monthly-selection-latest-mid>₩0</span></span><span>${payoutWindowMonthEndLabel} <span class="tabular-nums amount-value" data-monthly-selection-latest-end>₩0</span></span></div>
 											</div>
 											<div>
