@@ -1794,7 +1794,9 @@ public class StockDividendHtmxController extends StockBaseHtmxController {
           yieldOnMarketPct,
           dividendCount,
           lastDividendDate,
-          dailyPrincipalCostSum.signum() > 0 ? dailyPrincipalCostSum : null,
+          dailyPrincipalCostSum.signum() > 0
+              ? StockYieldUtil.daySumOfAtLeastMonth(dailyPrincipalCostSum, periodDayCount)
+              : null,
           heldDayCount(),
           heldAverageDailyPrincipalCost(),
           annualizedYieldPct(),
@@ -1821,7 +1823,8 @@ public class StockDividendHtmxController extends StockBaseHtmxController {
     /** 세후 배당 x 365 / (날마다 들고 있던 원금의 합). 분자는 다른 수익률과 같이 기준일 원금이 있는 배당만이다. */
     BigDecimal annualizedYieldPct() {
       return StockYieldUtil.annualizedPctOnHeldDays(
-          netAmountWithPrincipalCost, dailyPrincipalCostSum);
+          netAmountWithPrincipalCost,
+          StockYieldUtil.daySumOfAtLeastMonth(dailyPrincipalCostSum, periodDayCount));
     }
 
     void acceptHeldDays(BitSet positionHeldDays) {

@@ -317,6 +317,7 @@
 		ttmStartDate = ttmStartDate,
 		ttmEndDate = ttmEndDate,
 		periodDayCount = periodDayCount,
+		wholePeriod = startLocal == null,
 		periodStartPrincipal = periodStartPrincipal,
 		periodEndPrincipal = periodEndPrincipal,
 		periodPrincipalDelta = periodPrincipalDelta,

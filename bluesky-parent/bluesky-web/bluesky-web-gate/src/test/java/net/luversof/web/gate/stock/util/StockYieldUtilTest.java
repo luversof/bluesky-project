@@ -36,6 +36,22 @@ class StockYieldUtilTest {
         .isEqualByComparingTo("8.02");
   }
 
+  /** 1 월 5 일에 본 "올해" 를 5 일로 늘리면 73 배가 된다 - 한 달이 안 되는 기간은 한 달(12 배)로 센다. */
+  @Test
+  void 한_달이_안_되는_기간은_한_달로_센다() {
+    BigDecimal onePercent = new BigDecimal("1.00");
+    assertThat(StockYieldUtil.annualizedPct(onePercent, 5)).isEqualByComparingTo("12.00");
+    assertThat(StockYieldUtil.annualizedPct(onePercent, 30)).isEqualByComparingTo("12.00");
+    assertThat(StockYieldUtil.annualizedPct(onePercent, 31)).isEqualByComparingTo("11.77");
+
+    // 원금 1,000 을 5 일 들고 배당 10 = 1%: 행도 합계도 같은 12% 여야 한다.
+    BigDecimal daySum = StockYieldUtil.daySumOfAtLeastMonth(new BigDecimal("5000"), 5);
+    assertThat(StockYieldUtil.annualizedPctOnHeldDays(BigDecimal.TEN, daySum).doubleValue())
+        .isCloseTo(12.0, org.assertj.core.data.Offset.offset(0.001));
+    assertThat(StockYieldUtil.daySumOfAtLeastMonth(new BigDecimal("31000"), 31))
+        .isEqualByComparingTo("31000");
+  }
+
   @Test
   void 음수도_같은_규칙이다() {
     assertThat(StockYieldUtil.annualizedPct(new BigDecimal("-3.00"), 730))
