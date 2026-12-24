@@ -49,6 +49,10 @@
 												<span class="block truncate max-sm:text-[0.65rem] text-base-content/70 amount-value" title="${expense}"><span class="sm:hidden">-${BookkeepingView.shortAmount(t.expense())}</span><span class="hidden sm:inline">${expense}</span></span>
 											@endif
 										@endfor
+										!{ int planned = page.dueOn(cell.date()).size(); }
+										@if(planned > 0)
+											<span class="block truncate max-sm:text-[0.65rem] text-base-content/60">${BookkeepingView.msg("bookkeeping.calendar.planned", planned)}</span>
+										@endif
 									</a>
 								</td>
 							@endif
