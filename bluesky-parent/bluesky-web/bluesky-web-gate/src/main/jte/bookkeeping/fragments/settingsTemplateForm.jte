@@ -32,11 +32,11 @@
 			<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.amount")}</span>
 			@template._components.ui.moneyInput(name = "amount", value = BookkeepingView.plainAmount(amount), decimal = true, required = recurring)
 		</label>
-		@template.bookkeeping.fragments.entryTargetFields(type = type, assets = page.assets(), categories = page.categories(), baseCurrency = page.book().baseCurrency(), assetId = assetId, toAssetId = toAssetId, toAmount = BookkeepingView.plainAmount(toAmount), categoryId = categoryId, required = recurring)
 		<label class="form-control">
 			<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.content")}</span>
 			<input type="text" name="content" value="${content}" maxlength="200" class="input input-bordered input-sm w-full" />
 		</label>
+		@template.bookkeeping.fragments.entryTargetFields(type = type, assets = page.assets(), categories = page.categories(), baseCurrency = page.book().baseCurrency(), assetId = assetId, toAssetId = toAssetId, toAmount = BookkeepingView.plainAmount(toAmount), categoryId = categoryId, required = recurring)
 		<label class="form-control">
 			<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.memo")}</span>
 			<textarea name="memo" maxlength="1000" rows="2" class="textarea textarea-bordered w-full">${memo}</textarea>
