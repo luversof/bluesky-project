@@ -54,6 +54,8 @@ public final class EtfCheckSupport {
    * @param quarter 3 개월 수익률과 같은 기간의 지수
    * @param peerCount 같은 종류에서 12 개월 수익률을 아는 종목 수(자신 포함)
    * @param best 같은 종류의 1 위. 자신이거나 견줄 수 없으면 null
+   * @param quarterRank 같은 종류의 3 개월 수익률 순위. 12 개월 순위와 다르면 요즘 앞뒤가 바뀐 것이다. 모르면 0
+   * @param quarterPeerCount 같은 종류에서 3 개월 수익률을 아는 종목 수(자신 포함)
    */
   public record EtfCheck(
       Item item,
@@ -66,7 +68,9 @@ public final class EtfCheckSupport {
       Standing market,
       Standing peers,
       List<Reason> reasons,
-      Verdict verdict) {
+      Verdict verdict,
+      int quarterRank,
+      int quarterPeerCount) {
 
     /** 산 날마다 같은 금액으로 코스피200을 샀을 때보다 더 번 금액. 가지지 않았거나 지수 시세보다 먼저 샀으면 null. */
     public BigDecimal sinceBuy() {
@@ -140,6 +144,14 @@ public final class EtfCheckSupport {
             .filter(peer -> Objects.equals(peer.kind(), item.kind()) && yearReturn(peer) != null)
             .sorted(Comparator.comparing(EtfCheckSupport::yearReturn).reversed())
             .toList();
+    PeriodReturn quarter = period(item, QUARTER);
+    List<BigDecimal> quarterGroup =
+        all.stream()
+            .filter(peer -> Objects.equals(peer.kind(), item.kind()))
+            .map(peer -> period(peer, QUARTER))
+            .filter(Objects::nonNull)
+            .map(PeriodReturn::returnPct)
+            .toList();
 
     int rank = 0;
     Item best = null;
@@ -147,7 +159,7 @@ public final class EtfCheckSupport {
     Standing peers = Standing.UNKNOWN;
     List<Reason> reasons = new ArrayList<>();
     if (mine != null) {
-      int ahead = (int) group.stream().filter(peer -> yearReturn(peer).compareTo(mine) > 0).count();
+      int ahead = rank(mine, group.stream().map(EtfCheckSupport::yearReturn).toList()) - 1;
       long behind = group.stream().filter(peer -> yearReturn(peer).compareTo(mine) < 0).count();
       rank = ahead + 1;
       best = ahead > 0 ? group.get(0) : null;
@@ -169,7 +181,7 @@ public final class EtfCheckSupport {
     return new EtfCheck(
         item,
         year,
-        period(item, QUARTER),
+        quarter,
         rank,
         group.size(),
         best,
@@ -177,7 +189,14 @@ public final class EtfCheckSupport {
         market,
         peers,
         List.copyOf(reasons),
-        verdict(market, peers));
+        verdict(market, peers),
+        quarter == null ? 0 : rank(quarter.returnPct(), quarterGroup),
+        quarterGroup.size());
+  }
+
+  /** 1 위부터. 값이 같으면 같은 순위다. */
+  private static int rank(BigDecimal mine, List<BigDecimal> group) {
+    return (int) group.stream().filter(value -> value.compareTo(mine) > 0).count() + 1;
   }
 
   private static Verdict verdict(Standing market, Standing peers) {

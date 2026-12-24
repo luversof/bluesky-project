@@ -35,7 +35,7 @@
 			@if(check.rank() > 0)
 				<div class="flex flex-wrap gap-x-1.5">
 					<dt class="text-base-content/60">${MessageUtil.getMessage("stock.etf.check.rank")}</dt>
-					<dd>${StockViewSupport.msg("stock.etf.check.rank.value", check.peerCount(), check.rank())}@if(check.best() != null) <span class="text-base-content/60">(@template.stock.fragments.etfCheckBest(check = check))</span>@endif</dd>
+					<dd>${StockViewSupport.msg("stock.etf.check.rank.value", check.peerCount(), check.rank())}@if(check.best() != null) <span class="text-base-content/60">(@template.stock.fragments.etfCheckBest(check = check))</span>@endif@if(check.quarterRank() > 0) <span class="text-base-content/60" data-quarter-rank>· ${StockViewSupport.msg("stock.etf.check.rank.quarter", check.quarterPeerCount(), check.quarterRank())}</span>@endif</dd>
 				</div>
 			@endif
 		</dl>
