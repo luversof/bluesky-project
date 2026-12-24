@@ -49,7 +49,7 @@ class NumberStaysWholeTest {
 
     assertThat(css)
         .as(
-            "대시보드 1280px 안내 문장이 \"2,343,989 / 원\" 으로 갈렸다 - keep-all 로 빈칸에서 바꾸고, 모자라면 anywhere 가 받는다")
+            "대시보드 1280px 안내 문장이 \"1,234,567 / 원\" 으로 갈렸다 - keep-all 로 빈칸에서 바꾸고, 모자라면 anywhere 가 받는다")
         .contains(squash(".amount-value { overflow-wrap: anywhere; word-break: keep-all; }"));
   }
 

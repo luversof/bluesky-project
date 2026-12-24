@@ -26,7 +26,7 @@ class DividendCalendarTaxableTest {
 
   /** 원 미만이 남는 값들 - 각각 반올림한 합과, 원값 합을 한 번 반올림한 값이 다르다. */
   private static final List<String> TAXABLE =
-      List.of("10470.6", "50693.5", "2070.7", "61007.6", "100923.6");
+      List.of("10000.6", "50000.5", "2000.7", "60000.6", "100000.6");
 
   private static DividendCalendarView.Entry entry(String name, String taxable) {
     BigDecimal value = new BigDecimal(taxable);

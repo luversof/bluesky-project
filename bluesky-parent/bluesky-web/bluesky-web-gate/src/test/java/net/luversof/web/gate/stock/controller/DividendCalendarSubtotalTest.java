@@ -106,10 +106,10 @@ class DividendCalendarSubtotalTest {
   void 보이는_값을_더하면_칸_합계와_같다() {
     List<DividendCalendarView.Entry> entries =
         List.of(
-            entry("가", "581692.6"),
-            entry("나", "257894.5"),
-            entry("다", "82848.7"),
-            entry("라", "29633.6"));
+            entry("가", "500000.6"),
+            entry("나", "200000.5"),
+            entry("다", "80000.7"),
+            entry("라", "20000.6"));
 
     String html = render(entries);
 
@@ -150,15 +150,15 @@ class DividendCalendarSubtotalTest {
   void 버림과_반올림은_실제로_다르다() {
     List<BigDecimal> amounts =
         List.of(
-            new BigDecimal("581692.6"),
-            new BigDecimal("257894.5"),
-            new BigDecimal("82848.7"),
-            new BigDecimal("29633.6"));
+            new BigDecimal("500000.6"),
+            new BigDecimal("200000.5"),
+            new BigDecimal("80000.7"),
+            new BigDecimal("20000.6"));
 
     long truncated = amounts.stream().mapToLong(BigDecimal::longValue).sum();
     long rounded = amounts.stream().mapToLong(StockFormatUtil::displayWon).sum();
 
-    assertThat(truncated).isEqualTo(952_067L);
-    assertThat(rounded).isEqualTo(952_071L);
+    assertThat(truncated).isEqualTo(800_000L);
+    assertThat(rounded).isEqualTo(800_004L);
   }
 }

@@ -22,23 +22,23 @@ class PeriodSummaryDeserializationTest {
       {
         "openingValue": 1000000000,
         "closingValue": 1500000000,
-        "growthRatePct": -12.632402,
+        "growthRatePct": -12.5,
         "timeWeightedReturnPct": -13.25571463390588,
         "periodProfit": -200000000,
         "principalDelta": 5000000,
         "unrealizedStart": 100000000,
         "unrealizedEnd": 900000000,
-        "unrealizedEndPct": 144.75,
+        "unrealizedEndPct": 140.0,
         "recoveredAmount": 0,
         "netNewProfit": -200000000,
-        "maxDrawdownPct": -39.80114743091786,
+        "maxDrawdownPct": -40.125,
         "maxDrawdownPeakDate": "2026-06-18",
         "maxDrawdownTroughDate": "2026-07-30",
-        "currentDrawdownPct": -26.8,
-        "periodProfitRatePct": -13.14895,
+        "currentDrawdownPct": -25.5,
+        "periodProfitRatePct": -13.25,
         "peakValue": 2000000000,
         "peakValueDate": "2026-06-18",
-        "troughValue": 1272702805,
+        "troughValue": 1270000000,
         "troughValueDate": "2026-05-28"
       }
       """;
@@ -50,13 +50,13 @@ class PeriodSummaryDeserializationTest {
     TradeProfitTimeSeriesSummary summary =
         mapper.readValue(JSON, TradeProfitTimeSeriesSummary.class);
 
-    assertThat(summary.growthRatePct()).as("예전부터 있던 값").isEqualTo(-12.632402d);
+    assertThat(summary.growthRatePct()).as("예전부터 있던 값").isEqualTo(-12.5d);
     assertThat(summary.periodProfitRatePct())
         .as("기간 손익률을 못 읽으면 화면이 '계산 불가' 를 그린다 - api 가 못 낸 것과 구분되지 않는다")
-        .isEqualTo(-13.14895d);
+        .isEqualTo(-13.25d);
     assertThat(summary.peakValue()).isEqualByComparingTo("2000000000");
     assertThat(summary.peakValueDate()).hasToString("2026-06-18");
-    assertThat(summary.troughValue()).isEqualByComparingTo("1272702805");
+    assertThat(summary.troughValue()).isEqualByComparingTo("1270000000");
     assertThat(summary.troughValueDate()).hasToString("2026-05-28");
   }
 }

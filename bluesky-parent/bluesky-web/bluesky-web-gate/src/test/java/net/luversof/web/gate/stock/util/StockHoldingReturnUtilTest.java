@@ -145,7 +145,7 @@ class StockHoldingReturnUtilTest {
   void 오래_보유한_종목에서_단순_환산과_갈린다() {
     assertThat(
             StockHoldingReturnUtil.annualizedPct(
-                List.of(flow("2020-03-04", "-362525078.705")), TODAY, bd("1482568282.000")))
+                List.of(flow("2020-03-04", "-100000000")), TODAY, bd("409000000")))
         .isEqualByComparingTo(bd("24.1"));
     assertThat(StockYieldUtil.annualizedPct(bd("308.96"), 2385L))
         .as("단순 환산은 같은 자료로 47.28% 다 - 두 식을 바꿔 쓰면 안 된다")

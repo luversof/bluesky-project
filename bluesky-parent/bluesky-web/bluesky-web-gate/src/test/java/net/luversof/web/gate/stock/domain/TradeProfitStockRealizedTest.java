@@ -23,8 +23,8 @@ class TradeProfitStockRealizedTest {
     return TradeProfit.ofStockRealized(
         STOCK_ITEM_ID,
         "삼성전자",
-        5043,
-        1598,
+        5000,
+        1500,
         new BigDecimal("400000000"),
         new BigDecimal("200000000"),
         new BigDecimal("1000000000"),
@@ -62,8 +62,8 @@ class TradeProfitStockRealizedTest {
   void 보유_수량과_매도_수량은_그대로_실린다() {
     TradeProfit row = stockRealized("120000000", "119990000");
 
-    assertThat(row.holdingQuantity()).isEqualTo(5043);
-    assertThat(row.totalSellQuantity()).isEqualTo(1598);
+    assertThat(row.holdingQuantity()).isEqualTo(5000);
+    assertThat(row.totalSellQuantity()).isEqualTo(1500);
     assertThat(row.totalSellAmount()).isEqualByComparingTo("200000000");
     assertThat(row.totalSellProceeds()).isEqualByComparingTo("199500000");
   }

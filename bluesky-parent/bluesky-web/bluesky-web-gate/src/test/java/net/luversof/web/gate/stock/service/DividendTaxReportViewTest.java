@@ -70,6 +70,7 @@ class DividendTaxReportViewTest {
         FinancialIncomeThresholdView.THRESHOLD,
         90,
         BigDecimal.ZERO,
+        0,
         33,
         BigDecimal.ZERO,
         0,

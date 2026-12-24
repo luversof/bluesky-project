@@ -207,9 +207,9 @@ public class MonthlyDividendCalculator {
             .map(StockAmountUtil::nz)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     // 연 값은 <b>화면에 적히는 월 값</b>의 12 배여야 한다 - 실측 2026-09-11: 시뮬레이터는 원 단위로 자르기 전의
-    // 합계에 12 를 곱해 36,009,049 를 냈는데, 화면의 월 값(3,000,754)에 12 를 곱하면 36,009,048 이다.
+    // 합계에 12 를 곱해 36,000,001 를 냈는데, 화면의 월 값(3,000,000)에 12 를 곱하면 36,000,000 이다.
     // 배당 캘린더는 같은 자료로 ...048 을 적고 있어 두 화면이 1 원 달랐고, 시뮬레이터 안에서도 월x12 가 연과 안 맞았다
-    // (과세표준은 200,539 x 12 = 2,406,468 인데 2,406,466 이었다).
+    // (과세표준은 200,000 x 12 = 2,400,000 인데 2,399,998 이었다).
     BigDecimal displayedMonthlyDividend =
         BigDecimal.valueOf(StockFormatUtil.displayWon(totalExpectedMonthlyDividend));
     BigDecimal totalExpectedAnnualDividend =

@@ -67,24 +67,24 @@ class YearlyCostSummaryRenderTest {
     return List.of(
         new YearlyCostSummary(
             2026,
-            bd("20933"),
-            bd("616963"),
-            bd("131261409"),
-            bd("26164415"),
+            bd("21000"),
+            bd("610000"),
+            bd("130000000"),
+            bd("26000000"),
             // 과세금액은 세전보다 훨씬 작다 - 계좌별 분리과세 혜택 뒤 남은 몫이다.
-            bd("9172513"),
-            bd("1412730"),
-            bd("24751685"),
+            bd("9000000"),
+            bd("1400000"),
+            bd("24600000"),
             7L),
         new YearlyCostSummary(
             2024,
-            bd("3007"),
+            bd("3000"),
             BigDecimal.ZERO,
             BigDecimal.ZERO,
-            bd("11219044"),
-            bd("10578571"),
-            bd("1629100"),
-            bd("9589944"),
+            bd("11000000"),
+            bd("10500000"),
+            bd("1600000"),
+            bd("9400000"),
             0L));
   }
 
@@ -96,12 +96,12 @@ class YearlyCostSummaryRenderTest {
         .as("합계를 내는 화면이 없어 매매·배당 내역을 열어 눈으로 더해야 했다")
         .contains(MessageUtil.getMessage("stock.asset.growth.cost.title"))
         .contains("2026")
-        .contains("20,933")
-        .contains("616,963")
-        .contains("26,164,415")
-        .contains("9,172,513")
-        .contains("1,412,730")
-        .contains("24,751,685");
+        .contains("21,000")
+        .contains("610,000")
+        .contains("26,000,000")
+        .contains("9,000,000")
+        .contains("1,400,000")
+        .contains("24,600,000");
   }
 
   /** 실현손익은 부호가 뜻을 바꾸므로 부호를 붙인다. 수수료·세금은 나간 돈이라 금액만 적는다. */
@@ -109,11 +109,11 @@ class YearlyCostSummaryRenderTest {
   void 실현손익에만_부호를_붙인다() {
     String html = render(rows());
 
-    assertThat(html).contains("+&#8361;131,261,409");
+    assertThat(html).contains("+&#8361;130,000,000");
     assertThat(html)
         .as("나간 돈에 + 를 붙이면 번 돈처럼 읽힌다")
-        .doesNotContain("+&#8361;20,933")
-        .doesNotContain("+&#8361;616,963");
+        .doesNotContain("+&#8361;21,000")
+        .doesNotContain("+&#8361;610,000");
   }
 
   /** 실현손익이 0 인 해는 빈 자리로 둔다. 0 원과 '그 해엔 판 게 없다' 는 다르게 읽힌다. */
@@ -123,7 +123,7 @@ class YearlyCostSummaryRenderTest {
 
     int year2024 = html.indexOf("2024");
     assertThat(year2024).as("2024 줄을 찾지 못했다").isGreaterThan(0);
-    assertThat(html.substring(year2024)).contains("11,219,044");
+    assertThat(html.substring(year2024)).contains("11,000,000");
   }
 
   /**
@@ -139,8 +139,8 @@ class YearlyCostSummaryRenderTest {
     assertThat(html)
         .as("세전만 있으면 실제 과세대상이 얼마인지 알 수 없다")
         .contains(MessageUtil.getMessage("stock.asset.growth.cost.col.dividend.taxable"))
-        .contains("9,172,513")
-        .contains("10,578,571");
+        .contains("9,000,000")
+        .contains("10,500,000");
   }
 
   /** 어느 날짜 기준으로 해를 갈랐는지 밝힌다. 밝히지 않으면 배당을 기준일로 넣었는지 알 수 없다. */
@@ -221,17 +221,17 @@ class YearlyCostSummaryRenderTest {
 
     String foot = html.substring(html.indexOf("data-yearly-cost-total"));
     assertThat(foot)
-        .as("수수료 20,933 + 3,007 = 23,940 / 거래세 616,963 + 0 = 616,963")
-        .contains("23,940")
-        .contains("616,963")
-        .as("배당 세전 26,164,415 + 11,219,044 = 37,383,459")
-        .contains("37,383,459")
-        .as("과세금액 9,172,513 + 10,578,571 = 19,751,084")
-        .contains("19,751,084")
-        .as("배당소득세 1,412,730 + 1,629,100 = 3,041,830")
-        .contains("3,041,830")
-        .as("배당 세후 24,751,685 + 9,589,944 = 34,341,629")
-        .contains("34,341,629");
+        .as("수수료 21,000 + 3,000 = 24,000 / 거래세 610,000 + 0 = 610,000")
+        .contains("24,000")
+        .contains("610,000")
+        .as("배당 세전 26,000,000 + 11,000,000 = 37,000,000")
+        .contains("37,000,000")
+        .as("과세금액 9,000,000 + 10,500,000 = 19,500,000")
+        .contains("19,500,000")
+        .as("배당소득세 1,400,000 + 1,600,000 = 3,000,000")
+        .contains("3,000,000")
+        .as("배당 세후 24,600,000 + 9,400,000 = 34,000,000")
+        .contains("34,000,000");
   }
 
   /** 합계 줄도 줄과 같은 규칙을 쓴다 - 실현손익에만 부호를 붙이고, 나간 돈에는 붙이지 않는다. */
@@ -239,11 +239,11 @@ class YearlyCostSummaryRenderTest {
   void 합계_줄도_실현손익에만_부호를_붙인다() {
     String foot = render(rows()).substring(render(rows()).indexOf("data-yearly-cost-total"));
 
-    assertThat(foot).contains("+&#8361;131,261,409");
+    assertThat(foot).contains("+&#8361;130,000,000");
     assertThat(foot)
         .as("나간 돈에 + 를 붙이면 번 돈처럼 읽힌다")
-        .doesNotContain("+&#8361;23,940")
-        .doesNotContain("+&#8361;3,041,830");
+        .doesNotContain("+&#8361;24,000")
+        .doesNotContain("+&#8361;3,000,000");
   }
 
   /**
@@ -278,7 +278,7 @@ class YearlyCostSummaryRenderTest {
                     2018,
                     BigDecimal.ZERO,
                     BigDecimal.ZERO,
-                    bd("-661700"),
+                    bd("-700000"),
                     BigDecimal.ZERO,
                     BigDecimal.ZERO,
                     BigDecimal.ZERO,
@@ -291,7 +291,7 @@ class YearlyCostSummaryRenderTest {
     String row2018 = html.substring(year2018, html.indexOf("</tr>", year2018));
 
     assertThat(row2018).as("매매도 배당도 없던 해가 ₩0 으로 도배된다").doesNotContain("&#8361;0<");
-    assertThat(row2018).as("부호가 뜻을 바꾸는 실현손익은 그대로 적는다").contains("-&#8361;661,700");
+    assertThat(row2018).as("부호가 뜻을 바꾸는 실현손익은 그대로 적는다").contains("-&#8361;700,000");
   }
 
   /**
@@ -307,13 +307,13 @@ class YearlyCostSummaryRenderTest {
             List.of(
                 new YearlyCostSummary(
                     2024,
-                    bd("3007"),
+                    bd("3000"),
                     BigDecimal.ZERO,
                     BigDecimal.ZERO,
-                    bd("11219044"),
-                    bd("10578571"),
-                    bd("1629100"),
-                    bd("9589944"),
+                    bd("11000000"),
+                    bd("10500000"),
+                    bd("1600000"),
+                    bd("9400000"),
                     0L)));
     assertThat(noSale).as("매도 0 건인 해").contains("그 해엔 판 적이 없습니다");
     assertThat(noSale).as("마우스에도 닿아야 한다").contains("data-tip=" + Q + "그 해엔 판 적이 없습니다" + Q);
@@ -326,13 +326,13 @@ class YearlyCostSummaryRenderTest {
             List.of(
                 new YearlyCostSummary(
                     2024,
-                    bd("3007"),
+                    bd("3000"),
                     bd("500"),
                     BigDecimal.ZERO,
-                    bd("11219044"),
-                    bd("10578571"),
-                    bd("1629100"),
-                    bd("9589944"),
+                    bd("11000000"),
+                    bd("10500000"),
+                    bd("1600000"),
+                    bd("9400000"),
                     2L)));
     assertThat(soldForZero).as("팔았는데 0 원인 해").contains("0원");
     assertThat(soldForZero).as("팔았는데 판 적 없다고 하면 안 된다").doesNotContain("그 해엔 판 적이 없습니다");

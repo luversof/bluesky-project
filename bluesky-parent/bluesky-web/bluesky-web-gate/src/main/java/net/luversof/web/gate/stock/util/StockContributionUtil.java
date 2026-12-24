@@ -184,8 +184,7 @@ public final class StockContributionUtil {
    * <ul>
    *   <li>기초 = {@code startDate} 당일의 스냅샷 (start=06-09 &rarr; 06-09 종가 기준 N)
    *   <li>기말 = {@code endDate} <b>직전 순간</b>의 날짜. endDate 는 배타적이라 자정이면 하루 전이다 (end=06-10T00:00
-   *       &rarr; 06-09 의 1,261,330,159, 06-10 의 N 가 아니다). 자정이 아니면 그날이다 (end=06-09T12:00 &rarr;
-   *       06-09).
+   *       &rarr; 06-09 의 N, 06-10 의 N 가 아니다). 자정이 아니면 그날이다 (end=06-09T12:00 &rarr; 06-09).
    *   <li>endDate 가 없으면 오늘 &mdash; 요약의 기말도 현재 시점이다.
    * </ul>
    *

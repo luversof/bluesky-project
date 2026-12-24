@@ -1250,7 +1250,7 @@ public class TradeProfitService {
     TradeProfitTimeSeriesPoint firstPoint = null;
     TradeProfitTimeSeriesPoint lastPoint = null;
     // 이력 맨 앞부터면 첫 점 앞은 아무것도 없던 날이다 - 그 날을 0 으로 두어야 첫 매수일 손익도 센다. 실측 2026-10-02 한 종목: 종목 하나의
-    // 시계열은 매수일(공모주 135,000 x 2, 상장일 종가 평가 516,000)이 첫 점이라 그 날이 빠져 -33.3%(실제 +27.8%).
+    // 시계열은 매수일(공모주 2 주)이 첫 점이라 그 날이 빠져 -33.3%(실제 +27.8%).
     TradeProfitTimeSeriesPoint previousPoint = zeroOpening ? ZERO_POINT : null;
     // TWR(시간가중수익률): 일별로 입출금(원금 변동)을 제거한 수익률을 곱해 누적한다.
     // 평가액 성장률은 입금까지 성과로 잡히므로, 순수 운용 성과는 이 값으로 본다.

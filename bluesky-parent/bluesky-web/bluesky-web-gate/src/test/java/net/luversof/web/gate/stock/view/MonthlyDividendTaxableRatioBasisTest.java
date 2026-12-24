@@ -98,15 +98,15 @@ class MonthlyDividendTaxableRatioBasisTest {
         Instant.parse("2026-08-04T00:00:00Z"));
   }
 
-  /** 2026-09-17 원장에서 옮긴 금액(계좌 이름만 바꿨다). */
+  /** 원장과 같은 모양의 지어낸 금액. */
   private static List<DividendResponse> ledger() {
     return List.of(
-        dividend(ISA, PLUS, "37317", "0"),
-        dividend(PENSION, PLUS, "6951", "0"),
-        dividend(ISA, REIT, "3474042", "0"),
-        dividend(PENSION, REIT, "688809", "0"),
-        dividend(BROKERAGE, REIT, "765435", "765435"),
-        dividend(BROKERAGE, RISE, "9167582", "392908"),
+        dividend(ISA, PLUS, "37000", "0"),
+        dividend(PENSION, PLUS, "7000", "0"),
+        dividend(ISA, REIT, "3400000", "0"),
+        dividend(PENSION, REIT, "680000", "0"),
+        dividend(BROKERAGE, REIT, "760000", "760000"),
+        dividend(BROKERAGE, RISE, "9100000", "390000"),
         dividend(BROKERAGE, null, "1000", "1000"));
   }
 

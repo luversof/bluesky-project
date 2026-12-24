@@ -48,27 +48,27 @@ class ItemDetailHoldingReturnTest {
 
   private static final LocalDate TODAY = LocalDate.parse("2026-09-17");
 
-  /** 2026-09-17 한 종목 실측값('전체' 기간). */
-  private static final BigDecimal EVALUATION_AMOUNT = new BigDecimal("1278400500");
+  /** 지어낸 값('전체' 기간). */
+  private static final BigDecimal EVALUATION_AMOUNT = new BigDecimal("300000000");
 
-  private static final BigDecimal EVALUATION_PROFIT = new BigDecimal("915875421");
+  private static final BigDecimal EVALUATION_PROFIT = new BigDecimal("200000000");
 
-  private static final BigDecimal REALIZED = new BigDecimal("138569333");
+  private static final BigDecimal REALIZED = new BigDecimal("38000000");
 
-  private static final BigDecimal DIVIDEND = new BigDecimal("35340449");
+  private static final BigDecimal DIVIDEND = new BigDecimal("9750000");
 
-  private static final BigDecimal CAPITAL_BASE = new BigDecimal("362525079");
+  private static final BigDecimal CAPITAL_BASE = new BigDecimal("100000000");
 
   /**
-   * 같은 원가를 반씩 2020-03-04 · 2024-03-04 에 넣었다고 친 흐름. XIRR 28.5%(파이썬 이분법으로 따로 계산) - 한 번에 넣었다면 21.2%.
+   * 같은 원가를 반씩 2020-03-04 · 2024-03-04 에 넣었다고 친 흐름. XIRR 24.7%(파이썬 이분법으로 따로 계산) - 한 번에 넣었다면 18.3%.
    */
   private static final List<net.luversof.web.gate.stock.dto.response.StockCashFlowResponse>
       TWO_TRANCHES =
           List.of(
               new net.luversof.web.gate.stock.dto.response.StockCashFlowResponse(
-                  LocalDate.parse("2020-03-04"), new BigDecimal("-181262539.5")),
+                  LocalDate.parse("2020-03-04"), new BigDecimal("-50000000")),
               new net.luversof.web.gate.stock.dto.response.StockCashFlowResponse(
-                  LocalDate.parse("2024-03-04"), new BigDecimal("-181262539.5")));
+                  LocalDate.parse("2024-03-04"), new BigDecimal("-50000000")));
 
   @BeforeAll
   static void primeMessages() {
@@ -120,7 +120,7 @@ class ItemDetailHoldingReturnTest {
 
   @Test
   void 세_몫의_비율을_더하면_합산_비율이다() {
-    String html = render(model(LocalDate.parse("2020-03-04"), 5043, CAPITAL_BASE));
+    String html = render(model(LocalDate.parse("2020-03-04"), 5000, CAPITAL_BASE));
 
     Matcher matcher =
         Pattern.compile("data-component-rate=\"(unrealized|realized|dividend)\">([^<]+)</span>")
@@ -146,7 +146,7 @@ class ItemDetailHoldingReturnTest {
 
   @Test
   void 분모가_없으면_몫_비율을_적지_않는다() {
-    assertThat(render(model(LocalDate.parse("2020-03-04"), 5043, null)))
+    assertThat(render(model(LocalDate.parse("2020-03-04"), 5000, null)))
         .doesNotContain("data-component-rate");
   }
 
@@ -162,7 +162,7 @@ class ItemDetailHoldingReturnTest {
   @Test
   void 보유_기간과_연평균을_자산_현황과_같은_계산으로_적는다() {
     LocalDate firstBuy = LocalDate.parse("2020-03-04");
-    Map<String, Object> model = model(firstBuy, 5043, CAPITAL_BASE);
+    Map<String, Object> model = model(firstBuy, 5000, CAPITAL_BASE);
     StockHoldingReturnUtil.Row row = (StockHoldingReturnUtil.Row) model.get("holdingReturn");
     String line = holdingLine(render(model));
 
@@ -179,8 +179,8 @@ class ItemDetailHoldingReturnTest {
         .contains(">" + StockFormatUtil.signedPct(row.annualizedPct().doubleValue(), 1) + "</div>")
         .contains(MessageUtil.getMessage("stock.item.detail.holding.basis"));
     assertThat(row.annualizedPct())
-        .as("나중에 넣은 절반은 2024-03-04 부터 센다 - 한 번에 넣었다고 보면 21.2%")
-        .isEqualByComparingTo("28.5");
+        .as("나중에 넣은 절반은 2024-03-04 부터 센다 - 한 번에 넣었다고 보면 18.3%")
+        .isEqualByComparingTo("24.7");
   }
 
   @Test
@@ -198,7 +198,7 @@ class ItemDetailHoldingReturnTest {
   void 보유하지_않거나_최초_매수일을_모르면_보유_기간을_적지_않는다() {
     assertThat(render(model(LocalDate.parse("2020-03-04"), 0, CAPITAL_BASE)))
         .doesNotContain("data-holding-return");
-    assertThat(render(model(null, 5043, CAPITAL_BASE))).doesNotContain("data-holding-return");
+    assertThat(render(model(null, 5000, CAPITAL_BASE))).doesNotContain("data-holding-return");
   }
 
   private static String flatten(String path) throws IOException {

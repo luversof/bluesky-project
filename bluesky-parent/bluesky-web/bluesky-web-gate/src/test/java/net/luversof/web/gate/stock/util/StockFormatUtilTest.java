@@ -58,12 +58,12 @@ class StockFormatUtilTest {
   void 짧은_부호_금액은_1억부터_소수로_줄인다() {
     try {
       org.springframework.context.i18n.LocaleContextHolder.setLocale(KO);
-      assertThat(shortSigned(431_362_381)).isEqualTo("+4.31억");
+      assertThat(shortSigned(431_380_000)).isEqualTo("+4.31억");
       assertThat(shortSigned(-176_115_056)).isEqualTo("-1.76억");
-      assertThat(shortSigned(41_684_620)).isEqualTo("+4,168만");
+      assertThat(shortSigned(41_682_000)).isEqualTo("+4,168만");
       assertThat(shortSigned(0)).isEqualTo("0");
       org.springframework.context.i18n.LocaleContextHolder.setLocale(EN);
-      assertThat(shortSigned(431_362_381)).isEqualTo("+431.4M");
+      assertThat(shortSigned(431_380_000)).isEqualTo("+431.4M");
     } finally {
       org.springframework.context.i18n.LocaleContextHolder.resetLocaleContext();
     }

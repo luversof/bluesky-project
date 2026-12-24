@@ -62,7 +62,7 @@ class SimulatorStaleQuantityWarningTest {
 
   @Test
   void 수량이_어긋나면_경고와_현재_수량_기준_합계를_적는다() {
-    String html = render(7L, "3105136");
+    String html = render(7L, "3100000");
 
     // 숫자 하나만 찾으면 화면 어딘가의 7 에 걸려 늘 통과한다 - 문구 전체로 본다.
     String expected =
@@ -70,7 +70,7 @@ class SimulatorStaleQuantityWarningTest {
             MessageUtil.getMessage("stock.summary.upcoming.dividend.stale.quantity"),
             7,
             // 2026-09-29: 세 곳의 표기를 로케일을 따르는 fullKrw 하나로 맞췄다(예전 여기만 "₩N").
-            net.luversof.web.gate.stock.util.StockFormatUtil.fullKrw(3105136L));
+            net.luversof.web.gate.stock.util.StockFormatUtil.fullKrw(3100000L));
 
     assertThat(html).as("전달이 빠지면 조각이 기본값 0 을 써서 경고가 통째로 사라진다").contains(expected);
   }

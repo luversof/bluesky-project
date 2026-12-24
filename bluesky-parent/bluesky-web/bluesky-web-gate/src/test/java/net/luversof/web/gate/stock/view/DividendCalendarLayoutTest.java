@@ -217,12 +217,12 @@ class DividendCalendarLayoutTest {
         render(
             List.of(
                 entry("RISE 200위클리커버드콜", 4, 1200300L, 1196100L),
-                entry("KODEX 한국부동산리츠인프라", 19, 523073L, 493863L)));
+                entry("KODEX 한국부동산리츠인프라", 19, 520000L, 490000L)));
     String list = dayList(html);
 
     assertThat(list).contains("RISE 200위클리커버드콜").contains("KODEX 한국부동산리츠인프라");
     assertThat(list).contains("1,200,300").contains("1,196,100");
-    assertThat(list).contains("523,073").contains("493,863");
+    assertThat(list).contains("520,000").contains("490,000");
     assertThat(list)
         .as("지급일마다 한 블록 - 실측상 한 달에 한두 날뿐이다")
         .contains("data-calendar-daylist-day=" + String.valueOf((char) 34) + "2026-08-04")

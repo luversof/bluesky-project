@@ -52,15 +52,15 @@ class DividendHoldingProfitUtilTest {
         DividendHoldingProfitUtil.of(
             null,
             null,
-            new BigDecimal("43311896"),
-            new BigDecimal("102040"),
-            new BigDecimal("52800000"));
+            new BigDecimal("43000000"),
+            new BigDecimal("100000"),
+            new BigDecimal("50000000"));
 
     assertThat(sold.held()).isFalse();
     assertThat(sold.evaluationProfit()).isNull();
     assertThat(sold.evaluationProfitPct()).isNull();
-    assertThat(sold.combinedProfit()).isEqualByComparingTo("43413936");
-    assertThat(sold.combinedProfitPct()).isEqualByComparingTo("82.22");
+    assertThat(sold.combinedProfit()).isEqualByComparingTo("43100000");
+    assertThat(sold.combinedProfitPct()).isEqualByComparingTo("86.20");
   }
 
   /** 매매 기록이 없고 배당만 있는 종목(실측: 한 종목): 합산은 배당뿐, 산 총액이 없어 수익률은 없다. 판 적 없으면 실현은 null(0 원과 다르다). */

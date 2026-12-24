@@ -112,7 +112,7 @@ class LedgerIntegrityServiceTest {
             // 이 검사의 자료 자체가 앞뒤가 맞지 않았다(2026-08-24 확인).
             List.of(
                 trade(TradeType.BUY, 20512, "1000", "10", "0", "0"),
-                trade(TradeType.SELL, 10256, "1500", "7", "150", "20000")));
+                trade(TradeType.SELL, 10000, "1500", "7", "150", "20000")));
 
     assertThat(response.findings()).as("정상 데이터를 이상으로 잡으면 경고가 무의미해진다").isEmpty();
     assertThat(response.dividendCount()).isEqualTo(1);
@@ -406,13 +406,13 @@ class LedgerIntegrityServiceTest {
   void 보유한_적_없는_수량의_배당을_찾는다() {
     LedgerIntegrityResponse response =
         run(
-            List.of(dividendOn("2026-05-19", 10256)),
+            List.of(dividendOn("2026-05-19", 10000)),
             List.of(tradeOn("2026-01-05", TradeType.BUY, 77)));
 
     LedgerIntegrityFinding found = finding(response, "DIVIDEND_QUANTITY_ABOVE_EVER_HELD");
     assertThat(found).isNotNull();
     assertThat(found.count()).isEqualTo(1);
-    assertThat(found.examples().get(0).detail()).contains("배당수량=10256").contains("그때까지 최대 보유=77");
+    assertThat(found.examples().get(0).detail()).contains("배당수량=10000").contains("그때까지 최대 보유=77");
   }
 
   /**
@@ -1235,7 +1235,7 @@ class LedgerIntegrityServiceTest {
     var snapshot = new net.luversof.api.stock.domain.MonthlyDividendSnapshot();
     snapshot.setStockItemId(STOCK_ITEM_ID);
     snapshot.setUserId(USER_ID);
-    snapshot.setHeldQuantity(10256);
+    snapshot.setHeldQuantity(10000);
     snapshot.setAverageMonthlyDividendPerShare1y(new BigDecimal("30.50"));
     snapshot.setAverageTaxableBaseRatio1y(new BigDecimal(taxableRatio));
     snapshot.setAsOfDate(java.time.LocalDate.parse("2026-08-19"));

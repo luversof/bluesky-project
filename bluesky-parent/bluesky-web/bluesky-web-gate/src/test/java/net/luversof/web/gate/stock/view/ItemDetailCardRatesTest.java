@@ -70,24 +70,24 @@ class ItemDetailCardRatesTest {
     model.put("holdingQuantity", quantity);
     model.put("evaluationAmount", new BigDecimal(evaluationAmount));
     model.put("evaluationProfit", new BigDecimal(evaluationProfit));
-    model.put("realizedProfit", new BigDecimal("874593"));
+    model.put("realizedProfit", new BigDecimal("900000"));
     model.put("realizedCostBasis", new BigDecimal(realizedCostBasis));
-    model.put("totalDividend", new BigDecimal("5587497"));
+    model.put("totalDividend", new BigDecimal("5600000"));
     model.put(
         "holdingReturn",
         StockHoldingReturnUtil.of(
             firstBuy,
             TODAY,
-            List.of(new StockCashFlowResponse(firstBuy, new BigDecimal("-60159793"))),
+            List.of(new StockCashFlowResponse(firstBuy, new BigDecimal("-60300000"))),
             new BigDecimal(evaluationAmount),
             new BigDecimal(evaluationProfit),
-            new BigDecimal("5587497")));
+            new BigDecimal("5600000")));
     model.put("holdingFirstBuyDate", firstBuy);
     return model;
   }
 
   private static Map<String, Object> held() {
-    return model(13776, "55861680", "-4298113", "37199152");
+    return model(13000, "56000000", "-4300000", "37500000");
   }
 
   private static String render(Map<String, Object> model) {
@@ -116,11 +116,11 @@ class ItemDetailCardRatesTest {
     assertThat(card(html, message("stock.profit.unrealized")))
         .contains("-7.1% · " + message("stock.item.detail.rate.basis.holding"));
     assertThat(card(html, message("stock.profit.realized")))
-        .as("874,593 / 37,199,152 = 2.35% - 넣어 둔 돈 대비(+1.45%)가 아니다")
+        .as("900,000 / 37,500,000 = 2.40% - 넣어 둔 돈 대비가 아니다")
         .contains("+2.4% · " + message("stock.item.detail.rate.basis.sold"))
         .contains("text-profit");
     assertThat(card(html, message("stock.item.detail.period.dividend")))
-        .as("5,587,497 / 60,159,793 = 9.29% - 배당은 음수가 없어 부호를 안 붙인다")
+        .as("5,600,000 / 60,300,000 = 9.29% - 배당은 음수가 없어 부호를 안 붙인다")
         .contains(">9.3% · " + message("stock.item.detail.rate.basis.holding"));
   }
 
@@ -139,7 +139,7 @@ class ItemDetailCardRatesTest {
 
   @Test
   void 보유하지_않으면_배당_비율_대신_사유를_적는다() {
-    String html = render(model(0, "0", "0", "37199152"));
+    String html = render(model(0, "0", "0", "37500000"));
 
     assertThat(card(html, message("stock.item.detail.period.dividend")))
         .contains(message("stock.item.detail.rate.none.holding"))

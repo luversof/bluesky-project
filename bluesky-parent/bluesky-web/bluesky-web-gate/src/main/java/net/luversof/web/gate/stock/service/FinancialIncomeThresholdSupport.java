@@ -3,6 +3,7 @@ package net.luversof.web.gate.stock.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.UUID;
 
@@ -234,7 +236,8 @@ public class FinancialIncomeThresholdSupport {
       }
     }
 
-    BigDecimal recentMonthly = BigDecimal.ZERO;
+    BigDecimal monthlyRest = BigDecimal.ZERO;
+    int monthlyCount = 0;
     BigDecimal periodicRest = BigDecimal.ZERO;
     int periodicCount = 0;
     for (Map.Entry<UUID, TreeMap<LocalDate, BigDecimal>> item : payDaysByItem.entrySet()) {
@@ -243,13 +246,20 @@ public class FinancialIncomeThresholdSupport {
         continue;
       }
       TreeMap<LocalDate, BigDecimal> payDays = item.getValue();
-      // 과세 지급이 아직 한 번뿐인데 최근 90 일 안이면(새로 산 종목 - 2026-10-20 검토) 주기를 모른다. 달마다로 보고 최근 흐름에 넣는다 -
+      // 과세 지급이 아직 한 번뿐인데 최근 90 일 안이면(새로 산 종목 - 2026-10-20 검토) 주기를 모른다. 달마다로 본다 -
       // 빼면 0 이 되고, 기준 경고에는 모자라게 잡는 것보다 넉넉하게 잡는 쪽이 낫다.
       boolean freshSingle = payDays.size() == 1 && !payDays.firstKey().isBefore(recentStart);
       if (freshSingle || isMonthlyPayer(payDays)) {
-        for (Map.Entry<LocalDate, BigDecimal> entry :
-            payDays.tailMap(recentStart, true).entrySet()) {
-          recentMonthly = recentMonthly.add(entry.getValue());
+        SortedMap<LocalDate, BigDecimal> recent = payDays.tailMap(recentStart, true);
+        int times = recent.isEmpty() ? 0 : pendingMonthsThisYear(payDays.lastKey(), today);
+        if (times > 0) {
+          long months = recent.keySet().stream().map(YearMonth::from).distinct().count();
+          BigDecimal sum = recent.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+          monthlyRest =
+              monthlyRest.add(
+                  sum.multiply(BigDecimal.valueOf(times))
+                      .divide(BigDecimal.valueOf(months), 0, RoundingMode.HALF_UP));
+          monthlyCount += times;
         }
         continue;
       }
@@ -272,11 +282,21 @@ public class FinancialIncomeThresholdSupport {
         lastYear,
         FinancialIncomeThresholdView.THRESHOLD,
         RECENT_WINDOW_DAYS,
-        recentMonthly,
+        monthlyRest,
+        monthlyCount,
         remainingDays,
         periodicRest.setScale(0, RoundingMode.HALF_UP),
         periodicCount,
         false);
+  }
+
+  /** 달마다 나오는 종목이 올해 더 줄 횟수. 이번 달에 아직 안 들어왔으면 이번 달도 센다(12 월 31 일은 더 들어올 날이 없다). */
+  static int pendingMonthsThisYear(LocalDate lastPaid, LocalDate today) {
+    int afterThisMonth = 12 - today.getMonthValue();
+    boolean pendingThisMonth =
+        !YearMonth.from(lastPaid).equals(YearMonth.from(today))
+            && !today.equals(LocalDate.of(today.getYear(), 12, 31));
+    return pendingThisMonth ? afterThisMonth + 1 : afterThisMonth;
   }
 
   /** 작년 지급일과 올해 같은 차례 지급을 짝짓는 폭(일). 분기 · 연 배당 지급일은 해마다 하루 이틀 ~ 몇 주 움직인다. */

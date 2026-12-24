@@ -53,8 +53,8 @@ class DetailNavSwitcherRenderTest {
 
   private List<DetailNavEntry> holdings() {
     return List.of(
-        new DetailNavEntry("가나종목", "1,311,180,000", "/stock/item?stockItemId=aaa", true),
-        new DetailNavEntry("나다종목", "17,922,810", "/stock/item?stockItemId=bbb", false),
+        new DetailNavEntry("가나종목", "1,234,000,000", "/stock/item?stockItemId=aaa", true),
+        new DetailNavEntry("나다종목", "12,340,000", "/stock/item?stockItemId=bbb", false),
         new DetailNavEntry("다라종목", "3,026,000", "/stock/item?stockItemId=ccc", false));
   }
 
@@ -90,8 +90,8 @@ class DetailNavSwitcherRenderTest {
   void 보조_문구를_함께_적는다() {
     assertThat(render(holdings()))
         .as("이름만 있으면 어느 것이 큰 자리인지 알 수 없어 결국 하나씩 눌러 보게 된다")
-        .contains("1,311,180,000")
-        .contains("17,922,810");
+        .contains("1,234,000,000")
+        .contains("12,340,000");
   }
 
   /** 갈 곳이 하나뿐이면(=지금 보는 것) 전환기가 할 일이 없다. 눌러도 아무 데도 못 가는 버튼은 방해만 된다. */

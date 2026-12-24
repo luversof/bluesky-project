@@ -29,8 +29,8 @@ import net.luversof.web.gate.stock.service.FinancialIncomeThresholdSupport;
 /**
  * 배당 내역의 '올해 금융소득 종합과세 기준'(2026-10-20 자율 개선).
  *
- * <p>합은 과세 계좌의 과세표준이고(과세이연 계좌 · 미래 지급일 · 과세표준 빈 행은 빠진다), 연말 예상은 지금까지 + 최근 90 일 하루 평균 x 남은 날이다. 판정은
- * 순수 함수 {@link FinancialIncomeThresholdSupport#compute} 의 동작으로 본다(글자 대조 아님).
+ * <p>합은 과세 계좌의 과세표준이고(과세이연 계좌 · 미래 지급일 · 과세표준 빈 행은 빠진다), 연말 예상은 지금까지 + 종목별 한 달 평균 x 올해 남은 지급 횟수다.
+ * 판정은 순수 함수 {@link FinancialIncomeThresholdSupport#compute} 의 동작으로 본다(글자 대조 아님).
  */
 class FinancialIncomeThresholdTest {
 
@@ -123,16 +123,37 @@ class FinancialIncomeThresholdTest {
   }
 
   @Test
-  void 달마다_나오는_종목은_최근_90일_하루_평균_곱하기_남은_날() {
+  void 달마다_나오는_종목은_한_달_평균_곱하기_올해_남은_지급_횟수() {
     FinancialIncomeThresholdView view = compute(monthlyPayer(UUID.randomUUID()));
 
-    // 07-22 는 창 밖(최근 90 일 = 07-23 ~ 10-20), 08-21 · 09-20 · 10-20 세 번 = 900,000.
-    assertThat(view.recentTaxable()).isEqualByComparingTo("900000");
-    assertThat(view.recentDailyAverage()).isEqualByComparingTo("10000");
-    assertThat(view.remainingDays()).isEqualTo(72); // 10-21 ~ 12-31
-    assertThat(view.monthlyRest()).isEqualByComparingTo("720000");
+    // 10 월분은 10-20 에 받았다 - 남은 것은 11 · 12 월 두 번.
+    assertThat(view.monthlyCount()).isEqualTo(2);
+    assertThat(view.monthlyRest()).isEqualByComparingTo("600000");
     assertThat(view.periodicCount()).isZero();
-    assertThat(view.projectedRest()).isEqualByComparingTo("720000");
+    assertThat(view.projectedRest()).isEqualByComparingTo("600000");
+  }
+
+  /** 12 월분을 받은 뒤에도 "하루 평균 x 남은 날" 로 며칠 치를 더 적어, 같은 화면의 "이번 달 남은 예정 0 원" 과 어긋났다(2026-12-24). */
+  @Test
+  void 마지막_달_몫을_받았으면_더_받을_것이_없고_아직이면_한_번_센다() {
+    UUID item = UUID.randomUUID();
+    List<DividendResponse> rows =
+        List.of(
+            dividend(TAXABLE, item, "2026-10-17", "300000"),
+            dividend(TAXABLE, item, "2026-11-17", "300000"),
+            dividend(TAXABLE, item, "2026-12-17", "300000"));
+    LocalDate today = LocalDate.of(2026, 12, 24);
+
+    FinancialIncomeThresholdView paid =
+        FinancialIncomeThresholdSupport.compute(rows, Set.of(ISA), today, ZONE);
+    assertThat(paid.projectedRest()).isEqualByComparingTo("0");
+    assertThat(render(paid))
+        .contains(MessageUtil.getMessage("stock.dividend.financial.income.rest.basis.none"));
+
+    FinancialIncomeThresholdView waiting =
+        FinancialIncomeThresholdSupport.compute(rows.subList(0, 2), Set.of(ISA), today, ZONE);
+    assertThat(waiting.monthlyCount()).isEqualTo(1);
+    assertThat(waiting.projectedRest()).isEqualByComparingTo("300000");
   }
 
   /**
@@ -143,7 +164,7 @@ class FinancialIncomeThresholdTest {
   void 분기_배당은_작년_이맘때_횟수_곱하기_최근_금액() {
     FinancialIncomeThresholdView view = compute(quarterlyPayer(UUID.randomUUID()));
 
-    assertThat(view.recentTaxable()).as("분기 배당은 하루 평균에 안 넣는다").isEqualByComparingTo("0");
+    assertThat(view.monthlyCount()).as("분기 배당은 달마다로 세지 않는다").isZero();
     assertThat(view.periodicCount()).isEqualTo(1);
     assertThat(view.periodicRest()).isEqualByComparingTo("1800000");
     assertThat(view.projectedRest()).isEqualByComparingTo("1800000");
@@ -158,11 +179,11 @@ class FinancialIncomeThresholdTest {
 
     FinancialIncomeThresholdView both =
         FinancialIncomeThresholdSupport.compute(rows, Set.of(ISA), TODAY, ZONE, null);
-    assertThat(both.projectedRest()).as("보유를 모르면 빼지 않는다").isEqualByComparingTo("2520000");
+    assertThat(both.projectedRest()).as("보유를 모르면 빼지 않는다").isEqualByComparingTo("2400000");
 
     FinancialIncomeThresholdView soldQuarterly =
         FinancialIncomeThresholdSupport.compute(rows, Set.of(ISA), TODAY, ZONE, Set.of(monthly));
-    assertThat(soldQuarterly.projectedRest()).isEqualByComparingTo("720000");
+    assertThat(soldQuarterly.projectedRest()).isEqualByComparingTo("600000");
     assertThat(soldQuarterly.ytdTaxable())
         .as("이미 받은 것은 그대로")
         .isEqualByComparingTo(both.ytdTaxable());
@@ -177,8 +198,7 @@ class FinancialIncomeThresholdTest {
   void 첫_지급만_있는_새_종목도_예상에_넣는다() {
     FinancialIncomeThresholdView view =
         compute(List.of(dividend(TAXABLE, UUID.randomUUID(), "2026-10-19", "300000")));
-    assertThat(view.recentTaxable()).isEqualByComparingTo("300000");
-    assertThat(view.monthlyRest()).isEqualByComparingTo("240000"); // 300,000 / 90 x 72
+    assertThat(view.monthlyRest()).isEqualByComparingTo("600000"); // 11 · 12 월
 
     FinancialIncomeThresholdView old =
         compute(List.of(dividend(TAXABLE, UUID.randomUUID(), "2026-03-02", "300000")));
@@ -253,8 +273,8 @@ class FinancialIncomeThresholdTest {
     assertThat(near.projectedToExceed()).as("이미 넘었으면 '넘을 수 있다' 가 아니다").isFalse();
 
     // 지금 19,600,000(분기 5,800,000 + 월배당 1,500,000 + 12,300,000, 기준 아래) + 더 받을 예상(분기 1,800,000 + 월배당
-    // 720,000)
-    // -> 연말 22,120,000.
+    // 600,000)
+    // -> 연말 22,000,000.
     UUID quarterly = UUID.randomUUID();
     List<DividendResponse> rows = new ArrayList<>(quarterlyPayer(quarterly));
     rows.addAll(monthlyPayer(UUID.randomUUID()));
@@ -262,7 +282,7 @@ class FinancialIncomeThresholdTest {
     FinancialIncomeThresholdView approaching = compute(rows);
     assertThat(approaching.ytdTaxable()).isEqualByComparingTo("19600000");
     assertThat(approaching.exceeded()).isFalse();
-    assertThat(approaching.projectedYearEnd()).isEqualByComparingTo("22120000");
+    assertThat(approaching.projectedYearEnd()).isEqualByComparingTo("22000000");
     assertThat(approaching.projectedToExceed()).isTrue();
 
     FinancialIncomeThresholdView exactly =
@@ -315,8 +335,8 @@ class FinancialIncomeThresholdTest {
     assertThat(projected).isGreaterThan(rest);
     assertThat(html)
         .contains("19,600,000")
-        .contains("2,520,000")
-        .contains("22,120,000")
+        .contains("2,400,000")
+        .contains("22,000,000")
         .contains("data-financial-income-rest-periodic")
         .contains("1,800,000")
         .contains("data-financial-income-remaining")

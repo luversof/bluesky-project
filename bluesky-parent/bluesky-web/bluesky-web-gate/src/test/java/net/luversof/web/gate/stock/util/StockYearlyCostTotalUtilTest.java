@@ -28,30 +28,30 @@ class StockYearlyCostTotalUtilTest {
     return List.of(
         new YearlyCostSummary(
             2026,
-            bd("20933"),
-            bd("616963"),
-            bd("131261409"),
-            bd("28580530"),
-            bd("8040065"),
-            bd("1418030"),
-            bd("27162500"),
+            bd("20000"),
+            bd("600000"),
+            bd("130000000"),
+            bd("28000000"),
+            bd("8000000"),
+            bd("1400000"),
+            bd("26600000"),
             7L),
         new YearlyCostSummary(
             2025,
-            bd("21141"),
-            bd("157182"),
-            bd("6085372"),
-            bd("16632675"),
-            bd("13705309"),
-            bd("2108300"),
-            bd("14524375"),
+            bd("21000"),
+            bd("150000"),
+            bd("6000000"),
+            bd("16000000"),
+            bd("13000000"),
+            bd("2100000"),
+            bd("13900000"),
             11L),
         // 매매만 있고 배당이 없던 해. 손실로 끝난 해이기도 하다.
         new YearlyCostSummary(
             2018,
             BigDecimal.ZERO,
             BigDecimal.ZERO,
-            bd("-661700"),
+            bd("-700000"),
             BigDecimal.ZERO,
             BigDecimal.ZERO,
             BigDecimal.ZERO,
@@ -64,12 +64,12 @@ class StockYearlyCostTotalUtilTest {
   void 일곱_열을_모두_더한다() {
     var totals = StockYearlyCostTotalUtil.of(rows());
 
-    assertThat(totals.tradeFee()).isEqualByComparingTo(bd("42074"));
-    assertThat(totals.tradeTax()).isEqualByComparingTo(bd("774145"));
-    assertThat(totals.dividendGross()).isEqualByComparingTo(bd("45213205"));
-    assertThat(totals.dividendTaxable()).isEqualByComparingTo(bd("21745374"));
-    assertThat(totals.dividendTax()).isEqualByComparingTo(bd("3526330"));
-    assertThat(totals.dividendNet()).isEqualByComparingTo(bd("41686875"));
+    assertThat(totals.tradeFee()).isEqualByComparingTo(bd("41000"));
+    assertThat(totals.tradeTax()).isEqualByComparingTo(bd("750000"));
+    assertThat(totals.dividendGross()).isEqualByComparingTo(bd("44000000"));
+    assertThat(totals.dividendTaxable()).isEqualByComparingTo(bd("21000000"));
+    assertThat(totals.dividendTax()).isEqualByComparingTo(bd("3500000"));
+    assertThat(totals.dividendNet()).isEqualByComparingTo(bd("40500000"));
   }
 
   /** 실현손익은 해마다 부호가 다르다. 절댓값을 더하면 손실 난 해가 이익처럼 얹힌다. */
@@ -78,8 +78,8 @@ class StockYearlyCostTotalUtilTest {
     var totals = StockYearlyCostTotalUtil.of(rows());
 
     assertThat(totals.realizedProfit())
-        .as("131,261,409 + 6,085,372 - 661,700 = 136,685,081")
-        .isEqualByComparingTo(bd("136685081"));
+        .as("130,000,000 + 6,000,000 - 700,000 = 135,300,000")
+        .isEqualByComparingTo(bd("135300000"));
   }
 
   /**

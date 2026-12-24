@@ -78,7 +78,7 @@ class DetailCardPeriodLabelTest {
   @Test
   void 대시보드의_누적_배당은_그대로다() throws IOException {
     assertThat(read("src/main/jte/stock/htmx/fragments/summary.jte"))
-        .as("대시보드 값은 실제로 전 기간이라(전체=올해=65,652,134) '누적' 이 맞다")
+        .as("대시보드 값은 실제로 전 기간이라(전체와 올해가 같은 값) '누적' 이 맞다")
         .contains("stock.summary.label.cumulative.dividend");
   }
 }

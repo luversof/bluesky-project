@@ -18,8 +18,9 @@ import net.luversof.web.gate.stock.util.StockAmountUtil;
  * 늘리면 8 월 덩어리를 날마다 받는 돈처럼 키우고 11 월 덩어리는 놓친다.
  *
  * <ul>
- *   <li><b>달마다 나오는 종목</b>(지급 간격 중앙값 45 일 이하): 최근 {@code recentWindowDays} 일 그 종목들 합의 하루 평균 &times;
- *       남은 날. 그만둔 종목은 최근 합이 0 이라 저절로 빠진다.
+ *   <li><b>달마다 나오는 종목</b>(지급 간격 중앙값 45 일 이하): 종목마다 최근 {@code recentWindowDays} 일의 한 달 평균 &times; 올해
+ *       남은 지급 횟수. 하루 평균 &times; 남은 날로 세면 12 월분을 다 받은 뒤에도 며칠 치가 붙어, 같은 화면의 "이번 달 남은 예정 0 원" 과
+ *       어긋났다(2026-12-24). 그만둔 종목은 최근 합이 0 이라 저절로 빠진다.
  *   <li><b>분기 · 연 배당 종목</b>: 작년 오늘 뒤 ~ 12 월 31 일에 받은 횟수 &times; 가장 최근 1 회 금액(보유 수량이 바뀐 것을 따른다).
  * </ul>
  *
@@ -32,7 +33,8 @@ import net.luversof.web.gate.stock.util.StockAmountUtil;
  * @param lastYearTaxable 작년 한 해의 같은 합(비교용, 과세표준이 빈 작년 행은 빠진다 - 0 이면 화면에 안 적는다)
  * @param threshold 기준 금액(2,000 만 원)
  * @param recentWindowDays 연말 예상에 쓴 최근 기간(일)
- * @param recentTaxable 최근 기간의 과세표준 합 &mdash; <b>달마다 나오는 종목만</b>
+ * @param monthlyRest 달마다 나오는 종목의 올해 남은 예상(원)
+ * @param monthlyCount 그 예상에 든 지급 횟수(종목별 남은 달의 합)
  * @param remainingDays 오늘 다음 날부터 12 월 31 일까지 남은 날
  * @param periodicRest 분기 · 연 배당 종목의 올해 남은 예상(원)
  * @param periodicCount 그 예상에 든 지급 횟수(작년 같은 때 기준)
@@ -46,7 +48,8 @@ public record FinancialIncomeThresholdView(
     BigDecimal lastYearTaxable,
     BigDecimal threshold,
     int recentWindowDays,
-    BigDecimal recentTaxable,
+    BigDecimal monthlyRest,
+    int monthlyCount,
     long remainingDays,
     BigDecimal periodicRest,
     int periodicCount,
@@ -66,7 +69,8 @@ public record FinancialIncomeThresholdView(
         lastYear,
         threshold,
         recentWindowDays,
-        recentTaxable,
+        monthlyRest,
+        monthlyCount,
         remainingDays,
         periodicRest,
         periodicCount,
@@ -108,30 +112,12 @@ public record FinancialIncomeThresholdView(
     return Math.max(0, Math.min(100, projectedPct().setScale(0, RoundingMode.DOWN).intValue()));
   }
 
-  /** 최근 기간의 하루 평균 과세표준(원, 반올림 전 소수 둘째 자리). */
-  public BigDecimal recentDailyAverage() {
-    if (recentWindowDays <= 0 || recentTaxable == null) {
-      return BigDecimal.ZERO;
-    }
-    return recentTaxable.divide(BigDecimal.valueOf(recentWindowDays), 2, RoundingMode.HALF_UP);
-  }
-
-  /** 달마다 나오는 종목의 올해 남은 예상(하루 평균 x 남은 날, 원 단위 반올림). */
-  public BigDecimal monthlyRest() {
-    if (remainingDays <= 0) {
-      return BigDecimal.ZERO;
-    }
-    return recentDailyAverage()
-        .multiply(BigDecimal.valueOf(remainingDays))
-        .setScale(0, RoundingMode.HALF_UP);
-  }
-
   /** 연말까지 더 받을 것으로 보는 과세표준 = 달마다 나오는 종목 + 분기 · 연 배당 종목. */
   public BigDecimal projectedRest() {
     if (remainingDays <= 0) {
       return BigDecimal.ZERO;
     }
-    return monthlyRest().add(periodicRest == null ? BigDecimal.ZERO : periodicRest);
+    return monthlyRest.add(periodicRest == null ? BigDecimal.ZERO : periodicRest);
   }
 
   /** 연말 예상 합 = 지금까지 + 더 받을 예상. */

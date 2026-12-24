@@ -118,22 +118,22 @@ class CorporateActionQuantityTest {
             .compareTo(
                 TradeProfitService.evaluationQuantity(
                     2,
-                    new BigDecimal("135000"),
-                    new BigDecimal("255420"),
-                    new BigDecimal("255420"),
-                    new BigDecimal("255420"))));
+                    new BigDecimal("130000"),
+                    new BigDecimal("250000"),
+                    new BigDecimal("250000"),
+                    new BigDecimal("250000"))));
     assertEquals(
         0,
         new BigDecimal("1")
             .compareTo(
                 TradeProfitService.resolveEvaluationQuantity(
-                    2, new BigDecimal("135000"), new BigDecimal("255420"))),
+                    2, new BigDecimal("130000"), new BigDecimal("250000"))),
         "원주가 없을 때의 정수배 추정은 그대로(1/2 오판) - 비교 기준");
     // 비정수 계수: 원주가 17,400 / 수정 종가 77,292 = 0.22512... -> 20 주 x 0.22512 = 4.5024 주(예전 추정 1/4 = 5 주)
     BigDecimal q =
         TradeProfitService.evaluationQuantity(
             20,
-            new BigDecimal("17353"),
+            new BigDecimal("17300"),
             new BigDecimal("77292"),
             new BigDecimal("17400"),
             new BigDecimal("77292"));
@@ -169,21 +169,21 @@ class CorporateActionQuantityTest {
   }
 
   /**
-   * 원장이 이미 수정 단위로 적힌 매매는 환산하지 않는다(실측 2026-10-02 한 종목: 2018 년 5:1 분할 전 매수가 220 주 · N 원으로 적혀 있었다 -
+   * 원장이 이미 수정 단위로 적힌 매매는 환산하지 않는다(실측 2026-10-02 한 종목: 2018 년 5:1 분할 전 매수가 200 주 · N 원으로 적혀 있었다 -
    * 원주가 N / 수정 종가 N = 5 를 곱하자 수익률 99% -> N%).
    */
   @Test
   void 원장이_수정_단위면_원주가가_있어도_그대로() {
     assertEquals(
         0,
-        new BigDecimal("220")
+        new BigDecimal("200")
             .compareTo(
                 TradeProfitService.evaluationQuantity(
-                    220,
-                    new BigDecimal("156400"),
-                    new BigDecimal("156400"),
-                    new BigDecimal("782000"),
-                    new BigDecimal("156400"))));
+                    200,
+                    new BigDecimal("150000"),
+                    new BigDecimal("150000"),
+                    new BigDecimal("750000"),
+                    new BigDecimal("150000"))));
   }
 
   /**

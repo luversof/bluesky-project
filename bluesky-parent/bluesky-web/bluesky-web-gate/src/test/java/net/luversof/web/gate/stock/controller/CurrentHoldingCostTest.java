@@ -62,8 +62,8 @@ class CurrentHoldingCostTest {
 
   @Test
   void 폴백은_평균단가x수량이다() {
-    assertThat(controller.resolveCurrentHoldingCost(null, null, new BigDecimal("71887"), 5043))
-        .isEqualByComparingTo(new BigDecimal("71887").multiply(BigDecimal.valueOf(5043)));
+    assertThat(controller.resolveCurrentHoldingCost(null, null, new BigDecimal("70000"), 5000))
+        .isEqualByComparingTo(new BigDecimal("70000").multiply(BigDecimal.valueOf(5000)));
     assertThat(
             controller.resolveCurrentHoldingCost(
                 new BigDecimal("100"), null, new BigDecimal("10"), 3))

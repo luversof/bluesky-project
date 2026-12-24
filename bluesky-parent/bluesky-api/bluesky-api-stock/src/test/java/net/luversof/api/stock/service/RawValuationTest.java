@@ -68,20 +68,20 @@ class RawValuationTest {
 
   @Test
   void 원장이_분할_뒤_단위면_그날_실제_주식_수로_되돌린다() {
-    // 한 종목 2018-04-12 매수 220 주 @N - 그날 원주가 약 N · 수정 종가 N -> 실제 44 주
+    // 분할 뒤 단위로 적힌 200 주 - 원주가가 수정 종가의 5 배 -> 실제 40 주
     BigDecimal shares =
-        TradeProfitService.rawShareQuantity(220, d("156400"), d("782000"), d("156400"));
-    assertEquals(0, d("44").compareTo(shares.stripTrailingZeros()), shares.toPlainString());
+        TradeProfitService.rawShareQuantity(200, d("150000"), d("750000"), d("150000"));
+    assertEquals(0, d("40").compareTo(shares.stripTrailingZeros()), shares.toPlainString());
   }
 
   @Test
   void 고쳐_적힌_원장의_배율은_단순_비율로_맞춘다() {
-    // 실측 한 종목 2018-04-12: 원주가 N · 수정 종가 N(분배금까지 조금 깎임, 배율 5.0069). 그대로 나누면 43.94 주 ->
-    // 평단 156,179.
-    // 단순 비율 5 로 맞추면 정확히 44 주.
+    // 원주가 N · 수정 종가 N(분배금까지 조금 깎임, 배율 5.0069). 그대로 나누면 39.94 주 ->
+    // 평단이 어긋난다.
+    // 단순 비율 5 로 맞추면 정확히 40 주.
     BigDecimal shares =
-        TradeProfitService.rawShareQuantity(220, d("156400"), d("757000"), d("151190"));
-    assertEquals(0, d("44").compareTo(shares.stripTrailingZeros()), shares.toPlainString());
+        TradeProfitService.rawShareQuantity(200, d("150000"), d("726000"), d("145000"));
+    assertEquals(0, d("40").compareTo(shares.stripTrailingZeros()), shares.toPlainString());
     assertEquals(0, d("5").compareTo(TradeProfitService.snapToSimpleRatio(d("4.9929"))));
     assertEquals(
         0, d("4.45").compareTo(TradeProfitService.snapToSimpleRatio(d("4.45"))), "단순 비율에서 멀면 그대로");
@@ -89,12 +89,12 @@ class RawValuationTest {
 
   @Test
   void 원장이_그날_단위면_수량_그대로() {
-    // 한 종목 2017-12-19 매수 221 주 @N (분할 전 원주가 그대로 적힘, 수정 종가는 1/5)
+    // 200 주 (분할 전 원주가 그대로 적힘, 수정 종가는 1/5)
     assertEquals(
         0,
-        d("221")
+        d("200")
             .compareTo(
-                TradeProfitService.rawShareQuantity(221, d("134500"), d("135000"), d("27000"))));
+                TradeProfitService.rawShareQuantity(200, d("130000"), d("130500"), d("26100"))));
     // 분배금 수정만 있는 ETF (배율 1.03) - 수정 종가에 더 가까워도 수량 그대로
     assertEquals(
         0,
