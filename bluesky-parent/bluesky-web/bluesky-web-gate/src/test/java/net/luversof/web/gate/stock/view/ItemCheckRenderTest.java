@@ -64,6 +64,7 @@ class ItemCheckRenderTest {
 
     assertThat(render(Map.of("check", check)))
         .contains("data-check-market=\"BEHIND\"")
+        .contains(MessageUtil.getMessage("stock.etf.check.dashboard.caption"))
         .contains("+10.0%")
         .contains(MessageUtil.getMessage("stock.etf.check.year"))
         .doesNotContain(MessageUtil.getMessage("stock.etf.check.quarter"))
