@@ -90,9 +90,8 @@
 					<li><a href="${f.without("categoryId", c)}" class="badge badge-outline gap-1" aria-label="${BookkeepingView.msg("bookkeeping.filter.remove", name)}">${name} ✕</a></li>
 				@endfor
 			@endif
-			@for(var a : f.assetIds())
-				!{ String name = BookkeepingView.assetName(f.assetsById(), a); }
-				<li><a href="${f.without("assetId", a)}" class="badge badge-outline gap-1" aria-label="${BookkeepingView.msg("bookkeeping.filter.remove", name)}">${name} ✕</a></li>
+			@for(var c : f.assetChips())
+				<li><a href="${c.href()}" class="badge badge-outline gap-1" aria-label="${BookkeepingView.msg("bookkeeping.filter.remove", c.label())}">${c.label()} ✕</a></li>
 			@endfor
 			@if(extraChip != null)
 				<li>${extraChip}</li>

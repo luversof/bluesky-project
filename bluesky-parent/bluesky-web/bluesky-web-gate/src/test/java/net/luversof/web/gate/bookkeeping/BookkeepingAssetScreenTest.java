@@ -135,6 +135,42 @@ class BookkeepingAssetScreenTest {
         .contains("/assets/" + cash.asset().id() + "/move");
   }
 
+  /** 같은 종류의 자산 조건이 넷 이상이면 칩 하나로 묶고, ✕ 는 그 종류만 푼다. */
+  @Test
+  void manyAssetsOfOneKindShareOneFilterChip() {
+    var cash = balance(AssetKind.CASH, "현금", "KRW", "0", false, null);
+    var assets = new java.util.ArrayList<AssetBalance>(List.of(cash));
+    for (int i = 1; i <= 4; i++) {
+      assets.add(balance(AssetKind.BANK, "통장" + i, "KRW", "0", false, null));
+    }
+    var ids = assets.stream().map(a -> a.asset().id()).toList();
+    assertThat(filter(assets, ids).assetChips())
+        .extracting(c -> c.label())
+        .containsExactly("현금", "은행 (4)");
+    assertThat(filter(assets, ids).assetChips().get(1).href())
+        .isEqualTo("/x?assetId=" + cash.asset().id());
+    assertThat(filter(assets, ids.subList(0, 4)).assetChips())
+        .extracting(c -> c.label())
+        .containsExactly("현금", "통장1", "통장2", "통장3");
+  }
+
+  private static net.luversof.web.gate.bookkeeping.support.SearchFilter filter(
+      List<AssetBalance> assets, List<UUID> ids) {
+    return new net.luversof.web.gate.bookkeeping.support.SearchFilter(
+        BOOK,
+        "/x",
+        new String[0],
+        null,
+        List.of(),
+        ids,
+        true,
+        true,
+        assets,
+        BookkeepingView.assetsById(assets),
+        List.of(),
+        Map.of());
+  }
+
   /** 연결 계좌를 숨겨도 고치기 폼에 남는다 - 빠지면 이름만 고쳐 저장해도 연결이 풀린다. */
   @Test
   void editingDebitCardKeepsItsHiddenLinkedAccount() {

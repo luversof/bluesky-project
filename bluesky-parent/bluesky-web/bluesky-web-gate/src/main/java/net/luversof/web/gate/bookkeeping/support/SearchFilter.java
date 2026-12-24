@@ -1,12 +1,14 @@
 package net.luversof.web.gate.bookkeeping.support;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.web.util.UriComponentsBuilder;
 
+import net.luversof.web.gate.bookkeeping.constant.AssetKind;
 import net.luversof.web.gate.bookkeeping.httpexchange.AssetClient.AssetBalance;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 
@@ -70,6 +72,40 @@ public record SearchFilter(
             "assetId".equals(name)
                 ? assetIds.stream().filter(a -> !a.equals(id)).toList()
                 : assetIds));
+  }
+
+  /** 자산 조건 칩 하나: 이름과 그 조건을 뺀 주소. */
+  public record Chip(String label, String href) {}
+
+  /** 자산 칩. 같은 종류가 넷 이상이면 "은행 (11)" 하나로 묶는다 - 자산 현황의 종류 칸에서 오면 칩만 다섯 줄이었다(375px). */
+  public List<Chip> assetChips() {
+    var byKind = new LinkedHashMap<AssetKind, List<UUID>>();
+    assetIds.forEach(id -> {
+      var asset = assetsById.get(id); // 모르는 자산이면 null 종류로 모은다(묶지 않는다)
+      byKind
+          .computeIfAbsent(asset == null ? null : asset.asset().kind(), k -> new ArrayList<>())
+          .add(id);
+    });
+    var chips = new ArrayList<Chip>();
+    byKind.forEach((kind, ids) -> {
+      if (kind == null || ids.size() < 4) {
+        ids.forEach(id ->
+            chips.add(new Chip(BookkeepingView.assetName(assetsById, id), without("assetId", id))));
+      } else {
+        chips.add(
+            new Chip(
+                BookkeepingView.msg("bookkeeping.assetKind." + kind.name())
+                    + " ("
+                    + ids.size()
+                    + ")",
+                url(
+                    pairs(
+                        q,
+                        categoryIds,
+                        assetIds.stream().filter(id -> !ids.contains(id)).toList()))));
+      }
+    });
+    return chips;
   }
 
   /** 조건을 모두 푼 주소. */
