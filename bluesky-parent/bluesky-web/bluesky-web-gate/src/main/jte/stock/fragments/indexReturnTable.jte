@@ -25,6 +25,8 @@
 <%-- 종목의 열마다 한 칸. 이력이 없는 칸은 null --%>
 @param Function<Item, List<ReturnCell>> cellsOf
 @param String note = null
+<%-- 처음에 세울 열(columns 의 순번). 어느 것이 더 나은지 정렬하지 않아도 보이게 높은 것부터 놓는다(2026-12-24). --%>
+@param int sortColumn = 0
 <%-- 1년 최대 하락 열. 없으면 열을 만들지 않는다. 세로 인쇄는 폭이 모자라 뺀다 --%>
 @param Function<Item, BigDecimal> drawdownOf = null
 @param BigDecimal indexDrawdown = null
@@ -36,7 +38,7 @@
 !{String detailCell = "whitespace-nowrap py-1 text-right text-xs tabular-nums text-base-content/60";}
 !{List<Item> stocks = markets.stream().filter(item -> IndexComparisonViewSupport.KIND_STOCK.equals(item.kind())).toList();}
 !{List<Item> heldStocks = stocks.stream().filter(item -> item.money() != null).toList();}
-!{List<Item> allItems = Stream.of(items, heldStocks, others, stocks, markets).flatMap(List::stream).distinct().toList();}
+!{List<Item> allItems = IndexComparisonViewSupport.bestFirst(Stream.of(items, heldStocks, others, stocks, markets).flatMap(List::stream).distinct().toList(), cellsOf, sortColumn);}
 <%-- 지수 비교 수익률 표: 종목마다 한 줄(수익률, 그 아래 코스피200 과의 차이). 전에는 종목마다 일곱 줄이라 표 하나가 두 화면이었다(2026-12-22).
      손익 색은 차이에만 쓴다: 수익률 자체를 색칠하면 지수에 진 종목도 빨갛게 보여 이긴 것으로 읽힌다(2026-12-21 사용자) --%>
 @template._components.ui.tableCard(title = title, sortable = true, tableClass = "table data-table print-tight", help = help, actions = @`@if(!others.isEmpty())<label class="label cursor-pointer gap-2 text-xs text-base-content/70"><input type="checkbox" class="toggle toggle-xs" data-persist-checked="indexReturnOthers" data-other-rows-toggle>${MessageUtil.getMessage("stock.indexComparison.returns.others")}</label>@endif
@@ -48,8 +50,8 @@
 	head = @`
 	<th scope="col" class="sticky left-0 z-20">${MessageUtil.getMessage("stock.indexComparison.item")}</th>
 	@if(drawdownOf != null)@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.drawdown"), tip = MessageUtil.getMessage("stock.indexComparison.drawdown.tip"), cssClass = "print:portrait:hidden")@endif
-	@for(String column : columns)
-		<th scope="col" class="whitespace-nowrap text-right">${column}</th>
+	@for(int i = 0; i < columns.size(); i++)
+		<th scope="col" class="whitespace-nowrap text-right" data-sort-dir="${i == sortColumn ? "desc" : null}" aria-sort="${i == sortColumn ? "descending" : "none"}">${columns.get(i)}</th>
 	@endfor
 `, rows = @`
 	<tr data-sort-pin>
@@ -67,7 +69,7 @@
 		<tr data-other-row="${held || market ? null : ""}" data-market-row="${market && !stock ? "" : null}" data-stock-row="${stock && !held ? "" : null}">
 			<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-50">
 				<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>
-				<div class="text-xs text-base-content/60">@if(market)${StockIndexComparisonLabelUtil.kind(item.kind())} · @if(held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.held")} · @endif@elseif(!held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.not.held")} · @endif<span class="whitespace-nowrap">${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</span></div>
+				<div class="text-xs text-base-content/60">@if(held)<span class="font-semibold text-base-content" data-held>${MessageUtil.getMessage("stock.monthly.etf.filter.holding.held")}</span> · @endif@if(market)${StockIndexComparisonLabelUtil.kind(item.kind())} · @elseif(!held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.not.held")} · @endif<span class="whitespace-nowrap">${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</span></div>
 			</th>
 			@if(drawdownOf != null)<td class="whitespace-nowrap text-right tabular-nums print:portrait:hidden" data-year-drawdown>${pct.apply(drawdownOf.apply(item))}</td>@endif
 			@for(ReturnCell cell : cells)

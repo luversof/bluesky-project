@@ -240,6 +240,20 @@ public class IndexComparisonViewSupport {
     return cells;
   }
 
+  /** 수익률 표의 처음 차례: 그 열의 수익률이 높은 것부터. 값이 없는 종목은 맨 뒤, 같으면 넘겨받은 차례. */
+  public static List<Item> bestFirst(
+      List<Item> items, Function<Item, List<ReturnCell>> cellsOf, int column) {
+    return items.stream()
+        .sorted(
+            Comparator.comparing(
+                item -> {
+                  ReturnCell cell = cellsOf.apply(item).get(column);
+                  return cell == null ? null : cell.total();
+                },
+                Comparator.nullsLast(Comparator.reverseOrder())))
+        .toList();
+  }
+
   /** 기간별 표의 한 종목. 마지막 칸은 상장 후. */
   public static List<ReturnCell> periodCells(Item item, List<Integer> months) {
     List<ReturnCell> cells = new ArrayList<>();

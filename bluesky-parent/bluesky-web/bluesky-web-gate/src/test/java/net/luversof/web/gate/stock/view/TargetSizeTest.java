@@ -91,4 +91,22 @@ class TargetSizeTest {
         .contains("min-h-6", "inline-flex", "items-center");
     assertThat(m.group(1)).as("::after 확장은 툴팁 화살표와 겹친다").doesNotContain("tap-target-24");
   }
+
+  /**
+   * tap-target-24 는 투명한 ::after 로 누르는 자리를 넓힌다. 링크를 감싼 칸에 붙이면 그 막이 링크를 덮어 눌러도 열리지 않는다(2026-12-24
+   * 대시보드 점검 요약에서 실제로 그랬다).
+   */
+  @Test
+  void 누르는_자리를_넓히는_클래스는_링크나_단추_자신에만_붙인다() throws IOException {
+    Pattern wrapper = Pattern.compile("<(?:span|div|p|li|dd|td|th)\\b[^>]*\\btap-target-24\\b");
+    List<String> wrapped = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/jte"))) {
+      for (Path file : files.filter(path -> path.toString().endsWith(".jte")).toList()) {
+        if (wrapper.matcher(Files.readString(file, StandardCharsets.UTF_8)).find()) {
+          wrapped.add(file.toString());
+        }
+      }
+    }
+    assertThat(wrapped).isEmpty();
+  }
 }

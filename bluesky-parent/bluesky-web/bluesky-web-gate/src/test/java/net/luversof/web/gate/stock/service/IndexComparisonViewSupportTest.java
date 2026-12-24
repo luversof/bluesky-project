@@ -341,6 +341,26 @@ class IndexComparisonViewSupportTest {
         List.of());
   }
 
+  @Test
+  void 수익률_표는_높은_것부터_놓고_값이_없는_종목은_맨_뒤로_보낸다() {
+    Item none = item("없음", "REIT", List.of(), List.of(), (Money) null);
+    Item low = item("낮음", "REIT", List.of(), List.of(), (Money) null);
+    Item high = item("높음", "REIT", List.of(), List.of(), (Money) null);
+    Map<Item, String> returns = Map.of(low, "-3", high, "12");
+
+    assertThat(
+            IndexComparisonViewSupport.bestFirst(
+                List.of(none, low, high),
+                item ->
+                    java.util.Collections.singletonList(
+                        returns.containsKey(item)
+                            ? IndexComparisonViewSupport.ReturnCell.of(
+                                null, new BigDecimal(returns.get(item)), null, false)
+                            : null),
+                0))
+        .containsExactly(high, low, none);
+  }
+
   private static Item held(String name, String dividends, String indexValue) {
     return item(
         name,
