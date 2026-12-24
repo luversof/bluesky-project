@@ -108,10 +108,13 @@ class BookkeepingBudgetTest {
                     BookkeepingSettingsScreenTest.FOOD.id().toString(),
                     new BigDecimal("15000.6"))));
     assertThat(html)
-        .contains("지난 3달 평균 <span class=\"amount-value tabular-nums\">16,000</span>")
-        .contains("<span class=\"amount-value tabular-nums\">15,001</span>");
+        .contains(
+            "지난 3달 평균 <span data-bk-average class=\"amount-value tabular-nums\">16,000</span>")
+        .contains("data-bk-fill-average class")
+        .contains("<span data-bk-average class=\"amount-value tabular-nums\">15,001</span>");
     // 참고값을 못 불러오면 줄이 없다
-    assertThat(BookkeepingSettingsScreenTest.render(page)).doesNotContain("지난 3달 평균");
+    assertThat(BookkeepingSettingsScreenTest.render(page))
+        .doesNotContain("지난 3달 평균", "data-bk-fill-average class");
   }
 
   static MonthCategoryTotal monthTotal(

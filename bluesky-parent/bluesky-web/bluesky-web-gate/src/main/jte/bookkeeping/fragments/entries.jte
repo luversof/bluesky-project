@@ -41,6 +41,7 @@
 				@for(int i = 0; i + 1 < page.back().length; i += 2)
 					<input type="hidden" name="${page.back()[i]}" value="${page.back()[i + 1]}" />
 				@endfor
+				<p class="w-full text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.bulkCategory.hint", bulkType, bulkCount)}</p>
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.bulkCategory.to")}</span>
 					<select name="newCategoryId" required class="select select-bordered select-sm">
@@ -51,7 +52,6 @@
 					</select>
 				</label>
 				<button type="submit" class="btn btn-sm btn-primary">${BookkeepingView.msg("bookkeeping.bulkCategory.apply", bulkCount)}</button>
-				<span class="w-full text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.bulkCategory.hint", bulkType, bulkCount)}</span>
 			</form>
 		</details>
 	@endfor
