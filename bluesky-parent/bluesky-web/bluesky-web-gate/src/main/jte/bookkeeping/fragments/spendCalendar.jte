@@ -3,7 +3,7 @@
 @import org.springframework.context.i18n.LocaleContextHolder
 @import net.luversof.web.gate.bookkeeping.support.BookkeepingView
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.ThisMonth
-@param java.util.UUID bookId
+@param net.luversof.web.gate.bookkeeping.controller.BookkeepingStatsViewController.StatsScreen page
 @param ThisMonth month
 @param String currency
 @param String id = "bk-st-calendar"
@@ -42,7 +42,7 @@
 							!{ var expense = month.expense(cell); }
 							!{ String amount = expense.signum() > 0 ? BookkeepingView.amount(expense, currency) : null; }
 							<td class="p-0.5">
-								<a href="${BookkeepingView.href(bookId, yearMonth, "view", "calendar", "day", cell.date().toString())}" class="spend-heat block rounded-box px-1 py-1.5 text-center hover:ring-1 hover:ring-base-content/30" data-heat="${month.level(cell)}" title="${amount}">
+								<a href="${page.dayHref(yearMonth, cell.date())}" class="spend-heat block rounded-box px-1 py-1.5 text-center hover:ring-1 hover:ring-base-content/30" data-heat="${month.level(cell)}" title="${amount}">
 									<span class="${cell.today() ? "spend-heat-now" : ""}">${BookkeepingView.calendarDay(cell.date(), month.range())}</span>
 									<span class="block truncate amount-value text-[0.65rem] leading-tight min-h-[1em]">${amount == null ? "" : BookkeepingView.shortAmount(expense)}</span>
 								</a>

@@ -416,7 +416,7 @@ class BookkeepingStatsScreenTest {
         .contains("id=\"bk-st-calendar-2026-11\"")
         .contains("data-heat=\"2\"")
         .contains("무지출 29일")
-        .contains("day=2026-10-26");
+        .contains("currency=KRW&amp;view=calendar&amp;day=2026-10-26"); // 고른 통화 그대로
   }
 
   /** 기간 전체 한 벌만(칸 고르기 없음). */

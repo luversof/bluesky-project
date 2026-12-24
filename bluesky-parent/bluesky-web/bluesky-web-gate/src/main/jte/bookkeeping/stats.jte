@@ -205,7 +205,7 @@
 										tip = BookkeepingView.msg("bookkeeping.help.burnUp"),
 										empty = month.burnUp() == null ? @`@template._components.emptyState(message = noData, boxed = true, padding = "py-6")` : null,
 										chart = @`<canvas data-bk-chart="bar" data-bk-data="${month.burnUp()}" role="img" aria-label="${burnTitle}"></canvas>`)
-									@template.bookkeeping.fragments.spendCalendar(bookId = book.id(), month = month, currency = cur, id = "bk-st-calendar-" + column.key())
+									@template.bookkeeping.fragments.spendCalendar(page = page, month = month, currency = cur, id = "bk-st-calendar-" + column.key())
 								</div>
 							@endif
 						</div>

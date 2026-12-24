@@ -348,6 +348,12 @@ public class BookkeepingStatsViewController {
       return BookkeepingView.href(book().id(), m, Period.with(conditions(), currencyPair()));
     }
 
+    /** 지출 달력의 날짜 칸 → 그날 내역(달력 보기, 같은 통화). */
+    public String dayHref(YearMonth m, java.time.LocalDate date) {
+      return BookkeepingView.href(
+          book().id(), m, Period.with(currencyPair(), "view", "calendar", "day", date.toString()));
+    }
+
     /** 통화가 여럿이면 고른 통화(또는 FX 환산) - 내역이 그 통화로 합계를 낸다. */
     private String[] currencyPair() {
       return stats.currencies().size() > 1
