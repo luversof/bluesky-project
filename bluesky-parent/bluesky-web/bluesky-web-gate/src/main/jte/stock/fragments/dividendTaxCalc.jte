@@ -28,7 +28,7 @@
 			: null;
 	boolean hasSlices = d != null && d.separatedSlices() != null && !d.separatedSlices().isEmpty();
 }
-<ol class="space-y-2 text-xs leading-relaxed" data-tax-calc="${separated ? "with" : "without"}">
+<ol class="space-y-2 text-xs leading-relaxed" data-amount-scope data-tax-calc="${separated ? "with" : "without"}">
 	<li class="tabular-nums">${financialLine}</li>
 	@if(!scenario.comprehensive())
 		<li>${StockViewSupport.msg("stock.dividend.tax.calc.below", won.apply(scenario.financialIncome()))}</li>

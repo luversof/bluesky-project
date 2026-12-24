@@ -21,6 +21,9 @@
 			case "WITHOUT" -> "stock.dividend.tax.recommend.without";
 			default -> null;
 		};
+		// 얼마나 유리한지(2026-12-25) - 전에는 아래 표에서 두 열을 직접 빼 봐야 했다.
+		BigDecimal saving = report == null ? null : report.separationSaving();
+		String savingText = saving == null ? "" : " " + StockViewSupport.msg("stock.dividend.tax.recommend.with.saving", won.apply(saving), won.apply(report.withoutSeparation().additionalTotalTax()), won.apply(report.withSeparation().additionalTotalTax()));
 		String needOther = MessageUtil.getMessage("stock.dividend.tax.need.other.short");
 		boolean isaWarning = report != null && report.chosen() != null && report.chosen().isaRestricted();
 	}
@@ -44,7 +47,7 @@
 			@endif
 
 			@if(recommendationKey != null)
-				@template._components.alert(message = MessageUtil.getMessage(recommendationKey), tone = "NONE_NEEDED".equals(report.recommendation()) ? "success" : "info", cssClass = "mt-3", hook = "tax-recommendation")
+				@template._components.alert(content = @`<span data-amount-scope>${MessageUtil.getMessage(recommendationKey) + savingText}</span>`, tone = "NONE_NEEDED".equals(report.recommendation()) ? "success" : "info", cssClass = "mt-3", hook = "tax-recommendation")
 			@endif
 			@if(isaWarning)
 				@template._components.alert(message = MessageUtil.getMessage("stock.dividend.tax.isa.warning"), tone = "warning", cssClass = "mt-2", hook = "tax-isa-warning")

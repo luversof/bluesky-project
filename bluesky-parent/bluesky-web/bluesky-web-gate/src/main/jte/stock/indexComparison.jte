@@ -162,7 +162,7 @@
 								@template._components.ui.amountCell(value = item.money().priceProfit(), signed = true)
 								@template._components.ui.amountCell(value = item.money().dividends(), signed = true)
 							@endif
-							@template._components.ui.amountCell(value = item.money().paid(), note = soldNote.apply(item.money().sold()))
+							@template._components.ui.amountCell(value = item.money().paid(), note = soldNote.apply(item.money().sold()), noteAmount = true)
 							@template._components.ui.amountCell(value = item.money().value())
 						</tr>
 					@endfor
@@ -177,7 +177,7 @@
 								@template._components.ui.amountCell(value = group.total().priceProfit(), signed = true)
 								@template._components.ui.amountCell(value = group.total().dividends(), signed = true)
 							@endif
-							@template._components.ui.amountCell(value = group.total().paid(), note = soldNote.apply(group.total().sold()))
+							@template._components.ui.amountCell(value = group.total().paid(), note = soldNote.apply(group.total().sold()), noteAmount = true)
 							@template._components.ui.amountCell(value = group.total().value())
 						</tr>
 					@endfor
@@ -191,7 +191,7 @@
 								@template._components.ui.amountCell(value = all.priceProfit(), signed = true)
 								@template._components.ui.amountCell(value = all.dividends(), signed = true)
 							@endif
-							@template._components.ui.amountCell(value = all.paid(), note = soldNote.apply(all.sold()))
+							@template._components.ui.amountCell(value = all.paid(), note = soldNote.apply(all.sold()), noteAmount = true)
 							@template._components.ui.amountCell(value = all.value())
 						</tr>
 					@endif

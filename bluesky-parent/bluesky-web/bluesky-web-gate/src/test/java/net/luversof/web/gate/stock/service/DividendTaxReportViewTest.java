@@ -121,6 +121,30 @@ class DividendTaxReportViewTest {
     assertThat(result.lastYearFilingDue()).as("11월에는 작년 신고가 끝났다").isFalse();
   }
 
+  private static Scenario taxed(String additionalTotalTax) {
+    return new Scenario(
+        new BigDecimal("30000000"),
+        true,
+        BigDecimal.ZERO,
+        BigDecimal.ZERO,
+        null,
+        null,
+        additionalTotalTax == null ? null : new BigDecimal(additionalTotalTax),
+        false,
+        null);
+  }
+
+  @Test
+  void 신청이_유리할_때만_덜_내는_세금을_센다() {
+    assertThat(report("WITH", taxed("1500000"), taxed("400000")).separationSaving())
+        .isEqualByComparingTo("1100000");
+    assertThat(report("WITH", taxed(null), taxed("400000")).separationSaving())
+        .as("다른 소득을 몰라 계산할 수 없다")
+        .isNull();
+    assertThat(report("WITHOUT", taxed("400000"), taxed("1500000")).separationSaving()).isNull();
+    assertThat(report("NONE_NEEDED", taxed("0"), null).separationSaving()).isNull();
+  }
+
   @Test
   void 신청하지_않아도_기준_아래면_넘는다고_하지_않는다() {
     FinancialIncomeThresholdView result =
