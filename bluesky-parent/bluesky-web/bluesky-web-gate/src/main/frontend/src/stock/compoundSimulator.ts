@@ -403,10 +403,10 @@ function formatPercent(value: number, scale = 1): string {
 			const tr = document.createElement("tr");
 			const cells = [
 				String(row.year),
-				formatCurrency(row.contribution),
+				formatCurrency(row.balance),
 				formatCurrency(row.cumulativePrincipal),
 				formatCurrency(row.gain),
-				formatCurrency(row.balance),
+				formatCurrency(row.contribution),
 			];
 			cells.forEach((text, index) => {
 				const td = document.createElement("td");

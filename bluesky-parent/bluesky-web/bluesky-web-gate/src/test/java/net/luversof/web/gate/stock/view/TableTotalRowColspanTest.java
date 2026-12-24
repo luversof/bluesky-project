@@ -39,9 +39,10 @@ class TableTotalRowColspanTest {
     String foot = footer(TRADE);
 
     assertThat(foot)
-        .as("colspan 6 은 계좌 열(sm 미만 숨김)까지 덮는다")
+        .as("colspan 3 은 구분 열, 6 은 계좌 열(둘 다 sm 미만 숨김)까지 덮는다")
         .doesNotContain("colspan=\"6\"")
-        .contains("colspan=\"3\"");
+        .doesNotContain("colspan=\"3\"")
+        .contains("colspan=\"2\"");
     assertThat(foot)
         .as("숨는 계좌 열은 헤더와 같은 클래스를 단 빈 칸으로 둬야 한다")
         .contains("<td class=\"hidden sm:table-cell\"></td>");
