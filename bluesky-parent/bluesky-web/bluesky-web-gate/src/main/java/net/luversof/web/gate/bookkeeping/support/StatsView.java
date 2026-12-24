@@ -385,14 +385,24 @@ public final class StatsView {
         change);
   }
 
-  /** 내용별 지출을 달마다 그 달 환율로 기준통화로. 환율이 없는 통화 · 달은 뺀다(배지는 분류별이 이미 낸다). */
+  /**
+   * 내용별 지출을 달마다 그 달 환율로 기준통화로. 환율이 없는 통화 · 달은 뺀다(배지는 분류별이 이미 낸다).
+   *
+   * <p>가게마다 따로 반올림하면 합이 분류별({@link #convertMonthly})과 어긋나므로, 같은 달 · 분류 · 통화 안에서 누적 합을 환산한 차이를 준다.
+   */
   public static List<MonthContentTotal> convertContents(
       List<MonthContentTotal> rows, String base, Map<YearMonth, Map<String, BigDecimal>> rates) {
     var result = new ArrayList<MonthContentTotal>();
+    var sums = new java.util.HashMap<String, BigDecimal>();
     for (var t : rows) {
-      var amount =
-          FxView.toBase(t.amount(), t.currency(), base, rates.getOrDefault(t.month(), Map.of()));
-      if (amount != null) {
+      var monthRates = rates.getOrDefault(t.month(), Map.of());
+      var key = t.month() + "|" + t.categoryId() + "|" + t.currency();
+      var before = sums.getOrDefault(key, BigDecimal.ZERO);
+      var after = before.add(t.amount());
+      var converted = FxView.toBase(after, t.currency(), base, monthRates);
+      if (converted != null) {
+        sums.put(key, after);
+        var amount = converted.subtract(FxView.toBase(before, t.currency(), base, monthRates));
         result.add(
             new MonthContentTotal(t.month(), t.content(), t.categoryId(), base, amount, t.count()));
       }
