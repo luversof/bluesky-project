@@ -268,6 +268,11 @@ class BookkeepingScreenTest {
     assertThat(html).contains("aria-labelledby=\"bk-entry-title\"").contains("내역 수정");
     assertThat(html).contains("name=\"entryId\" value=\"" + lunch.id() + "\"");
     assertThat(html).contains("name=\"expenseCategoryId\"");
+    // 빠른 입력도 분류 · 받는 자산을 비우면 브라우저가 먼저 알린다
+    assertThat(html)
+        .contains("name=\"expenseCategoryId\" data-qe-type=\"EXPENSE\" required")
+        .contains("name=\"incomeCategoryId\" data-qe-type=\"INCOME\" required")
+        .contains("name=\"toAssetId\" data-qe-type=\"TRANSFER\" required");
     assertThat(html).contains("/entries/" + lunch.id() + "/delete");
     assertThat(html).doesNotContain("숨긴 통장");
     // 기본은 목록 - 달력은 보기를 바꿔야 그린다
