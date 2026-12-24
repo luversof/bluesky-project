@@ -247,7 +247,8 @@ html.poe-theme [data-theme-toggle] { display: none; }
 	   기준 12rem(192px)은 카드 '안쪽' 폭이다 - 가장 긴 값 "N" 이 26px 에서 179px 을 쓰므로
 	   192px 이면 들어간다. 13.5rem 으로 뒀더니 1280px 화면에서 안쪽 209px 인데도 굳이 줄었다(실측 2026-09-10). */
 	@container (max-width: 12rem) {
-		.stat-card-value { font-size: 1.125rem; }
+		/* 휴대폰 두 칸(안쪽 100 ~ 128px)에서는 10억대 금액이 18px 로도 넘쳐 숫자 중간에서 끊겼다 - 카드 폭에 맞춰 14px 까지 줄인다(2026-12-24). */
+		.stat-card-value { font-size: clamp(0.875rem, 13.5cqi, 1.125rem); }
 	}
 	/* 카드 전체를 덮는 링크. 카드 안 글자는 그대로 읽히고, 어디를 눌러도 상세로 간다. */
 	.stat-card-cover { position: absolute; inset: 0; border-radius: inherit; }
