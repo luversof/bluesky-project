@@ -25,7 +25,8 @@
 	ctx = ctx,
 	content = @`
 		@template._components.pageHeader(title = title, description = page.search() ? BookkeepingView.msg("bookkeeping.search.result", page.q()) : monthLabel + " (" + (page.spanned() ? BookkeepingView.spanLabel(page.span()) : BookkeepingView.rangeLabel(page.range())) + ")")
-		@if(error != null)
+		<%-- 입력 모달이 다시 열렸으면 오류는 모달 안에 - 본문은 모달에 가린다 --%>
+		@if(error != null && !page.form().open())
 			@template._components.alert(message = error)
 		@endif
 
@@ -99,7 +100,7 @@
 		@template.bookkeeping.fragments.entries(page = page)
 
 		@if(page.form().open())
-			@template.bookkeeping.fragments.entryModal(page = page)
+			@template.bookkeeping.fragments.entryModal(page = page, error = error)
 		@endif
 		@template.bookkeeping.fragments.entryCarry()
 	`

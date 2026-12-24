@@ -6,6 +6,7 @@
 @import net.luversof.web.gate.bookkeeping.controller.BookkeepingViewController.MonthPage
 @import net.luversof.web.gate.util.CspNonceHolder
 @param MonthPage page
+@param String error = null
 
 <%-- 내역 입력 · 수정 모달(드문 칸까지 다 있는 "자세히"). ?new=1 / ?edit= 로 서버가 열어 그린다(JS 없음). 종류 버튼은 같은 모달을 그 종류로 다시 연다 -
      종류마다 받는 칸이 달라서다(수입 · 지출 = 분류, 이체 = 받는 자산 · 받는 금액). 닫기는 모달 없는 같은 화면 주소. --%>
@@ -25,6 +26,9 @@
 	<div class="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-box bg-base-100 p-6 shadow-xl">
 		<h2 id="bk-entry-title" class="text-lg font-semibold mb-3">${title}</h2>
 		<a id="bk-entry-close" href="${closeHref}" class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="${BookkeepingView.msg("bookkeeping.entry.close")}">✕</a>
+		@if(error != null)
+			@template._components.alert(message = error)
+		@endif
 
 		@if(!editing && !page.favorites().isEmpty())
 			<div class="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="${BookkeepingView.msg("bookkeeping.favorite.title")}">
@@ -96,6 +100,10 @@
 				<label class="form-control">
 					<span class="label-text mb-1">${BookkeepingView.msg("bookkeeping.field.category")}</span>
 					<select name="${kind == CategoryKind.INCOME ? "incomeCategoryId" : "expenseCategoryId"}" required class="select select-bordered select-sm w-full">
+						<%-- 안 고른 채 두면 첫 분류로 저장되던 것을 막는다 --%>
+						@if(f.categoryId() == null)
+							<option value="">${BookkeepingView.msg("bookkeeping.field.category")}</option>
+						@endif
 						@for(var o : BookkeepingView.categoryOptions(page.categories(), kind, java.util.Collections.singleton(f.categoryId())))
 							<option value="${o.id().toString()}" selected="${o.id().equals(f.categoryId())}">${o.child() ? "  · " + o.label() : o.label()}</option>
 						@endfor
