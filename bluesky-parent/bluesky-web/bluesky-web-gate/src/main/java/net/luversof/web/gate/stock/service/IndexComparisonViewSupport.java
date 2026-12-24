@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -20,6 +21,7 @@ import java.util.stream.Stream;
 
 import org.springframework.stereotype.Component;
 
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Alternative;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
@@ -45,7 +47,7 @@ public class IndexComparisonViewSupport {
   /** 개별 주식의 종류 코드. */
   public static final String KIND_STOCK = "STOCK";
 
-  /** 한 갈래(커버드콜 · 리츠)의 합계. */
+  /** 한 갈래(커버드콜 · 리츠 · 개별 주식)의 합계. */
   public record Group(String kind, List<Item> items, Money total) {
 
     /** 지수에 투자한 것보다 많이 번 종목 수. */
@@ -119,7 +121,11 @@ public class IndexComparisonViewSupport {
   }
 
   /** 배당을 더한 비교와 뺀 비교를 나란히. 어느 한쪽이라도 없거나 기준일이 다르면 null(다른 날의 값끼리는 견줄 수 없다). */
-  public DividendEffectTable dividendEffect(Comparison included, Comparison excluded) {
+  public DividendEffectTable dividendEffect(
+      Comparison included,
+      Comparison excluded,
+      List<Item> includedItems,
+      List<Item> excludedItems) {
     if (included == null
         || included.asOf() == null
         || excluded == null
@@ -127,11 +133,17 @@ public class IndexComparisonViewSupport {
       return null;
     }
     Map<String, Money> excludedMoney =
-        excluded.items().stream().collect(Collectors.toMap(Item::symbol, Item::money));
+        excludedItems.stream().collect(Collectors.toMap(Item::symbol, Item::money));
+    // 한쪽에만 있는 종목(지수 시세가 늦게 시작해 한쪽만 견줄 수 있을 때)은 빼야 줄과 합계가 맞는다
+    List<Item> both =
+        includedItems.stream().filter(item -> excludedMoney.containsKey(item.symbol())).toList();
+    Set<String> symbols = both.stream().map(Item::symbol).collect(Collectors.toSet());
+    List<Item> excludedBoth =
+        excludedItems.stream().filter(item -> symbols.contains(item.symbol())).toList();
     Map<String, Money> excludedTotals =
-        groups(excluded).stream().collect(Collectors.toMap(Group::kind, Group::total));
+        groups(excludedBoth).stream().collect(Collectors.toMap(Group::kind, Group::total));
     return new DividendEffectTable(
-        included.items().stream()
+        both.stream()
             .map(item ->
                 DividendEffect.of(
                     item.stockItemId(),
@@ -139,12 +151,12 @@ public class IndexComparisonViewSupport {
                     item.money(),
                     excludedMoney.get(item.symbol())))
             .toList(),
-        groups(included).stream()
+        groups(both).stream()
             .map(group ->
                 DividendEffect.of(
                     null, group.kind(), group.total(), excludedTotals.get(group.kind())))
             .toList(),
-        DividendEffect.of(null, null, total(included.items()), total(excluded.items())));
+        DividendEffect.of(null, null, total(both), total(excludedBoth)));
   }
 
   /** 배당을 뺀 지수 시세가 더한 쪽보다 늦게 시작하면 그 첫날(시세 갱신이 앞을 채우기 전). 같은 구간이면 null. */
@@ -157,6 +169,68 @@ public class IndexComparisonViewSupport {
     }
     LocalDate since = excluded.indexPoints().get(0).date();
     return since.isAfter(included.indexPoints().get(0).date()) ? since : null;
+  }
+
+  /** 산 돈을 견줄 종목: 월배당 ETF 와, 지수로 샀다면 얼마였을지 셀 수 있는 그 밖의 보유 종목. */
+  public static List<Item> moneyItems(Comparison comparison, List<Item> stocks) {
+    return comparison == null || comparison.asOf() == null
+        ? List.of()
+        : Stream.concat(
+                comparison.items().stream(),
+                stocks.stream()
+                    .filter(item -> item.money() != null && item.money().indexValue() != null))
+            .toList();
+  }
+
+  /**
+   * 내 종목 대신 살 수 있었던 것 한 줄.
+   *
+   * @param kind 갈래 코드. 코스피200 줄은 null
+   * @param profits 묶음(전체, 갈래들)마다 그걸 샀다면 냈을 손익. 묶음에 첫 매수 때 시세가 없던 종목이 있으면 null
+   */
+  public record AlternativeRow(String name, String kind, List<BigDecimal> profits) {}
+
+  /** 코스피200 과 시장 ETF 를, 첫 묶음의 손익이 높은 것부터. 셀 수 없는 것은 다음 묶음으로 줄 세워 뒤에 둔다. */
+  public static List<AlternativeRow> alternatives(
+      Comparison comparison, List<List<Item>> columns, String indexLabel) {
+    if (comparison.alternatives().isEmpty()) {
+      return List.of();
+    }
+    List<AlternativeRow> rows = new ArrayList<>();
+    rows.add(
+        new AlternativeRow(
+            indexLabel, null, columns.stream().map(items -> total(items).indexProfit()).toList()));
+    for (Alternative alternative : comparison.alternatives()) {
+      List<BigDecimal> profits = new ArrayList<>();
+      for (List<Item> items : columns) {
+        profits.add(profitIn(alternative, items));
+      }
+      if (profits.stream().anyMatch(Objects::nonNull)) {
+        rows.add(new AlternativeRow(alternative.name(), alternative.kind(), profits));
+      }
+    }
+    Comparator<AlternativeRow> best = (a, b) -> 0;
+    for (int i = 0; i < columns.size(); i++) {
+      int column = i;
+      best =
+          best.thenComparing(
+              row -> row.profits().get(column), Comparator.nullsLast(Comparator.reverseOrder()));
+    }
+    rows.sort(best);
+    return rows;
+  }
+
+  private static BigDecimal profitIn(Alternative alternative, List<Item> items) {
+    BigDecimal value = BigDecimal.ZERO;
+    for (Item item : items) {
+      BigDecimal there = alternative.values().get(item.stockItemId());
+      if (there == null) {
+        return null;
+      }
+      value = value.add(there);
+    }
+    Money mine = total(items);
+    return value.add(mine.sold()).add(mine.dividends()).subtract(mine.paid());
   }
 
   /** 견줄 상대(markets)에 개별 주식을 더한다. 최근 1 년 수익률이 높은 것부터. 월배당 목록 밖의 보유 ETF 는 시장 ETF 와 겹쳐 뺀다. */
@@ -179,7 +253,8 @@ public class IndexComparisonViewSupport {
         comparison.moneyPoints(),
         comparison.items(),
         comparison.others(),
-        markets);
+        markets,
+        comparison.alternatives());
   }
 
   private static BigDecimal yearReturn(Item item) {
@@ -213,9 +288,9 @@ public class IndexComparisonViewSupport {
     return KIND_STOCK.equals(item.kind()) && item.money() != null;
   }
 
-  public List<Group> groups(Comparison comparison) {
+  public List<Group> groups(List<Item> items) {
     Map<String, List<Item>> byKind =
-        comparison.items().stream()
+        items.stream()
             .collect(Collectors.groupingBy(Item::kind, LinkedHashMap::new, Collectors.toList()));
     return byKind.entrySet().stream()
         .map(entry -> new Group(entry.getKey(), entry.getValue(), total(entry.getValue())))
@@ -351,7 +426,7 @@ public class IndexComparisonViewSupport {
         true);
   }
 
-  /** 내 손익과 지수를 샀을 때의 손익을 주마다. 한 주뿐이면 선이 안 되어 null. */
+  /** 내 손익과 지수를 샀을 때의 손익을 주마다, 그 차이는 아래 칸에(두 선이 붙어 차이가 안 읽혔다). 한 주뿐이면 선이 안 되어 null. */
   public static Map<String, Object> moneyFlow(
       Comparison comparison,
       Comparison other,
@@ -374,13 +449,19 @@ public class IndexComparisonViewSupport {
       series.add(dashed(mineLabel, otherLabel, 1, points, otherByDate, MoneyPoint::profit));
       series.add(dashed(indexLabel, otherLabel, 0, points, otherByDate, MoneyPoint::indexProfit));
     }
+    series.add(
+        series(
+            gapLabel,
+            "line",
+            2,
+            points.stream().map(point -> point.profit().subtract(point.indexProfit())).toList()));
     return Map.of(
         "labels",
         points.stream().map(point -> point.date().toString()).toList(),
         "series",
         series,
-        "gap",
-        gapLabel);
+        "lower",
+        series.size() - 1);
   }
 
   /** 같은 색의 점선. points 의 날짜에 맞추고 그날 값이 없으면 비운다. */

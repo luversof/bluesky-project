@@ -312,10 +312,11 @@
 					@if(!holdings.isEmpty())
 						<tr id="${detailRowId}" class="hidden bg-base-200/40" data-account-detail-row>
 							<td colspan="7" class="p-0">
-								<div class="px-3 py-3">
+								<%-- 휴대폰: 펼친 표가 바깥 표의 구르는 폭을 따라가 평가 손익이 잘렸다. 보이는 폭에 맞춰 붙여 둔다. --%>
+								<div class="px-3 py-3 max-sm:sticky max-sm:left-0 max-sm:w-[calc(100vw-2.125rem)]">
 									<div class="text-xs font-semibold text-base-content/60 mb-2">${accountHoldingsDetailLabel}</div>
 									<div class="overflow-x-auto">
-										<table class="table data-table w-full" aria-label="${entry.getValue().accountName() != null && !entry.getValue().accountName().isBlank() ? MessageFormat.format(accountHoldingsDetailNamedPattern, entry.getValue().accountName()) : accountHoldingsDetailLabel}">
+										<table class="table data-table phone-tight w-full" aria-label="${entry.getValue().accountName() != null && !entry.getValue().accountName().isBlank() ? MessageFormat.format(accountHoldingsDetailNamedPattern, entry.getValue().accountName()) : accountHoldingsDetailLabel}">
 											<thead>
 												<tr>
 													<th scope="col">${stockNameLabel}</th>
@@ -687,7 +688,7 @@
 											<div class="text-xs font-semibold text-base-content/60 mb-2">${stockAccountsDetailLabel}</div>
 											<%-- contain: 안쪽 표의 폭이 바깥 표를 밀지 않는다 - 펼치면 360px 에서 45px 넘쳐 총손익이 잘렸다(2026-12-18). --%>
 											<div class="overflow-x-auto contain-inline-size">
-												<table class="table data-table w-full" aria-label="${!stockRowName.isBlank() ? MessageFormat.format(stockAccountsDetailNamedPattern, stockRowName) : stockAccountsDetailLabel}">
+												<table class="table data-table phone-tight w-full" aria-label="${!stockRowName.isBlank() ? MessageFormat.format(stockAccountsDetailNamedPattern, stockRowName) : stockAccountsDetailLabel}">
 													<thead>
 														<tr>
 															<th scope="col" class="max-sm:px-1 max-sm:text-xs">${accountLabel}</th>

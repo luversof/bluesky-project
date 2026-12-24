@@ -92,7 +92,7 @@ public class IndexComparisonService {
 
   private static final IndexComparisonResponse EMPTY =
       new IndexComparisonResponse(
-          null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+          null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
   @Autowired private AccountRepository accountRepository;
 
@@ -275,12 +275,14 @@ public class IndexComparisonService {
                   IndexComparisonCalculator.chartPoints(series, asOf, PERIOD_MONTHS),
                   money));
     }
+    positions.addAll(outsidePositions(accountNames.keySet(), profileIds, dividends, indexSeries));
     items.sort(
         Comparator.comparing(IndexComparisonResponse.Item::kind)
             .thenComparing(item -> item.money().value(), Comparator.reverseOrder()));
     others.sort(
         Comparator.comparing(IndexComparisonResponse.Item::kind)
             .thenComparing(IndexComparisonResponse.Item::name));
+    List<MarketSeries> markets = marketSeries(dividends, asOf);
     return new IndexComparisonResponse(
         asOf,
         IndexComparisonCalculator.years(indexSeries, indexSeries, (from, to) -> null),
@@ -288,18 +290,30 @@ public class IndexComparisonService {
         moneyPoints(positions, indexSeries),
         items,
         others,
-        markets(dividends, indexSeries, longIndexSeries, asOf));
+        markets.stream()
+            .map(market ->
+                priceItem(
+                    null,
+                    market.etf().symbol(),
+                    market.etf().name(),
+                    market.etf().kind(),
+                    market.series(),
+                    indexSeries,
+                    longIndexSeries,
+                    asOf,
+                    null))
+            .toList(),
+        alternatives(positions, markets));
   }
 
+  /** 시장 ETF 와 그 시세. */
+  private record MarketSeries(MarketEtf etf, NavigableMap<LocalDate, Double> series) {}
+
   /**
-   * 시장 ETF 의 수익률. 분배금 이력이 없어 총수익은 수정 종가로 센다 - 분배락만큼 앞 시세가 깎여 있어 분배금을 다시 투자한 값과 같다. 분배락 뒤에 앞 시세를 다시
+   * 시장 ETF 의 시세. 분배금 이력이 없어 총수익은 수정 종가로 센다 - 분배락만큼 앞 시세가 깎여 있어 분배금을 다시 투자한 값과 같다. 분배락 뒤에 앞 시세를 다시
    * 받는 일은 시세 갱신이 한다(KisStockPriceUpdateService).
    */
-  private List<IndexComparisonResponse.Item> markets(
-      boolean dividends,
-      NavigableMap<LocalDate, Double> indexSeries,
-      NavigableMap<LocalDate, Double> longIndexSeries,
-      LocalDate asOf) {
+  private List<MarketSeries> marketSeries(boolean dividends, LocalDate asOf) {
     Map<String, UUID> ids =
         stockItemRepository
             .findBySymbolIn(MarketEtf.ALL.stream().map(MarketEtf::symbol).toList())
@@ -313,30 +327,36 @@ public class IndexComparisonService {
         dividends
             ? stockPriceService.getAdjustedClosePricesForItems(joined, MarketEtf.FIRST_DATE)
             : stockPriceService.getRawClosePricesForItems(joined, MarketEtf.FIRST_DATE);
-    List<IndexComparisonResponse.Item> result = new ArrayList<>();
-    for (MarketEtf etf : MarketEtf.ALL) {
-      UUID id = ids.get(etf.symbol());
-      if (id == null) {
-        continue;
-      }
-      NavigableMap<LocalDate, Double> series =
-          IndexComparisonCalculator.totalReturn(prices.getOrDefault(id, List.of()), List.of());
-      if (series.isEmpty() || series.firstKey().isAfter(asOf)) {
-        continue;
-      }
-      result.add(
-          priceItem(
-              null,
-              etf.symbol(),
-              etf.name(),
-              etf.kind(),
-              series,
-              indexSeries,
-              longIndexSeries,
-              asOf,
-              null));
-    }
-    return result;
+    return MarketEtf.ALL.stream()
+        .filter(etf -> ids.containsKey(etf.symbol()))
+        .map(etf ->
+            new MarketSeries(
+                etf,
+                IndexComparisonCalculator.totalReturn(
+                    prices.getOrDefault(ids.get(etf.symbol()), List.of()), List.of())))
+        .filter(market -> !market.series().isEmpty() && !market.series().firstKey().isAfter(asOf))
+        .toList();
+  }
+
+  /** 종목마다 넣고 뺀 돈이 같은 날 시장 ETF 로 갔다면 지금 얼마인지. */
+  private static List<IndexComparisonResponse.Alternative> alternatives(
+      List<Position> positions, List<MarketSeries> markets) {
+    return markets.stream()
+        .map(market ->
+            new IndexComparisonResponse.Alternative(
+                market.etf().symbol(),
+                market.etf().name(),
+                market.etf().kind(),
+                positions.stream()
+                    .filter(position -> !beforeIndex(position, market.series()))
+                    .collect(
+                        Collectors.toMap(
+                            position -> position.trades().get(0).getStockItemId(),
+                            position ->
+                                position
+                                    .money(market.series(), LocalDate.MAX, Map.of())
+                                    .indexValue()))))
+        .toList();
   }
 
   /**
@@ -369,13 +389,13 @@ public class IndexComparisonService {
         accountRepository.findByUserId(userId).stream()
             .collect(Collectors.toMap(Account::getId, Account::getName));
     Map<UUID, List<Trade>> tradesByItem =
-        accountNames.keySet().stream()
-            .flatMap(accountId -> tradeRepository.findByAccountId(accountId).stream())
-            .collect(Collectors.groupingBy(Trade::getStockItemId));
-    tradesByItem.values().removeIf(trades -> heldQuantity(trades) <= 0);
-    monthlyDividendProfileRepository
-        .findAllByOrderByDisplayOrderAscUpdatedDateDesc()
-        .forEach(profile -> tradesByItem.remove(profile.getStockItemId()));
+        outsideTrades(
+            accountNames.keySet(),
+            monthlyDividendProfileRepository
+                .findAllByOrderByDisplayOrderAscUpdatedDateDesc()
+                .stream()
+                .map(MonthlyDividendProfile::getStockItemId)
+                .collect(Collectors.toCollection(HashSet::new)));
 
     Set<UUID> ids = new HashSet<>(tradesByItem.keySet());
     stockItemTagRepository
@@ -388,13 +408,7 @@ public class IndexComparisonService {
         stockPriceService.getAdjustedClosePricesForItems(
             StockIds.joinOrNull(ids), MarketEtf.FIRST_DATE);
     Map<UUID, List<Dividend>> dividendsByItem =
-        tradesByItem.isEmpty() || !dividends
-            ? Map.of()
-            : dividendRepository
-                .findByAccountIdInAndStockItemIdIn(
-                    List.copyOf(accountNames.keySet()), List.copyOf(tradesByItem.keySet()))
-                .stream()
-                .collect(Collectors.groupingBy(Dividend::getStockItemId));
+        outsideDividends(accountNames.keySet(), tradesByItem.keySet(), dividends);
     List<IndexComparisonResponse.Item> result = new ArrayList<>();
     for (StockItem stockItem : stockItemRepository.findAllById(ids)) {
       UUID id = stockItem.getId();
@@ -440,6 +454,61 @@ public class IndexComparisonService {
     return result;
   }
 
+  /** 월배당 목록 밖에서 지금 가진 종목의 거래. */
+  private Map<UUID, List<Trade>> outsideTrades(Set<UUID> accountIds, Set<UUID> profileIds) {
+    Map<UUID, List<Trade>> tradesByItem =
+        accountIds.stream()
+            .flatMap(accountId -> tradeRepository.findByAccountId(accountId).stream())
+            .filter(trade -> !profileIds.contains(trade.getStockItemId()))
+            .collect(Collectors.groupingBy(Trade::getStockItemId));
+    tradesByItem.values().removeIf(trades -> heldQuantity(trades) <= 0);
+    return tradesByItem;
+  }
+
+  private Map<UUID, List<Dividend>> outsideDividends(
+      Set<UUID> accountIds, Set<UUID> itemIds, boolean dividends) {
+    return itemIds.isEmpty() || !dividends
+        ? Map.of()
+        : dividendRepository
+            .findByAccountIdInAndStockItemIdIn(List.copyOf(accountIds), List.copyOf(itemIds))
+            .stream()
+            .collect(Collectors.groupingBy(Dividend::getStockItemId));
+  }
+
+  /** 손익 흐름에 더할 월배당 목록 밖의 보유 종목. 손익 표와 같게, 지수보다 먼저 산 종목은 뺀다. */
+  private List<Position> outsidePositions(
+      Set<UUID> accountIds,
+      Set<UUID> profileIds,
+      boolean dividends,
+      NavigableMap<LocalDate, Double> index) {
+    Map<UUID, List<Trade>> tradesByItem = outsideTrades(accountIds, profileIds);
+    if (tradesByItem.isEmpty()) {
+      return List.of();
+    }
+    Map<UUID, List<StockDailyClosePrice>> prices =
+        stockPriceService.getAdjustedClosePricesForItems(
+            StockIds.joinOrNull(tradesByItem.keySet()), MarketEtf.FIRST_DATE);
+    Map<UUID, List<Dividend>> dividendsByItem =
+        outsideDividends(accountIds, tradesByItem.keySet(), dividends);
+    return tradesByItem.entrySet().stream()
+        .filter(entry -> {
+          List<StockDailyClosePrice> itemPrices = prices.getOrDefault(entry.getKey(), List.of());
+          return !itemPrices.isEmpty() && !itemPrices.get(0).tradeDate().isAfter(index.lastKey());
+        })
+        .map(entry ->
+            Position.of(
+                entry.getValue(),
+                dividendsByItem.getOrDefault(entry.getKey(), List.of()),
+                prices.get(entry.getKey())))
+        .filter(position -> !beforeIndex(position, index))
+        .toList();
+  }
+
+  private static boolean beforeIndex(Position position, NavigableMap<LocalDate, Double> index) {
+    return position.trades().stream()
+        .anyMatch(trade -> dateOf(trade.getTradeDate()).isBefore(index.firstKey()));
+  }
+
   /** 지수 ETF 상장 전까지 이은 지수. 배당을 더한 지수는 옛 지수 자료로, 시세만의 지수는 먼저 상장한 ETF 로 잇는다. */
   private NavigableMap<LocalDate, Double> longIndexSeries(
       StockItem index,
@@ -460,10 +529,7 @@ public class IndexComparisonService {
   private static IndexComparisonResponse.Money stockMoney(
       Position position, NavigableMap<LocalDate, Double> index, Map<UUID, String> accountNames) {
     IndexComparisonResponse.Money money = position.money(index, LocalDate.MAX, accountNames);
-    boolean beforeIndex =
-        position.trades().stream()
-            .anyMatch(trade -> dateOf(trade.getTradeDate()).isBefore(index.firstKey()));
-    return beforeIndex
+    return beforeIndex(position, index)
         ? new IndexComparisonResponse.Money(
             money.accountNames(),
             money.paid(),

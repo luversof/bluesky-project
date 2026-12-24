@@ -64,11 +64,28 @@ class EtfCheckSupportTest {
   }
 
   private static Comparison comparison(List<Item> held, List<Item> others) {
-    return new Comparison(null, List.of(), List.of(), List.of(), held, others, List.of());
+    return new Comparison(
+        null, List.of(), List.of(), List.of(), held, others, List.of(), List.of());
   }
 
   private static List<EtfCheck> check(List<Item> held, List<Item> others) {
     return EtfCheckSupport.check(comparison(held, others), List.of());
+  }
+
+  @Test
+  void 산_뒤로_더_번_금액은_지수로_샀을_때와_견줄_수_있을_때만_준다() {
+    Money comparable =
+        new Money(List.of(), null, null, null, BigDecimal.TEN, new BigDecimal("4"), null, null);
+
+    assertThat(
+            check(
+                List.of(
+                    item("A", "REIT", "1", null, comparable),
+                    item("B", "REIT", "2", null, money()),
+                    item("C", "REIT", "3", null)),
+                List.of()))
+        .extracting(EtfCheck::sinceBuy)
+        .containsExactly(new BigDecimal("6"), null, null);
   }
 
   @Test

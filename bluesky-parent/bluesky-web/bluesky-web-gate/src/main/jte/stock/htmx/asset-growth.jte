@@ -129,8 +129,9 @@
 	String stockNameLabel = MessageUtil.getMessage("stock.activity.label.stock.name");
 }
 
-@template._components.card(id = "assetGrowthFragment", bodyClass = "p-0 gap-0", cssClass = "", body = @`
-	<div class="card-body">
+<%-- 이 화면만 카드 안에 카드가 들어 있다. 휴대폰에서는 바깥 카드의 테두리와 여백을 빼 표가 34px 넓어진다. --%>
+@template._components.card(id = "assetGrowthFragment", bodyClass = "p-0 gap-0", cssClass = "max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none", body = @`
+	<div class="card-body max-sm:p-0">
 		<%-- 화면 제목(h1)이 바로 위에 같은 글자로 있어 카드 제목이 그대로 겹쳤다(실측 2026-09-10: 이 화면만
 		     제목 중복 1건). 화면 낭독기의 제목 목록에서도 같은 이름이 두 번 읽혀 지웠다. --%>
 

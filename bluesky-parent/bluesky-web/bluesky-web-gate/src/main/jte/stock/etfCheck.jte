@@ -37,25 +37,28 @@
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.quarter"), tip = MessageUtil.getMessage("stock.etf.check.quarter.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.rank"), tip = MessageUtil.getMessage("stock.etf.check.rank.tip"))
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.payout"), tip = MessageUtil.getMessage("stock.indexComparison.payout.recent.tip"))
-					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.drawdown"), tip = MessageUtil.getMessage("stock.indexComparison.follow.current.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.drawdown"), tip = MessageUtil.getMessage("stock.indexComparison.follow.current.tip"), cssClass = "hidden min-[88rem]:table-cell print:table-cell")
 					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.indexComparison.money.profit"), tip = MessageUtil.getMessage("stock.etfCheck.profit.tip"))
+					@template._components.ui.numberHeader(label = MessageUtil.getMessage("stock.etf.check.sinceBuy"), tip = MessageUtil.getMessage("stock.etf.check.sinceBuy.tip"))
 				`, rows = @`
 					@for(var check : checks)
 						!{var item = check.item();}
 						!{var change = item.payoutChange();}
+						!{var gap = check.sinceBuy();}
 						<tr data-etf-check="${check.verdict().name()}">
 							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal min-[30rem]:min-w-46">
 								<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>
 								<div class="text-xs text-base-content/60">${StockIndexComparisonLabelUtil.kind(item.kind())} · <span class="whitespace-nowrap">${weight.apply(item.money().value())}</span></div>
 								<a href="/stock/analysis?symbol=${java.net.URLEncoder.encode(item.symbol(), java.nio.charset.StandardCharsets.UTF_8)}" class="link link-hover text-xs tap-target-24 print:hidden" aria-label="${item.name()} ${MessageUtil.getMessage("stock.etf.check.analysis")}">${MessageUtil.getMessage("stock.etf.check.analysis")}</a>
 							</th>
-							<td class="min-w-32" data-sort-value="${String.valueOf(check.verdict().ordinal())}">
+							<td class="min-w-28" data-sort-value="${String.valueOf(check.verdict().ordinal())}">
 								@template.stock.fragments.etfCheckVerdict(check = check)
 								<%-- 휴대폰 폭에서는 수익률 열이 화면 밖이라 결과의 까닭이 안 보인다 - 같은 값을 결과 아래에 한 번 더 적는다. --%>
 								@if(check.year() != null)
 									<div class="mt-1 text-xs text-base-content/70 min-[30rem]:hidden print:hidden" data-check-year>
 										<div>${MessageUtil.getMessage("stock.etf.check.year")} <span class="whitespace-nowrap font-semibold tabular-nums ${StockFormatUtil.rateTone(check.year().returnPct(), 1)}">${StockFormatUtil.signedPct(check.year().returnPct().doubleValue(), 1)}</span></div>
 										@if(check.year().indexReturnPct() != null)<div class="tabular-nums">${StockViewSupport.msg("stock.etf.check.gap", StockFormatUtil.signedPct(check.year().returnPct().subtract(check.year().indexReturnPct()).doubleValue(), 1))}</div>@endif
+										@if(gap != null)<div>${MessageUtil.getMessage("stock.etf.check.sinceBuy")} <span class="whitespace-nowrap font-semibold tabular-nums ${StockFormatUtil.amountTone(gap)}">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(gap))}</span></div>@endif
 									</div>
 								@endif
 							</td>
@@ -72,7 +75,7 @@
 							<td class="text-right tabular-nums" data-sort-value="${check.rank() > 0 ? String.valueOf(check.rank()) : "-"}">
 								@if(check.rank() > 0)
 									<div class="whitespace-nowrap">${StockViewSupport.msg("stock.etf.check.rank.value", check.peerCount(), check.rank())}</div>
-									@if(check.best() != null)<div class="min-w-32 text-xs text-base-content/60">${StockViewSupport.msg("stock.etf.check.best", check.best().name(), StockFormatUtil.signedPct(check.bestReturn().doubleValue(), 1))}</div>@endif
+									@if(check.best() != null)<div class="min-w-24 text-xs text-base-content/60">${StockViewSupport.msg("stock.etf.check.best", check.best().name(), StockFormatUtil.signedPct(check.bestReturn().doubleValue(), 1))}</div>@endif
 								@else
 									-
 								@endif
@@ -84,8 +87,10 @@
 									-
 								@endif
 							</td>
-							<td class="whitespace-nowrap text-right tabular-nums">${item.currentDrawdownPct() != null ? StockFormatUtil.signedPct(item.currentDrawdownPct().doubleValue(), 1) : "-"}</td>
-							@template._components.ui.amountCell(value = item.money().totalProfit(), signed = true, bold = true, note = item.money().totalPaid().signum() <= 0 ? null : StockViewSupport.msg("stock.indexComparison.money.ofPaid", StockFormatUtil.signedPct(100 * item.money().totalProfit().doubleValue() / item.money().totalPaid().doubleValue(), 1)))
+							<%-- 노트북 폭에서 열이 다 들어가지 않는다. 옆 탭에도 있는 값이라 이 열을 숨긴다 --%>
+							<td class="hidden min-[88rem]:table-cell print:table-cell whitespace-nowrap text-right tabular-nums">${item.currentDrawdownPct() != null ? StockFormatUtil.signedPct(item.currentDrawdownPct().doubleValue(), 1) : "-"}</td>
+							@template._components.ui.amountCell(value = item.money().totalProfit(), signed = true, bold = true, note = StockIndexComparisonLabelUtil.ofPaid(item.money().totalProfit(), item.money().totalPaid()))
+							@template._components.ui.amountCell(value = gap, signed = true, bold = true, note = gap == null ? null : StockIndexComparisonLabelUtil.ofPaid(gap, item.money().paid()))
 						</tr>
 					@endfor
 				`)

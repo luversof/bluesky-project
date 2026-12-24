@@ -1,5 +1,7 @@
 package net.luversof.web.gate.stock.util;
 
+import java.math.BigDecimal;
+
 import io.github.luversof.boot.context.support.MessageUtil;
 import net.luversof.web.gate.stock.support.StockViewSupport;
 
@@ -30,5 +32,14 @@ public final class StockIndexComparisonLabelUtil {
       case "SAFE" -> MessageUtil.getMessage("stock.indexComparison.kind.SAFE");
       default -> kind;
     };
+  }
+
+  /** 투자 규모가 다른 종목끼리 견줄 수 있게 산 금액에 대한 비율로 적는다. 산 금액이 없으면 null. */
+  public static String ofPaid(BigDecimal amount, BigDecimal paid) {
+    return paid == null || paid.signum() <= 0
+        ? null
+        : StockViewSupport.msg(
+            "stock.indexComparison.money.ofPaid",
+            StockFormatUtil.signedPct(100 * amount.doubleValue() / paid.doubleValue(), 1));
   }
 }

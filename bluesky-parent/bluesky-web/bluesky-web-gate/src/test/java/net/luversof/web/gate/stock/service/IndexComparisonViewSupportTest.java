@@ -8,10 +8,12 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Alternative;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
@@ -55,6 +57,7 @@ class IndexComparisonViewSupportTest {
             List.of(),
             List.of(),
             List.of(item),
+            List.of(),
             List.of(),
             List.of());
 
@@ -139,6 +142,7 @@ class IndexComparisonViewSupportTest {
             List.of(),
             List.of(old, late),
             List.of(),
+            List.of(),
             List.of());
 
     var trend = support.trendChart(comparison, "지수", (kind, count) -> kind + count);
@@ -162,6 +166,7 @@ class IndexComparisonViewSupportTest {
             List.of(),
             List.of(old),
             List.of(late),
+            List.of(),
             List.of());
     var series =
         (List<?>)
@@ -184,7 +189,8 @@ class IndexComparisonViewSupportTest {
             List.of(),
             List.of(old),
             List.of(),
-            List.of(late));
+            List.of(late),
+            List.of());
     var marketSeries =
         (List<?>)
             support
@@ -201,6 +207,7 @@ class IndexComparisonViewSupportTest {
             comparison.asOf(),
             List.of(),
             List.of(point("2024-12-27", "150")),
+            List.of(),
             List.of(),
             List.of(),
             List.of(),
@@ -223,7 +230,8 @@ class IndexComparisonViewSupportTest {
             money(first, last), money(other), "내 ETF", "지수", "배당 제외", "지수보다");
 
     assertThat(flow).containsEntry("labels", List.of("2024-12-20", "2024-12-27"));
-    assertThat(flow).containsEntry("gap", "지수보다");
+    assertThat(flow).as("차이는 아래 칸에 따로").containsEntry("lower", 4);
+    assertThat(values(flow, 4)).containsExactly(new BigDecimal("-20"), new BigDecimal("-45"));
     assertThat(values(flow, 0)).containsExactly(new BigDecimal("10"), new BigDecimal("-5"));
     assertThat(values(flow, 1)).containsExactly(new BigDecimal("30"), new BigDecimal("40"));
     assertThat(values(flow, 2)).as("점선은 날짜를 맞춘다").containsExactly(null, new BigDecimal("-9"));
@@ -251,6 +259,7 @@ class IndexComparisonViewSupportTest {
         List.of(points),
         List.of(),
         List.of(),
+        List.of(),
         List.of());
   }
 
@@ -258,16 +267,7 @@ class IndexComparisonViewSupportTest {
   void 갈래마다_돈을_더한다() {
     var a = item("견본A", "COVERED_CALL", List.of());
     var b = item("견본B", "COVERED_CALL", List.of());
-    var groups =
-        support.groups(
-            new Comparison(
-                LocalDate.parse("2024-12-31"),
-                List.of(),
-                List.of(),
-                List.of(),
-                List.of(a, b),
-                List.of(),
-                List.of()));
+    var groups = support.groups(List.of(a, b));
 
     assertThat(groups).singleElement();
     // 한 종목: 1,000 원에 사서 100 원 받고 지금 950 원, 지수였다면 1,200 원.
@@ -280,6 +280,106 @@ class IndexComparisonViewSupportTest {
   }
 
   @Test
+  void 다른_ETF_를_샀다면_손익은_좋은_것부터_놓고_셀_수_없는_묶음은_비운다() {
+    var a = owned(UUID.randomUUID(), "REIT");
+    var b = owned(UUID.randomUUID(), "STOCK");
+    var comparison =
+        new Comparison(
+            LocalDate.parse("2024-12-31"),
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(a, b),
+            List.of(),
+            List.of(),
+            List.of(
+                alternative("늦게 상장", Map.of(a.stockItemId(), new BigDecimal("9000"))),
+                alternative("없는 것", Map.of()),
+                alternative(
+                    "좋은 것",
+                    Map.of(
+                        a.stockItemId(), new BigDecimal("3000"),
+                        b.stockItemId(), new BigDecimal("4000")))));
+
+    var rows =
+        IndexComparisonViewSupport.alternatives(
+            comparison, List.of(List.of(a, b), List.of(a)), "코스피200");
+
+    assertThat(rows)
+        .extracting(IndexComparisonViewSupport.AlternativeRow::name)
+        .containsExactly("좋은 것", "코스피200", "늦게 상장");
+    // 종목마다 1,000 원에 사서 지수였다면 1,500 원
+    assertThat(rows.get(0).profits())
+        .containsExactly(new BigDecimal("5000"), new BigDecimal("2000"));
+    assertThat(rows.get(1).profits())
+        .containsExactly(new BigDecimal("1000"), new BigDecimal("500"));
+    assertThat(rows.get(2).profits()).containsExactly(null, new BigDecimal("8000"));
+  }
+
+  private static Alternative alternative(String name, Map<UUID, BigDecimal> values) {
+    return new Alternative(name, name, "SECTOR", values);
+  }
+
+  private static Item owned(UUID id, String kind) {
+    return new Item(
+        id,
+        id.toString(),
+        kind,
+        kind,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        List.of(),
+        List.of(),
+        List.of(),
+        stockMoney("1500"));
+  }
+
+  @Test
+  void 산_돈은_가진_개별_주식까지_견준다() {
+    var etf = held("견본A", "100", "1200");
+    var mine = stock("견본전자", "10", stockMoney("1500"));
+    var beforeIndex = stock("견본옛주식", "10", stockMoney(null));
+    var peer = stock("견본화학", "20", null);
+
+    var items =
+        IndexComparisonViewSupport.moneyItems(
+            comparison("2020-01-03", etf), List.of(mine, beforeIndex, peer));
+
+    assertThat(items)
+        .as("지수보다 먼저 산 종목과 가지지 않은 종목은 견줄 수 없다")
+        .extracting(Item::name)
+        .containsExactly("견본A", "견본전자");
+    assertThat(support.groups(items))
+        .extracting(IndexComparisonViewSupport.Group::kind)
+        .containsExactly("REIT", "STOCK");
+    assertThat(IndexComparisonViewSupport.total(items).gap()).isEqualByComparingTo("250");
+  }
+
+  private static Money stockMoney(String indexValue) {
+    return new Money(
+        List.of("견본 계좌"),
+        new BigDecimal("1000"),
+        BigDecimal.ZERO,
+        BigDecimal.ZERO,
+        new BigDecimal("2000"),
+        indexValue == null ? null : new BigDecimal(indexValue),
+        null,
+        null);
+  }
+
+  @Test
   void 배당이_바꾼_금액은_받은_배당에서_지수의_배당을_뺀_값이다() {
     // 배당 포함: 1,000 원에 사서 100 원 받고 지금 950 원, 지수였다면 1,200 원. 배당 제외: 지수가 1,230 원.
     var included = held("견본A", "100", "1200");
@@ -287,7 +387,10 @@ class IndexComparisonViewSupportTest {
 
     var effect =
         support.dividendEffect(
-            comparison("2020-01-03", included), comparison("2020-01-03", excluded));
+            comparison("2020-01-03", included),
+            comparison("2020-01-03", excluded),
+            List.of(included),
+            List.of(excluded));
 
     var row = effect.items().get(0);
     assertThat(row.withoutGap()).isEqualByComparingTo("-280");
@@ -303,7 +406,10 @@ class IndexComparisonViewSupportTest {
             support.dividendEffect(
                 comparison("2020-01-03", included),
                 new Comparison(
-                    null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of())))
+                    null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                    List.of()),
+                List.of(included),
+                List.of()))
         .isNull();
     assertThat(
             support.dividendEffect(
@@ -315,7 +421,10 @@ class IndexComparisonViewSupportTest {
                     List.of(),
                     List.of(),
                     List.of(),
-                    List.of())))
+                    List.of(),
+                    List.of()),
+                List.of(included),
+                List.of(excluded)))
         .as("기준일이 다르면 견주지 않는다")
         .isNull();
   }
@@ -337,6 +446,7 @@ class IndexComparisonViewSupportTest {
         List.of(point(indexFrom, "100")),
         List.of(),
         List.of(item),
+        List.of(),
         List.of(),
         List.of());
   }

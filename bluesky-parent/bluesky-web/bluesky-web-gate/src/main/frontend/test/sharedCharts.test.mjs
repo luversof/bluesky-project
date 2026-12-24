@@ -165,19 +165,11 @@ test("도넛을 직접 만드는 곳은 공통 파일뿐이다", () => {
 	assert.deepEqual(found, ["frontend/src/stock-charts.ts"]);
 });
 
-test("차이를 읽는 두 선은 한 칸의 두 값과 차이를 함께 보여 준다", () => {
-	const o = seriesChart({ series: [line, { ...line, label: "c" }], gap: "지수보다" });
+test("차이를 아래 칸에 따로 그린 선들은 한 칸의 값을 모두 보여 준다", () => {
+	const o = seriesChart({ series: [line, { ...line, label: "c" }, { ...line, label: "차이" }], lower: 2 });
 	assert.equal(o.options.interaction.mode, "index");
-	assert.equal(o.plugins.length, 0, "둘 다 읽으므로 한 선을 흐리게 하지 않는다");
-	const footer = o.options.plugins.tooltip.callbacks.footer;
-	const mine = { datasetIndex: 0, parsed: { y: 100 } };
-	const other = { datasetIndex: 1, parsed: { y: 1500 } };
-	assert.equal(footer([other, mine]), "지수보다: -1,400");
-	assert.equal(footer([{ ...mine, parsed: { y: 1600 } }, other]), "지수보다: +100");
-	assert.equal(footer([mine]), "", "하나를 꺼 두면 뺄 짝이 없다");
-	const dashed = [2, 3].map((datasetIndex) => ({ datasetIndex, parsed: { y: 7 } }));
-	assert.equal(footer([mine, other, ...dashed]), "지수보다: -1,400", "겹쳐 그린 점선은 빼지 않는다");
-	assert.equal(footer([mine, ...dashed]), "");
+	assert.equal(o.plugins.length, 0, "모두 읽으므로 한 선을 흐리게 하지 않는다");
+	assert.deepEqual(o.data.datasets.map((d) => d.yAxisID), ["y", "y", "lower"]);
 });
 
 test("선 끝 이름표는 순위를 지키며 겹치지 않고 그림 안에 머문다", () => {
