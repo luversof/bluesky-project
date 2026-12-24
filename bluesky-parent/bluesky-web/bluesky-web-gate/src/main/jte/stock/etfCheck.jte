@@ -3,7 +3,6 @@
 @import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient
 @import net.luversof.web.gate.stock.service.EtfCheckSupport
 @import net.luversof.web.gate.stock.support.StockViewSupport
-@import net.luversof.web.gate.stock.util.StockDetailLinkUtil
 @import net.luversof.web.gate.stock.util.StockEtfCheckLabelUtil
 @import net.luversof.web.gate.stock.util.StockFormatUtil
 @import net.luversof.web.gate.stock.util.StockIndexComparisonLabelUtil
@@ -53,7 +52,7 @@
 						!{var change = item.payoutChange();}
 						<tr data-etf-check="${check.verdict().name()}">
 							<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal min-[30rem]:min-w-46">
-								<div>@if(item.stockItemId() != null)<a href="${StockDetailLinkUtil.item(item.stockItemId())}" class="link link-hover">${item.name()}</a>@else${item.name()}@endif</div>
+								<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>
 								<div class="text-xs text-base-content/60">${StockIndexComparisonLabelUtil.kind(item.kind())} · <span class="whitespace-nowrap">${weight.apply(item.money().value())}</span></div>
 								<a href="/stock/analysis?symbol=${java.net.URLEncoder.encode(item.symbol(), java.nio.charset.StandardCharsets.UTF_8)}" class="link link-hover text-xs tap-target-24 print:hidden" aria-label="${item.name()} ${MessageUtil.getMessage("stock.etf.check.analysis")}">${MessageUtil.getMessage("stock.etf.check.analysis")}</a>
 							</th>

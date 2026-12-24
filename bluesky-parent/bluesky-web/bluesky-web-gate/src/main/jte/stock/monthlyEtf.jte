@@ -5,7 +5,6 @@
 @import net.luversof.web.gate.stock.dto.view.MonthlyEtfRowView
 @import net.luversof.web.gate.stock.service.MonthlyContributionPickSupport
 @import net.luversof.web.gate.stock.service.MonthlyEtfViewSupport
-@import net.luversof.web.gate.stock.util.StockDetailLinkUtil
 @import net.luversof.web.gate.stock.util.StockFormatUtil
 @import net.luversof.web.gate.stock.support.StockViewSupport
 @import java.math.RoundingMode
@@ -286,7 +285,7 @@
 										<span class="badge badge-sm badge-neutral badge-outline" data-pick-rank>${StockViewSupport.msg("stock.monthly.etf.pick.rank", pickIndex + 1)}</span>
 										<%-- 지급 시기를 함께 적는다(사용자 요청 2026-09-23) - 월중과 월말은 적립하는 날이 다르다. --%>
 										<span class="badge badge-sm badge-outline" data-pick-window="${pick.row().payoutWindow()}">${"MID_MONTH".equals(pick.row().payoutWindow()) ? midMonthLabel : ("MONTH_END".equals(pick.row().payoutWindow()) ? monthEndLabel : ("OTHER".equals(pick.row().payoutWindow()) ? otherWindowLabel : unknownWindowLabel))}</span>
-										<span class="font-medium break-keep wrap-anywhere">${pick.row().stockItemName()}</span>
+										<span class="font-medium break-keep wrap-anywhere">@template.stock.fragments.stockItemLink(stockItemId = pick.row().stockItemId(), name = pick.row().stockItemName())</span>
 									</div>
 									<div class="text-xs text-base-content/60">${pick.row().stockItemSymbol()}</div>
 									!{var pickCandidate = monthlyEtfCandidates.get(pick.row().stockItemSymbol());}
@@ -351,7 +350,7 @@
 											@if(slotBuyBy == nextBuyBy)<span class="badge badge-sm badge-primary badge-outline" data-slot-next>${MessageUtil.getMessage("stock.monthly.etf.buy.next")}</span>@endif
 										@endif
 									</div>
-									<div class="mt-1 flex flex-wrap items-baseline gap-2"><span class="tabular-nums font-semibold">${slotPick.symbol()}</span><span class="text-sm leading-tight wrap-anywhere">${slotPick.name()}</span></div>
+									<div class="mt-1 flex flex-wrap items-baseline gap-2"><span class="tabular-nums font-semibold">${slotPick.symbol()}</span><span class="text-sm leading-tight wrap-anywhere" data-slot-name>@template.stock.fragments.stockItemLink(stockItemId = monthlyEtfRows.stream().filter(row -> row.stockItemSymbol().equals(slotPick.symbol())).map(row -> row.stockItemId()).filter(java.util.Objects::nonNull).findFirst().orElse(null), name = slotPick.name())</span></div>
 									<%-- 점수만 보여 주면 무슨 수인지 알 수 없다 - 연배당과 추세를 함께 적는다. --%>
 									<div class="mt-2 text-xs text-base-content/70" data-contribution-basis>${StockViewSupport.msg("stock.simulator.monthly.contribution.basis", percentFormat.format(slotPick.annualYieldPct()), slotPick.payoutTrendPct() == null ? MessageUtil.getMessage("stock.simulator.monthly.contribution.trend.unknown") : (slotPick.payoutTrendPct().signum() > 0 ? "+" : "") + percentFormat.format(slotPick.payoutTrendPct()) + "%")}</div>
 									@template.stock.fragments.pickReturnNote(candidate = slotPick.candidate(), better = slotPick.betterReturn())
@@ -468,7 +467,7 @@
 													<span class="badge badge-sm badge-outline" data-inactive-badge>${MessageUtil.getMessage("stock.monthly.etf.table.cell.inactive")}</span>
 												@endif
 											</div>
-											<div class="mt-1 font-normal leading-tight text-base-content/70">@if(row.stockItemId() != null)<a class="link link-hover" href="${StockDetailLinkUtil.item(row.stockItemId().toString())}">${row.stockItemName()}</a>@else${row.stockItemName()}@endif</div>
+											<div class="mt-1 font-normal leading-tight text-base-content/70">@template.stock.fragments.stockItemLink(stockItemId = row.stockItemId(), name = row.stockItemName())</div>
 											<%-- 이번 적립 자리(시뮬레이터 월배당 탭의 4자리 추천과 같은 답 - 같은 코드로 낸다). --%>
 											!{var contributionPick = monthlyEtfContributionPicks.get(row.stockItemSymbol());}
 											@if(contributionPick != null)
