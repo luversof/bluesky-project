@@ -1,3 +1,4 @@
+@import net.luversof.web.gate.stock.util.StockTagLabelUtil
 @import net.luversof.web.gate.util.CspNonceHolder
 @import java.math.BigDecimal
 @import java.util.List
@@ -125,7 +126,7 @@
 			.filter(stockItem -> stockItem != null && stockItemId.equals(stockItem.id()))
 			.findFirst()
 			.map(stockItem -> stockItem.tags() != null && !stockItem.tags().isEmpty()
-				? tagLabel + ": " + String.join(", ", stockItem.tags())
+				? tagLabel + ": " + StockTagLabelUtil.join(stockItem.tags())
 				: tagLabel + ": " + noDataLabel)
 			.orElse(tagLabel + ": " + noDataLabel);
 	};

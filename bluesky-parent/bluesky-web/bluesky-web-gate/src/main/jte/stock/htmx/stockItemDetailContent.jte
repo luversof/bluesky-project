@@ -1,3 +1,4 @@
+@import net.luversof.web.gate.stock.util.StockTagLabelUtil
 @import net.luversof.web.gate.stock.util.StockFormatUtil
 @import net.luversof.web.gate.util.CspNonceHolder
 @import io.github.luversof.boot.context.support.MessageUtil
@@ -121,7 +122,7 @@
 		after = stockItem.tags() == null || stockItem.tags().isEmpty() ? null : @`
 			<div class="flex flex-wrap gap-1.5">
 				@for(String tag : stockItem.tags())
-					<span class="badge badge-sm badge-outline">${tag}</span>
+					<span class="badge badge-sm badge-outline">${StockTagLabelUtil.label(tag)}</span>
 				@endfor
 			</div>`,
 		actions = @`@template.stock.htmx.fragments.detailNavSwitcher(entries = stockNavEntries, switchLabel = MessageUtil.getMessage("stock.detail.switch.stock"))`)

@@ -1,3 +1,4 @@
+@import net.luversof.web.gate.stock.util.StockTagLabelUtil
 @import java.util.List
 @import java.util.UUID
 @import java.math.BigDecimal
@@ -156,7 +157,7 @@ String stockYieldSelectionHelperLabel = MessageUtil.getMessage("stock.dividend.y
 			.filter(stockItem -> stockItem != null && stockName.equals(stockItem.name()))
 			.findFirst()
 			.map(stockItem -> stockItem.tags() != null && !stockItem.tags().isEmpty()
-				? tagLabel + ": " + String.join(", ", stockItem.tags())
+				? tagLabel + ": " + StockTagLabelUtil.join(stockItem.tags())
 				: tagLabel + ": " + noDataLabel)
 			.orElse(tagLabel + ": " + noDataLabel);
 	};

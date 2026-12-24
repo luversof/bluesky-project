@@ -1,3 +1,4 @@
+@import net.luversof.web.gate.stock.util.StockTagLabelUtil
 @import java.util.List
 @import net.luversof.web.gate.stock.domain.StockItem
 @import java.util.function.Function
@@ -25,7 +26,7 @@
 	<div class="rounded-box border border-base-200 bg-base-200/35 px-3 py-3" data-stock-tag-filter>
 		<select name="stockTagList" class="hidden" multiple data-no-multi="1" data-stock-tag-select>
 			@for(String stockTag : stockTagList)
-				<option value="${stockTag}" selected="${selectedStockTags != null && selectedStockTags.contains(stockTag)}">${stockTag}</option>
+				<option value="${stockTag}" selected="${selectedStockTags != null && selectedStockTags.contains(stockTag)}">${StockTagLabelUtil.label(stockTag)}</option>
 			@endfor
 		</select>
 
@@ -49,7 +50,7 @@
 						data-stock-tag-chip
 						data-tag-value="${stockTag}"
 						aria-pressed="${selected ? "true" : "false"}">
-					<span>${stockTag}</span>
+					<span>${StockTagLabelUtil.label(stockTag)}</span>
 					<span class="badge badge-sm badge-outline" data-stock-tag-count>${stockTagCount.apply(stockTag)}</span>
 				</button>
 			@endfor
@@ -59,7 +60,7 @@
 			<div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-base-content/65">
 				<span class="font-medium text-base-content/75">${selectedTagSummaryLabel}</span>
 				@for(String stockTag : selectedStockTags)
-					<span class="badge badge-primary badge-outline gap-1 px-2 py-2 badge-sm">${stockTag}</span>
+					<span class="badge badge-primary badge-outline gap-1 px-2 py-2 badge-sm">${StockTagLabelUtil.label(stockTag)}</span>
 				@endfor
 			</div>
 		@endif

@@ -53,7 +53,7 @@
 	@endfor
 `, rows = @`
 	<tr data-sort-pin>
-		<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-semibold sm:min-w-40">${MessageUtil.getMessage("stock.indexComparison.index")}</th>
+		<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-semibold sm:min-w-50">${MessageUtil.getMessage("stock.indexComparison.index")}</th>
 		@if(drawdownOf != null)<td class="whitespace-nowrap text-right font-semibold tabular-nums print:portrait:hidden">${pct.apply(indexDrawdown)}</td>@endif
 		@for(BigDecimal value : indexCells)
 			<td class="whitespace-nowrap text-right font-semibold tabular-nums">${pct.apply(value)}</td>
@@ -65,7 +65,7 @@
 		!{boolean market = markets.contains(item);}
 		!{boolean stock = stocks.contains(item);}
 		<tr data-other-row="${held || market ? null : ""}" data-market-row="${market && !stock ? "" : null}" data-stock-row="${stock && !held ? "" : null}">
-			<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-40">
+			<th scope="row" class="sticky left-0 z-1 min-w-32 bg-base-100 font-normal sm:min-w-50">
 				<div>@template.stock.fragments.stockItemLink(stockItemId = item.stockItemId(), name = item.name())</div>
 				<div class="text-xs text-base-content/60">@if(market)${StockIndexComparisonLabelUtil.kind(item.kind())} · @if(held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.held")} · @endif@elseif(!held)${MessageUtil.getMessage("stock.monthly.etf.filter.holding.not.held")} · @endif<span class="whitespace-nowrap">${StockViewSupport.msg("stock.indexComparison.since", item.startDate().toString())}</span></div>
 			</th>
