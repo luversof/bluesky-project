@@ -374,7 +374,7 @@
 						<div class="border-t border-base-200/70 pt-3 space-y-2">
 							<div class="flex items-center justify-between gap-3 text-sm">
 								<span class="text-base-content/60">${selectionInvestmentProfitLabel}</span>
-								<span class="amount-value tabular-nums font-semibold ${totalEvaluationProfit.signum() > 0 ? "text-profit" : totalEvaluationProfit.signum() < 0 ? "text-loss" : ""}">${totalEvaluationProfit.signum() > 0 ? "+₩" : totalEvaluationProfit.signum() < 0 ? "-₩" : "₩"}${amountFormat.format(totalEvaluationProfit.abs())}</span>
+								<span class="amount-value whitespace-nowrap tabular-nums font-semibold ${totalEvaluationProfit.signum() > 0 ? "text-profit" : totalEvaluationProfit.signum() < 0 ? "text-loss" : ""}">${totalEvaluationProfit.signum() > 0 ? "+₩" : totalEvaluationProfit.signum() < 0 ? "-₩" : "₩"}${amountFormat.format(totalEvaluationProfit.abs())}</span>
 							</div>
 							<div class="flex items-center justify-between gap-3 text-sm">
 								<span class="text-base-content/60">${selectionInvestmentReturnLabel}</span>

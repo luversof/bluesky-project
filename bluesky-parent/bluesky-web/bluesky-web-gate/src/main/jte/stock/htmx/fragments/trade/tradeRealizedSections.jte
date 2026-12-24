@@ -100,10 +100,10 @@
 		</div></div>
 		@template._components.ui.tableCard(label = byAccountSectionLabel, cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", sortable = true, scrollClass = "", tableClass = "table data-table w-full", head = @`
 						<th scope="col">${accountLabel}</th>
-						@template._components.ui.numberHeader(label = soldCostLabel, tip = MessageUtil.getMessage("stock.realized.column.sold.cost.tip"))
-						<th scope="col" class="text-right">${sellAmountLabel}</th>
 						@template._components.ui.numberHeader(label = realizedProfitLabel, tip = realizedBasisNote)
 						@template._components.ui.numberHeader(label = returnRateLabel, tip = MessageUtil.getMessage("stock.realized.rate.tip"))
+						@template._components.ui.numberHeader(label = soldCostLabel, tip = MessageUtil.getMessage("stock.realized.column.sold.cost.tip"))
+						<th scope="col" class="text-right">${sellAmountLabel}</th>
 		`, rows = @`
 				@for(AccountRealizedRow row : accountRealizedList)
 					!{BigDecimal rowNet = row.realizedNet() != null ? row.realizedNet() : BigDecimal.ZERO;}
@@ -119,8 +119,6 @@
 						data-net="${rowNet.toPlainString()}"
 						data-sold-cost="${rowSoldCost.toPlainString()}">
 						<th scope="row" class="font-semibold sm:whitespace-nowrap">@if(row.accountId() != null)<a href="${StockDetailLinkUtil.account(row.accountId().toString())}" class="link link-hover">${row.name()}</a>@else${row.name()}@endif</th>
-						<td class="text-right amount-value">${decimalFormat.format(rowSoldCost)}</td>
-						<td class="text-right amount-value">${decimalFormat.format(row.sellAmount() != null ? row.sellAmount() : BigDecimal.ZERO)}</td>
 						<td class="text-right font-semibold amount-value ${StockFormatUtil.amountTone(rowNet)}">
 							${StockFormatUtil.signedWon(StockFormatUtil.displayWon(rowNet))}
 						</td>
@@ -129,19 +127,21 @@
 						@else
 						<td class="text-right"><span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${rateNoneLabel}">-</span><span class="sr-only">${rateNoneLabel}</span></td>
 						@endif
+						<td class="text-right amount-value">${decimalFormat.format(rowSoldCost)}</td>
+						<td class="text-right amount-value">${decimalFormat.format(row.sellAmount() != null ? row.sellAmount() : BigDecimal.ZERO)}</td>
 					</tr>
 				@endfor
 		`, foot = @`
 					<tr class="border-t-2 border-base-content/20 font-semibold" data-realized-total>
 						<th scope="row">${totalLabel}</th>
-						<td class="text-right amount-value">${decimalFormat.format(accTotalSoldCost)}</td>
-						<td class="text-right amount-value">${decimalFormat.format(accTotalSell)}</td>
 						<td class="text-right amount-value ${StockFormatUtil.amountTone(accTotalNet)}">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(accTotalNet))}</td>
 						@if(accTotalSoldCost.signum() > 0)
 						<td class="text-right">${StockFormatUtil.signedPct(accTotalNet.doubleValue() / accTotalSoldCost.doubleValue() * 100, 2)}</td>
 						@else
 						<td class="text-right"><span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${rateNoneLabel}">-</span><span class="sr-only">${rateNoneLabel}</span></td>
 						@endif
+						<td class="text-right amount-value">${decimalFormat.format(accTotalSoldCost)}</td>
+						<td class="text-right amount-value">${decimalFormat.format(accTotalSell)}</td>
 					</tr>
 		`)
 	</div>
@@ -197,13 +197,13 @@
 		</div></div>
 		@template._components.ui.tableCard(label = byStockSectionLabel, cssClass = "overflow-x-auto table-head-sticky-xl", bodyClass = "p-0 gap-0", sortable = true, scrollClass = "", tableClass = "table data-table w-full", head = @`
 						<th scope="col">${stockLabel}</th>
-						@template._components.ui.numberHeader(label = soldCostLabel, tip = MessageUtil.getMessage("stock.realized.column.sold.cost.tip"))
-						<th scope="col" class="text-right">${sellAmountLabel}</th>
 						@template._components.ui.numberHeader(label = realizedProfitLabel, tip = realizedBasisNote)
 						@template._components.ui.numberHeader(label = returnRateLabel, tip = MessageUtil.getMessage("stock.realized.rate.tip"))
+						@template._components.ui.numberHeader(label = soldCostLabel, tip = MessageUtil.getMessage("stock.realized.column.sold.cost.tip"))
+						<th scope="col" class="text-right">${sellAmountLabel}</th>
 		`, rows = @`
 				@for(TradeProfit item : stockRealizedList)
-					<%-- 실현손익은 거래에 기록된 값(증권사 기준)으로 통일한다. 계좌별 표·헤드라인·거래목록과 같은 기준이라야 합이 맞는다. --%>
+					<%-- 실현손익은 계좌별 평균 단가로 센 값(api-stock AccountRealizedProfit)으로 통일한다. 계좌별 표·헤드라인·거래목록과 같은 기준이라야 합이 맞는다. --%>
 					!{BigDecimal itemNet = item.realizedProfit() != null ? item.realizedProfit() : BigDecimal.ZERO;}
 					!{BigDecimal itemSoldCost = item.soldCost();}
 					!{boolean itemHasRate = itemSoldCost.compareTo(BigDecimal.ZERO) > 0;}
@@ -217,8 +217,6 @@
 						data-net="${itemNet.toPlainString()}"
 						data-sold-cost="${itemSoldCost.toPlainString()}">
 						<th scope="row" class="font-semibold sm:whitespace-nowrap"><a href="${StockDetailLinkUtil.item(item.stockItemId() != null ? item.stockItemId().toString() : "")}" class="link link-hover">${item.stockItemName() != null ? item.stockItemName() : "-"}</a></th>
-						<td class="text-right amount-value">${decimalFormat.format(itemSoldCost)}</td>
-						<td class="text-right amount-value">${decimalFormat.format(item.totalSellAmount() != null ? item.totalSellAmount() : BigDecimal.ZERO)}</td>
 						<td class="text-right font-semibold amount-value ${StockFormatUtil.amountTone(itemNet)}">
 							${StockFormatUtil.signedWon(StockFormatUtil.displayWon(itemNet))}
 						</td>
@@ -227,19 +225,21 @@
 						@else
 						<td class="text-right"><span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${rateNoneLabel}">-</span><span class="sr-only">${rateNoneLabel}</span></td>
 						@endif
+						<td class="text-right amount-value">${decimalFormat.format(itemSoldCost)}</td>
+						<td class="text-right amount-value">${decimalFormat.format(item.totalSellAmount() != null ? item.totalSellAmount() : BigDecimal.ZERO)}</td>
 					</tr>
 				@endfor
 		`, foot = @`
 					<tr class="border-t-2 border-base-content/20 font-semibold" data-realized-total>
 						<th scope="row">${totalLabel}</th>
-						<td class="text-right amount-value">${decimalFormat.format(stockTotalSoldCost)}</td>
-						<td class="text-right amount-value">${decimalFormat.format(stockTotalSell)}</td>
 						<td class="text-right amount-value ${StockFormatUtil.amountTone(stockTotalNet)}">${StockFormatUtil.signedWon(StockFormatUtil.displayWon(stockTotalNet))}</td>
 						@if(stockTotalSoldCost.signum() > 0)
 						<td class="text-right">${StockFormatUtil.signedPct(stockTotalNet.doubleValue() / stockTotalSoldCost.doubleValue() * 100, 2)}</td>
 						@else
 						<td class="text-right"><span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${rateNoneLabel}">-</span><span class="sr-only">${rateNoneLabel}</span></td>
 						@endif
+						<td class="text-right amount-value">${decimalFormat.format(stockTotalSoldCost)}</td>
+						<td class="text-right amount-value">${decimalFormat.format(stockTotalSell)}</td>
 					</tr>
 		`)
 	</div>
