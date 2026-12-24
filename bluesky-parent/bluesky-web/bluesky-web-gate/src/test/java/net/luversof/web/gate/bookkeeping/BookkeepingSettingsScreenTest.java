@@ -102,7 +102,7 @@ class BookkeepingSettingsScreenTest {
     assertThat(html)
         .contains("href=\"" + base + "/settings/plan\"")
         .contains("href=\"" + base + "/settings/fx\"")
-        .contains("href=\"" + base + "/import\"")
+        .contains("href=\"" + base + "/settings/data\"")
         .contains("href=\"" + base + "/settings/book\"")
         .contains("href=\"" + base + "/settings/books\"")
         .contains("aria-current=\"page\" href=\"" + base + "/settings/categories\"");

@@ -174,6 +174,17 @@ public class BookkeepingSettingsViewController {
     this.mmbakClient = mmbakClient;
   }
 
+  /** 데이터 탭: 동기화로 채우는 가계부면 동기화 화면, 아니면 CSV 화면을 먼저 연다. */
+  @GetMapping("/data")
+  public String data(@PathVariable UUID bookId, HttpServletRequest request) {
+    if (StockViewSupport.isNotAuthenticated()) {
+      return StockViewSupport.loginRedirectView(request);
+    }
+    return "redirect:/bookkeeping/"
+        + bookId
+        + (mmbakClient.synced(bookId, UserUtil.requireUserId()) ? "/import/mmbak" : "/import");
+  }
+
   @GetMapping({"", "/{tab}"})
   public String settings(
       @PathVariable UUID bookId,

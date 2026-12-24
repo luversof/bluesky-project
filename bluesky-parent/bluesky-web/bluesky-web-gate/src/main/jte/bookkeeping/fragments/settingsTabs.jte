@@ -7,7 +7,7 @@
 <%-- 설정 탭: 탭마다 주소가 따로다. 데이터 탭은 CSV(가져오기 · 내보내기) 화면과 편한가계부 동기화 화면 둘 - sub 로 고른다.
      categories · plan · fx · data · book · books. --%>
 !{ String base = "/bookkeeping/" + bookId; }
-!{ String[][] tabs = { {"categories", base + "/settings/categories"}, {"plan", base + "/settings/plan"}, {"fx", base + "/settings/fx"}, {"data", base + "/import"}, {"book", base + "/settings/book"}, {"books", base + "/settings/books"} }; }
+!{ String[][] tabs = { {"categories", base + "/settings/categories"}, {"plan", base + "/settings/plan"}, {"fx", base + "/settings/fx"}, {"data", base + "/settings/data"}, {"book", base + "/settings/book"}, {"books", base + "/settings/books"} }; }
 <nav class="tabs tabs-scroll tabs-box mb-4 w-full" aria-label="${BookkeepingView.msg("bookkeeping.settings.tabs")}">
 	@for(var t : tabs)
 		<a class="tab ${t[0].equals(active) ? "tab-active" : ""}" aria-current="${t[0].equals(active) ? "page" : null}" href="${t[1]}">${BookkeepingView.msg("bookkeeping.settings.tab." + t[0])}</a>
