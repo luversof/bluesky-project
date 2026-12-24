@@ -87,7 +87,7 @@ class BookkeepingStatsLoader {
   /** start ~ end 월 · 분류별 합. */
   Picked<MonthCategoryTotal> categories(
       UUID bookId, UUID userId, Book book, YearMonth start, YearMonth end, String requested) {
-    return categories(bookId, userId, book, start, end, requested, List.of(), null);
+    return categories(bookId, userId, book, start, end, requested, List.of(), null, null);
   }
 
   /** 조건(자산 여럿 · 검색어)을 건 월 · 분류별 합. 둘 다 비면 조건 없음. */
@@ -99,11 +99,13 @@ class BookkeepingStatsLoader {
       YearMonth end,
       String requested,
       List<UUID> assetIds,
-      String q) {
+      String q,
+      Integer endDays) {
     var all =
-        assetIds.isEmpty() && q == null
+        assetIds.isEmpty() && q == null && endDays == null
             ? statsClient.categories(bookId, userId, start.toString(), end.toString())
-            : statsClient.categories(bookId, userId, start.toString(), end.toString(), assetIds, q);
+            : statsClient.categories(
+                bookId, userId, start.toString(), end.toString(), assetIds, q, endDays);
     return pick(
         bookId,
         userId,
@@ -126,9 +128,12 @@ class BookkeepingStatsLoader {
       YearMonth end,
       String currency,
       List<UUID> assetIds,
-      String q) {
+      String q,
+      Integer endDays) {
     try {
-      var all = statsClient.contents(bookId, userId, start.toString(), end.toString(), assetIds, q);
+      var all =
+          statsClient.contents(
+              bookId, userId, start.toString(), end.toString(), assetIds, q, endDays);
       return StatsView.CONVERTED.equals(currency)
           ? StatsView.convertContents(all, book.baseCurrency(), rates(bookId, userId, start, end))
           : all.stream().filter(t -> t.currency().equals(currency)).toList();
