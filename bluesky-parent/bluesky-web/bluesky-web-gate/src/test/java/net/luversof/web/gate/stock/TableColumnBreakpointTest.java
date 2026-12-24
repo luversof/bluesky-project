@@ -80,7 +80,7 @@ class TableColumnBreakpointTest {
   /**
    * 매매 상세 표의 수수료·거래세 열. lg(1024px)에서 폈는데 그 폭에서 사이드바(224px)가 함께 나타나 본문 열이 991px -&gt; 768px 로 줄어든다.
    * 실측 2026-09-10: 1023px 은 8열 · 표 991px · 넘침 0 인데 1024px 은 10열 · 표 1,033px · 컨테이너 768px 로 넘침 265px
-   * 이 됐다(1100px 189 · 1200px 89 · 1280px 9 · 1300px 0). 넓혔는데 더 나빠지는 구간이라 들어가는 폭에서 편다.
+   * 이 됐다(1200px 189 · 1200px 89 · 1280px 9 · 1300px 0). 넓혔는데 더 나빠지는 구간이라 들어가는 폭에서 편다.
    */
   @Test
   void tradeDetailRevealsFeeColumnsWhereTheyFit() throws IOException {
@@ -153,7 +153,7 @@ class TableColumnBreakpointTest {
   }
 
   /**
-   * 자산 현황의 계좌별 표(7열). 투자원금 열을 md(768px)에서 폈는데 그 폭에서 표는 813px 이 필요하고 본문 열은 734px 뿐이다. 실측 2026-09-10:
+   * 자산 현황의 계좌별 표. 투자원금 열을 md(768px)에서 폈는데 그 폭에서 표는 813px 이 필요하고 본문 열은 734px 뿐이다. 실측 2026-09-10:
    * 767px 6열·표 733·넘침 0 → 768px 7열·표 813·컨 734·넘침 79 → 820px 27 → 845px 2 → 850px 0.
    *
    * <p>안쪽의 계좌별 보유 상세 표는 별도 분기점을 쓰므로 함께 옮기면 안 된다 &mdash; 그 표는 md 에서 들어간다.
@@ -170,20 +170,21 @@ class TableColumnBreakpointTest {
 
     String outerHead = source.substring(accountTable, nested);
 
-    assertThat(outerHead.lines().filter(l -> l.contains("md:table-cell")).count())
-        .as("md(768px)에서 펴면 본문 열보다 79px 넓어져 가로 스크롤이 생긴다")
-        .isZero();
-    assertThat(source.lines().filter(l -> l.contains("min-[850px]:table-cell")).count())
+    // 2026-12-24 총손익 열이 들어와 필요한 폭이 815px 로 늘었다: 매수 금액은 md, 투자원금은 옆 메뉴 옆에 들어가는 1200px 부터 편다.
+    assertThat(outerHead.lines().filter(l -> l.contains(" sm:table-cell")).count())
+        .as("sm 에서 펴는 칸은 평가 손익(머리 · 줄)뿐이다 - 700px 에서 703/666 으로 넘쳤다")
+        .isEqualTo(2);
+    assertThat(source.lines().filter(l -> l.contains("min-[1200px]:table-cell")).count())
         .as("투자원금 열이 사라지면 그 값을 어디서도 볼 수 없다")
         .isEqualTo(3);
     assertThat(source.lines().filter(l -> l.contains("md:table-cell")).count())
         .as("안쪽 보유 상세 표(계좌 표 · 2026-09-17 종목 표의 보유 계좌 상세)의 md 분기점까지 옮기면 넓은 화면에서 괜히 열이 줄어든다")
-        .isEqualTo(4);
+        .isEqualTo(7);
   }
 
   /**
-   * 분기점을 넓은 쪽으로 옮기면 인쇄가 같이 좁아진다 &mdash; 인쇄 폭은 A4 794px 이라 850px 아래다. 실측 2026-09-10: 투자원금 열이 인쇄에서 빠져
-   * 7열 → 6열이 됐다.
+   * 분기점을 넓은 쪽으로 옮기면 인쇄가 같이 좁아진다 &mdash; 인쇄 폭은 A4 794px 이라 1200px 아래다. 실측 2026-09-10: 투자원금 열이 인쇄에서
+   * 빠져 7열 → 6열이 됐다.
    *
    * <p>인쇄에는 스크롤이 없어 열이 좁아질 뿐 표 폭은 760px 로 같고 넘침도 0 이므로, 인쇄에서는 항상 보여 준다.
    */
@@ -196,12 +197,12 @@ class TableColumnBreakpointTest {
     long screenOnly =
         source
             .lines()
-            .filter(l -> l.contains("min-[850px]:table-cell"))
+            .filter(l -> l.contains("min-[1200px]:table-cell"))
             .filter(l -> !l.contains("print:table-cell"))
             .count();
 
     assertThat(screenOnly)
-        .as("인쇄 폭(794px)이 850px 아래라 print:table-cell 이 없으면 인쇄에서 열이 사라진다")
+        .as("인쇄 폭(794px)이 1200px 아래라 print:table-cell 이 없으면 인쇄에서 열이 사라진다")
         .isZero();
   }
 

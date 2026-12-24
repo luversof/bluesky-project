@@ -173,12 +173,12 @@
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${evaluationProfitLabel}</div>
-							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-evaluation-profit data-selection-key>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-evaluation-profit>0</div>
 							<div class="text-xs text-base-content/60" data-account-selection-profit-rate>(0.0%)</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${combinedProfitLabel}</div>
-							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-combined-profit>0</div>
+							<div class="mt-1 tabular-nums font-semibold amount-value" data-account-selection-combined-profit data-selection-key>0</div>
 						</div>
 						<div class="rounded-box bg-base-100/80 px-3 py-2">
 							<div class="text-xs text-base-content/60">${principalLabel}</div>
@@ -209,20 +209,17 @@
 			}
 		</style>
 		@template._components.card(cssClass = "overflow-x-auto", bodyClass = "p-0 gap-0", body = @`
-			<%-- 투자원금 열은 md(768px)에서 폈는데 그 폭에서 이 표는 813px 이 필요하고 본문 열은 734px 뿐이다.
-			     실측 2026-09-10: 767px 6열·표 733·넘침 0 → 768px 7열·표 813·컨 734·넘침 79 → 820px 27 → 845px 2 → 850px 0.
-			     넓혔는데 더 나빠지는 구간이라 들어가는 폭에서 편다. 안쪽의 계좌별 보유 상세 표는 별도 분기점이므로 건드리지 않는다.
-			     인쇄는 A4 794px 라 이 분기점 아래로 떨어져 투자원금이 빠졌었다(실측 2026-09-10: 인쇄 7열 → 6열).
-			     인쇄에는 스크롤이 없어 열이 좁아질 뿐 표 폭은 760px 로 같으므로(넘침 0) print 에서는 항상 보인다. --%>
-			<table class="table data-table phone-tight w-full" data-sortable-table data-asset-status-account-table aria-label="${accountSectionTitle}">
+			<%-- 투자원금 열은 총손익 열까지 든 표(한국어 815px · 영어 919px)가 옆 메뉴 옆에 들어가는 1200px 부터 편다(실측 2026-12-24: 1024px 에서 컨테이너 751px 라 비중이 잘렸다).
+			     매수 금액 열도 같은 이유로 md 부터다(700px 에서 703/666). 인쇄에는 스크롤이 없어 둘 다 항상 보인다. --%>
+			<table class="table data-table phone-tight print-tight w-full" data-sortable-table data-asset-status-account-table aria-label="${accountSectionTitle}">
 				<thead>
 					<tr>
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "account", sortType = "text", label = accountLabel, buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "buyAmount", sortType = "number", label = buyAmountLabel, cellClass = "text-right hidden sm:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.buy.amount"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "buyAmount", sortType = "number", label = buyAmountLabel, cellClass = "text-right hidden md:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.buy.amount"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationAmount", sortType = "number", label = evaluationAmountLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "evaluationProfit", sortType = "number", label = evaluationProfitLabel, cellClass = "text-right hidden sm:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.evaluation.profit"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "combinedProfit", sortType = "number", label = combinedProfitLabel, sub = MessageUtil.getMessage("stock.asset.status.col.combined.profit.sub"), cellClass = "text-right", hint = MessageUtil.getMessage("stock.asset.status.tip.combined.profit.account"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
-						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "principal", sortType = "number", label = principalLabel, cellClass = "text-right hidden min-[850px]:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.principal"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
+						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "principal", sortType = "number", label = principalLabel, cellClass = "text-right hidden min-[1200px]:table-cell print:table-cell", hint = MessageUtil.getMessage("stock.asset.status.tip.principal"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "principalReturn", sortType = "number", label = principalReturnLabel, cellClass = "text-right", hint = MessageUtil.getMessage("stock.asset.status.tip.principal.return"), buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 						@template.stock.htmx.fragments.components.sortButtonHeader(sortKey = "weight", sortType = "number", label = weightLabel, cellClass = "text-right", buttonClass = "btn btn-ghost btn-xs h-auto min-h-6 px-1 text-xs text-base-content/60 hover:text-base-content")
 					</tr>
@@ -283,7 +280,7 @@
 							@endif
 							</div>
 						</th>
-						<td class="text-right hidden sm:table-cell print:table-cell amount-value text-base-content/60">
+						<td class="text-right hidden md:table-cell print:table-cell amount-value text-base-content/60">
 							${String.format("%,d", StockFormatUtil.displayWon(buyAmount))}
 						</td>
 						<td class="text-right font-semibold amount-value text-principal">
@@ -301,7 +298,7 @@
 						<%-- 원금이 계좌 설정의 수동 입력값이면 그 사실을 드러낸다. 표시가 없으면 계산 원가와
 							 구분되지 않아, 그 설정이 사라져도 수익률만 조용히 달라진다. --%>
 						!{boolean manualPrincipal = manualPrincipalAccountIds != null && manualPrincipalAccountIds.contains(entry.getKey());}
-						<td class="text-right hidden min-[850px]:table-cell print:table-cell amount-value text-base-content/60">
+						<td class="text-right hidden min-[1200px]:table-cell print:table-cell amount-value text-base-content/60">
 							${String.format("%,d", StockFormatUtil.displayWon(profitBasis))}
 							@if(manualPrincipal)
 								<span class="badge align-middle ml-1 badge-sm badge-outline">
@@ -395,7 +392,7 @@
 					!{double totalPrincipalReturnRate = accountTotals.principalReturnRate();}
 					<tr>
 						<th scope="row">${totalLabel}</th>
-						<td class="text-right hidden sm:table-cell print:table-cell amount-value text-base-content/60">
+						<td class="text-right hidden md:table-cell print:table-cell amount-value text-base-content/60">
 							${String.format("%,d", StockFormatUtil.displayWon(totalBuyAmount))}
 						</td>
 						<td class="text-right amount-value text-principal">
@@ -411,7 +408,7 @@
 						</td>
 						!{var accountBreakdownTotal = StockCombinedProfitUtil.total(accountProfitBreakdown);}
 						<td class="text-right font-semibold ${StockFormatUtil.amountTone(accountBreakdownTotal.combinedProfit())}">@template.stock.htmx.fragments.components.totalProfitCell(breakdown = accountBreakdownTotal, evaluationRate = StockFormatUtil.signedPct(totalEvaluationProfitRate, 1), alwaysBreakdown = true)</td>
-						<td class="text-right hidden min-[850px]:table-cell print:table-cell amount-value text-base-content/60">
+						<td class="text-right hidden min-[1200px]:table-cell print:table-cell amount-value text-base-content/60">
 							${String.format("%,d", StockFormatUtil.displayWon(totalPrincipal))}
 						</td>
 						<td class="text-right ${StockFormatUtil.amountTone(totalPrincipalReturnAmount)}">
