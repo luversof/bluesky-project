@@ -422,7 +422,7 @@
 		@else
 			@template._components.card(bodyClass = "p-0 gap-0", cssClass = "", body = @`
 				<div class="overflow-x-auto">
-				<table class="table data-table w-full table-pin-rows pin-top-nav" data-sortable aria-label="${MessageUtil.getMessage("stock.item.detail.account.holdings.title")}">
+				<table class="table data-table phone-tight w-full table-pin-rows pin-top-nav" data-sortable aria-label="${MessageUtil.getMessage("stock.item.detail.account.holdings.title")}">
 					<thead>
 						<tr>
 							<th scope="col" data-keep-words>${MessageUtil.getMessage("common.label.account")}</th>

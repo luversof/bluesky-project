@@ -26,7 +26,7 @@
 		     상세 두 화면의 기간 안내 다섯 자리만 평문 상자라 막다른 길이었다(프리셋 '전체' 단추는 있었다). --%>
 		@template._components.emptyState(message = MessageUtil.getMessage(emptyKey), boxed = true, padding = "py-6", action = !"all".equals(rangeMode) ? @`@template._components.ui.widenRangeButton()` : null)
 	@else
-		@template._components.ui.tableCard(label = MessageUtil.getMessage("stock.page.dividend.title"), cssClass = "", bodyClass = "p-0 gap-0", scrollClass = "overflow-x-auto table-head-sticky-xl", tableClass = "table data-table w-full table-pin-rows pin-top-nav", sortable = true, head = @`
+		@template._components.ui.tableCard(label = MessageUtil.getMessage("stock.page.dividend.title"), cssClass = "", bodyClass = "p-0 gap-0", scrollClass = "overflow-x-auto table-head-sticky-xl", tableClass = "table data-table phone-tight w-full table-pin-rows pin-top-nav", sortable = true, head = @`
 						<th scope="col" aria-sort="descending" data-sort-dir="desc">${MessageUtil.getMessage("common.label.date")}</th>
 						@if(stockNameById != null)
 							<th scope="col">${MessageUtil.getMessage("stock.account.detail.col.stock")}</th>

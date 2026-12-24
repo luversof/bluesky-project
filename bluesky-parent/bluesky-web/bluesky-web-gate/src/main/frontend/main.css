@@ -360,6 +360,7 @@ html.poe-theme [data-theme-toggle] { display: none; }
 		.data-table tbody :is(td, th):has(> a.link-hover) { min-width: 4.875rem; }
 		:lang(ko) .data-table thead th { overflow-wrap: normal; }
 		:lang(ko) .data-table.phone-tight thead .text-right { overflow-wrap: anywhere; }
+		[data-dividend-yield-selection-section] .data-table.phone-tight:has(tr[data-row-select]) tbody tr > :first-child { min-width: 6.5rem; }
 		/* numberHeader 가 긴 이름에 주는 최소 폭(max-sm:min-w-36 · 48)은 영어에서 금액 열을 화면 밖으로 민다. */
 		.data-table.phone-tight thead th[class*="max-sm:min-w-"].text-right { min-width: 6rem !important; }
 	}

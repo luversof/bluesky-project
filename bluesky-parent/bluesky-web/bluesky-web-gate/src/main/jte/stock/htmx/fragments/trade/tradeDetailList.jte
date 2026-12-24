@@ -67,7 +67,7 @@
 		</summary>
 
 		<%-- 표 기준 B3(2026-11-10): 표는 카드 안에 둔다 - 공용 tableCard. id 는 htmx 가 목록을 갈아 끼우는 자리라 그대로. --%>
-		@template._components.ui.tableCard(id = "tradeListContainer", label = detailListLabel, cssClass = "relative mt-2", bodyClass = "p-0 gap-0", scrollClass = "flex-1 min-h-0 overflow-x-auto table-head-sticky-xl", tableClass = "table data-table phone-tight w-full table-pin-rows pin-top-nav", head = @`
+		@template._components.ui.tableCard(id = "tradeListContainer", label = detailListLabel, cssClass = "relative mt-2", bodyClass = "p-0 gap-0", scrollClass = "flex-1 min-h-0 overflow-x-auto table-head-sticky-xl", tableClass = "table data-table phone-tight w-full table-pin-rows pin-top-nav print-dense", head = @`
 						@template.stock.htmx.fragments.components.sortHeader(field = "tradeDate", label = dateLabel, cellClass = "cursor-pointer hover:bg-base-300", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/trade/list", fragmentId = "tradeListFragment", formId = "tradeSearchForm")
 						<th scope="col" class="hidden sm:table-cell">${typeLabel}</th>
 						@template.stock.htmx.fragments.components.sortHeader(field = "stockItemName", label = stockLabel, cellClass = "cursor-pointer hover:bg-base-300 max-sm:min-w-30", sortField = sortField, sortDir = sortDir, contentUrl = "/stock/htmx/trade/list", fragmentId = "tradeListFragment", formId = "tradeSearchForm")
@@ -84,13 +84,13 @@
 		`, rows = @`
 					@for(TradeResponse trade : tradeList)
 					<tr>
-						<td class="whitespace-nowrap">${trade.tradeDate() != null ? dateFormatter.format(StockZoneUtil.recordedDate(trade.tradeDate(), zone)) : ""}<div class="sm:hidden print:hidden"><span class="${trade.type() == TradeType.BUY ? "badge badge-error badge-outline badge-sm" : "badge badge-info badge-outline badge-sm"}">${tradeTypeLabel.apply(trade.type())}</span></div></td>
+						<td class="whitespace-nowrap date-whole">${trade.tradeDate() != null ? dateFormatter.format(StockZoneUtil.recordedDate(trade.tradeDate(), zone)) : ""}<div class="sm:hidden print:hidden"><span class="${trade.type() == TradeType.BUY ? "badge badge-error badge-outline badge-sm" : "badge badge-info badge-outline badge-sm"}">${tradeTypeLabel.apply(trade.type())}</span></div></td>
 						<td class="hidden sm:table-cell">
 							<span class="${trade.type() == TradeType.BUY ? "badge badge-error badge-outline badge-sm" : "badge badge-info badge-outline badge-sm"}">
 								${tradeTypeLabel.apply(trade.type())}
 							</span>
 						</td>
-						<%-- 휴대폰에서는 구분은 날짜 아래, 단가 · 수량은 이름 아래에 적는다 - 이름이 한 줄로 묶여 금액부터 화면 밖이었다. --%><td class="font-semibold sm:whitespace-nowrap lg:max-xl:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName()}</a><div class="text-xs font-normal text-base-content/60 sm:hidden print:hidden"><span class="whitespace-nowrap">${quantityLabel} <span class="amount-value">${decimalFormat.format(trade.quantity())}</span></span> <span class="whitespace-nowrap">${unitPriceLabel} <span class="amount-value">${trade.price() != null ? decimalFormat.format(trade.price()) : "0"}</span></span></div></td>
+						<%-- 휴대폰에서는 구분은 날짜 아래, 단가 · 수량은 이름 아래에 적는다 - 이름이 한 줄로 묶여 금액부터 화면 밖이었다. --%><td class="font-semibold sm:whitespace-nowrap lg:max-xl:whitespace-normal print:whitespace-normal"><a href="${StockDetailLinkUtil.item(trade.stockItemId() != null ? trade.stockItemId().toString() : "")}" class="link link-hover">${trade.stockItemName()}</a><div class="text-xs font-normal text-base-content/60 sm:hidden print:hidden"><span class="whitespace-nowrap">${quantityLabel} <span class="amount-value">${decimalFormat.format(trade.quantity())}</span></span> <span class="whitespace-nowrap">${unitPriceLabel} <span class="amount-value">${trade.price() != null ? decimalFormat.format(trade.price()) : "0"}</span></span></div></td>
 						<td class="whitespace-nowrap lg:max-xl:whitespace-normal hidden sm:table-cell"><a href="${StockDetailLinkUtil.account(trade.accountId() != null ? trade.accountId().toString() : "")}" class="link link-hover">${accountNames != null ? accountNames.getOrDefault(trade.accountId(), "") : ""}</a></td>
 						<td class="text-right amount-value hidden sm:table-cell">${trade.price() != null ? decimalFormat.format(trade.price()) : "0"}</td>
 						<td class="text-right amount-value hidden sm:table-cell">${decimalFormat.format(trade.quantity())}</td>

@@ -97,7 +97,7 @@
 				<p class="mb-2 text-xs text-base-content/60">${MessageUtil.getMessage("stock.asset.status.price.basis").replace("{0}", latestPriceDate.toString())}</p>
 			@endif
 			<div class="overflow-x-auto">
-				<table class="table data-table w-full" aria-label="${snapshotTitle}">
+				<table class="table data-table phone-tight w-full" aria-label="${snapshotTitle}">
 					<thead>
 						<tr class="text-xs text-base-content/60">
 							<th scope="col">${stockNameLabel}</th>
