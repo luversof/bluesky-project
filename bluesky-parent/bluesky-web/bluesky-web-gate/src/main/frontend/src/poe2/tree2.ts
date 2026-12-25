@@ -37,6 +37,7 @@
 	type Klass = { index: number; name: string; nameKo?: string; startNodeId: number; ascendancies: Asc[] };
 	type TreeData = {
 		patch: string;
+		treeVersion?: string; // PoB 트리 판("1_0")
 		bounds: { minX: number; minY: number; maxX: number; maxY: number };
 		orbitRadii: number[];
 		classes: Klass[];
@@ -76,6 +77,10 @@
 	// 장비가 "Allocates X" 로 준 노드(빌드 주소 g=, 10-03 C38) — 점수가 아니고(PoB isFreeAllocate) 출발점처럼 길을 잇는다.
 	//   없으면 그 노드 너머의 유료 노드들이 시작점에서 끊겨 걷혀 나갔다(실빌드 데드아이: 9개, 패시브 124 → 115 로 적게 셈)
 	const granted = new Set<number>();
+	// 옛 트리로 만든 빌드(주소 t=0_5)에서 온 노드 — 판이 바뀌며 길이 끊겨도 걷지 않는다. 실측(12-25): 0.5 실빌드가 찍은 154개 중 지금 트리에서
+	//   이어지는 것은 35개뿐이라, 걷으면 빌드의 트리가 거의 빈 채로 보인다. 새로 찍는 데에는 쓰지 않는다(prune 만 본다)
+	const legacy = new Set<number>();
+	let legacyVersion = "";
 	// 주얼 "From Nothing" — 빌드 주소 l=<핵심 id>:<반경>(주얼 반경 × 1.2, 서버가 계산). 그 반경 안은 연결 없이 찍힌다(C40)
 	let fromNothing: { id: number; r: number }[] = [];
 	// 주얼 "Passives in Radius can be Allocated without being connected"(Controlled Metamorphosis) — 빌드 주소 r=<주얼 칸>:<안>:<바깥>(C47)
@@ -685,7 +690,7 @@
 		// 연결 없이 찍힌 노드(뒤얽힌 현실)는 그 자체가 출발점 — 핵심 노드나 전직 노드를 빼면 그 반경이 사라지니, 바뀌지 않을 때까지 되풀이
 		for (let changed = true; changed; ) {
 			changed = false;
-			const leap = [...leapRoots()].filter((id) => allocated.has(id));
+			const leap = [...leapRoots(), ...legacy].filter((id) => allocated.has(id));
 			const seedOf = (k: number) => new Set<number>([...startIds(), ...leap.filter((id) => modeOf(id) === k)]);
 			const reach0 = walk(seedOf(0), (id) => modeOf(id) === 0);
 			const reach1 = walk(new Set<number>([...reach0, ...seedOf(1)]), (id) => modeOf(id) === 0 || modeOf(id) === 1);
@@ -824,6 +829,7 @@
 		if (klass) p.set("c", klass.name);
 		if (asc) p.set("a", asc.id);
 		if (allocated.size) p.set("n", [...allocated].sort((a, b) => a - b).join(","));
+		if (legacy.size) p.set("t", legacyVersion);
 		if (granted.size) p.set("g", [...granted].sort((a, b) => a - b).join(","));
 		if (fromNothing.length) p.set("l", fromNothing.map((f) => f.id + ":" + f.r).join(","));
 		if (leapRings.length) p.set("r", leapRings.map((g) => g.id + ":" + g.inner + ":" + g.outer).join(","));
@@ -835,6 +841,29 @@
 		}
 		const h = p.toString();
 		history.replaceState(null, "", location.pathname + location.search + (h ? "#" + h : ""));
+	}
+	/** 옛 트리 빌드 — 찍힌 노드를 그대로 두고, 지금 트리에서 사라졌거나 끊긴 수를 알린다. */
+	function keepLegacy(version: string, ids: number[]) {
+		const all = new Set(allocated), modes = new Map(setMode);
+		prune();
+		const cut = all.size - allocated.size;
+		all.forEach((id) => { allocated.add(id); legacy.add(id); });
+		modes.forEach((v, k) => setMode.set(k, v));
+		legacyVersion = version;
+		// 옛 선택지 노드는 이제 부모 노드의 효과라 사라진 것이 아니다
+		const effects = new Set<number>();
+		nodes.forEach((n) => (n.options || []).forEach((o) => effects.add(o.id)));
+		const gone = ids.filter((id) => id > 0 && !nodes.has(id) && !effects.has(id)).length;
+		const box = document.querySelector<HTMLElement>('[data-alert="poe2-tree-legacy"]');
+		const text = box?.querySelector("[data-alert-text]");
+		if (!box || !text || (!cut && !gone)) return;
+		const v = version.replace("_", ".");
+		text.textContent = t(
+			`${v} 트리로 만든 빌드입니다. 지금 트리에서 없어진 노드 ${gone}개는 빠졌고, 길이 바뀌어 시작점과 끊긴 ${cut}개는 그대로 보입니다. 트리 계산과 최적화에는 이어진 노드만 쓰입니다.`,
+			`This build uses the ${v} tree. ${gone} nodes no longer exist, and ${cut} nodes cut off from the start by path changes are still shown. Tree calculation and optimization use only connected nodes.`,
+		);
+		box.hidden = false;
+		box.classList.remove("hidden");
 	}
 	function readHash() {
 		const p = new URLSearchParams(location.hash.slice(1));
@@ -871,6 +900,8 @@
 				if (n && allocated.has(id) && !forcedShared(n)) setMode.set(id, k);
 			}
 		}
+		const t0 = p.get("t") || "";
+		if (/^\d+_\d+$/.test(t0) && t0 !== data?.treeVersion) keepLegacy(t0, (p.get("n") || "").split(",").map(Number));
 		prune();
 		for (const s of (p.get("s") || "").split(",")) {
 			const [id, v] = s.split(":").map(Number);
@@ -894,6 +925,7 @@
 		const k = data?.classes.find((c) => c.name === name) || null;
 		if (k !== klass) {
 			allocated.clear();
+			legacy.clear();
 			granted.clear();
 			fromNothing = [];
 			leapRings = [];

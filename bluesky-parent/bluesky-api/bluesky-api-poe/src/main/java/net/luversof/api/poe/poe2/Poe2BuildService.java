@@ -1542,6 +1542,12 @@ public class Poe2BuildService {
         link.append("&n=")
             .append(String.join(",", allocated.stream().map(String::valueOf).toList()));
       }
+      // 옛 트리 빌드 — 뷰어가 끊긴 노드를 걷지 않고 알린다
+      if (treeVersion != null
+          && !treeVersion.isBlank()
+          && !treeVersion.equals(data.treeVersion())) {
+        link.append("&t=").append(enc(treeVersion));
+      }
       if (!attrPicks.isEmpty()) {
         link.append("&s=").append(String.join(",", attrPicks));
       }
