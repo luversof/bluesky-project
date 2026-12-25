@@ -719,7 +719,12 @@ public final class Poe2 {
       Integer ascendancyPoints,
       List<BuildNode> keystones,
       List<BuildNode> notables,
-      List<BuildNode> ascendancyNodes) {}
+      List<BuildNode> ascendancyNodes,
+      List<QuestReward> missingRewards) {}
+
+  /** 안 켠 퀘스트 보상 노드(API 와 짝). */
+  public record QuestReward(
+      Integer id, String name, String nameKo, List<String> stats, List<String> statsKo) {}
 
   // ─────────────────────────── 요약 ───────────────────────────
 

@@ -29,7 +29,17 @@ class Poe2SavedTreeTest {
   private static Poe2DataService.TreeNodeLite node(
       String kind, String ascendancy, boolean free, List<Poe2DataService.Choice> choices) {
     return new Poe2DataService.TreeNodeLite(
-        "n", null, kind, ascendancy, false, free, 0, false, choices);
+        "n",
+        null,
+        kind,
+        ascendancy,
+        false,
+        free,
+        0,
+        false,
+        choices,
+        List.of("+30 to Spirit"),
+        List.of());
   }
 
   private static Poe2SavedTree tree(String nodes, String body) {
@@ -44,6 +54,10 @@ class Poe2SavedTreeTest {
   @Test
   void 켜진_스펙의_퀘스트_보상만_이어_준다() {
     assertThat(tree("1,2,3", "").questRewards(TREE)).containsExactly(2);
+    assertThat(tree("1,2,3", "").missingRewards(TREE)).isEmpty();
+    assertThat(tree("1,3", "").missingRewards(TREE))
+        .extracting(Poe2.QuestReward::id)
+        .containsExactly(2);
   }
 
   @Test

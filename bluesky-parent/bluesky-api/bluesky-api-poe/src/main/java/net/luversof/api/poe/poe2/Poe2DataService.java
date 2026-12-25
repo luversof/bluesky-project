@@ -65,7 +65,10 @@ public class Poe2DataService {
       int sinisterSlot,
       // 엔진(PoB-PoE2 릴리스)이 읽는 트리에 없는 노드 — 재계산에서 효과가 빠진다(10-29 R4, parse-tree2 engineMissing)
       boolean engineMissing,
-      java.util.List<Choice> choices) {
+      java.util.List<Choice> choices,
+      // 퀘스트 보상 노드만 채운다(안 켠 보상 안내) — 나머지는 빈 목록
+      java.util.List<String> stats,
+      java.util.List<String> statsKo) {
 
     public TreeNodeLite(
         String name,
@@ -85,12 +88,22 @@ public class Poe2DataService {
           freeAllocate,
           sinisterSlot,
           engineMissing,
+          java.util.List.of(),
+          java.util.List.of(),
           java.util.List.of());
     }
 
     public boolean questReward() {
       return freeAllocate && ascendancy == null;
     }
+  }
+
+  private static java.util.List<String> rewardLines(
+      tools.jackson.databind.JsonNode node, String key) {
+    return node.path("freeAllocate").asBoolean(false)
+            && node.path("ascendancy").asString("").isEmpty()
+        ? node.path(key).valueStream().map(s -> s.asString()).toList()
+        : java.util.List.of();
   }
 
   /** 여러 효과 중 하나를 고르는 노드의 선택지 — effectId 는 PoB {@code <VariantOverride effectId>}. */
@@ -920,7 +933,9 @@ public class Poe2DataService {
                                     o.path("id").asInt(),
                                     o.path("name").asString(),
                                     o.path("nameKo").asString(null)))
-                            .toList()));
+                            .toList(),
+                    rewardLines(n, "stats"),
+                    rewardLines(n, "statsKo")));
           }
         } catch (Exception e) {
           logger.warn("PoE2 트리 색인 로드 실패: {}", path, e);

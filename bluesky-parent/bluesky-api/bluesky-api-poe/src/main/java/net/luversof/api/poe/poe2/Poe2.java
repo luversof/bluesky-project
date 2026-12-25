@@ -914,7 +914,13 @@ public final class Poe2 {
       Integer ascendancyPoints,
       List<BuildNode> keystones,
       List<BuildNode> notables,
-      List<BuildNode> ascendancyNodes) {}
+      List<BuildNode> ascendancyNodes,
+      // 안 켠 퀘스트 보상(영구 보너스 — 포인트를 안 쓴다). 캠페인을 마칠 레벨 전이거나 옛 트리면 빈 목록
+      List<QuestReward> missingRewards) {}
+
+  /** 퀘스트 보상 노드 하나 — 효과 줄이 먼저다(이름만으로는 무엇인지 모른다). */
+  public record QuestReward(
+      Integer id, String name, String nameKo, List<String> stats, List<String> statsKo) {}
 
   // ─────────────────────────── 요약 ───────────────────────────
 

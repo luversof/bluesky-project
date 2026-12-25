@@ -176,6 +176,17 @@
 						</div>
 					@endif
 				@endfor
+				@if(tree.missingRewards() != null && !tree.missingRewards().isEmpty())
+					!{ boolean ko = PoeText.isKorean(); int missing = tree.missingRewards().size(); }
+					<details data-missing-rewards>
+						<summary class="cursor-pointer text-sm text-warning">${ko ? "켜지 않은 퀘스트 보상 " + missing + "개 — 포인트 없이 받는 영구 보너스라, 받았다면 PoB 트리 가운데에서 켜야 수치가 맞습니다." : missing + " quest rewards not enabled — permanent bonuses that cost no points; if you have them, enable them in the middle of the PoB tree for correct numbers."}</summary>
+						<ul class="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+							@for(Poe2.QuestReward r : tree.missingRewards())
+								<li><span class="text-[#8888ff]">${String.join(" / ", ko && r.statsKo() != null && !r.statsKo().isEmpty() ? r.statsKo() : r.stats())}</span> <span class="text-xs text-base-content/60">${PoeText.name(r.nameKo(), r.name())}</span></li>
+							@endfor
+						</ul>
+					</details>
+				@endif
 			`)
 		@endif
 	</div>

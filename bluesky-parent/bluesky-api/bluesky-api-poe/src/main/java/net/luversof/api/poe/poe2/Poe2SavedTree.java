@@ -65,6 +65,22 @@ record Poe2SavedTree(Set<Integer> nodes, Map<Integer, Integer> effects) {
         .collect(Collectors.toSet());
   }
 
+  /** 이 빌드에서 켜지지 않은 퀘스트 보상 — 번호 순. */
+  List<Poe2.QuestReward> missingRewards(Map<Integer, Poe2DataService.TreeNodeLite> tree) {
+    Set<Integer> taken = questRewards(tree);
+    return tree.entrySet().stream()
+        .filter(e -> e.getValue().questReward() && !taken.contains(e.getKey()))
+        .sorted(Map.Entry.comparingByKey())
+        .map(e ->
+            new Poe2.QuestReward(
+                e.getKey(),
+                e.getValue().name(),
+                e.getValue().nameKo(),
+                e.getValue().stats(),
+                e.getValue().statsKo()))
+        .toList();
+  }
+
   /** 고른 선택지 번호(1부터, 모르면 0) — 0.x 트리는 선택지가 따로 찍는 노드였고 그 번호가 지금의 효과 번호와 같다. */
   int choice(int nodeId, List<Poe2DataService.Choice> choices) {
     Integer saved = effects.get(nodeId);

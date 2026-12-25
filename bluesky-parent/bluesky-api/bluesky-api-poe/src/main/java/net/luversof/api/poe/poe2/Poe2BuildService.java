@@ -608,6 +608,9 @@ public class Poe2BuildService {
         : treeLink + (treeLink.contains("#") ? "&n=" : "#n=") + ids;
   }
 
+  /** 이 레벨이면 캠페인 퀘스트 보상을 다 받았다고 본다. */
+  private static final int CAMPAIGN_DONE_LEVEL = 65;
+
   /** 주 스킬 이름 — 저장된 주 묶음에서 켜진 액티브 젬 가운데 고른 것(mainActiveSkill, 1부터). 없으면 null. */
   static String mainSkill(List<Poe2.BuildSkill> skills, int activeIndex) {
     List<String> actives =
@@ -1615,7 +1618,10 @@ public class Poe2BuildService {
             ascPoints,
             keystones,
             notables,
-            ascNodes),
+            ascNodes,
+            level != null && level >= CAMPAIGN_DONE_LEVEL && data.treeVersion().equals(treeVersion)
+                ? saved.missingRewards(tree.nodes())
+                : List.of()),
         treeLink,
         tradeStats.league());
   }
