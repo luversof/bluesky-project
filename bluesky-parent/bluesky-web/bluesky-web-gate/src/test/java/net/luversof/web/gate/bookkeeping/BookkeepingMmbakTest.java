@@ -78,7 +78,7 @@ class BookkeepingMmbakTest {
     assertThat(html)
         .contains(BookkeepingView.msg("bookkeeping.mmbak.previewDone"))
         .doesNotContain(BookkeepingView.msg("bookkeeping.mmbak.applied"))
-        .containsSubsequence("</table>", "\"dryRun\": \"false\"", "hx-confirm=")
+        .containsSubsequence("</table>", "\"dryRun\": \"false\"", "hx-confirm=", "내역 9건이 지워집니다")
         .contains("hx-include=\"#bk-mmbak-form\"")
         .contains("시험 간식 · 과자 · 현금")
         .contains(BookkeepingView.msg("bookkeeping.field.amount") + ": 1,500 → 1,800")

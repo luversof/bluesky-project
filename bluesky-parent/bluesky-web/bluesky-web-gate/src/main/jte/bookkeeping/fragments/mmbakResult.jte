@@ -92,6 +92,6 @@
 	@endif
 	@if(r.dryRun() && !r.noChange())
 		<%-- 결과를 본 뒤 반영한다. 지워지는 내역이 있을 때만 한 번 더 묻는다. 파일은 서버에 없으므로 올리기 폼의 파일을 다시 보낸다 --%>
-		<button type="button" class="btn btn-primary mt-4" hx-post="/bookkeeping/${result.bookId().toString()}/import/mmbak" hx-include="#bk-mmbak-form" hx-encoding="multipart/form-data" hx-target="#bk-mmbak-result" hx-swap="innerHTML show:#bk-mmbak-result:top" hx-disabled-elt="this" hx-vals='{"dryRun": "false"}' hx-confirm="${r.entries().deleted() > 0 ? BookkeepingView.msg("bookkeeping.mmbak.applyConfirm") : null}">${BookkeepingView.msg("bookkeeping.mmbak.apply")}</button>
+		<button type="button" class="btn btn-primary mt-4" hx-post="/bookkeeping/${result.bookId().toString()}/import/mmbak" hx-include="#bk-mmbak-form" hx-encoding="multipart/form-data" hx-target="#bk-mmbak-result" hx-swap="innerHTML show:#bk-mmbak-result:top" hx-disabled-elt="this" hx-vals='{"dryRun": "false"}' hx-confirm="${r.entries().deleted() > 0 ? BookkeepingView.msg("bookkeeping.mmbak.applyConfirm", String.valueOf(r.entries().deleted())) : null}">${BookkeepingView.msg("bookkeeping.mmbak.apply")}</button>
 	@endif
 @endif
