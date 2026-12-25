@@ -16,7 +16,7 @@
 	// 아이템 종류별로 묶고, 안에서는 요구 레벨 순(게임에서 얻는 순서)
 	java.util.Map<String, List<Poe2.BaseItem>> byClass = new java.util.LinkedHashMap<>();
 	for (Poe2.BaseItem b : items) byClass.computeIfAbsent(net.luversof.web.gate.poe.PoeClassNames.poe2(b.itemClassKo(), b.itemClass()), k -> new java.util.ArrayList<>()).add(b);
-	byClass.values().forEach(l -> l.sort(java.util.Comparator.comparingInt((Poe2.BaseItem b) -> nz(b.reqLevel())).thenComparing(Poe2.BaseItem::name)));
+	if (listQ.isBlank()) byClass.values().forEach(l -> l.sort(java.util.Comparator.comparingInt((Poe2.BaseItem b) -> nz(b.reqLevel())).thenComparing(Poe2.BaseItem::name)));
 	// 더 보기(10-13 C306) — PoE1 베이스 목록과 같은 90개씩. 보이는 순서(분류 묶음 → 요구 레벨)대로 앞에서 자른 뒤 다시 묶는다
 	java.util.Map<String, Integer> classTotals = new java.util.HashMap<>(); // 구획 제목의 수는 잘린 수가 아니라 그 분류 전체
 	byClass.forEach((k, l) -> classTotals.put(k, l.size()));

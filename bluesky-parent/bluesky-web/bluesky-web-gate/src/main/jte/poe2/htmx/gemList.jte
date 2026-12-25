@@ -6,6 +6,8 @@
 
 @param List<Poe2.Gem> gems
 @param Integer total = 0
+<%-- 찾는 중이면 API 의 맞는 순서(이름 먼저, 그다음 태그 · 설명)를 지킨다 --%>
+@param String listQ = ""
 
 !{
 	boolean korean = PoeText.isKorean();
@@ -13,7 +15,7 @@
 	Map<String, List<Poe2.Gem>> byColor = new java.util.LinkedHashMap<>();
 	for (String c : new String[] { "str", "dex", "int", "white" }) byColor.put(c, new java.util.ArrayList<>());
 	for (Poe2.Gem g : gems) byColor.getOrDefault(g.color(), byColor.get("white")).add(g);
-	byColor.values().forEach(l -> l.sort(java.util.Comparator
+	if (listQ.isBlank()) byColor.values().forEach(l -> l.sort(java.util.Comparator
 		.comparing((Poe2.Gem g) -> g.tier() == null ? 99 : g.tier())
 		.thenComparing(g -> PoeText.name(g.nameKo(), g.name()))));
 }

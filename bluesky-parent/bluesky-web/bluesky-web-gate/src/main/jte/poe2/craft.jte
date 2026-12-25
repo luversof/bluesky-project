@@ -46,7 +46,7 @@
      화폐(등급) · 징조를 써 본다. 옵션 가중치는 게임 데이터에 없어(GGG 비공개) 균등으로 굴린다 — 화면이 밝힌다. --%>
 !{
 	boolean ko = PoeText.isKorean();
-	String pageTitle = ko ? "제작 에뮬레이터" : "Crafting Emulator";
+	String pageTitle = ko ? "PoE2 제작 에뮬레이터" : "PoE2 Crafting Emulator";
 	java.util.Map<String, List<Poe2.ModPoolSummary>> byClass = new java.util.LinkedHashMap<>();
 	for (String cat : List.of("weapon", "offhand", "armour", "jewellery", "jewel", "flask", "other")) {
 		for (Poe2.ModPoolSummary p : pools) {

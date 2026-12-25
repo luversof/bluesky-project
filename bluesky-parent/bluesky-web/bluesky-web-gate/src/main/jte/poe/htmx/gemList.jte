@@ -6,6 +6,8 @@
 @param List<PoeGem> gems
 @param int totalCount = 0
 @param String iconVersion = "0"
+<%-- 찾는 중이면 API 의 맞는 순서(이름 먼저, 그다음 태그 · 설명)를 지킨다 --%>
+@param String listQ = ""
 
 !{
 	String countLabel = java.text.MessageFormat.format(MessageUtil.getMessage("poe.list.count"), gems.size(), totalCount);
@@ -23,7 +25,7 @@
 		byColor.get(c).add(g);
 	}
 	// 요구 레벨 → 표시 이름 순(10-23 Q99 · Q102 — 예전엔 드롭 레벨만, 같은 레벨은 데이터 순 = 영어 알파벳)
-	byColor.values().forEach(l -> l.sort(java.util.Comparator.comparingInt(PoeGem::listLevel).thenComparing(g -> net.luversof.web.gate.poe.PoeText.name(g.nameKo(), g.name()))));
+	if (listQ.isBlank()) byColor.values().forEach(l -> l.sort(java.util.Comparator.comparingInt(PoeGem::listLevel).thenComparing(g -> net.luversof.web.gate.poe.PoeText.name(g.nameKo(), g.name()))));
 }
 
 @if(totalCount == 0)

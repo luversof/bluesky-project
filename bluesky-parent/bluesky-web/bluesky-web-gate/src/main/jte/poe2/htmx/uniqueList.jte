@@ -12,7 +12,7 @@
 !{
 	boolean korean = PoeText.isKorean();
 	List<Poe2.Unique> sorted = new java.util.ArrayList<>(items);
-	sorted.sort(java.util.Comparator.comparing((Poe2.Unique u) -> net.luversof.web.gate.poe.PoeClassNames.poe2(u.itemClassKo(), u.itemClass()) == null ? "" : net.luversof.web.gate.poe.PoeClassNames.poe2(u.itemClassKo(), u.itemClass()))
+	if (listQ.isBlank()) sorted.sort(java.util.Comparator.comparing((Poe2.Unique u) -> net.luversof.web.gate.poe.PoeClassNames.poe2(u.itemClassKo(), u.itemClass()) == null ? "" : net.luversof.web.gate.poe.PoeClassNames.poe2(u.itemClassKo(), u.itemClass()))
 		.thenComparing(u -> PoeText.name(u.nameKo(), u.name())));
 	// 더 보기(10-13 C306) — PoE1 고유 목록과 같은 90개씩(PoeHtmxController.LIST_LIMIT · listLimit). 예전엔 443개 900KB 를 한 번에 그렸다
 	int pageSize = 90;

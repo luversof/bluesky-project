@@ -44,7 +44,7 @@
      고르면 새 일반 아이템, 화폐를 누르면 그 결과(옵션 확률은 게임 데이터의 풀별 가중치). --%>
 !{
 	boolean ko = PoeText.isKorean();
-	String pageTitle = ko ? "제작 에뮬레이터" : "Crafting Emulator";
+	String pageTitle = ko ? "PoE 제작 에뮬레이터" : "PoE Crafting Emulator";
 	PoeModItemClass active = modClasses.stream().filter(c -> c.itemClass().equals(activeClass)).findFirst().orElse(null);
 }
 

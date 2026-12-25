@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -336,14 +337,21 @@ public class PoeBaseItemDataService {
     }
   }
 
-  /** query: 이름 부분 일치(한/영), itemClass: all 또는 클래스 id */
+  /** query: 이름 · 고정 옵션(한/영, PoeSearchText.search), itemClass: all 또는 클래스 id */
   public List<PoeBaseItem> search(String query, String itemClass) {
-    String normalizedQuery = PoeSearchText.query(query);
-
-    return data.items().stream()
-        .filter(item -> PoeSearchText.matches(normalizedQuery, item.name(), item.nameKo()))
-        .filter(item ->
-            itemClass == null || "all".equals(itemClass) || itemClass.equals(item.itemClass()))
-        .toList();
+    return PoeSearchText.search(
+        data.items().stream()
+            .filter(item ->
+                itemClass == null || "all".equals(itemClass) || itemClass.equals(item.itemClass())),
+        query,
+        item ->
+            new PoeSearchText.Text(
+                Arrays.asList(item.name(), item.nameKo()),
+                Arrays.asList(item.itemClassName(), item.itemClassKo()),
+                item.implicits() == null
+                    ? List.of()
+                    : item.implicits().stream()
+                        .flatMap(l -> java.util.stream.Stream.of(l.en(), l.ko()))
+                        .toList()));
   }
 }
