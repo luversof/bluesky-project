@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
@@ -137,6 +138,10 @@ public class IndexComparisonService {
     if (index == null || accountNames.isEmpty() || profileIds.isEmpty()) {
       return EMPTY;
     }
+
+    // 시세 5 만 줄이라 이 응답에서 가장 오래 걸리고 다른 조회와 무관하다 - 먼저 던져 둔다.
+    CompletableFuture<List<MarketSeries>> marketsFuture =
+        CompletableFuture.supplyAsync(() -> marketSeries(dividends));
 
     List<UUID> accountIds = List.copyOf(accountNames.keySet());
     Map<UUID, List<Trade>> tradesByItem =
@@ -282,7 +287,10 @@ public class IndexComparisonService {
     others.sort(
         Comparator.comparing(IndexComparisonResponse.Item::kind)
             .thenComparing(IndexComparisonResponse.Item::name));
-    List<MarketSeries> markets = marketSeries(dividends, asOf);
+    List<MarketSeries> markets =
+        marketsFuture.join().stream()
+            .filter(market -> !market.series().firstKey().isAfter(asOf))
+            .toList();
     return new IndexComparisonResponse(
         asOf,
         IndexComparisonCalculator.years(indexSeries, indexSeries, (from, to) -> null),
@@ -314,7 +322,7 @@ public class IndexComparisonService {
    * 시장 ETF 의 시세. 분배금 이력이 없어 총수익은 수정 종가로 센다 - 분배락만큼 앞 시세가 깎여 있어 분배금을 다시 투자한 값과 같다. 분배락 뒤에 앞 시세를 다시
    * 받는 일은 시세 갱신이 한다(KisStockPriceUpdateService).
    */
-  private List<MarketSeries> marketSeries(boolean dividends, LocalDate asOf) {
+  private List<MarketSeries> marketSeries(boolean dividends) {
     Map<String, UUID> ids =
         stockItemRepository
             .findBySymbolIn(MarketEtf.ALL.stream().map(MarketEtf::symbol).toList())
@@ -336,7 +344,7 @@ public class IndexComparisonService {
                 etf,
                 IndexComparisonCalculator.totalReturn(
                     prices.getOrDefault(ids.get(etf.symbol()), List.of()), List.of())))
-        .filter(market -> !market.series().isEmpty() && !market.series().firstKey().isAfter(asOf))
+        .filter(market -> !market.series().isEmpty())
         .toList();
   }
 
