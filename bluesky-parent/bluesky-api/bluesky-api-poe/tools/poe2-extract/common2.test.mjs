@@ -18,3 +18,8 @@ test("새로 만든 목록은 그림 단계 전까지 옛 그림 이름을 이�
 	assert.deepEqual(data.items.map((x) => x.image), ["a.png", "new.png", undefined]);
 	keepImages({ mods: {} }, null);
 });
+
+test("이름 틀의 빈자리와 글꼴 표시를 화면에 남기지 않는다", () => {
+	assert.deepEqual(skillNames("Command: {0} ", "명령: {0}"), { en: "Command", ko: "명령" });
+	assert.equal(stripMarkup("귀한 <i>{세케마}여."), "귀한 세케마여.");
+});

@@ -35,7 +35,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { FILES_DIR, WORK_DIR, loadConfig, loadTable, writeJson } from "./paths.mjs";
 import { createStatDescriber, reportUnknownHandlers } from "../poe-extract/statDescriptions.mjs";
-import { latestTreeVersion, loadKeywords, loadPobTree, markupIds } from "./common2.mjs";
+import { latestTreeVersion, loadKeywords, loadPobTree, markupIds, stripMarkup } from "./common2.mjs";
 
 const TREE_VERSION = await latestTreeVersion();
 const tree = await loadPobTree(TREE_VERSION);
@@ -57,9 +57,6 @@ if (fs.existsSync(engineTreeLua)) {
 }
 
 // ---- 텍스트 유틸 ----
-// PoE2 서술 텍스트 마크업: [Critical|Critical Hit] → "Critical Hit", [Spirit] → "Spirit"
-export const stripMarkup = (s) =>
-	s.replace(/\[([^\]|]*)\|([^\]]*)\]/g, "$2").replace(/\[([^\]]*)\]/g, "$1");
 // 비교용 정규화: 마크업·공백·대소문자, 그리고 게임이 붙이는 줄머리 불릿("•Red: …" — PoB 는 뺀다)
 const norm = (s) => stripMarkup(s).replace(/^\s*•\s*/, "").replace(/\s+/g, " ").trim().toLowerCase();
 const HANGUL = /[가-힣]/;
@@ -447,7 +444,7 @@ for (const [idStr, n] of Object.entries(tree.nodes)) {
 		for (const k of game.keywords) usedKeywords.add(k);
 	}
 	if (n.flavourText) {
-		entry.flavour = n.flavourText;
+		entry.flavour = stripMarkup(n.flavourText);
 		if (game?.flavourKo) entry.flavourKo = game.flavourKo;
 	}
 	// 능력치 노드 선택지(+5 힘/민첩/지능) — 선택지 id 도 PassiveSkills 그래프 id 라 같은 방식으로 한글화

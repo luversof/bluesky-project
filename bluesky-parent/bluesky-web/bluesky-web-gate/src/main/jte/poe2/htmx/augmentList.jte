@@ -9,12 +9,14 @@
 @param Integer total = 0
 <%-- 장착 대상 필터 — 있으면 그 아이템에 넣었을 때의 효과 줄만 보인다(나머지 대상 줄은 접는다) --%>
 @param String itemClass = null
+<%-- 찾는 중이면 API 의 맞는 순서(이름 먼저, 그다음 효과)를 지킨다 --%>
+@param String listQ = ""
 
 !{
 	boolean korean = PoeText.isKorean();
 	// 한국어 화면은 종류 · 레벨 안에서 가나다순(10-29 A4 — 영어 이름 순이라 '아마나무, 쿠르갈, 테크로드, 울라만'). 종류 순서는 API 순서 그대로
 	List<Poe2.Augment> shownItems = items;
-	if (korean && items != null) {
+	if (korean && items != null && listQ.isBlank()) {
 		java.util.Map<String, Integer> kindPos = new java.util.HashMap<>();
 		for (Poe2.Augment x : items) kindPos.putIfAbsent(String.valueOf(x.kind()), kindPos.size());
 		java.text.Collator collator = java.text.Collator.getInstance(java.util.Locale.KOREAN);

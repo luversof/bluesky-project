@@ -648,7 +648,8 @@ function parseBlock(block, category) {
 	let mainVariant = variantCount ? Math.max(1, Math.min(variantCount, selectedVariant || variantCount)) : null;
 	const liveVariants = variantNames
 		.map((vName, i) => ({ index: i + 1, name: normalizeVariantName(vName), historical: isHistoricalVariant(vName, variantNames) }))
-		.filter((v) => !v.historical);
+		// "Soul Crystal: {0}" — 소환할 것의 이름이 들어가야 하는 게임 내부 틀이라 고를 수 있는 변형이 아니다
+		.filter((v) => !v.historical && !v.name.includes("{0}"));
 	if (!grouped && !hasAlt && mainVariant != null && isHistoricalVariant(variantNames[mainVariant - 1], variantNames) && liveVariants.length) {
 		mainVariant = liveVariants[liveVariants.length - 1].index;
 	}

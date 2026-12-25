@@ -178,6 +178,7 @@ public class Poe2HtmxController {
     model.addAttribute(
         "items", client.searchAugments(blankToNull(q), blankToNull(kind), blankToNull(itemClass)));
     model.addAttribute("total", client.meta().augments());
+    model.addAttribute("listQ", q == null ? "" : q);
     model.addAttribute("itemClass", blankToNull(itemClass));
     return "poe2/htmx/augmentList";
   }

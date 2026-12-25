@@ -11,7 +11,8 @@ export function stripMarkup(text) {
 	if (text == null) return text;
 	const plain = showBrokenLinks(String(text).replace(/\[([^\]|]*)\|([^\]]*)\]/g, "$2")).replace(/\[([^\]|]*)\]/g, "$1");
 	const words = SUPPORT_CONTEXT[/[가-힣]/.test(plain) ? "ko" : "en"];
-	return plain.replace(CONTEXT_MARK, (m, kind) => words[kind]);
+	// 글꼴 표시 `<i>{바리야}` → 바리야(키스톤 로어)
+	return plain.replace(CONTEXT_MARK, (m, kind) => words[kind]).replace(/<[a-z]+>\{([^{}]*)\}/g, "$1");
 }
 // 보조 젬이 주는 스킬의 공격판 · 주문판 표식 — 게임은 그림으로 그린다. 한국어 원문엔 닫는 괄호가 하나인 것도 있다
 const CONTEXT_MARK = /<<support_context_(attack|spell)>{1,2}/g;
@@ -23,7 +24,9 @@ export function skillNames(en, ko) {
 	const mark = (s) => s?.replace(/\[Matching\|([^\]]+)\]/g, (m, k) => `<<support_context_${kindOf[k] || kind}>>`);
 	const kind = (en?.match(/support_context_(attack|spell)/) || [])[1] || kindOf[(en?.match(/\[Matching\|([AS])\]/) || [])[1]];
 	const fixed = mark(ko)?.replace(CONTEXT_MARK, `<<support_context_${kind}>>`);
-	return { en: stripMarkup(mark(en)) ?? null, ko: stripMarkup(fixed) ?? null };
+	// "Command: {0} " — 게임이 소환수의 명령 이름을 끼워 넣는 틀. 채울 이름을 모르니 틀만 떼고 "명령" 으로 보인다
+	const shown = (s) => stripMarkup(s)?.replace(/\s*:?\s*\{0\}\s*$/, "") ?? null;
+	return { en: shown(mark(en)), ko: shown(fixed) };
 }
 
 /** 영문 이름 → 소문자 kebab slug(중복이면 -2, -3 …). */

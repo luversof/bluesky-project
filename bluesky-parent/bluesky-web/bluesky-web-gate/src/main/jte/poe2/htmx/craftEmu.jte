@@ -151,7 +151,7 @@
 <%-- C440 UX QA: 누른 단추가 든 상자(data-swap-anchor-key)를 제자리에 · 열어 둔 묶음 유지 · 오류가 헤더 밑이면 보이게 --%>
 <div id="craft2-emu" data-craft-arm-scope class="space-y-3" data-craft-rarity="${rarity}" data-no-success-toast data-swap-anchor="#craft2-emu [data-craft-actions]" data-keep-open="data-craft-group" data-error-into-view=".craft-error-reveal">
 	<%-- hx-sync(C396) — 징조 체크의 다시 그리기와 화폐 요청이 겹치면 나중 것이 앞 것을 대체(늦게 온 다시 그리기가 엑잘 결과를 덮던 경합) --%>
-	<form hx-post="/poe2/htmx/craft" hx-target="#craft2-emu" hx-swap="outerHTML" hx-sync="this:replace" class="space-y-2 min-w-0" hx-include="#craft2-opt-result input[name=optJob]" data-craft-toolbar>
+	<form hx-post="/poe2/htmx/craft" hx-target="#craft2-emu" hx-swap="outerHTML" hx-sync="this:replace" class="space-y-2 min-w-0" hx-include="#craft2-opt-result input[name=optJob], #craft2-emu input[name=state]" data-craft-toolbar>
 		<input type="hidden" name="poolKey" value="${item.poolKey()}">
 		<input type="hidden" name="base" value="${baseName}">
 		<input type="hidden" name="itemName" value="${itemName}">

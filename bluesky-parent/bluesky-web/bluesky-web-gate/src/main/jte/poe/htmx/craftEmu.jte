@@ -163,7 +163,7 @@
 <%-- 화폐 클릭은 조회가 아니라 시험 적용이라 "처리되었습니다" 토스트를 띄우지 않는다(누를 때마다 쌓였다) --%>
 <%-- C449 UX QA(PoE2 C440 과 같은 공용 장치): 누른 단추가 든 상자를 제자리에 · 열어 둔 묶음 유지 · 오류가 헤더 밑 · 화면 밖이면 보이게 --%>
 <div id="craft-emu" data-craft-arm-scope class="space-y-3" data-craft-rarity="${rarity}" data-no-success-toast data-swap-anchor="#craft-emu [data-craft-actions]" data-keep-open="data-craft-group" data-error-into-view=".craft-error-reveal" data-keep-values="essence,harvest,bench,fossil">
-	<form hx-post="/poe/htmx/craft" hx-target="#craft-emu" hx-swap="outerHTML" class="space-y-2 min-w-0" hx-include="#craft-opt-result input[name=optJob]" data-craft-toolbar>
+	<form hx-post="/poe/htmx/craft" hx-target="#craft-emu" hx-swap="outerHTML" class="space-y-2 min-w-0" hx-include="#craft-opt-result input[name=optJob], #craft-emu input[name=state]" data-craft-toolbar>
 		<input type="hidden" name="itemClass" value="${item.itemClass()}">
 		<input type="hidden" name="variant" value="${item.variant()}">
 		<input type="hidden" name="influence" value="${item.influence()}">
