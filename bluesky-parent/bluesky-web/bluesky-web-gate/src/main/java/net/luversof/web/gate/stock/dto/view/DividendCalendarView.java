@@ -121,6 +121,13 @@ public record DividendCalendarView(
           && historyTaxableRatioPct.signum() > 0;
     }
 
+    /** 칸에 적는 과세표준. 저장값이 비어 있으면({@link #taxableLooksUnregistered}) 지급이력의 비중으로 어림한다. */
+    public BigDecimal shownTaxable() {
+      return taxableLooksUnregistered() && average != null
+          ? average.multiply(historyTaxableRatioPct).movePointLeft(2)
+          : taxable;
+    }
+
     /**
      * 실제 지급일이 한 날에 모여 있지 않다 &mdash; 화면은 이때 폭을 함께 적는다.
      *
