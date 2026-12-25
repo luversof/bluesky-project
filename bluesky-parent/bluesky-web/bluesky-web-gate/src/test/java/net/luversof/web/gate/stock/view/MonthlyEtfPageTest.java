@@ -9,6 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -425,6 +427,12 @@ class MonthlyEtfPageTest {
     assertThat(picks.get(0).score()).isEqualByComparingTo("10.00");
     assertThat(picks.get(2).score()).isEqualByComparingTo("8.50");
     assertThat(support.pickRows(List.of())).isEmpty();
+    assertThat(
+            support.pickRows(
+                rows, MonthlyContributionPickSupport.Basis.DIVIDEND, Map.of(), Set.of("A00001")))
+        .extracting(pick -> pick.row().stockItemSymbol())
+        .as("시장과 같은 종류에 모두 뒤진 종목은 점수가 높아도 뒤다")
+        .containsExactly("C00003", "E00005", "B00002");
   }
 
   /**
@@ -571,7 +579,7 @@ class MonthlyEtfPageTest {
         .as("컨트롤러가 안 넘기면 카드는 그려지지 않는다 - 거른 목록을 넘겨야 한다")
         .contains(
             squash(
-                "model.addAttribute(\"monthlyEtfPicks\", monthlyEtfViewSupport.pickRows(rows, resolvedBasis, candidateBySymbol))"));
+                "model.addAttribute(\"monthlyEtfPicks\", monthlyEtfViewSupport.pickRows(rows, resolvedBasis, candidateBySymbol, behindBoth))"));
   }
 
   /** "이번 적립만 보기" - ETF 가 많아지면 네 자리만 보고 싶다(사용자 요청 2026-09-23). */

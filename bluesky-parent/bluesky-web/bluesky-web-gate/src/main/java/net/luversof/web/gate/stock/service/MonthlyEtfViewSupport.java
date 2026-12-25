@@ -112,7 +112,7 @@ public class MonthlyEtfViewSupport {
    * @return 점수 높은 차례, 같으면 종목코드 차례. 고를 것이 없으면 빈 목록
    */
   public List<MonthlyEtfPick> pickRows(List<MonthlyEtfRowView> rows) {
-    return pickRows(rows, MonthlyContributionPickSupport.Basis.DIVIDEND, Map.of());
+    return pickRows(rows, MonthlyContributionPickSupport.Basis.DIVIDEND, Map.of(), Set.of());
   }
 
   /**
@@ -122,17 +122,28 @@ public class MonthlyEtfViewSupport {
    * @param candidateBySymbol 종목코드 &rarr; 카탈로그로 만든 후보({@link
    *     MonthlyContributionPickSupport#candidateOf}). 행에는 화면에서 고른 기간의 수익률만 실려 있고 감소 횟수도 없어 원값을 따로
    *     받는다 - 기간 단추를 바꿀 때마다 총수익 기준의 답이 바뀌면 자리 추천과 다른 말을 한다
+   * @param behindBoth 시장에도 같은 종류에도 뒤진 종목코드. 총수익 기준이 아니면 뒤로 보낸다 - 점검 화면이 뒤졌다고 한 종목을 여기서 권하면 두 화면이 다른
+   *     말을 한다(2026-12-25)
    */
   public List<MonthlyEtfPick> pickRows(
       List<MonthlyEtfRowView> rows,
       MonthlyContributionPickSupport.Basis basis,
-      Map<String, MonthlyContributionPickSupport.ContributionCandidate> candidateBySymbol) {
+      Map<String, MonthlyContributionPickSupport.ContributionCandidate> candidateBySymbol,
+      Set<String> behindBoth) {
     MonthlyContributionPickSupport.Basis chosen =
         basis != null ? basis : MonthlyContributionPickSupport.Basis.DIVIDEND;
     Map<String, MonthlyContributionPickSupport.ContributionCandidate> candidates =
         candidateBySymbol != null ? candidateBySymbol : Map.of();
     record Ranked(
         MonthlyEtfPick pick, MonthlyContributionPickSupport.ContributionCandidate candidate) {}
+    Comparator<MonthlyContributionPickSupport.ContributionCandidate> order =
+        MonthlyContributionPickSupport.order(chosen);
+    if (chosen != MonthlyContributionPickSupport.Basis.TOTAL_RETURN) {
+      order =
+          Comparator.comparing(MonthlyContributionPickSupport.ContributionCandidate::returnCheck)
+              .thenComparing(candidate -> behindBoth.contains(candidate.symbol()))
+              .thenComparing(order);
+    }
     return rows.stream()
         .filter(row -> row.annualYieldPct() != null && row.payoutTrendPct() != null)
         .map(row -> {
@@ -156,8 +167,7 @@ public class MonthlyEtfViewSupport {
               candidate);
         })
         .filter(ranked -> ranked.pick().score() != null)
-        .sorted(
-            Comparator.comparing(Ranked::candidate, MonthlyContributionPickSupport.order(chosen)))
+        .sorted(Comparator.comparing(Ranked::candidate, order))
         .map(Ranked::pick)
         .limit(PICK_LIMIT)
         .toList();

@@ -7,8 +7,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -171,9 +173,16 @@ public class StockMonthlyEtfViewController {
     model.addAttribute("monthlyEtfPayoutWindowCounts", payoutWindowCounts);
     model.addAttribute("monthlyEtfContributionPicks", contributionPicks);
     model.addAttribute("monthlyEtfView", resolvedView);
+    Map<String, EtfCheckSupport.EtfCheck> checks = StockAsyncSupport.join(checksFuture);
+    Set<String> behindBoth =
+        checks.entrySet().stream()
+            .filter(entry -> entry.getValue().behindBoth())
+            .map(Map.Entry::getKey)
+            .collect(Collectors.toSet());
     // 추천은 걸러 놓은 목록 안에서 고른다 - 화면에 안 보이는 종목을 추천하면 안 된다. 후보는 위에서 기간으로 만든 것 그대로.
     model.addAttribute(
-        "monthlyEtfPicks", monthlyEtfViewSupport.pickRows(rows, resolvedBasis, candidateBySymbol));
+        "monthlyEtfPicks",
+        monthlyEtfViewSupport.pickRows(rows, resolvedBasis, candidateBySymbol, behindBoth));
     model.addAttribute("monthlyEtfBasis", resolvedBasis.param());
     model.addAttribute("monthlyEtfCandidates", candidateBySymbol);
     model.addAttribute("monthlyEtfTotalCount", allRows.size());
@@ -194,7 +203,7 @@ public class StockMonthlyEtfViewController {
     // 다음 분배금 기준일 · 매수 마감일(2026-10-20) - 적립하는 날을 정하는 데 쓴다. 거래소 날짜라 존을 박는다.
     LocalDateTime marketToday = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
     model.addAttribute("monthlyEtfBuyBy", KrxRecordDateUtil.nextBuyByAllWindows(marketToday));
-    model.addAttribute("monthlyEtfChecks", StockAsyncSupport.join(checksFuture));
+    model.addAttribute("monthlyEtfChecks", checks);
     return "stock/monthlyEtf";
   }
 
