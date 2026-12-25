@@ -18,6 +18,11 @@ public final class RankCompare {
    */
   public record Change(Integer prevRank, Integer rankDelta, Double dpsPct) {
 
+    /** 비교 시즌에도 있었지만 DPS 가 0 이라 순위 · DPS 를 견줄 수 없는 젬. */
+    public boolean isUnmeasured() {
+      return prevRank != null && rankDelta == null;
+    }
+
     public boolean isNew() {
       return prevRank == null;
     }
@@ -60,7 +65,12 @@ public final class RankCompare {
       }
       Double was = prevValue.get(slug);
       Double now = currentDps == null || i >= currentDps.size() ? null : currentDps.get(i);
-      Double pct = was == null || now == null || was == 0 ? null : (now - was) / was * 100.0;
+      if (was == null || was == 0) {
+        // 그 시즌에 DPS 를 못 잰 젬(0) — 0 끼리의 순위는 이름순일 뿐이라 견주지 않는다
+        out.put(slug, new Change(before, null, null));
+        continue;
+      }
+      Double pct = now == null ? null : (now - was) / was * 100.0;
       out.put(slug, new Change(before, before - (i + 1), pct));
     }
     return out;

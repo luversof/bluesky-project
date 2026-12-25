@@ -40,18 +40,27 @@ public class Poe2SimRankingService {
   private static final int LOG_LIMIT = 200;
   private static final int PARALLELISM = 4;
 
-  /** 무기 요구 → 기준 무기 베이스(각 종류 최상위 드롭 레벨). 요구가 없으면(주문·소환수 등) 무기 없이. */
-  private static final Map<String, String> BASES =
-      Map.of(
-          "Bow", "Fanatic Bow",
-          "Crossbow", "Siege Crossbow",
-          "Spear", "Grand Spear",
-          "Quarterstaff", "Aegis Quarterstaff",
-          "Talisman", "Maji Talisman",
-          "One Hand Mace", "Fortified Hammer",
-          "Two Hand Mace", "Ruination Maul");
+  /**
+   * 무기 요구 → 기준 무기 베이스(각 종류 최상위 드롭 레벨). 요구가 없으면(주문·소환수 등) 무기 없이. 여러 종류를 쓸 수 있는 젬은 <b>적힌 순서의 첫
+   * 번째</b>를 받으므로 순서가 바뀌는 Map.of 를 쓰지 않는다.
+   */
+  private static final Map<String, String> BASES = new java.util.LinkedHashMap<>();
+
+  static {
+    BASES.put("Bow", "Fanatic Bow");
+    BASES.put("Crossbow", "Siege Crossbow");
+    BASES.put("Spear", "Grand Spear");
+    BASES.put("Quarterstaff", "Aegis Quarterstaff");
+    BASES.put("Talisman", "Maji Talisman");
+    BASES.put("One Hand Mace", "Fortified Hammer");
+    BASES.put("Two Hand Mace", "Ruination Maul");
+    BASES.put("One Hand Sword", "Imperial Sword");
+    BASES.put("Two Hand Sword", "Balanced Longsword");
+    BASES.put("Dagger", "Crescent Dagger");
+  }
 
   private static final String SHIELD_BASE = "Blacksteel Crest Shield";
+  private static final String BUCKLER_BASE = "Desert Buckler";
 
   public enum Status {
     IDLE,
@@ -278,8 +287,8 @@ public class Poe2SimRankingService {
   }
 
   /**
-   * 무기 요구 → 기준 무기. "Bow" 처럼 종류가 적혀 있으면 그 종류, 방패 요구면 메이스+방패(SHIELD), 맨손만이면 없음, "Any Martial Weapon"
-   * 류는 한손 메이스(PoE1 의 "공격 = 표준 근접 무기"와 같은 취지).
+   * 무기 요구 → 기준 무기. "Bow" 처럼 종류가 적혀 있으면 그 종류, 쌍수만 되면("Dual Swords") 그 종류 둘({@link #dualWield}), 방패
+   * 요구면 메이스+방패, 맨손만이면 없음, "Any Martial Weapon" 류는 한손 메이스(PoE1 의 "공격 = 표준 근접 무기"와 같은 취지).
    */
   static String weaponFor(String req) {
     if (req == null || req.isBlank()) {
@@ -291,6 +300,15 @@ public class Poe2SimRankingService {
         return e.getValue();
       }
     }
+    if (parts.contains("Dual Swords")) {
+      return BASES.get("One Hand Sword");
+    }
+    if (parts.contains("Dual Daggers")) {
+      return BASES.get("Dagger");
+    }
+    if (parts.contains("Buckler")) {
+      return BUCKLER_BASE;
+    }
     if (req.contains("Shield")) {
       return SHIELD_BASE;
     }
@@ -300,13 +318,20 @@ public class Poe2SimRankingService {
     return BASES.get("One Hand Mace");
   }
 
+  /** 쌍수로만 쓸 수 있는 젬인가 — 한 자루로 되는 종류가 함께 적혀 있으면 아니다. */
+  static boolean dualWield(String req) {
+    return req != null
+        && req.contains("Dual ")
+        && java.util.Arrays.stream(req.split(",\\s*")).noneMatch(BASES::containsKey);
+  }
+
   /** 기준 캐릭터 XML — tools 시제품(scratchpad rank2-proto)으로 무기 부가 피해·젬 레벨이 실제 반영되는 것을 확인한 형식. */
   static String templateXml(Poe2.Gem gem, String weapon, String treeVersion) {
     StringBuilder items = new StringBuilder();
     StringBuilder slots = new StringBuilder();
     String standard =
         "Item Level: 82\nQuality: 20\nImplicits: 0\nAdds 60 to 120 Physical Damage\n+2000 to Accuracy Rating\n";
-    if (SHIELD_BASE.equals(weapon)) {
+    if (SHIELD_BASE.equals(weapon) || BUCKLER_BASE.equals(weapon)) {
       // 방패 요구 스킬 — 한손 메이스(표준 무기) + 방패
       items
           .append("<Item id=\"1\">\nRarity: RARE\nRanking Weapon\n")
@@ -316,17 +341,19 @@ public class Poe2SimRankingService {
           .append("</Item>\n");
       items
           .append("<Item id=\"2\">\nRarity: RARE\nRanking Shield\n")
-          .append(SHIELD_BASE)
+          .append(weapon)
           .append("\nItem Level: 82\nImplicits: 0\n</Item>\n");
       slots.append("<Slot itemId=\"1\" name=\"Weapon 1\"/><Slot itemId=\"2\" name=\"Weapon 2\"/>");
     } else if (weapon != null) {
-      items
-          .append("<Item id=\"1\">\nRarity: RARE\nRanking Weapon\n")
-          .append(weapon)
-          .append('\n')
-          .append(standard)
-          .append("</Item>\n");
-      slots.append("<Slot itemId=\"1\" name=\"Weapon 1\"/>");
+      for (int hand = 1; hand <= (dualWield(gem.weaponRequirements()) ? 2 : 1); hand++) {
+        items
+            .append("<Item id=\"" + hand + "\">\nRarity: RARE\nRanking Weapon\n")
+            .append(weapon)
+            .append('\n')
+            .append(standard)
+            .append("</Item>\n");
+        slots.append("<Slot itemId=\"" + hand + "\" name=\"Weapon " + hand + "\"/>");
+      }
     }
     return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PathOfBuilding2>\n"
         + "<Build level=\"90\" targetVersion=\"0_1\" className=\"Warrior\" ascendClassName=\"None\""

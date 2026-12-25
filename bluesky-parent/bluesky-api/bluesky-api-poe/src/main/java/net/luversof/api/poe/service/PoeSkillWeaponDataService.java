@@ -155,4 +155,70 @@ public class PoeSkillWeaponDataService {
   public boolean hasData() {
     return !bySkill.isEmpty();
   }
+
+  /**
+   * 이 스킬에 지급할 표준 무기 베이스(최적화기 · 젬 랭킹 공용). 무기를 들면 안 되거나 공격이 아니면 null.
+   *
+   * <p>스킬에 무기 제한이 있으면 <b>그 종류의 표준 무기</b>를 준다 — 안 그러면 PoB 가 스킬을 비활성 처리해 수치가 통째로 0 이 된다(실측: 도끼를 쥔 마력
+   * 착취 · 칼날 돌풍 0). 맨손 전용(독성/폭발 혼합물)에 무기를 줘도 마찬가지다.
+   *
+   * @param preferredClass 쓸 수 있으면 먼저 고를 종류(없으면 null — 표의 순서)
+   */
+  public String standardWeapon(String skillName, List<String> tags, String preferredClass) {
+    if (requiresUnarmed(skillName)) {
+      return null;
+    }
+    List<String> usable = itemClasses(skillName);
+    // 방패나 쌍수가 필요한 스킬은 다른 손을 비워야 한다 — 양손 무기를 주면 역시 0 이 된다
+    boolean oneHandOnly = requiresShield(skillName) || requiresDualWield(skillName);
+    List<String> classes =
+        STANDARD_WEAPON_BY_CLASS.keySet().stream()
+            .filter(usable::contains)
+            .filter(c -> !oneHandOnly || !TWO_HANDED.contains(c))
+            .toList();
+    if (!classes.isEmpty()) {
+      return STANDARD_WEAPON_BY_CLASS.get(
+          classes.contains(preferredClass) ? preferredClass : classes.get(0));
+    }
+    if (tags != null && tags.contains("Bow")) {
+      return STANDARD_WEAPON_BY_CLASS.get("Bow");
+    }
+    if (tags != null && tags.contains("Attack")) {
+      return STANDARD_WEAPON_BY_CLASS.get("Two Hand Axe");
+    }
+    return null;
+  }
+
+  private static final Set<String> TWO_HANDED =
+      Set.of("Bow", "Staff", "Warstaff", "Two Hand Axe", "Two Hand Sword", "Two Hand Mace");
+
+  /**
+   * 무기 제한 스킬에 지급할 표준 무기 — 선언 순서가 곧 **선택 우선순위**다(여러 종류를 쓸 수 있는 스킬은 첫 매치 지급).
+   *
+   * <p>⚠ {@code new LinkedHashMap<>(Map.ofEntries(...))} 로 만들면 안 된다 — 자바 불변 맵의 순회 순서는 JVM 실행마다
+   * 무작위(SALT)라, 그 순서를 물려받은 LinkedHashMap 도 실행마다 다르다. 사이클론이 프로세스마다 Vaal Rapier / Imperial Maul /
+   * Imperial Claw 를 번갈아 받아 **최적화 결과 전체가 실행마다 갈렸다**(직업 프로브 지문으로 확정). 반드시 put 으로 선언 순서를 고정한다.
+   */
+  private static final Map<String, String> STANDARD_WEAPON_BY_CLASS = standardWeaponByClass();
+
+  /** 무기 종류별 표준(고등급) 베이스 — 무기 제한이 있는 스킬의 기본 무기로 쓴다. */
+  private static Map<String, String> standardWeaponByClass() {
+    Map<String, String> map = new java.util.LinkedHashMap<>();
+    map.put("Bow", "Thicket Bow");
+    map.put("Wand", "Prophecy Wand");
+    map.put("Sceptre", "Void Sceptre");
+    map.put("Staff", "Judgement Staff");
+    map.put("Warstaff", "Eclipse Staff");
+    map.put("Claw", "Imperial Claw");
+    map.put("Dagger", "Platinum Kris");
+    map.put("Rune Dagger", "Platinum Kris");
+    map.put("Two Hand Axe", "Vaal Axe");
+    map.put("Two Hand Sword", "Exquisite Blade");
+    map.put("Two Hand Mace", "Imperial Maul");
+    map.put("One Hand Axe", "Siege Axe");
+    map.put("One Hand Sword", "Midnight Blade");
+    map.put("Thrusting One Hand Sword", "Vaal Rapier");
+    map.put("One Hand Mace", "Behemoth Mace");
+    return map;
+  }
 }

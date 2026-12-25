@@ -35,11 +35,14 @@ class RankCompareTest {
   }
 
   @Test
-  void sameRankIsZeroAndZeroDpsHasNoPercent() {
+  void sameRankIsZeroAndZeroDpsIsNotCompared() {
     Map<String, RankCompare.Change> c =
-        RankCompare.compare(List.of("A"), List.of(5.0), List.of("A"), List.of(0.0));
+        RankCompare.compare(
+            List.of("A", "B"), List.of(5.0, 4.0), List.of("A", "B"), List.of(5.0, 0.0));
     assertThat(c.get("A").rankDelta()).isZero();
-    assertThat(c.get("A").dpsPct()).isNull();
+    assertThat(c.get("A").isUnmeasured()).isFalse();
+    assertThat(c.get("B").isUnmeasured()).isTrue();
+    assertThat(c.get("B").isChanged()).isFalse();
   }
 
   @Test

@@ -46,6 +46,7 @@ public class PoeSimService {
 
   private final PoeGemDataService poeGemDataService;
   private final PoePobEngineService poePobEngineService;
+  private final PoeSkillWeaponDataService skillWeapons;
   private final Path rankingFile;
   private final PoeRankingSeasons seasons;
   private final String treeVersion;
@@ -62,11 +63,13 @@ public class PoeSimService {
   public PoeSimService(
       PoeGemDataService poeGemDataService,
       PoePobEngineService poePobEngineService,
+      PoeSkillWeaponDataService skillWeapons,
       @Value("${poe.data-dir:${user.home}/.poe-gamedata/poe1}") String dataDir,
       @Value("${poe.sim.tree-version:3_30}") String treeVersion,
       @Value("${poe.sim.parallelism:6}") int parallelism) {
     this.poeGemDataService = poeGemDataService;
     this.poePobEngineService = poePobEngineService;
+    this.skillWeapons = skillWeapons;
     this.rankingFile = Path.of(dataDir, "sim", "gem-ranking.json");
     // 시즌 보관(10-02) — 시즌이 바뀌어도 이전 시즌 랭킹이 남아 비교할 수 있게
     this.seasons = new PoeRankingSeasons(Path.of(dataDir, "sim", "ranking-seasons"));
@@ -243,7 +246,8 @@ public class PoeSimService {
   /** 젬 하나 평가 — 실패해도 배치 전체는 계속한다 */
   private PoeGemRank evaluate(PoeGem gem) {
     try {
-      String weapon = weaponFor(gem);
+      // 도끼를 쓸 수 있으면 도끼로 — 예전 시즌 랭킹이 도끼로 잰 값이라 그래야 견줄 수 있다
+      String weapon = skillWeapons.standardWeapon(gem.name(), gem.tags(), "Two Hand Axe");
       Map<String, Double> values = poePobEngineService.calculateValues(templateXml(gem, weapon));
       return new PoeGemRank(
           gem.slug(),
@@ -262,30 +266,30 @@ public class PoeSimService {
     }
   }
 
-  /** 공격 젬은 무기가 없으면 맨손이라 태그 기준 표준 무기를 지급한다 */
-  private String weaponFor(PoeGem gem) {
-    List<String> tags = gem.tags() != null ? gem.tags() : List.of();
-    if (tags.contains("Bow")) {
-      return "Thicket Bow";
-    }
-    if (tags.contains("Attack")) {
-      return "Vaal Axe";
-    }
-    return null;
-  }
-
   /** 템플릿 빌드 XML — 모든 젬에 동일 조건 (레벨 90 사이온, 젬 20/20, 트리 없음) */
   private String templateXml(PoeGem gem, String weapon) {
     StringBuilder items = new StringBuilder("<Items activeItemSet=\"1\">");
+    StringBuilder slots = new StringBuilder();
     if (weapon != null) {
-      items
-          .append("<Item id=\"1\">\nRarity: RARE\nSim Weapon\n")
-          .append(weapon)
-          // 맨몸 레벨 90 은 명중률이 바닥이라 공격 젬이 일괄 불리해진다 — 명중 보정 포함
-          .append(
-              "\nItem Level: 84\nImplicits: 0\nAdds 60 to 120 Physical Damage\n+2000 to Accuracy"
-                  + " Rating\n</Item>")
-          .append("<ItemSet id=\"1\"><Slot name=\"Weapon 1\" itemId=\"1\"/></ItemSet>");
+      // 맨몸 레벨 90 은 명중률이 바닥이라 공격 젬이 일괄 불리해진다 — 명중 보정 포함
+      String weaponText =
+          "Rarity: RARE\nSim Weapon\n"
+              + weapon
+              + "\nItem Level: 84\nImplicits: 0\nAdds 60 to 120 Physical Damage\n+2000 to Accuracy"
+              + " Rating\n";
+      items.append("<Item id=\"1\">\n").append(weaponText).append("</Item>");
+      slots.append("<Slot name=\"Weapon 1\" itemId=\"1\"/>");
+      String offHand =
+          skillWeapons.requiresDualWield(gem.name())
+              ? weaponText
+              : skillWeapons.requiresShield(gem.name())
+                  ? "Rarity: RARE\nSim Shield\nColossal Tower Shield\nItem Level: 84\nImplicits: 0\n"
+                  : null;
+      if (offHand != null) {
+        items.append("<Item id=\"2\">\n").append(offHand).append("</Item>");
+        slots.append("<Slot name=\"Weapon 2\" itemId=\"2\"/>");
+      }
+      items.append("<ItemSet id=\"1\">").append(slots).append("</ItemSet>");
     }
     items.append("</Items>");
     return "<PathOfBuilding>"

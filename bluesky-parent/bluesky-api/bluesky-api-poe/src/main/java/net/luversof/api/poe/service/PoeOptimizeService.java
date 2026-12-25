@@ -14760,63 +14760,7 @@ public class PoeOptimizeService {
   }
 
   private String standardWeapon(PoeGem gem) {
-    // 맨손 전용 스킬(독성/폭발 혼합물)은 무기를 주면 안 된다 — 주는 순간 PoB 가 스킬을 비활성 처리해
-    // 수치가 통째로 0 이 된다(실측: 독성 혼합물 기준값 0 · 최종 0).
-    if (poeSkillWeaponDataService.requiresUnarmed(gem.name())) {
-      return null;
-    }
-    // 스킬에 무기 제한이 있으면 **그 종류의 표준 무기**를 준다. 안 그러면 탐색 내내 스킬이 비활성이라
-    // 기준값이 0 이 되고(실측: 마력 착취 프로브 0), 트리·보조젬 단계가 아무 신호 없이 돌아간다.
-    List<String> restricted = poeSkillWeaponDataService.itemClasses(gem.name());
-    if (!restricted.isEmpty()) {
-      String base =
-          STANDARD_WEAPON_BY_CLASS.entrySet().stream()
-              .filter(entry -> restricted.contains(entry.getKey()))
-              .map(Map.Entry::getValue)
-              .findFirst()
-              .orElse(null);
-      if (base != null) {
-        return base;
-      }
-    }
-    List<String> tags = gem.tags() != null ? gem.tags() : List.of();
-    if (tags.contains("Bow")) {
-      return "Thicket Bow";
-    }
-    if (tags.contains("Attack")) {
-      return "Vaal Axe";
-    }
-    return null;
-  }
-
-  /**
-   * 무기 제한 스킬에 지급할 표준 무기 — 선언 순서가 곧 **선택 우선순위**다(여러 종류를 쓸 수 있는 스킬은 첫 매치 지급).
-   *
-   * <p>⚠ {@code new LinkedHashMap<>(Map.ofEntries(...))} 로 만들면 안 된다 — 자바 불변 맵의 순회 순서는 JVM 실행마다
-   * 무작위(SALT)라, 그 순서를 물려받은 LinkedHashMap 도 실행마다 다르다. 사이클론이 프로세스마다 Vaal Rapier / Imperial Maul /
-   * Imperial Claw 를 번갈아 받아 **최적화 결과 전체가 실행마다 갈렸다**(직업 프로브 지문으로 확정). 반드시 put 으로 선언 순서를 고정한다.
-   */
-  private static final Map<String, String> STANDARD_WEAPON_BY_CLASS = standardWeaponByClass();
-
-  /** 무기 종류별 표준(고등급) 베이스 — 무기 제한이 있는 스킬의 기본 무기로 쓴다. */
-  private static Map<String, String> standardWeaponByClass() {
-    Map<String, String> map = new java.util.LinkedHashMap<>();
-    map.put("Bow", "Thicket Bow");
-    map.put("Wand", "Prophecy Wand");
-    map.put("Sceptre", "Void Sceptre");
-    map.put("Staff", "Judgement Staff");
-    map.put("Warstaff", "Eclipse Staff");
-    map.put("Claw", "Imperial Claw");
-    map.put("Dagger", "Platinum Kris");
-    map.put("Rune Dagger", "Platinum Kris");
-    map.put("Two Hand Axe", "Vaal Axe");
-    map.put("Two Hand Sword", "Exquisite Blade");
-    map.put("Two Hand Mace", "Imperial Maul");
-    map.put("One Hand Axe", "Siege Axe");
-    map.put("One Hand Sword", "Midnight Blade");
-    map.put("Thrusting One Hand Sword", "Vaal Rapier");
-    map.put("One Hand Mace", "Behemoth Mace");
-    return map;
+    return poeSkillWeaponDataService.standardWeapon(gem.name(), gem.tags(), null);
   }
 
   // ── 레어 생성 ────────────────────────────────────────────
