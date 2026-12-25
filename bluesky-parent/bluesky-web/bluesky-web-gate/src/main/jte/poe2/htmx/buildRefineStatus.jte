@@ -29,6 +29,9 @@
 		<span class="font-semibold">${MessageUtil.getMessage("poe.refine.running")} ${status.round()}/${status.rounds()}</span>
 		<span class="text-base-content/60">${MessageUtil.getMessage("poe2.refine.phase." + status.phase(), status.phase())}</span>
 	</div>
+	@if(status.steps() != null && !status.steps().isEmpty())
+		<div class="mt-1">@template.poe2.htmx.refineSteps(steps = status.steps())</div>
+	@endif
 @elseif(status.error() != null)
 	<div class="text-error">${status.error()}</div>
 @elseif(status.result() != null)
@@ -46,11 +49,7 @@
 		@if(r.steps() == null || r.steps().isEmpty())
 			<div class="text-base-content/60">${ko ? "DPS·EHP 합을 올리는 고유 아이템·보조 젬 교체를 찾지 못했습니다." : "No unique or support swap raised DPS and EHP combined."}</div>
 		@else
-			<ol class="list-decimal space-y-1 pl-5" data-refine-steps>
-				@for(Poe2.RefineStep st : r.steps())
-					<li><span>${!ko && st.labelEn() != null ? st.labelEn() : st.label()}</span> <span class="font-mono text-xs text-base-content/60">DPS ${sgn.apply(st.dpsPct())} · EHP ${sgn.apply(st.ehpPct())}</span></li>
-				@endfor
-			</ol>
+			@template.poe2.htmx.refineSteps(steps = r.steps())
 			<form hx-post="/poe2/htmx/build/import-replace" hx-target="#poe2BuildResult" hx-swap="innerHTML" data-no-success-toast>
 				<input type="hidden" name="code" value="${r.code()}">
 				<button type="submit" class="btn btn-primary btn-sm" data-refine-load>${MessageUtil.getMessage("poe.refine.load")}</button>

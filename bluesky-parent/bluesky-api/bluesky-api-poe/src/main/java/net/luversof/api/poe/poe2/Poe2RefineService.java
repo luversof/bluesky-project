@@ -154,7 +154,9 @@ public class Poe2RefineService {
       String phase,
       Result result,
       String error,
-      int evals) {}
+      int evals,
+      // 지금까지 적용한 단계 — 도는 중에도 보인다(PoE1 RefineStatus 와 짝)
+      List<Step> steps) {}
 
   /** 사용자 중지(시뮬레이터 중지 단추) — 다음 단계·후보 경계에서 던져 실행을 끝낸다. */
   static final class Cancelled extends RuntimeException {
@@ -188,6 +190,7 @@ public class Poe2RefineService {
   private volatile int round;
   private volatile String phase = "";
   private volatile Result lastResult;
+  private volatile List<Step> liveSteps = List.of();
   private volatile String lastError;
   private volatile boolean cancelRequested;
   // 엔진 계산 수 — 후보를 동시에 재므로(C330) 원자 카운터
@@ -224,7 +227,15 @@ public class Poe2RefineService {
   }
 
   public Status status() {
-    return new Status(running.get(), round, ROUNDS, phase, lastResult, lastError, evals.get());
+    return new Status(
+        running.get(),
+        round,
+        ROUNDS,
+        phase,
+        lastResult,
+        lastError,
+        evals.get(),
+        List.copyOf(liveSteps));
   }
 
   /** 시작 — 이미 돌고 있거나 코드를 못 읽으면 false(사유는 status().error). */
@@ -243,6 +254,7 @@ public class Poe2RefineService {
     }
     lastError = null;
     lastResult = null;
+    liveSteps = List.of();
     round = 0;
     cancelRequested = false;
     evals.set(0);
@@ -354,7 +366,9 @@ public class Poe2RefineService {
     }
     Metrics before = start.metrics();
     Metrics current = before;
-    List<Step> steps = new ArrayList<>();
+    // 도는 중에 상태 조회 스레드가 함께 읽는다
+    List<Step> steps = new java.util.concurrent.CopyOnWriteArrayList<>();
+    liveSteps = steps;
     // 고정 고유 — 목표 점수와 상관없이 먼저 끼운다(사용자가 고른 것). 반지는 두 칸 중 나은 쪽. 끼우기가 실패하면 고정 없이 진행하고 단계 이름으로 알린다
     String lockedSlot = null;
     if (forced != null && forced.raw() != null) {

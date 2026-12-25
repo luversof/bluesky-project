@@ -870,7 +870,8 @@ public final class Poe2 {
       String phase,
       RefineResult result,
       String error,
-      Integer evals) {}
+      Integer evals,
+      List<RefineStep> steps) {}
 
   // ── 시뮬레이터(/poe2/sim) — API Poe2NinjaService.Options · Poe2SimService 레코드와 필드 이름을 맞춘다 ──
 

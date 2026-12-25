@@ -17,18 +17,26 @@
 	          placeholder="${MessageUtil.getMessage("poe2.build.placeholder")}" aria-label="${MessageUtil.getMessage("poe2.build.placeholder")}" spellcheck="false">${oobCode}</textarea>
 @endif
 @if(archetype != null && archetype.start() != null)
-	!{ Poe2.NinjaStart st = archetype.start(); }
+	!{
+		Poe2.NinjaStart st = archetype.start();
+		// 한글 이름은 같은 응답의 빌드 요약에서(PoE1 buildRealStart 와 같다) — poe.ninja 집계에는 영어 이름만 있다
+		String skillKo = build == null || build.skills() == null ? null : build.skills().stream()
+			.filter(g -> g.gems() != null).flatMap(g -> g.gems().stream())
+			.filter(g -> archetype.mainSkill().equalsIgnoreCase(g.name()) && g.nameKo() != null)
+			.map(Poe2.BuildGem::nameKo).findFirst().orElse(null);
+		String who = PoeText.name(build == null ? null : build.ascendancyKo(), archetype.ascendancy()) + " · " + PoeText.name(skillKo, archetype.mainSkill());
+	}
 	@template._components.alert(tone = "neutral", cssClass = "mb-3 text-sm", hook = "real-start-note", content = @`
 		<div class="flex flex-col items-start gap-2">
 			<span>${ko
-				? "poe.ninja 실빌드에서 출발" + (st.level() != null ? " (Lv" + st.level() + ")" : "") + " — " + archetype.ascendancy() + " · " + archetype.mainSkill() + ", 실빌드 " + st.measured() + "명을 PoB-PoE2 엔진으로 다시 계산해 DPS·EHP 중앙값에 가장 가까운 빌드입니다(플레이어 설정 그대로). 아래 가이드를 보거나 자동으로 다듬어 보세요."
-				: "Starting from a poe.ninja real build" + (st.level() != null ? " (Lv" + st.level() + ")" : "") + " — " + archetype.ascendancy() + " · " + archetype.mainSkill() + ", closest to the DPS/EHP median of " + st.measured() + " real builds recalculated with the PoB-PoE2 engine (player settings kept). Check the guide below or refine it automatically."}</span>
+				? "poe.ninja 실빌드에서 출발" + (st.level() != null ? " (레벨 " + st.level() + ")" : "") + " — " + who + ", 실빌드 " + st.measured() + "명을 PoB-PoE2 엔진으로 다시 계산해 DPS·EHP 중앙값에 가장 가까운 빌드입니다(플레이어 설정 그대로). 아래 가이드를 보거나 자동으로 다듬어 보세요."
+				: "Starting from a poe.ninja real build" + (st.level() != null ? " (Lv" + st.level() + ")" : "") + " — " + who + ", closest to the DPS/EHP median of " + st.measured() + " real builds recalculated with the PoB-PoE2 engine (player settings kept). Check the guide below or refine it automatically."}</span>
 			<div class="flex flex-wrap items-center gap-2">
 				<button type="button" class="btn btn-primary btn-sm" data-refine-start data-no-success-toast
 				        hx-post="/poe2/htmx/build/refine/start" hx-include="#poe2BuildImport [name=code]" hx-target="#poe2RefineArea" hx-swap="innerHTML">
 					${MessageUtil.getMessage("poe.refine.start")}
 				</button>
-				<span class="text-xs text-base-content/60">${ko ? "가이드의 고유 아이템·보조 젬 교체 중 DPS·EHP 합이 가장 많이 오르는 것(어느 쪽도 2% 넘게 깎지 않음)을 하나씩 실제로 적용하고 엔진으로 다시 잽니다(최대 3단계, 로그인 필요)." : "Applies the guide's unique/support swaps with the best combined DPS+EHP gain (neither drops more than 2%), one at a time, re-measured by the engine (up to 3 steps, sign-in required)."}</span>
+				<span class="text-xs text-base-content/60">${ko ? "가이드의 고유 아이템·보조 젬 교체 중 DPS·EHP 합이 가장 많이 오르는 것(어느 쪽도 2% 넘게 깎지 않음)을 하나씩 실제로 적용하고 엔진으로 다시 잽니다(최대 5단계, 로그인 필요)." : "Applies the guide's unique/support swaps with the best combined DPS+EHP gain (neither drops more than 2%), one at a time, re-measured by the engine (up to 5 steps, sign-in required)."}</span>
 			</div>
 			<div id="poe2RefineArea" class="w-full"></div>
 		</div>

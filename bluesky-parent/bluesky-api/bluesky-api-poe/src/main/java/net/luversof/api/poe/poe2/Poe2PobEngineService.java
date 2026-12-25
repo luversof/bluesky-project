@@ -124,7 +124,7 @@ public class Poe2PobEngineService {
   public Result calcTemplate(String buildXml) {
     long t0 = System.currentTimeMillis();
     try {
-      String json = workers.eval(buildXml);
+      String json = workers.eval(Poe2QuestRewards.restore(buildXml));
       return json == null ? calc(buildXml) : parse(json, System.currentTimeMillis() - t0);
     } catch (PobWorkerPool.BuildError | IllegalStateException e) {
       return new Result(Map.of(), e.getMessage(), System.currentTimeMillis() - t0, null);
@@ -364,7 +364,7 @@ public class Poe2PobEngineService {
         return new Raw(null, "engine-busy", System.currentTimeMillis() - t0);
       }
       xml = Files.createTempFile("poe2-build-", ".xml");
-      Files.writeString(xml, buildXml, StandardCharsets.UTF_8);
+      Files.writeString(xml, Poe2QuestRewards.restore(buildXml), StandardCharsets.UTF_8);
       java.util.List<String> cmd =
           new java.util.ArrayList<>(List.of(luajit, runner.toString(), xml.toString()));
       cmd.addAll(extraArgs);
