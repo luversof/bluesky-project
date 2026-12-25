@@ -337,6 +337,29 @@ class EtfCheckSupportTest {
   }
 
   @Test
+  void 월배당_목록에_둘뿐인_종류는_시장_ETF가_채워_견준다() {
+    var held = List.of(item("MINE", "SECTOR", "10", null, money()));
+    var others = List.of(item("OTHER", "SECTOR", "4", null));
+
+    assertThat(check(held, others).get(0).peers()).isEqualTo(Standing.UNKNOWN);
+    assertThat(
+            EtfCheckSupport.check(
+                    new Comparison(
+                        null,
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        held,
+                        others,
+                        List.of(market(UUID.randomUUID(), "BANK", "20")),
+                        List.of()),
+                    List.of())
+                .get(0)
+                .peers())
+        .isEqualTo(Standing.AHEAD);
+  }
+
+  @Test
   void 미보유_종목도_종목코드로_판정을_찾는다() {
     var bySymbol =
         EtfCheckSupport.bySymbol(
