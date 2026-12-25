@@ -5,5 +5,5 @@
 @param Double mine = null
 @param Double market = null
 @if(mine != null && market != null)
-	<div class="whitespace-nowrap text-2xs font-normal leading-4 ${StockFormatUtil.rateTone(mine - market, 1)}" data-market-gap>${StockViewSupport.msg("stock.etf.check.gap", StockFormatUtil.signedPct(mine - market, 1))}</div>
+	<div class="break-keep sm:whitespace-nowrap text-2xs font-normal leading-4 ${StockFormatUtil.rateTone(mine - market, 1)}" data-market-gap>${StockViewSupport.msg("stock.etf.check.gap", StockFormatUtil.signedPct(mine - market, 1))}</div>
 @endif
