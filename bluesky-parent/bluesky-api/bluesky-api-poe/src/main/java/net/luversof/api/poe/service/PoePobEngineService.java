@@ -185,6 +185,11 @@ public class PoePobEngineService {
    * "엔진이 현재 패치 트리인지" 확인용(이번 3.28→3.29 정합 이슈의 가시화). 없으면 null.
    */
   public String pobVersion() {
+    return pobVersion(sourceDir);
+  }
+
+  /** PoB 소스 폴더의 엔진 버전(두 게임 공용). */
+  public static String pobVersion(Path sourceDir) {
     try {
       String head = Files.readString(sourceDir.resolve("changelog.txt")).stripLeading();
       java.util.regex.Matcher m =

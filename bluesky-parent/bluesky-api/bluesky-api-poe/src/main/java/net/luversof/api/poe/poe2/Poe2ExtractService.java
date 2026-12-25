@@ -58,7 +58,8 @@ public class Poe2ExtractService {
       String latestPatch,
       boolean upToDate,
       String configCdnVersion,
-      String latestCdnVersion) {}
+      String latestCdnVersion,
+      String pobVersion) {}
 
   private static final java.util.regex.Pattern PATCH_PATTERN =
       java.util.regex.Pattern.compile("\"patch\"\\s*:\\s*\"([^\"]+)\"");
@@ -138,7 +139,8 @@ public class Poe2ExtractService {
         latestPatch,
         latestPatch != null && latestPatch.equals(data),
         configValue(CDN_VERSION_PATTERN),
-        latest == null ? null : latest[1]);
+        latest == null ? null : latest[1],
+        engine.pobVersion());
   }
 
   private String configValue(java.util.regex.Pattern pattern) {

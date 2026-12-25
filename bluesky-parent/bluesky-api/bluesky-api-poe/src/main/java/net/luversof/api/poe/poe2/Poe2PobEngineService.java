@@ -100,6 +100,11 @@ public class Poe2PobEngineService {
     return Files.isDirectory(sourceDir.resolve("src")) && Files.exists(script);
   }
 
+  /** 계산 엔진(PoB-PoE2) 버전 — 관리 화면 표시용. 못 읽으면 null. */
+  public String pobVersion() {
+    return net.luversof.api.poe.service.PoePobEngineService.pobVersion(sourceDir);
+  }
+
   /**
    * 계산 결과 — values 는 PoB mainOutput 에서 추린 숫자(common.lua 목록), 실패면 error. part = 첫 부분이 피해를 안 줘 대신 잰
    * 부분의 영문 이름({@code bestPart} 빌드만, 없으면 null). unappliedSupports · costWarningSkills = 인게임에서 적용되지

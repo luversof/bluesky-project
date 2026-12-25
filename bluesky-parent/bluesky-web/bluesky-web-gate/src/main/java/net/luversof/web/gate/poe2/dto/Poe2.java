@@ -768,7 +768,8 @@ public final class Poe2 {
       String latestPatch,
       Boolean upToDate,
       String configCdnVersion,
-      String latestCdnVersion) {}
+      String latestCdnVersion,
+      String pobVersion) {}
 
   // ── poe.ninja 실빌드 시뮬레이터(/poe2/sim) — API Poe2NinjaService·Poe2RefineService 레코드와 필드 이름을 맞춘다 ──
   // ⚠ 숫자는 래퍼 타입(Jackson 3 FAIL_ON_NULL_FOR_PRIMITIVES 기본 ON)

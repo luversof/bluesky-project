@@ -797,10 +797,11 @@ public class Poe2HtmxController {
       model.addAttribute("latestPatch", version.latestPatch());
       model.addAttribute(
           "outdated", version.latestPatch() != null && !Boolean.TRUE.equals(version.upToDate()));
+      model.addAttribute("pobVersion", version.pobVersion());
       // 한국 IP 는 패치 서버가 카카오 CDN 을 준다 — 받는 곳 번호
       if (version.latestCdnVersion() != null) {
         model.addAttribute(
-            "engineBadge",
+            "cdnBadge",
             java.text.MessageFormat.format(
                 io.github.luversof.boot.context.support.MessageUtil.getMessage(
                     "poe2.admin.version.kakao"),

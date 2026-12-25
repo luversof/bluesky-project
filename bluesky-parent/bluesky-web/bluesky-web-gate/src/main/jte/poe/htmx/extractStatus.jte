@@ -13,8 +13,8 @@
 @param String latestPatch = null
 @param boolean outdated = false
 @param String dataPatch = null
-@param String engineBadge = null
-@param String engineBadgeTitle = null
+@param String pobVersion = null
+@param String cdnBadge = null
 
 !{
 	String gameBase = "/" + game;
@@ -49,9 +49,12 @@
 				@else
 					<span class="badge badge-success badge-outline badge-sm">${MessageUtil.getMessage("poe.admin.version.uptodate")}</span>
 				@endif
-				<%-- 게임마다 다른 버전 하나 — PoE1 은 PoB 계산 엔진, PoE2 는 카카오 CDN --%>
-				@if(engineBadge != null)
-					<span class="badge badge-ghost badge-sm" title="${engineBadgeTitle}">${engineBadge}</span>
+				@if(pobVersion != null)
+					<span class="badge badge-ghost badge-sm" title="${net.luversof.web.gate.poe.PoeText.isKorean() ? "PoB 계산 엔진 버전(시뮬 트리 기준)" : "PoB calc engine version (sim tree basis)"}">PoB ${pobVersion}</span>
+				@endif
+				<%-- PoE2 만 — 한국 IP 가 패치를 받는 카카오 CDN 번호 --%>
+				@if(cdnBadge != null)
+					<span class="badge badge-ghost badge-sm">${cdnBadge}</span>
 				@endif
 			</div>
 			<div class="flex flex-wrap items-center gap-3">
