@@ -291,38 +291,20 @@ public class PoeCraftController {
         found = List.of();
       }
       for (net.luversof.web.gate.poe.dto.PoeBaseItem b : found) {
-        PoeModItemClass c =
-            classes.stream()
-                .filter(x -> x.itemClass().equals(b.itemClass()))
-                .findFirst()
-                .orElse(null);
-        if (c == null) {
+        net.luversof.web.gate.poe.PoeCraftTarget target =
+            net.luversof.web.gate.poe.PoeCraftTarget.of(b, classes);
+        if (target == null) {
           continue;
         }
-        String v = "";
-        String vLabel = null;
-        if (c.variants() != null && !c.variants().isEmpty()) {
-          PoeModItemClass.Variant hit =
-              c.variants().stream()
-                  .filter(x -> x.bases() != null && x.bases().contains(b.name()))
-                  .findFirst()
-                  .orElse(null);
-          if (hit == null) {
-            String av = attributeVariant(b);
-            hit = c.variants().stream().filter(x -> x.key().equals(av)).findFirst().orElse(null);
-          }
-          if (hit == null) {
-            continue; // 제작 대상 아닌 베이스(분광 · 무궁한 주얼 등)
-          }
-          v = hit.key();
-          vLabel = ko && hit.nameKo() != null ? hit.nameKo() : hit.name();
-        }
-        String url =
-            "/poe/craft?itemClass="
-                + enc(c.itemClass())
-                + (v.isEmpty() ? "" : "&variant=" + enc(v))
-                + "&base="
-                + enc(b.name());
+        PoeModItemClass c = target.itemClass();
+        String v = target.variantKey();
+        String vLabel =
+            target.variant() == null
+                ? null
+                : ko && target.variant().nameKo() != null
+                    ? target.variant().nameKo()
+                    : target.variant().name();
+        String url = target.url();
         String name = ko && b.nameKo() != null && !b.nameKo().isBlank() ? b.nameKo() : b.name();
         String cls = ko && c.nameKo() != null ? c.nameKo() : c.name();
         hits.add(
@@ -603,7 +585,10 @@ public class PoeCraftController {
       return dataClient.searchBaseItems(null, itemClass).stream()
           .filter(b -> itemClass.equals(b.itemClass()))
           .filter(b -> !byList || (variantBases != null && variantBases.contains(b.name())))
-          .filter(b -> variant.isEmpty() || byList || variant.equals(attributeVariant(b)))
+          .filter(b ->
+              variant.isEmpty()
+                  || byList
+                  || variant.equals(net.luversof.web.gate.poe.PoeCraftTarget.attributeVariant(b)))
           .sorted(
               java.util.Comparator.comparingInt(
                       net.luversof.web.gate.poe.dto.PoeBaseItem::dropLevel)
@@ -634,31 +619,6 @@ public class PoeCraftController {
       }
     }
     return b;
-  }
-
-  static String attributeVariant(net.luversof.web.gate.poe.dto.PoeBaseItem b) {
-    boolean str = b.reqStr() > 0;
-    boolean dex = b.reqDex() > 0;
-    boolean in = b.reqInt() > 0;
-    if (str && dex && in) {
-      return "str_dex_int_armour";
-    }
-    if (str && dex) {
-      return "str_dex_armour";
-    }
-    if (str && in) {
-      return "str_int_armour";
-    }
-    if (dex && in) {
-      return "dex_int_armour";
-    }
-    if (str) {
-      return "str_armour";
-    }
-    if (dex) {
-      return "dex_armour";
-    }
-    return in ? "int_armour" : "";
   }
 
   /** 새 레어 이름을 지을 때 — 레어가 아니었거나, 옛 옵션(분열 제외)이 하나도 안 남았다(다시 만들기). */

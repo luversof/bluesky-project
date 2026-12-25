@@ -9,6 +9,8 @@
 @param net.luversof.web.gate.poe.dto.PoeModClass fullMods = null
 @param net.luversof.web.gate.poe.dto.PoeEldritch eldritch = null
 @param String slug = ""
+<%-- 이 베이스를 고른 제작 화면(제작 대상이 아니면 null) --%>
+@param String craftUrl = null
 @param java.util.List<net.luversof.web.gate.poe.dto.PoeAnointEntry> anoints = null
 @param java.util.List<net.luversof.web.gate.poe.dto.PoeEssenceEntry> essences = null
 @param java.util.List<net.luversof.web.gate.poe.dto.PoeBenchEntry> bench = null
@@ -32,6 +34,9 @@
 				<span class="badge badge-ghost">${patchLabel}</span>
 				<%-- 거래소에서 찾기(10-08 C174, 고유 상세 C173 의 짝) — 이 베이스의 고유 아닌 아이템 · 즉시 구입 · 가격순. 거래소 사전에 없는 베이스(tradable=false, 더는 안 떨어지는 옛 베이스 등)는 숨긴다 --%>
 			`, actions = @`
+				@if(craftUrl != null)
+				<a class="btn btn-sm btn-outline" data-base-craft href="${craftUrl}">${MessageUtil.getMessage("poe.items.open.craft")}</a>
+				@endif
 				@if(!Boolean.FALSE.equals(item.tradable()))
 				<a class="btn btn-sm btn-outline" target="_blank" rel="noopener" data-base-trade href="${PoeText.tradeUrl(PoeText.baseTradeQuery(item.nameKo(), item.name()))}" title="${MessageUtil.getMessage("poe.items.trade.title")}">${MessageUtil.getMessage("poe.common.trade.find")}</a>
 				@endif
