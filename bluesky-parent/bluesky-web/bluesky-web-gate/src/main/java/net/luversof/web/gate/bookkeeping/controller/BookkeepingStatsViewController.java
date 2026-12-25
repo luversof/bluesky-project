@@ -601,7 +601,7 @@ public class BookkeepingStatsViewController {
           };
       var filter = filter(book, keep, query, cats, assetFilter, false, assets, categories);
       model.addAttribute(
-          "page", balance(bookId, userId, book, now, yearUnit, shownYear, filter, assets));
+          "page", balance(bookId, userId, book, current, yearUnit, shownYear, filter, assets));
       return "bookkeeping/statsBalance";
     }
     var shown = YearMonth.of(shownYear, 1);
@@ -934,7 +934,9 @@ public class BookkeepingStatsViewController {
     return rows.stream().filter(r -> picked.contains(categoryOf.apply(r))).toList();
   }
 
-  /** 자산 현황. 월말 = 고른 해의 1월 ~ 12월(이번 달까지), 연말 = 첫 내역의 해 ~ 올해(올해 칸은 이번 달 끝). 자산 필터가 있으면 그 자산만 센다. */
+  /**
+   * 자산 현황. 월말 = 고른 해의 1월 ~ 12월(채우는 중인 달까지), 연말 = 첫 내역의 해 ~ 올해(올해 칸은 이번 달 끝). 자산 필터가 있으면 그 자산만 센다.
+   */
   private BalanceScreen balance(
       UUID bookId,
       UUID userId,

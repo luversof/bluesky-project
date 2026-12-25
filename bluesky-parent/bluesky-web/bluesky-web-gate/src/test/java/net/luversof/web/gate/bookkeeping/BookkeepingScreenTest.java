@@ -45,7 +45,7 @@ import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView.CurrencyTotal;
 
 /** 가계부 화면 렌더(미리 컴파일된 jte) · 표시 도우미. 원격 호출 없이 가짜 데이터로 그린다. */
-class BookkeepingScreenTest {
+public class BookkeepingScreenTest {
 
   static final UUID BOOK = UUID.fromString("00000000-0000-0000-0000-000000000001");
   static final Asset CASH =
@@ -95,7 +95,7 @@ class BookkeepingScreenTest {
           YearMonth.of(2026, 11), LocalDate.of(2026, 10, 25), LocalDate.of(2026, 11, 24));
 
   @BeforeAll
-  static void messages() {
+  public static void messages() {
     var source = new ReloadableResourceBundleMessageSource();
     source.setBasenames("classpath:bookkeepingUiMessage", "classpath:uiMessage");
     source.setDefaultEncoding("UTF-8");
