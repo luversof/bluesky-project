@@ -75,7 +75,7 @@
 							<span class="text-xs font-medium text-dividend" data-calendar-entry-latest><span class="font-normal text-base-content/60">${latestLabel}</span> <span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.latest()))}</span></span>
 							<span class="text-base-content/60" data-calendar-entry-average>${avgLabel} <span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.average()))}</span></span>
 							@endif
-							<span class="${taxableUnknown ? "text-warning" : "text-base-content/60"} tooltip" data-calendar-taxable data-taxable-unknown="${String.valueOf(taxableUnknown)}" data-tip="${taxableNote}">${taxableShortLabel} <span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.taxable()))}</span>@if(taxableUnknown)<span aria-hidden="true">&nbsp;?</span><span class="sr-only">, ${taxableNote}</span>@endif</span>
+							<span class="${taxableUnknown ? "text-warning" : "text-base-content/60"} tooltip" data-calendar-taxable data-taxable-unknown="${String.valueOf(taxableUnknown)}" data-tip="${taxableNote}">${taxableShortLabel} <span class="amount-value">${StockFormatUtil.fullKrw(StockFormatUtil.displayWon(entry.shownTaxable()))}</span>@if(taxableUnknown)<span aria-hidden="true">&nbsp;?</span><span class="sr-only">, ${taxableNote}</span>@endif</span>
 							@if(!entryNote.isEmpty())<span class="sr-only">, ${entryNote}</span>@endif
 						</span>
 					</li>

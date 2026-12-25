@@ -359,6 +359,11 @@ class DividendCalendarActualAmountTest {
         .isFalse();
     assertThat(projected.taxableLooksUnregistered()).as("예상치일 때는 0 이 미등록일 수 있으므로 그대로 밝힌다").isTrue();
 
+    assertThat(actual.shownTaxable()).isEqualByComparingTo("0");
+    assertThat(projected.shownTaxable())
+        .as("비중을 아는데 0 원이라고 적으면 비과세로 읽힌다")
+        .isEqualByComparingTo(ratio.movePointLeft(2));
+
     String html = render(calendar(List.of(actual), List.of()));
     assertThat(html).contains("data-taxable-unknown=" + QUOTE + "false" + QUOTE);
   }
