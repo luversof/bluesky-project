@@ -313,11 +313,11 @@
 						if (cap) {
 							long d = mine - bench;
 							delta = (d >= 0 ? "+" : "") + d + (net.luversof.web.gate.poe.PoeText.isKorean() ? "%p" : " pts");
-							cls = d >= 0 ? "text-success" : d >= -10 ? "text-base-content/60" : "text-warning";
+							cls = d > 0 ? "text-success" : d >= -10 ? "text-base-content/60" : "text-warning";
 						} else {
 							long p = Math.round(mine * 100.0 / bench) - 100;
 							delta = (p >= 0 ? "+" : "") + p + "%";
-							cls = p >= 0 ? "text-success" : p >= -40 ? "text-base-content/60" : "text-warning";
+							cls = p > 0 ? "text-success" : p >= -40 ? "text-base-content/60" : "text-warning";
 						}
 					}
 					list.add(new String[] {label, benchS, mineS, delta, cls});
