@@ -102,8 +102,10 @@ public final class EtfCheckSupport {
    * 한 기간의 앞선 종목.
    *
    * @param count 그 기간 수익률을 아는 종목 수
+   * @param ahead 그 가운데 코스피200 이상 번 종목 수
+   * @param indexReturnPct 같은 기간의 코스피200. 모르면 null
    */
-  public record Leaders(int count, List<Leader> top) {}
+  public record Leaders(int count, long ahead, BigDecimal indexReturnPct, List<Leader> top) {}
 
   /** 한 종류에서 12 개월 · 3 개월에 앞선 종목. */
   public record KindLeaders(String kind, Leaders year, Leaders quarter) {}
@@ -202,7 +204,18 @@ public final class EtfCheckSupport {
             .map(item -> new Leader(item, period(item, months).returnPct()))
             .sorted(Comparator.comparing(Leader::returnPct).reversed())
             .toList();
-    return new Leaders(known.size(), known.stream().limit(LEADERS).toList());
+    List<PeriodReturn> comparable =
+        items.stream()
+            .map(item -> period(item, months))
+            .filter(period -> period != null && period.indexReturnPct() != null)
+            .toList();
+    return new Leaders(
+        known.size(),
+        comparable.stream()
+            .filter(period -> period.returnPct().compareTo(period.indexReturnPct()) >= 0)
+            .count(),
+        comparable.isEmpty() ? null : comparable.get(0).indexReturnPct(),
+        known.stream().limit(LEADERS).toList());
   }
 
   private static EtfCheck check(Item item, List<Item> all) {
