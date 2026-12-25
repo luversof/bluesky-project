@@ -61,8 +61,8 @@
 						<th class="text-right">EHP</th>
 						<th class="text-right">${MessageUtil.getMessage("poe.refine.change")}</th>
 						@if(hasRoles)
-							<th class="hidden sm:table-cell" data-set-role-head>${ko ? "닌자 세트 성격" : "Ninja set role"}</th>
-							<th class="hidden sm:table-cell">${ko ? "다듬은 목표" : "Refined for"}</th>
+							<th class="hidden lg:table-cell" data-set-role-head>${ko ? "닌자 세트 성격" : "Ninja set role"}</th>
+							<th class="hidden lg:table-cell">${ko ? "다듬은 목표" : "Refined for"}</th>
 						@endif
 					</tr>
 				</thead>
@@ -80,27 +80,27 @@
 							@if(s.before() == null && s.after() == null)
 								<td colspan="4" class="text-base-content/60" data-set-unusable>${ko ? "이 세트 무기로는 주 스킬을 쓸 수 없습니다" : "The main skill can't be used with this set's weapon"}</td>
 							@else
-								<td class="text-right font-mono">${fmt.apply(bd)} → ${fmt.apply(ad)}</td>
-								<td class="text-right font-mono">${chg.apply(bd, ad)}</td>
-								<td class="text-right font-mono">${fmt.apply(be)} → ${fmt.apply(ae)}</td>
-								<td class="text-right font-mono">${chg.apply(be, ae)}</td>
+								<td class="text-right font-mono whitespace-nowrap">${fmt.apply(bd)} → ${fmt.apply(ad)}</td>
+								<td class="text-right font-mono whitespace-nowrap">${chg.apply(bd, ad)}</td>
+								<td class="text-right font-mono whitespace-nowrap">${fmt.apply(be)} → ${fmt.apply(ae)}</td>
+								<td class="text-right font-mono whitespace-nowrap">${chg.apply(be, ae)}</td>
 							@endif
 							@if(hasRoles)
 								!{ Poe2.SetRoleView role = roles.stream().filter(x -> s.set() != null && x.set() == s.set().intValue()).findFirst().orElse(null); }
 								@if(role == null)
-									<td class="hidden sm:table-cell">-</td><td class="hidden sm:table-cell">-</td>
+									<td class="hidden lg:table-cell">-</td><td class="hidden lg:table-cell">-</td>
 								@else
 									!{
 										// 역할 배지와 같은 말(방어 세트의 "방어")은 빼고 — "방어 · 방어" 로 겹쳤다
 										String focusText = role.focus() == null ? "" : String.join(" · ", role.focus().stream().filter(f -> !("defense".equals(role.kind()) && "defense".equals(f))).map(trait).toList());
 										String weaponText = "none".equals(role.weapon()) ? (ko ? "무기 없음" : "no weapon") : (ko && role.weaponKo() != null && !role.weaponKo().isBlank() ? role.weaponKo() : role.weapon().replace("+", " + "));
 									}
-									<td class="hidden sm:table-cell min-w-0" data-set-role="${role.set()}" data-set-kind="${role.kind()}">
+									<td class="hidden lg:table-cell min-w-0" data-set-role="${role.set()}" data-set-kind="${role.kind()}">
 										<span class="badge badge-sm ${"attack".equals(role.kind()) ? "badge-warning badge-outline" : "defense".equals(role.kind()) ? "badge-info badge-outline" : "badge-ghost"}">${kindLabel.apply(role.kind())}</span>
 										@if(!focusText.isEmpty())<span class="ml-1">${focusText}</span>@endif
 										<div class="text-xs text-base-content/60">${weaponText} · ${ko ? "닌자 " + role.n() + "명 중 " + role.weaponCount() + "명" : role.weaponCount() + " of " + role.n() + " ninja builds"}</div>
 									</td>
-									<td class="hidden sm:table-cell whitespace-nowrap" data-set-objective="${role.objective()}">${objLabel.apply(role.objective())}@if(!role.main())<div class="text-xs text-base-content/60">${ko ? "세트 역할 기준" : "by set role"}</div>@endif</td>
+									<td class="hidden lg:table-cell whitespace-nowrap" data-set-objective="${role.objective()}">${objLabel.apply(role.objective())}@if(!role.main())<div class="text-xs text-base-content/60">${ko ? "세트 역할 기준" : "by set role"}</div>@endif</td>
 								@endif
 							@endif
 						</tr>
@@ -109,8 +109,8 @@
 			</table>
 		</div>
 		@if(hasRoles)
-			<%-- 좁은 화면(< 640px)에선 성격 · 목표 열이 표 밖으로 밀려 가로 스크롤해야 보였다 — 표 아래 세트별 한 줄로 --%>
-			<ul class="sm:hidden space-y-1 text-xs" data-set-roles-compact>
+			<%-- 좁은 화면(< 1024px)에선 성격 · 목표 열이 글자마다 접히거나 표 밖으로 밀렸다 — 표 아래 세트별 한 줄로 --%>
+			<ul class="lg:hidden space-y-1 text-xs" data-set-roles-compact>
 				@for(Poe2.SetRoleView role : roles)
 					!{
 						String focusText = role.focus() == null ? "" : String.join(" · ", role.focus().stream().filter(f -> !("defense".equals(role.kind()) && "defense".equals(f))).map(trait).toList());

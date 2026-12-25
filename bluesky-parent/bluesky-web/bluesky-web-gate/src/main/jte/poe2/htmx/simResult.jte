@@ -93,7 +93,7 @@
 							: sl.startsWith("고유") ? (ko ? "장비" : "Item") : null;
 						String kindCls = sl.startsWith("패시브 재분배") ? "badge-warning badge-outline" : sl.startsWith("닌자 공통") ? "badge-info badge-outline" : sl.startsWith("보조 젬") || sl.startsWith("보조젬") ? "badge-primary badge-outline" : "badge-ghost";
 					}
-					<li class="${kept ? "text-base-content/60" : ""}" data-sim-step-kind="${kind == null ? "" : kind}">@if(kind != null)<span class="badge badge-xs ${kindCls} mr-1 align-middle">${kind}</span>@endif${!ko && st.labelEn() != null ? st.labelEn() : st.label()} <span class="font-mono text-xs text-base-content/60">DPS ${chg.apply(100d, 100d * (1 + (st.dpsPct() == null ? 0 : st.dpsPct()) / 100))} · EHP ${chg.apply(100d, 100d * (1 + (st.ehpPct() == null ? 0 : st.ehpPct()) / 100))}</span></li>
+					<li class="${kept ? "text-base-content/60" : ""}" data-sim-step-kind="${kind == null ? "" : kind}">@if(kind != null)<span class="badge badge-xs ${kindCls} mr-1 align-middle">${kind}</span>@endif${net.luversof.web.gate.poe2.Poe2View.stepLabel(st)} <span class="font-mono text-xs text-base-content/60">DPS ${chg.apply(100d, 100d * (1 + (st.dpsPct() == null ? 0 : st.dpsPct()) / 100))} · EHP ${chg.apply(100d, 100d * (1 + (st.ehpPct() == null ? 0 : st.ehpPct()) / 100))}</span></li>
 				@endfor
 			</ol>
 		@endif

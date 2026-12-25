@@ -136,6 +136,23 @@ public final class Poe2View {
 
   private static final String JEWEL_SOCKET = " Jewel Socket ";
 
+  /** 단계 이름의 "칸 ← 아이템" */
+  private static final java.util.regex.Pattern STEP_SLOT =
+      java.util.regex.Pattern.compile(": (.+?) ← ");
+
+  /** 다듬기 단계 이름 — 화면 언어 판을 고르고, 서버가 PoB 이름으로 적은 장비 칸("Amulet")을 화면 말로 바꾼다. */
+  public static String stepLabel(Poe2.RefineStep step) {
+    if (!net.luversof.web.gate.poe.PoeText.isKorean() && step.labelEn() != null) {
+      return step.labelEn();
+    }
+    return step.label() == null
+        ? ""
+        : STEP_SLOT
+            .matcher(step.label())
+            .replaceFirst(
+                m -> java.util.regex.Matcher.quoteReplacement(": " + slotName(m.group(1)) + " ← "));
+  }
+
   /** PoB 장비 칸 이름 → 한국어(화면이 한국어일 때). 모르는 칸은 그대로. */
   public static String slotName(String slot) {
     if (slot == null || !net.luversof.web.gate.poe.PoeText.isKorean()) {

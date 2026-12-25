@@ -47,6 +47,17 @@ class Poe2ViewTest {
   }
 
   @Test
+  void stepLabelNamesTheSlotInTheScreenLanguage() {
+    Poe2.RefineStep step =
+        new Poe2.RefineStep("고유 교체: Amulet ← 가", 1.0, 1.0, "Unique swap: Amulet ← A");
+    assertThat(Poe2View.stepLabel(step)).isEqualTo("Unique swap: Amulet ← A");
+    LocaleContextHolder.setLocale(Locale.KOREAN);
+    assertThat(Poe2View.stepLabel(step)).isEqualTo("고유 교체: 목걸이 ← 가");
+    assertThat(Poe2View.stepLabel(new Poe2.RefineStep("보조 젬 교체: 나 ← 다", 1.0, 1.0, null)))
+        .isEqualTo("보조 젬 교체: 나 ← 다");
+  }
+
+  @Test
   void flaskShowsRecovery() {
     assertThat(Poe2View.cardSummary(base(null, null, new Poe2.Flask(1, 50, 0, 3.0))))
         .isEqualTo("Life 50  3.0s");

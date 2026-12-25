@@ -758,7 +758,12 @@ public class Poe2RefineService {
         }
       }
       if (!otherSteps.isEmpty()) {
+        // 다른 세트를 켠 채 저장해 PoB 저장값이 그 세트 것이다 — 주 세트를 켜고 한 번 더 저장해 맞춘다
         String back = Poe2WeaponSets.withSet(otherXml, mainSet);
+        String saved = engine.apply(back, "{\"type\":\"noop\"}");
+        if (saved != null) {
+          back = saved;
+        }
         Metrics mainAfter = measure(back);
         if (mainAfter != null
             && Math.abs(pct(current.dps(), mainAfter.dps())) <= 0.5
