@@ -8,6 +8,7 @@
 	}
 	.checkbox:hover { border-color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
 	.checkbox-sm { width: 1rem; height: 1rem; }
+	.checkbox-xs { width: 0.875rem; height: 0.875rem; }
 	.checkbox:checked { background-color: var(--color-primary); border-color: var(--color-primary);
 		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.5'%3e%3cpath d='M3 8l3.5 3.5L13 4.5'/%3e%3c/svg%3e");
 		background-repeat: no-repeat; background-position: center; background-size: 0.875rem; }
