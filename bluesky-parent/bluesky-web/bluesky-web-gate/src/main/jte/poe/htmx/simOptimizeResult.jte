@@ -525,11 +525,9 @@
 		@if(!result.stats().isEmpty())
 			<%-- 오프셋(공격) 스탯이 0이면 숨김 — DoT/RF 빌드에서 총DPS·평균피해·공격속도·치명타 0 등은 노이즈(PoB 도 미표시).
 			     저항·방어·생명·순생명재생 등 방어/유틸 스탯은 0/음수도 중요하므로 항상 표시. --%>
-			!{ java.util.Set<String> hideIfZero = java.util.Set.of("totaldps", "averagedamage", "speed", "energyshield", "mana", "critchance"); }
 			<div class="grid grid-cols-[repeat(auto-fit,minmax(min(8rem,100%),1fr))] sm:grid-cols-4 lg:grid-cols-7 gap-2">
 				@for(PoeBuild.PlayerStat stat : result.stats())
-					!{ String sv = stat.value() == null ? "" : stat.value().replace(",", "").trim(); boolean isZero = sv.equals("0") || sv.equals("0.0") || sv.equals("0.00"); }
-					@if(!(hideIfZero.contains(stat.key()) && isZero))
+					@if(!net.luversof.web.gate.poe.PoeText.isEmptyStat(stat.key(), stat.value()))
 						<div class="rounded-box bg-base-100 px-3 py-2">
 							<div class="text-2xs font-semibold text-base-content/60">${MessageUtil.getMessage("poe.build.stat." + stat.key())}</div>
 							<div class="text-sm font-semibold font-mono ${statColor.apply(stat.key(), stat.value())}">${net.luversof.web.gate.poe.PoeText.stat(stat.key(), stat.value())}</div>
