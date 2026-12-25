@@ -398,7 +398,7 @@ public class PoePobImportService {
         if (name.isBlank()) {
           continue;
         }
-        Optional<PoeGem> byName = matchGem(name);
+        Optional<PoeGem> byName = poeGemDataService.findByPobName(name);
         // 이름이 바뀐 젬은 게임 id 로(그림 · 색 · 상세 링크). 이름 글자는 PoB 것을 남긴다
         Optional<PoeGem> matched =
             byName.or(() -> poeGemDataService.findById(gem.getAttribute("gemId")));
@@ -432,17 +432,11 @@ public class PoePobImportService {
   /** 상급 바알 젬 "Vaal Reap of Butchery" — 젬 표에는 바알 없는 이름만 있다. 게임의 바알 젬 이름은 모두 "바알 X" 꼴이다. */
   private Optional<String> vaalNameKo(String name) {
     return name.startsWith("Vaal ")
-        ? matchGem(name.substring("Vaal ".length())).map(PoeGem::nameKo).map(ko -> "바알 " + ko)
+        ? poeGemDataService
+            .findByPobName(name.substring("Vaal ".length()))
+            .map(PoeGem::nameKo)
+            .map(ko -> "바알 " + ko)
         : Optional.empty();
-  }
-
-  /** PoB 는 지원 젬을 "Added Fire Damage" 처럼 Support 접미 없이 기록한다 */
-  private Optional<PoeGem> matchGem(String nameSpec) {
-    Optional<PoeGem> exact = poeGemDataService.findByName(nameSpec);
-    if (exact.isPresent()) {
-      return exact;
-    }
-    return poeGemDataService.findByName(nameSpec + " Support");
   }
 
   private List<PoeBuild.BuildItem> parseItems(Element root) {

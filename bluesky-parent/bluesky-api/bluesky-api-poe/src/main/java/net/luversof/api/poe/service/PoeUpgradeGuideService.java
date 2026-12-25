@@ -423,11 +423,7 @@ public class PoeUpgradeGuideService {
       int mainIndex = parseInt(attr(buildTag, "mainSocketGroup"), 1) - 1;
       int[] mainBlock = mainIndex >= 0 && mainIndex < blocks.size() ? blocks.get(mainIndex) : null;
       List<GemRef> mainGems = mainBlock == null ? List.of() : gemsIn(xml, mainBlock);
-      GemRef activeGem =
-          mainGems.stream()
-              .filter(g -> g.gem() != null && !g.gem().isSupport())
-              .findFirst()
-              .orElse(null);
+      GemRef activeGem = mainGem(mainGems, baseValues);
       List<GemRef> supports =
           mainGems.stream()
               .filter(g -> g.gem() != null && g.gem().isSupport() && g.enabled())
@@ -2122,6 +2118,27 @@ public class PoeUpgradeGuideService {
     return out;
   }
 
+  /**
+   * 주 스킬 젬 — 엔진이 실제로 잰 젬(MainSkillGem, common.lua). 한 그룹에 스킬이 여럿이면("자동 전력 · 장군의 함성 · 도살의 피부 찢기") 첫
+   * 젬이 주 스킬이 아니다. 바알 젬의 보통 스킬을 쟀으면 그 보통 젬으로 본다. 엔진이 안 알려 주면(아이템이 준 스킬) 첫 스킬 젬.
+   */
+  private GemRef mainGem(List<GemRef> gems, Map<String, Double> values) {
+    int index = values.getOrDefault("MainSkillGem", 0d).intValue() - 1;
+    GemRef measured = index >= 0 && index < gems.size() ? gems.get(index) : null;
+    if (measured == null || measured.gem() == null) {
+      return gems.stream()
+          .filter(g -> g.gem() != null && !g.gem().isSupport())
+          .findFirst()
+          .orElse(null);
+    }
+    String name = measured.nameSpec();
+    if (values.getOrDefault("MainSkillSecond", 0d) > 0 && name.startsWith("Vaal ")) {
+      PoeGem plain = gemData.findByPobName(name.substring("Vaal ".length())).orElse(measured.gem());
+      return new GemRef(measured.start(), measured.end(), name, measured.enabled(), plain);
+    }
+    return measured;
+  }
+
   private List<GemRef> gemsIn(String xml, int[] block) {
     List<GemRef> out = new ArrayList<>();
     int from = block[0];
@@ -2140,11 +2157,11 @@ public class PoeUpgradeGuideService {
       boolean enabled = !"false".equals(attr(tag, "enabled"));
       PoeGem gem = null;
       if (nameSpec != null) {
-        Optional<PoeGem> found = gemData.findByName(nameSpec);
-        if (found.isEmpty()) {
-          found = gemData.findByName(nameSpec + " Support");
-        }
-        gem = found.orElse(null);
+        gem =
+            gemData
+                .findByPobName(nameSpec)
+                .or(() -> gemData.findById(attr(tag, "gemId")))
+                .orElse(null);
       }
       out.add(new GemRef(a, b, nameSpec, enabled, gem));
       from = b;

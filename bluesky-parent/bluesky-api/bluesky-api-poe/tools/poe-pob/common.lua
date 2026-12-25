@@ -252,6 +252,19 @@ local function collect()
 		end
 	end
 
+	-- 실제로 잰 주 스킬이 그룹의 몇 번째 젬인지. PoB 의 mainActiveSkill 은 젬이 아니라 "젬이 주는 스킬" 번호라(바알 젬은 둘을 준다) XML 만
+	--   보고는 못 센다. MainSkillSecond = 그 젬의 딸린 스킬을 쟀다(바알 젬의 보통 스킬)
+	do
+		local effect = mainSkill() and mainSkill().activeEffect
+		local group3 = build.skillsTab.socketGroupList[build.mainSocketGroup or 1]
+		for index, gi in ipairs(effect and effect.srcInstance and group3 and group3.gemList or {}) do
+			if gi == effect.srcInstance then
+				result.MainSkillGem = index
+				result.MainSkillSecond = gi.gemData and effect.grantedEffect ~= gi.gemData.grantedEffect and 1 or 0
+			end
+		end
+	end
+
 	-- 자원이 모자라 **인게임에선 못 쓰는** 스킬 — PoB 는 사이드바 경고("You do not have enough Mana to use: …")만 띄우고
 	--   계산은 그대로 해서 수치만 보면 멀쩡해 보인다(Calcs.lua 의 *CostWarning / *CostWarningList).
 	--   MainSkillCostWarning = 주 스킬이 비용을 못 치름(1/0), CostWarningCount = 비용을 못 치르는 스킬 수(주 스킬 포함).

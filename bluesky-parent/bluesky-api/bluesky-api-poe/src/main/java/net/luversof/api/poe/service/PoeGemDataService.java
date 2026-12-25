@@ -139,6 +139,11 @@ public class PoeGemDataService {
     return PoeNames.find(data.gems(), PoeGem::name, name);
   }
 
+  /** PoB 이름의 젬 — 보조 젬은 "Added Fire Damage" 처럼 Support 접미 없이 적힌다. */
+  public Optional<PoeGem> findByPobName(String nameSpec) {
+    return findByName(nameSpec).or(() -> findByName(nameSpec + " Support"));
+  }
+
   /** 게임 아이템 id(PoB 의 gemId) — 이름이 바뀐 젬을 찾을 때. */
   public Optional<PoeGem> findById(String id) {
     return id == null || id.isBlank()
