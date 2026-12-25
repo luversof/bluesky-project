@@ -151,7 +151,7 @@
 	}
 
 	function isSmallPassiveNode(n: { kind: string; ascendancy: string | null; freeAllocate?: boolean }): boolean {
-		return n.kind === "normal" && !n.ascendancy && !isQuest(n);
+		return n.kind === "normal" && !n.ascendancy && !n.freeAllocate; // 퀘스트 보상도 아니다(PoB buildModListForNode isQuestReward)
 	}
 	/** 문장들의 "N% increased effect of Small Passive Skills" 합(타이탄 육중한 형체 50). */
 	function smallPassiveIncOf(lines: string[]): number {

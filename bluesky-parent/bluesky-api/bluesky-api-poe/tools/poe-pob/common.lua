@@ -240,15 +240,27 @@ local function collect()
 		local group2 = build.skillsTab.socketGroupList
 			and build.skillsTab.socketGroupList[build.mainSocketGroup or 1]
 		if ms2 and group2 and calcLib and calcLib.canGrantedEffectSupportActiveSkill then
-			local unapplied = {}
+			-- 보조 젬 하나가 효과를 여럿 준다(집중 유지 중 시전 = 유지하는 쪽 · 발동되는 쪽) — 하나라도 맞으면 적용된 것이다
+			local function supports(gi, skill)
+				for _, ge in ipairs(gi.gemData.grantedEffectList or { gi.gemData.grantedEffect }) do
+					if ge.support and calcLib.canGrantedEffectSupportActiveSkill(ge, skill) then return true end
+				end
+				return false
+			end
+			local count, unapplied = 0, {}
 			for _, gi in ipairs(group2.gemList or {}) do
 				local ge = gi.gemData and gi.gemData.grantedEffect
-				if ge and ge.support and gi.enabled ~= false
-					and not calcLib.canGrantedEffectSupportActiveSkill(ge, ms2) then
-					table.insert(unapplied, gi.nameSpec or ge.name)
+				if ge and ge.support and gi.enabled ~= false and not supports(gi, ms2) then
+					count = count + 1
+					-- 이름은 같은 묶음의 어느 스킬도 돕지 않는 것만 — 다른 스킬을 도우면 칸만 차지하는 게 아니다
+					local idle = true
+					for _, other in ipairs(env2.player.activeSkillList or {}) do
+						if other.socketGroup == group2 and supports(gi, other) then idle = false end
+					end
+					if idle then table.insert(unapplied, gi.nameSpec or ge.name) end
 				end
 			end
-			result.UnappliedSupportCount = #unapplied
+			result.UnappliedSupportCount = count
 			result.UnappliedSupports = unapplied[1] and unapplied -- 이름(화면용)
 		end
 	end

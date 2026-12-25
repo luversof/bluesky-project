@@ -38,6 +38,7 @@ test("소형 패시브 대상 — 일반 노드만, 능력치 · 주요 · 핵�
 	assert.equal(t.isSmallPassiveNode({ kind: "notable", ascendancy: null }), false);
 	assert.equal(t.isSmallPassiveNode({ kind: "keystone", ascendancy: null }), false);
 	assert.equal(t.isSmallPassiveNode({ kind: "normal", ascendancy: "Titan" }), false);
+	assert.equal(t.isSmallPassiveNode({ kind: "normal", ascendancy: null, freeAllocate: true }), false, "퀘스트 보상");
 });
 
 test("소형 패시브 효과 합 — 여러 문장 · 다른 문장 섞여도", () => {
