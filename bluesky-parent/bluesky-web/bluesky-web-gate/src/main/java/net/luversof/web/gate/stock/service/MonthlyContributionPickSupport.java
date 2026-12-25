@@ -97,6 +97,7 @@ public class MonthlyContributionPickSupport {
    * @param payoutCutPairs 견준 쌍의 수
    * @param yearReturnPct 언제나 {@value #TOTAL_RETURN_MONTHS} 개월 총수익률. totalReturnPct 는 화면에서 고른 기간을
    *     따른다
+   * @param behindBoth 12 개월 수익률이 시장에도 같은 종류에도 뒤지는가(점검 화면의 판정). 모르면 false
    */
   public record ContributionCandidate(
       String symbol,
@@ -109,7 +110,8 @@ public class MonthlyContributionPickSupport {
       BigDecimal volatilityPct,
       Integer payoutCutCount,
       Integer payoutCutPairs,
-      BigDecimal yearReturnPct) {
+      BigDecimal yearReturnPct,
+      boolean behindBoth) {
     /** 고른 기간이 {@value #TOTAL_RETURN_MONTHS} 개월일 때. */
     public ContributionCandidate(
         String symbol,
@@ -133,7 +135,24 @@ public class MonthlyContributionPickSupport {
           volatilityPct,
           payoutCutCount,
           payoutCutPairs,
-          totalReturnPct);
+          totalReturnPct,
+          false);
+    }
+
+    public ContributionCandidate withBehindBoth(boolean behind) {
+      return new ContributionCandidate(
+          symbol,
+          name,
+          payoutWindow,
+          taxableRatioPct,
+          annualYieldPct,
+          payoutTrendPct,
+          totalReturnPct,
+          volatilityPct,
+          payoutCutCount,
+          payoutCutPairs,
+          yearReturnPct,
+          behind);
     }
 
     /** 배당 기준만 쓸 때. */
@@ -166,7 +185,10 @@ public class MonthlyContributionPickSupport {
       if (yearReturnPct == null) {
         return ReturnCheck.UNKNOWN;
       }
-      return yearReturnPct.signum() < 0 ? ReturnCheck.LOSS : ReturnCheck.PASS;
+      if (yearReturnPct.signum() < 0) {
+        return ReturnCheck.LOSS;
+      }
+      return behindBoth ? ReturnCheck.BEHIND : ReturnCheck.PASS;
     }
   }
 
@@ -176,6 +198,8 @@ public class MonthlyContributionPickSupport {
    */
   public enum ReturnCheck {
     PASS,
+    /** 벌었지만 시장에도 같은 종류에도 뒤진다. 점검 화면이 뒤졌다고 한 종목을 먼저 권하면 두 화면이 다른 말을 한다(2026-12-25). */
+    BEHIND,
     /** 이력이 {@value #TOTAL_RETURN_MONTHS} 개월이 안 돼 모른다. */
     UNKNOWN,
     LOSS
@@ -429,19 +453,21 @@ public class MonthlyContributionPickSupport {
   /** 기준을 골라 자리마다 하나씩(사용자 요청 2026-10-06). 후보는 기준과 상관없이 같다. */
   public List<ContributionPick> pickFromCatalog(
       List<MonthlyDividendCatalogResponse> catalog, Basis basis) {
-    return pickFromCatalog(catalog, basis, TOTAL_RETURN_MONTHS, Map.of());
+    return pickFromCatalog(catalog, basis, TOTAL_RETURN_MONTHS, Map.of(), Set.of());
   }
 
   /**
    * 수익률 기간까지 골라(사용자 요청 2026-10-14). 12 개월이면 위와 같다 - 시뮬레이터(기간 없음)와 월배당 ETF 기본 화면이 같은 답을 낸다.
    *
    * @param periodYieldBySymbol {@link #periodYieldBySymbol} 의 결과(12 개월이면 쓰지 않는다)
+   * @param behindBoth 시장에도 같은 종류에도 뒤진 종목코드
    */
   public List<ContributionPick> pickFromCatalog(
       List<MonthlyDividendCatalogResponse> catalog,
       Basis basis,
       int months,
-      Map<String, BigDecimal> periodYieldBySymbol) {
+      Map<String, BigDecimal> periodYieldBySymbol,
+      Set<String> behindBoth) {
     if (catalog == null) {
       return List.of();
     }
@@ -449,7 +475,9 @@ public class MonthlyContributionPickSupport {
     return pick(
         catalog.stream()
             .filter(item -> item != null && item.stockItemSymbol() != null)
-            .map(item -> candidateOf(item, months, yields.get(item.stockItemSymbol())))
+            .map(item ->
+                candidateOf(item, months, yields.get(item.stockItemSymbol()))
+                    .withBehindBoth(behindBoth.contains(item.stockItemSymbol())))
             .toList(),
         basis);
   }
@@ -485,7 +513,8 @@ public class MonthlyContributionPickSupport {
         item.volatilityPct(),
         item.payoutCutCount(),
         item.payoutCutPairs(),
-        totalReturnOf(item));
+        totalReturnOf(item),
+        false);
   }
 
   /**

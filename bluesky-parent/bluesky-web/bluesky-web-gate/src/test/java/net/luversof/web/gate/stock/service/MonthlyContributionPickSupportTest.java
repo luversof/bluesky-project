@@ -105,7 +105,7 @@ class MonthlyContributionPickSupportTest {
         .doesNotContain("pickFromCatalog(")
         .doesNotContain("ContributionCandidate(");
     assertThat(etf)
-        .contains("monthlyContributionPickSupport.pickFromCatalog(catalog")
+        .containsPattern("monthlyContributionPickSupport\\.pickFromCatalog\\(\\s*catalog")
         .as("후보에 보유 여부를 묻지 않는다 - 보유 스냅샷을 이 추천 때문에 부르지 않는다(2026-10-02)")
         .doesNotContain("heldSnapshotFuture")
         .contains("model.addAttribute(" + (char) 34 + "monthlyEtfContributionPicks" + (char) 34);
@@ -434,6 +434,27 @@ class MonthlyContributionPickSupportTest {
     assertThat(onlyLoss.candidate().returnCheck())
         .isEqualTo(MonthlyContributionPickSupport.ReturnCheck.LOSS);
     assertThat(onlyLoss.betterReturn()).isNull();
+  }
+
+  @Test
+  void 시장과_같은_종류에_모두_뒤진_종목은_번_종목_뒤_이력이_짧은_종목_앞에_놓는다() {
+    var candidates =
+        List.of(
+            full("BEHIND", "MID_MONTH", "30", "0", "4", "10").withBehindBoth(true),
+            full("NEW", "MID_MONTH", "25", "0", null, "10"),
+            full("OK", "MID_MONTH", "8", "0", "20", "10"));
+
+    assertThat(
+            candidates.stream()
+                .sorted(
+                    MonthlyContributionPickSupport.order(
+                        MonthlyContributionPickSupport.Basis.DIVIDEND)))
+        .extracting(ContributionCandidate::symbol)
+        .containsExactly("OK", "BEHIND", "NEW");
+    assertThat(support.pick(candidates).get(0).symbol()).isEqualTo("OK");
+    assertThat(support.pick(candidates.subList(0, 1)).get(0).symbol())
+        .as("그 자리에 하나뿐이면 비우지 않는다")
+        .isEqualTo("BEHIND");
   }
 
   @Test
