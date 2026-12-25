@@ -14275,12 +14275,16 @@ public class PoeOptimizeService {
    * 첫 스킬이 피해를 안 줘 딸린 스킬로 재야 하는 젬 — 얼어붙은 군단(조각상 → 얼어붙은 휩쓸기) · 지옥불 함성(→ 발화) · 리키아의 맹약(→ 하늘의 재앙). 젬
    * 랭킹(common.lua pickBestPart)이 고른 것과 같다.
    */
-  private static final Set<String> SECOND_SKILL_DEALS_DAMAGE =
-      Set.of("Frozen Legion", "Frozen Legion of Rallying", "Infernal Cry", "Pact of Lycia");
+  private static final Map<String, String> SECOND_SKILL_DEALS_DAMAGE =
+      Map.of(
+          "Frozen Legion", "Frozen Sweep",
+          "Frozen Legion of Rallying", "Frozen Sweep",
+          "Infernal Cry", "Combust",
+          "Pact of Lycia", "Heaven's Scourge");
 
   /** 메인 Skill 그룹에서 잴 스킬 번호(1-base). */
   static int mainActiveSkill(String skillName) {
-    return skillName != null && SECOND_SKILL_DEALS_DAMAGE.contains(skillName) ? 2 : 1;
+    return skillName != null && SECOND_SKILL_DEALS_DAMAGE.containsKey(skillName) ? 2 : 1;
   }
 
   /** 수확자의 첫 기술(먹어치우기)은 피해가 없다 — 둘째인 기본 공격으로 잰다. 다른 소환수는 빈 문자열(첫 기술). */
@@ -14288,6 +14292,13 @@ public class PoeOptimizeService {
     return skillName != null && skillName.startsWith("Summon Reaper")
         ? " skillMinionSkill=\"2\""
         : "";
+  }
+
+  /** 위 두 규칙으로 첫 부분 대신 재는 부분의 영문 이름 — 첫 부분을 재면 null. */
+  static String measuredPart(String skillName) {
+    return !minionSkillAttr(skillName).isEmpty()
+        ? "Default Attack"
+        : skillName == null ? null : SECOND_SKILL_DEALS_DAMAGE.get(skillName);
   }
 
   /** 메인 Skill 요소에 붙일 skillPart 속성 — 미등록 스킬은 빈 문자열(파트1 기본). */
@@ -17232,6 +17243,7 @@ public class PoeOptimizeService {
     PoePobEngineService.EngineResult result =
         poePobEngineService.recalculate(
             gem.isVaal() ? xml : xml.replaceFirst("<Build ", "<Build bestPart=\"true\" "));
+    String part = result.part() != null ? result.part() : measuredPart(gem.name());
     return new TreeEvaluation(
         className,
         CLASS_KO.get(className),
@@ -17254,7 +17266,7 @@ public class PoeOptimizeService {
                 .findByName(standardWeapon(gem))
                 .map(PoeBaseItem::nameKo)
                 .orElse(null),
-        result.part(),
-        PoeSimService.partKo(gem, result.part()));
+        part,
+        PoeSimService.partKo(gem, part));
   }
 }

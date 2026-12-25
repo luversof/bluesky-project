@@ -34,5 +34,8 @@ class PoeSimPartNameTest {
     assertThat(PoeOptimizeService.minionSkillAttr("Summon Reaper of Revenants"))
         .isEqualTo(" skillMinionSkill=\"2\"");
     assertThat(PoeOptimizeService.minionSkillAttr("Summon Raging Spirit")).isEmpty();
+    assertThat(PoeOptimizeService.measuredPart("Infernal Cry")).isEqualTo("Combust");
+    assertThat(PoeOptimizeService.measuredPart("Summon Reaper")).isEqualTo("Default Attack");
+    assertThat(PoeOptimizeService.measuredPart("Cyclone")).isNull();
   }
 }
