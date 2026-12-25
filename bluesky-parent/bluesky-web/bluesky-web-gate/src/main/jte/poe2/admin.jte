@@ -42,10 +42,6 @@
 						<div class="text-xl font-semibold font-mono">${java.text.MessageFormat.format(MessageUtil.getMessage("common.count"), augments)}</div>
 				`)
 			`,
-			extract = @`
-				<div id="poe2Extract" hx-get="/poe2/htmx/admin/status" hx-trigger="load" hx-swap="innerHTML">
-					<div class="flex justify-center p-6"><span class="loading loading-spinner loading-md text-primary"></span></div>
-				</div>
-			`)
+			extract = @`@template.poe.htmx.extractWrap(game = "poe2")`)
 	`
 )

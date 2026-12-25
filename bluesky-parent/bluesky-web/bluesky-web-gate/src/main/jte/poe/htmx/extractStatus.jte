@@ -2,6 +2,7 @@
 @import io.github.luversof.boot.context.support.MessageUtil
 @import net.luversof.web.gate.util.CspNonceHolder
 
+@param String game = "poe"
 @param boolean isAuthenticated = false
 @param boolean available = false
 @param boolean running = false
@@ -12,21 +13,24 @@
 @param boolean outdated = false
 @param String dataPatch = null
 @param String configPatch = null
-@param String pobVersion = null
+@param String engineBadge = null
+@param String engineBadgeTitle = null
 
 !{
+	String gameBase = "/" + game;
 	// 최신과 다르면 버튼에 목표 버전 표기(원클릭 갱신), 같으면 재추출
 	String runLabel = outdated
 		? java.text.MessageFormat.format(MessageUtil.getMessage("poe.admin.extract.run.latest"), latestPatch)
 		: MessageUtil.getMessage("poe.admin.extract.run");
 	String runningLabel = MessageUtil.getMessage("poe.admin.extract.running");
-	String descriptionLabel = MessageUtil.getMessage("poe.admin.extract.desc");
+	String descriptionLabel = MessageUtil.getMessage("poe2".equals(game) ? "poe2.admin.desc" : "poe.admin.extract.desc");
 	String unavailableLabel = MessageUtil.getMessage("poe.admin.extract.unavailable");
 	String loginRequiredLabel = MessageUtil.getMessage("stock.label.login.required");
 	String statusSuccessLabel = MessageUtil.getMessage("poe.admin.extract.status.success");
 	String statusFailedLabel = MessageUtil.getMessage("poe.admin.extract.status.failed");
 }
 
+<%-- 데이터 갱신 상태 — PoE1 · PoE2 관리 화면 공용(game). extractWrap 이 3초마다 다시 부르고, 쉬는 중이면 서버가 286 으로 멈춘다 --%>
 <div>
 	@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 			<%-- 버전 비교 — 갱신 버튼 바로 옆. 최신이어도 "검사 결과"를 보여야 사용자가 확인 여부를 안다. --%>
@@ -46,8 +50,9 @@
 				@if(configPatch != null && dataPatch != null && !configPatch.equals(dataPatch))
 					<span class="badge badge-info badge-outline badge-sm">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.admin.version.config"), configPatch)}</span>
 				@endif
-				@if(pobVersion != null)
-					<span class="badge badge-ghost badge-sm" title="${net.luversof.web.gate.poe.PoeText.isKorean() ? "PoB 계산 엔진 버전(시뮬 트리 기준)" : "PoB calc engine version (sim tree basis)"}">PoB ${pobVersion}</span>
+				<%-- 게임마다 다른 버전 하나 — PoE1 은 PoB 계산 엔진, PoE2 는 카카오 CDN --%>
+				@if(engineBadge != null)
+					<span class="badge badge-ghost badge-sm" title="${engineBadgeTitle}">${engineBadge}</span>
 				@endif
 			</div>
 			<div class="flex flex-wrap items-center gap-3">
@@ -62,7 +67,7 @@
 					</button>
 				@else
 					<button type="button" class="btn btn-sm ${outdated ? "btn-warning" : "btn-primary"}"
-					        hx-post="/poe/htmx/admin/extract"
+					        hx-post="${gameBase}/htmx/admin/extract"
 					        hx-target="#poeExtractStatusWrap"
 					        hx-swap="outerHTML">${runLabel}</button>
 				@endif

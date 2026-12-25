@@ -179,7 +179,6 @@ public class Poe2HtmxController {
         "items", client.searchAugments(blankToNull(q), blankToNull(kind), blankToNull(itemClass)));
     model.addAttribute("total", client.meta().augments());
     model.addAttribute("listQ", q == null ? "" : q);
-    model.addAttribute("itemClass", blankToNull(itemClass));
     return "poe2/htmx/augmentList";
   }
 
@@ -740,25 +739,52 @@ public class Poe2HtmxController {
     return "poe2/htmx/guideRares";
   }
 
+  /** 데이터 갱신 상태 — PoE1 과 같은 조각(poe/htmx/extractStatus). 고정 래퍼가 폴링하고 쉬는 중이면 286 으로 멈춘다. */
   @GetMapping("/admin/status")
-  public String adminStatus(Model model, Principal principal) {
-    model.addAttribute("status", client.extractStatus());
-    // 버전 줄(현재 → 최신) — PoE1 상태 조각과 같은 구성(10-12 C261). API 가 옛 버전이면 줄만 비운다
+  public String adminStatus(
+      Model model, Principal principal, jakarta.servlet.http.HttpServletResponse response) {
+    Poe2.ExtractStatus status = client.extractStatus();
+    boolean running = Boolean.TRUE.equals(status.running());
+    model.addAttribute("game", "poe2");
+    model.addAttribute("isAuthenticated", principal != null);
+    model.addAttribute("available", !Boolean.FALSE.equals(status.available()));
+    model.addAttribute("running", running);
+    model.addAttribute("status", status.status());
+    model.addAttribute("attempt", status.attempt() == null ? 1 : status.attempt());
+    model.addAttribute("logLines", status.log() == null ? java.util.List.of() : status.log());
+    // 버전 줄(현재 → 최신) — 못 읽으면 줄만 비운다
     try {
-      model.addAttribute("version", client.extractVersion());
-    } catch (Exception e) {
-      model.addAttribute("version", null);
+      Poe2.ExtractVersion version = client.extractVersion();
+      model.addAttribute("dataPatch", version.dataPatch());
+      model.addAttribute("configPatch", version.configPatch());
+      model.addAttribute("latestPatch", version.latestPatch());
+      model.addAttribute(
+          "outdated", version.latestPatch() != null && !Boolean.TRUE.equals(version.upToDate()));
+      // 한국 IP 는 패치 서버가 카카오 CDN 을 준다 — 받는 곳 번호
+      if (version.latestCdnVersion() != null) {
+        model.addAttribute(
+            "engineBadge",
+            java.text.MessageFormat.format(
+                io.github.luversof.boot.context.support.MessageUtil.getMessage(
+                    "poe2.admin.version.kakao"),
+                version.latestCdnVersion()));
+      }
+    } catch (RuntimeException e) {
+      logger.warn("PoE2 데이터 버전 조회 실패: {}", e.toString());
     }
-    model.addAttribute("loggedIn", principal != null);
-    return "poe2/htmx/extractStatus";
+    if (!running) {
+      response.setStatus(286); // htmx: 폴링 중단
+    }
+    return "poe/htmx/extractStatus";
   }
 
-  /** 데이터 추출 시작 — 로그인 사용자만(PoE1 관리 화면과 같은 규칙). */
+  /** 데이터 추출 시작 — 로그인 사용자만. 래퍼를 새로 내려 폴링을 다시 건다(PoE1 과 같다). */
   @PostMapping("/admin/extract")
   public String adminExtract(Model model, Principal principal) {
     if (principal != null) {
       client.extractStart();
     }
-    return adminStatus(model, principal);
+    model.addAttribute("game", "poe2");
+    return "poe/htmx/extractWrap";
   }
 }

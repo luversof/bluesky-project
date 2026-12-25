@@ -230,6 +230,20 @@ class UiComponentConsistencyTest {
     assertThat(table).containsExactly("poe/simRankingTable.jte");
   }
 
+  /** 데이터 갱신 상태는 두 게임이 조각 하나를 쓴다. PoE2 사본은 배포로 API 가 잠깐 끊기면 폴링이 멈춰 화면이 굳었다(2026-12-25). */
+  @Test
+  void 데이터_갱신_상태는_공용_조각_하나() throws IOException {
+    List<String> out = new ArrayList<>();
+    try (Stream<Path> walk = Files.walk(JTE)) {
+      for (Path p : walk.filter(x -> x.toString().endsWith(".jte")).toList()) {
+        if (Files.readString(p, StandardCharsets.UTF_8).contains("poe.admin.extract.running")) {
+          out.add(JTE.relativize(p).toString().replace('\\', '/'));
+        }
+      }
+    }
+    assertThat(out).containsExactly("poe/htmx/extractStatus.jte");
+  }
+
   /**
    * 주식 목록의 상세 조회 폼(기간 · 계좌 · 종목 · 태그)은 공용 listSearchForm 하나, 패시브 · 아틀라스 트리의 버전 머리는 공용
    * poe/treeHeader 하나로 그린다. 자산 성장 화면이 폼을, 아틀라스 화면이 트리 화면을 통째로 베껴 두 벌씩이었다(2026-12-13).

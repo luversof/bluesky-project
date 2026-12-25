@@ -1061,7 +1061,14 @@ public class PoeHtmxController {
     // "검사를 했는지"조차 알 수 없다(최신일 때 아무 표시가 없었다).
     model.addAttribute("dataPatch", version.dataPatch());
     model.addAttribute("configPatch", version.configPatch());
-    model.addAttribute("pobVersion", version.pobVersion()); // PoB 계산 엔진 버전(현재 패치 트리 여부 가시화)
+    // PoB 계산 엔진 버전(현재 패치 트리 여부 가시화)
+    model.addAttribute(
+        "engineBadge", version.pobVersion() == null ? null : "PoB " + version.pobVersion());
+    model.addAttribute(
+        "engineBadgeTitle",
+        net.luversof.web.gate.poe.PoeText.isKorean()
+            ? "PoB 계산 엔진 버전(시뮬 트리 기준)"
+            : "PoB calc engine version (sim tree basis)");
     if (!status.running()) {
       response.setStatus(286); // htmx: 폴링 중단
     }

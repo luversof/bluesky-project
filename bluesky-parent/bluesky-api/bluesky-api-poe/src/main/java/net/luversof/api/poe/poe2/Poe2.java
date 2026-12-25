@@ -428,7 +428,26 @@ public final class Poe2 {
       String icon,
       String image,
       // 장신구에 못 박음(SoulCores.CanSocketInJewellery=false, 10-29 A2) — 없으면 null(박을 수 있음)
-      Boolean noJewellery) {}
+      Boolean noJewellery) {
+
+    Augment withEffects(List<AugmentEffect> effects) {
+      return new Augment(
+          name,
+          nameKo,
+          slug,
+          kind,
+          kindKo,
+          level,
+          limit,
+          limitText,
+          limitTextKo,
+          stackSize,
+          effects,
+          icon,
+          image,
+          noJewellery);
+    }
+  }
 
   public record AugmentData(String patch, List<Augment> items) {}
 
