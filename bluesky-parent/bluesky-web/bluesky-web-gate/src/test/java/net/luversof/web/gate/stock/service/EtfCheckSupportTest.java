@@ -273,6 +273,8 @@ class EtfCheckSupportTest {
         .as("하나뿐인 종류는 뺀다")
         .containsExactly("STOCK", "OTHER");
     assertThat(leaders.get(1).year().count()).isEqualTo(4);
+    assertThat(leaders.get(1).quarter().ahead()).as("지수 1% 이상 번 것").isEqualTo(3);
+    assertThat(leaders.get(1).quarter().indexReturnPct()).isEqualByComparingTo("1");
     assertThat(leaders.get(1).year().top())
         .extracting(leader -> leader.item().symbol())
         .containsExactly("B", "A", "C");
