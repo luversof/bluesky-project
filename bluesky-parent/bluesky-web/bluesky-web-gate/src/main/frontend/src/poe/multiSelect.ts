@@ -14,7 +14,13 @@
 		if (key === "Enter") return query.trim() ? "pick" : "stay";
 		return null;
 	}
-	(globalThis as any).__poeMultiSelectInternals = { panelKey };
+	/** 검색 결과 순서 — 이름이 같은 것, 검색어로 시작하는 것, 나머지. key 는 "한국어이름\n영어이름"(searchKey 를 거친 꼴). */
+	function matchRank(key: string, q: string): number {
+		if (!q) return 0;
+		const names = key.split("\n");
+		return names.indexOf(q) >= 0 ? 0 : names.some((n) => n.startsWith(q)) ? 1 : 2;
+	}
+	(globalThis as any).__poeMultiSelectInternals = { panelKey, matchRank };
 
 	function lang(): string {
 		try {
@@ -173,6 +179,11 @@
 				if (match) shown++;
 			});
 			none.hidden = shown > 0;
+			// 맨 위 = Enter 가 고르는 것. 검색어가 없으면 원래 순서(많이 쓰는 순)로 돌아온다(정렬은 안정 정렬)
+			realOpts
+				.map(function (o) { return { row: rowByValue[o.value], rank: matchRank(keyByValue[o.value], q) }; })
+				.sort(function (a, b) { return a.rank - b.rank; })
+				.forEach(function (x) { panel.appendChild(x.row); });
 		}
 
 		function openPanel() {
@@ -191,9 +202,10 @@
 		search.addEventListener("input", function () {
 			panel.hidden = false;
 			filter();
+			panel.scrollTop = 0;
 		});
 		function visibleRows(): HTMLElement[] {
-			return realOpts.map(function (o) { return rowByValue[o.value]; }).filter(function (r) { return r && r.style.display !== "none"; });
+			return (Array.prototype.slice.call(panel.querySelectorAll("button")) as HTMLElement[]).filter(function (r) { return r.style.display !== "none"; });
 		}
 		function closeToSearch() {
 			search.focus(); // 포커스가 목록을 다시 열므로 닫기는 그 다음
