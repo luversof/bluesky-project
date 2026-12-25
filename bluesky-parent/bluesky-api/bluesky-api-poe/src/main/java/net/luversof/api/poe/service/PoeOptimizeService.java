@@ -786,6 +786,12 @@ public class PoeOptimizeService {
     return node == null ? null : node.nameKo();
   }
 
+  /** 전직 · 혈맹 id 의 화면 이름 — 한국어를 모르면 id. */
+  private String ascendancyLabel(String id) {
+    String ko = ascendancyKoOf(id);
+    return ko == null ? id : ko;
+  }
+
   /** 패싯 이름 사전(영문 → 한글) — 문신 + 트리 노드(핵심노드·주요 스킬·마스터리). 최초 1회만 만든다. */
   private volatile Map<String, String> facetNameKoCache;
 
@@ -1577,7 +1583,7 @@ public class PoeOptimizeService {
                 this.metaOffhandShield = mode.contains("/ Shield");
                 log(
                     "poe.ninja 메타 무기 구성: "
-                        + mode
+                        + koOrName(mode)
                         + " ("
                         + Math.round(share * 100)
                         + "%) — 무기 후보 제약"
@@ -1845,6 +1851,7 @@ public class PoeOptimizeService {
     Map<String, String> names = logNamesKo;
     if (names == null) {
       names = new HashMap<>(facetNameKoMap());
+      names.putAll(CLASS_KO);
       for (PoeGem gem : poeGemDataService.search(null, null, null, null)) {
         if (gem.name() != null && gem.nameKo() != null) {
           names.put(gem.name(), gem.nameKo());
@@ -3507,7 +3514,8 @@ public class PoeOptimizeService {
             "혈맹 키워드 점수: "
                 + blHeuristic.entrySet().stream()
                     .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
-                    .map(e -> e.getKey() + " " + String.format("%.1f", e.getValue()))
+                    .map(e ->
+                        ascendancyLabel(e.getKey()) + " " + String.format("%.1f", e.getValue()))
                     .collect(java.util.stream.Collectors.joining(" · ")));
         this.bloodlineKeywordTop =
             blHeuristic.entrySet().stream()
@@ -3556,7 +3564,7 @@ public class PoeOptimizeService {
                       .sorted(
                           java.util.Map.Entry.<BloodlineProbe, Double>comparingByValue().reversed())
                       .limit(6)
-                      .map(e -> e.getKey().id() + " " + format(e.getValue()))
+                      .map(e -> ascendancyLabel(e.getKey().id()) + " " + format(e.getValue()))
                       .collect(java.util.stream.Collectors.joining(" · "))
                   + (bloodlineTies > 1
                       ? " · ⚠ 최고점 동점 " + bloodlineTies + "개 — 이 선택은 측정이 아니라 순서로 정해진다"
@@ -3571,7 +3579,7 @@ public class PoeOptimizeService {
             current = best.getValue();
             log(
                 "혈맹 선택: "
-                    + chosenBloodline
+                    + ascendancyLabel(chosenBloodline)
                     + " (+"
                     + (best.getKey().nodes().size() - 1)
                     + "노드) → "
@@ -7154,7 +7162,7 @@ public class PoeOptimizeService {
                   + blResults.entrySet().stream()
                       .sorted(Map.Entry.<BloodlineCandidate, Double>comparingByValue().reversed())
                       .limit(5)
-                      .map(e -> e.getKey().id() + " " + format(e.getValue()))
+                      .map(e -> ascendancyLabel(e.getKey().id()) + " " + format(e.getValue()))
                       .collect(java.util.stream.Collectors.joining(" · ")));
           Map.Entry<BloodlineCandidate, Double> blBest =
               blResults.entrySet().stream().max(Map.Entry.comparingByValue()).orElse(null);
@@ -8174,7 +8182,7 @@ public class PoeOptimizeService {
             jewels.put(swapSocket, Equipped.ofUnique(watchersEyeJewel(bestPair)));
             log(
                 "감시자의 눈 채택: "
-                    + bestPair.stream().map(WatchersEyeMod::en).toList()
+                    + bestPair.stream().map(WatchersEyeMod::ko).toList()
                     + " → "
                     + format(bestPairVal)
                     + " (이전 "
@@ -8284,7 +8292,7 @@ public class PoeOptimizeService {
           } else if (top != null && top.getValue() > current * 1.003) {
             curseOnHitMod = top.getKey();
             current = top.getValue();
-            log("적중 시 저주 채택(장갑 고정 속성): " + top.getKey() + " → " + format(current));
+            log("적중 시 저주 채택(장갑 고정 속성): " + koOrName(top.getKey()) + " → " + format(current));
           } else {
             log(
                 String.format(

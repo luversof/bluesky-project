@@ -208,21 +208,21 @@
 					double dpsRatio = myDps / (double) ninjaBenchmark.dps();
 					double ehpRatio = myEhp / (double) ninjaBenchmark.ehp();
 					java.util.function.DoubleFunction<String> mul = r -> r >= 10 ? String.format("%.0f", r) : String.format("%.1f", r);
-					// 조언은 **지금 목표**에 따라 달라야 한다. 균형 목표로 돌린 결과에 "균형으로 바꾸라"고 하면 헛말이다
-					// (실측: 번개 화살 균형 결과가 DPS 1.6배·EHP 0.6배로 이 가지에 들어왔다). 균형에서 얇게 나오는 건
+					// 목표 선택은 화면에 없다 — "목표를 바꾸라"는 조언 대신 화면에서 할 수 있는 일(실빌드에서 출발)을 말한다
+					// (실측: 번개 화살 결과가 DPS 1.6배·EHP 0.6배로 이 가지에 들어왔다). 얇게 나오는 건
 					// 그 아키타입 실메타 자체가 얇기 때문이며(번개 화살 실빌드 최약최대피격 중앙값 7,500), 시뮬은 그 수준에 맞춘다.
-					boolean isBalanced = "balanced".equals(result.objective());
+					boolean hasRealStart = realStart != null && realStart.code() != null && !realStart.code().isBlank();
 					// "가정 주의" 배너가 이미 중앙값 배수를 말하는 경우(metaRatio>=4) 여기서는 그 숫자를 반복하지 않는다 —
 					// 390px 실측에서 "47.3배"와 "47배"가 두 줄 연속으로 나와 읽는 부담만 늘었다(배너 병합과 같은 취지).
 					boolean ratioShownAbove = result.metaRatio() != null && result.metaRatio() >= 4.0;
 					if (dpsRatio < 0.9 && ehpRatio > 1.5) {
 						tradeMsg = ko
-							? "DPS 는 실빌드 중앙값의 " + mul.apply(dpsRatio) + "배지만 EHP 는 " + mul.apply(ehpRatio) + "배 — 생존에 예산을 쓴 결과이지 성능 부족이 아니다." + (isBalanced ? " 같은 생존 수준을 원하면 목표를 DPS 우선으로." : "")
-							: "DPS is " + mul.apply(dpsRatio) + "x the real-build median but EHP is " + mul.apply(ehpRatio) + "x — budget spent on survival, not a shortfall." + (isBalanced ? " Switch the objective to DPS to match their survivability." : "");
+							? "DPS 는 실빌드 중앙값의 " + mul.apply(dpsRatio) + "배지만 EHP 는 " + mul.apply(ehpRatio) + "배 — 생존에 예산을 쓴 결과이지 성능 부족이 아니다."
+							: "DPS is " + mul.apply(dpsRatio) + "x the real-build median but EHP is " + mul.apply(ehpRatio) + "x — budget spent on survival, not a shortfall.";
 					} else if (dpsRatio > 1.5 && ehpRatio < 0.9) {
 						tradeMsg = ko
-							? (ratioShownAbove ? "EHP 는 실빌드 중앙값의 " + mul.apply(ehpRatio) + "배 — " : "DPS 는 실빌드 중앙값의 " + mul.apply(dpsRatio) + "배지만 EHP 는 " + mul.apply(ehpRatio) + "배 — ") + (isBalanced ? "균형 목표는 이 아키타입 실측 생존치를 기준으로 맞춘다. 더 두껍게 원하면 목표를 생존(EHP)으로." : "공격에 치우친 결과다. 생존을 원하면 목표를 균형/생존으로.")
-							: "DPS is " + mul.apply(dpsRatio) + "x the median but EHP is only " + mul.apply(ehpRatio) + "x — " + (isBalanced ? "the balanced objective targets this archetype's measured survivability. Pick the EHP objective for a tankier build." : "offense-heavy. Switch the objective to balanced/EHP for survivability.");
+							? (ratioShownAbove ? "EHP 는 실빌드 중앙값의 " + mul.apply(ehpRatio) + "배 — " : "DPS 는 실빌드 중앙값의 " + mul.apply(dpsRatio) + "배지만 EHP 는 " + mul.apply(ehpRatio) + "배 — ") + "공격에 치우친 결과다." + (hasRealStart ? " 더 두꺼운 빌드를 원하면 아래 '실빌드에서 출발한 빌드'를 여는 편이 낫다." : "")
+							: "DPS is " + mul.apply(dpsRatio) + "x the median but EHP is only " + mul.apply(ehpRatio) + "x — " + "offense-heavy." + (hasRealStart ? " For a tankier build, open 'Start from a real build' below." : "");
 					}
 				}
 				// 전 컬럼 특화 판정(키→로케일 라벨). 어느 컬럼이 두드러진 실빌드인지 배지로.
