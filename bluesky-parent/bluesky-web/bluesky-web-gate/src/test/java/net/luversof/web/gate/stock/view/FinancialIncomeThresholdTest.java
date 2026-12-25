@@ -349,16 +349,35 @@ class FinancialIncomeThresholdTest {
     String must =
         render(
             view.withJudgement(
-                new BigDecimal("3000000"), 0, null, true, null, new BigDecimal("31000000"), null));
+                new BigDecimal("3000000"),
+                0,
+                null,
+                true,
+                null,
+                new BigDecimal("31000000"),
+                null,
+                new BigDecimal("700000")));
     assertThat(must)
         .contains("data-financial-income-must-separate", "31,000,000")
         .contains("/stock/dividend/tax?taxYear=" + view.year())
         .doesNotContain("data-financial-income-separation");
 
+    assertThat(must)
+        .as("합에 든 앱 밖 금융소득을 밝히지 않으면 배당 내역의 과세 금액과 어긋나 보인다")
+        .contains("data-financial-income-other", "700,000");
+    assertThat(render(view)).doesNotContain("data-financial-income-other");
+
     String fine =
         render(
             view.withJudgement(
-                new BigDecimal("3000000"), 0, null, true, null, new BigDecimal("15000000"), null));
+                new BigDecimal("3000000"),
+                0,
+                null,
+                true,
+                null,
+                new BigDecimal("15000000"),
+                null,
+                new BigDecimal("700000")));
     assertThat(fine)
         .contains("data-financial-income-separation")
         .doesNotContain("data-financial-income-must-separate");
@@ -387,7 +406,8 @@ class FinancialIncomeThresholdTest {
                     false,
                     null,
                     null,
-                    last[1]));
+                    last[1],
+                    null));
     BigDecimal[] separated = {new BigDecimal("3000000"), new BigDecimal("31000000")};
     assertThat(at.apply("2027-01-01", separated))
         .contains("data-financial-income-filing-due", "31,000,000")

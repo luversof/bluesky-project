@@ -3,7 +3,10 @@ package net.luversof.web.gate.stock.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +23,7 @@ import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import io.github.luversof.boot.context.support.MessageUtil;
 import net.luversof.web.gate.stock.domain.StockItem;
+import net.luversof.web.gate.stock.dto.response.TradeProfitTimeSeriesPoint;
 
 /**
  * 종목 상세의 <b>합산 손익</b>이 그 아래 '기간별 손익' 표와 같은 것을 말하는지 렌더해서 본다.
@@ -133,8 +137,24 @@ class StockItemCombinedProfitRenderTest {
   void 산_날보다_앞선_기간이면_손익이_없는_까닭을_밝힌다() {
     Map<String, Object> model = model();
     model.put("holdingQuantity", 10);
+    model.put("chartFormatter", DateTimeFormatter.ISO_LOCAL_DATE.withZone(ZoneOffset.UTC));
     model.put("holdingFirstBuyDate", LocalDate.of(2026, 3, 2));
     model.put("filterEndLocal", LocalDate.of(2026, 3, 1));
+    // 서버는 거래가 없는 기간에도 0 짜리 점을 보낸다(2026-12-25 배포 화면에서 안내가 뜨지 않았다).
+    model.put(
+        "timeSeries",
+        List.of(
+            new TradeProfitTimeSeriesPoint(
+                Instant.EPOCH,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                0,
+                0,
+                0,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO)));
     assertThat(render(model)).contains("data-alert=\"before-buy\"");
 
     model.put("filterEndLocal", LocalDate.of(2026, 3, 2));

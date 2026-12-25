@@ -87,6 +87,7 @@ class DividendTaxReportViewTest {
         false,
         null,
         null,
+        null,
         null);
   }
 
@@ -188,6 +189,7 @@ class DividendTaxReportViewTest {
         new BigDecimal(periodicRest),
         1,
         false,
+        null,
         null,
         null,
         null);

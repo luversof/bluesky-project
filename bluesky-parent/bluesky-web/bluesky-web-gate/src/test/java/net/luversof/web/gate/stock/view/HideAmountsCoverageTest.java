@@ -99,7 +99,7 @@ class HideAmountsCoverageTest {
                 .filter(l ->
                     l.contains("fullKrw(") && !l.contains("amount-value") && !l.contains("String "))
                 .toList())
-        .hasSize(6)
+        .hasSize(7)
         .allMatch(l -> l.contains("data-amount-scope"));
     assertThat(read("src/main/resources/static/js/common.js")).contains("[data-amount-scope]");
   }

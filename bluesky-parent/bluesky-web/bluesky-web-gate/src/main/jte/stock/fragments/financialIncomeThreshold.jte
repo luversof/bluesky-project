@@ -29,6 +29,10 @@
 			<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 				<dt class="text-xs text-base-content/60">${StockViewSupport.msg("stock.dividend.financial.income.ytd", view.asOf().toString())}</dt>
 				<dd class="mt-1 tabular-nums text-lg font-semibold amount-value" data-financial-income-ytd>${ytdText}</dd>
+				<%-- 이 합은 배당 내역의 과세 금액보다 이만큼 크다 - 밝히지 않으면 두 수가 어긋난 것으로 읽힌다. --%>
+				@if(view.otherFinancialIncome() != null && view.otherFinancialIncome().signum() > 0)
+					<dd class="mt-1 text-xs text-base-content/60" data-financial-income-other data-amount-scope>${StockViewSupport.msg("stock.dividend.financial.income.other", StockFormatUtil.fullKrw(StockFormatUtil.displayWon(view.otherFinancialIncome())))} <a href="/stock/dividend/tax?taxYear=${view.year()}" class="link link-hover tap-target-24">${MessageUtil.getMessage("stock.dividend.financial.income.other.link")}</a></dd>
+				@endif
 			</div>
 			<div class="min-w-0 rounded-field bg-base-200/60 p-3">
 				<dt class="text-xs text-base-content/60">${MessageUtil.getMessage("stock.dividend.financial.income.rest")}</dt>
