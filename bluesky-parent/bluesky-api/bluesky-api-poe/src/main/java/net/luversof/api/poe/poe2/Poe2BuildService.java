@@ -169,6 +169,11 @@ public class Poe2BuildService {
     }
     tools.jackson.databind.JsonNode g = GUIDE_JSON.readTree(raw.payload());
     tools.jackson.databind.JsonNode b = g.path("base");
+    int usedSet = b.path("set").asInt(0);
+    if (set != null && weaponSet != null && usedSet > 0 && usedSet != weaponSet) {
+      // 고른 세트로는 주 스킬을 못 써 PoB 가 다른 세트로 쟀다 — 후보(무기 칸)까지 그 세트로 맞춰 다시 잰다. 화면은 weaponSet 을 보고 알린다
+      return guide(code, usedSet);
+    }
     Poe2DataService.TreeIndex tree = data.treeIndex();
     List<Poe2.GuideSlot> slots = new ArrayList<>();
     for (tools.jackson.databind.JsonNode s : g.path("slots")) {
@@ -1142,19 +1147,15 @@ public class Poe2BuildService {
       for (String key : STAT_KEYS) {
         Double c = r.values().get(key);
         Double s = saved.get(key);
-        Double c1 = r1 == null || r1.error() != null ? null : r1.values().get(key);
-        Double c2 = r2 == null || r2.error() != null ? null : r2.values().get(key);
+        Double c1 = setUsable(r1, 1) ? r1.values().get(key) : null;
+        Double c2 = setUsable(r2, 2) ? r2.values().get(key) : null;
         if (c != null || s != null) {
           rows.add(new Poe2.BuildRecalcRow(key, s, c, split ? c1 : null, split ? c2 : null));
         }
       }
     }
-    Integer mainSet = null;
-    if (split && r1 != null && r2 != null && r1.error() == null && r2.error() == null) {
-      double d1 = dpsOf(r1.values());
-      double d2 = dpsOf(r2.values());
-      mainSet = d1 == d2 ? savedSet : d2 > d1 ? 2 : 1;
-    }
+    Integer mainSet =
+        split && r1.error() == null && r2.error() == null ? mainSet(r1, r2, savedSet) : null;
     Double unapplied = r.values().get("UnappliedSupportCount");
     Double mainWarn = r.values().get("MainSkillCostWarning");
     Double warnCount = r.values().get("CostWarningCount");
@@ -1207,13 +1208,24 @@ public class Poe2BuildService {
             () -> engine.calc(Poe2WeaponSets.withSet(xml, 1)));
     Poe2PobEngineService.Result r2 = engine.calc(Poe2WeaponSets.withSet(xml, 2));
     Poe2PobEngineService.Result r1 = f1.join();
-    int saved = Poe2WeaponSets.saved(xml);
+    return mainSet(r1, r2, Poe2WeaponSets.saved(xml));
+  }
+
+  /** 두 세트 값에서 주 세트 고르기 — 한 세트로만 주 스킬을 쓰면 그 세트, 아니면 DPS 가 큰 쪽(같거나 실패하면 저장된 세트). */
+  static int mainSet(Poe2PobEngineService.Result r1, Poe2PobEngineService.Result r2, int savedSet) {
     if (r1.error() != null || r2.error() != null) {
-      return saved;
+      return savedSet;
+    }
+    if (setUsable(r1, 1) != setUsable(r2, 2)) {
+      return setUsable(r1, 1) ? 1 : 2;
     }
     double d1 = dpsOf(r1.values());
     double d2 = dpsOf(r2.values());
-    return d1 == d2 ? saved : d2 > d1 ? 2 : 1;
+    return d1 == d2 ? savedSet : d2 > d1 ? 2 : 1;
+  }
+
+  private static boolean setUsable(Poe2PobEngineService.Result r, int set) {
+    return r != null && r.error() == null && Poe2WeaponSets.measured(r.values(), set);
   }
 
   /** 엔진 값의 DPS — 전체 DPS(FullDPS)가 있으면 그것, 없으면 주 스킬(CombinedDPS). 자동 다듬기 measure 와 같은 규칙. */

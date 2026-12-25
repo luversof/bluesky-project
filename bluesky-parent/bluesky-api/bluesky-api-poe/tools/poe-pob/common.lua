@@ -215,6 +215,8 @@ local function collect()
 	local output = build.calcsTab.mainOutput or {}
 	local minionOut = minionOutput()
 	for _, key in ipairs(KEYS) do result[key] = stat(key, output, minionOut) end
+	-- PoE2: 실제로 잰 무기 세트 — 주 스킬을 켜진 세트에서 못 쓰면 PoB 가 말없이 다른 세트로 잰다
+	result.WeaponSet = build.calcsTab.mainEnv and build.calcsTab.mainEnv.weaponSet
 
 	-- 소환수 생존 — 주 스킬 소환수의 방어(PoB 가 calcs.defence + buildDefenceEstimations 로 소환수에게도 계산한다).
 	--   "Minion" 접두 키로 따로 싣는다(플레이어 값과 섞지 않는다). 발단(2026-09-29): 업그레이드 가이드가 수호자 빌드의

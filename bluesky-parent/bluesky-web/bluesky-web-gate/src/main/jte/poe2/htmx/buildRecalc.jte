@@ -42,7 +42,9 @@
 						<th class="text-right">${korean ? "차이" : "Diff"}</th>
 						@if(split)
 							@for(int ws = 1; ws <= 2; ws++)
-								<th class="text-right" data-recalc-set="${ws}">${korean ? "세트 " + ws : "Set " + ws}@if(recalc.mainSet() != null && recalc.mainSet() == ws)<div><span class="badge badge-primary badge-xs">${korean ? "주 세트" : "main"}</span></div>@endif</th>
+								<th class="text-right" data-recalc-set="${ws}">${korean ? "세트 " + ws : "Set " + ws}@if(recalc.mainSet() != null && recalc.mainSet() == ws)<div><span class="badge badge-primary badge-xs">${korean ? "주 세트" : "main"}</span></div>@endif
+									!{ int col = ws; }
+									@if(recalc.rows().stream().allMatch(x -> (col == 1 ? x.set1() : x.set2()) == null))<div class="text-2xs font-normal text-base-content/60" data-set-unusable>${korean ? "주 스킬 못 씀" : "skill unusable"}</div>@endif</th>
 							@endfor
 						@endif
 					</tr>

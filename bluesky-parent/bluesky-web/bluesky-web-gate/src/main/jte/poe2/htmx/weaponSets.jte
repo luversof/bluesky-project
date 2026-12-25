@@ -77,10 +77,14 @@
 						}
 						<tr class="${main ? "font-semibold" : ""}" data-weapon-set="${s.set()}">
 							<td class="whitespace-nowrap">${ko ? "세트 " + s.set() : "Set " + s.set()}@if(main) <span class="badge badge-primary badge-xs">${ko ? "주 세트" : "main"}</span>@endif</td>
-							<td class="text-right font-mono">${fmt.apply(bd)} → ${fmt.apply(ad)}</td>
-							<td class="text-right font-mono">${chg.apply(bd, ad)}</td>
-							<td class="text-right font-mono">${fmt.apply(be)} → ${fmt.apply(ae)}</td>
-							<td class="text-right font-mono">${chg.apply(be, ae)}</td>
+							@if(s.before() == null && s.after() == null)
+								<td colspan="4" class="text-base-content/60" data-set-unusable>${ko ? "이 세트 무기로는 주 스킬을 쓸 수 없습니다" : "The main skill can't be used with this set's weapon"}</td>
+							@else
+								<td class="text-right font-mono">${fmt.apply(bd)} → ${fmt.apply(ad)}</td>
+								<td class="text-right font-mono">${chg.apply(bd, ad)}</td>
+								<td class="text-right font-mono">${fmt.apply(be)} → ${fmt.apply(ae)}</td>
+								<td class="text-right font-mono">${chg.apply(be, ae)}</td>
+							@endif
 							@if(hasRoles)
 								!{ Poe2.SetRoleView role = roles.stream().filter(x -> s.set() != null && x.set() == s.set().intValue()).findFirst().orElse(null); }
 								@if(role == null)

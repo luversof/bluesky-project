@@ -7,6 +7,7 @@
 @param String error = null
 <%-- 무기 세트별 가이드(10-01) — 주 세트(DPS 큰 쪽). 다른 세트로 바꿔 볼 때도 표시를 유지하려고 게이트가 넘긴다. --%>
 @param Integer mainSet = null
+@param Integer requestedSet = null
 <%-- 거래소 주소 경로의 리그(10-08 C172) --%>
 @param String tradeLeague = null
 
@@ -64,6 +65,9 @@
 				@endfor
 				<span class="text-base-content/60">${korean ? "— 세트마다 패시브·무기가 달라 그 세트를 켠 채 계산했습니다" : "— computed with that set active (passives and weapons differ per set)"}</span>
 			</div>
+			@if(requestedSet != null && !requestedSet.equals(guide.weaponSet()))
+				<div class="text-xs text-warning" data-guide-set-unusable>${korean ? "세트 " + requestedSet + " 무기로는 주 스킬을 쓸 수 없어 세트 " + guide.weaponSet() + "(으)로 계산했습니다." : "The main skill can't be used with set " + requestedSet + ", so set " + guide.weaponSet() + " was used."}</div>
+			@endif
 		@endif
 		<%-- 증감의 기준 — DPS 는 PoB 주 스킬 하나의 값이다. 주 스킬이 보조용(의식·오라 등)이면 DPS 추천이 그 스킬 기준이 되므로 밝힌다(09-30 실빌드 리치: 78 DPS) --%>
 		@if(guide.base() != null)

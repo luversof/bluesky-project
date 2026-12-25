@@ -1332,6 +1332,9 @@ public class Poe2RefineService {
       return null;
     }
     Map<String, Double> v = r.values();
+    if (Poe2WeaponSets.uses(xml) && !Poe2WeaponSets.measured(v, Poe2WeaponSets.saved(xml))) {
+      return null; // 켠 세트로는 주 스킬을 못 쓴다 — 다른 세트로 잰 값을 이 세트 값으로 견주지 않는다
+    }
     long cost = Math.round(v.getOrDefault("MainSkillCostWarningMask", 0d));
     long attr =
         (v.getOrDefault("ReqStr", 0d) > v.getOrDefault("Str", 0d) ? 1L : 0L)

@@ -678,6 +678,7 @@ public class Poe2HtmxController {
       Poe2.BuildGuide guide =
           set == null ? engine.guideBuild(code.trim()) : engine.guideBuild(code.trim(), set);
       model.addAttribute("guide", guide);
+      model.addAttribute("requestedSet", set);
       model.addAttribute("mainSet", guide.mainSet() != null ? guide.mainSet() : main);
     } catch (io.github.luversof.boot.exception.BlueskyException e) {
       if (e.getStatus() >= 500) {

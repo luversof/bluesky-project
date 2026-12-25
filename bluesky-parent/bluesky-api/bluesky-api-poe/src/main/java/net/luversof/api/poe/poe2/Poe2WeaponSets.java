@@ -45,6 +45,12 @@ final class Poe2WeaponSets {
     return false;
   }
 
+  /** 켠 세트로 실제로 쟀는가 — 주 스킬을 그 세트 무기로 못 쓰면 PoB 가 말없이 다른 세트로 잰다. 그 값은 이 세트의 값이 아니다. */
+  static boolean measured(java.util.Map<String, Double> values, int set) {
+    Double used = values.get("WeaponSet");
+    return used == null || used.intValue() == set;
+  }
+
   /** 저장된 빌드에서 켜져 있던 세트(1 또는 2). */
   static int saved(String xml) {
     return SAVED_SECOND.matcher(xml).find() ? 2 : 1;

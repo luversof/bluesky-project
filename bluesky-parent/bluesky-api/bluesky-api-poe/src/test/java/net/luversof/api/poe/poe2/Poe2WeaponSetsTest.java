@@ -27,6 +27,20 @@ class Poe2WeaponSetsTest {
     assertThat(Poe2WeaponSets.withSet(OLD, 1)).contains("<Slot name=\"Weapon 1 Swap\"");
   }
 
+  /** 세트 1 무기로 주 스킬을 못 쓰면 PoB 가 세트 2 로 재고, 두 세트 값이 똑같이 나온다 — 세트 1 을 주 세트로 고르면 안 된다. */
+  @Test
+  void theSetThatCanUseTheSkillIsTheMainSet() {
+    var onSet2 =
+        new Poe2PobEngineService.Result(
+            java.util.Map.of("CombinedDPS", 100d, "WeaponSet", 2d), null, 0L, null);
+    assertThat(Poe2WeaponSets.measured(onSet2.values(), 1)).isFalse();
+    assertThat(Poe2BuildService.mainSet(onSet2, onSet2, 1)).isEqualTo(2);
+    var onSet1 =
+        new Poe2PobEngineService.Result(
+            java.util.Map.of("CombinedDPS", 100d, "WeaponSet", 1d), null, 0L, null);
+    assertThat(Poe2BuildService.mainSet(onSet1, onSet2, 1)).isEqualTo(1);
+  }
+
   /** 활성 세트 속성이 아예 없는 빌드도 바뀐다(예전엔 조용히 그대로였다). */
   @Test
   void missingAttributeIsAdded() {

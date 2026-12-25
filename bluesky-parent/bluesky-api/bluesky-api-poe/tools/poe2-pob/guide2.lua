@@ -609,6 +609,7 @@ local ok, err = pcall(function()
 	local zero = mine(0)
 	-- 가이드의 DPS 가 어느 스킬 기준인지 — 주 스킬이 보조용(예: 의식·오라)이면 DPS 추천은 그 스킬 기준이라 화면에 밝힌다(09-30 실빌드 리치: 78 DPS)
 	local ae = mainSkill and mainSkill.activeEffect
+	base.set = activeSet
 	base.skill = ae and ae.grantedEffect and ae.grantedEffect.name or nil
 	print("@@POB_GUIDE@@" .. dkjson.encode({
 		shard = shard,
