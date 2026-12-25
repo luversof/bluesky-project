@@ -276,7 +276,7 @@
 				Long myMoveSpeed = null;
 				for (var st : (result.stats() == null ? java.util.List.<net.luversof.web.gate.poe.dto.PoeBuild.PlayerStat>of() : result.stats())) {
 					if ("effectivemovementspeedmod".equals(st.key())) {
-						try { myMoveSpeed = Math.round(Double.parseDouble(st.value().replace(",", "")) * 100); } catch (Exception ignore) { /* 표시 생략 */ }
+						try { myMoveSpeed = Math.round(Double.parseDouble(st.value().replace(",", "")) * 100) - 100; } catch (Exception ignore) { /* 표시 생략 */ }
 					}
 				}
 				Integer myBlock = defInt.apply("blockchance");
@@ -361,8 +361,8 @@
 				addCmp.accept(cmpR, new Object[] {ko ? "힘" : "Str", (long) ninjaBenchmark.str(), statInt.apply("str") == null ? null : Long.valueOf(statInt.apply("str")), false});
 				addCmp.accept(cmpR, new Object[] {ko ? "민첩" : "Dex", (long) ninjaBenchmark.dex(), statInt.apply("dex") == null ? null : Long.valueOf(statInt.apply("dex")), false});
 				addCmp.accept(cmpR, new Object[] {ko ? "지능" : "Int", (long) ninjaBenchmark.intel(), statInt.apply("int") == null ? null : Long.valueOf(statInt.apply("int")), false});
-				addCmp.accept(cmpR, new Object[] {ko ? "이동 속도" : "Move speed", (long) ninjaBenchmark.movementSpeed(), myMoveSpeed, true});
-				// 단위 확정(같은 캐릭터 대조): ninja movementSpeed 277 ↔ 우리 EffectiveMovementSpeedMod 2.8
+				addCmp.accept(cmpR, new Object[] {ko ? "이동 속도" : "Move speed", (long) ninjaBenchmark.movementSpeed() - 100, myMoveSpeed, true});
+				// 단위 확정(같은 캐릭터 대조): ninja movementSpeed 277 ↔ 우리 EffectiveMovementSpeedMod 2.8. 아래 능력치 칸처럼 기본 100 을 뺀 증가분으로 보인다
 				//   → **ninja = 배수 × 100**. statInt 로 읽으면 "1.3" 이 1 로 잘려 "194% / 1% / −193p" 가 나왔었다.
 				//   소수 파싱 후 ×100 으로 맞춘다(표시는 소수 1자리 반올림이라 ±1% 오차).
 				addCmp.accept(cmpR, new Object[] {ko ? "아이템 희귀도" : "Item rarity", (long) ninjaBenchmark.itemRarity(), toLong.apply(statInt.apply("lootrarity")), true});
@@ -942,6 +942,8 @@
 				<style>
 					.poe-doll-slot{position:absolute;display:flex;align-items:center;justify-content:center;padding:.4%;border-radius:.2rem;text-decoration:none;overflow:hidden}
 					.poe-doll-frame{position:absolute;border:1px solid rgba(200,170,110,.35);border-radius:.2rem;background:rgba(0,0,0,.35)}
+					<%-- 배경 그림이 없으면(오류 처리가 display:none) 그림 위쪽 장식 자리가 빈칸으로 남는다 — 그만큼 당긴다 --%>
+					.poe-doll:has(> img[style*="none"]){margin-top:-14%}
 					.poe-doll-slot:hover{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 					.poe-doll-slot img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.75))}
 				</style>
@@ -989,7 +991,7 @@
 						@endif
 					@endfor
 				</div>
-				<div class="flex flex-col gap-1">
+				<div class="flex flex-col gap-2.5">
 					@for(PoeOptimizeResult.ItemPick item : result.items())
 						!{
 							// 로케일별 모드 라인 — 결과 페이지가 유일한 ko 전용 표면이었던 갭 해소(EN 은 modLinesEn, 없으면 ko 폴백)
