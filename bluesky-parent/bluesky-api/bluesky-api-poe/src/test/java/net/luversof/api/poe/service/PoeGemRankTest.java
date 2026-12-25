@@ -21,6 +21,7 @@ class PoeGemRankTest {
   }
 
   private static PoeGemRank rank(String weapon) {
-    return new PoeGemRank("slug", "Gem", "젬", "green", List.of(), weapon, 1, 1, 1, null);
+    return new PoeGemRank(
+        "slug", "Gem", "젬", "green", List.of(), weapon, 1, 1, 1, null, "Second Slam", "2차 강타");
   }
 }

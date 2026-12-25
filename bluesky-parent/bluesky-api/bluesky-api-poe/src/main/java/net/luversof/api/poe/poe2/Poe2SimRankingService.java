@@ -38,7 +38,7 @@ public class Poe2SimRankingService {
 
   private static final Logger logger = LoggerFactory.getLogger(Poe2SimRankingService.class);
   private static final int LOG_LIMIT = 200;
-  private static final int PARALLELISM = 4;
+  private static final int PARALLELISM = Poe2PobEngineService.WORKERS;
 
   /**
    * 무기 요구 → 기준 무기 베이스(각 종류 최상위 드롭 레벨). 요구가 없으면(주문·소환수 등) 무기 없이. 여러 종류를 쓸 수 있는 젬은 <b>적힌 순서의 첫
@@ -191,6 +191,7 @@ public class Poe2SimRankingService {
               try {
                 runBatch();
               } finally {
+                engine.releaseWorkers();
                 refine.unlock();
                 running.set(false);
               }
@@ -263,7 +264,8 @@ public class Poe2SimRankingService {
   private PoeGemRank evaluate(Poe2.Gem gem) {
     try {
       String weapon = weaponFor(gem.weaponRequirements());
-      Poe2PobEngineService.Result r = engine.calc(templateXml(gem, weapon, data.treeVersion()));
+      Poe2PobEngineService.Result r =
+          engine.calcTemplate(templateXml(gem, weapon, data.treeVersion()));
       if (r.error() != null) {
         log("실패 " + gem.name() + ": " + r.error());
         return null;
@@ -279,7 +281,9 @@ public class Poe2SimRankingService {
           v.getOrDefault("CombinedDPS", 0d),
           v.getOrDefault("AverageDamage", 0d),
           v.getOrDefault("Speed", 0d),
-          null);
+          null,
+          r.part(),
+          partKo(gem, r.part()));
     } catch (RuntimeException e) {
       log("실패 " + gem.name() + ": " + e.getMessage());
       return null;
@@ -318,6 +322,38 @@ public class Poe2SimRankingService {
     return BASES.get("One Hand Mace");
   }
 
+  /** PoB 가 돌려준 부분 이름의 한국어 — 젬 데이터의 스탯 묶음 · 딸린 스킬 이름에서 찾는다. 없으면 null(화면은 영문 그대로). */
+  static String partKo(Poe2.Gem gem, String part) {
+    if (part == null) {
+      return null;
+    }
+    Map<String, String> names = new java.util.HashMap<>();
+    names.put(gem.statSetLabel(), gem.statSetLabelKo());
+    for (Poe2.GrantedSkill g :
+        gem.grantedSkills() == null ? List.<Poe2.GrantedSkill>of() : gem.grantedSkills()) {
+      names.put(g.label(), g.labelKo());
+      names.put(g.name(), g.nameKo());
+    }
+    for (Poe2.GemLevel level : gem.levels() == null ? List.<Poe2.GemLevel>of() : gem.levels()) {
+      putLabels(names, level.statSets());
+      for (Poe2.GrantedSkillLevel g :
+          level.grantedSkills() == null
+              ? List.<Poe2.GrantedSkillLevel>of()
+              : level.grantedSkills()) {
+        if (g != null) {
+          putLabels(names, g.statSets());
+        }
+      }
+    }
+    return names.get(part);
+  }
+
+  private static void putLabels(Map<String, String> names, List<Poe2.GemStatSet> sets) {
+    for (Poe2.GemStatSet s : sets == null ? List.<Poe2.GemStatSet>of() : sets) {
+      names.put(s.label(), s.labelKo());
+    }
+  }
+
   /** 쌍수로만 쓸 수 있는 젬인가 — 한 자루로 되는 종류가 함께 적혀 있으면 아니다. */
   static boolean dualWield(String req) {
     return req != null
@@ -325,7 +361,10 @@ public class Poe2SimRankingService {
         && java.util.Arrays.stream(req.split(",\\s*")).noneMatch(BASES::containsKey);
   }
 
-  /** 기준 캐릭터 XML — tools 시제품(scratchpad rank2-proto)으로 무기 부가 피해·젬 레벨이 실제 반영되는 것을 확인한 형식. */
+  /**
+   * 기준 캐릭터 XML — tools 시제품(scratchpad rank2-proto)으로 무기 부가 피해·젬 레벨이 실제 반영되는 것을 확인한 형식. {@code
+   * bestPart} = 첫 부분이 피해를 안 주는 스킬은 가장 센 부분을 잰다(common.lua pickBestPart).
+   */
   static String templateXml(Poe2.Gem gem, String weapon, String treeVersion) {
     StringBuilder items = new StringBuilder();
     StringBuilder slots = new StringBuilder();
@@ -356,7 +395,7 @@ public class Poe2SimRankingService {
       }
     }
     return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PathOfBuilding2>\n"
-        + "<Build level=\"90\" targetVersion=\"0_1\" className=\"Warrior\" ascendClassName=\"None\""
+        + "<Build bestPart=\"true\" level=\"90\" targetVersion=\"0_1\" className=\"Warrior\" ascendClassName=\"None\""
         + " mainSocketGroup=\"1\" characterLevelAutoMode=\"false\"/>\n"
         + "<Skills activeSkillSet=\"1\" defaultGemQuality=\"0\" defaultGemLevel=\"normalMaximum\">"
         + "<SkillSet id=\"1\"><Skill mainActiveSkillCalcs=\"1\" includeInFullDPS=\"false\" label=\"\""

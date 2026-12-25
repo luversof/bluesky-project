@@ -146,7 +146,10 @@ public final class Poe2 {
       String skillKo,
       // 스킬에 쥐여 준 표준 무기(없으면 null)
       String weapon,
-      String weaponKo) {}
+      String weaponKo,
+      // 첫 부분이 피해를 안 줘 대신 잰 부분. 없으면 null
+      String part,
+      String partKo) {}
 
   // ─────────────────────────── 베이스 아이템 ───────────────────────────
 

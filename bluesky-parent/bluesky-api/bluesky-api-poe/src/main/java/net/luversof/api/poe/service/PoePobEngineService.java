@@ -1,9 +1,7 @@
 package net.luversof.api.poe.service;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,11 +10,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.Executors;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -42,12 +35,6 @@ public class PoePobEngineService {
 
   private static final String RESULT_MARKER = "@@POB_RESULT@@";
   private static final String ERROR_MARKER = "@@POB_ERROR@@";
-
-  /**
-   * 워커가 자신의 Lua 상태를 더 믿을 수 없다고 판단해 스스로 종료할 때 보내는 표식. 빌드 문제가 아니므로 새 워커로 재시도한다(실측: 같은 XML 이 새 워커에선
-   * 성공, 여러 빌드를 실은 워커에선 스펙 임포트가 조용히 실패해 클래스가 사이온으로 떨어졌다).
-   */
-  private static final String FATAL_MARKER = "@@POB_FATAL@@";
 
   private static final int CACHE_SIZE = 64;
 
@@ -110,21 +97,15 @@ public class PoePobEngineService {
 
   public record EngineResult(List<PoeBuild.PlayerStat> stats, long durationMs) {}
 
-  private static final String READY_MARKER = "@@POB_READY@@";
-  private static final String REQUEST_END = "@@END@@";
-
   private final Path sourceDir;
   private final Path masterSourceDir;
   private final Path runnerScript;
-  private final Path workerScript;
 
   /** 파티원(루미너리 용병) 빌드의 버프를 PoB 파티 탭 형식으로 내보내는 스크립트 — {@link #exportPartyBuffs}. */
   private final Path partyExportScript;
 
   private final String luajitPath;
   private final int poolSize;
-  private final long evalTimeoutMs;
-  private final int workerRecycleAfter;
 
   /**
    * 프로세스-per-eval 경로의 시간 예산. 상주 워커와 달리 매번 PoB 데이터를 다시 올리고(무궁무진 주얼 LUT 51MB 포함) 계산하므로 같은 120초를 쓰면
@@ -140,20 +121,10 @@ public class PoePobEngineService {
         }
       };
 
-  // 상주 워커 풀 — HeadlessWrapper 를 한 번만 로드해두고 재사용(프로세스/데이터 로드 반복 제거로 크게 빨라짐)
-  private final BlockingQueue<Worker> idleWorkers = new LinkedBlockingQueue<>();
-  private final AtomicInteger workerCount = new AtomicInteger();
+  private final PobWorkerPool workers;
 
-  /** 워커 풀 세대 — {@link #reset()} 로 증가. 이전 세대 워커는 반납 시 폐기된다. */
+  /** 데이터 갱신 횟수 — 계산 도중 갱신이 지나간 결과를 캐시하지 않으려고 센다. */
   private final AtomicInteger generation = new AtomicInteger();
-
-  private final ScheduledExecutorService watchdog =
-      Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "pob-worker-watchdog");
-        t.setDaemon(true);
-        return t;
-      });
-  private volatile boolean shuttingDown;
 
   public PoePobEngineService(
       @Value("${poe.pob.src-dir:${user.home}/.poe-gamedata/poe1/work/pob-src}") String sourceDir,
@@ -168,14 +139,20 @@ public class PoePobEngineService {
     this.sourceDir = Path.of(sourceDir);
     this.masterSourceDir = Path.of(dataDir, "work", "pob-src");
     this.runnerScript = Path.of(runnerScript).toAbsolutePath();
-    this.workerScript = Path.of(workerScript).toAbsolutePath();
     // calc.lua 옆의 party-export.lua — 러너 경로를 바꾸면 함께 따라간다
     this.partyExportScript = this.runnerScript.resolveSibling("party-export.lua");
     this.poolSize = autoPoolSize(poolSize);
-    this.evalTimeoutMs = evalTimeoutMs;
-    this.workerRecycleAfter = workerRecycleAfter;
     this.onceTimeoutMs = onceTimeoutMs;
     this.luajitPath = resolveLuajit(luajitPath);
+    this.workers =
+        new PobWorkerPool(
+            "poe1",
+            this.luajitPath,
+            Path.of(workerScript).toAbsolutePath(),
+            this.sourceDir.resolve("src"),
+            this.poolSize,
+            evalTimeoutMs,
+            workerRecycleAfter);
   }
 
   /**
@@ -241,11 +218,8 @@ public class PoePobEngineService {
     return poolSize;
   }
 
-  private boolean useWorkerPool() {
-    return Files.exists(workerScript);
-  }
-
-  private String resolveLuajit(String configured) {
+  /** 설정값 → winget 설치 위치 → PATH 순서로 luajit 을 찾는다(PoE2 엔진 공용). */
+  public static String resolveLuajit(String configured) {
     if (configured != null && !configured.isBlank()) {
       return configured;
     }
@@ -332,57 +306,28 @@ public class PoePobEngineService {
 
   /** 워커 풀 우선(빠름), 없으면 프로세스-per-eval 폴백. 워커 장애 시 한 번 재시도. */
   private Map<String, Double> runRaw(String buildXml) {
-    if (!useWorkerPool()) {
-      return runRawOnce(buildXml);
-    }
-    IllegalStateException last = null;
-    // 3회 — 오염된 워커를 버리고 새 워커로 다시 붙는 경로라, 2회면 재시도가 또 다른 오염 워커를 잡아 실패한다(실측 4건).
-    for (int attempt = 0; attempt < 3; attempt++) {
-      Worker worker = acquireWorker();
-      if (worker == null) {
-        // 워커를 만들 수 없으면 폴백
-        return runRawOnce(buildXml);
-      }
-      try {
-        Map<String, Double> values = worker.eval(buildXml);
-        // 정상 처리 → 반납(누적 사용 많으면 재활용해 Lua 메모리 증가 방지)
-        if (worker.uses.incrementAndGet() >= workerRecycleAfter) {
-          worker.kill();
-        } else {
-          release(worker);
-        }
-        return values;
-      } catch (BuildError e) {
-        // 빌드만 잘못됨 — 워커는 정상이라 반납, 예외는 상위로(최적화기가 -1 처리)
-        release(worker);
-        // ⚠ 환경이 깨져도 **여기로** 나오는 경우가 있다. TreeData/<버전> 이 없으면 PoB 로더가 뜨지 못해
-        //    `calc.lua:69: attempt to call global 'loadBuildFromXML' (a nil value)` 같은 빌드 오류로 보인다
-        //    (2026-08-12 재현). 그 문구만으로는 원인을 절대 알 수 없으므로 환경 점검을 함께 붙인다.
-        //    점검은 캐시되어 평가마다 파일시스템을 두드리지 않는다.
-        String buildDiag = environmentDiagnosis(buildXml);
-        throw new IllegalStateException(
-            "PoB 엔진 오류: "
-                + e.getMessage()
-                + (buildDiag.isEmpty() ? "" : " · " + buildDiag)
-                + luaSyntaxHint(e.getMessage()));
-      } catch (WorkerFailure e) {
-        worker.kill(); // 죽은 워커는 버리고 재시도
-        last = new IllegalStateException("PoB 워커 실패: " + e.getMessage(), e);
-      }
-    }
-    if (last != null) {
+    try {
+      String json = workers.eval(buildXml);
+      // 워커를 만들 수 없으면 폴백
+      return json == null ? runRawOnce(buildXml) : parseValues(json);
+    } catch (PobWorkerPool.BuildError e) {
+      // 빌드만 잘못됨 — 예외는 상위로(최적화기가 -1 처리)
+      // ⚠ 환경이 깨져도 **여기로** 나오는 경우가 있다. TreeData/<버전> 이 없으면 PoB 로더가 뜨지 못해
+      //    `attempt to call global 'loadBuildFromXML' (a nil value)` 같은 빌드 오류로 보인다
+      //    (2026-08-12 재현). 그 문구만으로는 원인을 절대 알 수 없으므로 환경 점검을 함께 붙인다.
+      //    점검은 캐시되어 평가마다 파일시스템을 두드리지 않는다.
+      String buildDiag = environmentDiagnosis(buildXml);
+      throw new IllegalStateException(
+          "PoB 엔진 오류: "
+              + e.getMessage()
+              + (buildDiag.isEmpty() ? "" : " · " + buildDiag)
+              + luaSyntaxHint(e.getMessage()));
+    } catch (IllegalStateException e) {
       // 재시도까지 소진된 실패는 대개 **환경**(엔진 소스/타임리스 .bin/트리 버전) 문제다.
       // 증상만 던지면 다른 PC 에서 원인 추적에 시간을 쓰게 되므로 여기서 스스로 점검해 붙인다.
       String diag = environmentDiagnosis(buildXml);
-      if (!diag.isEmpty()) {
-        return throwWith(last, diag);
-      }
+      throw diag.isEmpty() ? e : new IllegalStateException(e.getMessage() + " · " + diag, e);
     }
-    throw last != null ? last : new IllegalStateException("PoB 워커 평가 실패");
-  }
-
-  private static Map<String, Double> throwWith(IllegalStateException base, String diag) {
-    throw new IllegalStateException(base.getMessage() + " · " + diag, base);
   }
 
   /** 추출 파이프라인(timeless-bin.mjs)이 .bin 으로 푸는 주얼 — 이 목록 밖의 압축 파일은 검사 대상이 아니다. */
@@ -623,102 +568,6 @@ public class PoePobEngineService {
     }
   }
 
-  // ── 상주 워커 풀 ─────────────────────────────────────────
-
-  /** 빌드 자체가 잘못됨(워커는 정상) — 최적화기는 이걸 -1 로 처리해 자연 탈락 */
-  private static final class BuildError extends Exception {
-    BuildError(String message) {
-      super(message);
-    }
-  }
-
-  /** 워커 프로세스가 죽음/멈춤(재시도 대상) */
-  private static final class WorkerFailure extends Exception {
-    WorkerFailure(String message) {
-      super(message);
-    }
-
-    WorkerFailure(String message, Throwable cause) {
-      super(message, cause);
-    }
-  }
-
-  private final class Worker {
-    final Process process;
-    final BufferedWriter stdin;
-    final BufferedReader stdout;
-    final AtomicInteger uses = new AtomicInteger();
-
-    /** 생성 시점의 풀 세대 — 데이터 갱신으로 세대가 바뀌면 반납 시 폐기한다. */
-    final int gen = generation.get();
-
-    volatile boolean timedOut;
-
-    Worker(Process process, BufferedWriter stdin, BufferedReader stdout) {
-      this.process = process;
-      this.stdin = stdin;
-      this.stdout = stdout;
-    }
-
-    Map<String, Double> eval(String buildXml) throws BuildError, WorkerFailure {
-      timedOut = false;
-      ScheduledFuture<?> killTask =
-          watchdog.schedule(
-              () -> {
-                timedOut = true;
-                process.destroyForcibly();
-              },
-              evalTimeoutMs,
-              TimeUnit.MILLISECONDS);
-      try {
-        stdin.write(buildXml);
-        stdin.write("\n");
-        stdin.write(REQUEST_END);
-        stdin.write("\n");
-        stdin.flush();
-        String line;
-        while ((line = stdout.readLine()) != null) {
-          if (line.startsWith(RESULT_MARKER)) {
-            return parseValues(line.substring(RESULT_MARKER.length()));
-          }
-          if (line.startsWith(ERROR_MARKER)) {
-            throw new BuildError(line.substring(ERROR_MARKER.length()));
-          }
-          if (line.startsWith(FATAL_MARKER)) {
-            // 워커가 스스로 종료를 택한 상태 — 빌드가 아니라 워커가 망가진 것이라 새 워커로 재시도한다
-            throw new WorkerFailure(line.substring(FATAL_MARKER.length()));
-          }
-          logger.debug("PoB worker: {}", line);
-        }
-        throw new WorkerFailure(timedOut ? "시간 초과" : "스트림 종료(EOF)");
-      } catch (BuildError | WorkerFailure e) {
-        throw e;
-      } catch (Exception e) {
-        throw new WorkerFailure("IO 오류: " + e.getMessage(), e);
-      } finally {
-        killTask.cancel(false);
-      }
-    }
-
-    void kill() {
-      workerCount.decrementAndGet();
-      try {
-        process.destroyForcibly();
-      } catch (Exception ignored) {
-        // 무시
-      }
-    }
-  }
-
-  /** 워커 반납 — 데이터 갱신으로 세대가 바뀐 워커는 낡은 게임 데이터를 물고 있으므로 폐기한다. */
-  private void release(Worker worker) {
-    if (worker.gen != generation.get()) {
-      worker.kill();
-      return;
-    }
-    idleWorkers.offer(worker);
-  }
-
   /** 갱신이 새로 받은 PoB 소스를 계산에 쓰는 복사본에 맞춘다 — 바뀐 파일 수(같은 폴더를 쓰는 로컬은 0). */
   public int syncSource() throws java.io.IOException {
     return PobSourceMirror.sync(masterSourceDir, sourceDir);
@@ -733,92 +582,13 @@ public class PoePobEngineService {
     synchronized (this) {
       cache.clear();
     }
-    int killed = 0;
-    Worker worker;
-    while ((worker = idleWorkers.poll()) != null) {
-      worker.kill();
-      killed++;
-    }
+    int killed = workers.reset();
     logger.info("PoB 엔진 리셋 — 결과 캐시 비움, 유휴 워커 {}개 종료(다음 평가부터 새 워커)", killed);
-  }
-
-  /** 유휴 워커를 얻거나, 풀 미달이면 새로 만든다. 풀이 꽉 차면 반납될 때까지 대기. 실패하면 null. */
-  private Worker acquireWorker() {
-    Worker worker = idleWorkers.poll();
-    if (worker != null) {
-      return worker;
-    }
-    if (!shuttingDown && workerCount.get() < poolSize) {
-      synchronized (this) {
-        if (!shuttingDown && workerCount.get() < poolSize) {
-          Worker created = startWorker();
-          if (created != null) {
-            workerCount.incrementAndGet();
-            return created;
-          }
-        }
-      }
-    }
-    try {
-      return idleWorkers.poll(evalTimeoutMs, TimeUnit.MILLISECONDS);
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      return null;
-    }
-  }
-
-  private Worker startWorker() {
-    Process process = null;
-    try {
-      ProcessBuilder pb = new ProcessBuilder(luajitPath, workerScript.toString());
-      pb.directory(sourceDir.resolve("src").toFile());
-      pb.redirectErrorStream(true);
-      process = pb.start();
-      Process handle = process;
-      BufferedWriter in =
-          new BufferedWriter(
-              new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8));
-      BufferedReader out =
-          new BufferedReader(
-              new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8));
-      // HeadlessWrapper 로드 대기 (READY 마커) — 최대 60초, 그 뒤 강제 종료
-      ScheduledFuture<?> killTask =
-          watchdog.schedule(handle::destroyForcibly, 60, TimeUnit.SECONDS);
-      try {
-        String line;
-        while ((line = out.readLine()) != null) {
-          if (line.startsWith(READY_MARKER)) {
-            return new Worker(handle, in, out);
-          }
-          logger.debug("PoB worker(start): {}", line);
-        }
-      } finally {
-        killTask.cancel(false);
-      }
-      logger.warn("PoB 워커 기동 실패 (READY 없음)");
-      process.destroyForcibly();
-      return null;
-    } catch (Exception e) {
-      logger.warn("PoB 워커 기동 오류", e);
-      if (process != null) {
-        process.destroyForcibly();
-      }
-      return null;
-    }
   }
 
   @PreDestroy
   public void shutdownWorkers() {
-    shuttingDown = true;
-    watchdog.shutdownNow();
-    Worker worker;
-    while ((worker = idleWorkers.poll()) != null) {
-      try {
-        worker.process.destroyForcibly();
-      } catch (Exception ignored) {
-        // 무시
-      }
-    }
+    workers.close();
   }
 
   private Map<String, Double> parseValues(String json) {

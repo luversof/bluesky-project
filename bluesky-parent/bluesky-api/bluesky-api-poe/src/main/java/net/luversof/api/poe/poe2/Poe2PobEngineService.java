@@ -16,13 +16,16 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import jakarta.annotation.PreDestroy;
+import net.luversof.api.poe.service.PobWorkerPool;
+import net.luversof.api.poe.service.PoePobEngineService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * PoB-PoE2 헤드리스 계산 — PoE1 엔진과 같은 러너({@code tools/poe-pob/calc.lua})를 PoB-PoE2 소스({@code
  * ~/.poe-gamedata/poe2/work/pob2-src}, tools/poe2-extract/patch-pob2.mjs 가 받아 표준 LuaJIT 용으로 고친 것)에서
- * 돌린다. 한 번에 약 2초(차가운 기동) — 상주 워커 없이 요청마다 프로세스 하나. 동시에 둘까지.
+ * 돌린다. 한 번에 약 2초(차가운 기동) — 요청마다 프로세스 하나. 젬 랭킹 배치만 상주 워커를 쓴다({@link #calcTemplate}).
  *
  * <p>PoE1 PoePobEngineService 와 따로 둔 까닭: PoE1 은 최적화기용 상주 워커 풀·타임리스 .bin 등 PoE1 전용 장치가 얽혀 있고, PoE2 는
  * 빌드 요약의 재계산 한 가지뿐이다.
@@ -56,11 +59,20 @@ public class Poe2PobEngineService {
 
   private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
+  /** 랭킹 배치용 상주 워커 — 배치가 끝나면 {@link #releaseWorkers()} 로 메모리를 돌려준다. */
+  private final PobWorkerPool workers;
+
+  /** 상주 워커 수 = 랭킹 배치의 병렬 수. */
+  static final int WORKERS = 4;
+
   public Poe2PobEngineService(
       @Value("${poe2.pob.src-dir:${user.home}/.poe-gamedata/poe2/work/pob2-src}") String sourceDir,
       @Value("${poe2.pob.script:tools/poe-pob/calc.lua}") String script,
+      @Value("${poe.pob.worker:tools/poe-pob/worker.lua}") String workerScript,
       @Value("${poe2.pob.guide-script:tools/poe2-pob/guide2.lua}") String guideScript,
       @Value("${poe2.pob.apply-script:tools/poe2-pob/apply2.lua}") String applyScript,
+      @Value("${poe.pob.eval-timeout-ms:120000}") long evalTimeoutMs,
+      @Value("${poe.pob.worker-recycle-after:400}") int workerRecycleAfter,
       @Value("${poe.pob.luajit-path:}") String luajitPath,
       @Value("${poe2.data-dir:${user.home}/.poe-gamedata/poe2}") String dataDir) {
     this.sourceDir = Path.of(sourceDir);
@@ -68,24 +80,23 @@ public class Poe2PobEngineService {
     this.script = Path.of(script).toAbsolutePath();
     this.guideScript = Path.of(guideScript).toAbsolutePath();
     this.applyScript = Path.of(applyScript).toAbsolutePath();
-    Path winget =
-        Path.of(
-            System.getProperty("user.home"),
-            "AppData",
-            "Local",
-            "Programs",
-            "LuaJIT",
-            "bin",
-            "luajit.exe");
-    this.luajit =
-        luajitPath != null && !luajitPath.isBlank()
-            ? luajitPath
-            : Files.exists(winget) ? winget.toString() : "luajit";
+    this.luajit = PoePobEngineService.resolveLuajit(luajitPath);
+    this.workers =
+        new PobWorkerPool(
+            "poe2",
+            this.luajit,
+            Path.of(workerScript).toAbsolutePath(),
+            this.sourceDir.resolve("src"),
+            WORKERS,
+            evalTimeoutMs,
+            workerRecycleAfter);
   }
 
   /** 갱신이 새로 받은 PoB 소스를 계산에 쓰는 복사본에 맞춘다 — 바뀐 파일 수(같은 폴더를 쓰는 로컬은 0). */
   public int syncSource() throws java.io.IOException {
-    return net.luversof.api.poe.service.PobSourceMirror.sync(masterSourceDir, sourceDir);
+    int changed = net.luversof.api.poe.service.PobSourceMirror.sync(masterSourceDir, sourceDir);
+    workers.reset(); // 떠 있는 워커는 옛 데이터를 물고 있다
+    return changed;
   }
 
   /** 이 서버에서 계산할 수 있는가(PoB-PoE2 소스 + 러너). */
@@ -93,27 +104,59 @@ public class Poe2PobEngineService {
     return Files.isDirectory(sourceDir.resolve("src")) && Files.exists(script);
   }
 
-  /** 계산 결과 — values 는 PoB mainOutput 에서 추린 숫자(calc.lua 목록), 실패면 error. */
-  public record Result(Map<String, Double> values, String error, long elapsedMs) {}
+  /**
+   * 계산 결과 — values 는 PoB mainOutput 에서 추린 숫자(common.lua 목록), 실패면 error. part = 첫 부분이 피해를 안 줘 대신 잰
+   * 부분의 영문 이름({@code bestPart} 빌드만, 없으면 null).
+   */
+  public record Result(Map<String, Double> values, String error, long elapsedMs, String part) {}
 
   /** 빌드 XML → PoB 계산 스탯. 예외 대신 Result.error 로 사유를 돌려준다(요약 화면은 실패해도 나머지를 보여야 한다). */
   public Result calc(String buildXml) {
     Raw raw = run(script, RESULT, buildXml, List.of());
     if (raw.error() != null) {
-      return new Result(Map.of(), raw.error(), raw.elapsedMs());
+      return new Result(Map.of(), raw.error(), raw.elapsedMs(), null);
     }
+    Result result = parse(raw.payload(), raw.elapsedMs());
+    logger.info("PoE2 엔진 계산 {}ms · 스탯 {}개", raw.elapsedMs(), result.values().size());
+    return result;
+  }
+
+  /**
+   * 우리가 만든 기준 캐릭터를 상주 워커로 잰다 — 기동 시간이 없어 건당 0.2초. ⚠ 남의 빌드는 앞 빌드가 뒤 빌드 값에 번지므로 {@link #calc} 로 잰다
+   * (worker.lua 머리말).
+   */
+  public Result calcTemplate(String buildXml) {
+    long t0 = System.currentTimeMillis();
+    try {
+      String json = workers.eval(buildXml);
+      return json == null ? calc(buildXml) : parse(json, System.currentTimeMillis() - t0);
+    } catch (PobWorkerPool.BuildError | IllegalStateException e) {
+      return new Result(Map.of(), e.getMessage(), System.currentTimeMillis() - t0, null);
+    }
+  }
+
+  /** 배치가 끝났다 — 상주 워커를 내려 메모리를 돌려준다. */
+  public void releaseWorkers() {
+    workers.reset();
+  }
+
+  @PreDestroy
+  void shutdownWorkers() {
+    workers.close();
+  }
+
+  private Result parse(String payload, long elapsedMs) {
     try {
       Map<String, Double> values = new LinkedHashMap<>();
-      JsonNode node = jsonMapper.readTree(raw.payload());
+      JsonNode node = jsonMapper.readTree(payload);
       for (Map.Entry<String, JsonNode> e : node.properties()) {
         if (e.getValue().isNumber()) {
           values.put(e.getKey(), e.getValue().asDouble());
         }
       }
-      logger.info("PoE2 엔진 계산 {}ms · 스탯 {}개", raw.elapsedMs(), values.size());
-      return new Result(values, null, raw.elapsedMs());
+      return new Result(values, null, elapsedMs, node.path("Part").asString(null));
     } catch (Exception e) {
-      return new Result(Map.of(), "engine-bad-json", raw.elapsedMs());
+      return new Result(Map.of(), "engine-bad-json", elapsedMs, null);
     }
   }
 

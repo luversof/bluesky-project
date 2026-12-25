@@ -16,4 +16,7 @@ public record PoeGemRank(
     double dps,
     double averageDamage,
     double speed,
-    String weaponKo) {}
+    String weaponKo,
+    // 첫 부분이 피해를 안 줘 대신 잰 부분(PoE2). 없으면 null
+    String part,
+    String partKo) {}

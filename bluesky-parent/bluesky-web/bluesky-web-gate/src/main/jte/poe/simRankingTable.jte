@@ -88,6 +88,7 @@
 								   hx-get="${gameBase}/htmx/gems/detail?slug=${rankEntry.slug()}"
 								   hx-target="#poePreview" hx-trigger="mouseenter delay:100ms" hx-swap="innerHTML">${PoeText.name(rankEntry.nameKo(), rankEntry.name())}</a>
 								@if(ko)<span class="block sm:inline text-xs text-base-content/60">${rankEntry.name()}</span>@endif
+								@if(rankEntry.part() != null)<span class="block text-xs text-base-content/60" data-rank-part>${MessageUtil.getMessage("poe.sim.ranking.part")}: ${PoeText.name(rankEntry.partKo(), rankEntry.part())}</span>@endif
 								</div>
 								</div>
 							</td>

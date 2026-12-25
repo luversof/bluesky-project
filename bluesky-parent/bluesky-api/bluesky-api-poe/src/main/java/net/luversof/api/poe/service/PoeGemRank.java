@@ -18,7 +18,10 @@ public record PoeGemRank(
     double dps,
     double averageDamage,
     double speed,
-    String weaponKo) {
+    String weaponKo,
+    // 첫 부분이 피해를 안 줘 대신 잰 부분(PoE2 구르기 강타 → 2차 강타). 없으면 null
+    String part,
+    String partKo) {
 
   /** 무기 베이스의 한글 이름을 채운 목록. baseKo 는 영문 이름 → 한글(없으면 null). */
   public static List<PoeGemRank> withWeaponKo(
@@ -37,7 +40,9 @@ public record PoeGemRank(
                     r.dps(),
                     r.averageDamage(),
                     r.speed(),
-                    baseKo.apply(r.weapon())))
+                    baseKo.apply(r.weapon()),
+                    r.part(),
+                    r.partKo()))
         .toList();
   }
 }

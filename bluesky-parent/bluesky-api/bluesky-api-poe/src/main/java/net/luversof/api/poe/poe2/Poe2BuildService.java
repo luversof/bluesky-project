@@ -809,7 +809,9 @@ public class Poe2BuildService {
           null,
           gem == null ? null : gem.nameKo(),
           weapon,
-          weaponKo);
+          weaponKo,
+          null,
+          null);
     }
     // 세트 전용 노드가 있으면 세트 I · II 를 켠 계산을 따로(병렬) — 엔진은 켜진 세트 하나로만 계산한다(Poe2WeaponSets 머리말, 10-02)
     boolean split =
@@ -839,7 +841,9 @@ public class Poe2BuildService {
         rows2,
         gem == null ? null : gem.nameKo(),
         weapon,
-        weaponKo);
+        weaponKo,
+        r.part(),
+        gem == null ? null : Poe2SimRankingService.partKo(gem, r.part()));
   }
 
   private static List<Poe2.TreeEvalRow> rowsOf(Poe2PobEngineService.Result r) {

@@ -16,7 +16,7 @@
 	<div class="text-xs text-warning px-1 py-2" data-tree-eval-error>${ko ? "엔진 계산 실패: " : "Engine failed: "}${eval.error()}</div>
 @elseif(eval != null)
 	<div class="text-2xs text-stone-400 px-1 pb-1" data-tree-eval-meta>
-		${ko ? "레벨 90 · 노드 " : "Level 90 · nodes "}${eval.nodes()}@if(eval.skill() != null) · ${PoeText.name(eval.skillKo(), eval.skill())}@endif · ${eval.elapsedMs()}ms
+		${ko ? "레벨 90 · 노드 " : "Level 90 · nodes "}${eval.nodes()}@if(eval.skill() != null) · ${PoeText.name(eval.skillKo(), eval.skill())}@if(eval.part() != null) (${PoeText.name(eval.partKo(), eval.part())})@endif@endif · ${eval.elapsedMs()}ms
 	</div>
 	@if(eval.weapon() != null)
 		<div class="text-2xs text-warning/80 px-1 pb-1" data-tree-eval-weapon>${MessageUtil.getMessage("poe.tree.eval.assumedweapon")}: ${PoeText.name(eval.weaponKo(), eval.weapon())}</div>
