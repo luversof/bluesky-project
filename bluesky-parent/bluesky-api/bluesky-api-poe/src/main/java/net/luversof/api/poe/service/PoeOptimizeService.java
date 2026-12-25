@@ -367,6 +367,8 @@ public class PoeOptimizeService {
   private final PoeModTranslateService poeModTranslateService;
 
   /** 아틀라스 패시브 이름(영문→한글) 원본 — 아틀라스 트리는 API 서비스로 안 올라와 파일에서 직접 읽는다. */
+  private final Path dataDir;
+
   private final Path atlasTreeFile;
 
   // 판테온 · 산적 이름 사전(tools/poe-extract parse-facet-names.mjs, 10-03 C59)
@@ -471,6 +473,7 @@ public class PoeOptimizeService {
     this.poeSpectreDataService = poeSpectreDataService;
     this.poeMercenaryService = poeMercenaryService;
     this.resultFile = Path.of(dataDir, "sim", "optimize-last.json");
+    this.dataDir = Path.of(dataDir);
     this.atlasTreeFile = Path.of(dataDir, "atlas-tree.json");
     this.facetNamesFile = Path.of(dataDir, "facet-names-ko.json");
     this.historyService = historyService;
@@ -753,6 +756,9 @@ public class PoeOptimizeService {
   /** 패싯 이름 사전(영문 → 한글) — 문신 + 트리 노드(핵심노드·주요 스킬·마스터리). 최초 1회만 만든다. */
   private volatile Map<String, String> facetNameKoCache;
 
+  /** 게임 아이템 분류 이름(영어 복수형 → 한국어) — 장비 · 무기 구성 차원용. 위 사전과 함께 채운다. */
+  private volatile Map<String, String> facetClassKo = Map.of();
+
   private Map<String, String> facetNameKoMap() {
     Map<String, String> cached = facetNameKoCache;
     if (cached != null) {
@@ -815,10 +821,20 @@ public class PoeOptimizeService {
     }
     // 아틀라스 패시브 패싯은 아틀라스 트리 노드 이름으로 온다(예: "Mounting Modifiers").
     // 이 트리는 게이트 화면 전용이라 API 서비스에 안 올라와 있어, 파일에서 이름만 뽑아 쓴다.
-    if (Files.exists(atlasTreeFile)) {
+    // 실빌드는 지난 시즌 것일 수 있어(노드가 이번 시즌에 사라짐) 보관한 지난 트리(trees/<버전>)도 본다.
+    List<Path> atlasFiles = new ArrayList<>(List.of(atlasTreeFile));
+    try (var versions = Files.newDirectoryStream(dataDir.resolve("trees"))) {
+      versions.forEach(v -> atlasFiles.add(v.resolve("atlas-tree.json")));
+    } catch (java.io.IOException e) {
+      // 보관한 트리가 없으면 지금 것만
+    }
+    for (Path file : atlasFiles) {
+      if (!Files.exists(file)) {
+        continue;
+      }
       try {
-        JsonNode atlas = JsonMapper.builder().build().readTree(Files.readString(atlasTreeFile));
-        for (JsonNode node : atlas.path("nodes")) {
+        for (JsonNode node :
+            JsonMapper.builder().build().readTree(Files.readString(file)).path("nodes")) {
           String en = node.path("name").asText(null);
           String ko = node.path("nameKo").asText(null);
           if (en != null && ko != null && !ko.isBlank()) {
@@ -826,9 +842,15 @@ public class PoeOptimizeService {
           }
         }
       } catch (Exception e) {
-        logger.warn("아틀라스 트리 이름 사전 로드 실패: {}", atlasTreeFile, e);
+        logger.warn("아틀라스 트리 이름 사전 로드 실패: {}", file, e);
       }
     }
+    // 영원한 주얼이 바꾸는 핵심노드("Supreme Ostentation") · 아이템이 주는 스킬("Unhinge")은 위 데이터에 없다 — 게임 표에서
+    PoeGameNames.forEach(dataDir, "AlternatePassiveSkills", "Name", map::putIfAbsent);
+    PoeGameNames.forEach(dataDir, "ActiveSkills", "DisplayedName", map::putIfAbsent);
+    Map<String, String> classes = new HashMap<>();
+    PoeGameNames.forEach(dataDir, "ItemClasses", "Name", classes::putIfAbsent);
+    facetClassKo = classes;
     // 판테온 신 · 산적(게임 PantheonPanelLayout · NPCs 테이블) — 다른 데이터엔 한글 원본이 없다(C59)
     if (Files.exists(facetNamesFile)) {
       try {
@@ -847,8 +869,8 @@ public class PoeOptimizeService {
   /**
    * 패싯 항목의 한국어 표기 — ① 이름 사전(문신·트리 노드) ② 문장형은 모드 번역 사전. 못 찾으면 null(영문 유지).
    *
-   * <p>판테온·산적·무기 구성·일반 장비("Rare Boots")는 우리 데이터에 한글 원본이 없어 영문으로 남는다 — 억지 번역보다 정직하다. (고유 아이템 · 전직/혈맹
-   * 노드는 데이터에 있어 10-03 C56 부터 한글.)
+   * <p>일반 장비("Rare Boots") · 무기 구성("Mace / Shield")은 게임 아이템 분류 이름을 이어 붙인다({@link
+   * PoeGameNames#equipmentKo}).
    */
   private String facetNameKo(String name) {
     if (name == null || name.isBlank()) {
@@ -887,6 +909,10 @@ public class PoeOptimizeService {
     String byName = facetNameKoMap().get(name);
     if (byName != null) {
       return byName;
+    }
+    String equipment = PoeGameNames.equipmentKo(name, facetClassKo);
+    if (equipment != null) {
+      return equipment;
     }
     String translated = poeModTranslateService.translate(name);
     return translated != null && !translated.equals(name) ? translated : null;

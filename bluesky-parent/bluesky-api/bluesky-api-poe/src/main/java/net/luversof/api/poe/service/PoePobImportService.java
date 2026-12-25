@@ -897,27 +897,7 @@ public class PoePobImportService {
     Map<String, String> m = skillNameKo;
     if (m == null) {
       Map<String, String> built = new java.util.HashMap<>();
-      try {
-        java.nio.file.Path enFile = dataDir.resolve("work/tables/English/ActiveSkills.json");
-        java.nio.file.Path koFile = dataDir.resolve("work/tables/Korean/ActiveSkills.json");
-        if (java.nio.file.Files.exists(enFile) && java.nio.file.Files.exists(koFile)) {
-          tools.jackson.databind.json.JsonMapper jm =
-              tools.jackson.databind.json.JsonMapper.builder().build();
-          Map<String, String> koById = new java.util.HashMap<>();
-          for (var r : jm.readTree(java.nio.file.Files.readString(koFile))) {
-            koById.put(r.path("Id").asString(""), r.path("DisplayedName").asString(""));
-          }
-          for (var r : jm.readTree(java.nio.file.Files.readString(enFile))) {
-            String n = r.path("DisplayedName").asString("");
-            String ko = koById.get(r.path("Id").asString(""));
-            if (!n.isBlank() && !n.contains("{") && ko != null && !ko.isBlank()) {
-              built.putIfAbsent(n, ko);
-            }
-          }
-        }
-      } catch (java.io.IOException | RuntimeException e) {
-        // 표가 없거나 깨졌으면 영어 그대로 — 빌드 읽기를 막지 않는다
-      }
+      PoeGameNames.forEach(dataDir, "ActiveSkills", "DisplayedName", built::putIfAbsent);
       m = Map.copyOf(built);
       skillNameKo = m;
     }

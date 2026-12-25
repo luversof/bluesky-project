@@ -310,7 +310,7 @@
 					if (mine != null && bench > 0) {
 						if (cap) {
 							long d = mine - bench;
-							delta = (d >= 0 ? "+" : "") + d + "p";
+							delta = (d >= 0 ? "+" : "") + d + (net.luversof.web.gate.poe.PoeText.isKorean() ? "%p" : " pts");
 							cls = d >= 0 ? "text-success" : d >= -10 ? "text-base-content/60" : "text-warning";
 						} else {
 							long p = Math.round(mine * 100.0 / bench) - 100;
