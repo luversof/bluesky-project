@@ -148,6 +148,30 @@ class BookkeepingStatsLoader {
     }
   }
 
+  /** 조건을 건 달마다의 큰 지출을 이미 고른 통화로. 곁가지라 못 받으면 비운다(구역을 뺀다). */
+  List<StatsClient.LargeExpense> largest(
+      UUID bookId,
+      UUID userId,
+      Book book,
+      YearMonth start,
+      YearMonth end,
+      String currency,
+      List<UUID> assetIds,
+      List<UUID> categoryIds,
+      String q) {
+    try {
+      var all =
+          statsClient.largest(
+              bookId, userId, start.toString(), end.toString(), assetIds, categoryIds, q);
+      return StatsView.CONVERTED.equals(currency)
+          ? StatsView.convertLargest(all, book.baseCurrency(), rates(bookId, userId, start, end))
+          : all.stream().filter(t -> t.currency().equals(currency)).toList();
+    } catch (RuntimeException e) {
+      log.warn("bookkeeping largest expenses unavailable: {} ~ {}", start, end, e);
+      return List.of();
+    }
+  }
+
   private interface Converter<T> {
     List<T> convert(Map<YearMonth, Map<String, BigDecimal>> rates, TreeSet<String> missing);
   }

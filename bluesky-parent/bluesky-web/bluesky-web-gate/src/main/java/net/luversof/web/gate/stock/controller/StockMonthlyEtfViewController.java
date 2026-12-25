@@ -7,8 +7,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -125,6 +127,12 @@ public class StockMonthlyEtfViewController {
             ? Map.of()
             : MonthlyContributionPickSupport.periodYieldBySymbol(
                 StockAsyncSupport.join(payoutHistoryFuture), catalog, resolvedPeriod);
+    Map<String, EtfCheckSupport.EtfCheck> checks = StockAsyncSupport.join(checksFuture);
+    Set<String> behindBoth =
+        checks.entrySet().stream()
+            .filter(entry -> entry.getValue().behindBoth())
+            .map(Map.Entry::getKey)
+            .collect(Collectors.toSet());
     Map<String, MonthlyContributionPickSupport.ContributionCandidate> candidateBySymbol =
         new LinkedHashMap<>();
     for (MonthlyDividendCatalogResponse item : catalog) {
@@ -132,11 +140,13 @@ public class StockMonthlyEtfViewController {
         candidateBySymbol.put(
             item.stockItemSymbol(),
             MonthlyContributionPickSupport.candidateOf(
-                item, resolvedPeriod, periodYieldBySymbol.get(item.stockItemSymbol())));
+                    item, resolvedPeriod, periodYieldBySymbol.get(item.stockItemSymbol()))
+                .withBehindBoth(behindBoth.contains(item.stockItemSymbol())));
       }
     }
     Map<String, MonthlyContributionPickSupport.ContributionPick> contributionPicks =
-        loadContributionPicks(catalog, resolvedBasis, resolvedPeriod, periodYieldBySymbol);
+        loadContributionPicks(
+            catalog, resolvedBasis, resolvedPeriod, periodYieldBySymbol, behindBoth);
     String resolvedView = monthlyEtfViewSupport.resolveView(view);
     // 자리별 적립 추천 보기는 자리 차례(월중 → 월말, 위탁 → ISA/연금)로 놓는다(사용자 요청 2026-09-30). 전체 보기면 표시 순서.
     String viewSort = monthlyEtfViewSupport.resolveSortForView(resolvedSort, resolvedView);
@@ -194,7 +204,7 @@ public class StockMonthlyEtfViewController {
     // 다음 분배금 기준일 · 매수 마감일(2026-10-20) - 적립하는 날을 정하는 데 쓴다. 거래소 날짜라 존을 박는다.
     LocalDateTime marketToday = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
     model.addAttribute("monthlyEtfBuyBy", KrxRecordDateUtil.nextBuyByAllWindows(marketToday));
-    model.addAttribute("monthlyEtfChecks", StockAsyncSupport.join(checksFuture));
+    model.addAttribute("monthlyEtfChecks", checks);
     return "stock/monthlyEtf";
   }
 
@@ -216,10 +226,13 @@ public class StockMonthlyEtfViewController {
       List<MonthlyDividendCatalogResponse> catalog,
       MonthlyContributionPickSupport.Basis basis,
       int months,
-      Map<String, BigDecimal> yields) {
+      Map<String, BigDecimal> yields,
+      Set<String> behindBoth) {
     try {
       Map<String, MonthlyContributionPickSupport.ContributionPick> bySymbol = new LinkedHashMap<>();
-      var picks = monthlyContributionPickSupport.pickFromCatalog(catalog, basis, months, yields);
+      var picks =
+          monthlyContributionPickSupport.pickFromCatalog(
+              catalog, basis, months, yields, behindBoth);
       for (var pick : picks) {
         bySymbol.putIfAbsent(pick.symbol(), pick);
       }

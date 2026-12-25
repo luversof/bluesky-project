@@ -140,6 +140,11 @@ class MmbakImportDbTest {
     assertThat(first.changes()).hasSize(3).allMatch(c -> c.before() == null);
     assertThat(again.changes()).isEmpty();
     assertThat(first.sourceLastDate()).isEqualTo(DAY.toLocalDate());
+    // 반영마다 이력 한 줄, 최근 것부터
+    assertThat(mmbakImportService.history(book.id(), owner))
+        .extracting(
+            h -> h.created() + " " + h.updated() + " " + h.deleted() + " " + h.sourceLastDate())
+        .containsExactly("0 0 0 " + DAY.toLocalDate(), "3 0 0 " + DAY.toLocalDate());
     assertThat(entryService.search(book.id(), owner, ALL))
         .hasSize(4)
         .anySatisfy(e ->
@@ -264,6 +269,7 @@ class MmbakImportDbTest {
     assertError(
         () -> mmbakImportService.importFile(book.id(), owner, fixture.file(), false),
         BookkeepingErrorCode.MMBAK_ROW_INVALID);
+    assertThat(mmbakImportService.history(book.id(), owner)).as("미리보기 · 실패는 이력에 없다").isEmpty();
     assertThat(entryService.search(book.id(), owner, ALL)).isEmpty();
     assertThat(assetService.list(book.id(), owner)).as("자산 생성도 롤백").hasSize(1);
     bookService.delete(book.id(), owner);

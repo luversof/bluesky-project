@@ -168,6 +168,53 @@ public class StatsService {
     return new ArrayList<>(sums.values());
   }
 
+  /** 달마다 금액이 큰 지출(통화별 {@value #LARGEST_PER_MONTH}건). month 는 가계부 달. */
+  public record LargeExpense(
+      YearMonth month,
+      LocalDate date,
+      String content,
+      UUID categoryId,
+      String currency,
+      BigDecimal amount) {}
+
+  /** 여러 달의 큰 지출도 달마다의 큰 지출 안에 있으므로, 화면이 보일 만큼만 달마다 준다. */
+  private static final int LARGEST_PER_MONTH = 5;
+
+  /** 큰 지출. 조건은 {@link #categories} 와 같고, 분류는 여기서 거른다(고른 뒤에 거르면 모자란다). */
+  public List<LargeExpense> largest(
+      UUID bookId,
+      UUID userId,
+      YearMonth start,
+      YearMonth end,
+      List<UUID> assetIds,
+      List<UUID> categoryIds,
+      String q) {
+    bookAccess.requireMember(bookId, userId);
+    var sources = sources(bookId, assetIds);
+    requireRange(start, end);
+    int startDay = startDay(bookId);
+    return entryQuery
+        .largestExpenses(
+            bookId,
+            MonthRange.of(start, startDay).from(),
+            MonthRange.of(end, startDay).to(),
+            startDay,
+            sources,
+            categoryIds,
+            q,
+            LARGEST_PER_MONTH)
+        .stream()
+        .map(e ->
+            new LargeExpense(
+                MonthRange.monthOf(e.date(), startDay),
+                e.date(),
+                e.content(),
+                e.categoryId(),
+                e.currency(),
+                e.amount()))
+        .toList();
+  }
+
   private static LocalDate lastDay(MonthRange month, Integer days) {
     if (days == null) {
       return month.to();

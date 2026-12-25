@@ -8,6 +8,7 @@
 @param String month = null
 <%-- 지금 가계부의 마지막 내역(반영이면 반영한 뒤) --%>
 @param java.time.LocalDate lastDate = null
+@param java.util.List<net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.MmbakSync> history = java.util.List.of()
 
 <%-- 동기화 결과 조각(htmx). 미리보기면 바뀔 개수, 반영이면 바뀐 개수. --%>
 !{ var r = result.result(); }
@@ -23,6 +24,7 @@
 	@endif
 	@if(!r.dryRun())
 		@template.bookkeeping.fragments.mmbakLastDate(lastDate = lastDate, oob = true)
+		@template.bookkeeping.fragments.mmbakHistory(history = history, oob = true)
 	@elseif(r.sourceLastDate() != null)
 		@if(lastDate != null && r.sourceLastDate().isBefore(lastDate))
 			@template._components.alert(message = BookkeepingView.msg("bookkeeping.mmbak.olderBackup", r.sourceLastDate().toString(), lastDate.toString()), tone = "warning", cssClass = "mb-3")
@@ -65,10 +67,23 @@
 		@if(!kept.isEmpty())
 			<h3 class="mt-4 mb-2 text-sm font-semibold">${BookkeepingView.msg(r.dryRun() ? "bookkeeping.mmbak.change.preview" : "bookkeeping.mmbak.change.applied")}</h3>
 			@template._components.card(cssClass = "", bodyClass = "p-0 gap-0", body = @`<ul class="divide-y divide-base-200 text-sm">
-				@for(var c : kept)
+				@for(var c : kept.subList(0, Math.min(50, kept.size())))
 					@template.bookkeeping.fragments.mmbakChange(c = c)
 				@endfor
 			</ul>`)
+			<%-- 지워지고 바뀌는 것은 반영 전에 모두 볼 수 있어야 한다 --%>
+			@if(kept.size() > 50)
+				<details class="mt-2">
+					<summary class="tap-target-24 cursor-pointer text-sm font-semibold">${BookkeepingView.msg("bookkeeping.mmbak.change.rest", kept.size() - 50)}</summary>
+					<div class="mt-2">
+						@template._components.card(cssClass = "", bodyClass = "p-0 gap-0", body = @`<ul class="divide-y divide-base-200 text-sm">
+							@for(var c : kept.subList(50, kept.size()))
+								@template.bookkeeping.fragments.mmbakChange(c = c)
+							@endfor
+						</ul>`)
+					</div>
+				</details>
+			@endif
 			!{ int more = r.entries().updated() + r.entries().deleted() - kept.size(); }
 			@if(more > 0)
 				<p class="mt-2 text-xs text-base-content/60">${BookkeepingView.msg("bookkeeping.import.more", more)}</p>

@@ -205,3 +205,24 @@ ALTER TABLE "Category" ADD COLUMN IF NOT EXISTS "statsExcluded" BOOLEAN NOT NULL
 
 -- 되돌리기
 -- ALTER TABLE "Category" DROP COLUMN IF EXISTS "statsExcluded";
+
+-- =====================================================================
+-- 2026-12-25 편한가계부 동기화 이력(MmbakSync)
+-- =====================================================================
+-- 다시 실행해도 안전하다. 새 표 하나다. 표가 없어도 동기화 자체는 된다(이력만 남지 않는다).
+CREATE TABLE IF NOT EXISTS "MmbakSync" (
+	"id" BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	"book_id" UUID NOT NULL REFERENCES "Book" ("id") ON DELETE CASCADE,
+	"createdDate" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+	"sourceLastDate" DATE,
+	"created" INT NOT NULL,
+	"updated" INT NOT NULL,
+	"deleted" INT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mmbakSync_bookId ON "MmbakSync" ("book_id", "id");
+
+-- 확인
+-- SELECT COUNT(*) FROM "MmbakSync";
+
+-- 되돌리기(이력이 사라진다)
+-- DROP TABLE IF EXISTS "MmbakSync";

@@ -185,3 +185,15 @@ CREATE TABLE IF NOT EXISTS "BookFxRate" (
 	"rate" NUMERIC(19,8) NOT NULL CHECK ("rate" > 0),
 	PRIMARY KEY ("book_id", "month", "currency")
 );
+
+-- 편한가계부 동기화 이력(반영한 것만). 개수는 내역만 센다. 가계부를 지우면 따라 지워진다.
+CREATE TABLE IF NOT EXISTS "MmbakSync" (
+	"id" BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	"book_id" UUID NOT NULL REFERENCES "Book" ("id") ON DELETE CASCADE,
+	"createdDate" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+	"sourceLastDate" DATE,
+	"created" INT NOT NULL,
+	"updated" INT NOT NULL,
+	"deleted" INT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mmbakSync_bookId ON "MmbakSync" ("book_id", "id");

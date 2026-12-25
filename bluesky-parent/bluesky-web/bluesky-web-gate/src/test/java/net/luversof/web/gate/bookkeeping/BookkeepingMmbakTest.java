@@ -89,6 +89,61 @@ class BookkeepingMmbakTest {
         .contains(BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", "1", "25"));
   }
 
+  /** 지워지고 바뀌는 내역은 반영 전에 모두 볼 수 있다. 50건이 넘으면 나머지를 접는다. */
+  @Test
+  void previewFoldsButKeepsEveryDeletion() {
+    var deleted =
+        java.util.stream.IntStream.range(0, 53)
+            .mapToObj(i -> new EntryChange(line("1500", "과자" + i + "번"), null))
+            .toList();
+    var none = new Counts(0, 0, 0, 0, 0, 1);
+    var html =
+        render(
+            "bookkeeping/fragments/mmbakResult.jte",
+            Map.of(
+                "result",
+                new MmbakResult(
+                    BOOK,
+                    new MmbakImportResult(
+                        true,
+                        none,
+                        none,
+                        new Counts(0, 0, 0, 0, 53, 0),
+                        null,
+                        deleted,
+                        LocalDate.of(2026, 11, 3)),
+                    null)));
+    assertThat(html)
+        .containsSubsequence("과자49번", "<details", "나머지 3건 보기", "과자50번", "과자52번", "</details>")
+        .doesNotContain("외 ");
+  }
+
+  /** 이력은 화면에 보이고, 반영하면 결과와 함께 와서 바뀐다. 한 번도 안 했으면 없다. */
+  @Test
+  void historyShowsPastSyncsAndRefreshesAfterApply() {
+    var history =
+        List.of(
+            new net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.MmbakSync(
+                java.time.Instant.parse("2026-11-04T03:00:00Z"),
+                LocalDate.of(2026, 11, 3),
+                12,
+                3,
+                4));
+    var book = BookkeepingScreenTest.book();
+    assertThat(render("bookkeeping/mmbak.jte", Map.of("book", book))).doesNotContain("동기화 이력");
+    assertThat(render("bookkeeping/mmbak.jte", Map.of("book", book, "history", history)))
+        .containsSubsequence("동기화 이력", "2026-11-0", "2026-11-03", ">12</td>", ">3</td>", ">4</td>")
+        .doesNotContain("hx-swap-oob");
+    var none = new Counts(0, 0, 0, 0, 0, 1);
+    var applied =
+        new MmbakImportResult(false, none, none, none, null, List.of(), LocalDate.of(2026, 11, 3));
+    assertThat(
+            render(
+                "bookkeeping/fragments/mmbakResult.jte",
+                Map.of("result", new MmbakResult(BOOK, applied, null), "history", history)))
+        .contains("id=\"bk-mmbak-history\" hx-swap-oob=\"true\"");
+  }
+
   /** 옛 백업을 올리면 미리보기에서 알리고, 반영하면 위쪽 마지막 날도 바뀐다. */
   @Test
   void resultTellsWhereTheBackupEnds() {
