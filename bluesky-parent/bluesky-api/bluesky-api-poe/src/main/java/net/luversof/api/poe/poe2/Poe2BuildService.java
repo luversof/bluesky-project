@@ -240,7 +240,7 @@ public class Poe2BuildService {
             num(b, "es"),
             num(b, "maxHit"),
             b.path("skill").asString(null),
-            data.gemByName(b.path("skill").asString(null)).map(Poe2.Gem::nameKo).orElse(null)),
+            data.nameKo(b.path("skill").asString(null))),
         g.path("warn").path("unapplied").asInt(0),
         g.path("warn").path("mainCost").asBoolean(false),
         slots,
@@ -1290,9 +1290,8 @@ public class Poe2BuildService {
           if (found.isEmpty()) {
             found = data.gemByName(name + " Support");
           }
-          // 'Companion: Diretusk Boar' · 'Spectre: X' — 젬은 'Companion' · 'Spectre'(Q100), 묶은 야수 이름은
-          // 한글 표가
-          // 없어 한글 이름은 비운다(영어 그대로 — Q172 결정, 10-29 R9)
+          // 'Companion: Diretusk Boar' · 'Spectre: X' — 젬은 'Companion' · 'Spectre'(Q100), 한글 이름은
+          // 몬스터 이름까지 붙은 것
           boolean bound = false;
           if (found.isEmpty() && name.matches("(Companion|Spectre): .+")) {
             found = data.gemByName(name.substring(0, name.indexOf(':')));
@@ -1305,7 +1304,7 @@ public class Poe2BuildService {
           gems.add(
               new Poe2.BuildGem(
                   name,
-                  bound ? null : found.map(Poe2.Gem::nameKo).orElse(null),
+                  bound ? data.nameKo(name) : found.map(Poe2.Gem::nameKo).orElse(null),
                   found.map(Poe2.Gem::slug).orElse(null),
                   intOrNull(gem.getAttribute("level")),
                   intOrNull(gem.getAttribute("quality")),

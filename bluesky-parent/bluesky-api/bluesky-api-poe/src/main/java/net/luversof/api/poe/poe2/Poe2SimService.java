@@ -689,7 +689,7 @@ public class Poe2SimService {
     }
     return new SimResult(
         skill,
-        data.gemByName(skill).map(Poe2.Gem::nameKo).orElse(null),
+        data.nameKo(skill),
         chosenAsc,
         objective,
         lean,

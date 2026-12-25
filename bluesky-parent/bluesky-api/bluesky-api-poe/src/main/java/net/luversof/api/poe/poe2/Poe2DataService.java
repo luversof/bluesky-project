@@ -688,29 +688,50 @@ public class Poe2DataService {
       // 게임 ActiveSkills 표(영어 · 한국어 DisplayedName, Id 로 짝) — 젬 · 트리 · 고유 어디에도 없는 스킬(진이 주는 'Ruzhan's
       // Brand' 등,
       //   10-25 Q208). 틀 이름('Companion: {0}')은 빼서 한/영이 섞이지 않게
-      try {
-        Path enFile = dataDir.resolve("work/tables/English/ActiveSkills.json");
-        Path koFile = dataDir.resolve("work/tables/Korean/ActiveSkills.json");
-        if (Files.exists(enFile) && Files.exists(koFile)) {
-          JsonMapper jm = JsonMapper.builder().build();
-          Map<String, String> koById = new HashMap<>();
-          for (var r : jm.readTree(Files.readString(koFile))) {
-            koById.put(r.path("Id").asText(""), r.path("DisplayedName").asText(""));
-          }
-          for (var r : jm.readTree(Files.readString(enFile))) {
-            String n = r.path("DisplayedName").asText("");
-            if (!n.contains("{")) {
-              put.accept(n, koById.get(r.path("Id").asText("")));
-            }
-          }
+      tableNames("ActiveSkills", "DisplayedName", put);
+      // 묶은 야수 · 망령 — 스킬 이름이 'Companion: <몬스터>' 꼴이다. 몬스터 이름만으로 넣으면 같은 이름의 스킬 · 노드와 섞이므로 앞머리를 붙여 넣는다
+      for (String head : List.of("Companion", "Spectre")) {
+        String headKo = m.get(head.toLowerCase(Locale.ROOT));
+        if (headKo != null) {
+          tableNames(
+              "MonsterVarieties",
+              "Name",
+              (en1, ko1) -> {
+                if (ko1 != null && !ko1.isBlank()) {
+                  put.accept(head + ": " + en1, headKo + ": " + ko1);
+                }
+              });
         }
-      } catch (java.io.IOException | RuntimeException e) {
-        logger.info("ActiveSkills 이름 표를 못 읽음 — 젬 · 트리 · 고유 이름만: {}", e.toString());
       }
       idx = Map.copyOf(m);
       nameKoIndex = idx;
     }
     return idx.get(en.toLowerCase(Locale.ROOT));
+  }
+
+  /** 추출한 게임 표의 (영어, 한국어) 이름 짝 — 행 Id 로 맞춘다. 표가 없으면(예전에 뽑은 데이터) 아무것도 안 넣는다. */
+  private void tableNames(
+      String table, String column, java.util.function.BiConsumer<String, String> put) {
+    Path enFile = dataDir.resolve("work/tables/English/" + table + ".json");
+    Path koFile = dataDir.resolve("work/tables/Korean/" + table + ".json");
+    if (!Files.exists(enFile) || !Files.exists(koFile)) {
+      return;
+    }
+    try {
+      JsonMapper jm = JsonMapper.builder().build();
+      Map<String, String> koById = new HashMap<>();
+      for (var r : jm.readTree(Files.readString(koFile))) {
+        koById.put(r.path("Id").asText(""), r.path(column).asText(""));
+      }
+      for (var r : jm.readTree(Files.readString(enFile))) {
+        String n = r.path(column).asText("");
+        if (!n.isBlank() && !n.contains("{")) {
+          put.accept(n, koById.get(r.path("Id").asText("")));
+        }
+      }
+    } catch (java.io.IOException | RuntimeException e) {
+      logger.info("{} 이름 표를 못 읽음 — 그 이름은 영어로 남는다: {}", table, e.toString());
+    }
   }
 
   public Optional<Poe2.Gem> gemByName(String name) {

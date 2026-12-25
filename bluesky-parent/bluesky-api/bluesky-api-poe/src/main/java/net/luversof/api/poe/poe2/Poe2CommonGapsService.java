@@ -99,8 +99,7 @@ public class Poe2CommonGapsService {
       break;
     }
     String ascKo = asc.isEmpty() ? null : data.treeIndex().ascendancyKo().get(asc);
-    String skillKo =
-        skill == null ? null : data.gemByName(skill).map(Poe2.Gem::nameKo).orElse(null);
+    String skillKo = data.nameKo(skill);
     Poe2NinjaService.Consensus c = skill == null ? null : ninja.consensus(asc, skill);
     if (c == null || c.n() < 2) {
       return new CommonGaps(0, asc, ascKo, skill, skillKo, List.of(), List.of(), List.of());
