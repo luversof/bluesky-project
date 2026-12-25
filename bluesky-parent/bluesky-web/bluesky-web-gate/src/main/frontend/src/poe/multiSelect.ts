@@ -198,7 +198,9 @@
 			} catch (err) {}
 			openPanel();
 		});
-		search.addEventListener("focus", openPanel);
+		// 하나만 고르는 칸은 포커스로 열지 않는다 — 고른 뒤 조각이 다시 그려지며 포커스가 돌아올 때 목록이 또 열려 아래 칸을 덮었다.
+		// 누르기 · 글자 · 아래 화살표로 연다. 여러 개 고르는 칸은 이어서 고르도록 연다.
+		if (!single) search.addEventListener("focus", openPanel);
 		search.addEventListener("input", function () {
 			panel.hidden = false;
 			filter();
