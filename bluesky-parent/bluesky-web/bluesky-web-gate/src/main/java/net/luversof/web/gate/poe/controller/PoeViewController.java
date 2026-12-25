@@ -527,6 +527,11 @@ public class PoeViewController {
     model.addAttribute("ninjaLeague", order.league() == null ? "" : order.league());
     model.addAttribute("ninjaSnapshot", order.snapshot() == null ? "" : order.snapshot());
     model.addAttribute("ninjaFetchedAt", order.fetchedAt() == null ? "" : order.fetchedAt());
+    try {
+      model.addAttribute("ninjaStalled", poeExtractClient.ninjaSync().error() != null);
+    } catch (RuntimeException e) {
+      // 상태를 못 읽어도 시뮬레이터는 연다
+    }
     return "poe/sim";
   }
 

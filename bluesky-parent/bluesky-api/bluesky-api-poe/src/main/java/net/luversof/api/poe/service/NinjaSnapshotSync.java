@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ import tools.jackson.databind.node.ObjectNode;
 public final class NinjaSnapshotSync {
 
   private static final Logger logger = LoggerFactory.getLogger(NinjaSnapshotSync.class);
+  private static final Duration REFUSED_PAUSE = Duration.ofHours(24);
   private static final String MARKER = "@@NINJA_VERSION@@";
 
   /** 현재 poe.ninja 빌드 리그와 스냅샷 버전. */
@@ -69,6 +71,7 @@ public final class NinjaSnapshotSync {
   private volatile String league;
   private volatile String updatedAt;
   private volatile String error;
+  private volatile Instant refusedAt;
 
   public NinjaSnapshotSync(
       String name,
@@ -92,6 +95,16 @@ public final class NinjaSnapshotSync {
 
   public boolean isRunning() {
     return running.get();
+  }
+
+  /** poe.ninja 가 자동 접근을 거절한(403 · 429) 지 하루가 안 됐는가 — 정기 확인은 그동안 쉰다. 30분마다 두드려도 답이 같고 상대에게 폐가 된다. */
+  public boolean isRefused() {
+    Instant at = refusedAt;
+    return at != null && at.plus(REFUSED_PAUSE).isAfter(Instant.now());
+  }
+
+  static boolean refused(String message) {
+    return message != null && message.matches("(?s).*(\\bHTTP (403|429)\\b|자동 요청에 닫았다).*");
   }
 
   public Status status() {
@@ -135,6 +148,7 @@ public final class NinjaSnapshotSync {
       return true;
     } catch (Exception e) {
       error = e.getMessage();
+      refusedAt = refused(error) ? Instant.now() : null;
       logger.warn("[{}] poe.ninja 스냅샷 동기 실패: {}", name, e.toString());
       return false;
     } finally {
@@ -273,9 +287,19 @@ public final class NinjaSnapshotSync {
               + " 실패(exit "
               + process.exitValue()
               + "): "
-              + String.join(" / ", tail(out, 5)));
+              + String.join(" / ", failureLines(out)));
     }
     return out;
+  }
+
+  /** 실패 까닭 — 스택만 남지 않게 "Error" 줄부터, 없으면 마지막 몇 줄. */
+  static List<String> failureLines(List<String> out) {
+    for (int i = out.size() - 1; i >= 0; i--) {
+      if (out.get(i).contains("Error:")) {
+        return out.subList(i, Math.min(out.size(), i + 5));
+      }
+    }
+    return tail(out, 5);
   }
 
   private static List<String> tail(List<String> lines, int n) {
