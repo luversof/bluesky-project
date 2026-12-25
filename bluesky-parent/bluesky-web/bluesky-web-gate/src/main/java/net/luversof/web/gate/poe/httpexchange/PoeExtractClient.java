@@ -7,6 +7,7 @@ import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;
 
 import net.luversof.web.gate.poe.dto.PoeJobStatus;
+import net.luversof.web.gate.poe.dto.PoeNinjaSync;
 
 /** bluesky-api-poe 게임 데이터 추출 파이프라인 잡 클라이언트. */
 @HttpExchange(url = "/api/poe/extract", accept = MediaType.APPLICATION_JSON_VALUE)
@@ -23,4 +24,7 @@ public interface PoeExtractClient {
 
   @GetExchange("/version")
   PoeJobStatus.ExtractVersion version();
+
+  @GetExchange("/ninja-sync")
+  PoeNinjaSync ninjaSync();
 }

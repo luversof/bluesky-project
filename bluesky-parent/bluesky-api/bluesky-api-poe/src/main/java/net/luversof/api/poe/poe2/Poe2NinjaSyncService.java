@@ -81,7 +81,7 @@ public class Poe2NinjaSyncService {
     scheduler.setDaemon(true);
     scheduler.initialize();
     scheduler.scheduleWithFixedDelay(
-        this::syncBuilds, java.time.Instant.now().plus(Duration.ofMinutes(3)), interval);
+        this::scheduledSync, java.time.Instant.now().plus(Duration.ofMinutes(3)), interval);
     scheduler.schedule(this::syncEngine, new CronTrigger(engineCron));
     logger.info("PoE2 poe.ninja 스냅샷 동기 시작 (확인 {}, 엔진 단계 '{}')", interval, engineCron);
   }
@@ -95,6 +95,13 @@ public class Poe2NinjaSyncService {
 
   public NinjaSnapshotSync.Status status() {
     return sync.status();
+  }
+
+  /** 정기 확인 — poe.ninja 가 거절했으면 하루 쉰다(직접 실행은 막지 않는다). */
+  private void scheduledSync() {
+    if (!sync.isRefused()) {
+      syncBuilds();
+    }
   }
 
   public boolean syncBuilds() {

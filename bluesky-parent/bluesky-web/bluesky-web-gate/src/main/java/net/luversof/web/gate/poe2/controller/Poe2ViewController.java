@@ -349,6 +349,11 @@ public class Poe2ViewController {
       // 목록이 안 와도 시뮬레이터는 연다
     }
     model.addAttribute("forceUniques", forceable);
+    try {
+      model.addAttribute("ninjaStalled", client.ninjaSync().error() != null);
+    } catch (RuntimeException e) {
+      // 상태를 못 읽어도 시뮬레이터는 연다
+    }
     // "slug:변형번호" — 고유 상세에서 고른 변형(10-04 C96, PoE1 C95 짝). 목록 판정은 slug 로
     final String uq =
         unique.matches(".+:[0-9]+") ? unique.substring(0, unique.lastIndexOf(':')) : unique;

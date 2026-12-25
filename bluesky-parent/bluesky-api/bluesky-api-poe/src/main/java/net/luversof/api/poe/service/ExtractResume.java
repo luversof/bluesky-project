@@ -54,8 +54,7 @@ public final class ExtractResume {
     interrupted = false;
     try {
       Files.createDirectories(file.getParent());
-      Files.writeString(
-          file, "attempt=" + attempt + "\nargs=" + args + "\n", StandardCharsets.UTF_8);
+      write(attempt, args);
     } catch (IOException e) {
       logger.warn("갱신 재개 표시를 쓰지 못했다 — 끊기면 이어서 하지 못한다: {}", file, e);
       return;
@@ -72,9 +71,25 @@ public final class ExtractResume {
     ticker.scheduleAtFixedRate(this::touch, ms, ms, TimeUnit.MILLISECONDS);
   }
 
-  /** 앱이 내려가는 중이라 갱신을 끊는다 — finish 가 표시를 지우지 않아 다음 기동이 이어서 한다. */
-  public void interrupted() {
+  /**
+   * 앱이 내려가는 중이라 갱신을 끊는다 — finish 가 표시를 지우지 않아 다음 기동이 이어서 한다.
+   *
+   * <p>정상 종료(배포)는 횟수에 넣지 않는다. 횟수는 갱신이 프로세스를 죽이는 경우를 막는 것인데, 배포가 세 번 겹치자 갱신을 포기해 데이터가 반만 새것으로 남았다.
+   */
+  public synchronized void interrupted() {
     interrupted = true;
+    pending()
+        .ifPresent(p -> {
+          try {
+            write(p.attempt() - 1, p.args());
+          } catch (IOException e) {
+            logger.warn("갱신 재개 표시를 고쳐 쓰지 못했다: {}", file, e);
+          }
+        });
+  }
+
+  private void write(int attempt, String args) throws IOException {
+    Files.writeString(file, "attempt=" + attempt + "\nargs=" + args + "\n", StandardCharsets.UTF_8);
   }
 
   /** 갱신이 끝났다(성공 · 실패). 종료 중에 끊긴 것이면 표시를 남긴다. */

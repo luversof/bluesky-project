@@ -160,6 +160,9 @@ public interface Poe2DataClient {
   @GetExchange("/extract/version")
   Poe2.ExtractVersion extractVersion();
 
+  @GetExchange("/ninja/sync")
+  net.luversof.web.gate.poe.dto.PoeNinjaSync ninjaSync();
+
   @PostExchange("/extract/start")
   Map<String, Boolean> extractStart();
 

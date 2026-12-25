@@ -15,6 +15,7 @@
 @param String treeNodes = ""
 @param String treeAttrs = ""
 @param String treeSets = ""
+@param boolean ninjaStalled = false
 
 <%-- PoE2 시뮬레이터 — PoE1 시뮬(/poe/sim)과 같은 화면: 탭(시뮬레이션 / 젬 DPS 랭킹) · 전직·메인 스킬(검색형)·적 시나리오 → 실행 → 결과 ·
      최근 결과 이력과 지난-결과 뷰어(10-01 "PoE1 에 맞춰"). 탭 스크립트·이력 뷰어·랭킹 조각은 PoE1 sim.jte 를 그대로 옮기고 id/URL 만 poe2.
@@ -137,19 +138,7 @@
 						     hx-target="this" hx-swap="innerHTML"></div>
 					</form>
 					<%-- 순서·미리보기·후보의 근거 = poe.ninja 스냅샷(버전) — 새 버전이 나오면 API 가 다시 받는다(30분마다 확인) --%>
-					!{
-						String fetched = null;
-						try {
-							if (options.fetchedAt() != null) fetched = java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm").format(java.time.Instant.parse(options.fetchedAt()).atZone(java.time.ZoneId.systemDefault()));
-						} catch (RuntimeException ignored) {
-							fetched = null;
-						}
-						String league = options.league() == null ? "" : options.league();
-						String snap = options.snapshot() == null ? "-" : options.snapshot();
-					}
-					<div class="text-xs text-base-content/60" data-sim-snapshot>${ko
-						? "poe.ninja " + league + " 스냅샷 " + snap + (fetched == null ? "" : " (" + fetched + " 받음)") + " · 새 버전이 나오면 자동으로 다시 받습니다"
-						: "poe.ninja " + league + " snapshot " + snap + (fetched == null ? "" : " (fetched " + fetched + ")") + " · refreshed automatically when a new version is published"}</div>
+					@template.poe.ninjaSnapshot(league = options.league(), snapshot = options.snapshot(), fetchedAt = options.fetchedAt(), stalled = ninjaStalled)
 				@endif
 				<div id="poe2SimArea" aria-live="polite"></div>
 				<%-- 최근 결과 이력 — 로드 시 채우고, 새 결과가 끝나면 상태 조각이 OOB 로 갱신(PoE1 #poeOptimizeHistory 와 같다) --%>

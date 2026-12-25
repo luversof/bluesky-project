@@ -49,13 +49,13 @@ class ExtractResumeTest {
   }
 
   @Test
-  void 종료_중에_끝나면_표시를_남겨_다음_기동이_이어서_한다() {
+  void 배포로_내려가면_횟수를_쓰지_않고_표시를_남긴다() {
     Path file = tmp.resolve("extract-running");
     ExtractResume resume = resume(file);
     resume.begin(2, "x");
     resume.interrupted();
     resume.finish();
-    assertThat(resume.pending()).contains(new ExtractResume.Pending(2, "x"));
+    assertThat(resume.pending()).contains(new ExtractResume.Pending(1, "x"));
   }
 
   @Test

@@ -25,6 +25,7 @@
 @param String ninjaLeague = ""
 @param String ninjaSnapshot = ""
 @param String ninjaFetchedAt = ""
+@param boolean ninjaStalled = false
 
 !{
 	String pageTitle = MessageUtil.getMessage("poe.sim.title");
@@ -154,17 +155,7 @@
 					     hx-target="this"
 					     hx-swap="innerHTML"></div>
 					<%-- 순서·미리보기의 근거 = poe.ninja 스냅샷(버전) — 새 버전이 나오면 API 가 다시 받는다(PoeNinjaSyncService, 30분마다 확인) --%>
-					@if(!ninjaSnapshot.isBlank())
-						!{
-							String ninjaFetched = ninjaFetchedAt;
-							try {
-								ninjaFetched = java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm").format(java.time.Instant.parse(ninjaFetchedAt).atZone(java.time.ZoneId.systemDefault()));
-							} catch (RuntimeException ignored) {
-								// 시각을 못 읽으면 원문 그대로
-							}
-						}
-						<div class="text-xs text-base-content/60" data-sim-snapshot>${java.text.MessageFormat.format(MessageUtil.getMessage("poe.sim.ninja.snapshot"), ninjaLeague, ninjaSnapshot, ninjaFetched)}</div>
-					@endif
+					@template.poe.ninjaSnapshot(league = ninjaLeague, snapshot = ninjaSnapshot, fetchedAt = ninjaFetchedAt, stalled = ninjaStalled)
 				</form>
 				@template.poe.htmx.simOptimizeWrap()
 				<%-- ⚠ 순서: 목록이 **위**, 뷰어가 **아래**. 결과가 5천 px 를 넘길 때가 있어 뷰어를 위로 올리면
