@@ -6,9 +6,9 @@
 		const s = raw !== undefined ? raw : /^-?[\d,]+(\.\d+)?$/.test(text) ? text.replace(/,/g, "") : "";
 		return s === "" || !Number.isFinite(Number(s)) ? null : Number(s);
 	}
-	/** 증감 글 — 소수 한 자리까지, 0 으로 보일 차이는 없는 것으로 친다. */
+	/** 증감 글 — 100 이상은 정수, 아래는 소수 한 자리까지. 0 으로 보일 차이는 없는 것으로 친다. */
 	function evalDelta(diff: number): string {
-		const shown = Math.abs(diff).toLocaleString("en-US", { maximumFractionDigits: 1 });
+		const shown = Math.abs(diff).toLocaleString("en-US", { maximumFractionDigits: Math.abs(diff) >= 100 ? 0 : 1 });
 		return shown === "0" ? "" : (diff > 0 ? "▲+" : "▼") + shown;
 	}
 	(window as any).poeTreeEval = (id: string, korean: boolean) => {

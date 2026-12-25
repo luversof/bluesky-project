@@ -93,7 +93,7 @@
 				        data-locale="${PoeText.isKorean() ? "ko" : "en"}" data-tree-src="/poe-data/poe2/passive-tree.json${net.luversof.web.gate.poe.config.PoeDataVersion.q("/poe-data/poe2/passive-tree.json")}" data-sprite-base="/poe-data/poe2/tree-sprites/"
 				        role="img" aria-label="${pageTitle}"></canvas>
 				<div id="poe2TreeTooltip" class="pointer-events-none absolute hidden z-10 max-w-xs poe-node-popup overflow-hidden"></div>
-				<div id="poe2TreeEvalPanel" class="hidden absolute left-2 top-2 z-10 w-72 max-h-[70%] overflow-y-auto poe-node-popup">
+				<div id="poe2TreeEvalPanel" class="hidden absolute left-2 top-2 z-10 w-84 max-h-[70%] overflow-y-auto poe-node-popup">
 					<div class="sticky top-0 poe-popup-head text-xs flex items-center">
 						<span class="flex-1 text-center">${MessageUtil.getMessage("poe.tree.eval.title")}</span>
 						<span id="poe2TreeEvalSpin" class="htmx-indicator loading loading-spinner loading-xs mr-1"></span>

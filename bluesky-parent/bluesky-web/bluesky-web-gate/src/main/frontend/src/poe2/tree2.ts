@@ -959,10 +959,12 @@
 		record(before);
 		const lost = [...wanted].filter((id) => !allocated.has(id)).map((id) => nodes.get(id)!);
 		const big = lost.filter((n) => n.kind === "notable" || n.kind === "keystone" || n.kind === "jewel").map((n) => t(n.nameKo || n.name, n.name));
+		// 주얼 칸은 이름이 모두 같다 — "주얼 슬롯 ×3"
+		const bigNames = [...new Set(big)].map((name) => { const c = big.filter((x) => x === name).length; return c > 1 ? `${name} ×${c}` : name; }).join(", ");
 		const fresh = [...allocated].filter((id) => !wanted.has(id)).length;
 		legacyNote(t(
-			`지금 트리의 길로 다시 이었습니다. 새로 찍은 길 노드 ${fresh}개, 포인트 한도에 못 이어 뺀 노드 ${lost.length}개${big.length ? `(주요 · 핵심 · 주얼 칸: ${big.join(", ")})` : ""}. 실행 취소로 되돌립니다.`,
-			`Reconnected along the current tree: ${fresh} new travel nodes, ${lost.length} nodes dropped for lack of points${big.length ? ` (notables, keystones and jewel sockets: ${big.join(", ")})` : ""}. Undo to go back.`,
+			`지금 트리의 길로 다시 이었습니다. 새로 찍은 길 노드 ${fresh}개, 포인트 한도에 못 이어 뺀 노드 ${lost.length}개${big.length ? `(주요 · 핵심 · 주얼 칸: ${bigNames})` : ""}. 실행 취소로 되돌립니다.`,
+			`Reconnected along the current tree: ${fresh} new travel nodes, ${lost.length} nodes dropped for lack of points${big.length ? ` (notables, keystones and jewel sockets: ${bigNames})` : ""}. Undo to go back.`,
 		), false);
 	}
 	function readHash() {
