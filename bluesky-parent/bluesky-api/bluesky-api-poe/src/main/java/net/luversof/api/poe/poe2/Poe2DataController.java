@@ -275,12 +275,16 @@ public class Poe2DataController {
   @GetMapping("/sim/ranking")
   public Poe2SimRankingService.RankingData simRanking(
       @RequestParam(required = false) String season) {
-    if (season != null && !season.isBlank()) {
-      return ranking
-          .rankingOf(season)
-          .orElse(new Poe2SimRankingService.RankingData("", java.util.List.of()));
-    }
-    return ranking.ranking();
+    Poe2SimRankingService.RankingData found =
+        season == null || season.isBlank()
+            ? ranking.ranking()
+            : ranking
+                .rankingOf(season)
+                .orElse(new Poe2SimRankingService.RankingData("", java.util.List.of()));
+    return new Poe2SimRankingService.RankingData(
+        found.patch(),
+        net.luversof.api.poe.service.PoeGemRank.withWeaponKo(
+            found.ranking(), w -> data.baseExact(w).map(Poe2.BaseItem::nameKo).orElse(null)));
   }
 
   /**

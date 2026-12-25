@@ -268,7 +268,8 @@ public class PoeSimService {
           weapon,
           values.getOrDefault("CombinedDPS", 0d),
           values.getOrDefault("AverageDamage", 0d),
-          values.getOrDefault("Speed", 0d));
+          values.getOrDefault("Speed", 0d),
+          null);
     } catch (Exception e) {
       log("평가 실패: " + gem.name() + " — " + e.getMessage());
       return null;
