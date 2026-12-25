@@ -10,6 +10,7 @@
 @param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 <%-- 내역이 들어온 마지막 날. 그날이 이 기간에 들면 제목 아래에 적는다 --%>
 @param java.time.LocalDate enteredUntil = null
+@param boolean synced = false
 
 <%-- 통계(docs/design/bookkeeping-ui-v3.md): 월별(고른 해의 1~12월, 한 칸 = 한 달) | 연별(해마다 한 칸) | 자산 현황(statsBalance.jte).
      검색 · 분류 · 자산 필터는 내역과 같은 칸(entrySearch)이고, 걸린 조건은 칸 숫자 · 링크 · 탭 이동에 모두 따라간다.
@@ -43,7 +44,7 @@
 	active = "stats",
 	ctx = ctx,
 	content = @`
-		@template._components.pageHeader(title = title, description = enteredUntil != null && period.contains(Period.monthOf(enteredUntil, book.monthStartDay())) ? BookkeepingView.msg("bookkeeping.stats.enteredUntil", label, BookkeepingView.dayLabel(enteredUntil, false)) : label)
+		@template.bookkeeping.fragments.statsHeader(bookId = book.id(), label = label, enteredUntil = enteredUntil != null && period.contains(Period.monthOf(enteredUntil, book.monthStartDay())) ? enteredUntil : null, synced = synced)
 
 		<div class="flex flex-wrap items-center gap-3 mb-4 print:hidden">
 			@template.bookkeeping.fragments.statsTabs(active = yearly ? "year" : "month", monthHref = page.href(false, page.month()), yearHref = page.href(true, page.month()), balanceHref = page.balanceHref())

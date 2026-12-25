@@ -433,14 +433,15 @@ class BookkeepingStatsScreenTest {
     assertThat(
             BookkeepingScreenTest.render(
                 "bookkeeping/stats.jte",
-                Map.of("page", screen, "enteredUntil", LocalDate.of(2026, 11, 2))))
+                Map.of("page", screen, "enteredUntil", LocalDate.of(2026, 11, 2), "synced", true)))
         .contains("2026년 · 11월 2일 (월)까지 입력")
+        .contains("/import/mmbak\"")
         .doesNotContain("최근 내역");
     assertThat(
             BookkeepingScreenTest.render(
                 "bookkeeping/stats.jte",
                 Map.of("page", screen, "enteredUntil", LocalDate.of(2025, 11, 2))))
-        .doesNotContain("까지 입력")
+        .doesNotContain("까지 입력", "/import/mmbak") // 동기화한 적 없는 가계부에는 단추도 없다
         .containsPattern("year=2025[^>]*>최근 내역</a>"); // 해 단추는 내역이 든 마지막 해로
     // 내용(가게)별: 이름은 따옴표 검색(똑같은 내용만)으로 간다
     assertThat(html)
