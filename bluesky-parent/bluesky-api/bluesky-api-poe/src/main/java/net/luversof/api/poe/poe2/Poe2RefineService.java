@@ -127,6 +127,16 @@ public class Poe2RefineService {
       Integer mainSet,
       List<SetMetrics> sets) {}
 
+  /** 가이드가 실패하면 교체를 하나도 못 잰 것이다 — 안 알리면 "개선 0%" 가 이미 좋은 빌드처럼 보인다. set 0 = 세트를 안 나누는 빌드. */
+  static Step guideFailed(int set) {
+    return new Step(
+        (set == 0 ? "" : "세트 " + set + " ") + "가이드 계산 실패 — 교체를 재지 못해 지금 빌드 유지",
+        0,
+        0,
+        (set == 0 ? "" : "Set " + set + " ")
+            + "guide calculation failed — swaps not measured, current build kept");
+  }
+
   /** 무기 세트 하나의 다듬기 전/후. */
   public record SetMetrics(int set, Metrics before, Metrics after) {}
 
@@ -485,6 +495,7 @@ public class Poe2RefineService {
       Poe2.BuildGuide guide = builds.guide(encode(xml), sets ? mainSet : null);
       if (guide == null || guide.error() != null) {
         logger.info("PoE2 자동 다듬기 {}단계: 가이드 실패 {} — 종료", r, guide == null ? null : guide.error());
+        steps.add(guideFailed(mainSet));
         break;
       }
       List<Candidate> candidates = candidates(guide, objective);
@@ -669,6 +680,9 @@ public class Poe2RefineService {
         phase = "guide";
         Poe2.BuildGuide og = builds.guide(encode(otherXml), other);
         if (og == null || og.error() != null) {
+          logger.info(
+              "PoE2 다른 세트({}) 다듬기 {}단계: 가이드 실패 {} — 종료", other, r, og == null ? null : og.error());
+          steps.add(guideFailed(other));
           break;
         }
         List<Candidate> cs = respecCandidates(og, oObj, other);

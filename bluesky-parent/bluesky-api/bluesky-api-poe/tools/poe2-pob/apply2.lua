@@ -132,6 +132,7 @@ local ok, err = pcall(function()
 		error("모르는 변경 " .. tostring(ch.type))
 	end
 	build.buildFlag = true
+	wipeGlobalCache() -- PoB 화면처럼 — 안 비우면 발동 스킬이 바꾸기 전 속도를 쓴다
 	build.calcsTab:BuildOutput()
 	local text = build:SaveDB("verify")
 	local o = assert(io.open(outPath, "wb")); o:write(text); o:close()

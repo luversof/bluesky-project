@@ -149,6 +149,12 @@ local function stat(key, output, minionOut)
 	return finite(value) and value or nil
 end
 
+-- 다시 계산 — PoB 화면은 계산 전에 늘 캐시를 비운다(Build:OnFrame). 안 비우면 발동 스킬이 바꾸기 전 발동 속도 · 비용을 그대로 쓴다
+local function rebuild()
+	wipeGlobalCache()
+	build.calcsTab:BuildOutput()
+end
+
 -- PoE2 스킬은 부분(statSet)과 딸린 스킬로 나뉘고 첫 부분이 피해를 안 주는 것이 있다 — 구르기 강타(구르기 · 1차 · 2차 강타), 공성
 --   발리스타(발리스타 · 볼트 · 폭발). PoB 화면처럼 첫 부분만 재면 때리는 스킬이 0 이 된다. 첫 부분이 0 이면 가장 센 부분을 골라
 --   다시 계산하고 그 이름을 돌려준다. 소환수는 기술을 앞에서부터 보아 처음으로 피해를 주는 것(수확자: 먹어치우기 → 기본 공격) —
@@ -164,16 +170,16 @@ local function pickBestPart()
 	end
 	local function select(skillIndex, setIndex, minionIndex)
 		group.mainActiveSkill = skillIndex
-		build.calcsTab:BuildOutput()
+		rebuild()
 		local effect = mainSkill() and mainSkill().activeEffect
 		local granted, src = effect and effect.grantedEffect, effect and effect.srcInstance
 		if granted and src and src.statSet and (src.statSet[granted.id] or 1) ~= setIndex then
 			src.statSet[granted.id] = setIndex
-			build.calcsTab:BuildOutput()
+			rebuild()
 		end
 		if src and minionSkills() > 1 and (src.skillMinionSkill or 1) ~= minionIndex then
 			src.skillMinionSkill = minionIndex
-			build.calcsTab:BuildOutput()
+			rebuild()
 		end
 		return granted
 	end
@@ -275,6 +281,7 @@ function pob.calculate(xml, fatal)
 	local function fail(msg) fatal(msg .. (pobLoadError and (": " .. pobLoadError) or "")) end
 	pobLoadError = nil
 	pobCapturing = true
+	wipeGlobalCache() -- 상주 워커: 앞 빌드의 발동 속도 · 비용이 이 빌드로 새지 않게(PoE2 는 읽을 때 안 비운다)
 	loadBuildFromXML(xml)
 	pobCapturing = false
 	-- 로드 검증: 스펙 임포트가 조용히 실패하면 PoB 는 예외 없이 기본값 빌드를 계산해 **가짜 수치**를 낸다

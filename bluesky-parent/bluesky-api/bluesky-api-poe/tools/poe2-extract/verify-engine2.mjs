@@ -40,7 +40,13 @@ fs.writeFileSync(
 		.replace('<Slot itemId="2" name="Weapon 1"/>', '$&<Slot itemId="5" name="Weapon 1 Swap"/>'),
 );
 const r2 = compute(set2);
+// 가이드도 세트 2 표본으로 — 칸을 비웠다 되돌린 뒤 기준선이 어긋나면 스스로 실패한다(PoB 가 계산하며 빌드를 고치면 시뮬레이터가 아무것도 못 고친다)
+const guide = execFileSync(luajit, [path.join(REPO_DIR, "..", "poe2-pob", "guide2.lua"), set2, "-", "0/40"], { cwd: src, encoding: "utf8", timeout: 300000, maxBuffer: 64 * 1024 * 1024 });
 fs.rmSync(set2, { force: true });
+if (!guide.includes("@@POB_GUIDE@@")) {
+	console.error(`[pob2 엔진] 가이드 실패: ${guide.split(/\r?\n/).find((l) => l.startsWith("@@POB_ERROR@@")) || guide.slice(-400)}`);
+	process.exit(1);
+}
 if (r2.CombinedDPS === r.CombinedDPS) {
 	console.error(`[pob2 엔진] 무기 세트를 바꿔도 값이 같다(DPS ${r.CombinedDPS}) — PoB 저장 형식이 바뀌었는지 ItemsTab.lua 의 ItemSet 속성을 확인`);
 	process.exit(1);

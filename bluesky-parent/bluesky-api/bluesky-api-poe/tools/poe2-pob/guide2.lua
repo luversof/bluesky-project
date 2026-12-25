@@ -28,7 +28,22 @@ local ok, err = pcall(function()
 	local f = assert(io.open(xmlPath, "rb"))
 	local xmlText = f:read("*a")
 	f:close()
-	loadBuildFromXML(xmlText)
+	-- 계산할 때마다 PoB 가 스킬이 못 쓰는 무기 세트를 꺼 버리고 되돌리지 않는다 — 무기 칸을 비웠다 채우면 주 스킬이 다른 세트로 넘어간 채 남아
+	-- 기준선이 어긋났다. 여기는 바꿔 보고 되돌리는 계산이라 읽은 때의 세트 허용 값을 그대로 둔다
+	local function loadBuild()
+		wipeGlobalCache()
+		loadBuildFromXML(xmlText)
+		build.skillsTab.ReconcileSocketGroupWeaponSets = function(tab, env)
+			tab:CacheSocketGroupWeaponSetValidity(env)
+			return false
+		end
+	end
+	-- PoB 화면은 계산 전에 늘 캐시를 비운다(Build:OnFrame) — 안 비우면 발동 스킬이 바꾸기 전 발동 속도를 그대로 써 되돌려도 값이 안 돌아온다
+	local function rebuild()
+		wipeGlobalCache()
+		build.calcsTab:BuildOutput()
+	end
+	loadBuild()
 	local out = build.calcsTab.mainOutput
 	if not out or next(out) == nil then error("계산 결과 없음") end
 	local calcFunc = build.calcsTab:GetMiscCalculator()
@@ -163,6 +178,19 @@ local ok, err = pcall(function()
 	local set2On = activeSet == 2
 	local EQUIP = { set2On and "Weapon 1 Swap" or "Weapon 1", set2On and "Weapon 2 Swap" or "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Belt" }
 	local slots = {}
+	-- 장비가 주는 스킬 묶음은 그 장비를 빼면 목록에서 사라져 뒤 번호가 당겨진다 — 주 스킬을 번호가 아니라 묶음으로 따라간다
+	local function buildFor(mainGroup)
+		rebuild()
+		local list = build.skillsTab.socketGroupList
+		if list[build.mainSocketGroup] == mainGroup then return end
+		for i, g in ipairs(list) do
+			if g == mainGroup then
+				build.mainSocketGroup = i
+				rebuild()
+				return
+			end
+		end
+	end
 	for _, slotName in ipairs(EQUIP) do
 		local slot = build.itemsTab.slots[slotName]
 		local item = slot and slot.selItemId and slot.selItemId > 0 and build.itemsTab.items[slot.selItemId]
@@ -170,11 +198,15 @@ local ok, err = pcall(function()
 			-- 칸 비우기는 **실제로 빼고 전체 계산**한 뒤 되돌린다 — 비교 계산기(repItem=nil)는 일부 빌드에서 전체 계산과 달랐다(10-01 60빌드 실적용:
 			--   위치헌터 무기 빼기 EHP 예측 −17.4% / 실제 −25.2%, 허리띠 −22.3% / −27.9%). 10칸뿐이라 비용이 작다(칸당 BuildOutput 두 번).
 			local prevId = slot.selItemId
+			local mainGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]
 			slot:SetSelItemId(0)
-			build.calcsTab:BuildOutput()
+			buildFor(mainGroup)
 			local d = delta(build.calcsTab.mainOutput)
 			slot:SetSelItemId(prevId)
-			build.calcsTab:BuildOutput()
+			buildFor(mainGroup)
+			-- 되돌려도 안 돌아오는 것이 있다(허리띠를 빼면 호신부가 빠지고, 장비가 준 스킬에 끼운 보조젬이 사라진다) — 그때만 빌드를 다시 읽는다
+			local back = delta(build.calcsTab.mainOutput)
+			if math.abs(back.dps) > 0.01 or math.abs(back.ehp) > 0.01 then loadBuild() end
 			slots[#slots + 1] = { slot = slotName, item = item.title or item.name, base = item.baseName, rarity = item.rarity, dps = d.dps, ehp = d.ehp, maxHit = d.maxHit }
 		end
 	end
@@ -205,14 +237,14 @@ local ok, err = pcall(function()
 					applied = calcLib.canGrantedEffectSupportActiveSkill(ge, mainSkill) and true or false
 				end
 				gem.enabled = false
-				build.calcsTab:BuildOutput()
+				rebuild()
 				local d = delta(build.calcsTab.mainOutput)
 				gem.enabled = true
 				restoreMAS()
 				supports[#supports + 1] = { name = gem.nameSpec or ge.name, gameId = gem.gemData.gameId, applied = applied, dps = -d.dps, ehp = -d.ehp }
 			end
 		end
-		build.calcsTab:BuildOutput()
+		rebuild()
 	end
 	-- 되돌린 뒤 기준선이 그대로인지(끄고 켠 것이 상태를 남기지 않았는지) — 어긋나면 이후 측정은 믿을 수 없다
 	local after = dps(build.calcsTab.mainOutput)
@@ -263,7 +295,7 @@ local ok, err = pcall(function()
 				build.skillsTab:ProcessSocketGroup(group)
 				restoreMAS()
 				weakest.level = build.skillsTab:ProcessGemLevel(weakest.gemData)
-				local okc = pcall(function() build.calcsTab:BuildOutput() end)
+				local okc = pcall(function() rebuild() end)
 				if okc then
 					local d = delta(build.calcsTab.mainOutput)
 					if not shortfall(build.calcsTab.mainOutput) or baseShort then
@@ -276,7 +308,7 @@ local ok, err = pcall(function()
 		build.skillsTab:ProcessSocketGroup(group)
 		restoreMAS()
 		weakest.level = old.level
-		build.calcsTab:BuildOutput()
+		rebuild()
 		local back = dps(build.calcsTab.mainOutput)
 		if math.abs(pct(back, base.dps)) > 0.01 then error(string.format("보조젬 교체 측정 뒤 기준선 어긋남 %.3f → %.3f", base.dps, back)) end
 	end
@@ -370,13 +402,13 @@ local ok, err = pcall(function()
 		if not (okq and it and it.name) then it = new("Item"):Item(cand.raw, "UNIQUE", true) end
 		build.itemsTab:AddItem(it, true)
 		slot:SetSelItemId(it.id)
-		build.calcsTab:BuildOutput()
+		rebuild()
 		local o, snap = build.calcsTab.mainOutput, {}
 		for _, k in ipairs(OUT_KEYS) do snap[k] = o[k] end
 		if type(o.Minion) == "table" then snap.Minion = { CombinedDPS = o.Minion.CombinedDPS } end
 		slot:SetSelItemId(prevId)
 		build.itemsTab:DeleteItem(it, true)
-		build.calcsTab:BuildOutput()
+		rebuild()
 		calcFunc = build.calcsTab:GetMiscCalculator()
 		fullEvals = fullEvals + 1
 		return snap

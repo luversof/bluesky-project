@@ -109,6 +109,7 @@ local ok, err = pcall(function()
 	end
 
 	build.partyTab.enableExportBuffs = true
+	wipeGlobalCache() -- PoB 화면처럼 — 안 비우면 발동 스킬이 바꾸기 전 속도를 쓴다
 	build.calcsTab:BuildOutput()
 	local exports = build.partyTab.buffExports or {}
 
