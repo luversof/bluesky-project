@@ -293,7 +293,7 @@ public class IndexComparisonService {
         markets.stream()
             .map(market ->
                 priceItem(
-                    null,
+                    market.stockItemId(),
                     market.etf().symbol(),
                     market.etf().name(),
                     market.etf().kind(),
@@ -307,7 +307,8 @@ public class IndexComparisonService {
   }
 
   /** 시장 ETF 와 그 시세. */
-  private record MarketSeries(MarketEtf etf, NavigableMap<LocalDate, Double> series) {}
+  private record MarketSeries(
+      UUID stockItemId, MarketEtf etf, NavigableMap<LocalDate, Double> series) {}
 
   /**
    * 시장 ETF 의 시세. 분배금 이력이 없어 총수익은 수정 종가로 센다 - 분배락만큼 앞 시세가 깎여 있어 분배금을 다시 투자한 값과 같다. 분배락 뒤에 앞 시세를 다시
@@ -331,6 +332,7 @@ public class IndexComparisonService {
         .filter(etf -> ids.containsKey(etf.symbol()))
         .map(etf ->
             new MarketSeries(
+                ids.get(etf.symbol()),
                 etf,
                 IndexComparisonCalculator.totalReturn(
                     prices.getOrDefault(ids.get(etf.symbol()), List.of()), List.of())))

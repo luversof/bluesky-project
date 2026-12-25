@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
@@ -279,6 +280,58 @@ class EtfCheckSupportTest {
         .extracting(leader -> leader.item().symbol())
         .containsExactly("D", "A", "C");
     assertThat(leaders.get(0).quarter().count()).as("3개월 값이 없으면 비어 있다").isZero();
+  }
+
+  private static Item market(UUID id, String symbol, String year) {
+    return new Item(
+        id,
+        symbol,
+        symbol,
+        "SECTOR",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        List.of(),
+        List.of(new PeriodReturn(12, number(year), number("30"), null, null, null)),
+        List.of(),
+        null);
+  }
+
+  @Test
+  void 가지지_않은_시장_ETF도_같은_종류와_견주고_모르는_종목은_비운다() {
+    UUID id = UUID.randomUUID();
+    var comparison =
+        new Comparison(
+            null,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(item("MINE", "REIT", "10", null, money())),
+            List.of(),
+            List.of(
+                market(id, "BANK", "20"),
+                market(UUID.randomUUID(), "CHIP", "50"),
+                market(UUID.randomUUID(), "CAR", "5")),
+            List.of());
+
+    EtfCheck check = EtfCheckSupport.of(comparison, List.of(), id);
+
+    assertThat(check.held()).isFalse();
+    assertThat(check.rank()).isEqualTo(2);
+    assertThat(check.peerCount()).isEqualTo(3);
+    assertThat(check.best().symbol()).isEqualTo("CHIP");
+    assertThat(EtfCheckSupport.of(comparison, List.of(), UUID.randomUUID())).isNull();
   }
 
   @Test

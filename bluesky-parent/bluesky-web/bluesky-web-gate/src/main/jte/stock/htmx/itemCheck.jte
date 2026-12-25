@@ -5,7 +5,7 @@
 @import net.luversof.web.gate.stock.util.StockFormatUtil
 @import net.luversof.web.gate.stock.util.StockIndexComparisonLabelUtil
 
-<%-- 종목 상세의 한 줄 점검: 내 주식 점검 표에서 이 종목 줄만. 견줄 자료가 없는 종목은 아무것도 그리지 않는다. --%>
+<%-- 종목 상세의 한 줄 점검: 내 주식 점검과 같은 셈을 이 종목에만. 가지지 않은 종목도 본다(2026-12-25). 견줄 자료가 없는 종목은 아무것도 그리지 않는다. --%>
 @param boolean loadError = false
 @param EtfCheckSupport.EtfCheck check = null
 
@@ -39,6 +39,6 @@
 				</div>
 			@endif
 		</dl>
-		<a href="/stock/index-comparison/check" class="mt-2 inline-block link link-hover text-xs tap-target-24 print:hidden">${MessageUtil.getMessage("stock.item.detail.compare.more")}</a>
+		<a href="/stock/index-comparison/check${check.held() ? "" : "#etfLeaders"}" class="mt-2 inline-block link link-hover text-xs tap-target-24 print:hidden">${MessageUtil.getMessage(check.held() ? "stock.item.detail.compare.more" : "stock.item.detail.compare.leaders")}</a>
 	</div>
 @endif

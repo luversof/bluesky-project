@@ -166,7 +166,7 @@
 	@endif
 	@template.stock.fragments.combinedProfitBox(periodUnrealizedDelta = periodUnrealizedDelta, realizedProfit = realizedProfit, totalDividend = totalDividend, periodProfitRatePct = periodProfitRatePct, periodCapitalBase = periodCapitalBase)
 
-	@if(stockItem != null && holdingQuantity > 0)
+	@if(stockItem != null)
 		<div hx-get="/stock/htmx/item-check?stockItemId=${String.valueOf(stockItem.id())}" hx-trigger="load" hx-swap="outerHTML">
 			<div class="mb-3 flex min-h-32 items-center justify-center rounded-box border border-base-300/60 bg-base-100/80">
 				@template._components.ui.spinner()

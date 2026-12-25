@@ -72,7 +72,8 @@ class ItemCheckRenderTest {
         .contains(MessageUtil.getMessage("stock.etf.check.year"))
         .doesNotContain(MessageUtil.getMessage("stock.etf.check.quarter"))
         .doesNotContain(MessageUtil.getMessage("stock.etf.check.sinceBuy"))
-        .contains("href=\"/stock/index-comparison/check\"");
+        .as("가지지 않은 종목은 앞선 종목으로 잇는다")
+        .contains("href=\"/stock/index-comparison/check#etfLeaders\"");
   }
 
   private static Item item(String name) {
