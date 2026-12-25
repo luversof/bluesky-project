@@ -18,6 +18,8 @@ final class Poe2WeaponSets {
       Pattern.compile("<WeaponSet[12]\\b[^>]*\\bnodes=\"([^\"]*)\"");
   private static final Pattern SWAP_SLOT =
       Pattern.compile("<Slot\\b[^>]*\\bname=\"Weapon [12] Swap\"[^>]*>");
+  private static final Pattern MAIN_SLOT =
+      Pattern.compile("<Slot itemId=\"(\\d+)\" name=\"Weapon ([12])\"/>");
   private static final Pattern ITEM_ID = Pattern.compile("\\bitemId=\"(\\d+)\"");
   private static final Pattern SAVED_SECOND =
       Pattern.compile("<ItemSet\\b[^>]*\\b(?:weaponSet=\"2\"|useSecondWeaponSet=\"true\")");
@@ -43,6 +45,14 @@ final class Poe2WeaponSets {
       }
     }
     return false;
+  }
+
+  /**
+   * 세트 1 의 무기를 교체 칸에도 똑같이 든 빌드 — 가정 무기로 트리만 재는 계산용. 교체 칸이 비면 세트 2 로 무기 스킬을 못 써 PoB 가 말없이 세트 1 로 재고,
+   * 두 세트가 늘 같은 값으로 나온다.
+   */
+  static String mirrorWeapons(String xml) {
+    return MAIN_SLOT.matcher(xml).replaceAll("$0<Slot itemId=\"$1\" name=\"Weapon $2 Swap\"/>");
   }
 
   /** 켠 세트로 실제로 쟀는가 — 주 스킬을 그 세트 무기로 못 쓰면 PoB 가 말없이 다른 세트로 잰다. 그 값은 이 세트의 값이 아니다. */

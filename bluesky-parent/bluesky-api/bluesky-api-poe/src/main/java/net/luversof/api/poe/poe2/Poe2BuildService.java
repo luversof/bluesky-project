@@ -839,7 +839,7 @@ public class Poe2BuildService {
     // 세트 전용 노드가 있으면 세트 I · II 를 켠 계산을 따로(병렬) — 엔진은 켜진 세트 하나로만 계산한다(Poe2WeaponSets 머리말, 10-02)
     boolean split =
         sets != null && sets.values().stream().anyMatch(v -> v != null && (v == 1 || v == 2));
-    final String base = withItemsBlock(xml);
+    final String base = Poe2WeaponSets.mirrorWeapons(withItemsBlock(xml));
     Poe2PobEngineService.Result r;
     Poe2PobEngineService.Result r2 = null;
     if (split) {
