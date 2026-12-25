@@ -29,6 +29,8 @@ console.log(`[pob2 엔진] 점검 통과 — 표본 Life ${r.Life} · CombinedDP
 //   시험 대역은 일반 함수라 인자가 한 칸 밀린다; 우리가 손대지 않은 파일)이라 알려진 실패로 뺀다.
 //   12-16 v0.26.0: Fox Idol(데이터 문구 "Other Idols socketed…" 를 파서가 모른다 — 시험 셋) · Corrupted Blood · Flame Breath 는 dev 에 수정 커밋이 있는 상류 결함.
 const KNOWN_UPSTREAM_FAIL = /^TradeQueryRequests > |Fox Idol locally|Darkness Enthroned|Test corrupted blood config|Flame Breath attack speed scales DPS/;
+// pod 안에서 PoE1 갱신과 겹치면 10분을 넘긴다(12-25) — 관리 화면은 "약 20분" 이라고 알린다
+const SPEC_TIMEOUT_MS = 40 * 60000;
 const root = path.join(WORK_DIR, "pob2-src");
 const head = execFileSync("git", ["-C", root, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
 const stamp = path.join(WORK_DIR, "pob2-spec-verified.txt");
@@ -37,16 +39,17 @@ if (head !== last || process.argv.includes("--spec")) {
 	const specDir = path.join(root, "spec", "System");
 	const specs = fs.readdirSync(specDir).filter((f) => f.endsWith("_spec.lua")).map((f) => "../spec/System/" + f);
 	const t0 = Date.now();
-	let text;
+	let text, stopped = "";
 	try {
-		text = execFileSync(luajit, [path.join(REPO_DIR, "pob2-spec-runner.lua"), ...specs], { cwd: src, encoding: "utf8", timeout: 600000, maxBuffer: 64 * 1024 * 1024 });
+		text = execFileSync(luajit, [path.join(REPO_DIR, "pob2-spec-runner.lua"), ...specs], { cwd: src, encoding: "utf8", timeout: SPEC_TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024 });
 	} catch (e) {
 		text = String(e.stdout || "");
+		if (e.code === "ETIMEDOUT") stopped = `시간 초과(${SPEC_TIMEOUT_MS / 60000}분) — 실패한 것이 아니라 끝까지 못 돌았다`;
 	}
 	const sum = text.split(/\r?\n/).find((l) => l.startsWith("@@SPEC@@"));
 	const fails = text.split(/\r?\n/).filter((l) => l.startsWith("@@FAIL@@")).map((l) => l.slice(8));
 	const unexpected = fails.filter((l) => !KNOWN_UPSTREAM_FAIL.test(l));
-	console.log(`[pob2 엔진] PoB 자체 시험(${head}): ${sum ? sum.slice(8) : "요약 없음"} · 알려진 상류 실패 ${fails.length - unexpected.length} · 새 실패 ${unexpected.length} (${((Date.now() - t0) / 1000).toFixed(0)}초)`);
+	console.log(`[pob2 엔진] PoB 자체 시험(${head}): ${sum ? sum.slice(8) : stopped || "요약 없음"} · 알려진 상류 실패 ${fails.length - unexpected.length} · 새 실패 ${unexpected.length} (${((Date.now() - t0) / 1000).toFixed(0)}초)`);
 	if (!sum || unexpected.length) {
 		for (const f of unexpected.slice(0, 10)) console.error("  " + f.slice(0, 300));
 		process.exit(1);

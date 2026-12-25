@@ -34,27 +34,28 @@
 			<%-- ⚠ 이름이 아니라 토큰을 보여준다. 원본 데이터에 "이 토큰이 어느 유니크인지" 매핑이 없어서
 			     (Jewel85 같은 GGG 내부 식별자만 존재) 추측으로 이름을 붙이지 않는다. 사용자가 오해하지 않게
 			     화면에서도 그 사실을 밝힌다 — 조용히 토큰만 띄우면 "왜 이름이 없지?" 가 된다. --%>
+			@if(groups.stream().anyMatch(g -> g.uniqueName() == null))
 			<div class="rounded-box border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-base-content/70">
 				${ko
 					? "아이템별 삿된 고유 속성입니다. 이름을 못 찾은 소수는 게임 내부 식별자(예: HelmetDex2)로 남겨 뒀습니다 — 추측해서 붙이지 않습니다."
 					: "Foulborn Unique Modifiers per unique item. A few could not be resolved to a name and keep the game's internal id (e.g. HelmetDex2) — names are never guessed."}
 			</div>
+			@endif
 
 			<form class="surface flex flex-wrap items-center gap-1.5 p-3" method="get" action="/poe/foulborn">
 				<input id="poeFoulbornSearch" name="q" type="search" value="${query}"
 				       class="input input-sm input-bordered w-full sm:w-72"
 				       placeholder="${ko ? "아이템명·옵션 검색 (예: 붉은 꿈, 생명력)" : "Search item name or mod text"}" autocomplete="off" aria-label="${ko ? "아이템명·옵션 검색" : "Search item name or mod text"}">
 				<button class="btn btn-sm btn-primary" type="submit">${ko ? "검색" : "Search"}</button>
-				<span class="text-xs font-mono text-base-content/60">${groups.size()}</span>
 			</form>
 
 			<%-- 분류 칩 — 모드 페이지 클래스 칩과 같은 관례(선택 표시 + 개수 소자) --%>
 			<div class="flex flex-wrap items-center gap-1.5">
 				<a class="badge ${activeCategory == null || activeCategory.isBlank() ? "badge-primary" : "badge-ghost"} badge-sm"
-				   href="/poe/foulborn${query == null || query.isBlank() ? "" : "?q=" + query}">${ko ? "전체" : "All"}</a>
+				   href="/poe/foulborn${query == null || query.isBlank() ? "" : "?q=" + java.net.URLEncoder.encode(query, java.nio.charset.StandardCharsets.UTF_8)}">${ko ? "전체" : "All"}</a>
 				@for(java.util.Map.Entry<String, Integer> entry : categories.entrySet())
 					<a class="badge ${entry.getKey().equals(activeCategory) ? "badge-primary" : "badge-ghost"} badge-sm"
-					   href="/poe/foulborn?category=${entry.getKey()}${query == null || query.isBlank() ? "" : "&q=" + query}">
+					   href="/poe/foulborn?category=${entry.getKey()}${query == null || query.isBlank() ? "" : "&q=" + java.net.URLEncoder.encode(query, java.nio.charset.StandardCharsets.UTF_8)}">
 						${net.luversof.web.gate.poe.PoeFoulbornCategories.label(entry.getKey())}<span class="ml-1 opacity-80">${entry.getValue()}</span></a>
 				@endfor
 			</div>

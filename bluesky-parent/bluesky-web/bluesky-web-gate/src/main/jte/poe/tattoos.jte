@@ -32,18 +32,20 @@
 			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
 				<span class="badge badge-ghost">${patchLabel}</span>
 				<span class="text-sm text-base-content/60">${ko ? "패시브 스킬을 교체하는 카루이 문신 — " : "Karui tattoos replace passive nodes — "}<a class="link link-hover text-primary" href="/poe/tree">${ko ? "트리 에디터에서 우클릭으로 적용 →" : "apply in tree editor →"}</a></span>
-				<span class="text-xs font-mono text-base-content/60">${tattoos.size()}</span>
+				<span class="text-xs text-base-content/60">${java.text.MessageFormat.format(io.github.luversof.boot.context.support.MessageUtil.getMessage("common.count"), tattoos.size())}</span>
 			`)
 
 			<%-- 타입 칩 + 검색 — 클라이언트 필터(데이터 169건이라 서버 왕복 불필요) --%>
 			@template._components.card(cssClass = "", bodyClass = "p-3 flex flex-row flex-wrap items-center gap-1.5", body = @`
+				<input id="poeTattooSearch" type="search" class="input input-sm input-bordered w-full sm:w-72"
+				       placeholder="${ko ? "문신 검색 (예: 화염, 토템)" : "Search tattoos"}" autocomplete="off" aria-label="${ko ? "문신 검색" : "Search tattoos"}">
+				<span id="poeTattooCount" class="text-xs font-mono text-base-content/60"></span>
+				<div class="flex flex-wrap items-center gap-1.5 w-full">
 				<a class="poe-chip badge badge-primary cursor-pointer" data-tattoo-type-chip="">${ko ? "전체" : "All"}</a>
 				@for(var t : typeLabels.entrySet())
 					<a class="poe-chip badge badge-ghost cursor-pointer" data-tattoo-type-chip="${t.getKey()}">${t.getValue()}</a>
 				@endfor
-				<input id="poeTattooSearch" type="search" class="input input-sm input-bordered w-full sm:w-64 sm:ml-2"
-				       placeholder="${ko ? "문신 검색 (예: 화염, 토템)" : "Search tattoos"}" autocomplete="off" aria-label="${ko ? "문신 검색" : "Search tattoos"}">
-				<span id="poeTattooCount" class="text-xs font-mono text-base-content/60"></span>
+				</div>
 			`)
 
 			<div class="grid gap-2 md:grid-cols-2 [&>*]:min-w-0" id="poeTattooList">
