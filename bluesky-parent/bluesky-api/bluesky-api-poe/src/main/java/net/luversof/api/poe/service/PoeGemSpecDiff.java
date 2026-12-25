@@ -17,7 +17,18 @@ public final class PoeGemSpecDiff {
   private PoeGemSpecDiff() {}
 
   /** 스탯 문장 한 줄(영 · 한). */
-  public record Line(String en, String ko) {}
+  public record Line(String en, String ko) {
+
+    /** 옛 시즌 보관본에는 게임 원문 표기("[Sacrifice|Sacrifices]")가 남아 있다 — 화면 글자로 고쳐야 같은 문장이 바뀐 것으로 안 보인다. */
+    public Line {
+      en = plain(en);
+      ko = plain(ko);
+    }
+
+    private static String plain(String text) {
+      return text == null ? null : text.replaceAll("\\[(?:[^\\]|]*\\|)?([^\\]|]*)\\]", "$1");
+    }
+  }
 
   /** 젬 하나의 스펙 — 이름 수치(치명 · 효율 · 배율 · 비용 …), 기본 피해 지수(증감만 의미), 스탯 문장, 품질 문장. */
   public record Spec(
@@ -82,7 +93,7 @@ public final class PoeGemSpecDiff {
     List<Line> removed = new ArrayList<>(before == null ? List.of() : before);
     List<Line> added = new ArrayList<>();
     for (Line line : after == null ? List.<Line>of() : after) {
-      int idx = indexOfEn(removed, line.en());
+      int idx = indexOfSame(removed, line);
       if (idx >= 0) {
         removed.remove(idx);
       } else {
@@ -109,9 +120,12 @@ public final class PoeGemSpecDiff {
     }
   }
 
-  private static int indexOfEn(List<Line> lines, String en) {
+  /** 영문이 같거나, 영문 표현만 다듬어지고 한국어(수치 포함)는 그대로인 문장. */
+  private static int indexOfSame(List<Line> lines, Line line) {
     for (int i = 0; i < lines.size(); i++) {
-      if (Objects.equals(lines.get(i).en(), en)) {
+      Line other = lines.get(i);
+      if (Objects.equals(other.en(), line.en())
+          || (line.ko() != null && !line.ko().equals(line.en()) && line.ko().equals(other.ko()))) {
         return i;
       }
     }

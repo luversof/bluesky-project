@@ -68,4 +68,26 @@ class PoeGemSpecDiffTest {
                 new SpecFile("a", Map.of("A", before)), new SpecFile("b", Map.of("A", after))))
         .isEmpty();
   }
+
+  @Test
+  void rawMarkupAndRewordedEnglishAreNotChanges() {
+    var before =
+        new PoeGemSpecDiff.Spec(
+            Map.of(),
+            null,
+            List.of(
+                new PoeGemSpecDiff.Line("[Sacrifice|Sacrifices] 12% of [Life]", "생명력의 12%를 희생"),
+                new PoeGemSpecDiff.Line("Deals 5% more damage", "피해 5% 증폭")),
+            List.of());
+    var after =
+        new PoeGemSpecDiff.Spec(
+            Map.of(),
+            null,
+            List.of(
+                new PoeGemSpecDiff.Line("Sacrifices 12% of Life", null),
+                new PoeGemSpecDiff.Line("5% more damage dealt", "피해 5% 증폭")),
+            List.of());
+
+    assertThat(PoeGemSpecDiff.diff(before, after)).isEmpty();
+  }
 }
