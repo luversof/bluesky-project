@@ -99,16 +99,17 @@
 			@endif
 			@if(!leaders.isEmpty())
 				@template._components.ui.tableCard(id = "etfLeaders", title = MessageUtil.getMessage("stock.etf.leaders.title"), tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.etf.leaders.help"), bodyClass = "p-4", cssClass = "", note = MessageUtil.getMessage("stock.etf.leaders.note"), head = @`
-					<th scope="col">${MessageUtil.getMessage("stock.etf.leaders.kind")}</th>
-					<th scope="col">${MessageUtil.getMessage("stock.etf.leaders.quarter")}</th>
-					<th scope="col">${MessageUtil.getMessage("stock.etf.leaders.year")}</th>
+					<th scope="col" class="max-sm:hidden">${MessageUtil.getMessage("stock.etf.leaders.kind")}</th>
+					<th scope="col" class="max-sm:hidden">${MessageUtil.getMessage("stock.etf.leaders.quarter")}</th>
+					<th scope="col" class="max-sm:hidden">${MessageUtil.getMessage("stock.etf.leaders.year")}</th>
 				`, rows = @`
+					<%-- 휴대폰에서는 두 기간을 위아래로 쌓는다 - 옆에 두면 12개월이 화면 밖이라 나란히 볼 수 없다. --%>
 					@for(var kind : leaders)
-						<tr>
-							<th scope="row" class="whitespace-nowrap align-top font-normal">${StockIndexComparisonLabelUtil.kind(kind.kind())}</th>
+						<tr class="max-sm:block">
+							<th scope="row" class="whitespace-nowrap align-top font-normal max-sm:block max-sm:pb-0 max-sm:font-semibold">${StockIndexComparisonLabelUtil.kind(kind.kind())}</th>
 							@for(var period : new EtfCheckSupport.Leaders[] {kind.quarter(), kind.year()})
-								<td class="min-w-56 align-top">
-									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.etf.leaders.count", period.count())}</div>
+								<td class="min-w-56 align-top max-sm:block">
+									<div class="text-xs text-base-content/60"><span class="sm:hidden">${MessageUtil.getMessage(period == kind.quarter() ? "stock.etf.leaders.quarter" : "stock.etf.leaders.year")} · </span>${StockViewSupport.msg("stock.etf.leaders.count", period.count())}</div>
 									<ol class="list-inside list-decimal">
 										@for(var leader : period.top())
 											<li>@template.stock.fragments.stockItemLink(stockItemId = leader.item().stockItemId(), name = leader.item().name()) <span class="whitespace-nowrap tabular-nums ${StockFormatUtil.rateTone(leader.returnPct(), 1)}">${StockFormatUtil.signedPct(leader.returnPct().doubleValue(), 1)}</span>@if(leader.item().money() != null) <span class="badge badge-sm badge-outline" data-held>${MessageUtil.getMessage("stock.monthly.etf.filter.holding.held")}</span>@endif</li>
