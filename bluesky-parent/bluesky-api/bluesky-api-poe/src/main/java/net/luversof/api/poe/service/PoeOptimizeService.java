@@ -739,8 +739,41 @@ public class PoeOptimizeService {
         skillDpsOf(a.path("skillDps")),
         a.path("facets").path("total").asLong(),
         facetsOf(a.path("facets").path("groups")),
-        poeGemDataService.findByName(a.path("mainSkill").asText()).map(PoeGem::nameKo).orElse(null),
-        ascendancyKoOf(a.path("ascendancy").asText()));
+        skillsKo(a.path("mainSkill").asText()),
+        ascendancyKoOf(a.path("ascendancy").asText()),
+        namesKoOf(a));
+  }
+
+  /** 스킬 이름의 한국어 — 조합 벤치는 "Righteous Fire + Fire Trap" 처럼 이어 온다. 하나라도 모르면 null(영문 유지). */
+  private String skillsKo(String skills) {
+    List<String> out = new ArrayList<>();
+    for (String skill : skills.split(" \\+ ")) {
+      String ko =
+          poeGemDataService
+              .findByName(skill)
+              .map(PoeGem::nameKo)
+              .orElseGet(() -> facetNameKoMap().get(skill));
+      if (ko == null) {
+        return null;
+      }
+      out.add(ko);
+    }
+    return String.join(" + ", out);
+  }
+
+  /** 벤치에 이름만 실리는 핵심노드 · 함께 쓰는 스킬 · 스킬별 DPS 의 영문 → 한국어. 모르는 이름은 뺀다. */
+  private Map<String, String> namesKoOf(JsonNode a) {
+    Map<String, String> out = new LinkedHashMap<>();
+    for (String field : List.of("topKeystones", "topCoSkills", "skillDps")) {
+      for (JsonNode n : a.path(field)) {
+        String name = n.path("name").asText("");
+        String ko = "topKeystones".equals(field) ? facetNameKoMap().get(name) : skillsKo(name);
+        if (ko != null) {
+          out.put(name, ko);
+        }
+      }
+    }
+    return out;
   }
 
   /** 전직 영문 → 한국어(시작 노드 한국어 이름, 결과의 ascendancyKo 와 같은 출처). 모르면 null. */
@@ -847,6 +880,15 @@ public class PoeOptimizeService {
     }
     // 영원한 주얼이 바꾸는 핵심노드("Supreme Ostentation") · 아이템이 주는 스킬("Unhinge")은 위 데이터에 없다 — 게임 표에서
     PoeGameNames.forEach(dataDir, "AlternatePassiveSkills", "Name", map::putIfAbsent);
+    // 혈맹 둘은 게임 표 이름이 "Breachlord" 인데 poe.ninja 는 "Breachlord Bloodline" 으로 보낸다
+    PoeGameNames.forEach(
+        dataDir,
+        "PassiveSkills",
+        "Name",
+        (en, ko) -> {
+          map.putIfAbsent(en, ko);
+          map.putIfAbsent(en + " Bloodline", ko + " 혈맹");
+        });
     PoeGameNames.forEach(dataDir, "ActiveSkills", "DisplayedName", map::putIfAbsent);
     Map<String, String> classes = new HashMap<>();
     PoeGameNames.forEach(dataDir, "ItemClasses", "Name", classes::putIfAbsent);
@@ -909,6 +951,10 @@ public class PoeOptimizeService {
     String byName = facetNameKoMap().get(name);
     if (byName != null) {
       return byName;
+    }
+    // 게임 표기 "Foulborn {0}" = "삿된 {0}"
+    if (name.startsWith("Foulborn ") && facetNameKoMap().get(name.substring(9)) != null) {
+      return "삿된 " + facetNameKoMap().get(name.substring(9));
     }
     String equipment = PoeGameNames.equipmentKo(name, facetClassKo);
     if (equipment != null) {
@@ -1093,8 +1139,11 @@ public class PoeOptimizeService {
       new java.util.concurrent.ConcurrentHashMap<>();
 
   /** poe.ninja weaponmode 라벨 → 허용 무기 itemClass 집합. 미지 라벨은 빈 집합(제약 없음 폴백). */
-  private static Set<String> weaponModeClasses(String mode) {
-    String w = mode.startsWith("Dual ") ? mode.substring(5) : mode.split(" / ")[0].trim();
+  static Set<String> weaponModeClasses(String mode) {
+    // 실측 라벨은 "Two Handed Sword"
+    String w =
+        (mode.startsWith("Dual ") ? mode.substring(5) : mode.split(" / ")[0].trim())
+            .replaceFirst("^Two[- ]Handed ", "Two Hand ");
     return switch (w) {
       case "Mace" -> Set.of("One Hand Mace", "Sceptre"); // ninja 는 셉터를 Mace 로 묶는다(RF 치프틴 실사용은 셉터)
       case "Sword" -> Set.of("One Hand Sword", "Thrusting One Hand Sword");
@@ -1104,9 +1153,9 @@ public class PoeOptimizeService {
       case "Wand" -> Set.of("Wand");
       case "Staff" -> Set.of("Staff", "Warstaff");
       case "Bow" -> Set.of("Bow");
-      case "Two-Handed Mace", "Two Hand Mace" -> Set.of("Two Hand Mace");
-      case "Two-Handed Sword", "Two Hand Sword" -> Set.of("Two Hand Sword");
-      case "Two-Handed Axe", "Two Hand Axe" -> Set.of("Two Hand Axe");
+      case "Two Hand Mace" -> Set.of("Two Hand Mace");
+      case "Two Hand Sword" -> Set.of("Two Hand Sword");
+      case "Two Hand Axe" -> Set.of("Two Hand Axe");
       default -> Set.of();
     };
   }
@@ -1541,7 +1590,7 @@ public class PoeOptimizeService {
             for (JsonNode p : pj) {
               String nm = p.path("name").asText();
               double share = p.path("count").asDouble() / total;
-              if (share < 0.15 || "None".equals(nm)) {
+              if (share < 0.15 || "None".equals(nm) || nm.startsWith("No ")) { // "No Minor God"
                 continue;
               }
               if (PANTHEON_MAJORS.contains(nm)) {
@@ -2196,7 +2245,9 @@ public class PoeOptimizeService {
       Map<String, List<FacetEntry>> facets,
       // 한국어 표기(10-03 C57) — 배지 "Desecrate · Reliquarian" 이 한국어 화면에서도 영문이었다. 없으면 null(영문 유지)
       String mainSkillKo,
-      String ascendancyKo) {}
+      String ascendancyKo,
+      // 핵심노드 · 함께 쓰는 스킬 · 스킬별 DPS 이름의 영문 → 한국어(모르는 이름은 없음)
+      Map<String, String> namesKo) {}
 
   /** 조합 벤치 스킬별 전용 DPS — count = 해당 스킬 전용 DPS 를 보유한 표본 수. */
   public record SkillDpsEntry(String name, long dps, int count) {}
@@ -7298,9 +7349,17 @@ public class PoeOptimizeService {
         enterPhase("pantheon");
         String savedMajor = metaPantheonMajor;
         String savedMinor = metaPantheonMinor;
-        List<String> majors = List.of("TheBrineKing", "Lunaris", "Solaris", "Arakaali", "Tukohama");
+        List<String> majors = List.of("TheBrineKing", "Lunaris", "Solaris", "Arakaali");
         List<String> minors =
-            List.of("Gruthkul", "Yugul", "Abberath", "Ryslatha", "Shakari", "Garukhan", "Ralakesh");
+            List.of(
+                "Gruthkul",
+                "Yugul",
+                "Abberath",
+                "Tukohama",
+                "Ryslatha",
+                "Shakari",
+                "Garukhan",
+                "Ralakesh");
         for (int slot = 0; slot < 2; slot++) {
           List<String> pool = slot == 0 ? majors : minors;
           String cur = slot == 0 ? metaPantheonMajor : metaPantheonMinor;

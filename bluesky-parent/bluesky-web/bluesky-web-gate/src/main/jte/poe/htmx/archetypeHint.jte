@@ -88,7 +88,7 @@
 			<div class="grid grid-cols-2 gap-1 sm:grid-cols-3">
 				@for(var sd : ninjaBenchmark.skillDps())
 					<%-- 스킬명은 외부(poe.ninja) 문자열 — $unsafe 셀 조립에 넣기 전에 이스케이프 --%>
-					$unsafe{cell.apply((ko ? "스킬 DPS · " : "DPS · ") + sd.name().replace("&", "&amp;").replace("<", "&lt;"), fmt.apply(sd.dps()))}
+					$unsafe{cell.apply((ko ? "스킬 DPS · " : "DPS · ") + ninjaBenchmark.label(sd.name()).replace("&", "&amp;").replace("<", "&lt;"), fmt.apply(sd.dps()))}
 				@endfor
 			</div>
 		@endif

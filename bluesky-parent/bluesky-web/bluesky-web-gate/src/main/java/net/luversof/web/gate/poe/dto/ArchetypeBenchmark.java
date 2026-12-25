@@ -2,6 +2,8 @@ package net.luversof.web.gate.poe.dto;
 
 import java.util.List;
 
+import net.luversof.web.gate.poe.PoeText;
+
 /**
  * poe.ninja 실빌드 아키타입 벤치마크 — 최적화 결과를 실빌드 중앙값과 비교 표시하는 용도. bluesky-api-poe {@code
  * /api/poe/optimize/archetype} 응답과 필드명 일치.
@@ -68,7 +70,18 @@ public record ArchetypeBenchmark(
     java.util.Map<String, List<FacetEntry>> facets,
     // 한국어 표기(10-03 C57) — 옛 응답엔 없어 null 이면 영문
     String mainSkillKo,
-    String ascendancyKo) {
+    String ascendancyKo,
+    // 핵심노드 · 함께 쓰는 스킬 · 스킬별 DPS 이름의 영문 → 한국어. 옛 응답엔 없어 null 이면 영문
+    java.util.Map<String, String> namesKo) {
+
+  /** 화면 언어에 맞는 이름 — 한국어 이름을 모르면 영문. */
+  public String label(String name) {
+    return PoeText.name(namesKo == null ? null : namesKo.get(name), name);
+  }
+
+  public String labels(List<String> names) {
+    return String.join(", ", names.stream().map(this::label).toList());
+  }
 
   /** 조합 벤치 스킬별 전용 DPS — count = 해당 스킬 전용 DPS 를 보유한 표본 수. */
   public record SkillDpsEntry(String name, long dps, int count) {}

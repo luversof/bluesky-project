@@ -73,6 +73,8 @@ public final class PoeGameNames {
     switch (name) {
       case "Unarmed":
         return "맨손";
+      case "No Major God", "No Minor God":
+        return "선택 안 함";
       case "Flask":
         return "플라스크";
       case "Staff":

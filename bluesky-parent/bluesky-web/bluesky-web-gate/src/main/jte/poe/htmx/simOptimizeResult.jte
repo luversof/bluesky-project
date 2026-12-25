@@ -329,7 +329,7 @@
 				if (ninjaBenchmark.skillDps() != null) {
 					for (int si = 1; si < ninjaBenchmark.skillDps().size(); si++) {
 						var sd = ninjaBenchmark.skillDps().get(si);
-						addInfo.accept(cmpL, new String[] {"DPS·" + sd.name(), fmt.apply(sd.dps())});
+						addInfo.accept(cmpL, new String[] {"DPS·" + ninjaBenchmark.label(sd.name()), fmt.apply(sd.dps())});
 					}
 				}
 				addCmp.accept(cmpL, new Object[] {"EHP", ninjaBenchmark.ehp(), myEhp == null ? null : Long.valueOf(myEhp), false});
@@ -433,10 +433,10 @@
 					<div class="text-2xs text-base-content/60">${ko ? "DPS(주 스킬)·내 DPS 는 주 스킬 전용 — 추가 스킬 DPS 는 실빌드 참고값(DPS·스킬명 행)" : "Main-skill DPS on both sides; extra-skill rows are real-build reference"}</div>
 				@endif
 				@if(ninjaBenchmark.topKeystones() != null && !ninjaBenchmark.topKeystones().isEmpty())
-					<div class="text-base-content/60">${MessageUtil.getMessage("poe.sim.bench.keystones")}: ${String.join(", ", ninjaBenchmark.topKeystones())}</div>
+					<div class="text-base-content/60">${MessageUtil.getMessage("poe.sim.bench.keystones")}: ${ninjaBenchmark.labels(ninjaBenchmark.topKeystones())}</div>
 				@endif
 				@if(ninjaBenchmark.topCoSkills() != null && !ninjaBenchmark.topCoSkills().isEmpty())
-					<div class="text-base-content/60">${MessageUtil.getMessage("poe.sim.bench.coskills")}: ${String.join(", ", ninjaBenchmark.topCoSkills())}</div>
+					<div class="text-base-content/60">${MessageUtil.getMessage("poe.sim.bench.coskills")}: ${ninjaBenchmark.labels(ninjaBenchmark.topCoSkills())}</div>
 				@endif
 				<%-- 실빌드 마스터리(캐릭터 상세 채집) — 패싯이 없을 때만(패싯 패널이 모집단 기준이라 우선) --%>
 				@if(ninjaBenchmark.topMasteries() != null && !ninjaBenchmark.topMasteries().isEmpty() && (ninjaBenchmark.facets() == null || !ninjaBenchmark.facets().containsKey("masteries")))
