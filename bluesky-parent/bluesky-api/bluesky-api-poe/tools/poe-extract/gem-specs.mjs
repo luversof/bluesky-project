@@ -93,7 +93,8 @@ export function specOf(skill, describe) {
 		if (k === "levelRequirement" || k.startsWith("PvP") || typeof v !== "number") continue;
 		fields[k] = v;
 	}
-	for (const [k, v] of Object.entries(lv.cost)) fields["cost" + k] = v;
+	// 비용 0 은 "없음" 과 같다 — PoB 가 판에 따라 0 을 적기도 빼기도 해 "0 → -" 헛변경이 보였다
+	for (const [k, v] of Object.entries(lv.cost)) if (v) fields["cost" + k] = v;
 	// 효율 기반(보간 3) 스탯 = 스킬 기본 피해. 게임 수치는 레벨 · 효율 표가 더 들어가 정확히 재현하지 않고, 두 시즌에 같은 식을 써 증감만 본다
 	let damage = 0;
 	const levelStats = new Map();

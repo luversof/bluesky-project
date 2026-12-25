@@ -12,7 +12,7 @@ skills["BoltPlayer"] = {
 	},
 	levels = {
 		[1] = { critChance = 9, levelRequirement = 0, cost = { Mana = 8, }, },
-		[20] = { critChance = 9, levelRequirement = 90, cost = { Mana = 56, }, },
+		[20] = { critChance = 9, levelRequirement = 90, cost = { Mana = 56, Ward = 0, }, },
 	},
 	statSets = {
 		[1] = {

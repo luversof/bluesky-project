@@ -1044,6 +1044,7 @@ public class PoeHtmxController {
   /** 추출 파이프라인 상태 fragment — 고정 래퍼가 interval 폴링, 유휴 시 286 으로 중단 */
   @GetMapping("/admin/status")
   public String extractStatus(
+      @RequestParam(defaultValue = "false") boolean watching,
       java.security.Principal principal,
       Model model,
       jakarta.servlet.http.HttpServletResponse response) {
@@ -1069,7 +1070,9 @@ public class PoeHtmxController {
         net.luversof.web.gate.poe.PoeText.isKorean()
             ? "PoB 계산 엔진 버전(시뮬 트리 기준)"
             : "PoB calc engine version (sim tree basis)");
-    if (!status.running()) {
+    boolean keep = PoeJobStatus.keepWatching(status.running(), watching, status.status());
+    model.addAttribute("watching", keep);
+    if (!keep) {
       response.setStatus(286); // htmx: 폴링 중단
     }
     return "poe/htmx/extractStatus";
@@ -1077,9 +1080,10 @@ public class PoeHtmxController {
 
   /** 추출 파이프라인 시작 (로그인 필요) — config 패치를 최신으로 자동 교체 후 실행, 래퍼를 새로 내려 재장전 */
   @PostMapping("/admin/extract")
-  public String startExtract(java.security.Principal principal) {
+  public String startExtract(java.security.Principal principal, Model model) {
     if (principal != null) {
       poeExtractClient.start(true);
+      model.addAttribute("started", true);
     }
     return "poe/htmx/extractWrap";
   }

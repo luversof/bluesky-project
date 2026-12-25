@@ -742,7 +742,10 @@ public class Poe2HtmxController {
   /** 데이터 갱신 상태 — PoE1 과 같은 조각(poe/htmx/extractStatus). 고정 래퍼가 폴링하고 쉬는 중이면 286 으로 멈춘다. */
   @GetMapping("/admin/status")
   public String adminStatus(
-      Model model, Principal principal, jakarta.servlet.http.HttpServletResponse response) {
+      @RequestParam(defaultValue = "false") boolean watching,
+      Model model,
+      Principal principal,
+      jakarta.servlet.http.HttpServletResponse response) {
     Poe2.ExtractStatus status = client.extractStatus();
     boolean running = Boolean.TRUE.equals(status.running());
     model.addAttribute("game", "poe2");
@@ -772,7 +775,10 @@ public class Poe2HtmxController {
     } catch (RuntimeException e) {
       logger.warn("PoE2 데이터 버전 조회 실패: {}", e.toString());
     }
-    if (!running) {
+    boolean keep =
+        net.luversof.web.gate.poe.dto.PoeJobStatus.keepWatching(running, watching, status.status());
+    model.addAttribute("watching", keep);
+    if (!keep) {
       response.setStatus(286); // htmx: 폴링 중단
     }
     return "poe/htmx/extractStatus";
@@ -783,6 +789,7 @@ public class Poe2HtmxController {
   public String adminExtract(Model model, Principal principal) {
     if (principal != null) {
       client.extractStart();
+      model.addAttribute("started", true);
     }
     model.addAttribute("game", "poe2");
     return "poe/htmx/extractWrap";

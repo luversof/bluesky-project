@@ -75,6 +75,14 @@ public final class PoeJobStatus {
       Integer attempt,
       List<String> logLines) {}
 
+  /**
+   * 데이터 갱신 상태를 계속 물을지(두 게임 공용) — 도는 중이거나, 도는 것을 본 화면인데 결과(성공 · 실패)가 아직 없으면 계속. 배포로 pod 가 바뀌면 새 pod
+   * 는 이어서 돌기 전까지 IDLE 이라, 그때 멈추면 화면이 굳는다.
+   */
+  public static boolean keepWatching(boolean running, boolean watching, String status) {
+    return running || watching && (status == null || "IDLE".equals(status));
+  }
+
   /** {@code GET /api/poe/extract/version} — 현재 데이터/설정/최신 패치 버전 + PoB 계산 엔진 버전 */
   public record ExtractVersion(
       String dataPatch,
