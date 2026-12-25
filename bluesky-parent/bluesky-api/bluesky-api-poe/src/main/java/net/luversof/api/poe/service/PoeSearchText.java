@@ -1,6 +1,12 @@
 package net.luversof.api.poe.service;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * PoE1 목록 검색어 비교(10-02 C23) — PoE2({@code Poe2DataService.norm})와 같은 규칙: 대소문자 · 공백 무시 부분 일치.
@@ -28,6 +34,72 @@ public final class PoeSearchText {
       }
     }
     return false;
+  }
+
+  /**
+   * 검색 대상 글(null 은 무시한다).
+   *
+   * @param names 이름들 — 검색어 전체가 들어 있으면 앞에 나온다
+   * @param context 분류처럼 이름은 아니지만 줄마다 함께 볼 글
+   * @param lines 옵션 · 태그 · 설명 줄
+   */
+  public record Text(List<String> names, List<String> context, List<String> lines) {}
+
+  /**
+   * 목록 검색(두 게임 공용) — 이름이 맞는 것 먼저, 그다음 옵션이 맞는 것.
+   *
+   * <p>옵션은 띄어 쓴 낱말이 모두 <b>한 줄</b> 안에 있어야 맞다("화염 저항" 이 "화염 피해" 와 "냉기 저항" 을 가진 아이템에 걸리지 않게). 이름 · 분류에
+   * 있는 낱말은 줄에 없어도 된다("장화 이동 속도"). 한 글자 검색어는 거의 모든 줄에 걸려 이름과 분류에서만 찾는다. 빈 검색어면 전부.
+   */
+  public static <T> List<T> search(Stream<T> items, String raw, Function<T, Text> textOf) {
+    String whole = query(raw);
+    if (whole == null) {
+      return items.toList();
+    }
+    List<String> words =
+        Arrays.stream(raw.replace((char) 0x00A0, ' ').trim().split("\\s+"))
+            .map(PoeSearchText::norm)
+            .toList();
+    List<T> byName = new ArrayList<>();
+    List<T> byText = new ArrayList<>();
+    items.forEach(item -> {
+      Text text = textOf.apply(item);
+      if (matches(whole, text.names().toArray(String[]::new))) {
+        byName.add(item);
+      } else if (matchesWords(words, whole.length() > 1, text)) {
+        byText.add(item);
+      }
+    });
+    byName.addAll(byText);
+    return byName;
+  }
+
+  private static boolean matchesWords(List<String> words, boolean withLines, Text text) {
+    String context =
+        Stream.concat(text.names().stream(), text.context().stream())
+            .filter(Objects::nonNull)
+            .map(PoeSearchText::norm)
+            .reduce("", (a, b) -> a + "\n" + b);
+    List<String> rest = words.stream().filter(w -> !context.contains(w)).toList();
+    if (rest.isEmpty()) {
+      return true;
+    }
+    return withLines
+        && text.lines().stream()
+            .filter(Objects::nonNull)
+            .map(PoeSearchText::norm)
+            .anyMatch(line -> rest.stream().allMatch(line::contains));
+  }
+
+  /** null 목록도 받아 하나로 잇는다. */
+  @SafeVarargs
+  public static List<String> join(List<String>... parts) {
+    return Arrays.stream(parts).filter(Objects::nonNull).flatMap(List::stream).toList();
+  }
+
+  /** 태그처럼 짧은 낱말들을 한 줄로 — "화염 투사체" 가 두 태그를 함께 가진 젬을 찾게. */
+  public static String oneLine(List<String> words) {
+    return words == null ? null : String.join(" ", words);
   }
 
   /** 소문자 + 모든 공백 문자 제거. */

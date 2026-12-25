@@ -1087,6 +1087,7 @@ public class PoeHtmxController {
     var meta = poeDataClient.gemMeta();
     // 목록 카드는 레벨별 데이터를 안 쓴다 — lite(10-02)
     model.addAttribute("gems", poeDataClient.searchGemsForList(q, type, color, tag, true));
+    model.addAttribute("listQ", q == null ? "" : q);
     model.addAttribute("totalCount", meta.totalCount());
     model.addAttribute("iconVersion", poeIconVersion.value()); // 아이콘 URL 캐시버스터(재생성 때마다 갱신)
     return "poe/htmx/gemList";

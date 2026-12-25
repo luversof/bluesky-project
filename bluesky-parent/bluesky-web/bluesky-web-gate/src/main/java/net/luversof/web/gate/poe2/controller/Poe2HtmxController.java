@@ -95,6 +95,7 @@ public class Poe2HtmxController {
         "gems",
         client.searchGems(blankToNull(q), blankToNull(kind), blankToNull(color), blankToNull(tag)));
     model.addAttribute("total", client.meta().gems());
+    model.addAttribute("listQ", q == null ? "" : q);
     return "poe2/htmx/gemList";
   }
 

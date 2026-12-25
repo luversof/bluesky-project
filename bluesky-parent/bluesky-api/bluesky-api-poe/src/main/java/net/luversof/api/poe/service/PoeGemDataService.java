@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -139,23 +140,32 @@ public class PoeGemDataService {
   }
 
   /**
-   * @param query 이름 부분 일치 (한/영, 대소문자 무시)
+   * @param query 이름 · 태그 · 설명 (한/영, PoeSearchText.search)
    * @param type all | active | support
    * @param color all | red | green | blue | white
    */
   public List<PoeGem> search(String query, String type, String color, String tag) {
-    String normalizedQuery = PoeSearchText.query(query);
     String tagFilter = tag != null && !tag.isBlank() && !"all".equals(tag) ? tag : null;
 
-    return data.gems().stream()
-        .filter(gem -> PoeSearchText.matches(normalizedQuery, gem.name(), gem.nameKo()))
-        .filter(gem ->
-            type == null
-                || "all".equals(type)
-                || ("support".equals(type) ? gem.isSupport() : !gem.isSupport()))
-        .filter(gem -> color == null || "all".equals(color) || color.equals(gem.color()))
-        .filter(gem -> tagFilter == null || (gem.tags() != null && gem.tags().contains(tagFilter)))
-        .toList();
+    return PoeSearchText.search(
+        data.gems().stream()
+            .filter(gem ->
+                type == null
+                    || "all".equals(type)
+                    || ("support".equals(type) ? gem.isSupport() : !gem.isSupport()))
+            .filter(gem -> color == null || "all".equals(color) || color.equals(gem.color()))
+            .filter(
+                gem -> tagFilter == null || (gem.tags() != null && gem.tags().contains(tagFilter))),
+        query,
+        gem ->
+            new PoeSearchText.Text(
+                Arrays.asList(gem.name(), gem.nameKo()),
+                List.of(),
+                Arrays.asList(
+                    PoeSearchText.oneLine(gem.tags()),
+                    PoeSearchText.oneLine(gem.tagsKo()),
+                    gem.description(),
+                    gem.descriptionKo())));
   }
 
   /** 태그를 큐레이션 그룹으로 묶어 반환(데이터에 존재하는 태그만, 미분류는 other 그룹). */

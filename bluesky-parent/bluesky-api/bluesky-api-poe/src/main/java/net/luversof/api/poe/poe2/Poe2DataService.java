@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -12,13 +13,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Predicate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import net.luversof.api.poe.service.PoeSearchText;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -215,28 +216,6 @@ public class Poe2DataService {
         tradeStats.league());
   }
 
-  // ─────────────────────────── 검색 공용 ───────────────────────────
-
-  private static String norm(String s) {
-    return s == null ? "" : s.toLowerCase(Locale.ROOT).replace(" ", "");
-  }
-
-  /** 이름(영/한) 부분 일치 — 공백 무시. 빈 검색어면 전부. */
-  private static Predicate<String[]> nameMatches(String query) {
-    String q = norm(query);
-    return names -> {
-      if (q.isEmpty()) {
-        return true;
-      }
-      for (String n : names) {
-        if (norm(n).contains(q)) {
-          return true;
-        }
-      }
-      return false;
-    };
-  }
-
   private static boolean blank(String s) {
     return s == null || s.isBlank();
   }
@@ -244,12 +223,24 @@ public class Poe2DataService {
   // ─────────────────────────── 젬 ───────────────────────────
 
   public List<Poe2.Gem> searchGems(String query, String kind, String color, String tag) {
-    Predicate<String[]> byName = nameMatches(query);
-    return gems.gems().stream()
-        .filter(g -> byName.test(new String[] {g.name(), g.nameKo()}))
-        .filter(g -> blank(kind) || kind.equals(g.kind()))
-        .filter(g -> blank(color) || color.equals(g.color()))
-        .filter(g -> blank(tag) || (g.tags() != null && g.tags().contains(tag)))
+    return PoeSearchText.search(
+            gems.gems().stream()
+                .filter(g -> blank(kind) || kind.equals(g.kind()))
+                .filter(g -> blank(color) || color.equals(g.color()))
+                .filter(g -> blank(tag) || (g.tags() != null && g.tags().contains(tag))),
+            query,
+            g ->
+                new PoeSearchText.Text(
+                    Arrays.asList(g.name(), g.nameKo()),
+                    List.of(),
+                    Arrays.asList(
+                        PoeSearchText.oneLine(g.tags()),
+                        PoeSearchText.oneLine(g.tagsKo()),
+                        g.description(),
+                        g.descriptionKo(),
+                        g.supportText(),
+                        g.supportTextKo())))
+        .stream()
         .map(Poe2.Gem::withoutLevels)
         .toList();
   }
@@ -373,16 +364,27 @@ public class Poe2DataService {
   }
 
   public List<Poe2.BaseItem> searchBases(String query, String itemClass, String category) {
-    Predicate<String[]> byName = nameMatches(query);
     List<Poe2.BaseItem> found =
-        bases.items().stream()
-            .filter(b -> byName.test(new String[] {b.name(), b.nameKo()}))
-            .filter(b -> blank(itemClass) || itemClass.equals(b.itemClass()))
-            .filter(b -> blank(category) || category.equals(b.category()))
-            .toList();
+        PoeSearchText.search(
+            bases.items().stream()
+                .filter(b -> blank(itemClass) || itemClass.equals(b.itemClass()))
+                .filter(b -> blank(category) || category.equals(b.category())),
+            query,
+            b ->
+                new PoeSearchText.Text(
+                    Arrays.asList(b.name(), b.nameKo()),
+                    Arrays.asList(b.itemClass(), b.itemClassKo()),
+                    b.implicits() == null
+                        ? List.of()
+                        : b.implicits().stream()
+                            .flatMap(l -> java.util.stream.Stream.of(l.en(), l.ko()))
+                            .toList()));
     // 목록에 없고 이름이 정확히 숨김 베이스면 그것 하나(10-08 C176) — 게이트 고유 툴팁이 베이스를 이름 검색으로 찾는다(해질녘 Glacial Fortress)
-    if (found.isEmpty() && !blank(query) && blank(itemClass) && blank(category)) {
-      return hiddenExact(query).map(List::of).orElse(List.of());
+    if (!blank(query)
+        && blank(itemClass)
+        && blank(category)
+        && found.stream().noneMatch(b -> query.equalsIgnoreCase(b.name()))) {
+      return hiddenExact(query).map(List::of).orElse(found);
     }
     return found;
   }
@@ -458,16 +460,27 @@ public class Poe2DataService {
   // ─────────────────────────── 증강물 ───────────────────────────
 
   public List<Poe2.Augment> searchAugments(String query, String kind, String itemClass) {
-    Predicate<String[]> byName = nameMatches(query);
-    return augments.items().stream()
-        .filter(a -> byName.test(new String[] {a.name(), a.nameKo()}))
-        .filter(a -> blank(kind) || kind.equals(a.kind()))
-        .filter(a ->
-            blank(itemClass)
-                || !(Boolean.TRUE.equals(a.noJewellery()) && JEWELLERY.contains(itemClass)))
-        .filter(
-            a -> blank(itemClass) || a.effects().stream().anyMatch(e -> appliesTo(e, itemClass)))
-        .toList();
+    return PoeSearchText.search(
+        augments.items().stream()
+            .filter(a -> blank(kind) || kind.equals(a.kind()))
+            .filter(a ->
+                blank(itemClass)
+                    || !(Boolean.TRUE.equals(a.noJewellery()) && JEWELLERY.contains(itemClass)))
+            .filter(a ->
+                blank(itemClass) || a.effects().stream().anyMatch(e -> appliesTo(e, itemClass))),
+        query,
+        a ->
+            new PoeSearchText.Text(
+                Arrays.asList(a.name(), a.nameKo()),
+                Arrays.asList(a.kind(), a.kindKo()),
+                a.effects() == null
+                    ? List.of()
+                    : a.effects().stream()
+                        .flatMap(e ->
+                            PoeSearchText.join(
+                                e.lines(), e.linesKo(), e.bondedLines(), e.bondedLinesKo())
+                                .stream())
+                        .toList()));
   }
 
   private static final List<String> JEWELLERY = List.of("Amulet", "Ring", "Belt");
@@ -531,15 +544,27 @@ public class Poe2DataService {
   // ─────────────────────────── 고유 ───────────────────────────
 
   public List<Poe2.Unique> searchUniques(String query, String itemClass) {
-    Predicate<String[]> byName = nameMatches(query);
-    List<Poe2.Unique> out = new ArrayList<>();
-    for (Poe2.Unique u : uniques.items()) {
-      if (byName.test(new String[] {u.name(), u.nameKo(), u.baseType(), u.baseTypeKo()})
-          && (blank(itemClass) || itemClass.equals(u.itemClass()))) {
-        out.add(u);
-      }
+    return PoeSearchText.search(
+        uniques.items().stream().filter(u -> blank(itemClass) || itemClass.equals(u.itemClass())),
+        query,
+        Poe2DataService::searchText);
+  }
+
+  private static PoeSearchText.Text searchText(Poe2.Unique u) {
+    List<String> lines =
+        new ArrayList<>(
+            PoeSearchText.join(u.implicits(), u.implicitsKo(), u.explicits(), u.explicitsKo()));
+    if (u.variants() != null) {
+      u.variants()
+          .forEach(v ->
+              lines.addAll(
+                  PoeSearchText.join(
+                      v.implicits(), v.implicitsKo(), v.explicits(), v.explicitsKo())));
     }
-    return out;
+    return new PoeSearchText.Text(
+        Arrays.asList(u.name(), u.nameKo(), u.baseType(), u.baseTypeKo()),
+        Arrays.asList(u.itemClass(), u.itemClassKo()),
+        lines);
   }
 
   /** 이름 안에 든 가장 긴 베이스 이름(매직 아이템 "Vivid Rusted Cuirass of the Whelpling" → Rusted Cuirass). */

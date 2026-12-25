@@ -3,6 +3,8 @@ package net.luversof.api.poe.service;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -207,24 +209,42 @@ public class PoeUniqueDataService {
   }
 
   /**
-   * @param query 이름/베이스 부분 일치(한/영)
+   * @param query 이름 · 베이스 · 옵션(한/영, PoeSearchText.search)
    * @param category all|null 또는 거친 카테고리(최적화기용)
    * @param itemClass all|null 또는 세부 itemClass(UI 필터용) — baseType 조인 결과 기준
    */
   public List<PoeUniqueItem> search(String query, String category, String itemClass) {
-    String normalizedQuery = PoeSearchText.query(query);
     String categoryFilter =
         category != null && !category.isBlank() && !"all".equals(category) ? category : null;
     String classFilter =
         itemClass != null && !itemClass.isBlank() && !"all".equals(itemClass) ? itemClass : null;
 
-    return data.items().stream()
-        .filter(item ->
-            PoeSearchText.matches(
-                normalizedQuery, item.name(), item.nameKo(), item.baseType(), item.baseTypeKo()))
-        .filter(item -> categoryFilter == null || categoryFilter.equals(item.category()))
-        .filter(item -> classFilter == null || classFilter.equals(itemClassOf(item)))
+    return PoeSearchText.search(
+            data.items().stream()
+                .filter(item -> categoryFilter == null || categoryFilter.equals(item.category()))
+                .filter(item -> classFilter == null || classFilter.equals(itemClassOf(item))),
+            query,
+            PoeUniqueDataService::searchText)
+        .stream()
         .map(this::withBase)
         .toList();
+  }
+
+  private static PoeSearchText.Text searchText(PoeUniqueItem item) {
+    List<String> lines =
+        new ArrayList<>(
+            PoeSearchText.join(
+                item.implicits(), item.implicitsKo(), item.explicits(), item.explicitsKo()));
+    if (item.variants() != null) {
+      item.variants()
+          .forEach(v ->
+              lines.addAll(
+                  PoeSearchText.join(
+                      v.implicits(), v.implicitsKo(), v.explicits(), v.explicitsKo())));
+    }
+    return new PoeSearchText.Text(
+        Arrays.asList(item.name(), item.nameKo(), item.baseType(), item.baseTypeKo()),
+        List.of(),
+        lines);
   }
 }
