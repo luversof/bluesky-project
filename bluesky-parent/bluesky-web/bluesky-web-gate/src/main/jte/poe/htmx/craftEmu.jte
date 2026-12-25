@@ -214,7 +214,14 @@
 			<button type="submit" name="action" value="FORESEE" class="btn btn-sm h-auto min-h-12 w-full sm:w-[4.75rem] flex-col gap-0.5 px-1 py-1 btn-ghost border border-base-300" data-craft-action="FORESEE" disabled="${!foresee.isEmpty()}" title="${ko ? "히네코라의 머리카락 — 다음에 쓸 화폐의 결과를 미리 봅니다. 아이템이 바뀌면 사라집니다" : "Hinekora's Lock — foresee the result of the next currency. Lost once the item is modified"}"><img src="/poe-data/poe2/icons/currency/currencyhinekoraslock.png" alt="" class="w-7 h-7 object-contain" loading="lazy"><span class="text-2xs max-[379px]:text-2xs leading-tight whitespace-normal hyphens-auto">${ko ? "히네코라의 머리카락" : "Hinekora's Lock"}</span></button>
 		</div>
 		<%-- 꺼진 단추 이유 — PoE2(C444)와 같은 조각 --%>
-		@template.poe.htmx.craftBlockedList(reasons = btns.stream().filter(b -> blocked.containsKey(b.action())).map(b -> (ko ? b.ko() : b.en()) + " — " + blocked.get(b.action())).toList())
+		!{
+			java.util.List<String> offWhy = new java.util.ArrayList<>(btns.stream().filter(b -> blocked.containsKey(b.action())).map(b -> (ko ? b.ko() : b.en()) + " — " + blocked.get(b.action())).toList());
+			// 장막 해제 · 신성 · 축복은 엔진이 아니라 위 단추의 disabled 조건으로 꺼진다 — 목록에 빠져 꺼진 단추 수와 어긋났다
+			btns.stream().filter(b -> "UNVEIL_OPEN".equals(b.action()) && !b.enabled() && !blocked.containsKey(b.action())).forEach(b -> offWhy.add((ko ? b.ko() : b.en()) + " — " + (ko ? "장막에 가려진 옵션이 없습니다" : "No veiled modifier")));
+			if (item.corrupted() || lines.stream().allMatch(PoeCraft.Line::fractured)) offWhy.add((ko ? "신성한 오브" : "Divine Orb") + " — " + (item.corrupted() ? (ko ? "타락한 아이템에는 쓸 수 없습니다" : "Cannot be used on corrupted items") : (ko ? "수치를 다시 굴릴 옵션이 없습니다" : "No modifier values to reroll")));
+			if (item.corrupted() || implicits.isEmpty()) offWhy.add((ko ? "축복의 오브" : "Blessed Orb") + " — " + (item.corrupted() ? (ko ? "타락한 아이템에는 쓸 수 없습니다" : "Cannot be used on corrupted items") : (ko ? "고정 속성이 없습니다" : "No implicit modifiers")));
+		}
+		@template.poe.htmx.craftBlockedList(reasons = offWhy)
 		<%-- 최적 조합 따라 하기(C464) — 계산기의 최적 조합 정책이 지금 아이템에 쓸 다음 수단(단추는 테두리로 강조) --%>
 		@if(recommend != null)
 			<div class="text-xs rounded-box border border-primary/50 bg-primary/10 px-2 py-1" data-craft-recommend="${recommend.actionId()}" role="status">

@@ -226,6 +226,8 @@
 					offWhy.add((oc == null ? (ko ? ob.ko() : ob.en()) : (ko ? oc.nameKo() : oc.name())) + " — " + ow);
 				}
 			}
+			// 신성한 오브는 엔진이 아니라 위 단추의 disabled 조건으로 꺼진다 — 목록에 빠져 꺼진 단추 수와 어긋났다
+			if (item.corrupted() || item.sanctified() || lines.stream().allMatch(Poe2Craft.Line::fractured)) offWhy.add((ko ? "신성한 오브" : "Divine Orb") + " — " + (item.corrupted() ? (ko ? "타락한 아이템에는 쓸 수 없습니다" : "Cannot be used on corrupted items") : item.sanctified() ? (ko ? "축성된 아이템은 더 바꿀 수 없습니다" : "Sanctified items cannot be modified") : (ko ? "수치를 다시 굴릴 옵션이 없습니다" : "No modifier values to reroll")));
 		}
 		@template.poe.htmx.craftBlockedList(reasons = offWhy)
 		</div>
@@ -254,6 +256,8 @@
 			omenGroups.values().forEach(arr -> { for (String k : arr) { if (!"Recombination".equals(k)) omenKeys2.add("OMEN:" + k); } });
 			String omenWhy2 = null; // 징조는 언제든 켜 둘 수 있어 묶음 단추는 끄지 않는다(옵션은 흐림 + 이유)
 			java.util.Map<String, String> groupWhy2 = new java.util.HashMap<>();
+			// 일반 아이템은 에센스마다 까닭이 달라(보통 = 매직, 완벽 · 타락 = 레어) 첫 이유만 적으면 "레어에만"으로 잘못 읽힌다
+			if (essWhy2 != null && "NORMAL".equals(rarity) && !item.corrupted()) essWhy2 = ko ? "보통 에센스는 매직, 완벽 · 타락 에센스는 레어 아이템에만 쓸 수 있습니다" : "Regular essences need a magic item, Perfect and Corrupted essences a rare one";
 			groupWhy2.put("essence", essWhy2); groupWhy2.put("bone", boneWhy2); groupWhy2.put("omen", omenWhy2);
 		}
 		<%-- 목표까지 연타(C508, PoE1 C506 짝) — 아래 시뮬레이터 목표(☆)를 모두 채우거나 최대까지, 지금 고른 등급 · 에센스로(징조 없이) --%>
