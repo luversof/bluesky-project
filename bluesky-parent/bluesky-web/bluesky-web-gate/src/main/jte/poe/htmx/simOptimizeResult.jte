@@ -171,7 +171,7 @@
 		@endif
 
 		<div class="flex flex-wrap items-baseline gap-3">
-			<span class="text-sm text-base-content/60">${MessageUtil.getMessage("poe.sim.opt.result.baseline")} <span class="font-mono">${result.baselineValue()}</span></span>
+			<span class="text-sm text-base-content/60">${MessageUtil.getMessage("poe.sim.opt.result.baseline")} <span class="font-mono">${result.baselineValue() == null ? "-" : result.baselineValue().replaceFirst("\\.\\d{4}$", "")}</span></span>
 			<span class="text-lg font-semibold font-mono text-primary">→ ${result.finalValue()}</span>
 			<span class="text-2xs text-base-content/60">${net.luversof.web.gate.poe.PoeText.isKorean() ? "(모든 레어 최상위 등급 가정)" : "(all rares at top tier)"}</span>
 		</div>

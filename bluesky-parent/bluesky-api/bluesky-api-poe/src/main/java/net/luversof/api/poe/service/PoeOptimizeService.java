@@ -16884,8 +16884,12 @@ public class PoeOptimizeService {
    * 고정 라인이라 아무것도 못 거른다).
    */
   private String uniqueTradeQuery(PoeUniqueItem unique) {
+    // 변형 사본의 이름엔 "도리아니의 기만 (불의 순수함: 화염)" 처럼 꼬리표가 붙어 거래소가 못 찾는다 — 원래 고유의 이름으로
+    PoeUniqueItem original = poeUniqueDataService.findBySlug(unique.slug()).orElse(unique);
     String name =
-        unique.nameKo() != null && !unique.nameKo().isBlank() ? unique.nameKo() : unique.name();
+        original.nameKo() != null && !original.nameKo().isBlank()
+            ? original.nameKo()
+            : original.name();
     if (name == null || name.isBlank()) {
       return null;
     }
