@@ -34,6 +34,8 @@
 @param Map<UUID, BigDecimal> evaluationProfits
 @param Map<UUID, BigDecimal> realizedProfits
 @param Map<UUID, BigDecimal> investedCosts
+<%-- 기간을 고르면 배당 · 실현은 그 기간이고 평가 손익은 산 때부터다 - 총손익이 그 기간만의 값이 아님을 적는다(2026-12-25). --%>
+@param boolean wholePeriod = true
 <%-- 종목 카드만 - 계좌 카드는 null(속성이 빠진다). --%>
 @param Function<String, String> tagTooltipByName = null
 @param DecimalFormat decimalFormat
@@ -121,6 +123,7 @@
 				@else
 					<div class="mb-3 flex flex-col gap-3">
 						<p class="text-xs text-base-content/60 print:hidden">${selectionHelperLabel}</p>
+						@if(!wholePeriod)<p class="text-xs text-base-content/60" data-profit-period-note>${MessageUtil.getMessage("stock.dividend.yield.profit.period.note")}</p>@endif
 						<div class="selection-reveal"><div>
 						<div class="rounded-box border ${summaryToneClass} px-4 py-3"
 							 data-dividend-yield-selection-summary

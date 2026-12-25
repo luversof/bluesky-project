@@ -188,6 +188,15 @@ class DividendYieldHeadlineRenderTest {
     assertThat(html).as("선택 기간 연 수익률은 보이는 곳에").contains("data-period-annualized");
   }
 
+  /** 고른 기간의 배당에 산 때부터의 평가 손익을 더하므로, 기간을 고르면 총손익이 그 기간만의 값이 아니라고 적는다. */
+  @Test
+  void 기간을_고르면_총손익에_기간_밖의_평가_손익이_든다고_적는다() {
+    assertThat(render(new BigDecimal("5"), null, false).split("data-profit-period-note", -1))
+        .as("종목 표와 계좌 표")
+        .hasSize(3);
+    assertThat(render(new BigDecimal("5"), null, true)).doesNotContain("data-profit-period-note");
+  }
+
   @Test
   void 최근_1년_배당이_없으면_그렇게_말한다() {
     String html = render(null);
