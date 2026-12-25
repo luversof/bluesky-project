@@ -240,6 +240,8 @@
 	let hovered: TreeNode | null = null;
 	// 꽂은 고유 주얼(10-03 C73, PoE1 jewelPicks 짝) — 주얼 칸 → slug. 해시 j= · 트리 계산 폼 jewels 로 실려 간다. 칸을 풀면 같이 빠진다
 	const jewelPicks = new Map<number, string>();
+	// 트리 계산 결과의 증감 · 낡음 표시 = PoE1 트리와 같은 도구(poe/treeEval.ts)
+	const evalView = (window as any).poeTreeEval("poe2TreeEval", isKorean);
 	// 키워드(data-kw = [{t:용어, d:정의}], 이미 로케일에 맞춘 말 — Poe2View.keywordData, 10-04 C126). 변형의 null(속성 없음) = 고유 것을 쓴다
 	type JewelKw = { t: string; d: string };
 	const parseKw = (raw: string | undefined): JewelKw[] | null => {
@@ -787,6 +789,7 @@
 	}
 	function afterChange() {
 		for (const id of [...jewelPicks.keys()]) if (!allocated.has(id)) jewelPicks.delete(id); // 안 찍힌 칸의 주얼은 효과가 없다(PoE1 과 같다)
+		evalView.check(snapshot());
 		refreshPreview(); // 찍고 난 뒤에도 커서는 그 노드 위 — 미리보기를 새 상태로
 		for (const id of [...attrPick.keys()]) if (!allocated.has(id)) attrPick.delete(id);
 		if (isAtlas()) {
@@ -955,11 +958,11 @@
 		afterChange();
 		record(before);
 		const lost = [...wanted].filter((id) => !allocated.has(id)).map((id) => nodes.get(id)!);
-		const big = lost.filter((n) => n.kind === "notable" || n.kind === "keystone").map((n) => t(n.nameKo || n.name, n.name));
+		const big = lost.filter((n) => n.kind === "notable" || n.kind === "keystone" || n.kind === "jewel").map((n) => t(n.nameKo || n.name, n.name));
 		const fresh = [...allocated].filter((id) => !wanted.has(id)).length;
 		legacyNote(t(
-			`지금 트리의 길로 다시 이었습니다. 새로 찍은 길 노드 ${fresh}개, 포인트 한도에 못 이어 뺀 노드 ${lost.length}개${big.length ? `(주요 · 핵심: ${big.join(", ")})` : ""}. 실행 취소로 되돌립니다.`,
-			`Reconnected along the current tree: ${fresh} new travel nodes, ${lost.length} nodes dropped for lack of points${big.length ? ` (notables and keystones: ${big.join(", ")})` : ""}. Undo to go back.`,
+			`지금 트리의 길로 다시 이었습니다. 새로 찍은 길 노드 ${fresh}개, 포인트 한도에 못 이어 뺀 노드 ${lost.length}개${big.length ? `(주요 · 핵심 · 주얼 칸: ${big.join(", ")})` : ""}. 실행 취소로 되돌립니다.`,
+			`Reconnected along the current tree: ${fresh} new travel nodes, ${lost.length} nodes dropped for lack of points${big.length ? ` (notables, keystones and jewel sockets: ${big.join(", ")})` : ""}. Undo to go back.`,
 		), false);
 	}
 	function readHash() {
@@ -1581,7 +1584,7 @@
 	const undoStack: string[] = [];
 	const redoStack: string[] = [];
 	function snapshot(): string {
-		return JSON.stringify([klass?.name || "", asc?.id || "", [...allocated].sort((a, b) => a - b), [...attrPick].sort((a, b) => a[0] - b[0]), [...setMode].sort((a, b) => a[0] - b[0]), [...legacy]]);
+		return JSON.stringify([klass?.name || "", asc?.id || "", [...allocated].sort((a, b) => a - b), [...attrPick].sort((a, b) => a[0] - b[0]), [...setMode].sort((a, b) => a[0] - b[0]), [...legacy], [...jewelPicks].sort((a, b) => a[0] - b[0])]);
 	}
 	function record(before: string) {
 		if (before === snapshot()) return;
@@ -1591,7 +1594,7 @@
 		updateHistoryButtons();
 	}
 	function restore(s: string) {
-		const [c, a, ids, picks, sets, old] = JSON.parse(s) as [string, string, number[], [number, number][], [number, number][], number[]];
+		const [c, a, ids, picks, sets, old, jewels] = JSON.parse(s) as [string, string, number[], [number, number][], [number, number][], number[], [number, string][]];
 		klass = data?.classes.find((k) => k.name === c) || null;
 		if (classSel) classSel.value = klass ? klass.name : "";
 		fillAscSelect();
@@ -1605,6 +1608,8 @@
 		for (const [id, v] of sets || []) setMode.set(id, v);
 		legacy.clear();
 		for (const id of old || []) legacy.add(id);
+		jewelPicks.clear();
+		for (const [id, slug] of jewels || []) jewelPicks.set(id, slug);
 		legacyNote(legacy.size ? legacyText : "", legacy.size > 0);
 		afterChange();
 		updateHistoryButtons();
@@ -1799,8 +1804,10 @@
 	//   보내는 순간 결과 패널을 연다(PoE1 처럼 캔버스 왼쪽 위).
 	const evalForm = document.getElementById("poe2TreeEvalForm") as HTMLFormElement | null;
 	const evalPanel = document.getElementById("poe2TreeEvalPanel");
+	let evalAsked = "";
 	function syncEvalForm() {
 		if (!evalForm) return;
+		evalAsked = snapshot();
 		const set = (name: string, v: string) => {
 			const el = evalForm.querySelector<HTMLInputElement>(`input[name="${name}"]`);
 			if (el) el.value = v;
@@ -1815,6 +1822,14 @@
 	evalForm?.addEventListener("htmx:beforeRequest", () => {
 		syncEvalForm();
 		evalPanel?.classList.remove("hidden");
+	});
+	document.getElementById("poe2TreeEvalBody")?.addEventListener("htmx:afterSwap", (e) => {
+		const cells: [string, HTMLElement][] = [];
+		(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>("[data-value]").forEach((el) => {
+			cells.push([el.closest("tr")?.dataset.evalKey + (el.dataset.evalSet2 === undefined ? "" : " II"), el]);
+		});
+		evalView.done(evalAsked, cells);
+		evalView.check(snapshot());
 	});
 	document.getElementById("poe2TreeEvalClose")?.addEventListener("click", () => evalPanel?.classList.add("hidden"));
 	// → 시뮬(10-02, PoE1 트리의 "→ 시뮬" 짝) — 트리 주소와 같은 이름(c·a·n·s)으로 시뮬레이터를 연다

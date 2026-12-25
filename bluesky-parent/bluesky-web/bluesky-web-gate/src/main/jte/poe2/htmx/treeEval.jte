@@ -46,7 +46,7 @@
 					!{
 						String shown2 = twoSets && set2.get(r.key()) != null ? fmt.apply(set2.get(r.key())) : "";
 					}
-					<tr data-eval-key="${r.key()}"><td class="text-stone-300">${label}</td><td class="text-right font-mono text-sky-300">${fmt.apply(v)}</td>@if(twoSets)<td class="text-right font-mono text-sky-300" data-eval-set2>${shown2}</td>@endif</tr>
+					<tr data-eval-key="${r.key()}"><td class="text-stone-300">${label}</td><td class="text-right font-mono text-sky-300" data-value="${String.valueOf(v)}">${fmt.apply(v)}</td>@if(twoSets)<td class="text-right font-mono text-sky-300" data-eval-set2 data-value="${set2.get(r.key()) == null ? "" : String.valueOf(set2.get(r.key()))}">${shown2}</td>@endif</tr>
 				@endif
 			@endfor
 		</tbody>

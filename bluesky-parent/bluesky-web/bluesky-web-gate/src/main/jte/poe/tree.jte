@@ -121,6 +121,7 @@
 				</div>
 				</div>
 				<script src="/js/poe/multiSelect.js"></script>
+				<script src="/js/poe/treeEval.js"></script>
 				<script src="/js/poe/tree.js"></script>
 			@endif
 		</div>

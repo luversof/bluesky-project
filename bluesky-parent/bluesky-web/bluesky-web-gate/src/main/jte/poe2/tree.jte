@@ -119,6 +119,7 @@
 				<div id="poe2TreeStatus" class="absolute left-3 top-3 text-sm text-warning" aria-live="polite">${MessageUtil.getMessage("poe2.tree.loading")}</div>
 			</div>
 			</div>
+			<script src="/js/poe/treeEval.js"></script>
 			<script src="/js/poe2/tree2.js"></script>
 			<script src="/js/poe/multiSelect.js"></script>
 		</div>

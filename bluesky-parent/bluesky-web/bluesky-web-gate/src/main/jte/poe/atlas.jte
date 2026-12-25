@@ -68,6 +68,7 @@
 						<div id="poeTreeStatsBody" class="py-1"></div>
 					</div>
 				</div>
+				<script src="/js/poe/treeEval.js"></script>
 				<script src="/js/poe/tree.js"></script>
 			@endif
 		</div>

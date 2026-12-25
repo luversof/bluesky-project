@@ -1186,7 +1186,7 @@
 					const before = snapshot();
 					anointPick = null;
 					commit(before);
-					markEvalStale(true);
+					evalView.stale(true);
 					updateStatsPanel();
 					syncUrl();
 					draw();
@@ -1200,7 +1200,7 @@
 						const before = snapshot();
 						anointPick = node.id;
 						commit(before);
-						markEvalStale(true);
+						evalView.stale(true);
 						updateStatsPanel();
 						syncUrl();
 						draw();
@@ -1229,7 +1229,7 @@
 							const before = snapshot();
 							tattooPicks.delete(node.id);
 							commit(before);
-							markEvalStale(true);
+							evalView.stale(true);
 							syncUrl();
 							draw();
 						});
@@ -1300,7 +1300,7 @@
 		if (anointPick !== null && highlighted.has(anointPick)) anointPick = null;
 		updateStatsPanel();
 		// 트리가 평가 시점과 달라졌으면 결과 패널을 낡음 처리(값 자체는 남겨 비교는 가능하게)
-		if (lastEvalSignature !== null) markEvalStale(lastEvalSignature !== snapshot());
+		evalView.check(snapshot());
 		const el = document.getElementById("poeTreePoints");
 		if (!el) return;
 		let passive = 0;
@@ -1983,6 +1983,7 @@
 					return;
 				}
 				evalBody.textContent = isKorean ? "계산 중..." : "Calculating...";
+				const asked = snapshot();
 				const body = new URLSearchParams();
 				body.set("classId", String(currentClassId));
 				body.set("nodes", ids.join(","));
@@ -2023,7 +2024,11 @@
 					.then((r) => r.text())
 					.then((html) => {
 						evalBody.innerHTML = html;
-						annotateEvalDelta(evalBody);
+						evalView.done(
+							asked,
+							Array.from(evalBody.querySelectorAll<HTMLElement>(".grid > div")).map((box) => [(box.children[0]?.textContent || "").trim(), box.children[1]]),
+						);
+						evalView.check(snapshot());
 					})
 					.catch(() => {
 						evalBody.textContent = isKorean ? "요청 실패" : "Request failed";
@@ -2905,55 +2910,8 @@
 		return bgPattern;
 	}
 
-	// ---- 평가 결과 증감 표시 ----
-	// 트리를 고치고 다시 계산했을 때 "그래서 얼마나 좋아졌나"가 핵심인데, 절대값만 보면 알 수가 없다.
-	// 서버 프래그먼트를 파싱해 직전 계산과의 차이를 각 스탯 옆에 붙인다(직전값은 브라우저에만 보관).
-	let lastEvalStats: Map<string, number> | null = null;
-	// 평가 결과는 "그 순간의 트리" 값이다. 이후 트리를 고치면 화면 숫자와 실제 트리가 어긋나므로
-	// 계산 시점의 상태를 기억해 두고, 달라지면 **결과가 낡았다고 표시**한다(조용한 오해가 가장 나쁘다).
-	let lastEvalSignature: string | null = null;
-	function markEvalStale(stale: boolean) {
-		const panel = document.getElementById("poeTreeEvalPanel");
-		const body = document.getElementById("poeTreeEvalBody");
-		if (!panel || !body) return;
-		const existing = document.getElementById("poeTreeEvalStale");
-		if (!stale || panel.classList.contains("hidden")) {
-			existing?.remove();
-			body.classList.remove("opacity-50");
-			return;
-		}
-		body.classList.add("opacity-50");
-		if (existing) return;
-		const badge = document.createElement("div");
-		badge.id = "poeTreeEvalStale";
-		badge.className = "px-2 py-1 text-2xs font-mono text-warning border-b border-warning/40 bg-warning/10";
-		badge.textContent = isKorean ? "트리가 바뀌었습니다 — 다시 계산하세요" : "Tree changed — recalculate";
-		body.parentElement?.insertBefore(badge, body);
-	}
-	function annotateEvalDelta(root: HTMLElement) {
-		const current = new Map<string, number>();
-		for (const box of Array.from(root.querySelectorAll<HTMLElement>(".grid > div"))) {
-			const label = (box.children[0]?.textContent || "").trim();
-			const valueEl = box.children[1] as HTMLElement | undefined;
-			const text = (valueEl?.textContent || "").trim();
-			// "3,990,432" / "78" / "1.76" 만 대상 — 단위·기호가 섞인 값은 건너뛴다
-			if (!label || !valueEl || !/^-?[\d,]+(\.\d+)?$/.test(text)) continue;
-			const value = Number(text.replace(/,/g, ""));
-			if (!Number.isFinite(value)) continue;
-			current.set(label, value);
-			const prev = lastEvalStats?.get(label);
-			if (prev === undefined || prev === value) continue;
-			const diff = value - prev;
-			const delta = document.createElement("span");
-			delta.className = "ml-1 text-2xs font-mono " + (diff > 0 ? "text-success" : "text-error");
-			delta.textContent = (diff > 0 ? "▲+" : "▼") + Math.abs(diff).toLocaleString();
-			valueEl.appendChild(delta);
-		}
-		if (current.size) lastEvalStats = current;
-		// 이 결과가 어느 트리의 것인지 기록 — 이후 편집이 생기면 낡음 표시가 붙는다
-		lastEvalSignature = snapshot();
-		markEvalStale(false);
-	}
+	// 평가 결과의 증감 · 낡음 표시 = PoE2 트리와 같은 도구(poe/treeEval.ts)
+	const evalView = (window as any).poeTreeEval("poeTreeEval", isKorean);
 
 	// 소켓에 꽂은 클러스터 주얼(소켓 id → 구성) 과 그로부터 생성된 노드들.
 	// 생성 노드는 트리 데이터에 없는 합성 노드라 nodes 배열에 합쳐 렌더/히트테스트에 태운다.
@@ -3405,7 +3363,7 @@
 			}
 			commit(before);
 			closeTattooPicker();
-			markEvalStale(true);
+			evalView.stale(true);
 			updatePoints();
 			syncUrl();
 			draw();
@@ -3507,7 +3465,7 @@
 			anointPick = id;
 			commit(before);
 			closeAnointPicker();
-			markEvalStale(true);
+			evalView.stale(true);
 			updatePoints();
 			syncUrl();
 			if (id !== null) centerOnNode(id, 0.35); // 어디 붙었는지 바로 보여준다
