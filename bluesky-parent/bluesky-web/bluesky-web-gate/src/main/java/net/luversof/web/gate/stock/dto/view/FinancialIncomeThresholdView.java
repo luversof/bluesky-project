@@ -42,6 +42,7 @@ import net.luversof.web.gate.stock.util.StockAmountUtil;
  * @param projectedIfSeparated 아직 신청 기준이 아닐 때, 분리과세를 신청했다면의 연말 예상. 고배당기업 종목이 없으면 null
  * @param ytdIfNotSeparated 신청 기준일 때, 신청하지 않았다면의 지금까지 합. 신청 기준이 아니면 null
  * @param lastYearIfNotSeparated 작년 합이 신청 기준일 때, 신청하지 않았다면의 작년 합. 아니면 null
+ * @param otherFinancialIncome 지금까지 합에 더한, 신고 자료에 넣은 앱 밖 금융소득. 넣지 않았으면 null
  */
 public record FinancialIncomeThresholdView(
     int year,
@@ -59,7 +60,8 @@ public record FinancialIncomeThresholdView(
     boolean separationApplied,
     BigDecimal projectedIfSeparated,
     BigDecimal ytdIfNotSeparated,
-    BigDecimal lastYearIfNotSeparated) {
+    BigDecimal lastYearIfNotSeparated,
+    BigDecimal otherFinancialIncome) {
 
   /**
    * 지금까지 합 · 빈 과세금액 수 · 작년 합을 종소세 신고 자료(api-stock)의 판정 금액으로 바꾼 사본(2026-11-28). 판정 금액은 신고 자료 화면과 같은
@@ -72,7 +74,8 @@ public record FinancialIncomeThresholdView(
       boolean separation,
       BigDecimal projectedIfSeparated,
       BigDecimal ytdIfNotSeparated,
-      BigDecimal lastYearIfNotSeparated) {
+      BigDecimal lastYearIfNotSeparated,
+      BigDecimal otherFinancialIncome) {
     return new FinancialIncomeThresholdView(
         year,
         asOf,
@@ -89,7 +92,8 @@ public record FinancialIncomeThresholdView(
         separation,
         projectedIfSeparated,
         ytdIfNotSeparated,
-        lastYearIfNotSeparated);
+        lastYearIfNotSeparated,
+        otherFinancialIncome);
   }
 
   /** 이 달부터는 작년 몫 종합소득세 신고(5월)가 끝났다. */

@@ -159,6 +159,10 @@
 	@if(priceBasisDate != null)
 		<p class="mb-2 text-xs text-base-content/60">${StockPriceBasisUtil.basisText(priceBasisIntradayTime, priceBasisDate)}</p>
 	@endif
+	<%-- 다른 화면에서 고른 옛 기간을 물려받으면 가진 종목이 손익 0 으로 보인다 - 0 이 성적이 아니라 사기 전이라서임을 먼저 밝힌다. --%>
+	@if(holdingQuantity > 0 && holdingFirstBuyDate != null && filterEndLocal != null && filterEndLocal.isBefore(holdingFirstBuyDate) && trades.isEmpty())
+		@template._components.alert(message = StockViewSupport.msg("stock.item.detail.before.buy", StockViewSupport.unbrokenDate(holdingFirstBuyDate)), tone = "info", hook = "before-buy", action = @`@template._components.ui.widenRangeButton()`)
+	@endif
 	@template.stock.fragments.combinedProfitBox(periodUnrealizedDelta = periodUnrealizedDelta, realizedProfit = realizedProfit, totalDividend = totalDividend, periodProfitRatePct = periodProfitRatePct, periodCapitalBase = periodCapitalBase)
 
 	@if(stockItem != null && holdingQuantity > 0)

@@ -212,7 +212,8 @@ public class FinancialIncomeThresholdSupport {
             separation,
             projectedIfSeparated,
             ifNotSeparated(thisYear),
-            ifNotSeparated(lastYear));
+            ifNotSeparated(lastYear),
+            thisYear.otherFinancialIncome());
   }
 
   /** 신청 기준으로 센 해의, 신청하지 않았다면의 합. 신청 기준이 아니거나 자료가 없으면 null. */
@@ -363,6 +364,7 @@ public class FinancialIncomeThresholdSupport {
         periodicRest.setScale(0, RoundingMode.HALF_UP),
         periodicCount,
         false,
+        null,
         null,
         null,
         null);
