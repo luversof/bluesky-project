@@ -1158,9 +1158,9 @@ public class PoeOptimizeService {
       case "Wand" -> Set.of("Wand");
       case "Staff" -> Set.of("Staff", "Warstaff");
       case "Bow" -> Set.of("Bow");
-      case "Two Hand Mace" -> Set.of("Two Hand Mace");
-      case "Two Hand Sword" -> Set.of("Two Hand Sword");
-      case "Two Hand Axe" -> Set.of("Two Hand Axe");
+      // 양손은 종류까지 묶지 않는다 — 도끼로만 좁히면 같은 양손의 더 나은 검(공허의 탄생)을 놓쳐 결과가 6.7% 낮았다(12-25 실측)
+      case "Two Hand Mace", "Two Hand Sword", "Two Hand Axe" ->
+          Set.of("Two Hand Mace", "Two Hand Sword", "Two Hand Axe");
       default -> Set.of();
     };
   }
