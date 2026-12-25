@@ -1612,6 +1612,9 @@ public class Poe2BuildService {
       rarity = lines.get(0).substring("Rarity:".length()).trim().toUpperCase(Locale.ROOT);
       i = 1;
     }
+    if ("RELIC".equals(rarity)) {
+      rarity = "UNIQUE"; // 유물(포일) 고유 — 겉모습만 다르다. 예전엔 이름 · 베이스 · 그림을 못 찾았다
+    }
     String name = i < lines.size() ? lines.get(i) : "";
     String baseType = name;
     if (("UNIQUE".equals(rarity) || "RARE".equals(rarity)) && i + 1 < lines.size()) {

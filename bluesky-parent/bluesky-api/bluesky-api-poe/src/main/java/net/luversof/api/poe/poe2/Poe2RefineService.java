@@ -1218,7 +1218,8 @@ public class Poe2RefineService {
   /** 아이템 본문 첫 줄들("Rarity: UNIQUE" 다음 줄이 이름)에 그 고유 이름이 있는가. */
   static boolean equipsUnique(String xml, String name) {
     java.util.regex.Matcher m =
-        java.util.regex.Pattern.compile("Rarity:\\s*UNIQUE\\s*\\n\\s*([^\\n]+)").matcher(xml);
+        java.util.regex.Pattern.compile("Rarity:\\s*(?:UNIQUE|RELIC)\\s*\\n\\s*([^\\n]+)")
+            .matcher(xml);
     while (m.find()) {
       if (m.group(1).trim().equals(name)) {
         return true;

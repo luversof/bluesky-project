@@ -114,5 +114,7 @@ class Poe2ConsensusCandidatesTest {
     assertThat(Poe2RefineService.equipsUnique(XML, "Olroth's Resolve")).isTrue();
     assertThat(Poe2RefineService.equipsUnique(XML, "Ultimate Life Flask")).isFalse();
     assertThat(Poe2RefineService.equipsUnique(XML, "Olroth")).isFalse();
+    assertThat(Poe2RefineService.equipsUnique("Rarity: RELIC\nWidowhail\nCrude Bow", "Widowhail"))
+        .isTrue();
   }
 }

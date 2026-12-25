@@ -488,7 +488,7 @@ local ok, err = pcall(function()
 		for _, slotName in ipairs(slotNames) do
 			local slot = build.itemsTab.slots[slotName]
 			local cur = slot and slot.selItemId and slot.selItemId > 0 and build.itemsTab.items[slot.selItemId]
-			if cur and cur.rarity ~= "UNIQUE" then
+			if cur and cur.rarity ~= "UNIQUE" and cur.rarity ~= "RELIC" then
 				local have = {}
 				for _, l in ipairs(cur.explicitModLines or {}) do have[tmpl(l.line)] = true end
 				for _, l in ipairs(cur.implicitModLines or {}) do have[tmpl(l.line)] = true end

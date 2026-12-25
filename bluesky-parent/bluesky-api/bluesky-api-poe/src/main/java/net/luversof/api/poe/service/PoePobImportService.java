@@ -517,9 +517,12 @@ public class PoePobImportService {
             && rarityIndex + 2 < lines.size();
     String baseType = hasBaseLine ? lines.get(rarityIndex + 2) : name;
 
+    // 삿된(Foulborn) 고유는 고유 데이터에 원래 이름으로만 있다 — 화면 이름은 "삿된 X", 그림 · 링크 · 거래소 검색은 원래 고유
+    boolean foulborn = name.startsWith("Foulborn ");
+    String originalName = foulborn ? name.substring("Foulborn ".length()) : name;
     Optional<PoeUniqueItem> unique =
         rarity.equals("UNIQUE") || rarity.equals("RELIC")
-            ? poeUniqueDataService.findByName(name)
+            ? poeUniqueDataService.findByName(originalName)
             : Optional.empty();
     Optional<PoeBaseItem> base = poeBaseItemDataService.findByName(baseType);
     // 매직/노멀은 PoB 가 베이스 줄을 따로 안 쓰고 "접두 베이스 접미" 한 줄만 준다 → 정확 일치는 항상 실패한다.
@@ -542,17 +545,10 @@ public class PoePobImportService {
       }
     }
     // 노멀 아이템은 이름 = 베이스라 베이스 한국어를 이름으로 쓴다
-    // 삿된(Foulborn) 고유는 고유 데이터에 원래 이름으로만 있다 — 화면 이름은 "삿된 X", 거래소 검색은 원래 이름
-    Optional<String> foulbornOriginalKo =
-        name.startsWith("Foulborn ")
-            ? poeUniqueDataService
-                .findByName(name.substring("Foulborn ".length()))
-                .map(PoeUniqueItem::nameKo)
-            : Optional.empty();
     String nameKo =
         unique
             .map(PoeUniqueItem::nameKo)
-            .or(() -> foulbornOriginalKo.map(ko -> "삿된 " + ko))
+            .map(ko -> foulborn ? "삿된 " + ko : ko)
             .orElse(
                 name.equals(baseType)
                     ? base.map(PoeBaseItem::nameKo).orElse(extraBaseKo)
@@ -625,9 +621,7 @@ public class PoePobImportService {
         unique.map(PoeUniqueItem::flavourKo).orElse(null),
         // 거래소 검색 쿼리(10-08) — 고유는 이름, 레어 · 마법은 베이스(한국어) + 익스플리싯 옵션(제작 줄 제외)
         "UNIQUE".equals(rarity) || "RELIC".equals(rarity)
-            ? PoeTradeQueries.unique(
-                unique.map(PoeUniqueItem::nameKo).or(() -> foulbornOriginalKo).orElse(null),
-                name.replaceFirst("^Foulborn ", ""))
+            ? PoeTradeQueries.unique(unique.map(PoeUniqueItem::nameKo).orElse(null), originalName)
             // 시뮬레이터 가정 무기(PoB 이름 "Sim Weapon" — 물리 60~120 · 정확도 +2000 가정)는 실제 아이템이 아니라 거래소 링크
             // 없음(C170)
             : ("RARE".equals(rarity) || "MAGIC".equals(rarity)) && !"Sim Weapon".equals(name)
