@@ -84,6 +84,34 @@
 							<div id="poe2SimSelects" class="contents">
 								@template.poe2.htmx.simSelects(skills = skills, ascendancies = ascs, popularAscendancies = options.popularAscendancies() == null ? java.util.List.of() : options.popularAscendancies(), classes = options.classes() == null ? java.util.List.of() : options.classes(), skill = preSkill, ascendancy = treeAsc)
 							</div>
+							<%-- 고정 고유 — PoE1 시뮬 "고유 고정"의 짝(10-01). 다듬기 전에 끼우고 그 칸은 다시 안 바꾼다. 방어구·장신구만(무기는 스킬 요구와 얽힌다) --%>
+							<div class="min-w-[min(13rem,100%)] flex-1" data-sim-unique>
+								<label class="mb-1 block text-xs font-semibold text-base-content/70">${MessageUtil.getMessage("poe2.sim.opt.unique")}</label>
+								<select name="unique" data-poe-multi data-placeholder="${MessageUtil.getMessage("poe.sim.opt.uniques.placeholder")}" class="select select-sm select-bordered w-full" title="${MessageUtil.getMessage("poe2.sim.opt.unique")}">
+									<option value="" selected="${preUnique.isEmpty()}">${MessageUtil.getMessage("poe2.sim.opt.unique.none")}</option>
+									@for(Poe2.Unique u : forceUniques)
+										<option value="${u.slug()}" data-en="${u.name()}" selected="${u.slug().equals(preUnique)}">${PoeText.name(u.nameKo(), u.name())} · ${net.luversof.web.gate.poe.PoeClassNames.poe2(u.itemClassKo(), u.itemClass())}</option>
+									@endfor
+									<%-- 고유 상세에서 고른 변형(unique=slug:번호, C96) — 목록엔 고유당 하나라 그 변형 항목을 따로 고른 채로 --%>
+									!{
+										String preVariantLabel = null;
+										if (preUnique.matches(".+:[0-9]+")) {
+											String pvSlug = preUnique.substring(0, preUnique.lastIndexOf(':'));
+											int pvIdx = Integer.parseInt(preUnique.substring(preUnique.lastIndexOf(':') + 1));
+											for (Poe2.Unique u : forceUniques) {
+												if (u.slug().equals(pvSlug) && u.variants() != null) {
+													for (Poe2.UniqueVariant v : u.variants()) {
+														if (v.index() != null && v.index() == pvIdx) preVariantLabel = PoeText.name(u.nameKo(), u.name()) + " (" + PoeText.name(v.nameKo(), v.name()) + ")";
+													}
+												}
+											}
+										}
+									}
+									@if(preVariantLabel != null)
+										<option value="${preUnique}" selected>${preVariantLabel}</option>
+									@endif
+								</select>
+							</div>
 							<div class="flex min-w-0 flex-wrap items-center gap-2">
 								<span class="self-center sm:whitespace-nowrap text-xs text-base-content/60" title="${MessageUtil.getMessage("poe.sim.objective.auto.title")}">${MessageUtil.getMessage("poe.sim.objective.auto")}</span>
 								<%-- 시나리오 문구는 PoE1 과 같은 메시지 키. "플레이어 설정 그대로"는 PoE2 만(실빌드에서 출발하므로 그 사람의 설정이 있다) --%>
@@ -110,33 +138,6 @@
 										<input type="hidden" name="treeSets" value="${treeSets}">
 									</div>
 								@endif
-								<%-- 고정 고유 — PoE1 시뮬 "고유 고정"의 짝(10-01). 다듬기 전에 끼우고 그 칸은 다시 안 바꾼다. 방어구·장신구만(무기는 스킬 요구와 얽힌다) --%>
-								<div class="w-56 max-w-full" data-sim-unique>
-									<select name="unique" data-poe-multi data-placeholder="${MessageUtil.getMessage("poe.sim.opt.uniques.placeholder")}" class="select select-sm select-bordered w-full" title="${MessageUtil.getMessage("poe2.sim.opt.unique")}">
-										<option value="" selected="${preUnique.isEmpty()}">${MessageUtil.getMessage("poe2.sim.opt.unique.none")}</option>
-										@for(Poe2.Unique u : forceUniques)
-											<option value="${u.slug()}" data-en="${u.name()}" selected="${u.slug().equals(preUnique)}">${PoeText.name(u.nameKo(), u.name())} · ${net.luversof.web.gate.poe.PoeClassNames.poe2(u.itemClassKo(), u.itemClass())}</option>
-										@endfor
-										<%-- 고유 상세에서 고른 변형(unique=slug:번호, C96) — 목록엔 고유당 하나라 그 변형 항목을 따로 고른 채로 --%>
-										!{
-											String preVariantLabel = null;
-											if (preUnique.matches(".+:[0-9]+")) {
-												String pvSlug = preUnique.substring(0, preUnique.lastIndexOf(':'));
-												int pvIdx = Integer.parseInt(preUnique.substring(preUnique.lastIndexOf(':') + 1));
-												for (Poe2.Unique u : forceUniques) {
-													if (u.slug().equals(pvSlug) && u.variants() != null) {
-														for (Poe2.UniqueVariant v : u.variants()) {
-															if (v.index() != null && v.index() == pvIdx) preVariantLabel = PoeText.name(u.nameKo(), u.name()) + " (" + PoeText.name(v.nameKo(), v.name()) + ")";
-														}
-													}
-												}
-											}
-										}
-										@if(preVariantLabel != null)
-											<option value="${preUnique}" selected>${preVariantLabel}</option>
-										@endif
-									</select>
-								</div>
 								<select name="scenario" class="select select-sm select-bordered" title="${MessageUtil.getMessage("poe.sim.opt.scenario")}">
 									<option value="None">${MessageUtil.getMessage("poe.sim.opt.scenario.none")}</option>
 									<option value="Boss">${MessageUtil.getMessage("poe.sim.opt.scenario.boss")}</option>
