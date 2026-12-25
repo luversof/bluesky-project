@@ -23,7 +23,7 @@
 	"src/poe/filterUrl.ts": "8af06cfb8fecd0ee2c2b8aec99f2ab18af578d3993405bbc2edd3131e13b3cdd",
 	"src/poe/multiSelect.ts": "141b6d209c7de8bb2b3b1123b510537c9bf165245afb4f4cd57cbcfada9372e4",
 	"src/poe/regex.ts": "448c246f463c24ac943163f97af5a6ed575b881eddfe07ecbd858f9af7089154",
-	"src/poe/tree.ts": "9583c8988c16cac4250ad0624699f62ff4e02f17bc6c68bad49d23e7d934a7ba",
+	"src/poe/tree.ts": "b14495156638a40df62ff244900547836f4dcfd0bff12961dd19d1a745ecce66",
 	"src/poe2/tree2.ts": "71f5aebfcffea4cae4729e3765957316bfb78184fbde4bc4cb2aed35edfb177d",
 	"src/stock-charts.ts": "854f2e6cd98b17ea256be3d5780d1dc031898a0706a320650c66671439a5e595",
 	"src/stock/assetGrowth.ts": "2ce3c69dca8e6097320a6c4fff22a1fb53edb0122f55fe0a0c3ab9c79426daea",

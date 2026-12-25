@@ -104,7 +104,7 @@
 						<!-- 주얼 슬롯 우클릭 메뉴에서 쓰는 유니크 주얼 목록(이름/설명을 data 속성으로 실어 보낸다) -->
 						<datalist id="poeTreeJewelList">
 							@for(net.luversof.web.gate.poe.dto.PoeUniqueItem jewel : jewelUniques)
-								<option data-slug="${jewel.slug()}" data-radius="${jewel.radius() == null ? "" : jewel.radius()}" data-en="${jewel.explicits() == null ? "" : String.join("\n", jewel.explicits())}" data-rem="${net.luversof.web.gate.poe.PoeText.reminderData(jewel.explicitsRemindersKo(), jewel.explicitsReminders())}" data-mods="${String.join(" / ", java.util.Objects.requireNonNullElse(net.luversof.web.gate.poe.PoeText.isKorean() && jewel.explicitsKo() != null && !jewel.explicitsKo().isEmpty() ? jewel.explicitsKo() : jewel.explicits(), java.util.List.<String>of()))}" value="${net.luversof.web.gate.poe.PoeText.name(jewel.nameKo(), jewel.name())}"></option>
+								<option data-slug="${jewel.slug()}" data-name-en="${jewel.name()}" data-radius="${jewel.radius() == null ? "" : jewel.radius()}" data-en="${jewel.explicits() == null ? "" : String.join("\n", jewel.explicits())}" data-rem="${net.luversof.web.gate.poe.PoeText.reminderData(jewel.explicitsRemindersKo(), jewel.explicitsReminders())}" data-mods="${String.join(" / ", java.util.Objects.requireNonNullElse(net.luversof.web.gate.poe.PoeText.isKorean() && jewel.explicitsKo() != null && !jewel.explicitsKo().isEmpty() ? jewel.explicitsKo() : jewel.explicits(), java.util.List.<String>of()))}" value="${net.luversof.web.gate.poe.PoeText.name(jewel.nameKo(), jewel.name())}"></option>
 							@endfor
 						</datalist>
 						<%-- 주얼 변형(불가능한 탈출 핵심 · 희망의 실 고리 · 분열된 인격 …) — 주얼 장착 창의 둘째 단계(10-03 C75, PoE2 C74 의 짝) --%>

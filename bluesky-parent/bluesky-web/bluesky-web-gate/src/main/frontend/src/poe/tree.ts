@@ -3617,7 +3617,7 @@
 			const q = searchKey(filter.value.trim());
 			let shown = 0;
 			for (const v of jewelVariantsOf(slug)) {
-				if (q && !searchKey(v.name).includes(q) && !searchKey(v.mods).includes(q)) continue;
+				if (q && !searchKey([v.name, v.mods, ...v.en].join("\n")).includes(q)) continue;
 				if (++shown > 80) break;
 				const row = document.createElement("button");
 				row.type = "button";
@@ -3727,8 +3727,9 @@
 				const name = opt.value;
 				const mods = opt.dataset.mods || "";
 				// 변형 이름 · 옵션으로도 찾는다(10-04 C89) — "곡예"(불가능한 탈출 변형) · "중간 고리"(희망의 실) 처럼 기본 변형에 없는 말
-				const hitBase = !q || searchKey(name).includes(q) || searchKey(mods).includes(q);
-				const hitVariant = !!q && !hitBase && jewelVariantsOf(opt.dataset.slug || "").some((v) => searchKey(v.name).includes(q) || searchKey(v.mods).includes(q));
+				// 한국어 화면에서도 영문 이름 · 옵션으로 찾는다(PoE2 짝)
+				const hitBase = !q || searchKey([name, opt.dataset.nameEn || "", mods, opt.dataset.en || ""].join("\n")).includes(q);
+				const hitVariant = !!q && !hitBase && jewelVariantsOf(opt.dataset.slug || "").some((v) => searchKey([v.name, v.mods, ...v.en].join("\n")).includes(q));
 				if (!hitBase && !hitVariant) continue;
 				if (++shown > 60) break; // 목록이 길어 렌더 상한 — 검색으로 좁히도록
 				const row = document.createElement("button");
