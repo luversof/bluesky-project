@@ -36,6 +36,22 @@ class PoeGameNamesTest {
   }
 
   @Test
+  void logLinesKeepUnknownWordsAndPreferTheLongestName() {
+    Map<String, String> names =
+        Map.of(
+            "Haste", "가속",
+            "Herald of Ash", "재의 전령",
+            "Herald", "전령",
+            "Death's Oath", "죽음의 서약",
+            "Titan Greaves", "거신 각반");
+    assertThat(PoeGameNames.localize("오라 채택: Herald of Ash → 864,931", names))
+        .isEqualTo("오라 채택: 재의 전령 → 864,931");
+    assertThat(PoeGameNames.localize("장화 = 레어 Titan Greaves, Haste|Death's Oath · EHP 1", names))
+        .isEqualTo("장화 = 레어 거신 각반, 가속|죽음의 서약 · EHP 1");
+    assertThat(PoeGameNames.localize("Molten Herald $1", names)).isEqualTo("Molten 전령 $1");
+  }
+
+  @Test
   void tableNamesPairByIdAndSkipTemplates(@TempDir Path dir) throws Exception {
     write(
         dir,

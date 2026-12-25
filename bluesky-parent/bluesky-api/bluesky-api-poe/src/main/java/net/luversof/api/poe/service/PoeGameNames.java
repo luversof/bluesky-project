@@ -3,9 +3,12 @@ package net.luversof.api.poe.service;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -67,6 +70,38 @@ public final class PoeGameNames {
       return main == null || off == null ? null : main + " / " + off;
     }
     return itemClassKo(name, classKo);
+  }
+
+  /** 대문자로 시작하는 낱말이 이어진 구간 — 게임 이름 후보("Yoke of Suffering" · "Death's Oath"). */
+  private static final Pattern NAME_RUN =
+      Pattern.compile("[A-Z][\\w'-]*(?:,? (?:(?:of|the|and|to|in|on|a|with|for) )*[A-Z][\\w'-]*)*");
+
+  /** 문장 속 영문 게임 이름을 한국어로 바꾼다 — 각 구간에서 사전에 있는 가장 긴 이름부터. 모르는 말은 그대로 둔다. */
+  public static String localize(String line, Map<String, String> koByName) {
+    return NAME_RUN
+        .matcher(line)
+        .replaceAll(run -> Matcher.quoteReplacement(localizeRun(run.group(), koByName)));
+  }
+
+  private static String localizeRun(String run, Map<String, String> koByName) {
+    String[] words = run.split(" ");
+    StringBuilder out = new StringBuilder();
+    for (int from = 0; from < words.length; ) {
+      int to = words.length;
+      String ko = null;
+      while (to > from && ko == null) {
+        String name = String.join(" ", Arrays.copyOfRange(words, from, to));
+        boolean comma = name.endsWith(","); // 목록의 쉼표는 이름이 아니다
+        ko = koByName.get(comma ? name.substring(0, name.length() - 1) : name);
+        if (ko != null && comma) {
+          ko += ",";
+        }
+        to--;
+      }
+      out.append(out.isEmpty() ? "" : " ").append(ko == null ? words[from] : ko);
+      from = ko == null ? from + 1 : to + 1;
+    }
+    return out.toString();
   }
 
   private static String itemClassKo(String name, Map<String, String> classKo) {

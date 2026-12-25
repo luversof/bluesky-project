@@ -946,6 +946,11 @@ public class PoeOptimizeService {
     return null;
   }
 
+  private String koOrName(String name) {
+    String ko = facetNameKo(name);
+    return ko == null ? name : ko;
+  }
+
   /** 단일 문자열 해석 — 이름 사전 → 모드 번역 사전. 못 찾으면 null. */
   private String facetNameKoOne(String name) {
     String byName = facetNameKoMap().get(name);
@@ -1549,7 +1554,7 @@ public class PoeOptimizeService {
             if (m.path("count").asDouble() / total >= META_MASTERY_ADOPTION) {
               metas.add(normStat(m.path("name").asText()));
               labels.add(
-                  m.path("name").asText()
+                  koOrName(m.path("name").asText())
                       + "("
                       + Math.round(m.path("count").asDouble() * 100 / total)
                       + "%)");
@@ -1833,7 +1838,36 @@ public class PoeOptimizeService {
     return List.copyOf(logLines);
   }
 
-  private synchronized void log(String line) {
+  /** 진행 로그에 섞인 영문 이름용 사전 — 패싯 사전 + 젬 · 베이스 · 전직. */
+  private volatile Map<String, String> logNamesKo;
+
+  private Map<String, String> logNamesKo() {
+    Map<String, String> names = logNamesKo;
+    if (names == null) {
+      names = new HashMap<>(facetNameKoMap());
+      for (PoeGem gem : poeGemDataService.search(null, null, null, null)) {
+        if (gem.name() != null && gem.nameKo() != null) {
+          names.put(gem.name(), gem.nameKo());
+        }
+      }
+      for (PoeBaseItem base : poeBaseItemDataService.items()) {
+        if (base.name() != null && base.nameKo() != null) {
+          names.putIfAbsent(base.name(), base.nameKo());
+        }
+      }
+      logNamesKo = names;
+    }
+    return names;
+  }
+
+  private void log(String message) {
+    String line = PoeGameNames.localize(message, logNamesKo());
+    synchronized (this) {
+      append(line);
+    }
+  }
+
+  private void append(String line) {
     logLines.addLast(line);
     while (logLines.size() > LOG_LIMIT) {
       logLines.removeFirst();
@@ -11674,6 +11708,9 @@ public class PoeOptimizeService {
   /** 원소 태그가 없는 공격 스킬의 피해 축 후보 — 물리(현행) + 3원소. 축마다 기준 무기 1회 실측. */
   private static final List<String> DAMAGE_AXES = List.of("physical", "lightning", "cold", "fire");
 
+  private static final Map<String, String> DAMAGE_AXIS_KO =
+      Map.of("physical", "물리", "lightning", "번개", "cold", "냉기", "fire", "화염");
+
   /**
    * 피해 축 선택 — 원소 태그가 없는 공격 스킬에만 적용한다.
    *
@@ -11710,7 +11747,7 @@ public class PoeOptimizeService {
                   buildXml(gem, List.of(), classFor(gem), null, Set.of(), Set.of(), probe)),
               "dps");
       evalCount.incrementAndGet();
-      log("피해 축 후보: " + axis + " → " + format(val));
+      log("피해 축 후보: " + DAMAGE_AXIS_KO.get(axis) + " → " + format(val));
       if (val > bestVal) {
         bestVal = val;
         bestAxis = axis;
@@ -11723,7 +11760,7 @@ public class PoeOptimizeService {
     if (!chosen.contains(bestAxis)) {
       chosen.add(bestAxis);
     }
-    log("피해 축 확정: " + bestAxis + " (원소 태그 없는 공격 스킬)");
+    log("피해 축 확정: " + DAMAGE_AXIS_KO.get(bestAxis) + " (원소 태그 없는 공격 스킬)");
     return chosen;
   }
 
