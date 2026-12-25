@@ -3,6 +3,7 @@ package net.luversof.web.gate.stock.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -125,6 +126,23 @@ class StockItemCombinedProfitRenderTest {
 
     assertThat(html).contains("+180,000");
     assertThat(html).doesNotContain(MessageUtil.getMessage("stock.item.detail.combined.basis"));
+  }
+
+  /** 다른 화면의 옛 기간을 물려받으면 가진 종목이 손익 0 으로 보인다. 사기 전 기간이면 까닭을 밝힌다. */
+  @Test
+  void 산_날보다_앞선_기간이면_손익이_없는_까닭을_밝힌다() {
+    Map<String, Object> model = model();
+    model.put("holdingQuantity", 10);
+    model.put("holdingFirstBuyDate", LocalDate.of(2026, 3, 2));
+    model.put("filterEndLocal", LocalDate.of(2026, 3, 1));
+    assertThat(render(model)).contains("data-alert=\"before-buy\"");
+
+    model.put("filterEndLocal", LocalDate.of(2026, 3, 2));
+    assertThat(render(model)).doesNotContain("before-buy");
+
+    model.put("filterEndLocal", LocalDate.of(2026, 3, 1));
+    model.put("holdingQuantity", 0);
+    assertThat(render(model)).as("다 판 종목").doesNotContain("before-buy");
   }
 
   /** 아래 표와 같은 값이라는 것, 그리고 평가손익 카드와는 다른 값이라는 것을 밝힌다. */
