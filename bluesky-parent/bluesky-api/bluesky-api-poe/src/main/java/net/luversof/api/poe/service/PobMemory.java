@@ -13,8 +13,8 @@ import java.util.concurrent.TimeUnit;
  */
 public final class PobMemory {
 
-  /** calc.lua 1회(실빌드 최대 361 · 394MB). */
-  public static final int CALC_MB = 400;
+  /** calc.lua 1회(실빌드 300 ~ 456MB). */
+  public static final int CALC_MB = 450;
 
   /** PoE2 가이드 한 조각(692 ~ 919MB). */
   public static final int GUIDE2_MB = 850;

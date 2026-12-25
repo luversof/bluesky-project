@@ -34,6 +34,9 @@ class PoeUpgradeGuideRuleTest {
     assertThat(PoeUpgradeGuideService.isUpgrade(pick("a", 10, 0, -5.01)))
         .as("소환수 축 -5% 초과")
         .isFalse();
+    assertThat(PoeUpgradeGuideService.isUpgrade(pick("a", 1.2, -1.8, null)))
+        .as("오른 것보다 더 깎임")
+        .isFalse();
   }
 
   @Test

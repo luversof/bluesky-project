@@ -1094,7 +1094,7 @@ public class PoeUpgradeGuideService {
                 + p.rare().needs()
                 + " 보충이 필요한 데다 위 추천보다 이득이 작아 뺐습니다.";
       } else if (gainsOnSomeAxis(p.rare())) {
-        // 한 축은 오르는데 다른 축을 허용치 넘게 잃는 경우 — "지금 것이 낫다"가 아니라 맞바꿈이다
+        // 한 축은 오르는데 다른 축을 허용치 넘게 잃거나 오른 것보다 더 잃는 경우 — "지금 것이 낫다"가 아니라 맞바꿈이다
         //   (반지 DPS -8.6% · EHP +24.7% 를 "지금 아이템이 더 낫다"고 적었던 것을 화면 판독에서 잡았다, 2026-09-29)
         //   소환수 빌드는 세 축 중 가장 크게 잃는 축과 가장 크게 얻는 축을 적는다.
         rareNote =
@@ -1102,7 +1102,7 @@ public class PoeUpgradeGuideService {
                 + deltasText(p.rare())
                 + "로 "
                 + axisName(p.rare(), false)
-                + "을 크게 내주는 맞바꿈이라 추천에서 뺐습니다("
+                + "을 더 내주는 맞바꿈이라 추천에서 뺐습니다("
                 + axisName(p.rare(), true)
                 + "이 더 급하면 고려할 만합니다).";
       } else {
@@ -1159,16 +1159,23 @@ public class PoeUpgradeGuideService {
     return out;
   }
 
-  /** 고유 추천과 같은 기준 — 한 축이 +1% 이상 오르고 다른 축이 -5% 넘게 깎이지 않는다. 축 = DPS · EHP · 소환수 EHP(소환수 빌드일 때만). */
+  /**
+   * 고유 추천과 같은 기준 — 한 축이 +1% 이상 오르고, 다른 축이 -5% 넘게 깎이지 않고, 깎인 것보다 더 오른다. 축 = DPS · EHP · 소환수 EHP(소환수
+   * 빌드일 때만).
+   */
   static boolean isUpgrade(ItemPick p) {
-    return withinTolerance(p) && gainsOnSomeAxis(p);
+    return notTradeOff(p) && gainsOnSomeAxis(p);
   }
 
-  /** 어느 축도 {@link #TRADE_TOLERANCE_PCT} 넘게 깎이지 않는다. */
-  private static boolean withinTolerance(ItemPick p) {
+  /**
+   * 맞바꿈이 아니다 — 어느 축도 {@link #TRADE_TOLERANCE_PCT} 넘게 깎이지 않고 축 합이 오른다. 합을 안 보면 DPS +1.2% · EHP -1.8%
+   * 인 장화가 "업그레이드 1순위"가 된다(12-25 화면).
+   */
+  private static boolean notTradeOff(ItemPick p) {
     return p.dpsPct() >= -TRADE_TOLERANCE_PCT
         && p.ehpPct() >= -TRADE_TOLERANCE_PCT
-        && (p.minionPct() == null || p.minionPct() >= -TRADE_TOLERANCE_PCT);
+        && (p.minionPct() == null || p.minionPct() >= -TRADE_TOLERANCE_PCT)
+        && gainOf(p) > 0;
   }
 
   /** 한 축이라도 {@link #MIN_GAIN_PCT} 이상 오른다. */
@@ -1365,8 +1372,8 @@ public class PoeUpgradeGuideService {
   }
 
   /**
-   * 한 칸의 추천 — DPS 쪽 최고와 EHP 쪽 최고, 소환수 빌드면 소환수 EHP 쪽 최고까지(같은 아이템이면 하나). 다른 축을 {@link
-   * #TRADE_TOLERANCE_PCT} 넘게 깎는 교체는 맞바꿈이라 뺀다. 순서는 축 합이 큰 쪽 먼저.
+   * 한 칸의 추천 — DPS 쪽 최고와 EHP 쪽 최고, 소환수 빌드면 소환수 EHP 쪽 최고까지(같은 아이템이면 하나). 맞바꿈({@link #notTradeOff})은
+   * 뺀다. 순서는 축 합이 큰 쪽 먼저.
    */
   static List<ItemPick> choosePicks(List<ItemPick> fits) {
     List<ItemPick> out = new ArrayList<>();
@@ -1376,7 +1383,7 @@ public class PoeUpgradeGuideService {
             ItemPick::ehpPct,
             p -> p.minionPct() == null ? Double.NEGATIVE_INFINITY : p.minionPct())) {
       fits.stream()
-          .filter(p -> axis.applyAsDouble(p) >= MIN_GAIN_PCT && withinTolerance(p))
+          .filter(p -> axis.applyAsDouble(p) >= MIN_GAIN_PCT && notTradeOff(p))
           .max(Comparator.comparingDouble(axis).thenComparing(ItemPick::slug))
           .filter(best -> !out.contains(best))
           .ifPresent(out::add);

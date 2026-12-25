@@ -30,7 +30,7 @@
 			<span class="font-mono text-base-content/60">${status.done()}/${status.total()}</span>
 		@endif
 	</div>
-	<div class="text-xs text-base-content/60">${ko ? "한 단계에 3~5분 걸립니다. 더 나은 교체가 없으면 일찍 끝납니다." : "Each step takes 3-5 minutes. It ends early when no better swap is left."}</div>
+	<div class="text-xs text-base-content/60">${ko ? "한 단계에 2~4분 걸립니다. 더 나은 교체가 없으면 일찍 끝납니다." : "Each step takes 2-4 minutes. It ends early when no better swap is left."}</div>
 	@if(status.steps() != null && !status.steps().isEmpty())
 		<div class="mt-2">
 			@template.poe.htmx.refineSteps(steps = status.steps())
@@ -50,7 +50,7 @@
 			</tbody>
 		</table>
 		@if(r.steps() == null || r.steps().isEmpty())
-			<div class="text-base-content/60">${ko ? "DPS·EHP 를 함께 올리는 교체를 찾지 못했습니다 — 이 빌드는 가이드가 보는 범위(보조 젬·고유·레어 목표)에서 이미 잘 맞춰져 있습니다." : "No swap raised DPS and EHP together — the build is already well tuned within the guide's scope."}</div>
+			<div class="text-base-content/60">${ko ? "DPS·EHP 합을 올리는 교체를 찾지 못했습니다 — 이 빌드는 가이드가 보는 범위(보조 젬·고유·레어 목표)에서 이미 잘 맞춰져 있습니다." : "No swap raised DPS and EHP combined — the build is already well tuned within the guide's scope."}</div>
 		@else
 			@template.poe.htmx.refineSteps(steps = r.steps())
 			<form hx-post="/poe/htmx/build/import-replace" hx-target="#poeBuildSummary" hx-swap="innerHTML" data-no-success-toast>

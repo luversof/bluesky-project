@@ -11,7 +11,7 @@ class PobMemoryTest {
     // 6GB 파드 · 힙 1.5GB — 예전엔 32 코어라고 28개를 띄워 앱째 죽었다
     int budget = PobMemory.budgetMb(6144, 1536L * 1024 * 1024);
     assertThat(budget).isEqualTo(4096);
-    assertThat(new PobMemory(budget).fits(PobMemory.CALC_MB)).isEqualTo(10);
+    assertThat(new PobMemory(budget).fits(PobMemory.CALC_MB)).isEqualTo(9);
     // 아무리 작아도 워커 하나는 돈다
     assertThat(PobMemory.budgetMb(1024, 1024L * 1024 * 1024)).isEqualTo(PobMemory.WORKER_MB);
   }

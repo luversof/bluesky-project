@@ -44,7 +44,7 @@
 		</table>
 		@template.poe2.htmx.weaponSets(mainSet = r.mainSet(), sets = r.sets())
 		@if(r.steps() == null || r.steps().isEmpty())
-			<div class="text-base-content/60">${ko ? "DPS·EHP 를 함께 올리는 고유 아이템·보조 젬 교체를 찾지 못했습니다." : "No unique or support swap raised DPS and EHP together."}</div>
+			<div class="text-base-content/60">${ko ? "DPS·EHP 합을 올리는 고유 아이템·보조 젬 교체를 찾지 못했습니다." : "No unique or support swap raised DPS and EHP combined."}</div>
 		@else
 			<ol class="list-decimal space-y-1 pl-5" data-refine-steps>
 				@for(Poe2.RefineStep st : r.steps())

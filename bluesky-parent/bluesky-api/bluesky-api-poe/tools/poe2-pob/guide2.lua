@@ -446,11 +446,11 @@ local ok, err = pcall(function()
 			end
 		end
 	end
-	-- 맞바꿈(다른 축 5% 넘게 하락)은 업그레이드가 아니다 — 축별 상위만
+	-- 맞바꿈(다른 축 5% 넘게 하락, 또는 오른 것보다 더 깎임)은 업그레이드가 아니다 — 축별 상위만
 	local function top(list, key, other, n)
 		local picked = {}
 		for _, s in ipairs(list) do
-			if s[key] >= 1 and s[other] >= -5 then picked[#picked + 1] = s end
+			if s[key] >= 1 and s[other] >= -5 and s[key] + s[other] > 0 then picked[#picked + 1] = s end
 		end
 		table.sort(picked, function(a, b)
 			if a[key] ~= b[key] then return a[key] > b[key] end
@@ -511,7 +511,7 @@ local ok, err = pcall(function()
 				end
 				local function best(key, other)
 					local picked = {}
-					for _, r in ipairs(results) do if r[key] >= 0.5 and r[other] >= -5 then picked[#picked + 1] = r end end
+					for _, r in ipairs(results) do if r[key] >= 0.5 and r[other] >= -5 and r[key] + r[other] > 0 then picked[#picked + 1] = r end end
 					table.sort(picked, function(a, b) if a[key] ~= b[key] then return a[key] > b[key] end return a.i < b.i end)
 					local res = {}
 					for k = 1, math.min(3, #picked) do res[k] = picked[k] end
@@ -586,7 +586,7 @@ local ok, err = pcall(function()
 	local function topPer(list, key, other, n)
 		local picked = {}
 		for _, s in ipairs(list) do
-			if s[key] >= 1 and s[other] >= -5 then picked[#picked + 1] = s end
+			if s[key] >= 1 and s[other] >= -5 and s[key] + s[other] > 0 then picked[#picked + 1] = s end
 		end
 		table.sort(picked, function(a, b)
 			local pa, pb = a[key] / a.points, b[key] / b.points

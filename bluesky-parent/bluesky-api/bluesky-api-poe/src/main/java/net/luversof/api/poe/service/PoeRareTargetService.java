@@ -208,6 +208,8 @@ public class PoeRareTargetService {
    * 최저·최고 롤 문장을 범위 문장으로 — 숫자 자리 말고는 같아야 한다(다르면 최고 롤 문장 그대로). 같은 숫자는 범위로 만들지 않는다.
    *
    * <p>예: ("+100 to maximum Life", "+114 to maximum Life") → "+(100-114) to maximum Life"
+   *
+   * <p>문장이 이미 범위면("물리 피해 3~6 추가") 괄호로 묶는다 — 안 묶으면 "3~4~6~7" 이 되어 읽을 수 없다.
    */
   static String mergeRange(String min, String max, String open, String sep, String close) {
     if (min == null || max == null) {
@@ -218,6 +220,9 @@ public class PoeRareTargetService {
     if (lows.size() != highs.size()
         || !NUMBER.matcher(min).replaceAll("#").equals(NUMBER.matcher(max).replaceAll("#"))) {
       return max;
+    }
+    if (open.isEmpty() && max.matches(".*\\d[~-]\\d.*")) {
+      return mergeRange(min, max, "(", sep, ")");
     }
     StringBuilder out = new StringBuilder();
     Matcher m = NUMBER.matcher(max);
