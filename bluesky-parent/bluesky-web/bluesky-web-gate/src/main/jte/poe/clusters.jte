@@ -27,7 +27,7 @@
 			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
 				<span class="badge badge-ghost">${patchLabel}</span>
 				<span class="text-sm text-base-content/60">${ko ? "스킬 군 주얼 주요 스킬 사전 — " : "Cluster jewel notables — "}<a class="link link-hover text-primary" href="/poe/tree">${ko ? "트리 에디터의 스킬 군 주얼 홈에서 구성 →" : "configure in tree editor →"}</a></span>
-				<span class="text-xs font-mono text-base-content/60">${notables.size()}</span>
+				<span class="text-xs text-base-content/60">${java.text.MessageFormat.format(MessageUtil.getMessage("common.count"), notables.size())}</span>
 			`)
 
 			@template._components.card(cssClass = "", bodyClass = "p-3 flex flex-row flex-wrap items-center gap-1.5", body = @`

@@ -28,7 +28,7 @@
 				<span class="text-sm text-base-content/60">${ko
 					? "삿된 고유 아이템에서 원래 속성 하나 대신 붙는 속성"
 					: "Modifiers a Foulborn unique has in place of one of its original modifiers"}</span>
-				<span class="text-xs text-base-content/60">${ko ? "아이템 " + groups.size() + "개 · 속성 " + modCount + "개" : groups.size() + " items · " + modCount + " modifiers"}</span>
+				<span id="poeFoulbornCount" class="text-xs text-base-content/60">${ko ? "아이템 " + groups.size() + "개 · 속성 " + modCount + "개" : groups.size() + " items · " + modCount + " modifiers"}</span>
 			`)
 
 			<%-- ⚠ 이름이 아니라 토큰을 보여준다. 원본 데이터에 "이 토큰이 어느 유니크인지" 매핑이 없어서
@@ -42,16 +42,18 @@
 			</div>
 			@endif
 
-			<form class="surface flex flex-wrap items-center gap-1.5 p-3" method="get" action="/poe/foulborn">
+			<%-- 치는 대로 좁힌다(고유 · 문신 · 스킬 군 주얼 화면과 같게). JS 가 없으면 Enter 로 화면째 다시 연다 --%>
+			<form class="surface flex flex-wrap items-center gap-1.5 p-3" method="get" action="/poe/foulborn"
+			      hx-get="/poe/foulborn" hx-trigger="input changed delay:300ms, submit" hx-target="#poeFoulbornResult" hx-select="#poeFoulbornResult" hx-select-oob="#poeFoulbornCount" hx-swap="outerHTML" hx-push-url="true">
 				@if(activeCategory != null && !activeCategory.isBlank())
 					<input type="hidden" name="category" value="${activeCategory}">
 				@endif
 				<input id="poeFoulbornSearch" name="q" type="search" value="${query}"
 				       class="input input-sm input-bordered w-full sm:w-72"
 				       placeholder="${ko ? "아이템명·옵션 검색 (예: 붉은 꿈, 생명력)" : "Search item name or mod text"}" autocomplete="off" aria-label="${ko ? "아이템명·옵션 검색" : "Search item name or mod text"}">
-				<button class="btn btn-sm btn-primary" type="submit">${ko ? "검색" : "Search"}</button>
 			</form>
 
+			<div id="poeFoulbornResult" class="space-y-4">
 			<%-- 분류 칩 — 모드 페이지 클래스 칩과 같은 관례(선택 표시 + 개수 소자) --%>
 			<div class="flex flex-wrap items-center gap-1.5">
 				<a class="badge ${activeCategory == null || activeCategory.isBlank() ? "badge-primary" : "badge-ghost"} badge-sm"
@@ -63,7 +65,9 @@
 				@endfor
 			</div>
 
-			@if(groups.isEmpty())
+			@if(groups.isEmpty() && (!query.isBlank() || !activeCategory.isBlank()))
+				@template._components.emptyState(message = MessageUtil.getMessage("poe.list.empty"))
+			@elseif(groups.isEmpty())
 				@template._components.card(cssClass = "", bodyClass = "p-6 text-center text-sm text-base-content/60 block", body = @`
 					${ko ? "결과가 없습니다. 데이터 갱신을 한 번도 안 돌렸다면 관리 화면에서 실행하세요." : "No results. Run the data update if you have not yet."}
 				`)
@@ -95,5 +99,6 @@
 					@endfor
 				</div>
 			@endif
+			</div>
 		</div>
 	`)

@@ -405,11 +405,12 @@
 				@endif
 				<%-- ★ 한눈 비교표(사용자 요청) — poe.ninja 전 컬럼을 두 표로 통합(좌=공격·생존, 우=방어층·자원·속성·기타).
 				     산재 텍스트 행 없이 모든 수치가 실빌드|내|대비 형식. 내 값이 없는 컬럼(엔진 미노출)은 "—". --%>
+				<%-- 좁은 폭에선 두 표가 위아래로 이어지므로 둘째 표의 머리글은 감춘다 --%>
 				<div class="grid gap-x-6 md:grid-cols-2">
 					@for(java.util.List<String[]> side : java.util.List.of(cmpL, cmpR))
 						<div class="overflow-x-auto">
 							<table class="table table-xs">
-								<thead>
+								<thead class="${side == cmpR ? "max-md:sr-only" : ""}">
 									<tr class="text-base-content/60">
 										<th class="font-sans">${ko ? "지표" : "Metric"}</th>
 										<th class="text-right font-sans">${ko ? "실빌드" : "Real"}</th>
