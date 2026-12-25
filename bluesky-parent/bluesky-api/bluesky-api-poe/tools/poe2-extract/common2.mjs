@@ -1,4 +1,5 @@
 // PoE2 파서 공용 도우미 — 마크업 제거·slug·스탯 설명(영/한)·PoB-PoE2 원본 받기.
+import { localName } from "./export-skill-desc-name.mjs";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -198,6 +199,36 @@ export function createDescriber(chain = "item") {
 	const describe = createStatDescriber(CLEAN_DIR, files, { fileOrder: true });
 	// table_only 를 지워도 표 형식만 있는 설명("라벨@값")이 남으면 "라벨: 값" 으로 보인다
 	return (statValues, lang) => describe(statValues, lang).map((line) => stripMarkup(line).replace(/^([^@\n]+)@([^@\n]+)$/, "$1: $2"));
+}
+
+/**
+ * 스킬 문장기 — 공용 젬 사슬 + 그 스킬 전용 설명 파일(specific, 뒤가 이긴다). onEnglish 는 마크업을 지우기 전 영어 줄을 받는다(키워드 모으기).
+ * support: 보조 젬은 gem_stat_descriptions 를 맨 뒤(최우선)로(10-09 C231 — 게임 "Supported Skills deal no Elemental Damage" / "보조 대상 스킬로
+ *   주는 원소 피해 없음", poe2db 같음. 기본 사슬에선 뒤의 skill_stat_descriptions 가 같은 스탯을 일반 문장 "Deals no Elemental Damage" 로 덮었다 — PoE1 C229 짝)
+ */
+export function createSkillDescriber(onEnglish = () => {}) {
+	const describers = new Map();
+	return (specific, support = false, quality = false) => {
+		const key = (specific || "") + (support ? "#support" : "") + (quality ? "#quality" : "");
+		if (describers.has(key)) return describers.get(key);
+		// meta_gem_stat_descriptions 는 gem_stat → stat_descriptions 만 include 한다(10-10 C250) — skill 계열 문장이 섞이면 여분 줄(주문투척 "기원 스킬에 의해 발동 …")
+		const files = specific && /meta_gem_stat_descriptions/i.test(specific)
+			? ["data@statdescriptions@stat_descriptions.csd", "data@statdescriptions@gem_stat_descriptions.csd"]
+			: [...CSD_CHAINS.gem];
+		if (specific) files.push(localName(specific));
+		if (support) files.push("data@statdescriptions@gem_stat_descriptions.csd");
+		cleanCopies(files);
+		// 퀄리티 줄은 gem_quality 변형("연쇄 +1회")을, 일반 줄은 그 밖의 변형("3회 연쇄")을 쓴다(10-09 C244, poe2db 아크).
+		// 줄 순서 = 게임 설명 파일 순서(10-09 C242, poe2db)
+		const d = createStatDescriber(CLEAN_DIR, files, { fileOrder: true, keepLinks: true, gemQuality: quality ? "prefer" : "skip" });
+		const describe = (map, lang) =>
+			d(map, lang).map((l) => {
+				if (lang === "English") onEnglish(l);
+				return stripMarkup(l).replace(/^([^@\n]+)@([^@\n]+)$/, "$1: $2");
+			});
+		describers.set(key, describe);
+		return describe;
+	};
 }
 
 /** 영어 문장 배열 → 한국어(실패 줄은 영어 유지). chain = item | gem | passive */

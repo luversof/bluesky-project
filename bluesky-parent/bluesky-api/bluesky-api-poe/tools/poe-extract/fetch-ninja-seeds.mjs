@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "./paths.mjs";
+import { representative } from "./start-builds.mjs";
 import { alignMainGroup, decodePob, encodePob, mergeConfig, withEngineStats } from "./ninja-normalize.mjs";
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // 로컬 api 자가서명 인증서
@@ -37,14 +38,14 @@ const targets = Object.entries(groups).sort((a, b) => b[1].length - a[1].length)
 const outPath = path.join(OUT_DIR, "ninja-start-builds.json");
 let seeds = {};
 try { seeds = JSON.parse(fs.readFileSync(outPath, "utf8")); } catch { /* 첫 실행 */ }
-// 스냅샷이 바뀌었거나 Config 를 통째로 교체하던 옛 판(configMerged 없음 — 플레이어 설정이 지워진 코드라 되살릴 수 없다)이면 다시 뽑는다
-for (const [k, v] of Object.entries(seeds)) if (!v || v.snapshot !== snapshot || !v.configMerged || !v.alignV2) delete seeds[k];
+// 다른 리그 것과 Config 를 통째로 교체하던 옛 판(configMerged 없음 — 플레이어 설정이 지워진 코드라 되살릴 수 없다)은 버린다.
+//   스냅샷만 다르면 새로 잴 때까지 둔다 — 먼저 지우면 poe.ninja 조회가 닫혔을 때 출발점이 모두 사라진다(PoE2 에서 겪음)
+for (const [k, v] of Object.entries(seeds)) if (!v || v.league !== league || !v.configMerged || !v.alignV2) delete seeds[k];
 
 const statOf = (stats, key) => {
 	const s = (stats || []).find((x) => x.key === key);
 	return s ? Number(String(s.value).replace(/,/g, "").replace(/x/g, "")) : null;
 };
-const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let waits = 0;
 const RATE_MAX_WAITS = 12;
@@ -88,7 +89,7 @@ if (healed) { fs.writeFileSync(outPath, JSON.stringify(seeds, null, 1)); console
 
 let done = 0, skip = 0, fail = 0, stopped = false;
 for (const [key, arr] of targets) {
-	if (seeds[key]) { skip++; continue; }
+	if (seeds[key]?.snapshot === snapshot) { skip++; continue; }
 	if (stopped) break;
 	const skill = key.split("|")[1];
 	const pool = arr.filter((b) => (b.level ?? 0) >= LEVEL_ENDGAME).sort((a, b) => (b.level ?? 0) - (a.level ?? 0)).slice(0, PER);
@@ -116,9 +117,7 @@ for (const [key, arr] of targets) {
 	}
 	if (!measured.length) { fail++; console.warn(`[seeds] ${key}: 쓸 수 있는 실빌드 없음(${pool.length}명 조회)`); continue; }
 	// 대표 = 로그 공간에서 (DPS, EHP) 중앙값에 가장 가까운 사람 — 한 축만 튄 개인(유리대포·탱커)을 피한다
-	const mDps = median(measured.map((m) => m.dps)), mEhp = median(measured.map((m) => m.ehp));
-	const dist = (m) => Math.hypot(Math.log(m.dps / mDps), Math.log(m.ehp / mEhp));
-	const rep = measured.slice().sort((x, y) => dist(x) - dist(y))[0];
+	const { rep, medianDps: mDps, medianEhp: mEhp } = representative(measured);
 	seeds[key] = {
 		league, snapshot,
 		name: rep.b.name, account: rep.b.account, level: rep.b.level,

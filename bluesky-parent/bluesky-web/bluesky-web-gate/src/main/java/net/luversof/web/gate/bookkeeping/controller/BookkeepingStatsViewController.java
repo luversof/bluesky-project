@@ -698,7 +698,8 @@ public class BookkeepingStatsViewController {
                     full);
     var monthCall = loader.async(() -> yearMode ? null : clip.apply(current.minusMonths(1)));
     var yearClip = clip.apply(current.minusYears(1));
-    var yearRows = yearClip == null ? full : yearClip;
+    // 연별의 첫 칸(전체)은 작년도 제 금액으로 더하므로 날수를 맞춘 것을 쓰지 않는다
+    var yearRows = yearMode || yearClip == null ? full : yearClip;
     var monthClip = monthCall.join(); // 실패는 sameDays 가 null 로 바꾼다
     var kinds =
         kindViews(

@@ -268,6 +268,17 @@ public class Poe2DataController {
   }
 
   /**
+   * 시즌 간 젬 스펙 변경 조회
+   *
+   * <p>from 시즌 대비 to 시즌에 스펙(20레벨 · 품질 20)이 바뀐 젬만, slug → 바뀐 점. 스펙 보관본이 없는 시즌이면 빈 맵.
+   */
+  @GetMapping("/sim/ranking/spec-changes")
+  public java.util.Map<String, java.util.List<net.luversof.api.poe.service.PoeGemSpecDiff.Change>>
+      rankingSpecChanges(@RequestParam String from, @RequestParam String to) {
+    return ranking.specChanges(from, to);
+  }
+
+  /**
    * 젬 DPS 랭킹 조회
    *
    * <p>season 을 주면 그 시즌 보관본(없으면 빈 목록), 없으면 지금 랭킹(10-02).
@@ -275,12 +286,16 @@ public class Poe2DataController {
   @GetMapping("/sim/ranking")
   public Poe2SimRankingService.RankingData simRanking(
       @RequestParam(required = false) String season) {
-    if (season != null && !season.isBlank()) {
-      return ranking
-          .rankingOf(season)
-          .orElse(new Poe2SimRankingService.RankingData("", java.util.List.of()));
-    }
-    return ranking.ranking();
+    Poe2SimRankingService.RankingData found =
+        season == null || season.isBlank()
+            ? ranking.ranking()
+            : ranking
+                .rankingOf(season)
+                .orElse(new Poe2SimRankingService.RankingData("", java.util.List.of()));
+    return new Poe2SimRankingService.RankingData(
+        found.patch(),
+        net.luversof.api.poe.service.PoeGemRank.withWeaponKo(
+            found.ranking(), w -> data.baseExact(w).map(Poe2.BaseItem::nameKo).orElse(null)));
   }
 
   /**

@@ -161,8 +161,10 @@ try {
 console.log("\n===== verify-engine.mjs (엔진 점검) =====");
 try {
 	const run = (file) => () => execSync(`"${process.execPath}" "${path.join(here, file)}"`, { stdio: "inherit", cwd: here });
-	if (fs.existsSync(pobSrc)) verifyOrRollBack(pobSrc, run("patch-pob.mjs"), run("verify-engine.mjs"));
-	else run("verify-engine.mjs")();
+	progress.run("verify-engine.mjs", () => {
+		if (fs.existsSync(pobSrc)) verifyOrRollBack(pobSrc, run("patch-pob.mjs"), run("verify-engine.mjs"));
+		else run("verify-engine.mjs")();
+	});
 } catch (e) {
 	// ⚠ 여기서 exitCode 를 1 로 두면 안 된다 — 앱(PoeExtractService)은 exit≠0 을 "파이프라인 실패"로 보고
 	//    **재로드 체인을 통째로 건너뛴다**. 그러면 방금 추출한 새 데이터가 버려져 엔진 문제 하나로 갱신 전체가 헛돈다.

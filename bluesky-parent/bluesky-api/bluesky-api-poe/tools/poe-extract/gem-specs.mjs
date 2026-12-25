@@ -52,7 +52,7 @@ export function parseSkills(text) {
 			const m = block.match(new RegExp(`\\n\\t${key} = \\{\\n([\\s\\S]*?)\\n\\t\\},`));
 			return m ? m[1] : "";
 		};
-		const pairs = (src) => [...src.matchAll(/\{ "([^"]+)", (-?[\d.]+) \}/g)].map((m) => [m[1], Number(m[2])]);
+		const pairs = (src) => [...src.matchAll(/\{ "([^"]+)", (-?[\d.]+)(?:, \{[^{}]*\})? \}/g)].map((m) => [m[1], Number(m[2])]);
 		// 20레벨, 없으면 그 아래 가장 높은 레벨(아이템이 주는 스킬은 1 · 25 등 몇 줄뿐 — PoB 도 있는 레벨로 맞춘다)
 		const levels = [...list("levels").matchAll(/\n?\t\t\[(\d+)\] = \{(.*)\},/g)].map((m) => [Number(m[1]), m[2]]);
 		const levelLine = levels.filter(([n]) => n <= LEVEL).sort((a, b) => b[0] - a[0])[0] ?? levels[0];

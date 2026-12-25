@@ -11,6 +11,7 @@ import path from "node:path";
 import { alignMainGroup, decodePob, encodePob } from "../poe-extract/ninja-normalize.mjs";
 import { BASE2, currentLeague2, httpGet } from "./ninja-protocol2.mjs";
 import { MEMBERS_PATH, writeConsensus } from "./archetype-consensus2.mjs";
+import { fillFromMembers, startOf } from "../poe-extract/start-builds.mjs";
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // 로컬 api 자가서명 인증서
 const API = process.env.POE_API_BASE ?? "https://localhost:40135"; // k8s pod 은 values.yaml 에서 지정
@@ -20,19 +21,24 @@ const TOP_N = Number(process.argv[2] || 60); // 시뮬레이터 표의 "실빌�
 const PER = Number(process.argv[3] || 8);
 const MIN_VIABLE_EHP = 3000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
 
-await currentLeague2(); // 빌드 검색이 닫혀 있으면 여기서 끝난다 — 아키타입마다 8명씩 헛요청하지 않게
 const arch = JSON.parse(fs.readFileSync(path.join(DIR, "ninja-archetypes2.json"), "utf8"));
 const { builds, league, snapshot } = JSON.parse(fs.readFileSync(path.join(DIR, "ninja-builds2.json"), "utf8"));
 const outPath = path.join(DIR, "ninja-start-builds2.json");
 let starts = {};
 try { starts = JSON.parse(fs.readFileSync(outPath, "utf8")); } catch { /* 첫 실행 */ }
-// 메인 그룹 규칙이 바뀐 옛 판(alignV2 없음)은 다시 뽑는다 — 메타 젬 그룹이 잡혀 DPS 가 틀렸을 수 있다
-for (const [k, v] of Object.entries(starts)) if (!v || v.snapshot !== snapshot || !v.alignV2) delete starts[k];
+// 다른 리그 것과 메인 그룹 규칙이 바뀐 옛 판(alignV2 없음 — 메타 젬 그룹이 잡혀 DPS 가 틀렸을 수 있다)은 버린다.
+//   스냅샷만 다르면 새로 잴 때까지 둔다 — 먼저 지웠다가 poe.ninja 가 조회를 닫아(2026-12) 출발점이 모두 사라졌다
+for (const [k, v] of Object.entries(starts)) if (!v || v.league !== league || !v.alignV2) delete starts[k];
 // 재던 실빌드 전원(10-14 사용자 요청 — 시뮬레이터가 한 명이 아니라 그 직업/스킬의 공통 특성을 쓰도록). 예전엔 대표 한 명만 남기고 버렸다
 let members = { league, snapshot, archetypes: {} };
-try { const m = JSON.parse(fs.readFileSync(MEMBERS_PATH, "utf8")); if (m.snapshot === snapshot) members = m; } catch { /* 첫 실행 */ }
+try { const m = JSON.parse(fs.readFileSync(MEMBERS_PATH, "utf8")); if (m.league === league) members = { ...m, snapshot }; } catch { /* 첫 실행 */ }
+const filled = fillFromMembers(starts, members, Object.values(arch.archetypes).filter((a) => a.medianDPS > 0));
+if (filled) {
+	fs.writeFileSync(outPath, JSON.stringify(starts, null, 1));
+	console.log(`[start2] 저장된 실빌드로 출발점 ${filled}개를 채웠다`);
+}
+await currentLeague2(); // 빌드 검색이 닫혀 있으면 여기서 끝난다 — 아키타입마다 8명씩 헛요청하지 않게
 
 const targets = Object.values(arch.archetypes)
 	.filter((a) => a.medianDPS > 0)
@@ -73,7 +79,7 @@ let done = 0, skip = 0, fail = 0, stopped = false;
 for (const a of targets) {
 	const key = `${a.ascendancy}|${a.mainSkill}`;
 	// 멤버에 계정 · 캐릭터 이름이 없는 옛 판(10-14 C319 이전)은 다시 잰다 — 시뮬레이터가 그 이름으로 저장 코드를 찾아 poe.ninja 실시간 요청을 건너뛴다
-	if (starts[key] && members.archetypes[key] && members.archetypes[key][0]?.account) { skip++; continue; }
+	if (starts[key]?.snapshot === snapshot && members.archetypes[key] && members.archetypes[key][0]?.account) { skip++; continue; }
 	if (stopped) break;
 	const pool = builds.filter((b) => b.ascendancy === a.ascendancy && b.mainSkill === a.mainSkill).sort((x, y) => (y.level ?? 0) - (x.level ?? 0)).slice(0, PER);
 	const measured = [];
@@ -91,20 +97,11 @@ for (const a of targets) {
 		measured.push({ b, dps, ehp, life: v.Life, es: v.EnergyShield, code: encodePob(withComputedStats(xml, v)) });
 	}
 	if (!measured.length) { fail++; console.warn(`[start2] ${key}: 쓸 수 있는 실빌드 없음(${pool.length}명 조회)`); continue; }
-	const mDps = median(measured.map((m) => m.dps)), mEhp = median(measured.map((m) => m.ehp));
-	const dist = (m) => Math.hypot(Math.log(m.dps / mDps), Math.log(m.ehp / mEhp));
-	const rep = measured.slice().sort((x, y) => dist(x) - dist(y))[0];
 	members.archetypes[key] = measured.map((m) => ({ account: m.b.account, name: m.b.name, level: m.b.level, dps: m.dps, ehp: m.ehp, life: m.life, es: m.es, code: m.code }));
 	fs.writeFileSync(MEMBERS_PATH, JSON.stringify(members));
-	starts[key] = {
-		league, snapshot, name: rep.b.name, level: rep.b.level,
-		dps: rep.dps, ehp: rep.ehp, life: rep.life, es: rep.es,
-		n: measured.length, medianDps: mDps, medianEhp: mEhp, sample: a.sample, lean: a.lean,
-		code: rep.code,
-		alignV2: true,
-	};
+	const rep = (starts[key] = startOf(members.archetypes[key], a, league, snapshot));
 	done++;
-	console.log(`[start2] ${key}: L${rep.b.level} dps=${Math.round(rep.dps)} ehp=${Math.round(rep.ehp)} (측정 ${measured.length}명)`);
+	console.log(`[start2] ${key}: L${rep.level} dps=${Math.round(rep.dps)} ehp=${Math.round(rep.ehp)} (측정 ${measured.length}명)`);
 	fs.writeFileSync(outPath, JSON.stringify(starts, null, 1));
 }
 fs.writeFileSync(outPath, JSON.stringify(starts, null, 1));

@@ -11,4 +11,4 @@
 @param java.util.Map<String, java.util.List<net.luversof.web.gate.poe.dto.PoeJobStatus.SpecChange>> specChanges = java.util.Map.of()
 
 @template.poe.simRankingTable(game = "poe", ranking = ranking, rankingPatch = rankingPatch, seasons = seasons, season = season,
-	against = against, againstPatch = againstPatch, changes = changes, specColumn = true, specChanges = specChanges)
+	against = against, againstPatch = againstPatch, changes = changes, specChanges = specChanges)

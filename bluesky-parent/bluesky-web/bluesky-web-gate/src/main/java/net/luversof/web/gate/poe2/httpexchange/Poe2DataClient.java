@@ -71,6 +71,11 @@ public interface Poe2DataClient {
   @GetExchange("/sim/ranking/seasons")
   List<String> simRankingSeasons();
 
+  /** from 시즌 대비 to 시즌에 스펙이 바뀐 젬(slug → 바뀐 점). 스펙 보관본이 없으면 빈 맵. */
+  @GetExchange("/sim/ranking/spec-changes")
+  java.util.Map<String, List<net.luversof.web.gate.poe.dto.PoeJobStatus.SpecChange>>
+      simRankingSpecChanges(@RequestParam String from, @RequestParam String to);
+
   // ── poe.ninja 실빌드 시뮬레이터 ──
   /** 한 아키타입(실빌드 출발점 코드 포함) — 없으면 null. */
   @GetExchange("/ninja/archetype")

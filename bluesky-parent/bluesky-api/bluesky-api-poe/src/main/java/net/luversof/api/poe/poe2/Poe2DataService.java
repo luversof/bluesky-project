@@ -459,6 +459,7 @@ public class Poe2DataService {
 
   // ─────────────────────────── 증강물 ───────────────────────────
 
+  /** itemClass 를 주면 그 아이템에 넣을 수 있는 증강물만, 효과도 그 아이템에 듣는 것만 남긴다(찾는 말도 남은 효과에서만 찾는다). */
   public List<Poe2.Augment> searchAugments(String query, String kind, String itemClass) {
     return PoeSearchText.search(
         augments.items().stream()
@@ -466,8 +467,8 @@ public class Poe2DataService {
             .filter(a ->
                 blank(itemClass)
                     || !(Boolean.TRUE.equals(a.noJewellery()) && JEWELLERY.contains(itemClass)))
-            .filter(a ->
-                blank(itemClass) || a.effects().stream().anyMatch(e -> appliesTo(e, itemClass))),
+            .map(a -> blank(itemClass) ? a : a.withEffects(effectsOn(a, itemClass)))
+            .filter(a -> blank(itemClass) || !a.effects().isEmpty()),
         query,
         a ->
             new PoeSearchText.Text(
@@ -484,6 +485,12 @@ public class Poe2DataService {
   }
 
   private static final List<String> JEWELLERY = List.of("Amulet", "Ring", "Belt");
+
+  static List<Poe2.AugmentEffect> effectsOn(Poe2.Augment a, String itemClass) {
+    return a.effects() == null
+        ? List.of()
+        : a.effects().stream().filter(e -> appliesTo(e, itemClass)).toList();
+  }
 
   /** 효과가 그 아이템 종류에 들어가는가 — 분류에 대상 클래스가 적혀 있으면 그것으로, 없으면(모든 장비·방어구·무도 무기) 분류 이름으로. */
   static boolean appliesTo(Poe2.AugmentEffect e, String itemClass) {

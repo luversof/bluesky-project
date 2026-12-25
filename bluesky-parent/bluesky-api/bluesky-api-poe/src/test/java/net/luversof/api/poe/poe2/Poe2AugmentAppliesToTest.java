@@ -32,6 +32,32 @@ class Poe2AugmentAppliesToTest {
   }
 
   @Test
+  void 장착_대상을_고르면_그_아이템에_듣는_효과만_남는다() {
+    Poe2.AugmentEffect armour = effect("Armour", List.of());
+    Poe2.AugmentEffect weapon = effect("Martial Weapon", List.of());
+    Poe2.Augment rune =
+        new Poe2.Augment(
+            "Rune",
+            null,
+            "rune",
+            "Rune",
+            null,
+            1,
+            null,
+            null,
+            null,
+            null,
+            List.of(armour, weapon),
+            null,
+            null,
+            null);
+
+    assertThat(Poe2DataService.effectsOn(rune, "Helmet")).containsExactly(armour);
+    assertThat(Poe2DataService.effectsOn(rune, "Bow")).containsExactly(weapon);
+    assertThat(Poe2DataService.effectsOn(rune, "Wand")).isEmpty();
+  }
+
+  @Test
   void 대상_클래스가_적힌_분류는_그대로() {
     Poe2.AugmentEffect caster = effect("Caster Weapon", List.of("Wand", "Staff", "Sceptre"));
     assertThat(Poe2DataService.appliesTo(caster, "Wand")).isTrue();

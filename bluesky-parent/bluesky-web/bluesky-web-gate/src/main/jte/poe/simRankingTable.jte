@@ -11,11 +11,10 @@
 @param String against = ""
 @param String againstPatch = ""
 @param java.util.Map<String, net.luversof.web.gate.poe.RankCompare.Change> changes = java.util.Map.of()
-@param boolean specColumn = false
 @param java.util.Map<String, java.util.List<net.luversof.web.gate.poe.dto.PoeJobStatus.SpecChange>> specChanges = java.util.Map.of()
 
 <%-- 젬 DPS 랭킹 표 — PoE1 poe/htmx/simRanking · PoE2 poe2/htmx/ranking 이 같이 쓴다. game 은 URL 앞머리("poe"/"poe2").
-     젬 색은 PoE1 red/green/blue, PoE2 str/dex/int 둘 다 받는다. 스펙 변경 열은 PoE1 만(specColumn). --%>
+     젬 색은 PoE1 red/green/blue, PoE2 str/dex/int 둘 다 받는다. --%>
 !{
 	String emptyLabel = MessageUtil.getMessage("poe.sim.empty");
 	String rankLabel = MessageUtil.getMessage("poe.sim.col.rank");
@@ -35,7 +34,7 @@
 @if(ranking.isEmpty())
 	@template._components.emptyState(message = emptyLabel)
 @else
-	!{ boolean comparing = !against.isBlank(); boolean showSpec = comparing && specColumn; boolean ko = PoeText.isKorean(); }
+	!{ boolean comparing = !against.isBlank(); boolean showSpec = comparing; boolean ko = PoeText.isKorean(); }
 	<div class="space-y-2" data-sim-ranking>
 		<div class="text-xs text-base-content/60">${basisLabel}</div>
 		@template._components.ui.tableCard(cssClass = "", bodyClass = "p-0 overflow-x-auto block", scrollClass = "", tableClass = "table table-sm", head = @`
@@ -74,7 +73,7 @@
 								   hx-target="#poePreview" hx-trigger="mouseenter delay:100ms" hx-swap="innerHTML">${PoeText.name(rankEntry.nameKo(), rankEntry.name())}</a>
 								@if(ko)<span class="text-xs text-base-content/60 ml-1">${rankEntry.name()}</span>@endif
 							</td>
-							<td class="hidden sm:table-cell text-xs text-base-content/60">${rankEntry.weapon() != null ? rankEntry.weapon() : "-"}</td>
+							<td class="hidden sm:table-cell text-xs text-base-content/60">${rankEntry.weapon() != null ? PoeText.name(rankEntry.weaponKo(), rankEntry.weapon()) : "-"}</td>
 							<td class="text-right font-mono font-semibold">${String.format("%,.0f", rankEntry.dps())}</td>
 							<td class="text-right font-mono hidden md:table-cell">${String.format("%,.0f", rankEntry.averageDamage())}</td>
 							<td class="text-right font-mono hidden md:table-cell">${String.format("%.2f", rankEntry.speed())}</td>

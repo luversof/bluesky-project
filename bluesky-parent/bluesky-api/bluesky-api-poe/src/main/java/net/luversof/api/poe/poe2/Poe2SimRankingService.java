@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import net.luversof.api.poe.service.PoeGemRank;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -58,19 +59,7 @@ public class Poe2SimRankingService {
     FAILED
   }
 
-  /** 랭킹 한 건 — PoE1 PoeGemRank 와 같은 필드. weapon = 쥐여 준 기준 무기 베이스(없으면 null). */
-  public record GemRank(
-      String slug,
-      String name,
-      String nameKo,
-      String color,
-      List<String> tagsKo,
-      String weapon,
-      double dps,
-      double averageDamage,
-      double speed) {}
-
-  public record RankingData(String patch, List<GemRank> ranking) {}
+  public record RankingData(String patch, List<PoeGemRank> ranking) {}
 
   public record RankingStatus(
       boolean available,
@@ -143,6 +132,12 @@ public class Poe2SimRankingService {
         });
   }
 
+  /** 두 시즌 사이에 스펙이 바뀐 젬(slug → 바뀐 점) — PoE1 과 같은 비교. 스펙 보관본이 없는 시즌이면 빈 맵. */
+  public Map<String, List<net.luversof.api.poe.service.PoeGemSpecDiff.Change>> specChanges(
+      String from, String to) {
+    return seasons.specChanges(from, to);
+  }
+
   public RankingData ranking() {
     return ranking;
   }
@@ -209,15 +204,15 @@ public class Poe2SimRankingService {
               .toList();
       totalCount = gems.size();
       log("액티브 스킬 젬 " + totalCount + "개 평가 시작 (병렬 " + PARALLELISM + ")");
-      List<GemRank> result = new ArrayList<>();
+      List<PoeGemRank> result = new ArrayList<>();
       ExecutorService executor = Executors.newFixedThreadPool(PARALLELISM);
       try {
-        List<java.util.concurrent.Future<GemRank>> futures = new ArrayList<>();
+        List<java.util.concurrent.Future<PoeGemRank>> futures = new ArrayList<>();
         for (Poe2.Gem gem : gems) {
           futures.add(executor.submit(() -> evaluate(gem)));
         }
-        for (java.util.concurrent.Future<GemRank> f : futures) {
-          GemRank r = f.get();
+        for (java.util.concurrent.Future<PoeGemRank> f : futures) {
+          PoeGemRank r = f.get();
           if (r != null) {
             result.add(r);
           }
@@ -230,7 +225,7 @@ public class Poe2SimRankingService {
         executor.shutdown();
         executor.awaitTermination(10, TimeUnit.SECONDS);
       }
-      result.sort(Comparator.comparingDouble(GemRank::dps).reversed());
+      result.sort(Comparator.comparingDouble(PoeGemRank::dps).reversed());
       Files.createDirectories(rankingFile.getParent());
       String rankingJson = json.writeValueAsString(new RankingData(data.patch(), result));
       Files.writeString(rankingFile, rankingJson, StandardCharsets.UTF_8);
@@ -256,7 +251,7 @@ public class Poe2SimRankingService {
   }
 
   /** 젬 하나 평가 — 실패해도 배치 전체는 계속한다(null). */
-  private GemRank evaluate(Poe2.Gem gem) {
+  private PoeGemRank evaluate(Poe2.Gem gem) {
     try {
       String weapon = weaponFor(gem.weaponRequirements());
       Poe2PobEngineService.Result r = engine.calc(templateXml(gem, weapon, data.treeVersion()));
@@ -265,7 +260,7 @@ public class Poe2SimRankingService {
         return null;
       }
       Map<String, Double> v = r.values();
-      return new GemRank(
+      return new PoeGemRank(
           gem.slug(),
           gem.name(),
           gem.nameKo(),
@@ -274,7 +269,8 @@ public class Poe2SimRankingService {
           weapon,
           v.getOrDefault("CombinedDPS", 0d),
           v.getOrDefault("AverageDamage", 0d),
-          v.getOrDefault("Speed", 0d));
+          v.getOrDefault("Speed", 0d),
+          null);
     } catch (RuntimeException e) {
       log("실패 " + gem.name() + ": " + e.getMessage());
       return null;
