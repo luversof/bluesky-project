@@ -88,7 +88,7 @@
 								!{ var p = points.get(i); }
 								!{ var change = page.change(i); }
 								<tr>
-									<th scope="row" class="font-normal whitespace-nowrap"><a class="link link-hover" href="${page.cellHref(p)}">${yearUnit ? BookkeepingView.msg("bookkeeping.nav.yearOption", p.label()) : BookkeepingView.msg("bookkeeping.nav.monthOption", p.month().getMonthValue())}</a></th>
+									<th scope="row" class="font-normal whitespace-nowrap max-sm:min-w-0"><a class="link link-hover" href="${page.cellHref(p)}">${yearUnit ? BookkeepingView.msg("bookkeeping.nav.yearOption", p.label()) : BookkeepingView.msg("bookkeeping.nav.monthOption", p.month().getMonthValue())}</a></th>
 									<td class="text-right amount-value max-sm:hidden">${BookkeepingView.amount(p.assets(), cur)}</td>
 									<td class="text-right amount-value">${BookkeepingView.amount(p.liabilities(), cur)}</td>
 									<td class="text-right amount-value ${p.net().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(p.net(), cur)}</td>
