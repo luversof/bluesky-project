@@ -20,7 +20,10 @@ public record PoeTreeEvaluation(
     List<TreeJewel> jewels,
     // 공격 스킬은 무기 없이 계산이 성립하지 않아 표준 무기를 가정한다(주문은 null)
     String assumedWeapon,
-    String assumedWeaponKo) {
+    String assumedWeaponKo,
+    // 첫 부분이 피해를 안 줘 대신 잰 부분 — 없으면 null
+    String part,
+    String partKo) {
 
   /** 트리 평가에 실제 장착된 주얼(소켓 미할당·미존재 slug 는 API 가 걸러낸다) */
   public record TreeJewel(String slug, String name, String nameKo) {}

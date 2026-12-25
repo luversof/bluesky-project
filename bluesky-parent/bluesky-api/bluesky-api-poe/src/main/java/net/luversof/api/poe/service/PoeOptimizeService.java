@@ -17110,7 +17110,10 @@ public class PoeOptimizeService {
       List<TreeJewel> jewels,
       /** 공격 스킬은 무기 없이 계산이 성립하지 않아 표준 무기를 가정한다(주문은 null). */
       String assumedWeapon,
-      String assumedWeaponKo) {}
+      String assumedWeaponKo,
+      /** 첫 부분이 피해를 안 줘 대신 잰 부분(PoE2 트리 계산과 같은 표시) — 없으면 null. */
+      String part,
+      String partKo) {}
 
   /**
    * 트리 에디터에서 꽂은 클러스터 주얼 (소켓 노드 id + 크기/노드수/작은패시브 스킬키)
@@ -17225,7 +17228,10 @@ public class PoeOptimizeService {
     xml = withClusterJewels(xml, clusterSpecs, nodes);
     xml = withTattoos(xml, tattooDns, nodes);
     xml = withAnointAmulet(xml, anointNodeId);
-    PoePobEngineService.EngineResult result = poePobEngineService.recalculate(xml);
+    // bestPart 는 우리 엔진만 아는 표시라 내보내는 PoB 코드에는 넣지 않는다
+    PoePobEngineService.EngineResult result =
+        poePobEngineService.recalculate(
+            gem.isVaal() ? xml : xml.replaceFirst("<Build ", "<Build bestPart=\"true\" "));
     return new TreeEvaluation(
         className,
         CLASS_KO.get(className),
@@ -17247,6 +17253,8 @@ public class PoeOptimizeService {
             : poeBaseItemDataService
                 .findByName(standardWeapon(gem))
                 .map(PoeBaseItem::nameKo)
-                .orElse(null));
+                .orElse(null),
+        result.part(),
+        PoeSimService.partKo(gem, result.part()));
   }
 }

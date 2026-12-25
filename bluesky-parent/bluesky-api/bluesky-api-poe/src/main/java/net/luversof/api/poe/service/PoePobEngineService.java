@@ -95,7 +95,11 @@ public class PoePobEngineService {
           "CritChance",
           "CritMultiplier");
 
-  public record EngineResult(List<PoeBuild.PlayerStat> stats, long durationMs) {}
+  public record EngineResult(
+      List<PoeBuild.PlayerStat> stats,
+      long durationMs,
+      /** 첫 부분이 피해를 안 줘 대신 잰 부분의 영문 이름({@code bestPart} 빌드만, 없으면 null). */
+      String part) {}
 
   private final Path sourceDir;
   private final Path masterSourceDir;
@@ -286,11 +290,14 @@ public class PoePobEngineService {
   /** 우리가 만든 기준 캐릭터 1건 — {@link #calculateValues} 와 같은 계산에 잰 부분 이름을 더한다. */
   public TemplateResult calculateTemplate(String buildXml) {
     String json = workerJson(buildXml);
-    return json == null
-        ? new TemplateResult(runRawOnce(buildXml), null)
-        : new TemplateResult(
-            parseValues(json),
-            JsonMapper.builder().build().readTree(json).path("Part").asString(null));
+    if (json == null) {
+      json = runOnce(runnerScript, buildXml);
+    }
+    return new TemplateResult(parseValues(json), partOf(json));
+  }
+
+  private static String partOf(String json) {
+    return JsonMapper.builder().build().readTree(json).path("Part").asString(null);
   }
 
   /**
@@ -314,7 +321,9 @@ public class PoePobEngineService {
    */
   private EngineResult run(String buildXml) {
     long startedAt = System.currentTimeMillis();
-    return new EngineResult(toStats(runRawOnce(buildXml)), System.currentTimeMillis() - startedAt);
+    String json = runOnce(runnerScript, buildXml);
+    return new EngineResult(
+        toStats(parseValues(json)), System.currentTimeMillis() - startedAt, partOf(json));
   }
 
   /** 워커 풀 우선(빠름), 없으면 프로세스-per-eval 폴백. 워커 장애 시 한 번 재시도. */

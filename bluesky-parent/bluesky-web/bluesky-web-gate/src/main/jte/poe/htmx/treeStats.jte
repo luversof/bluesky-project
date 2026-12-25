@@ -18,7 +18,7 @@
 	<div class="space-y-2">
 		<div class="flex flex-wrap items-center gap-1.5 text-xs">
 			<span class="badge badge-primary badge-outline badge-sm">${classLabel}${treeEval.ascendancy() != null ? " · " + (ascendancyLabel != null && !ascendancyLabel.isBlank() ? ascendancyLabel : treeEval.ascendancy()) : ""}</span>
-			<span class="badge badge-accent badge-outline badge-sm">${gemLabel}</span>
+			<span class="badge badge-accent badge-outline badge-sm" data-tree-eval-gem>${gemLabel}@if(treeEval.part() != null) (${net.luversof.web.gate.poe.PoeText.name(treeEval.partKo(), treeEval.part())})@endif</span>
 			<span class="text-base-content/60 font-mono">${meta}</span>
 		</div>
 		<!-- 계산 가정 — "장비 없음"이라고만 하면 공격 스킬에 들어간 표준 무기가 숨는다 -->
