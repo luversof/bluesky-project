@@ -37,9 +37,6 @@
 				String displayBase = PoeText.name(item.baseTypeKo(), item.baseType());
 				List<String> displayImplicits = PoeText.lines(item.implicitsKo(), item.implicits());
 				List<String> displayExplicits = PoeText.lines(item.explicitsKo(), item.explicits());
-				String strLabel = MessageUtil.getMessage("poe.gems.attr.red");
-				String dexLabel = MessageUtil.getMessage("poe.gems.attr.green");
-				String intLabel = MessageUtil.getMessage("poe.gems.attr.blue");
 				String levelLabel = MessageUtil.getMessage("poe.gems.detail.required.level");
 					net.luversof.web.gate.poe.PoeVariantHit variantHit = listQ.isBlank() || item.variants() == null ? null : net.luversof.web.gate.poe.PoeVariantHit.find(listQ,
 						java.util.stream.Stream.of(item.name(), item.nameKo(), item.baseType(), item.baseTypeKo()).filter(java.util.Objects::nonNull).toList(),
@@ -78,16 +75,7 @@
 							<span class="text-base-content/60">${levelLabel} ${item.requiredLevel()}</span>
 						@endif
 						<%-- 요구 능력치는 이 아이템 옵션 반영(10-08 C177, 상세 툴팁과 같은 값) --%>
-						!{ net.luversof.web.gate.poe.PoeRequirements.Result ureq = net.luversof.web.gate.poe.PoeRequirements.apply(item.reqStr(), item.reqDex(), item.reqInt(), item.implicits(), item.explicits()); }
-						@if(ureq.str().present())
-							<span class="poe-gem-red">${strLabel} ${ureq.str().text()}</span>
-						@endif
-						@if(ureq.dex().present())
-							<span class="poe-gem-green">${dexLabel} ${ureq.dex().text()}</span>
-						@endif
-						@if(ureq.intel().present())
-							<span class="poe-gem-blue">${intLabel} ${ureq.intel().text()}</span>
-						@endif
+						@template.poe.attrRequirements(str = item.reqStr(), dex = item.reqDex(), intel = item.reqInt(), implicits = item.implicits(), explicits = item.explicits())
 						<%-- 리그 출처 — 444종이 특정 리그 기제에서만 나온다(하이스트 122, 브리치 34 …).
 						     이게 없으면 "지금 파밍할 수 있는 것"과 "그 리그 콘텐츠를 돌아야 하는 것"이 구분되지 않는다. --%>
 						@if(item.league() != null && !item.league().isBlank())

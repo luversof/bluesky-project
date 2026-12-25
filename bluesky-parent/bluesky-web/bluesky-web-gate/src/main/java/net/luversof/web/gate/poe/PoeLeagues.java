@@ -42,7 +42,8 @@ public final class PoeLeagues {
           Map.entry("Talisman", "부적"),
           Map.entry("Settlers", "정착자들"),
           Map.entry("Conquerors of Wraeclast", "레이클라스트의 정복자들"),
-          Map.entry("Fate of the Vaal", "바알의 운명"));
+          Map.entry("Fate of the Vaal", "바알의 운명"),
+          Map.entry("Runes of Aldur", "알두르의 룬"));
 
   private PoeLeagues() {}
 

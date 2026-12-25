@@ -425,7 +425,11 @@ public final class Poe2 {
       // 중복 사용 제한(API 와 짝, 10-08 C197) — 없으면 null
       String limit,
       // 더는 얻을 수 없는 고유(PoB 'Source: No longer obtainable', API 와 짝 — 10-30 R12). 아니면 null
-      Boolean legacy) {}
+      Boolean legacy,
+      // 베이스의 요구 능력치(API 와 짝) — 목록 응답에만 있다
+      Integer reqStr,
+      Integer reqDex,
+      Integer reqInt) {}
 
   // ─────────────────────────── 빌드(PoB2 코드) ───────────────────────────
 

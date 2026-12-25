@@ -730,7 +730,10 @@ public class Poe2DataController {
       @RequestParam(required = false) String q, @RequestParam(required = false) String itemClass) {
     //   분류를 지정한 작은 목록(트리 주얼)은 남긴다 — 트리 꽂은 주얼 칸이 Alt 설명을 그린다(10-04 C126)
     return data.searchUniques(q, itemClass).stream()
-        .map(u -> itemClass == null || itemClass.isBlank() ? u.withoutKeywords() : u)
+        .map(u ->
+            u.forList(
+                data.baseExact(u.baseType()).orElse(null),
+                itemClass != null && !itemClass.isBlank()))
         .toList();
   }
 
