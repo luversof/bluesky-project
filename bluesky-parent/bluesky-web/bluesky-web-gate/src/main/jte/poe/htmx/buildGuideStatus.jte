@@ -3,11 +3,15 @@
 
 @param PoeUpgradeGuide.Status status = null
 @param boolean loginRequired = false
+<%-- 폴링 응답인지 — 시작 응답과 달리, 못 읽으면 기다리고 비어 있으면 재시작으로 끊긴 것이다 --%>
+@param boolean polling = false
 
 <%-- 업그레이드 가이드 상태/결과. 제안마다 측정한 증감(%)을 DPS · EHP 로 나눠 보여준다 —
      합성 목표값 하나만 보이면 "목표값은 올랐는데 DPS 는 내려가 고장처럼 보이는" 일이 생긴다. --%>
 @if(loginRequired)
 	<div class="text-sm text-base-content/60">${MessageUtil.getMessage("poe.build.guide.login")}</div>
+@elseif(status == null && polling)
+	@template.poe.htmx.jobInterrupted(reconnecting = true)
 @elseif(status == null)
 	<div class="text-sm text-error">${MessageUtil.getMessage("poe.build.guide.unavailable")}</div>
 @elseif(Boolean.TRUE.equals(status.running()))
@@ -121,4 +125,6 @@
 			<div class="text-xs text-base-content/60">${MessageUtil.getMessage("poe.build.guide.minion.note")}</div>
 		@endif
 	</div>
+@elseif(polling)
+	@template.poe.htmx.jobInterrupted()
 @endif

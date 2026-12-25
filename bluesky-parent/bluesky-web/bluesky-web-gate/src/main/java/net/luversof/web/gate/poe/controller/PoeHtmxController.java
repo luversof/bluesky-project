@@ -66,6 +66,8 @@ public class PoeHtmxController {
    */
   @GetMapping("/sim/optimize/status")
   public String optimizeStatus(
+      // 이 화면에서 시작한 실행을 보는 중 — 그런데 IDLE 이면 재시작으로 끊긴 것(이전 결과를 이번 결과로 보이지 않게)
+      @RequestParam(defaultValue = "false") boolean watching,
       java.security.Principal principal,
       Model model,
       jakarta.servlet.http.HttpServletResponse response) {
@@ -90,6 +92,8 @@ public class PoeHtmxController {
     model.addAttribute("jewelOverrideBases", jewelOverrideBases);
     model.addAttribute("ninjaBenchmark", benchmark(status.result()));
     model.addAttribute("realStart", realStart(status.result()));
+    model.addAttribute(
+        "interrupted", watching && !status.running() && "IDLE".equals(status.status()));
     if (!status.running()) {
       response.setStatus(286); // htmx: 폴링 중단
     }
@@ -584,6 +588,7 @@ public class PoeHtmxController {
                     : "poe.sim.opt.start.error"));
       }
     }
+    model.addAttribute("started", true);
     return "poe/htmx/simOptimizeWrap";
   }
 
@@ -815,7 +820,8 @@ public class PoeHtmxController {
   public String guideStatus(Model model, jakarta.servlet.http.HttpServletResponse response) {
     PoeUpgradeGuide.Status status = safeGuideStatus();
     model.addAttribute("status", status);
-    if (status == null || !Boolean.TRUE.equals(status.running())) {
+    model.addAttribute("polling", true);
+    if (status != null && !Boolean.TRUE.equals(status.running())) {
       response.setStatus(286); // htmx: 폴링 중단
     }
     return "poe/htmx/buildGuideStatus";
@@ -862,7 +868,8 @@ public class PoeHtmxController {
   public String refineStatus(Model model, jakarta.servlet.http.HttpServletResponse response) {
     PoeUpgradeGuide.RefineStatus status = safeRefineStatus();
     model.addAttribute("status", status);
-    if (status == null || !Boolean.TRUE.equals(status.running())) {
+    model.addAttribute("polling", true);
+    if (status != null && !Boolean.TRUE.equals(status.running())) {
       response.setStatus(286);
     }
     return "poe/htmx/buildRefineStatus";

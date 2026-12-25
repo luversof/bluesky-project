@@ -6,6 +6,8 @@
 @param Poe2.BuildSummary build = null
 @param boolean loginRequired = false
 @param boolean notStarted = false
+<%-- 폴링 응답인지 — 시작 응답과 달리, 못 읽으면 기다리고 비어 있으면 재시작으로 끊긴 것이다 --%>
+@param boolean polling = false
 @param boolean authenticated = false
 
 <%-- PoE2 시뮬레이션 진행/결과 — 결과는 ① 비교표(출발 실빌드 · 다듬은 뒤 · ninja 중앙값) ② 적용 단계 ③ 실빌드 후보 ④ 결과 빌드 요약(빌드 화면과 같은
@@ -31,6 +33,8 @@
 <div class="space-y-3" data-sim-status>
 @if(loginRequired)
 	<div class="text-sm text-base-content/60">${MessageUtil.getMessage("poe.sim.opt.login")}</div>
+@elseif(status == null && polling)
+	@template.poe.htmx.jobInterrupted(reconnecting = true)
 @elseif(status == null)
 	<div class="text-sm text-error">${ko ? "시뮬레이터 서버에 연결하지 못했습니다." : "Could not reach the simulator service."}</div>
 @elseif(notStarted && Boolean.TRUE.equals(status.running()))
@@ -74,5 +78,7 @@
 		<form id="poe2BuildImport" class="hidden" aria-hidden="true"><textarea name="code">${status.result().code()}</textarea></form>
 		@template.poe2.htmx.buildSummary(build = build, error = null, detail = null)
 	@endif
+@elseif(polling)
+	@template.poe.htmx.jobInterrupted()
 @endif
 </div>

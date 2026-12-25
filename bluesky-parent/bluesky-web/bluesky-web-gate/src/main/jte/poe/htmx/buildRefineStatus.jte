@@ -4,6 +4,8 @@
 @param PoeUpgradeGuide.RefineStatus status = null
 @param boolean loginRequired = false
 @param boolean notStarted = false
+<%-- 폴링 응답인지 — 시작 응답과 달리, 못 읽으면 기다리고 비어 있으면 재시작으로 끊긴 것이다 --%>
+@param boolean polling = false
 
 <%-- 자동 다듬기 진행/결과 — 단계마다 적용한 교체와 그 단계의 증감, 전후 DPS·EHP, 다듬은 빌드 불러오기. --%>
 !{
@@ -13,6 +15,8 @@
 <div class="rounded-box bg-base-100 px-3 py-2 text-sm text-base-content" data-refine-status>
 @if(loginRequired)
 	<div class="text-base-content/60">${MessageUtil.getMessage("poe.build.guide.login")}</div>
+@elseif(status == null && polling)
+	@template.poe.htmx.jobInterrupted(reconnecting = true)
 @elseif(status == null)
 	<div class="text-error">${MessageUtil.getMessage("poe.build.guide.unavailable")}</div>
 @elseif(Boolean.TRUE.equals(status.running()) && notStarted)
@@ -54,5 +58,7 @@
 		@endif
 		<div class="text-2xs text-base-content/60">${ko ? "각 단계의 증감은 직전 빌드 대비이며, 적용 후 PoB 엔진으로 다시 계산한 값입니다. 보스 단일 대상(최종 보스) 기준이라, 효과 범위·투사체 수 보조를 바꾸는 단계는 사냥 속도를 줄일 수 있습니다." : "Each step's change is vs. the previous build, re-measured with the PoB engine after applying. Measured against a single pinnacle boss — steps that swap out area or projectile-count supports can slow down clearing."}</div>
 	</div>
+@elseif(polling)
+	@template.poe.htmx.jobInterrupted()
 @endif
 </div>
