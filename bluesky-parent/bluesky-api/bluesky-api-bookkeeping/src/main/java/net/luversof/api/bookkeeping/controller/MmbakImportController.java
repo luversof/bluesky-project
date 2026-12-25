@@ -43,6 +43,13 @@ public class MmbakImportController {
     return mmbakImportService.status(bookId, userId);
   }
 
+  /** 최근 동기화 이력(최근 것부터 10번). 미리보기는 남지 않는다. */
+  @GetMapping("/api/books/{bookId}/import/mmbak/history")
+  public java.util.List<net.luversof.api.bookkeeping.repository.MmbakSyncQuery.MmbakSync> history(
+      @PathVariable UUID bookId, @RequestParam UUID userId) {
+    return mmbakImportService.history(bookId, userId);
+  }
+
   /**
    * 편한가계부 백업으로 가계부 갱신
    *

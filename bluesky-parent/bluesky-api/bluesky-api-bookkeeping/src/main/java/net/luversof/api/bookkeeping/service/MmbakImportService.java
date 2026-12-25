@@ -19,9 +19,12 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.jdbc.core.JdbcAggregateOperations;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -41,6 +44,8 @@ import net.luversof.api.bookkeeping.repository.CategoryRepository;
 import net.luversof.api.bookkeeping.repository.ExternalIdQuery;
 import net.luversof.api.bookkeeping.repository.ExternalIdQuery.ImportedEntry;
 import net.luversof.api.bookkeeping.repository.ExternalIdQuery.Table;
+import net.luversof.api.bookkeeping.repository.MmbakSyncQuery;
+import net.luversof.api.bookkeeping.repository.MmbakSyncQuery.MmbakSync;
 
 /**
  * 편한가계부 백업(.mmbak) 동기화. OWNER 만. 규칙은 docs/design/bookkeeping-mmbak-sync.md.
@@ -88,6 +93,10 @@ public class MmbakImportService {
   /** 추가를 돌려주는 최대 줄 수. 전체 개수는 Counts 에 있다. */
   static final int CREATED_LIMIT = 50;
 
+  private static final int HISTORY_LIMIT = 10;
+
+  private static final Logger log = LoggerFactory.getLogger(MmbakImportService.class);
+
   /** 삭제 · 바뀜을 돌려주는 최대 줄 수. 반영 전에 잃는 것을 모두 볼 수 있게 넉넉히 둔다. */
   static final int CHANGE_LIMIT = 2000;
 
@@ -103,6 +112,7 @@ public class MmbakImportService {
   private final ExternalIdQuery externalIdQuery;
   private final JdbcAggregateOperations jdbcAggregateOperations;
   private final UuidGenerator uuidGenerator;
+  private final MmbakSyncQuery mmbakSyncQuery;
   private final BookAccess bookAccess;
   private final MessageSource messageSource;
   private final TransactionTemplate transactionTemplate;
@@ -113,6 +123,7 @@ public class MmbakImportService {
       ExternalIdQuery externalIdQuery,
       JdbcAggregateOperations jdbcAggregateOperations,
       UuidGenerator uuidGenerator,
+      MmbakSyncQuery mmbakSyncQuery,
       BookAccess bookAccess,
       MessageSource messageSource,
       @Qualifier("bookkeepingTransactionManager") PlatformTransactionManager transactionManager) {
@@ -121,6 +132,7 @@ public class MmbakImportService {
     this.externalIdQuery = externalIdQuery;
     this.jdbcAggregateOperations = jdbcAggregateOperations;
     this.uuidGenerator = uuidGenerator;
+    this.mmbakSyncQuery = mmbakSyncQuery;
     this.bookAccess = bookAccess;
     this.messageSource = messageSource;
     this.transactionTemplate = new TransactionTemplate(transactionManager);
@@ -136,13 +148,35 @@ public class MmbakImportService {
   public MmbakImportResult importFile(UUID bookId, UUID userId, Path file, boolean dryRun) {
     bookAccess.requireOwner(bookId, userId);
     var data = Mmbak.read(file);
-    return transactionTemplate.execute(status -> {
-      var result = sync(bookId, userId, data, dryRun);
-      if (dryRun) {
-        status.setRollbackOnly();
-      }
-      return result;
-    });
+    var result =
+        transactionTemplate.execute(status -> {
+          var synced = sync(bookId, userId, data, dryRun);
+          if (dryRun) {
+            status.setRollbackOnly();
+          }
+          return synced;
+        });
+    if (!dryRun) {
+      record(bookId, result);
+    }
+    return result;
+  }
+
+  /** 이력을 남긴다. 반영이 끝난 뒤라 이력을 못 남겨도 동기화는 성공이다(표를 아직 만들지 않은 PC 포함). */
+  private void record(UUID bookId, MmbakImportResult result) {
+    var entries = result.entries();
+    try {
+      mmbakSyncQuery.insert(
+          bookId, result.sourceLastDate(), entries.created(), entries.updated(), entries.deleted());
+    } catch (DataAccessException e) {
+      log.warn("mmbak sync history not saved: {}", bookId, e);
+    }
+  }
+
+  /** 최근 동기화 이력 {@value #HISTORY_LIMIT}번. */
+  public List<MmbakSync> history(UUID bookId, UUID userId) {
+    bookAccess.requireMember(bookId, userId);
+    return mmbakSyncQuery.latest(bookId, HISTORY_LIMIT);
   }
 
   private MmbakImportResult sync(UUID bookId, UUID userId, Mmbak.Data data, boolean dryRun) {

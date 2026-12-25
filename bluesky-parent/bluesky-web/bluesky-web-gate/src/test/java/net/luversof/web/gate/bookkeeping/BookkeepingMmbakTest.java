@@ -118,6 +118,32 @@ class BookkeepingMmbakTest {
         .doesNotContain("외 ");
   }
 
+  /** 이력은 화면에 보이고, 반영하면 결과와 함께 와서 바뀐다. 한 번도 안 했으면 없다. */
+  @Test
+  void historyShowsPastSyncsAndRefreshesAfterApply() {
+    var history =
+        List.of(
+            new net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.MmbakSync(
+                java.time.Instant.parse("2026-11-04T03:00:00Z"),
+                LocalDate.of(2026, 11, 3),
+                12,
+                3,
+                4));
+    var book = BookkeepingScreenTest.book();
+    assertThat(render("bookkeeping/mmbak.jte", Map.of("book", book))).doesNotContain("동기화 이력");
+    assertThat(render("bookkeeping/mmbak.jte", Map.of("book", book, "history", history)))
+        .containsSubsequence("동기화 이력", "2026-11-0", "2026-11-03", ">12</td>", ">3</td>", ">4</td>")
+        .doesNotContain("hx-swap-oob");
+    var none = new Counts(0, 0, 0, 0, 0, 1);
+    var applied =
+        new MmbakImportResult(false, none, none, none, null, List.of(), LocalDate.of(2026, 11, 3));
+    assertThat(
+            render(
+                "bookkeeping/fragments/mmbakResult.jte",
+                Map.of("result", new MmbakResult(BOOK, applied, null), "history", history)))
+        .contains("id=\"bk-mmbak-history\" hx-swap-oob=\"true\"");
+  }
+
   /** 옛 백업을 올리면 미리보기에서 알리고, 반영하면 위쪽 마지막 날도 바뀐다. */
   @Test
   void resultTellsWhereTheBackupEnds() {

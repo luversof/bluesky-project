@@ -8,6 +8,7 @@
 @param String month = null
 <%-- 지금 가계부의 마지막 내역(반영이면 반영한 뒤) --%>
 @param java.time.LocalDate lastDate = null
+@param java.util.List<net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.MmbakSync> history = java.util.List.of()
 
 <%-- 동기화 결과 조각(htmx). 미리보기면 바뀔 개수, 반영이면 바뀐 개수. --%>
 !{ var r = result.result(); }
@@ -23,6 +24,7 @@
 	@endif
 	@if(!r.dryRun())
 		@template.bookkeeping.fragments.mmbakLastDate(lastDate = lastDate, oob = true)
+		@template.bookkeeping.fragments.mmbakHistory(history = history, oob = true)
 	@elseif(r.sourceLastDate() != null)
 		@if(lastDate != null && r.sourceLastDate().isBefore(lastDate))
 			@template._components.alert(message = BookkeepingView.msg("bookkeeping.mmbak.olderBackup", r.sourceLastDate().toString(), lastDate.toString()), tone = "warning", cssClass = "mb-3")

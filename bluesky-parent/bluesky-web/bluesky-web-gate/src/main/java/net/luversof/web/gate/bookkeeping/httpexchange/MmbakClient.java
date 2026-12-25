@@ -83,6 +83,28 @@ public interface MmbakClient {
     }
   }
 
+  /** 반영한 동기화 한 번. 개수는 내역만 센다. */
+  record MmbakSync(
+      java.time.Instant createdDate,
+      LocalDate sourceLastDate,
+      int created,
+      int updated,
+      int deleted) {}
+
+  @GetExchange("/history")
+  List<MmbakSync> history(@PathVariable UUID bookId, @RequestParam UUID userId);
+
+  /** 곁가지 - 못 불러오면 비운다(이력 구역만 빠진다). */
+  default List<MmbakSync> historyOrEmpty(UUID bookId, UUID userId) {
+    try {
+      return history(bookId, userId);
+    } catch (RuntimeException e) {
+      org.slf4j.LoggerFactory.getLogger(MmbakClient.class)
+          .warn("bookkeeping sync history unavailable", e);
+      return List.of();
+    }
+  }
+
   @PostExchange(contentType = MediaType.MULTIPART_FORM_DATA_VALUE)
   MmbakImportResult importMmbak(
       @PathVariable UUID bookId,

@@ -65,6 +65,7 @@ public class BookkeepingMmbakImportController {
       var userId = UserUtil.requireUserId();
       model.addAttribute("book", bookClient.get(bookId, userId));
       model.addAttribute("lastDate", entryClient.enteredUntil(bookId, userId));
+      model.addAttribute("history", mmbakClient.historyOrEmpty(bookId, userId));
     } catch (BlueskyException e) {
       return BookkeepingViewController.forbidden(e, response, model);
     }
@@ -117,6 +118,7 @@ public class BookkeepingMmbakImportController {
       model.addAttribute("lastDate", entryClient.enteredUntil(bookId, userId));
       if (!dryRun) {
         model.addAttribute("month", lastMonth(bookId, userId));
+        model.addAttribute("history", mmbakClient.historyOrEmpty(bookId, userId));
       }
     }
     return "bookkeeping/fragments/mmbakResult";

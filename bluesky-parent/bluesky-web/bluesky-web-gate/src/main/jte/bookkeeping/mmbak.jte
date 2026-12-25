@@ -4,6 +4,7 @@
 @import net.luversof.web.gate.util.CspNonceHolder
 @param Book book
 @param java.time.LocalDate lastDate = null
+@param java.util.List<net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient.MmbakSync> history = java.util.List.of()
 @param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 
 <%-- 편한가계부 백업 동기화: 파일 고르기 → 미리보기(dryRun) → 결과 → 반영. 반영 단추는 미리보기 결과 끝에 있고(mmbakResult) 이 폼의 같은 파일을 다시 보낸다. --%>
@@ -39,6 +40,7 @@
 				<h2 id="bk-mmbak-preview" class="sr-only">${BookkeepingView.msg("bookkeeping.import.previewTitle")}</h2>
 				<div id="bk-mmbak-result" class="scroll-mt-20"></div>
 			</section>
+			@template.bookkeeping.fragments.mmbakHistory(history = history)
 			<%-- 파일을 바꾸면 앞 파일의 미리보기와 반영 단추를 지운다 --%>
 			<script nonce="${CspNonceHolder.getNonce()}">
 				document.querySelector('#bk-mmbak-form [name=file]').addEventListener('change', () => document.getElementById('bk-mmbak-result').replaceChildren());
