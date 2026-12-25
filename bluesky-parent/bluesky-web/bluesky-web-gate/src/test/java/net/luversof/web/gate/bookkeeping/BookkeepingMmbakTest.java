@@ -89,6 +89,35 @@ class BookkeepingMmbakTest {
         .contains(BookkeepingView.msg("bookkeeping.mmbak.monthStartDay", "1", "25"));
   }
 
+  /** 지워지고 바뀌는 내역은 반영 전에 모두 볼 수 있다. 50건이 넘으면 나머지를 접는다. */
+  @Test
+  void previewFoldsButKeepsEveryDeletion() {
+    var deleted =
+        java.util.stream.IntStream.range(0, 53)
+            .mapToObj(i -> new EntryChange(line("1500", "과자" + i + "번"), null))
+            .toList();
+    var none = new Counts(0, 0, 0, 0, 0, 1);
+    var html =
+        render(
+            "bookkeeping/fragments/mmbakResult.jte",
+            Map.of(
+                "result",
+                new MmbakResult(
+                    BOOK,
+                    new MmbakImportResult(
+                        true,
+                        none,
+                        none,
+                        new Counts(0, 0, 0, 0, 53, 0),
+                        null,
+                        deleted,
+                        LocalDate.of(2026, 11, 3)),
+                    null)));
+    assertThat(html)
+        .containsSubsequence("과자49번", "<details", "나머지 3건 보기", "과자50번", "과자52번", "</details>")
+        .doesNotContain("외 ");
+  }
+
   /** 옛 백업을 올리면 미리보기에서 알리고, 반영하면 위쪽 마지막 날도 바뀐다. */
   @Test
   void resultTellsWhereTheBackupEnds() {

@@ -96,6 +96,18 @@ class BookkeepingStatsScreenTest {
     assertThat(StatsView.convertContents(rows, "KRW", java.util.Map.of())).isEmpty();
   }
 
+  /** 견주는 기간에 없던 줄도 얼마가 늘었는지 말한다. 기간이 통째로 비었으면(fresh = false) 말하지 않는다. */
+  @Test
+  void changeCellTellsNewAmounts() {
+    java.util.function.Function<Boolean, String> cell =
+        fresh ->
+            BookkeepingScreenTest.render(
+                "bookkeeping/fragments/changeCell.jte",
+                Map.of("now", new BigDecimal("3000"), "currency", "KRW", "fresh", fresh));
+    assertThat(cell.apply(true)).containsSubsequence("text-error", "신규", "+3,000");
+    assertThat(cell.apply(false)).contains(">-</td>");
+  }
+
   /** 평균은 다 찬 칸만 센다: 내역이 시작되기 전의 빈 달과 채우는 중인 달은 뺀다. */
   @Test
   void averageCountsOnlyFullBuckets() {
@@ -747,7 +759,7 @@ class BookkeepingStatsScreenTest {
             null);
     var html = render(screen);
     assertThat(html).contains("<title>우리집 통계 2024년 ~ 2026년 · Bluesky 가계부</title>");
-    assertThat(html).contains(">연</th>").contains(">2025년</th>");
+    assertThat(html).contains(">연</th>").contains(">2025년</a></th>");
     assertThat(html).contains("stats?year=2025").contains(">월별 ›</a>"); // 해 줄 끝 "월별 ›" → 그 해의 월별 통계
     assertThat(html).doesNotContain("전년 ").doesNotContain(">예산</th>");
   }

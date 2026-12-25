@@ -94,22 +94,28 @@ class BookkeepingStatsFilterTest {
                 new KindView(CategoryKind.INCOME, List.of(), Map.of(), null)),
             null);
     var row = BookkeepingStatsScreenTest.flow("2026-11", "100", "55000");
-    var html =
-        BookkeepingStatsScreenTest.render(
-            new StatsScreen(
-                stats,
-                false,
-                YearMonth.of(2026, 1),
-                List.of(2026),
-                List.of(row),
-                row,
-                null,
-                BookkeepingStatsScreenTest.filter(
-                    new String[] {"year", "2026"}, "커피", List.of(taxi), List.of(asset)),
-                null,
-                null,
-                BookkeepingStatsScreenTest.columns(stats, false),
-                null));
+    java.util.function.Function<StatsView.FlowRow, String> render =
+        r ->
+            BookkeepingStatsScreenTest.render(
+                new StatsScreen(
+                    stats,
+                    false,
+                    YearMonth.of(2026, 1),
+                    List.of(2026),
+                    List.of(r),
+                    r,
+                    null,
+                    BookkeepingStatsScreenTest.filter(
+                        new String[] {"year", "2026"}, "커피", List.of(taxi), List.of(asset)),
+                    null,
+                    null,
+                    BookkeepingStatsScreenTest.columns(stats, false),
+                    null));
+    // 맞는 내역이 없으면 0 뿐인 표 대신 같은 조건으로 전체 해를 찾게 한다
+    assertThat(render.apply(BookkeepingStatsScreenTest.flow("2026-11", "0", "0")))
+        .containsPattern("mode=year&amp;q=%EC%BB%A4[^>]*>전체 해에서 찾기</a>")
+        .doesNotContain("bk-st-table", "bk-st-columns");
+    var html = render.apply(row);
     assertThat(html).contains("role=\"search\"").contains("\"커피\" ✕");
     // 달 줄 → 같은 조건의 내역
     assertThat(html)

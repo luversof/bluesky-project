@@ -9,6 +9,7 @@
 
 <%-- 통계의 내용(가게)별 지출 한 칸. view 가 null 이면 그 칸에 지출이 없다. 이름을 누르면 내용이 똑같은 그 기간 내역(건수 · 합계가 이 줄과 같다). --%>
 !{ String cur = page.stats().displayCurrency(); }
+!{ boolean fresh = view != null && view.total().before() != null && view.total().before().signum() != 0; }
 !{ String title = BookkeepingView.msg("bookkeeping.stats.contents") + " (" + column.label() + ")"; }
 !{ String id = "bk-st-contents" + (column.key().isEmpty() ? "" : "-" + column.key()); }
 <section aria-labelledby="${id}" class="mb-6 min-w-0">
@@ -39,7 +40,7 @@
 					<td class="text-right amount-value">${BookkeepingView.amount(s.amount(), cur)}</td>
 					<td class="text-right text-xs">${s.percentText()}</td>
 					@if(column.compareLabel() != null)
-						@template.bookkeeping.fragments.changeCell(now = s.amount(), before = s.before(), currency = cur)
+						@template.bookkeeping.fragments.changeCell(now = s.amount(), before = s.before(), currency = cur, fresh = fresh)
 					@endif
 				</tr>
 			@endfor
@@ -50,7 +51,7 @@
 					<td class="text-right amount-value">${BookkeepingView.amount(view.other().amount(), cur)}</td>
 					<td class="text-right text-xs">${view.other().percentText()}</td>
 					@if(column.compareLabel() != null)
-						@template.bookkeeping.fragments.changeCell(now = view.other().amount(), before = view.other().before(), currency = cur)
+						@template.bookkeeping.fragments.changeCell(now = view.other().amount(), before = view.other().before(), currency = cur, fresh = fresh)
 					@endif
 				</tr>
 			@endif
