@@ -41,10 +41,10 @@ test("트리가 잰 때와 달라지면 낡음 표시, 되돌아오면 사라진
 	assert.ok(!byId.has("xStale") && !body.classes.has("opacity-50"));
 });
 
-test("다시 계산하면 값 옆에 증감이 붙는다 — 줄인 표기는 원래 값으로, 글자가 섞인 값은 건너뛴다", () => {
+test("다시 계산하면 값 옆에 증감이 붙는다 — 줄인 표기는 원래 값으로, 나머지는 보이는 값으로", () => {
 	const { view, cell } = load();
 	const run = (...cells) => { view.done("A", cells); return cells.map(([, c]) => c.children[0]?.textContent); };
-	assert.deepEqual(run(["생명력", cell("1,130")], ["DPS", cell("1.20M", "1200000")], ["저항", cell("-60%")]), [undefined, undefined, undefined]);
-	assert.deepEqual(run(["생명력", cell("1,100")], ["DPS", cell("1.25M", "1250000")], ["저항", cell("-55%")]), ["▼30", "▲+50,000", undefined]);
-	assert.deepEqual(run(["생명력", cell("1,100")], ["DPS", cell("1.25M", "1250000.01")], ["새 줄", cell("5")]), [undefined, undefined, undefined]);
+	assert.deepEqual(run(["생명력", cell("1,130")], ["DPS", cell("1.20M", "1200000")], ["저항", cell("-60%")], ["속도", cell("+11%", "0.11")]), [undefined, undefined, undefined, undefined]);
+	assert.deepEqual(run(["생명력", cell("1,100")], ["DPS", cell("1.25M", "1250000")], ["저항", cell("-55%")], ["속도", cell("+20%", "0.2")]), ["▼30", "▲+50,000", "▲+5", "▲+9"]);
+	assert.deepEqual(run(["생명력", cell("1,100")], ["DPS", cell("1.25M", "1250000.01")], ["새 줄", cell("5 (x)")]), [undefined, undefined, undefined]);
 });

@@ -1,9 +1,9 @@
 // 트리 계산 결과 상자 — PoE1 · PoE2 트리 공용. 직전 계산과의 증감을 값 옆에 붙이고, 트리가 바뀌면 낡았다고 알린다.
 //   id = 상자 이름 머리: <id>Panel · <id>Body(템플릿) · <id>Stale(여기서 만든다)
 (function () {
-	/** 화면에 적힌 값 → 수. 칸에 data-value(원래 값)가 있으면 그것, 없으면 "3,990,432" · "1.76" 꼴만. */
+	/** 화면에 적힌 값 → 수("3,990,432" · "1.76" · "+20%"). 줄여 적은 값("1.20M")은 칸의 data-value(원래 값)로. */
 	function evalNumber(raw: string | undefined, text: string): number | null {
-		const s = raw !== undefined ? raw : /^-?[\d,]+(\.\d+)?$/.test(text) ? text.replace(/,/g, "") : "";
+		const s = /^[+-]?[\d,]+(\.\d+)?%?$/.test(text) ? text.replace(/[,%]/g, "") : raw || "";
 		return s === "" || !Number.isFinite(Number(s)) ? null : Number(s);
 	}
 	/** 증감 글 — 100 이상은 정수, 아래는 소수 한 자리까지. 0 으로 보일 차이는 없는 것으로 친다. */
