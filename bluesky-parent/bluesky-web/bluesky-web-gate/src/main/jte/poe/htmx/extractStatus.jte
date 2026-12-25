@@ -6,6 +6,7 @@
 @param boolean isAuthenticated = false
 @param boolean available = false
 @param boolean running = false
+@param boolean watching = false
 @param String status = "IDLE"
 @param int attempt = 1
 @param List<String> logLines = java.util.List.of()
@@ -30,8 +31,10 @@
 	String statusFailedLabel = MessageUtil.getMessage("poe.admin.extract.status.failed");
 }
 
-<%-- 데이터 갱신 상태 — PoE1 · PoE2 관리 화면 공용(game). extractWrap 이 3초마다 다시 부르고, 쉬는 중이면 서버가 286 으로 멈춘다 --%>
+<%-- 데이터 갱신 상태 — PoE1 · PoE2 관리 화면 공용(game). extractWrap 이 3초마다 다시 부르고, 쉬는 중이면 서버가 286 으로 멈춘다.
+     watching: 도는 것을 본 화면 — 배포로 pod 가 바뀌어 잠깐 "안 도는 중" 이어도, 새 pod 가 이어서 돌 때까지 계속 묻는다 --%>
 <div>
+	@if(watching)<input type="hidden" name="watching" value="true">@endif
 	@template._components.card(bodyClass = "gap-3", cssClass = "", body = @`
 			<%-- 버전 비교 — 갱신 버튼 바로 옆. 최신이어도 "검사 결과"를 보여야 사용자가 확인 여부를 안다. --%>
 			<div class="flex flex-wrap items-center gap-2 text-xs">

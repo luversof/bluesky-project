@@ -65,13 +65,17 @@
 							<td class="text-right font-mono text-base-content/60">${rankIndex}</td>
 							@template.poe.rankChangeCells(change = changes.get(rankEntry.slug()), comparing = comparing)
 							<td>
-								<span class="inline-block w-2 h-2 rounded-full align-middle mr-1.5" style="background:${gemColor}"></span>
+								<div class="flex gap-1.5 min-w-24">
+								<span class="mt-1.5 w-2 h-2 rounded-full shrink-0" style="background:${gemColor}"></span>
+								<div class="min-w-0">
 								<%-- 이름 호버 → 젬 레이어(#poePreview), 클릭 → 젬 상세 페이지(12-10, 젬 목록 · 최적화 결과와 같은 방식) --%>
 								<a class="poe-hover font-semibold link-hover cursor-pointer"
 								   href="${gameBase}/gems/${rankEntry.slug()}"
 								   hx-get="${gameBase}/htmx/gems/detail?slug=${rankEntry.slug()}"
 								   hx-target="#poePreview" hx-trigger="mouseenter delay:100ms" hx-swap="innerHTML">${PoeText.name(rankEntry.nameKo(), rankEntry.name())}</a>
-								@if(ko)<span class="text-xs text-base-content/60 ml-1">${rankEntry.name()}</span>@endif
+								@if(ko)<span class="text-xs text-base-content/60">${rankEntry.name()}</span>@endif
+								</div>
+								</div>
 							</td>
 							<td class="hidden sm:table-cell text-xs text-base-content/60">${rankEntry.weapon() != null ? PoeText.name(rankEntry.weaponKo(), rankEntry.weapon()) : "-"}</td>
 							<td class="text-right font-mono font-semibold">${String.format("%,.0f", rankEntry.dps())}</td>

@@ -42,6 +42,6 @@
 						<div class="text-xl font-semibold font-mono">${java.text.MessageFormat.format(MessageUtil.getMessage("common.count"), augments)}</div>
 				`)
 			`,
-			extract = @`@template.poe.htmx.extractWrap(game = "poe2")`)
+			extract = @`@template.poe.htmx.extractWrap(game = "poe2", started = false)`)
 	`
 )
