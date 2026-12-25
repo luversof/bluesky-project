@@ -337,6 +337,60 @@ class EtfCheckSupportTest {
   }
 
   @Test
+  void 월배당_목록에_둘뿐인_종류는_시장_ETF가_채워_견준다() {
+    var held = List.of(item("MINE", "SECTOR", "10", null, money()));
+    var others = List.of(item("OTHER", "SECTOR", "4", null));
+
+    assertThat(check(held, others).get(0).peers()).isEqualTo(Standing.UNKNOWN);
+    assertThat(
+            EtfCheckSupport.check(
+                    new Comparison(
+                        null,
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        held,
+                        others,
+                        List.of(market(UUID.randomUUID(), "BANK", "20")),
+                        List.of()),
+                    List.of())
+                .get(0)
+                .peers())
+        .isEqualTo(Standing.AHEAD);
+  }
+
+  private static Item lately(String symbol, String year, String quarter) {
+    return item(
+        symbol,
+        "STOCK",
+        null,
+        null,
+        List.of(
+            new PeriodReturn(12, number(year), number("30"), null, null, null),
+            new PeriodReturn(3, number(quarter), number("5"), null, null, null)));
+  }
+
+  @Test
+  void 앞선_종목이_최근_3개월에_시장과_종류_모두에_뒤지면_알린다() {
+    var others = List.of(lately("B", "10", "8"), lately("C", "5", "9"));
+
+    assertThat(check(List.of(lately("BOTH", "50", "-3")), others).get(0).reasons())
+        .containsExactly(Reason.SLIPPING);
+    assertThat(check(List.of(lately("MARKET_OK", "50", "6")), others).get(0).reasons()).isEmpty();
+    assertThat(check(List.of(lately("BEHIND", "1", "-3")), others).get(0).reasons())
+        .as("12개월로 이미 뒤진 종목에는 겹쳐 적지 않는다")
+        .isEmpty();
+    assertThat(
+            check(
+                    List.of(lately("PEERS_OK", "50", "4")),
+                    List.of(others.get(0), lately("D", "5", "1")))
+                .get(0)
+                .reasons())
+        .as("같은 종류의 한가운데면 알리지 않는다")
+        .isEmpty();
+  }
+
+  @Test
   void 미보유_종목도_종목코드로_판정을_찾는다() {
     var bySymbol =
         EtfCheckSupport.bySymbol(

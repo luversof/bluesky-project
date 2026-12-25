@@ -51,6 +51,8 @@ public final class EtfCheckSupport {
   /** 견준 결과와 따로 알릴 것. */
   public enum Reason {
     LOSS,
+    /** 12 개월로는 앞서지만 최근 3 개월은 시장에도 같은 종류에도 뒤진다. */
+    SLIPPING,
     PAYOUT_CUT
   }
 
@@ -131,14 +133,17 @@ public final class EtfCheckSupport {
 
   /** 월배당 목록 전부의 판정(종목코드로 찾는다). 추천 카드가 점검 탭과 같은 말을 하게 같은 셈을 쓴다. */
   public static Map<String, EtfCheck> bySymbol(Comparison comparison) {
-    List<Item> all = all(comparison);
-    return all.stream()
+    List<Item> pool = pool(comparison, List.of());
+    return pool.stream()
         .collect(
-            Collectors.toMap(Item::symbol, item -> check(item, all), (first, second) -> first));
+            Collectors.toMap(Item::symbol, item -> check(item, pool), (first, second) -> first));
   }
 
-  private static List<Item> all(Comparison comparison) {
-    return Stream.concat(comparison.items().stream(), comparison.others().stream()).toList();
+  /** 견줄 상대 전부. 가진 것이 앞이다. 리츠처럼 월배당 목록만으로는 상대가 모자라는 종류를 시장 ETF 가 채운다. */
+  private static List<Item> pool(Comparison comparison, List<Item> stocks) {
+    return Stream.of(comparison.items(), comparison.others(), stocks, comparison.markets())
+        .flatMap(List::stream)
+        .toList();
   }
 
   /**
@@ -147,10 +152,10 @@ public final class EtfCheckSupport {
    * @param stocks 월배당 목록 밖의 종목. money 가 있으면 가진 것, 없으면 견줄 상대
    */
   public static List<EtfCheck> check(Comparison comparison, List<Item> stocks) {
-    List<Item> all = Stream.concat(all(comparison).stream(), stocks.stream()).toList();
+    List<Item> pool = pool(comparison, stocks);
     return Stream.concat(
             comparison.items().stream(), stocks.stream().filter(item -> item.money() != null))
-        .map(item -> check(item, all))
+        .map(item -> check(item, pool))
         .sorted(
             Comparator.comparing(EtfCheck::verdict)
                 .thenComparing(
@@ -161,8 +166,7 @@ public final class EtfCheckSupport {
 
   /** 한 종목의 점검. 가지지 않은 종목과 시장 ETF 도 본다. 견줄 자료가 없는 종목이면 null. */
   public static EtfCheck of(Comparison comparison, List<Item> stocks, UUID stockItemId) {
-    List<Item> pool =
-        Stream.of(all(comparison), stocks, comparison.markets()).flatMap(List::stream).toList();
+    List<Item> pool = pool(comparison, stocks);
     return pool.stream()
         .filter(item -> stockItemId.equals(item.stockItemId()))
         .findFirst()
@@ -173,8 +177,7 @@ public final class EtfCheckSupport {
   /** 종류마다 앞선 종목. 많이 가진 종류부터, 가지지 않은 종류는 뒤에. 하나뿐인 종류는 앞뒤가 없어 뺀다. */
   public static List<KindLeaders> leaders(Comparison comparison, List<Item> stocks) {
     Map<String, List<Item>> byKind =
-        Stream.of(all(comparison), stocks, comparison.markets())
-            .flatMap(List::stream)
+        pool(comparison, stocks).stream()
             .collect(Collectors.groupingBy(Item::kind, LinkedHashMap::new, Collectors.toList()));
     return byKind.entrySet().stream()
         .sorted(
@@ -255,6 +258,10 @@ public final class EtfCheckSupport {
         reasons.add(Reason.LOSS);
       }
     }
+    Verdict verdict = verdict(market, peers);
+    if (verdict == Verdict.AHEAD && behindLately(quarter, quarterGroup)) {
+      reasons.add(Reason.SLIPPING);
+    }
     if (item.payoutChange() != null
         && item.payoutChange().recentChangePct() != null
         && item.payoutChange().recentChangePct().compareTo(PAYOUT_CUT_PCT) <= 0) {
@@ -271,9 +278,18 @@ public final class EtfCheckSupport {
         market,
         peers,
         List.copyOf(reasons),
-        verdict(market, peers),
+        verdict,
         quarter == null ? 0 : rank(quarter.returnPct(), quarterGroup),
         quarterGroup.size());
+  }
+
+  private static boolean behindLately(PeriodReturn quarter, List<BigDecimal> group) {
+    if (quarter == null || quarter.indexReturnPct() == null || group.size() < MIN_PEERS) {
+      return false;
+    }
+    BigDecimal mine = quarter.returnPct();
+    long behind = group.stream().filter(value -> value.compareTo(mine) < 0).count();
+    return mine.compareTo(quarter.indexReturnPct()) < 0 && rank(mine, group) - 1 > behind;
   }
 
   /** 1 위부터. 값이 같으면 같은 순위다. */

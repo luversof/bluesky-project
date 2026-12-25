@@ -10,6 +10,7 @@
 @if(loadError)
 	@template._components.alert(message = MessageUtil.getMessage("stock.etf.check.loadError"), tone = "warning", cssClass = "")
 @elseif(!checks.isEmpty())
+	!{var slipping = checks.stream().filter(check -> check.reasons().contains(EtfCheckSupport.Reason.SLIPPING)).toList();}
 	!{var behind = checks.stream().filter(check -> check.verdict() == EtfCheckSupport.Verdict.BEHIND).toList();}
 	<section data-holdings-check>
 		<div class="mb-2 flex flex-wrap items-baseline gap-x-2">
@@ -28,6 +29,19 @@
 							@template.stock.fragments.stockItemLink(stockItemId = check.item().stockItemId(), name = check.item().name(), cssClass = "tap-target-24")
 							@if(check.year() != null)<span class="tabular-nums ${StockFormatUtil.rateTone(check.year().returnPct(), 1)}">${StockFormatUtil.signedPct(check.year().returnPct().doubleValue(), 1)}</span>@endif
 							@if(check.best() != null)<span class="text-base-content/60">${MessageUtil.getMessage("stock.etf.check.dashboard.sameKind")} @template.stock.fragments.etfCheckBest(check = check)</span>@endif
+						</li>
+					@endfor
+				</ul>
+			</div>
+		@endif
+		@if(!slipping.isEmpty())
+			<div class="mt-2 text-xs" data-holdings-slipping>
+				<div class="text-base-content/60">${MessageUtil.getMessage("stock.etf.check.dashboard.slipping")}</div>
+				<ul class="mt-1 space-y-1">
+					@for(var check : slipping)
+						<li class="flex flex-wrap items-baseline gap-x-2">
+							@template.stock.fragments.stockItemLink(stockItemId = check.item().stockItemId(), name = check.item().name(), cssClass = "tap-target-24")
+							<span class="tabular-nums ${StockFormatUtil.rateTone(check.quarter().returnPct(), 1)}">${StockFormatUtil.signedPct(check.quarter().returnPct().doubleValue(), 1)}</span>
 						</li>
 					@endfor
 				</ul>
