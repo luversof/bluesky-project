@@ -279,6 +279,7 @@
 							<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
 								<h3 class="font-semibold">${MessageUtil.getMessage("stock.monthly.etf.pick.title")}</h3>
 								@if("dividend".equals(monthlyEtfBasis))<p class="text-xs leading-5 text-base-content/60">${MessageUtil.getMessage("stock.monthly.etf.pick.desc")}</p>@endif
+				@if(!"total".equals(monthlyEtfBasis))<p class="text-xs leading-5 text-base-content/60" data-pick-behind-note>${MessageUtil.getMessage("stock.monthly.etf.pick.behind")}</p>@endif
 							</div>
 							<div class="grid gap-3 sm:grid-cols-3">
 							@for(int pickIndex = 0; pickIndex < monthlyEtfPicks.size(); pickIndex++)
