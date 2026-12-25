@@ -254,6 +254,34 @@ class EtfCheckSupportTest {
   }
 
   @Test
+  void 앞선_종목은_종류마다_기간별로_따로_뽑고_가진_종류가_먼저다() {
+    var leaders =
+        EtfCheckSupport.leaders(
+            comparison(
+                List.of(),
+                List.of(
+                    both("A", "OTHER", "10", "7"),
+                    both("B", "OTHER", "20", "-3"),
+                    both("C", "OTHER", "5", "2"),
+                    both("D", "OTHER", "1", "9"),
+                    both("ONLY", "REIT", "50", "50"))),
+            List.of(item("HELD", "STOCK", "4", null, money()), item("PEER", "STOCK", "8", null)));
+
+    assertThat(leaders)
+        .extracting(EtfCheckSupport.KindLeaders::kind)
+        .as("하나뿐인 종류는 뺀다")
+        .containsExactly("STOCK", "OTHER");
+    assertThat(leaders.get(1).year().count()).isEqualTo(4);
+    assertThat(leaders.get(1).year().top())
+        .extracting(leader -> leader.item().symbol())
+        .containsExactly("B", "A", "C");
+    assertThat(leaders.get(1).quarter().top())
+        .extracting(leader -> leader.item().symbol())
+        .containsExactly("D", "A", "C");
+    assertThat(leaders.get(0).quarter().count()).as("3개월 값이 없으면 비어 있다").isZero();
+  }
+
+  @Test
   void 미보유_종목도_종목코드로_판정을_찾는다() {
     var bySymbol =
         EtfCheckSupport.bySymbol(

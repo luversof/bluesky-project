@@ -57,7 +57,7 @@ class MonthlyDividendRowLinkTest {
   @Test
   void 월배당_표와_추천_카드와_점검_표가_같은_조각을_쓴다() throws IOException {
     for (var expected :
-        Map.of("fragments/monthlyDividendSimulator.jte", 1, "monthlyEtf.jte", 3, "etfCheck.jte", 1)
+        Map.of("fragments/monthlyDividendSimulator.jte", 1, "monthlyEtf.jte", 3, "etfCheck.jte", 2)
             .entrySet()) {
       String page = Files.readString(STOCK.resolve(expected.getKey()), StandardCharsets.UTF_8);
       assertThat(page.split("fragments\\.stockItemLink\\(", -1))

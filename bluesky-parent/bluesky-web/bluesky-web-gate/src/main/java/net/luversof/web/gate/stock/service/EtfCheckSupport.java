@@ -3,6 +3,7 @@ package net.luversof.web.gate.stock.service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -27,6 +28,9 @@ public final class EtfCheckSupport {
 
   /** 가운데 값과 견주려면 같은 종류가 이만큼은 있어야 한다. */
   private static final int MIN_PEERS = 3;
+
+  /** 종류마다 보여 줄 앞선 종목 수. */
+  private static final int LEADERS = 3;
 
   /** 견준 결과. 종류 쪽은 한가운데도 AHEAD 다. */
   public enum Standing {
@@ -87,6 +91,18 @@ public final class EtfCheckSupport {
    */
   public record Decisive(Item item, BigDecimal rest) {}
 
+  public record Leader(Item item, BigDecimal returnPct) {}
+
+  /**
+   * 한 기간의 앞선 종목.
+   *
+   * @param count 그 기간 수익률을 아는 종목 수
+   */
+  public record Leaders(int count, List<Leader> top) {}
+
+  /** 한 종류에서 12 개월 · 3 개월에 앞선 종목. */
+  public record KindLeaders(String kind, Leaders year, Leaders quarter) {}
+
   private EtfCheckSupport() {}
 
   /** 한 종목만 빼도 "산 뒤로 코스피200보다" 합계의 부호가 뒤집히면 그 종목. 아니면, 또는 견줄 종목이 셋보다 적으면 null. */
@@ -134,6 +150,43 @@ public final class EtfCheckSupport {
                     check -> yearReturn(check.item()),
                     Comparator.nullsLast(Comparator.naturalOrder())))
         .toList();
+  }
+
+  /** 종류마다 앞선 종목. 많이 가진 종류부터, 가지지 않은 종류는 뒤에. 하나뿐인 종류는 앞뒤가 없어 뺀다. */
+  public static List<KindLeaders> leaders(Comparison comparison, List<Item> stocks) {
+    Map<String, List<Item>> byKind =
+        Stream.of(all(comparison), stocks, comparison.markets())
+            .flatMap(List::stream)
+            .collect(Collectors.groupingBy(Item::kind, LinkedHashMap::new, Collectors.toList()));
+    return byKind.entrySet().stream()
+        .sorted(
+            Comparator.comparing(
+                (Map.Entry<String, List<Item>> entry) -> heldValue(entry.getValue()),
+                Comparator.reverseOrder()))
+        .map(entry ->
+            new KindLeaders(
+                entry.getKey(),
+                leaders(entry.getValue(), YEAR),
+                leaders(entry.getValue(), QUARTER)))
+        .filter(kind -> Math.max(kind.year().count(), kind.quarter().count()) > 1)
+        .toList();
+  }
+
+  private static BigDecimal heldValue(List<Item> items) {
+    return items.stream()
+        .filter(item -> item.money() != null && item.money().value() != null)
+        .map(item -> item.money().value())
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+  }
+
+  private static Leaders leaders(List<Item> items, int months) {
+    List<Leader> known =
+        items.stream()
+            .filter(item -> period(item, months) != null)
+            .map(item -> new Leader(item, period(item, months).returnPct()))
+            .sorted(Comparator.comparing(Leader::returnPct).reversed())
+            .toList();
+    return new Leaders(known.size(), known.stream().limit(LEADERS).toList());
   }
 
   private static EtfCheck check(Item item, List<Item> all) {

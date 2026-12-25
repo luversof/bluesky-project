@@ -11,6 +11,7 @@
 @param boolean loadError = false
 @param IndexComparisonClient.Comparison comparison = null
 @param List<EtfCheckSupport.EtfCheck> checks = List.of()
+@param List<EtfCheckSupport.KindLeaders> leaders = List.of()
 
 !{var total = checks.stream().map(check -> check.item().money().value()).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);}
 !{java.util.function.Function<java.math.BigDecimal, String> weight = value -> total.signum() <= 0 ? "" : StockViewSupport.msg("stock.etf.check.weight", String.format("%.1f", 100 * value.doubleValue() / total.doubleValue()));}
@@ -92,6 +93,29 @@
 							<td class="hidden min-[88rem]:table-cell print:table-cell whitespace-nowrap text-right tabular-nums">${item.currentDrawdownPct() != null ? StockFormatUtil.signedPct(item.currentDrawdownPct().doubleValue(), 1) : "-"}</td>
 							@template._components.ui.amountCell(value = item.money().totalProfit(), signed = true, bold = true, note = StockIndexComparisonLabelUtil.ofPaid(item.money().totalProfit(), item.money().totalPaid()))
 							@template._components.ui.amountCell(value = gap, signed = true, bold = true, note = gap == null ? null : StockIndexComparisonLabelUtil.ofPaid(gap, item.money().paid()))
+						</tr>
+					@endfor
+				`)
+			@endif
+			@if(!leaders.isEmpty())
+				@template._components.ui.tableCard(id = "etfLeaders", title = MessageUtil.getMessage("stock.etf.leaders.title"), tableClass = "table data-table print-tight", help = MessageUtil.getMessage("stock.etf.leaders.help"), bodyClass = "p-4", cssClass = "", note = MessageUtil.getMessage("stock.etf.leaders.note"), head = @`
+					<th scope="col">${MessageUtil.getMessage("stock.etf.leaders.kind")}</th>
+					<th scope="col">${MessageUtil.getMessage("stock.etf.leaders.quarter")}</th>
+					<th scope="col">${MessageUtil.getMessage("stock.etf.leaders.year")}</th>
+				`, rows = @`
+					@for(var kind : leaders)
+						<tr>
+							<th scope="row" class="whitespace-nowrap align-top font-normal">${StockIndexComparisonLabelUtil.kind(kind.kind())}</th>
+							@for(var period : new EtfCheckSupport.Leaders[] {kind.quarter(), kind.year()})
+								<td class="min-w-56 align-top">
+									<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.etf.leaders.count", period.count())}</div>
+									<ol class="list-inside list-decimal">
+										@for(var leader : period.top())
+											<li>@template.stock.fragments.stockItemLink(stockItemId = leader.item().stockItemId(), name = leader.item().name()) <span class="whitespace-nowrap tabular-nums ${StockFormatUtil.rateTone(leader.returnPct(), 1)}">${StockFormatUtil.signedPct(leader.returnPct().doubleValue(), 1)}</span>@if(leader.item().money() != null) <span class="badge badge-sm badge-outline" data-held>${MessageUtil.getMessage("stock.monthly.etf.filter.holding.held")}</span>@endif</li>
+										@endfor
+									</ol>
+								</td>
+							@endfor
 						</tr>
 					@endfor
 				`)

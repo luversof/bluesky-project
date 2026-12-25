@@ -115,7 +115,9 @@ public class StockIndexComparisonViewController {
       CompletableFuture<List<Item>> stocksFuture = stocksFuture(userId, true);
       Comparison comparison = indexComparisonClient.compare(userId, true);
       model.addAttribute("comparison", comparison);
-      model.addAttribute("checks", EtfCheckSupport.check(comparison, stocksFuture.join()));
+      List<Item> stocks = stocksFuture.join();
+      model.addAttribute("checks", EtfCheckSupport.check(comparison, stocks));
+      model.addAttribute("leaders", EtfCheckSupport.leaders(comparison, stocks));
     } catch (RuntimeException ex) {
       log.warn("etf check load failed", ex);
       model.addAttribute("loadError", true);
