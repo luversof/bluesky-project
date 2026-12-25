@@ -19,12 +19,26 @@ en.forEach((w, i) => {
 		const spaced = w.Text.startsWith(" ");
 		if (!(key in suffix) || spaced) suffix[key] = k.trim();
 	}
+	// 새 철자로도 찾는다 — 빌드에는 화면 이름(Text2 "Fulgent")이 오는데 Text 는 옛 철자("Fulcent")다
+	const shown = w.Text2?.trim();
+	if (shown && usable(shown)) {
+		if (w.Wordlist === 1) prefix[shown] ??= k;
+		if (w.Wordlist === 2) suffix[shown] ??= k.trim();
+	}
 });
+// 장비 베이스 표(base-items.json)에 없는 베이스의 영 · 한 — 빌드 화면 이름 번역용(PoE1 팅크처와 같은 까닭). 기습 리그의 팔 · 다리
+const EXTRA_BASE_CLASSES = new Set(["IncursionArm", "IncursionLeg"]);
 // 종류별 낱말(10-20 C499, PoE1 C488 짝 — 제작 에뮬레이터 레어 이름) — SpawnWeight_Tags/Values 를 그 종류 베이스 태그로 앞에서부터 보고 처음 맞는
 //   태그 가중치가 0 보다 크면 쓸 수 있다. PoE2 베이스 Tags 에는 종류 태그(gloves · armour …)가 들어 있다(PoE1 과 달리 상속 표가 필요 없음)
 const enTags = loadTable("English", "Tags");
 const enBases = loadTable("English", "BaseItemTypes");
 const enClasses = loadTable("English", "ItemClasses");
+const koBases = loadTable("Korean", "BaseItemTypes");
+const bases = {};
+enBases.forEach((b, i) => {
+	const k = koBases[i]?.Name;
+	if (EXTRA_BASE_CLASSES.has(enClasses[b.ItemClass]?.Id) && usable(b.Name) && usable(k)) bases[b.Name] ??= k;
+});
 const classTags = {};
 enBases.forEach((b) => {
 	const cls = enClasses[b.ItemClass];
@@ -67,6 +81,6 @@ for (const [cls, tags] of Object.entries(classTags)) {
 	if (pre.size && suf.size) classWords[cls] = { prefix: [...pre], suffix: [...suf] };
 }
 const out = path.join(DATA_DIR, "rare-name-words.json");
-fs.writeFileSync(out, JSON.stringify({ prefix, suffix, classWords }));
+fs.writeFileSync(out, JSON.stringify({ prefix, suffix, bases, classWords }));
 console.log(`종류별 레어 이름 낱말: ${Object.keys(classWords).length}종 (예: 장갑 접두 ${classWords.Gloves?.prefix.length ?? 0} · 접미 ${classWords.Gloves?.suffix.length ?? 0})`);
 console.log(`레어 이름 낱말: 접두 ${Object.keys(prefix).length} · 접미 ${Object.keys(suffix).length} → ${out}`);

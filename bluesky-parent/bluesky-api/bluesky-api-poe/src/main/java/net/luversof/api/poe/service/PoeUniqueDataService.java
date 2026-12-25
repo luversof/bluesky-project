@@ -205,7 +205,7 @@ public class PoeUniqueDataService {
 
   /** 영문 이름 정확 일치 (대소문자 무시) — PoB 임포트 매칭용 */
   public Optional<PoeUniqueItem> findByName(String name) {
-    return data.items().stream().filter(item -> item.name().equalsIgnoreCase(name)).findFirst();
+    return PoeNames.find(data.items(), PoeUniqueItem::name, name);
   }
 
   /**

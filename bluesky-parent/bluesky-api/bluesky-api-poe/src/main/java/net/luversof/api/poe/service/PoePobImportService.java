@@ -398,11 +398,19 @@ public class PoePobImportService {
         if (name.isBlank()) {
           continue;
         }
-        Optional<PoeGem> matched = matchGem(name);
+        Optional<PoeGem> byName = matchGem(name);
+        // 이름이 바뀐 젬은 게임 id 로(그림 · 색 · 상세 링크). 이름 글자는 PoB 것을 남긴다
+        Optional<PoeGem> matched =
+            byName.or(() -> poeGemDataService.findById(gem.getAttribute("gemId")));
         gems.add(
             new PoeBuild.BuildGem(
-                matched.map(PoeGem::name).orElse(name),
-                matched.map(PoeGem::nameKo).orElseGet(() -> skillNameKo(name)),
+                byName.map(PoeGem::name).orElse(name),
+                byName
+                    .map(PoeGem::nameKo)
+                    .or(() -> Optional.ofNullable(skillNameKo(name)))
+                    .or(() -> vaalNameKo(name))
+                    .or(() -> matched.map(PoeGem::nameKo))
+                    .orElse(null),
                 matched.map(PoeGem::slug).orElse(null),
                 matched.map(PoeGem::isSupport).orElse(false),
                 parseInt(gem.getAttribute("level"), 1),
@@ -419,6 +427,13 @@ public class PoePobImportService {
               slot, slotKo(slot), !"false".equals(skill.getAttribute("enabled")), gems));
     }
     return groups;
+  }
+
+  /** 상급 바알 젬 "Vaal Reap of Butchery" — 젬 표에는 바알 없는 이름만 있다. 게임의 바알 젬 이름은 모두 "바알 X" 꼴이다. */
+  private Optional<String> vaalNameKo(String name) {
+    return name.startsWith("Vaal ")
+        ? matchGem(name.substring("Vaal ".length())).map(PoeGem::nameKo).map(ko -> "바알 " + ko)
+        : Optional.empty();
   }
 
   /** PoB 는 지원 젬을 "Added Fire Damage" 처럼 Support 접미 없이 기록한다 */
@@ -990,9 +1005,17 @@ public class PoePobImportService {
     return out.toString();
   }
 
+  private static final String ABYSS_SOCKET = " Abyssal Socket ";
+
   private String slotKo(String slot) {
     if (slot == null || slot.isBlank()) {
       return "";
+    }
+    int abyss = slot.indexOf(ABYSS_SOCKET);
+    if (abyss > 0) {
+      return slotKo(slot.substring(0, abyss))
+          + " 심연 홈 "
+          + slot.substring(abyss + ABYSS_SOCKET.length());
     }
     String stripped = slot.replace(" Swap", "").replaceAll("\\s*\\d+$", "").trim();
     String korean = SLOT_KO.get(stripped);

@@ -134,10 +134,18 @@ public final class Poe2View {
     return net.luversof.web.gate.poe.PoeText.lines(t.textKo(), t.text());
   }
 
+  private static final String JEWEL_SOCKET = " Jewel Socket ";
+
   /** PoB 장비 칸 이름 → 한국어(화면이 한국어일 때). 모르는 칸은 그대로. */
   public static String slotName(String slot) {
     if (slot == null || !net.luversof.web.gate.poe.PoeText.isKorean()) {
       return slot;
+    }
+    int socket = slot.indexOf(JEWEL_SOCKET);
+    if (socket > 0) {
+      return slotName(slot.substring(0, socket))
+          + " 주얼 슬롯 "
+          + slot.substring(socket + JEWEL_SOCKET.length());
     }
     String s =
         // 무기 칸은 번호가 뜻이다(1 = 주무기, 2 = 보조) — 번호를 떼고 고르면 "Weapon 2" 도 "무기" 가 됐다
@@ -155,6 +163,8 @@ public final class Poe2View {
           case "Belt" -> "허리띠";
           case "Flask" -> "플라스크";
           case "Charm" -> "호신부";
+          case "Arm" -> "팔"; // 기습 리그의 초월의 팔 · 다리
+          case "Leg" -> "다리";
           // 패시브 트리 주얼 홈의 주얼(10-29 R9 — 게임 ItemClasses Jewel)
           case "Jewel" -> "주얼";
           default -> null;

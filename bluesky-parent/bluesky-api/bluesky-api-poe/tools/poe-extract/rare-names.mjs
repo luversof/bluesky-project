@@ -19,6 +19,12 @@ en.forEach((w, i) => {
 		const spaced = w.Text.startsWith(" ");
 		if (!(key in suffix) || spaced) suffix[key] = k.trim();
 	}
+	// 새 철자로도 찾는다 — 빌드에는 화면 이름(Text2 "Fulgent")이 오는데 Text 는 옛 철자("Fulcent")다
+	const shown = w.Text2?.trim();
+	if (shown && usable(shown)) {
+		if (w.Wordlist === 1) prefix[shown] ??= k;
+		if (w.Wordlist === 2) suffix[shown] ??= k.trim();
+	}
 });
 // 장비 베이스 표(base-items.json)에 없는 베이스의 영 · 한(10-05 C162) — 마법 이름 "Potent Rosethorn Tincture of Mastery" 의 베이스를
 //   찾아 옮기려고. 팅크처는 parse-items 장비 화이트리스트 밖이라 베이스 표에 넣으면 분류 · 화면 · 최적화기 후보까지 번진다 → 이름 번역용으로만.

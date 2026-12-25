@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import net.luversof.api.poe.service.PoeGameNames;
+import net.luversof.api.poe.service.PoeNames;
 import net.luversof.api.poe.service.PoeSearchText;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -160,8 +161,7 @@ public class Poe2DataService {
     mods =
         read("mods.json", Poe2.ModData.class, new Poe2.ModData("", List.of(), Map.of(), List.of()));
     augments = read("augments.json", Poe2.AugmentData.class, new Poe2.AugmentData("", List.of()));
-    rareWords =
-        read("rare-name-words.json", RareWords.class, new RareWords(Map.of(), Map.of(), Map.of()));
+    rareWords = read("rare-name-words.json", RareWords.class, RareWords.EMPTY);
     uniques = read("uniques.json", Poe2.UniqueData.class, new Poe2.UniqueData("", List.of()));
     treeIndex = null;
     nameKoIndex = null;
@@ -586,17 +586,22 @@ public class Poe2DataService {
   }
 
   public Optional<Poe2.Unique> uniqueByName(String name) {
-    return uniques.items().stream().filter(u -> u.name().equalsIgnoreCase(name)).findFirst();
+    return PoeNames.find(uniques.items(), Poe2.Unique::name, name);
   }
 
   // 레어 이름 낱말(tools/poe2-extract/rare-names2.mjs — 게임 Words 접두 · 접미, 10-04 C144)
   // classWords = 종류 → 그 종류에 생기는 낱말(10-20 C499, Words SpawnWeight_Tags). 옛 파일엔 없어 null
   private record RareWords(
-      Map<String, String> prefix, Map<String, String> suffix, Map<String, ClassWords> classWords) {}
+      Map<String, String> prefix,
+      Map<String, String> suffix,
+      Map<String, String> bases, // 장비 베이스 표 밖 베이스(기습 리그의 팔 · 다리). 옛 파일엔 없어 null
+      Map<String, ClassWords> classWords) {
+    static final RareWords EMPTY = new RareWords(Map.of(), Map.of(), Map.of(), Map.of());
+  }
 
   private record ClassWords(List<String> prefix, List<String> suffix) {}
 
-  private volatile RareWords rareWords = new RareWords(Map.of(), Map.of(), Map.of());
+  private volatile RareWords rareWords = RareWords.EMPTY;
 
   private volatile Map<String, String> affixNameKo;
 
@@ -636,6 +641,12 @@ public class Poe2DataService {
             + cw.suffix().get(rng.nextInt(cw.suffix().size()));
     String ko = rareNameKo(en);
     return new String[] {en, ko == null ? en : ko};
+  }
+
+  /** 장비 베이스 표 밖 베이스(기습 리그의 팔 · 다리)의 한국어. 없으면 null(PoE1 extraBaseWithin 짝). */
+  public String extraBaseKo(String name) {
+    Map<String, String> bases = rareWords.bases();
+    return bases == null || name == null ? null : bases.get(name);
   }
 
   /** 레어 이름 "Mind Reach" → "마음의 역량"(두 낱말 모두 표에 있을 때만, 아니면 null). */
@@ -708,7 +719,17 @@ public class Poe2DataService {
   }
 
   public Optional<Poe2.Gem> gemByName(String name) {
-    return gems.gems().stream().filter(g -> g.name().equalsIgnoreCase(name)).findFirst();
+    return PoeNames.find(gems.gems(), Poe2.Gem::name, name);
+  }
+
+  /**
+   * 게임 아이템 id(PoB 의 gemId) — PoB 의 젬 이름이 지금 게임과 다를 때("Rapid Attacks III" → "Frantic Rapid
+   * Attacks").
+   */
+  public Optional<Poe2.Gem> gemById(String id) {
+    return id == null || id.isBlank()
+        ? Optional.empty()
+        : gems.gems().stream().filter(g -> id.equals(g.id())).findFirst();
   }
 
   /** 옵션 번역 사전 — 옵션 풀 등급을 먼저(검증된 풀 문구가 이긴다), 이어서 베이스 암시·고유(변형 포함)·증강물 효과. */

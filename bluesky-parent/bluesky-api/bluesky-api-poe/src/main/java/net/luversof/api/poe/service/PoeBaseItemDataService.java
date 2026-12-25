@@ -242,9 +242,9 @@ public class PoeBaseItemDataService {
     }
     java.util.regex.Matcher suffix = VARIANT_SUFFIX.matcher(name);
     String bare = suffix.matches() ? suffix.group(1) : name;
-    String key = foldName(bare);
+    String key = PoeNames.key(bare);
     List<PoeBaseItem> sameName =
-        items.stream().filter(item -> foldName(item.name()).equals(key)).toList();
+        items.stream().filter(item -> PoeNames.key(item.name()).equals(key)).toList();
     if (!suffix.matches()) {
       return sameName.stream().findFirst();
     }
@@ -272,12 +272,6 @@ public class PoeBaseItemDataService {
             : String.join(" ", item.implicits().stream().map(PoeBaseItem.ModLine::en).toList())
                 .toLowerCase(Locale.ROOT);
     return words.stream().allMatch(w -> implicits.contains(w.toLowerCase(Locale.ROOT)));
-  }
-
-  private static String foldName(String s) {
-    return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
-        .replaceAll("\\p{M}", "")
-        .toLowerCase(Locale.ROOT);
   }
 
   private static Set<String> defenceTypes(PoeBaseItem item) {

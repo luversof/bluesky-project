@@ -136,7 +136,14 @@ public class PoeGemDataService {
 
   /** 영문 이름 정확 일치 (대소문자 무시) — PoB 임포트 매칭용 */
   public Optional<PoeGem> findByName(String name) {
-    return data.gems().stream().filter(gem -> gem.name().equalsIgnoreCase(name)).findFirst();
+    return PoeNames.find(data.gems(), PoeGem::name, name);
+  }
+
+  /** 게임 아이템 id(PoB 의 gemId) — 이름이 바뀐 젬을 찾을 때. */
+  public Optional<PoeGem> findById(String id) {
+    return id == null || id.isBlank()
+        ? Optional.empty()
+        : data.gems().stream().filter(gem -> id.equals(gem.id())).findFirst();
   }
 
   /**

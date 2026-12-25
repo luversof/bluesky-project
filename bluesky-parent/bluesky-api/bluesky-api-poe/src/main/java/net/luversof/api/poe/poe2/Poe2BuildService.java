@@ -1298,6 +1298,9 @@ public class Poe2BuildService {
             found = data.gemByName(name.substring(0, name.indexOf(':')));
             bound = found.isPresent();
           }
+          if (found.isEmpty()) {
+            found = data.gemById(gem.getAttribute("gemId"));
+          }
           boolean support =
               found
                   .map(x -> "support".equals(x.kind()))
@@ -1649,6 +1652,7 @@ public class Poe2BuildService {
       // 매직 이름("Vivid Rusted Cuirass of the Whelpling")에서 베이스를 찾는다
       base = data.baseWithinName(name);
     }
+    String baseKo = base.map(Poe2.BaseItem::nameKo).orElse(data.extraBaseKo(baseType));
     return new Poe2.BuildItem(
         slot,
         rarity,
@@ -1656,14 +1660,14 @@ public class Poe2BuildService {
         unique
             .map(Poe2.Unique::nameKo)
             .orElse(
-                "NORMAL".equals(rarity)
-                    ? base.map(Poe2.BaseItem::nameKo).orElse(null)
+                "NORMAL".equals(rarity) || name.equals(baseType) && baseKo != null
+                    ? baseKo
                     // 레어 이름 → 게임 Words 접두 · 접미 한국어(10-04 C144), 마법 → "접두 베이스 접미"(C145)
                     : "RARE".equals(rarity)
                         ? data.rareNameKo(name)
                         : "MAGIC".equals(rarity) ? magicNameKo(name, base.orElse(null)) : null),
         base.map(Poe2.BaseItem::name).orElse(baseType),
-        base.map(Poe2.BaseItem::nameKo).orElse(null),
+        baseKo,
         unique.map(Poe2.Unique::slug).orElse(null),
         base.map(Poe2.BaseItem::slug).orElse(null),
         unique.map(Poe2.Unique::image).orElse(base.map(Poe2.BaseItem::image).orElse(null)),

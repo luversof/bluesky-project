@@ -5,7 +5,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import org.slf4j.Logger;
@@ -134,9 +133,9 @@ public class PoeFoulbornDataService {
       return List.of();
     }
     List<FoulbornGroup> out = new ArrayList<>();
-    String wanted = nameKey(uniqueName);
+    String wanted = PoeNames.key(uniqueName);
     for (FoulbornGroup group : all()) {
-      if (group.uniqueName() != null && wanted.equals(nameKey(group.uniqueName()))) {
+      if (group.uniqueName() != null && wanted.equals(PoeNames.key(group.uniqueName()))) {
         out.add(group);
       }
     }
@@ -182,14 +181,6 @@ public class PoeFoulbornDataService {
       }
     }
     return out;
-  }
-
-  /** 이름 대조 키 — 발음부호·대소문자 무시(Mjölner ↔ Mjolner 같은 표기 흔들림 흡수). */
-  private static String nameKey(String name) {
-    return java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD)
-        .replaceAll("\\p{M}", "")
-        .toLowerCase(Locale.ROOT)
-        .trim();
   }
 
   private static boolean contains(String value, String q) {
