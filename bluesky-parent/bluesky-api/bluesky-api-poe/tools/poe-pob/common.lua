@@ -151,13 +151,18 @@ end
 
 -- PoE2 스킬은 부분(statSet)과 딸린 스킬로 나뉘고 첫 부분이 피해를 안 주는 것이 있다 — 구르기 강타(구르기 · 1차 · 2차 강타), 공성
 --   발리스타(발리스타 · 볼트 · 폭발). PoB 화면처럼 첫 부분만 재면 때리는 스킬이 0 이 된다. 첫 부분이 0 이면 가장 센 부분을 골라
---   다시 계산하고 그 이름을 돌려준다. 우리가 만든 기준 캐릭터(<Build bestPart="true">)에만 한다 — 남의 빌드는 고른 그대로 잰다.
+--   다시 계산하고 그 이름을 돌려준다. 소환수는 기술을 앞에서부터 보아 처음으로 피해를 주는 것(수확자: 먹어치우기 → 기본 공격) —
+--   가장 센 것을 고르면 재사용이 긴 궁극기가 부풀려진다. 우리가 만든 기준 캐릭터(<Build bestPart="true">)에만 한다 — 남의 빌드는 고른 그대로 잰다.
 local function pickBestPart()
 	local function dps() return stat("CombinedDPS", build.calcsTab.mainOutput or {}, minionOutput()) or 0 end
 	local group = build.skillsTab.socketGroupList[build.mainSocketGroup or 1]
 	if not group then return nil end
 	local best = nil
-	local function select(skillIndex, setIndex)
+	local function minionSkills()
+		local minion = mainSkill() and mainSkill().minion
+		return minion and minion.activeSkillList and #minion.activeSkillList or 0
+	end
+	local function select(skillIndex, setIndex, minionIndex)
 		group.mainActiveSkill = skillIndex
 		build.calcsTab:BuildOutput()
 		local effect = mainSkill() and mainSkill().activeEffect
@@ -166,23 +171,33 @@ local function pickBestPart()
 			src.statSet[granted.id] = setIndex
 			build.calcsTab:BuildOutput()
 		end
+		if src and minionSkills() > 1 and (src.skillMinionSkill or 1) ~= minionIndex then
+			src.skillMinionSkill = minionIndex
+			build.calcsTab:BuildOutput()
+		end
 		return granted
 	end
 	for skillIndex = 1, math.max(1, #(group.displaySkillList or {})) do
-		local granted = select(skillIndex, 1)
+		local granted = select(skillIndex, 1, 1)
 		for setIndex = 1, granted and granted.statSets and #granted.statSets or 1 do
-			if setIndex > 1 then select(skillIndex, setIndex) end
-			local value = dps()
+			if setIndex > 1 then select(skillIndex, setIndex, 1) end
+			local value, minionIndex = dps(), 1
+			while value == 0 and minionIndex < minionSkills() do
+				minionIndex = minionIndex + 1
+				select(skillIndex, setIndex, minionIndex)
+				value = dps()
+			end
 			local set = granted and granted.statSets and granted.statSets[setIndex]
 			local label = set and set.label or granted and granted.name
+			if minionIndex > 1 then label = mainSkill().minion.mainSkill.activeEffect.grantedEffect.name end
 			-- 이름 없는 부분은 무엇을 잰 값인지 말할 수 없어 고르지 않는다(그림자 환영)
 			if label and label ~= "" and value > 0 and (not best or value > best.value) then
-				best = { value = value, skill = skillIndex, set = setIndex, label = label }
+				best = { value = value, skill = skillIndex, set = setIndex, minion = minionIndex, label = label }
 			end
 		end
 	end
 	if best then
-		select(best.skill, best.set)
+		select(best.skill, best.set, best.minion)
 		if dps() == best.value then return best.label end
 	end
 	return nil

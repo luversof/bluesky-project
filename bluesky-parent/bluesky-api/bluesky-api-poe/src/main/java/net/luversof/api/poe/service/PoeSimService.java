@@ -248,7 +248,9 @@ public class PoeSimService {
     try {
       // 도끼를 쓸 수 있으면 도끼로 — 예전 시즌 랭킹이 도끼로 잰 값이라 그래야 견줄 수 있다
       String weapon = skillWeapons.standardWeapon(gem.name(), gem.tags(), "Two Hand Axe");
-      Map<String, Double> values = poePobEngineService.calculateValues(templateXml(gem, weapon));
+      PoePobEngineService.TemplateResult r =
+          poePobEngineService.calculateTemplate(templateXml(gem, weapon));
+      Map<String, Double> values = r.values();
       return new PoeGemRank(
           gem.slug(),
           gem.name(),
@@ -260,12 +262,26 @@ public class PoeSimService {
           values.getOrDefault("AverageDamage", 0d),
           values.getOrDefault("Speed", 0d),
           null,
-          null,
-          null);
+          r.part(),
+          partKo(gem, r.part()));
     } catch (Exception e) {
       log("평가 실패: " + gem.name() + " — " + e.getMessage());
       return null;
     }
+  }
+
+  /** PoB 가 돌려준 부분 이름 → 인게임 한국어. 딸린 스킬은 젬 데이터에 있고, 나머지는 젬 설명에 나오는 이름이다. */
+  private static final Map<String, String> PART_KO =
+      Map.of("Default Attack", "기본 공격", "Frozen Sweep", "얼어붙은 휩쓸기", "Combust", "발화");
+
+  /** 대신 잰 부분의 한국어 이름 — 없으면 null(화면은 영문 그대로). */
+  static String partKo(PoeGem gem, String part) {
+    if (part == null) {
+      return null;
+    }
+    return gem.secondary() != null && part.equals(gem.secondary().name())
+        ? gem.secondary().nameKo()
+        : PART_KO.get(part);
   }
 
   /** 템플릿 빌드 XML — 모든 젬에 동일 조건 (레벨 90 사이온, 젬 20/20, 트리 없음) */
@@ -295,7 +311,10 @@ public class PoeSimService {
     }
     items.append("</Items>");
     return "<PathOfBuilding>"
-        + "<Build level=\"90\" targetVersion=\"3_0\" className=\"Scion\" ascendClassName=\"None\""
+        + "<Build"
+        // 첫 부분이 피해를 안 주면 때리는 부분을 잰다(common.lua). 바알 젬은 일반 젬 값이 나와 뺀다
+        + (gem.isVaal() ? "" : " bestPart=\"true\"")
+        + " level=\"90\" targetVersion=\"3_0\" className=\"Scion\" ascendClassName=\"None\""
         + " mainSocketGroup=\"1\"/>"
         + "<Skills activeSkillSet=\"1\"><SkillSet id=\"1\">"
         + "<Skill mainActiveSkill=\"1\" enabled=\"true\" slot=\"Body Armour\">"

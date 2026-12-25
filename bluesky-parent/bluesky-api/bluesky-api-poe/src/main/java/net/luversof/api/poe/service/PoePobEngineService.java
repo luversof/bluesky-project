@@ -280,6 +280,19 @@ public class PoePobEngineService {
     return runRaw(buildXml);
   }
 
+  /** 젬 랭킹용 계산 — part = 첫 부분이 피해를 안 줘 대신 잰 부분의 영문 이름({@code bestPart} 빌드만, 없으면 null). */
+  public record TemplateResult(Map<String, Double> values, String part) {}
+
+  /** 우리가 만든 기준 캐릭터 1건 — {@link #calculateValues} 와 같은 계산에 잰 부분 이름을 더한다. */
+  public TemplateResult calculateTemplate(String buildXml) {
+    String json = workerJson(buildXml);
+    return json == null
+        ? new TemplateResult(runRawOnce(buildXml), null)
+        : new TemplateResult(
+            parseValues(json),
+            JsonMapper.builder().build().readTree(json).path("Part").asString(null));
+  }
+
   /**
    * <b>남의 빌드</b>(사용자가 붙여넣은 PoB 코드) 전용 원시 값 계산 — 상주 워커 대신 프로세스-per-평가.
    *
@@ -306,10 +319,14 @@ public class PoePobEngineService {
 
   /** 워커 풀 우선(빠름), 없으면 프로세스-per-eval 폴백. 워커 장애 시 한 번 재시도. */
   private Map<String, Double> runRaw(String buildXml) {
+    String json = workerJson(buildXml);
+    return json == null ? runRawOnce(buildXml) : parseValues(json);
+  }
+
+  /** 상주 워커의 결과 JSON — 워커를 만들 수 없으면 null(일회용 실행으로 폴백). */
+  private String workerJson(String buildXml) {
     try {
-      String json = workers.eval(buildXml);
-      // 워커를 만들 수 없으면 폴백
-      return json == null ? runRawOnce(buildXml) : parseValues(json);
+      return workers.eval(buildXml);
     } catch (PobWorkerPool.BuildError e) {
       // 빌드만 잘못됨 — 예외는 상위로(최적화기가 -1 처리)
       // ⚠ 환경이 깨져도 **여기로** 나오는 경우가 있다. TreeData/<버전> 이 없으면 PoB 로더가 뜨지 못해
