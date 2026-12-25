@@ -110,16 +110,15 @@ public class Poe2CommonGapsService {
     List<Gap> supports = new ArrayList<>();
     List<Gap> keeps = new ArrayList<>();
     for (Map.Entry<String, Integer> e : c.supports().entrySet()) {
-      boolean has = xml.contains("nameSpec=\"" + e.getKey() + "\"");
+      Poe2.Gem gem = data.gemByName(e.getKey()).orElse(null);
+      // 코드에는 옛 이름으로 적혀 있을 수 있다(PoB 판마다 젬 이름이 바뀐다) — 같은 젬인지는 id 로도 본다
+      boolean has =
+          xml.contains("nameSpec=\"" + e.getKey() + "\"")
+              || (gem != null && xml.contains("gemId=\"" + gem.id() + "\""));
       double share = has ? Poe2RefineService.COMMON_NODE_SHARE : Poe2RefineService.COMMON_SHARE;
       if (e.getValue() >= c.n() * share) {
         (has ? keeps : supports)
-            .add(
-                new Gap(
-                    e.getKey(),
-                    data.gemByName(e.getKey()).map(Poe2.Gem::nameKo).orElse(null),
-                    null,
-                    e.getValue()));
+            .add(new Gap(e.getKey(), gem == null ? null : gem.nameKo(), null, e.getValue()));
       }
     }
     List<Gap> uniques = new ArrayList<>();

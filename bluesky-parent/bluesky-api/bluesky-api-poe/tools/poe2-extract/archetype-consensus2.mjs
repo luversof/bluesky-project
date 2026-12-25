@@ -23,8 +23,10 @@ const ids = (s) => String(s || "").split(",").map((x) => Number(x.trim())).filte
 
 const OLD_CLASS = { Shadow: "Monk", Marauder: "Warrior", Duelist: "Mercenary", Templar: "Druid" };
 
-/** PoB XML 한 벌 → 이 빌드의 선택들(트리 · 젬 · 장비). */
-export function parseBuild(xml, ascendancyNodes, baseNames = [], skip = new Set()) {
+/** PoB XML 한 벌 → 이 빌드의 선택들(트리 · 젬 · 장비). gemNames = 젬 id → 지금 이름(판이 바뀌며 이름이 바뀐 젬을 하나로 센다). */
+export function parseBuild(xml, ascendancyNodes, baseNames = [], skip = new Set(), gemNames = new Map()) {
+	// "Companion: 울버린" 처럼 뒤에 고른 것이 붙은 이름은 그대로 둔다
+	const gemName = (name, id) => { const now = gemNames.get(id); return now && name && !name.startsWith(now + ":") ? now : name; };
 	const build = xml.match(/<Build\b[^>]*>/)?.[0] || "";
 	const attr = (tag, name) => unescape((tag.match(new RegExp(`\\b${name}="([^"]*)"`)) || [])[1] || "");
 	const spec = xml.match(/<Spec\b[^>]*>/)?.[0] || "";
@@ -37,7 +39,7 @@ export function parseBuild(xml, ascendancyNodes, baseNames = [], skip = new Set(
 		(ascendancyNodes.has(id) ? asc : main).push(id);
 	}
 	// 스킬 그룹 — 메인 그룹(mainSocketGroup, 1부터)의 보조 젬, 나머지 그룹은 첫 액티브 젬
-	const skills = [...xml.matchAll(/<Skill\b[^>]*>([\s\S]*?)<\/Skill>/g)].map((m) => [...m[1].matchAll(/<Gem\b[^>]*>/g)].map((g) => ({ name: attr(g[0], "nameSpec"), id: attr(g[0], "gemId"), enabled: attr(g[0], "enabled") !== "false" })));
+	const skills = [...xml.matchAll(/<Skill\b[^>]*>([\s\S]*?)<\/Skill>/g)].map((m) => [...m[1].matchAll(/<Gem\b[^>]*>/g)].map((g) => ({ name: gemName(attr(g[0], "nameSpec"), attr(g[0], "gemId")), id: attr(g[0], "gemId"), enabled: attr(g[0], "enabled") !== "false" })));
 	const mainIdx = Number(attr(build, "mainSocketGroup")) - 1;
 	const supports = [], others = [];
 	skills.forEach((gems, i) => {
@@ -289,7 +291,7 @@ export function consensusTree(agg, builds, tree, adj, adjOf = () => adj) {
 }
 
 /** 만드는 규칙이 바뀌면 올린다 — 저장된 파일이 옛 규칙이면 consensusStale 이 다시 만들게 한다. */
-const RULES = 2;
+const RULES = 3;
 
 /** 저장된 공통 특성이 지금 트리 판 · 규칙으로 만든 것이 아닌가. */
 export function consensusStale() {
@@ -316,6 +318,10 @@ export function writeConsensus() {
 		list.forEach((b) => b.name && b.itemClass && classOf.set(b.name, b.itemClass));
 		list.forEach((b) => b.itemClass && b.itemClassKo && classKo.set(b.itemClass, b.itemClassKo));
 	} catch { /* 베이스 목록이 없으면 이름 그대로 */ }
+	const gemNames = new Map();
+	try {
+		JSON.parse(fs.readFileSync(path.join(os.homedir(), ".poe-gamedata", "poe2", "gems.json"), "utf8")).gems.forEach((g) => gemNames.set(g.id, g.name));
+	} catch { /* 젬 목록이 없으면 코드에 적힌 이름 그대로 */ }
 	const pobTree = loadPobTree();
 	const adj = treeGraph(tree, pobTree);
 	const graphs = new Map();
@@ -332,7 +338,7 @@ export function writeConsensus() {
 	for (const [key, list] of Object.entries(members.archetypes || {})) {
 		const builds = [];
 		for (const m of list) {
-			try { builds.push(parseBuild(decodePob(m.code), ascendancyNodes, baseNames, skip)); } catch { /* 풀 수 없는 코드는 건너뜀 */ }
+			try { builds.push(parseBuild(decodePob(m.code), ascendancyNodes, baseNames, skip, gemNames)); } catch { /* 풀 수 없는 코드는 건너뜀 */ }
 		}
 		if (!builds.length) continue;
 		const agg = aggregate(builds);

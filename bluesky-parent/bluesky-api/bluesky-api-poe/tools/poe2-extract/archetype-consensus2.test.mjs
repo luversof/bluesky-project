@@ -32,3 +32,10 @@ test("다른 직업 시작점 주얼을 지금 직업 이름으로 읽고, 포�
 	const b = parseBuild(`<Build className="Mercenary"/><Spec treeVersion="0_5" nodes="1,2,3"/>Can Allocate Passive Skills from the Shadow&apos;s starting point`, new Set(), [], new Set([2]));
 	assert.deepEqual([b.altStarts, b.main, b.treeVersion], [["Monk"], [1, 3], "0_5"]);
 });
+
+test("이름이 바뀐 젬은 지금 이름으로 센다", () => {
+	const gems = new Map([["SupportGemNova", "Nova Projectiles"], ["SummonBeast", "Companion"]]);
+	const gem = (name, id) => `<Gem nameSpec="${name}" gemId="${id}"/>`;
+	const b = parseBuild(`<Build mainSocketGroup="1"/><Skill>${gem("Nova Projectiles I", "SupportGemNova")}${gem("Gone Support", "SupportGemGone")}</Skill><Skill>${gem("Companion: Quill Crab", "SummonBeast")}</Skill>`, new Set(), [], new Set(), gems);
+	assert.deepEqual([b.supports, b.others], [["Nova Projectiles", "Gone Support"], ["Companion: Quill Crab"]]);
+});
