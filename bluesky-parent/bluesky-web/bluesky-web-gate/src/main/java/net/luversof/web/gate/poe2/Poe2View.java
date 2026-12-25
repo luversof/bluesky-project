@@ -179,46 +179,6 @@ public final class Poe2View {
           "Buckler",
           "Focus");
 
-  /** 증강물 효과를 아이템 종류로 거를 때 — API 와 같은 규칙(분류 대상 클래스, 없으면 분류 이름). */
-  public static boolean appliesTo(Poe2.AugmentEffect e, String itemClass) {
-    if (itemClass == null || itemClass.isBlank()) {
-      return true;
-    }
-    String t = e.target() == null ? "" : e.target();
-    List<String> nonMartial =
-        List.of(
-            "Helmet",
-            "Body Armour",
-            "Gloves",
-            "Boots",
-            "TowerShield",
-            "Targe",
-            "CrestShield",
-            "Buckler",
-            "Focus",
-            "Wand",
-            "Staff",
-            "Sceptre",
-            "Amulet",
-            "Ring",
-            "Belt");
-    // '무기'(Martial Or Caster Weapon) · Martial Weapon Wand or Staff 는 대상 클래스에 지팡이류만 적혀 있고 무도 무기는 Id
-    // 로만 뜻한다
-    //   (SoulCoreStatCategories) — API 와 같게(10-29 A1)
-    if (t.startsWith("Martial") && !nonMartial.contains(itemClass)) {
-      return true;
-    }
-    if (e.targetClasses() != null && !e.targetClasses().isEmpty()) {
-      return e.targetClasses().contains(itemClass);
-    }
-    return switch (t) {
-      case "All" -> true;
-      case "Armour" -> ARMOUR_CLASSES.contains(itemClass);
-      case "Martial Weapon" -> !nonMartial.contains(itemClass);
-      default -> t.equals(itemClass);
-    };
-  }
-
   /** 요청한 옵션 풀, 없으면 베이스가 가장 많은 갑옷 풀(옵션 · 제작 화면 공용) — 첫 갑옷 풀은 베이스가 하나뿐인 "기타 베이스"다. */
   public static String activePoolKey(String requested, List<Poe2.ModPoolSummary> pools) {
     if (requested != null && pools.stream().anyMatch(p -> p.key().equals(requested))) {

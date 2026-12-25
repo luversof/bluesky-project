@@ -15,4 +15,5 @@ public record PoeGemRank(
     String weapon,
     double dps,
     double averageDamage,
-    double speed) {}
+    double speed,
+    String weaponKo) {}

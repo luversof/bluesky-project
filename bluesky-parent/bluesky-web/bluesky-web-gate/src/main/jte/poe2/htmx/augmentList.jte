@@ -1,14 +1,11 @@
 @import java.util.List
 @import net.luversof.web.gate.poe2.dto.Poe2
-@import net.luversof.web.gate.poe2.Poe2View
 @import static net.luversof.web.gate.poe2.Poe2View.nz
 @import net.luversof.web.gate.poe.PoeText
 @import io.github.luversof.boot.context.support.MessageUtil
 
 @param List<Poe2.Augment> items
 @param Integer total = 0
-<%-- 장착 대상 필터 — 있으면 그 아이템에 넣었을 때의 효과 줄만 보인다(나머지 대상 줄은 접는다) --%>
-@param String itemClass = null
 <%-- 찾는 중이면 API 의 맞는 순서(이름 먼저, 그다음 효과)를 지킨다 --%>
 @param String listQ = ""
 
@@ -37,7 +34,7 @@
 	@else
 		<div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-2 items-start">
 			@for(Poe2.Augment a : shownItems)
-				!{ List<Poe2.AugmentEffect> effects = a.effects().stream().filter(e -> Poe2View.appliesTo(e, itemClass)).toList(); }
+				!{ List<Poe2.AugmentEffect> effects = a.effects(); }
 				<article class="rounded-lg bg-base-100 border border-base-200 px-3 py-2">
 					<div class="flex flex-wrap items-center gap-1.5 min-w-0">
 						@if(a.image() != null)

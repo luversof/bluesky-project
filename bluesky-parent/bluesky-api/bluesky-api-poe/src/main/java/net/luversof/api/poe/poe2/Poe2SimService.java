@@ -461,6 +461,9 @@ public class Poe2SimService {
                                 (Poe2NinjaService.NinjaBuild b) -> ninjaScore(objective, b))
                             .reversed()))
             .toList();
+    pool =
+        storedFirst(
+            pool, b -> ninja.memberCode(b.ascendancy(), skill, b.account(), b.name()) != null);
     if (ascendancy.isEmpty()) {
       // 전직 자동(10-14 C324): 레벨 순 상위 5명이면 전직 2~3개만 비교됐다(불꽃: 공통 특성이 있는 전직 5개 중 3개) — 전직 5개에서 2명씩.
       //   전직 순위는 인원이 아니라 그 전직 최고 후보의 닌자 점수(목표 기준) — 인원 순이면 인원은 적지만 가장 센 젬링 군단병(불꽃 후보 9.7M)이 빠져
@@ -743,6 +746,12 @@ public class Poe2SimService {
             t.setDaemon(true);
             return t;
           });
+
+  /** 저장 코드가 있는 후보만 — poe.ninja 가 캐릭터 조회를 닫아 나머지는 계산하지 못하고 후보 자리만 차지한다. 하나도 없으면 그대로(실시간 조회). */
+  static <T> List<T> storedFirst(List<T> pool, java.util.function.Predicate<T> stored) {
+    List<T> kept = pool.stream().filter(stored).toList();
+    return kept.isEmpty() ? pool : kept;
+  }
 
   /** 후보 하나 준비 + 측정 — {xml, Metrics, 세트, 오류, 저장 코드 여부}. 동시에 불린다. */
   private Object[] prepareCandidate(

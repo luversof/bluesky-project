@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import net.luversof.api.poe.service.PoeBaseItem;
+import net.luversof.api.poe.service.PoeBaseItemDataService;
 import net.luversof.api.poe.service.PoeGemRank;
 import net.luversof.api.poe.service.PoeSimService;
 
@@ -21,9 +23,11 @@ import net.luversof.api.poe.service.PoeSimService;
 public class PoeSimController {
 
   private final PoeSimService poeSimService;
+  private final PoeBaseItemDataService baseItems;
 
-  public PoeSimController(PoeSimService poeSimService) {
+  public PoeSimController(PoeSimService poeSimService, PoeBaseItemDataService baseItems) {
     this.poeSimService = poeSimService;
+    this.baseItems = baseItems;
   }
 
   public record SimStatus(
@@ -75,10 +79,17 @@ public class PoeSimController {
     if (season != null && !season.isBlank()) {
       return poeSimService
           .rankingOf(season)
-          .map(s -> new SimRanking(s.patch(), s.ranking()))
+          .map(s -> simRanking(s.patch(), s.ranking()))
           .orElse(new SimRanking("", List.of()));
     }
-    return new SimRanking(poeSimService.rankingPatch(), poeSimService.ranking());
+    return simRanking(poeSimService.rankingPatch(), poeSimService.ranking());
+  }
+
+  private SimRanking simRanking(String patch, List<PoeGemRank> ranking) {
+    return new SimRanking(
+        patch,
+        PoeGemRank.withWeaponKo(
+            ranking, w -> baseItems.findByName(w).map(PoeBaseItem::nameKo).orElse(null)));
   }
 
   /**
