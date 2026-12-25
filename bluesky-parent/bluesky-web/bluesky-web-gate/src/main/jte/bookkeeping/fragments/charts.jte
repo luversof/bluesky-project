@@ -35,6 +35,8 @@
 				var legendTable = document.getElementById(canvas.getAttribute("data-bk-legend") || "");
 				if (legendTable) {
 					legendTable.querySelectorAll("tbody tr:not([data-filler])").forEach(function (row, i) {
+						// 조각이 없는 줄("이번에 없음")에는 달지 않는다
+						if (data.rowColors && i >= data.rowColors.length) return;
 						var swatch = document.createElement("span");
 						swatch.setAttribute("aria-hidden", "true");
 						swatch.className = "inline-block w-2.5 h-2.5 rounded-sm mr-2 align-middle";

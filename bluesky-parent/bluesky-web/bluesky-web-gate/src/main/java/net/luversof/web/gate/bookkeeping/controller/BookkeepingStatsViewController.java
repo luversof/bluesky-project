@@ -36,6 +36,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.EntryClient;
+import net.luversof.web.gate.bookkeeping.httpexchange.MmbakClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
 import net.luversof.web.gate.bookkeeping.support.BookkeepingView;
@@ -520,6 +521,7 @@ public class BookkeepingStatsViewController {
   private final BookkeepingStatsLoader loader;
   private final EntryClient entryClient;
   private final AssetClient assetClient;
+  private final MmbakClient mmbakClient;
 
   public BookkeepingStatsViewController(
       BookClient bookClient,
@@ -527,13 +529,15 @@ public class BookkeepingStatsViewController {
       BudgetClient budgetClient,
       BookkeepingStatsLoader loader,
       EntryClient entryClient,
-      AssetClient assetClient) {
+      AssetClient assetClient,
+      MmbakClient mmbakClient) {
     this.bookClient = bookClient;
     this.categoryClient = categoryClient;
     this.budgetClient = budgetClient;
     this.loader = loader;
     this.entryClient = entryClient;
     this.assetClient = assetClient;
+    this.mmbakClient = mmbakClient;
   }
 
   @GetMapping("/{bookId}/stats")
@@ -561,8 +565,10 @@ public class BookkeepingStatsViewController {
       return BookkeepingViewController.forbidden(e, response, model);
     }
     var now = Period.currentMonth(book.monthStartDay());
+    var syncedCall = loader.async(() -> mmbakClient.synced(bookId, userId));
     var lastDate = entryClient.enteredUntil(bookId, userId);
     model.addAttribute("enteredUntil", lastDate);
+    model.addAttribute("synced", syncedCall.join());
     var entered = lastDate != null ? lastDate : java.time.LocalDate.now();
     // 비교 · 예산 · "진행 중"은 달력의 이번 달이 아니라 내역이 들어온 달까지로 본다
     var current = Period.filling(now, lastDate, book.monthStartDay());
