@@ -1,9 +1,11 @@
 package net.luversof.web.gate.stock.util;
 
 import io.github.luversof.boot.context.support.MessageUtil;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.Reason;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.Standing;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.Verdict;
+import net.luversof.web.gate.stock.support.StockViewSupport;
 
 /** 내 주식 점검의 판정과 까닭을 사람이 읽는 말로. */
 public final class StockEtfCheckLabelUtil {
@@ -50,5 +52,15 @@ public final class StockEtfCheckLabelUtil {
       case SLIPPING -> MessageUtil.getMessage("stock.etf.check.reason.slipping");
       case PAYOUT_CUT -> MessageUtil.getMessage("stock.etf.check.reason.cut");
     };
+  }
+
+  /** 같은 기간의 코스피200과 견준 차이. 지수를 모르면 빈 글자. */
+  public static String gap(PeriodReturn period) {
+    return period.indexReturnPct() == null
+        ? ""
+        : StockViewSupport.msg(
+            "stock.etf.check.gap",
+            StockFormatUtil.signedPct(
+                period.returnPct().subtract(period.indexReturnPct()).doubleValue(), 1));
   }
 }

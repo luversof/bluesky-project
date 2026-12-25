@@ -2,6 +2,7 @@
 @import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient
 @import net.luversof.web.gate.stock.service.EtfCheckSupport
 @import net.luversof.web.gate.stock.support.StockViewSupport
+@import net.luversof.web.gate.stock.util.StockEtfCheckLabelUtil
 @import net.luversof.web.gate.stock.util.StockFormatUtil
 @import net.luversof.web.gate.stock.util.StockIndexComparisonLabelUtil
 
@@ -22,7 +23,7 @@
 				@if(periods[i] != null)
 					<div class="flex flex-wrap gap-x-1.5">
 						<dt class="text-base-content/60">${MessageUtil.getMessage(labels[i])}</dt>
-						<dd><span class="font-semibold ${StockFormatUtil.rateTone(periods[i].returnPct(), 1)}">${StockFormatUtil.signedPct(periods[i].returnPct().doubleValue(), 1)}</span>@if(periods[i].indexReturnPct() != null) <span class="text-base-content/60">(${StockViewSupport.msg("stock.etf.check.gap", StockFormatUtil.signedPct(periods[i].returnPct().subtract(periods[i].indexReturnPct()).doubleValue(), 1))})</span>@endif</dd>
+						<dd><span class="font-semibold ${StockFormatUtil.rateTone(periods[i].returnPct(), 1)}">${StockFormatUtil.signedPct(periods[i].returnPct().doubleValue(), 1)}</span>@if(periods[i].indexReturnPct() != null) <span class="text-base-content/60">(${StockEtfCheckLabelUtil.gap(periods[i])})</span>@endif</dd>
 					</div>
 				@endif
 			@endfor
