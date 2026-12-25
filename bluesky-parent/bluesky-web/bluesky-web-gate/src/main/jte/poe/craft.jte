@@ -54,7 +54,7 @@
 	contentPoe = @`
 		<div class="space-y-4" data-craft-page>
 			@template._components.pageHeader(title = pageTitle, size = "text-2xl", cssClass = "", after = @`
-				@if(!patch.isEmpty())<span class="badge badge-ghost">${patch}</span>@endif
+				@if(!patch.isEmpty())<span class="badge badge-ghost">${java.text.MessageFormat.format(io.github.luversof.boot.context.support.MessageUtil.getMessage("poe.gems.patch"), patch)}</span>@endif
 				<span class="text-sm text-base-content/60">${ko ? "화폐를 하나씩 써 보며 결과와 다음 옵션 확률을 봅니다. 확률은 게임 데이터의 옵션 가중치로 계산합니다." : "Apply currency one step at a time and see the result and the odds of the next modifier, computed from the game's modifier weights."} <a href="#craft-calc" class="link link-primary" data-craft-calc-jump>${ko ? "→ 제작 계산기(가장 적은 비용) · 다단계 전략" : "→ Crafting calculator (cheapest) · multi-step strategy"}</a></span>
 			`)
 

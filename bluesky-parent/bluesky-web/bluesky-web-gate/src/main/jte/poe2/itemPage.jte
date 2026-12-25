@@ -21,6 +21,9 @@
 			<%-- 거래소에서 찾기(10-08 C174, PoE1 베이스 상세 짝 · 고유 상세 C173 과 같은 자리) — 리그가 주소 경로에 들어간다. 거래소 사전에 없는 베이스(룬벼림 · 고유 전용 · 미출시)는 숨긴다 --%>
 			@template.poe2.header(title = title, meta = meta, backHref = "/poe2/items", backLabel = MessageUtil.getMessage("poe2.items.title"),
 				subtitle = PoeText.isKorean() ? base.name() : null, actions = @`
+				@if(pool != null)
+				<a class="btn btn-sm btn-outline" data-base-craft href="/poe2/craft?pool=${java.net.URLEncoder.encode(pool.key(), java.nio.charset.StandardCharsets.UTF_8)}&base=${java.net.URLEncoder.encode(base.name(), java.nio.charset.StandardCharsets.UTF_8)}">${MessageUtil.getMessage("poe.items.open.craft")}</a>
+				@endif
 				@if(!Boolean.FALSE.equals(base.tradable()))
 				<a class="btn btn-sm btn-outline" target="_blank" rel="noopener" data-base-trade href="${PoeText.trade2Url(meta == null ? null : meta.tradeLeague(), PoeText.baseTradeQuery(base.nameKo(), base.name()))}" title="${MessageUtil.getMessage("poe.items.trade.title")}">${MessageUtil.getMessage("poe.common.trade.find")}</a>
 				@endif

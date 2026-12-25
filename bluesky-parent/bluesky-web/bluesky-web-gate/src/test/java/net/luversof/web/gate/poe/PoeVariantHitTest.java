@@ -11,7 +11,8 @@ class PoeVariantHitTest {
   private static final List<PoeVariantHit.Variant> VARIANTS =
       List.of(
           new PoeVariantHit.Variant("냉기", List.of("냉기 저항 +5%"), List.of("+5% to Cold Resistance")),
-          new PoeVariantHit.Variant("화염", List.of("화염 저항 +5%"), List.of("+5% to Fire Resistance")),
+          new PoeVariantHit.Variant(
+              "불의 새벽", List.of("화염 저항 +5%"), List.of("+5% to Fire Resistance")),
           new PoeVariantHit.Variant(
               "모든 원소", List.of("화염 저항 및 냉기 저항"), List.of("Fire Resistance and Cold Resistance")));
 
@@ -22,10 +23,11 @@ class PoeVariantHitTest {
   @Test
   void 안_보이는_변형이_맞으면_그_변형과_줄을_준다() {
     PoeVariantHit hit = find("주얼 화염 저항");
-    assertThat(hit.name()).isEqualTo("화염");
+    assertThat(hit.name()).isEqualTo("불의 새벽");
     assertThat(hit.lines()).hasSize(1);
     assertThat(hit.others()).isEqualTo(1);
-    assertThat(find("fire resistance").name()).isEqualTo("화염");
+    assertThat(find("fire resistance").name()).isEqualTo("불의 새벽");
+    assertThat(find("냉기").name()).isNull();
   }
 
   @Test

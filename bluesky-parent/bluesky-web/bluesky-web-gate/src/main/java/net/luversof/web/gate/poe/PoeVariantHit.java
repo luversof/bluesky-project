@@ -12,7 +12,7 @@ import java.util.Objects;
  * <p>카드는 기본 변형의 옵션만 보인다 — 그대로 두면 "화염 저항" 을 찾았는데 화염 저항이 없는 카드가 까닭 없이 나온다. 맞는 규칙은 API 의
  * PoeSearchText.search 와 같다(낱말이 모두 한 줄에, 이름에 있는 낱말은 빼고).
  *
- * @param name 변형 이름(지금 언어)
+ * @param name 변형 이름(지금 언어) — 맞은 줄에 이미 들어 있으면 null
  * @param lines 맞은 줄(지금 언어)
  * @param others 같은 검색에 맞은 다른 변형 수
  */
@@ -48,7 +48,13 @@ public record PoeVariantHit(String name, List<String> lines, int others) {
         first = first == null ? new PoeVariantHit(v.name(), hit, 0) : first;
       }
     }
-    return first == null ? null : new PoeVariantHit(first.name(), first.lines(), count - 1);
+    if (first == null) {
+      return null;
+    }
+    // 변형 이름이 그 옵션 줄 자체인 고유가 많다 — 같은 글을 두 번 보이지 않는다
+    String name = norm(first.name());
+    boolean repeated = first.lines().stream().anyMatch(l -> norm(l).contains(name));
+    return new PoeVariantHit(repeated ? null : first.name(), first.lines(), count - 1);
   }
 
   private static List<String> hitLines(List<String> words, Variant v) {

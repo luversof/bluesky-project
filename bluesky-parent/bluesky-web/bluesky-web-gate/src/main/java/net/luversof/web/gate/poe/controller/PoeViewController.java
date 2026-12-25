@@ -150,13 +150,19 @@ public class PoeViewController {
     model.addAttribute("patch", poeDataClient.gemMeta().patch());
     model.addAttribute("item", item);
     // 상세 페이지엔 전체 모드 풀(poedb식)도 함께 — 장비 클래스만 mods.json 에 있고 플라스크/주얼은 없어 없으면 생략.
+    var modClasses = poeDataClient.modItemClasses();
     boolean isEquipClass =
-        poeDataClient.modItemClasses().stream()
-            .anyMatch(c -> c.itemClass().equals(item.itemClass()));
+        modClasses.stream().anyMatch(c -> c.itemClass().equals(item.itemClass()));
+    var craftTarget = net.luversof.web.gate.poe.PoeCraftTarget.of(item, modClasses);
+    model.addAttribute("craftUrl", craftTarget == null ? null : craftTarget.url());
+    String modVariant =
+        craftTarget == null
+            ? net.luversof.web.gate.poe.PoeCraftTarget.attributeVariant(item)
+            : craftTarget.variantKey();
     model.addAttribute(
         "fullMods",
         isEquipClass
-            ? poeDataClient.modsForItemClass(item.itemClass(), variantOf(item), influence)
+            ? poeDataClient.modsForItemClass(item.itemClass(), modVariant, influence)
             : null);
     // 섬뜩한 고정 속성(총주교/포식자) — 방어구·목걸이 등 일부 슬롯만 부여 가능. 대상 아니면 API 가 null 반환.
     model.addAttribute("eldritch", poeDataClient.eldritchForItemClass(item.itemClass()));
@@ -173,38 +179,6 @@ public class PoeViewController {
             .toList());
     model.addAttribute("slug", slug);
     return "poe/itemPage";
-  }
-
-  /**
-   * 이 베이스의 속성 변형 태그를 요구 속성으로 추론한다 — 방어구는 변형마다 붙는 모드가 달라(ES=지능, 방어도=힘, 회피=민첩) 그 베이스에 맞는 풀을 보여줘야 한다.
-   * 요구 속성이 없으면 빈 값(첫 변형/기본 풀).
-   */
-  private static String variantOf(net.luversof.web.gate.poe.dto.PoeBaseItem item) {
-    boolean str = item.reqStr() > 0;
-    boolean dex = item.reqDex() > 0;
-    boolean intel = item.reqInt() > 0;
-    if (str && dex && intel) {
-      return "str_dex_int_armour";
-    }
-    if (str && dex) {
-      return "str_dex_armour";
-    }
-    if (str && intel) {
-      return "str_int_armour";
-    }
-    if (dex && intel) {
-      return "dex_int_armour";
-    }
-    if (str) {
-      return "str_armour";
-    }
-    if (dex) {
-      return "dex_armour";
-    }
-    if (intel) {
-      return "int_armour";
-    }
-    return "";
   }
 
   @GetMapping("/uniques")
