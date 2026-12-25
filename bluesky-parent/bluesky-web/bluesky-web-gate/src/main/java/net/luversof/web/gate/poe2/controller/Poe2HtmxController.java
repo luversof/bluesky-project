@@ -336,9 +336,10 @@ public class Poe2HtmxController {
     Poe2.SimStatus status = safeSimStatus();
     model.addAttribute("status", status);
     model.addAttribute("authenticated", principal != null); // 중지 단추는 로그인 사용자에게만(PoE1 과 같다)
-    if (status == null || !Boolean.TRUE.equals(status.running())) {
+    model.addAttribute("polling", true);
+    if (status != null && !Boolean.TRUE.equals(status.running())) {
       response.setStatus(286);
-      if (status != null && status.result() != null && status.result().code() != null) {
+      if (status.result() != null && status.result().code() != null) {
         try {
           model.addAttribute("build", client.importBuild(status.result().code()));
         } catch (RuntimeException e) {
@@ -593,7 +594,8 @@ public class Poe2HtmxController {
   public String refineStatus(Model model, jakarta.servlet.http.HttpServletResponse response) {
     Poe2.RefineStatus status = safeRefineStatus();
     model.addAttribute("status", status);
-    if (status == null || !Boolean.TRUE.equals(status.running())) {
+    model.addAttribute("polling", true);
+    if (status != null && !Boolean.TRUE.equals(status.running())) {
       response.setStatus(286);
     }
     return "poe2/htmx/buildRefineStatus";

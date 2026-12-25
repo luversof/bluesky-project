@@ -533,9 +533,17 @@ public class PoePobImportService {
       }
     }
     // 노멀 아이템은 이름 = 베이스라 베이스 한국어를 이름으로 쓴다
+    // 삿된(Foulborn) 고유는 고유 데이터에 원래 이름으로만 있다 — 화면 이름은 "삿된 X", 거래소 검색은 원래 이름
+    Optional<String> foulbornOriginalKo =
+        name.startsWith("Foulborn ")
+            ? poeUniqueDataService
+                .findByName(name.substring("Foulborn ".length()))
+                .map(PoeUniqueItem::nameKo)
+            : Optional.empty();
     String nameKo =
         unique
             .map(PoeUniqueItem::nameKo)
+            .or(() -> foulbornOriginalKo.map(ko -> "삿된 " + ko))
             .orElse(
                 name.equals(baseType)
                     ? base.map(PoeBaseItem::nameKo).orElse(extraBaseKo)
@@ -608,17 +616,8 @@ public class PoePobImportService {
         unique.map(PoeUniqueItem::flavourKo).orElse(null),
         // 거래소 검색 쿼리(10-08) — 고유는 이름, 레어 · 마법은 베이스(한국어) + 익스플리싯 옵션(제작 줄 제외)
         "UNIQUE".equals(rarity) || "RELIC".equals(rarity)
-            // 삿된(Foulborn) 고유는 거래소에서 원래 고유 이름으로 찾는다(PoB 이름 "Foulborn X" 는 고유 데이터에 없어 영문으로 남았다)
             ? PoeTradeQueries.unique(
-                unique
-                    .map(PoeUniqueItem::nameKo)
-                    .orElseGet(() ->
-                        name.startsWith("Foulborn ")
-                            ? poeUniqueDataService
-                                .findByName(name.substring("Foulborn ".length()))
-                                .map(PoeUniqueItem::nameKo)
-                                .orElse(null)
-                            : null),
+                unique.map(PoeUniqueItem::nameKo).or(() -> foulbornOriginalKo).orElse(null),
                 name.replaceFirst("^Foulborn ", ""))
             // 시뮬레이터 가정 무기(PoB 이름 "Sim Weapon" — 물리 60~120 · 정확도 +2000 가정)는 실제 아이템이 아니라 거래소 링크
             // 없음(C170)
