@@ -193,7 +193,11 @@ public final class Poe2 {
       String error,
       long elapsedMs,
       // 무기 세트 전용 노드가 있으면 세트 II 를 켠 계산(rows = 세트 I) — 10-02, 없으면 null
-      List<TreeEvalRow> rowsSet2) {}
+      List<TreeEvalRow> rowsSet2,
+      String skillKo,
+      // 스킬에 쥐여 준 표준 무기(없으면 null)
+      String weapon,
+      String weaponKo) {}
 
   // ─────────────────────────── 베이스 아이템 ───────────────────────────
 

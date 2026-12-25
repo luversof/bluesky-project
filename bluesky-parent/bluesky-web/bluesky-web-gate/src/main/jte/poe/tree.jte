@@ -82,8 +82,8 @@
 				<div class="relative">
 					<canvas id="poeTreeCanvas" class="w-full h-[72vh] rounded-box shadow-sm cursor-grab" style="background:#0e1116" data-locale="${net.luversof.web.gate.poe.PoeText.isKorean() ? "ko" : "en"}" data-tree-src="${treeSrc}${net.luversof.web.gate.poe.config.PoeDataVersion.q(treeSrc)}" data-sprites-src="${spritesSrc}${net.luversof.web.gate.poe.config.PoeDataVersion.q(spritesSrc)}"></canvas>
 					<div id="poeTreeTooltip" class="pointer-events-none absolute hidden z-10 max-w-xs poe-node-popup overflow-hidden"></div>
-					<div id="poeTreeEvalPanel" class="hidden absolute left-2 top-2 z-10 w-72 max-h-[70%] overflow-y-auto rounded shadow-2xl border border-primary/50 bg-base-300/95">
-						<div class="sticky top-0 border-b border-primary/40 bg-base-200 text-xs px-4 py-1 flex items-center">
+					<div id="poeTreeEvalPanel" class="hidden absolute left-2 top-2 z-10 w-72 max-h-[70%] flex flex-col rounded shadow-2xl border border-primary/50 bg-base-300/95">
+						<div class="border-b border-primary/40 bg-base-200 text-xs px-4 py-1 flex items-center">
 							<span class="flex-1 text-center font-semibold">${MessageUtil.getMessage("poe.tree.eval.title")}</span>
 							<button id="poeTreeEvalClose" type="button" class="shrink-0 px-1 text-base-content/60 hover:text-base-content" title="${MessageUtil.getMessage("poe.tree.tool.close")}">✕</button>
 						</div>
@@ -109,7 +109,7 @@
 						</datalist>
 						<%-- 주얼 변형(불가능한 탈출 핵심 · 희망의 실 고리 · 분열된 인격 …) — 주얼 장착 창의 둘째 단계(10-03 C75, PoE2 C74 의 짝) --%>
 						<div id="poeTreeJewelVariants" hidden>@for(net.luversof.web.gate.poe.dto.PoeUniqueItem jewel : jewelUniques)@if(jewel.variants() != null && jewel.variants().size() > 1)@for(net.luversof.web.gate.poe.dto.PoeUniqueVariant jv : jewel.variants())<span data-slug="${jewel.slug()}" data-index="${jv.index()}" data-name="${net.luversof.web.gate.poe.PoeText.name(jv.nameKo(), jv.name())}" data-mods="${String.join(" / ", java.util.Objects.requireNonNullElse(net.luversof.web.gate.poe.PoeText.isKorean() && jv.explicitsKo() != null && !jv.explicitsKo().isEmpty() ? jv.explicitsKo() : jv.explicits(), java.util.List.<String>of()))}" data-en="${jv.explicits() == null ? "" : String.join("\n", jv.explicits())}" data-rem="${net.luversof.web.gate.poe.PoeText.reminderData(jv.explicitsRemindersKo(), jv.explicitsReminders())}"></span>@endfor@endif@endfor</div>
-						<div id="poeTreeEvalBody" class="p-2"></div>
+						<div id="poeTreeEvalBody" class="p-2 min-h-0 overflow-y-auto"></div>
 					</div>
 					<div id="poeTreeStats" class="hidden absolute right-2 top-2 z-10 w-72 max-h-[60%] overflow-y-auto poe-node-popup">
 						<div class="sticky top-0 poe-popup-head text-xs">${MessageUtil.getMessage("poe.tree.stats.total")}</div>

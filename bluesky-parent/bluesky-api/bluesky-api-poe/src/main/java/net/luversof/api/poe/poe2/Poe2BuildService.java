@@ -764,10 +764,12 @@ public class Poe2BuildService {
       Map<Integer, Integer> sets,
       Map<Integer, String> jewels) {
     Poe2.Gem gem = skill == null || skill.isBlank() ? null : data.gemByName(skill).orElse(null);
+    String weapon = gem == null ? null : Poe2SimRankingService.weaponFor(gem.weaponRequirements());
+    String weaponKo =
+        weapon == null ? null : data.baseByName(weapon).map(Poe2.BaseItem::nameKo).orElse(null);
     String xml =
         gem != null
-            ? Poe2SimRankingService.templateXml(
-                gem, Poe2SimRankingService.weaponFor(gem.weaponRequirements()), data.treeVersion())
+            ? Poe2SimRankingService.templateXml(gem, weapon, data.treeVersion())
             : "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PathOfBuilding2>\n"
                 + "<Build level=\"90\" targetVersion=\"0_1\" className=\"Warrior\" ascendClassName=\"None\""
                 + " mainSocketGroup=\"1\" characterLevelAutoMode=\"false\"/>\n"
@@ -804,7 +806,10 @@ public class Poe2BuildService {
           List.of(),
           "engine unavailable",
           0L,
-          null);
+          null,
+          gem == null ? null : gem.nameKo(),
+          weapon,
+          weaponKo);
     }
     // 세트 전용 노드가 있으면 세트 I · II 를 켠 계산을 따로(병렬) — 엔진은 켜진 세트 하나로만 계산한다(Poe2WeaponSets 머리말, 10-02)
     boolean split =
@@ -831,7 +836,10 @@ public class Poe2BuildService {
         rows,
         r.error(),
         r.elapsedMs(),
-        rows2);
+        rows2,
+        gem == null ? null : gem.nameKo(),
+        weapon,
+        weaponKo);
   }
 
   private static List<Poe2.TreeEvalRow> rowsOf(Poe2PobEngineService.Result r) {

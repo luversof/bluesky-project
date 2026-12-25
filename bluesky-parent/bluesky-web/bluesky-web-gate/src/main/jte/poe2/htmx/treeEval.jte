@@ -16,8 +16,11 @@
 	<div class="text-xs text-warning px-1 py-2" data-tree-eval-error>${ko ? "엔진 계산 실패: " : "Engine failed: "}${eval.error()}</div>
 @elseif(eval != null)
 	<div class="text-2xs text-stone-400 px-1 pb-1" data-tree-eval-meta>
-		${ko ? "레벨 90 · 노드 " : "Level 90 · nodes "}${eval.nodes()}@if(eval.skill() != null) · ${eval.skill()}@endif · ${eval.elapsedMs()}ms
+		${ko ? "레벨 90 · 노드 " : "Level 90 · nodes "}${eval.nodes()}@if(eval.skill() != null) · ${PoeText.name(eval.skillKo(), eval.skill())}@endif · ${eval.elapsedMs()}ms
 	</div>
+	@if(eval.weapon() != null)
+		<div class="text-2xs text-warning/80 px-1 pb-1" data-tree-eval-weapon>${MessageUtil.getMessage("poe.tree.eval.assumedweapon")}: ${PoeText.name(eval.weaponKo(), eval.weapon())}</div>
+	@endif
 	!{
 		boolean twoSets = eval.rowsSet2() != null;
 		java.util.Map<String, Double> set2 = new java.util.HashMap<>();
@@ -39,7 +42,8 @@
 						: key.contains("movement") ? String.format("%.2f", v)
 						: String.format("%,.0f", v);
 				}
-				@if(!(key.contains("dps") && eval.skill() == null))
+				<%-- 풀 DPS 는 여러 스킬을 묶었을 때만 값이 있다 — 스킬 하나인 여기선 늘 0 이라 뺀다 --%>
+				@if(!(key.contains("dps") && eval.skill() == null) && !("fulldps".equals(key) && v == 0))
 					!{
 						String shown2 = "";
 						if (twoSets && set2.get(r.key()) != null) {
