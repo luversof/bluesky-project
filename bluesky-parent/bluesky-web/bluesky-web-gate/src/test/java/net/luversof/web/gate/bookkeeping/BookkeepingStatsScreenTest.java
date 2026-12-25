@@ -96,6 +96,29 @@ class BookkeepingStatsScreenTest {
     assertThat(StatsView.convertContents(rows, "KRW", java.util.Map.of())).isEmpty();
   }
 
+  /** 평균은 다 찬 칸만 센다: 내역이 시작되기 전의 빈 달과 채우는 중인 달은 뺀다. */
+  @Test
+  void averageCountsOnlyFullBuckets() {
+    var rows =
+        List.of(
+            flow("2026-08", "0", "0"),
+            flow("2026-09", "100", "10"),
+            flow("2026-10", "0", "0"),
+            flow("2026-11", "200", "20"),
+            flow("2026-12", "5", "900"));
+    var average = StatsView.average(rows, "2026-12");
+    assertThat(average.count()).isEqualTo(3); // 9 ~ 11월, 가운데 빈 달은 센다
+    assertThat(average.income()).isEqualByComparingTo("100");
+    assertThat(average.expense()).isEqualByComparingTo("10");
+    assertThat(average.net()).isEqualByComparingTo("90");
+    assertThat(StatsView.average(rows, "2026-10")).isNull(); // 한 달뿐이면 평균이 아니다
+
+    var now = YearMonth.of(2026, 12);
+    assertThat(Period.firstOpen(now, LocalDate.of(2026, 10, 30), 1)).hasToString("2026-10");
+    assertThat(Period.firstOpen(now, LocalDate.of(2026, 10, 31), 1)).hasToString("2026-11");
+    assertThat(Period.firstOpen(now, null, 1)).isEqualTo(now);
+  }
+
   @Test
   void contentsAddUpSameDescriptionAndFoldTheRest() {
     var rows =

@@ -33,6 +33,8 @@
 !{ var current = Period.currentMonth(book.monthStartDay()); }
 <%-- 해 단추는 내역이 든 마지막 해로 간다. 새 해가 막 열린 가계부의 올해는 0 뿐이다 --%>
 !{ var latest = Period.filling(current, enteredUntil, book.monthStartDay()); }
+<%-- 표의 평균 줄: 채우는 중인 달 · 해는 빼고 나눈다 --%>
+!{ var average = StatsView.average(page.rows(), period.bucket(Period.firstOpen(current, enteredUntil, book.monthStartDay()))); }
 <%-- 견주는 전년: 진행 중인 해면 "전년 1~3월"처럼 같은 달까지(첫 칸 = 기간 전체의 비교 이름) --%>
 !{ String priorWord = yearly ? "" : page.columns().get(0).compareLabel(); }
 !{ String selected = page.selected() == null ? "" : page.selected(); }
@@ -146,6 +148,16 @@
 							<td></td>
 							<td></td>
 						</tr>
+						@if(average != null)
+							<tr>
+								<th scope="row" class="whitespace-nowrap">${BookkeepingView.msg(yearly ? "bookkeeping.stats.average.YEAR" : "bookkeeping.stats.average.MONTH", String.valueOf(average.count()))}</th>
+								<td class="text-right amount-value">${BookkeepingView.amount(average.income(), cur)}</td>
+								<td class="text-right amount-value">${BookkeepingView.amount(average.expense(), cur)}</td>
+								<td class="text-right amount-value">${BookkeepingView.amount(average.net(), cur)}</td>
+								<td></td>
+								<td></td>
+							</tr>
+						@endif
 					</tfoot>
 				</table>
 			`)
@@ -177,9 +189,11 @@
 		     본문 폭이 넉넉하면(96rem, 도넛 24rem + 표) 지출 · 수입을 한 줄에 둘, 아니면 위아래(2026-12-05 사용자). --%>
 		!{ String burnTitle = BookkeepingView.msg("bookkeeping.stats.thisMonth.burnUp"); }
 		!{ String calendarTitle = BookkeepingView.msg("bookkeeping.stats.thisMonth.calendar"); }
-		<div id="bk-st-columns" data-bk-keys="${StatsView.linksJson(page.columns().stream().map(c -> c.key()).toList())}">
+		<%-- 연별은 최근 해부터: 옛 해부터면 자주 볼 해가 줄 밖으로 밀렸다 --%>
+		!{ var pickColumns = yearly ? java.util.stream.Stream.concat(page.columns().stream().limit(1), page.columns().reversed().stream().limit(page.columns().size() - 1)).toList() : page.columns(); }
+		<div id="bk-st-columns" data-bk-keys="${StatsView.linksJson(pickColumns.stream().map(c -> c.key()).toList())}">
 			<div class="sticky-below-nav -mx-1 mb-3 flex gap-1 overflow-x-auto px-1 py-2 [&>a]:shrink-0" role="group" aria-label="${BookkeepingView.msg("bookkeeping.stats.column.pick")}" data-bk-col-picker>
-				@for(var column : page.columns())
+				@for(var column : pickColumns)
 					!{ String pickLabel = column.key().isEmpty() ? column.label() : yearly ? column.key() : BookkeepingView.msg("bookkeeping.nav.monthOption", YearMonth.parse(column.key()).getMonthValue()); }
 					@template._components.ui.rangeButton(label = pickLabel, href = page.selectHref(column.key()), active = column.key().equals(selected))
 				@endfor

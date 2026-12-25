@@ -231,6 +231,34 @@ public final class StatsView {
     }
   }
 
+  /** 다 찬 칸들의 평균. count 는 나눈 칸 수. */
+  public record FlowAverage(int count, BigDecimal income, BigDecimal expense, BigDecimal net) {}
+
+  /**
+   * 칸(달 · 해)마다의 평균. 아직 채우는 칸과, 내역이 시작되기 전의 빈 칸은 빼고 나눈다. 다 찬 칸이 둘이 안 되면 null.
+   *
+   * @param open 아직 다 차지 않은 첫 칸의 이름({@link Period#bucket})
+   */
+  public static FlowAverage average(List<FlowRow> rows, String open) {
+    var full =
+        rows.stream()
+            .filter(r -> r.label().compareTo(open) < 0)
+            .dropWhile(r -> r.income().signum() == 0 && r.expense().signum() == 0)
+            .toList();
+    if (full.size() < 2) {
+      return null;
+    }
+    var count = BigDecimal.valueOf(full.size());
+    var income = full.stream().map(FlowRow::income).reduce(BigDecimal.ZERO, BigDecimal::add);
+    var expense = full.stream().map(FlowRow::expense).reduce(BigDecimal.ZERO, BigDecimal::add);
+    var scale = Math.max(income.scale(), expense.scale());
+    return new FlowAverage(
+        full.size(),
+        income.divide(count, scale, RoundingMode.HALF_UP),
+        expense.divide(count, scale, RoundingMode.HALF_UP),
+        income.subtract(expense).divide(count, scale, RoundingMode.HALF_UP));
+  }
+
   /** 한 통화 월별 합을 기간 단위 칸으로. 내역 없는 칸도 0 으로 남긴다. 기간 밖 달은 버린다. */
   public static List<FlowRow> flowRows(List<MonthTotal> monthly, Period period) {
     var sums = new LinkedHashMap<String, BigDecimal[]>();

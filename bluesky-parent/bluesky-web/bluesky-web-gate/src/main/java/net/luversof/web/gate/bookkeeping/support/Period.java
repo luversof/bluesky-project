@@ -51,6 +51,16 @@ public record Period(String preset, YearMonth start, YearMonth end, Unit unit) {
         : null;
   }
 
+  /** 아직 다 차지 않은 첫 달. 채우는 중인 달의 마지막 날까지 들어왔으면 그다음 달. */
+  public static YearMonth firstOpen(YearMonth current, LocalDate enteredUntil, int startDay) {
+    var filling = filling(current, enteredUntil, startDay);
+    return enteredUntil != null
+            && filling.isBefore(current)
+            && filledDays(filling, enteredUntil, startDay) == null
+        ? filling.plusMonths(1)
+        : filling;
+  }
+
   public static YearMonth monthOf(LocalDate date, int startDay) {
     var month = YearMonth.from(date);
     return startDay > 1 && date.getDayOfMonth() >= startDay ? month.plusMonths(1) : month;
