@@ -216,7 +216,7 @@
 				@endif
 			</div>
 		@endif
-		<%-- 꺼진 단추 이유(C444 UX QA — title 은 마우스를 올려야 보여 터치 · 좁은 폭에선 볼 방법이 없었다) --%>
+		<%-- 꺼진 단추 이유(C444 UX QA) --%>
 		!{
 			java.util.List<String> offWhy = new java.util.ArrayList<>();
 			for (Btn ob : btns) {
@@ -227,16 +227,7 @@
 				}
 			}
 		}
-		@if(!offWhy.isEmpty())
-			<details class="text-xs text-base-content/70" data-craft-group="blocked" data-craft-blocked-list>
-				<summary class="cursor-pointer select-none">${ko ? "꺼진 화폐 " + offWhy.size() + "개 — 이유 보기" : offWhy.size() + " currencies disabled — why?"}</summary>
-				<ul class="mt-1 space-y-0.5 list-disc pl-5">
-					@for(String w : offWhy)
-						<li class="wrap-anywhere">${w}</li>
-					@endfor
-				</ul>
-			</details>
-		@endif
+		@template.poe.htmx.craftBlockedList(reasons = offWhy)
 		</div>
 
 		<%-- 재조합기(C407) — 같은 종류 매직 · 레어 둘(지금 아이템 + 보관한 재료)에서 고른 속성으로 레어 하나. 성공 확률은 공식이 비공개라 인게임 화면 값을 넣는다 --%>
@@ -292,6 +283,12 @@
 			<button type="button" class="btn btn-sm ${"manual".equals(recGroup) ? "ring-2 ring-primary ring-offset-1 ring-offset-base-100" : ""}" data-toggle-active-class="btn-primary" data-toggle-details='#craft2-emu details[data-craft-group="manual"]' aria-expanded="${lastAction != null && lastAction.startsWith("MANUAL") ? "true" : "false"}" data-craft-means-open="manual">${ko ? "직접 편집" : "Edit directly"}</button>
 			<button type="button" class="btn btn-sm ${"omen".equals(recGroup) ? "ring-2 ring-primary ring-offset-1 ring-offset-base-100" : ""}" data-toggle-active-class="btn-primary" data-toggle-details='#craft2-emu details[data-craft-group="omen"]' aria-expanded="${!activeOmens.isEmpty() ? "true" : "false"}" data-craft-means-open="omen" disabled="${groupWhy2.get("omen") != null}" data-craft-means-blocked="${groupWhy2.get("omen")}" title="${groupWhy2.get("omen")}" data-toggle-keep>${ko ? "징조" : "Omens"}@if(!activeOmens.isEmpty()) <span class="badge badge-xs badge-info">${activeOmens.size()}</span>@endif</button>
 		</div>
+		!{
+			java.util.List<String> offMeans = new java.util.ArrayList<>();
+			if (groupWhy2.get("essence") != null) offMeans.add((ko ? "에센스" : "Essences") + " — " + groupWhy2.get("essence"));
+			if (groupWhy2.get("bone") != null) offMeans.add((ko ? "훼손(뼈)" : "Desecrate") + " — " + groupWhy2.get("bone"));
+		}
+		@template.poe.htmx.craftBlockedList(reasons = offMeans, means = true)
 		<div class="space-y-2 [&>details:not([open])]:hidden" data-craft-means-panels>
 		@if(!essences.isEmpty())
 			<%-- 에센스(C353) — 보통(하급 · 보통 · 상위) = 매직 → 레어 + 보장 옵션, 완벽 · 타락 = 레어에서 하나 지우고 보장(poe2db) --%>

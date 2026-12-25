@@ -213,6 +213,8 @@
 			<button type="submit" name="action" value="BLESSED" class="btn btn-sm h-auto min-h-12 w-full sm:w-[4.75rem] flex-col gap-0.5 px-1 py-1 btn-ghost border border-base-300" data-craft-action="BLESSED" disabled="${item.corrupted() || implicits.isEmpty()}" title="${ko ? "축복의 오브 — 고정 속성(고정 속성) 수치를 다시 굴립니다. 되돌리기로 돌아가지 않습니다" : "Blessed Orb — rerolls implicit values. Not undoable"}"><img src="/poe-data/poe1/icons/currency/currencyrerollimplicit.png" alt="" class="w-7 h-7 object-contain" loading="lazy"><span class="text-2xs max-[379px]:text-2xs leading-tight whitespace-normal hyphens-auto">${ko ? "축복의 오브" : "Blessed Orb"}</span></button>
 			<button type="submit" name="action" value="FORESEE" class="btn btn-sm h-auto min-h-12 w-full sm:w-[4.75rem] flex-col gap-0.5 px-1 py-1 btn-ghost border border-base-300" data-craft-action="FORESEE" disabled="${!foresee.isEmpty()}" title="${ko ? "히네코라의 머리카락 — 다음에 쓸 화폐의 결과를 미리 봅니다. 아이템이 바뀌면 사라집니다" : "Hinekora's Lock — foresee the result of the next currency. Lost once the item is modified"}"><img src="/poe-data/poe2/icons/currency/currencyhinekoraslock.png" alt="" class="w-7 h-7 object-contain" loading="lazy"><span class="text-2xs max-[379px]:text-2xs leading-tight whitespace-normal hyphens-auto">${ko ? "히네코라의 머리카락" : "Hinekora's Lock"}</span></button>
 		</div>
+		<%-- 꺼진 단추 이유 — PoE2(C444)와 같은 조각 --%>
+		@template.poe.htmx.craftBlockedList(reasons = btns.stream().filter(b -> blocked.containsKey(b.action())).map(b -> (ko ? b.ko() : b.en()) + " — " + blocked.get(b.action())).toList())
 		<%-- 최적 조합 따라 하기(C464) — 계산기의 최적 조합 정책이 지금 아이템에 쓸 다음 수단(단추는 테두리로 강조) --%>
 		@if(recommend != null)
 			<div class="text-xs rounded-box border border-primary/50 bg-primary/10 px-2 py-1" data-craft-recommend="${recommend.actionId()}" role="status">
@@ -480,6 +482,19 @@
 			<button type="button" class="btn btn-sm ${"beast".equals(recGroup) ? "ring-2 ring-primary ring-offset-1 ring-offset-base-100" : ""}" data-toggle-active-class="btn-primary" data-toggle-details='#craft-emu details[data-craft-group="beast"]' aria-expanded="false" data-craft-means-open="beast" disabled="${groupWhy.get("beast") != null}" data-craft-means-blocked="${groupWhy.get("beast")}" title="${groupWhy.get("beast")}">${ko ? "야수 제작 · 각인" : "Beastcrafting"}</button>
 			<button type="button" class="btn btn-sm ${"manual".equals(recGroup) ? "ring-2 ring-primary ring-offset-1 ring-offset-base-100" : ""}" data-toggle-active-class="btn-primary" data-toggle-details='#craft-emu details[data-craft-group="manual"]' aria-expanded="false" data-craft-means-open="manual">${ko ? "직접 편집" : "Edit directly"}</button>
 		</div>
+		!{
+			java.util.List<String> offMeans = new java.util.ArrayList<>();
+			java.util.function.BiConsumer<String, String> addOffMeans = (k, label) -> { if (groupWhy.get(k) != null) offMeans.add(label + " — " + groupWhy.get(k)); };
+			addOffMeans.accept("essence", ko ? "에센스" : "Essences");
+			addOffMeans.accept("fossil", ko ? "화석 · 공명기" : "Fossils");
+			addOffMeans.accept("harvest", ko ? "수확" : "Harvest");
+			addOffMeans.accept("bench", ko ? "작업대" : "Bench");
+			if (options != null && !options.conquerors().isEmpty()) addOffMeans.accept("influence", ko ? "영향력 엑잘" : "Influence exalts");
+			if (eldritchClass) addOffMeans.accept("eldritch", ko ? "섬뜩한" : "Eldritch");
+			addOffMeans.accept("tainted", ko ? "더럽혀진 화폐" : "Tainted");
+			addOffMeans.accept("beast", ko ? "야수 제작 · 각인" : "Beastcrafting");
+		}
+		@template.poe.htmx.craftBlockedList(reasons = offMeans, means = true)
 		<div class="space-y-2 [&>details:not([open])]:hidden" data-craft-groups>
 			@if(!essences.isEmpty())
 				<details class="surface-inset" data-craft-group="essence" data-swap-anchor-key="essence" open="${"essence".equals(openGroup)}">
