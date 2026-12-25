@@ -49,6 +49,7 @@ import net.luversof.web.gate.stock.dto.response.TradeResponse;
 import net.luversof.web.gate.stock.httpexchange.AccountClient;
 import net.luversof.web.gate.stock.httpexchange.DataFirstDateClient;
 import net.luversof.web.gate.stock.httpexchange.DividendClient;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient;
 import net.luversof.web.gate.stock.httpexchange.StockItemClient;
 import net.luversof.web.gate.stock.httpexchange.TradeClient;
 import net.luversof.web.gate.stock.httpexchange.TradeProfitClient;
@@ -58,6 +59,7 @@ import net.luversof.web.gate.stock.support.StockDateParamException;
 import net.luversof.web.gate.stock.util.StockBreakdownNoteUtil;
 import net.luversof.web.gate.stock.util.StockContributionUtil;
 import net.luversof.web.gate.stock.util.StockCoreHoldingUtil;
+import net.luversof.web.gate.stock.util.StockMarketReturnUtil;
 import net.luversof.web.gate.stock.util.StockPageNumberUtil;
 import net.luversof.web.gate.stock.util.StockPageSizeUtil;
 import net.luversof.web.gate.stock.util.StockPriceBasisUtil;
@@ -73,6 +75,8 @@ public class StockAssetGrowthHtmxController extends StockBaseHtmxController {
 
   private final YearlyCostClient yearlyCostClient;
 
+  private final IndexComparisonClient indexComparisonClient;
+
   public StockAssetGrowthHtmxController(
       TradeProfitClient tradeProfitClient,
       TradeClient tradeClient,
@@ -81,6 +85,7 @@ public class StockAssetGrowthHtmxController extends StockBaseHtmxController {
       DividendClient dividendClient,
       DataFirstDateClient dataFirstDateClient,
       YearlyCostClient yearlyCostClient,
+      IndexComparisonClient indexComparisonClient,
       ExecutorService stockRemoteCallExecutor,
       MessageSource messageSource) {
     super(
@@ -92,6 +97,7 @@ public class StockAssetGrowthHtmxController extends StockBaseHtmxController {
         messageSource);
     this.dataFirstDateClient = dataFirstDateClient;
     this.yearlyCostClient = yearlyCostClient;
+    this.indexComparisonClient = indexComparisonClient;
     this.stockRemoteCallExecutor = stockRemoteCallExecutor;
   }
 
@@ -154,6 +160,9 @@ public class StockAssetGrowthHtmxController extends StockBaseHtmxController {
     var dataFirstDateFuture =
         CompletableFuture.supplyAsync(
             () -> dataFirstDateClient.findDataFirstDate(userId), stockRemoteCallExecutor);
+    var marketIndexFuture =
+        CompletableFuture.supplyAsync(
+            () -> StockMarketReturnUtil.load(indexComparisonClient), stockRemoteCallExecutor);
 
     // 계좌 필터가 있으면 보내기 전에 이 사용자 계좌로 좁힌다. 없는 id 가 하나라도 섞이면 api-stock 이
     // 요청을 거절해 이 화면이 통째로 오류가 됐다. 여기 retainAvailableIds 는 지금까지 드롭다운 표시에만
@@ -429,6 +438,19 @@ public class StockAssetGrowthHtmxController extends StockBaseHtmxController {
     List<TradeProfitTimeSeriesPoint> timeSeries =
         timeSeriesResult != null ? timeSeriesResult.series() : null;
     addPeriodSummaryAttributes(model, timeSeriesResult != null ? timeSeriesResult.summary() : null);
+    var marketIndex = StockAsyncSupport.join(marketIndexFuture);
+    model.addAttribute("marketIndex", marketIndex);
+    model.addAttribute(
+        "marketReturnPct",
+        tradeHistoryFrom.isEmpty() || timeSeriesResult == null
+            ? null
+            : StockMarketReturnUtil.returnPct(
+                marketIndex,
+                LocalDate.parse(tradeHistoryFrom),
+                tradeHistoryTo.isEmpty()
+                    ? LocalDate.now(tradeHistoryZone)
+                    : LocalDate.parse(tradeHistoryTo),
+                timeSeriesResult.summary()));
     // 월 단위 쪼갬만 싣는다. 해 단위는 아래 '연도별 성과' 표가 이미 같은 줄을 답하므로 두 표가
     // 되풀이하게 되고, 그렇다고 달 단위를 통째로 싣자니 전 구간이 148 행이다(실측 2026-09-03:
     // breakdown 만 106.6 KB, 응답이 72.7 -> 162.7 KB).

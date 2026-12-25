@@ -46,6 +46,7 @@ import net.luversof.web.gate.stock.dto.response.TradeResponse;
 import net.luversof.web.gate.stock.httpexchange.AccountClient;
 import net.luversof.web.gate.stock.httpexchange.DataFirstDateClient;
 import net.luversof.web.gate.stock.httpexchange.DividendClient;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient;
 import net.luversof.web.gate.stock.httpexchange.StockItemClient;
 import net.luversof.web.gate.stock.httpexchange.TradeClient;
 import net.luversof.web.gate.stock.httpexchange.TradeProfitClient;
@@ -56,6 +57,7 @@ import net.luversof.web.gate.stock.util.StockCoveredRangeUtil;
 import net.luversof.web.gate.stock.util.StockFirstDateUtil;
 import net.luversof.web.gate.stock.util.StockFormatUtil;
 import net.luversof.web.gate.stock.util.StockHoldingReturnUtil;
+import net.luversof.web.gate.stock.util.StockMarketReturnUtil;
 import net.luversof.web.gate.stock.util.StockOwnershipUtil;
 import net.luversof.web.gate.stock.util.StockPriceBasisUtil;
 import net.luversof.web.gate.stock.util.StockRangePresetUtil;
@@ -94,6 +96,8 @@ public class StockDetailViewController {
   @Autowired private DividendClient dividendClient;
 
   @Autowired private DataFirstDateClient dataFirstDateClient;
+
+  @Autowired private IndexComparisonClient indexComparisonClient;
 
   /**
    * 이 화면(종목 또는 계좌)의 최초 데이터 일자. 날짜 선택기의 하한이자 '가장 이른 기간으로'(«) 의 목표다.
@@ -365,6 +369,8 @@ public class StockDetailViewController {
     var dividendsFuture = stockAsync.supply(() -> dividendClient.findDividends(dividendParamsPre));
     var timeSeriesFuture =
         stockAsync.supply(() -> tradeProfitClient.timeSeriesWithSummary(seriesParamsPre));
+    var marketIndexFuture =
+        stockAsync.supply(() -> StockMarketReturnUtil.load(indexComparisonClient));
     var accountsFuture = stockAsync.supply(() -> accountClient.getAccountsByUserId(userId));
     // 기간 필터 존. 바꾸는 규칙은 StockZoneUtil.resolve 한 곳에만 둔다(잘못된 값이면 서버 기본 존).
     // 최초 데이터 일자 조회가 이 존을 쓰므로 조회를 던지기 전에 정한다.
@@ -480,6 +486,7 @@ public class StockDetailViewController {
             : List.of();
     model.addAttribute("timeSeries", timeSeries);
     addPeriodSummaryAttributes(model, timeSeriesResult);
+    model.addAttribute("marketIndex", StockAsyncSupport.join(marketIndexFuture));
     var priceChart = StockAsyncSupport.join(priceChartFuture);
     List<StockPriceHistoryPoint> priceHistory =
         priceChart == null
@@ -737,6 +744,8 @@ public class StockDetailViewController {
         stockAsync.supply(() -> dividendClient.findDividends(accDividendParams));
     var accTimeSeriesFuture =
         stockAsync.supply(() -> tradeProfitClient.timeSeriesWithSummary(accSeriesParams));
+    var marketIndexFuture =
+        stockAsync.supply(() -> StockMarketReturnUtil.load(indexComparisonClient));
     var accStockItemsFuture = stockAsync.supply(this::loadStockItems);
     // 연평균 수익률(XIRR) 카드 입력 - 이 계좌의 매수 · 매도 · 배당 하루치 순현금흐름(종목별로 온다). 기간 선택과 무관한
     // '이 계좌 전체 거래' 값이라 기간을 싣지 않는다(사용자 선택 2026-09-17). 존은 '오늘' 을 정하는 존과 같게 싣는다 -
@@ -804,6 +813,7 @@ public class StockDetailViewController {
             ? accTimeSeriesResult.series()
             : List.of();
     addPeriodSummaryAttributes(model, accTimeSeriesResult);
+    model.addAttribute("marketIndex", StockAsyncSupport.join(marketIndexFuture));
 
     // 기간 필터 바 · 기간 배지 - 존(filterZone)은 최초 데이터 일자 조회가 쓰므로 조회를 던질 때 앞에서 정했다.
     addRangeFilterAttributes(

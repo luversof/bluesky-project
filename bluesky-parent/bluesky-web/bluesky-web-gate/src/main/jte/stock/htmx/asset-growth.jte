@@ -70,6 +70,8 @@
 @param LocalDate peakValueDate = null
 @param BigDecimal troughValue = null
 @param LocalDate troughValueDate = null
+@param Double marketReturnPct = null
+@param java.util.NavigableMap<LocalDate, Double> marketIndex = java.util.Collections.emptyNavigableMap()
 @param StockAssetGrowthHtmxController.TradeHistoryData tradeHistoryData = null
 @param String tradeHistoryFilterQuery = ""
 <%-- 보유 스냅숏 요청에 붙일 필터("&accountIdList=…" 꼴, 핵심 제외면 "&excludeCore=true") - 2026-10-29. --%>
@@ -241,7 +243,8 @@
 					peakValue = peakValue,
 					peakValueDate = peakValueDate,
 					troughValue = troughValue,
-					troughValueDate = troughValueDate
+					troughValueDate = troughValueDate,
+					marketReturnPct = marketReturnPct
 				)
 				<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 					<h2 class="section-title" data-page-section>${MessageUtil.getMessage("stock.asset.growth.chart.title")}</h2>
@@ -301,7 +304,7 @@
 				<%-- 기간별 손익 - 달 단위로 쪼갠 성과. '연도별 성과' 는 해 단위라, 짧은 구간을 고르면
 					 한 줄로 끝나 아무것도 말해 주지 않는다(실측 2026-09-01 '올해': 연도별 1행 vs 월별 8행). --%>
 				<div id="assetGrowthPanel-breakdown" role="tabpanel" data-panel-group="assetGrowthTables" data-panel="breakdown">
-					@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = periodBreakdownNote, titleClass = "card-title")
+					@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = periodBreakdownNote, titleClass = "card-title", marketIndex = marketIndex)
 				</div>
 
 				<%-- 종목별 기여 - 같은 기간 손익을 시간이 아니라 종목으로 쪼갠 것이다.
@@ -318,7 +321,7 @@
 
 				<%-- 연도별 성과: 시리즈와 같은 시뮬레이션에서 함께 계산돼 온다(추가 호출 없음). --%>
 				<div id="assetGrowthPanel-yearly" role="tabpanel" data-panel-group="assetGrowthTables" data-panel="yearly">
-					@template.stock.htmx.fragments.assetGrowthYearlySummary(yearlySummaries = yearlySummaries)
+					@template.stock.htmx.fragments.assetGrowthYearlySummary(yearlySummaries = yearlySummaries, marketIndex = marketIndex)
 				</div>
 
 				<%-- 연도별 세금·비용 - 원장에는 다 있는데 합계를 내는 화면이 없던 값들이다. --%>

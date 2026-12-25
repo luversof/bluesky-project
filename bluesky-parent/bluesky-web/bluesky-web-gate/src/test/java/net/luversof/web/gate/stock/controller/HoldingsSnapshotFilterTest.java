@@ -62,7 +62,7 @@ class HoldingsSnapshotFilterTest {
     messages.setUseCodeAsDefaultMessage(true);
     controller =
         new StockAssetGrowthHtmxController(
-            tradeProfitClient, null, null, stockItemClient, null, null, null, null, messages);
+            tradeProfitClient, null, null, stockItemClient, null, null, null, null, null, messages);
     SecurityContextHolder.getContext()
         .setAuthentication(
             new LoginUserAuthenticationToken(

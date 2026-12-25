@@ -1,4 +1,7 @@
 @import java.util.List
+@import net.luversof.web.gate.stock.util.StockMarketReturnUtil
+@import java.time.LocalDate
+@import java.util.NavigableMap
 @import java.text.DecimalFormat
 @import net.luversof.web.gate.stock.dto.response.TradeProfitYearlySummary
 @import io.github.luversof.boot.context.support.MessageUtil
@@ -8,6 +11,8 @@
 @import net.luversof.web.gate.stock.util.StockPeriodTotalUtil
 
 @param List<TradeProfitYearlySummary> yearlySummaries = List.of()
+<%-- 코스피200 총수익 지수. 비어 있으면 시장과 견주지 않는다. --%>
+@param NavigableMap<LocalDate, Double> marketIndex = java.util.Collections.emptyNavigableMap()
 
 !{
 	DecimalFormat amountFormat = StockFormatUtil.wonFormat();
@@ -33,6 +38,8 @@
 				<h3 class="card-title">${title}</h3>
 				<p class="text-xs text-base-content/60">${description}</p>
 			</div>
+			!{var marketRates = yearlySummaries.stream().map(r -> StockMarketReturnUtil.returnPct(marketIndex, r.fromDate(), r.toDate(), r.summary())).toList();}
+			!{Double marketTotal = StockMarketReturnUtil.chain(marketRates);}
 			<div class="overflow-x-auto">
 				<table class="table data-table phone-tight" aria-label="${title}">
 					<%-- 열은 계산 흐름대로 원금 변동 · 손익 · 기말 평가액(= 전년 기말 + 원금 변동 + 손익) · 투자 수익률(2026-10-28 - 예전엔 수익률 · 손익 · 원금 변동 · 기말). --%>
@@ -104,6 +111,7 @@
 								<td class="text-right tabular-nums">
 									@if(twr != null)
 										<span class="font-semibold ${StockFormatUtil.rateTone(twr, 2)}">${StockFormatUtil.signedPct(twr, 2)}</span>
+										@template.stock.fragments.marketGap(mine = twr, market = StockMarketReturnUtil.returnPct(marketIndex, row.fromDate(), row.toDate(), row.summary()))
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${noValueTitle}">-</span><span class="sr-only">${noValueTitle}</span>
 									@endif
@@ -143,6 +151,7 @@
 								<td class="text-right tabular-nums">
 									@if(totals.chainedReturnPct() != null)
 										<span class="${StockFormatUtil.rateTone(totals.chainedReturnPct(), 2)}">${StockFormatUtil.signedPct(totals.chainedReturnPct(), 2)}</span>
+									@template.stock.fragments.marketGap(mine = totals.chainedReturnPct(), market = marketTotal)
 									@else
 										<span class="text-base-content/60 tooltip" aria-hidden="true" data-tip="${noValueTitle}">-</span><span class="sr-only">${noValueTitle}</span>
 									@endif
@@ -155,6 +164,6 @@
 			<%-- 손익(금액)과 투자 수익률(시간가중)은 축이 다르다. 원금을 많이 넣은 해에는 부호가 갈려
 			     한 줄이 모순처럼 읽힌다 - 실측 2026-09-13: 2021 년 손익 +N 인데 수익률 N%
 			     (그 해 원금 변동 +N). 기준은 위 요약 카드에만 적혀 있었다. --%>
-			<p class="text-2xs leading-4 text-base-content/60 mt-2" data-yearly-return-basis>${returnBasisNote}</p>
+			<p class="text-2xs leading-4 text-base-content/60 mt-2" data-yearly-return-basis>${returnBasisNote}@if(marketTotal != null || marketRates.stream().anyMatch(java.util.Objects::nonNull)) <span data-market-gap-basis>${MessageUtil.getMessage("stock.market.gap.basis")}</span>@endif</p>
 	`)
 @endif
