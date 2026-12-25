@@ -730,7 +730,7 @@ public class Poe2NinjaService {
         a.medianEhp(),
         a.medianDps(),
         a.lean(),
-        localize(a.topKeystones()),
+        inCurrentTree(localize(a.topKeystones())),
         localize(a.topCoSkills()),
         a.facetTotal(),
         localize(a.topItems()),
@@ -738,6 +738,11 @@ public class Poe2NinjaService {
         a.start(),
         ascKo,
         data.nameKo(a.mainSkill()));
+  }
+
+  /** 스냅샷이 옛 패치 것이면 지금 트리에서 사라진 핵심노드가 섞인다 — 찍을 수 없으니 뺀다. 트리 노드는 모두 한글 이름이 있어 이름이 없으면 없는 노드다. */
+  static List<Count> inCurrentTree(List<Count> keystones) {
+    return keystones == null ? null : keystones.stream().filter(c -> c.nameKo() != null).toList();
   }
 
   private List<Count> localize(List<Count> list) {
