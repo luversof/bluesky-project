@@ -87,6 +87,16 @@ class StockMessageKeyTest {
     return keys;
   }
 
+  /** 파이썬식 {@code \xb7} 은 properties 가 모르는 표기라 화면에 "xb7" 로 나간다. */
+  @Test
+  void 메시지에_properties_가_모르는_이스케이프가_없다() throws IOException {
+    for (String fileName : List.of("uiMessage.properties", "uiMessage_ko.properties")) {
+      assertThat(Files.readString(RESOURCES.resolve(fileName), StandardCharsets.ISO_8859_1))
+          .as(fileName)
+          .doesNotContainPattern("(?<!\\\\)\\\\x[0-9a-f]{2}");
+    }
+  }
+
   @Test
   void 쓰는_메시지_키는_두_로케일에_문구가_있다() throws IOException {
     Map<String, String> english = properties("uiMessage.properties");

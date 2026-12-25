@@ -26,6 +26,7 @@ public final class StockIndexComparisonLabelUtil {
       case "REIT" -> MessageUtil.getMessage("stock.indexComparison.kind.REIT");
       case "OTHER" -> MessageUtil.getMessage("stock.indexComparison.kind.OTHER");
       case "STOCK" -> MessageUtil.getMessage("stock.indexComparison.kind.STOCK");
+      case "KOSPI200" -> MessageUtil.getMessage("stock.indexComparison.kind.KOSPI200");
       case "DOMESTIC" -> MessageUtil.getMessage("stock.indexComparison.kind.DOMESTIC");
       case "SECTOR" -> MessageUtil.getMessage("stock.indexComparison.kind.SECTOR");
       case "OVERSEAS" -> MessageUtil.getMessage("stock.indexComparison.kind.OVERSEAS");
