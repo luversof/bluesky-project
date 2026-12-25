@@ -135,7 +135,8 @@
 								String displayBase = net.luversof.web.gate.poe.PoeText.name(item.baseTypeKo(), item.baseType());
 								java.util.List<String> displayMods = net.luversof.web.gate.poe.PoeText.lines(item.modLinesKo(), item.modLines());
 								java.util.List<String> displayImplicits = net.luversof.web.gate.poe.PoeText.lines(item.implicitLinesKo(), item.implicitLines());
-									boolean showMods = !isUnique && displayMods != null && !displayMods.isEmpty();
+									// 고유는 옵션이 정해져 있어 이름이면 되지만, 고유 주얼(금단의 살점 · 감시자의 눈 · 불가능한 탈출)은 고른 옵션이 곧 그 아이템이다
+									boolean showMods = (!isUnique || item.slot().startsWith("Jewel")) && displayMods != null && !displayMods.isEmpty();
 								String itemClassLabel = item.base() != null ? net.luversof.web.gate.poe.PoeClassNames.poe1(item.base().itemClassKo(), item.base().itemClass()) : null;
 								// 거래소 링크(10-08) — 시뮬레이터 결과도 이 화면에서 열어 사므로 아이템마다. 고유 = 이름, 레어 · 마법 = 베이스 + 옵션(이 수치의 85% 이상)
 								String tradeHref = net.luversof.web.gate.poe.PoeText.tradeUrl(item.tradeQuery());
@@ -157,6 +158,9 @@
 									@if(!item.baseType().equals(item.name()))
 										<div class="truncate text-xs text-base-content/60">${displayBase}</div>
 									@endif
+									@if(showMods)
+										<div class="text-2xs leading-4 text-[#8888ff]/80 line-clamp-3">${net.luversof.web.gate.poe.PoeText.cardMods(displayMods)}</div>
+									@endif
 								</div>
 								<div data-poe-tip class="hidden">
 									@template.poe.htmx.itemTooltip(rarityClass = tipClass, nameColor = tipColor, rarityBorder = tipColor, name = displayName, base = displayBase, itemClass = itemClassLabel, baseItem = item.base(), modLines = displayMods, implicitLines = displayImplicits, reqImplicits = item.implicitLines(), reqMods = item.modLines(), levelReq = item.levelReq(), defences = item.defences(), modReminders = net.luversof.web.gate.poe.PoeText.isKorean() && item.modLinesKo() != null && !item.modLinesKo().isEmpty() ? item.modRemindersKo() : item.modReminders(), implicitReminders = net.luversof.web.gate.poe.PoeText.isKorean() && item.implicitLinesKo() != null && !item.implicitLinesKo().isEmpty() ? item.implicitRemindersKo() : item.implicitReminders(), corrupted = item.corrupted(), quality = item.quality(), intangibility = item.intangibility(), influences = item.influences(), implicitKinds = item.implicitKinds(), modKinds = item.modKinds(), flavourLines = net.luversof.web.gate.poe.PoeText.lines(item.flavourKo(), item.flavour()))
@@ -176,7 +180,7 @@
 											<div class="truncate text-xs text-base-content/60">${displayBase}</div>
 										@endif
 										@if(showMods)
-											<div class="text-2xs leading-4 text-[#8888ff]/80 line-clamp-3">${String.join(" / ", displayMods)}</div>
+											<div class="text-2xs leading-4 text-[#8888ff]/80 line-clamp-3">${net.luversof.web.gate.poe.PoeText.cardMods(displayMods)}</div>
 										@endif
 									</div>
 									<div data-poe-tip class="hidden">

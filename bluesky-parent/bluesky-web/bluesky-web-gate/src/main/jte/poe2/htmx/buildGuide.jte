@@ -336,15 +336,20 @@
 		<div class="grid gap-3 lg:grid-cols-3">
 			<%-- ② 장비 칸 기여(빼면) --%>
 			<div class="surface-inset p-2" data-guide-slots>
-				<div class="text-xs font-semibold mb-1">${korean ? "장비 칸 기여 (빼면)" : "Slot contribution (if removed)"}</div>
+				<div class="text-xs font-semibold mb-1">${korean ? "장비 칸 기여 (빼면 잃는 몫)" : "Slot contribution (lost if removed)"}</div>
 				<table class="table table-xs">
 					<thead><tr><th>${korean ? "칸" : "Slot"}</th><th class="text-right">DPS</th><th class="text-right">EHP</th></tr></thead>
 					<tbody>
 						@for(Poe2.GuideSlot s : guide.slots())
+							<%-- API 는 비웠을 때의 변화(음수)로 준다 — 아래 보조 젬 · 패시브 표와 같은 부호(기여 = 양수)로 --%>
+							!{
+								Double slotDps = s.dps() == null ? null : 0 - s.dps();
+								Double slotEhp = s.ehp() == null ? null : 0 - s.ehp();
+							}
 							<tr title="${korean && s.itemKo() != null ? s.itemKo() : s.item()}">
 								<td class="whitespace-nowrap">${Poe2View.slotName(s.slot())}<div class="text-2xs text-base-content/60 truncate max-w-[10rem]">${korean && s.itemKo() != null ? s.itemKo() : s.item()}</div></td>
-								<td class="text-right font-mono ${tone.apply(s.dps())}">${pct.apply(s.dps())}</td>
-								<td class="text-right font-mono ${tone.apply(s.ehp())}">${pct.apply(s.ehp())}</td>
+								<td class="text-right font-mono ${tone.apply(slotDps)}">${pct.apply(slotDps)}</td>
+								<td class="text-right font-mono ${tone.apply(slotEhp)}">${pct.apply(slotEhp)}</td>
 							</tr>
 						@endfor
 					</tbody>

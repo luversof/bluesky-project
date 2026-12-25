@@ -180,12 +180,14 @@ public class Poe2BuildService {
     for (tools.jackson.databind.JsonNode s : g.path("slots")) {
       String item = s.path("item").asString(null);
       String rarity = s.path("rarity").asString(null);
-      // 한국어: 고유 → 고유 이름, 일반 → 베이스 이름, 마법 → 이름 속 베이스 + "(마법)". 희귀 이름은 인게임에서 무작위라 원문 그대로
+      // 한국어: 고유 → 고유 이름, 일반 → 베이스 이름, 마법 → 이름 속 베이스 + "(마법)", 희귀 → 낱말 표로 옮긴 이름(위 장비 요약과 같다)
       String itemKo = data.uniqueByName(item).map(Poe2.Unique::nameKo).orElse(null);
       if (itemKo == null && "NORMAL".equals(rarity)) {
         itemKo = data.baseByName(item).map(Poe2.BaseItem::nameKo).orElse(null);
       } else if (itemKo == null && "MAGIC".equals(rarity)) {
         itemKo = data.baseWithinName(item).map(bi -> bi.nameKo() + " (마법)").orElse(null);
+      } else if (itemKo == null && "RARE".equals(rarity)) {
+        itemKo = data.rareNameKo(item);
       }
       slots.add(
           new Poe2.GuideSlot(
