@@ -124,7 +124,8 @@ class BookkeepingStatsFxTest {
                     new BookkeepingView.CurrencyTotal(
                         "KRW", BigDecimal.ZERO, new BigDecimal("100000")),
                     new BookkeepingView.CurrencyTotal("USD", BigDecimal.ZERO, new BigDecimal("5"))),
-                java.util.Map.of()));
+                java.util.Map.of(),
+                Map.of()));
     // 통화별 줄: 환산을 보는 중이라 두 통화 다 그 통화로 가는 링크
     assertThat(html).contains("aria-label=\"통화별\"");
     assertThat(html)

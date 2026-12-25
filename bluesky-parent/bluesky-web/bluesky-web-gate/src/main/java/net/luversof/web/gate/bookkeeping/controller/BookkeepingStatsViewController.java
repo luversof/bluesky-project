@@ -72,6 +72,9 @@ public class BookkeepingStatsViewController {
   /** 내용별 지출 표의 줄 수. 나머지는 한 줄로 모은다. */
   private static final int CONTENT_TOP = 15;
 
+  /** 한 칸에 보이는 큰 지출 수. API 가 달마다 주는 수(5)를 넘기면 빠지는 줄이 생긴다. */
+  private static final int LARGEST_TOP = 5;
+
   /**
    * 분류별 한 장에 쓰는 것(통화 · 기간 · 종류별 조각).
    *
@@ -234,7 +237,8 @@ public class BookkeepingStatsViewController {
       List<Column> columns,
       String selected,
       List<BookkeepingView.CurrencyTotal> currencyTotals,
-      Map<String, StatsView.ContentView> contents) {
+      Map<String, StatsView.ContentView> contents,
+      Map<String, List<StatsClient.LargeExpense>> largest) {
 
     /** 통화별 합계 없이(통화가 하나뿐인 가계부 · 화면 테스트). */
     public StatsScreen(
@@ -264,6 +268,7 @@ public class BookkeepingStatsViewController {
           columns,
           selected,
           List.of(),
+          Map.of(),
           Map.of());
     }
 
@@ -660,6 +665,18 @@ public class BookkeepingStatsViewController {
         !yearMode && display.equals(book.baseCurrency()) && unconditioned
             ? budgets(bookId, userId, 1)
             : null;
+    var largestCall =
+        loader.async(() ->
+            loader.largest(
+                bookId,
+                userId,
+                book,
+                period.start(),
+                period.end(),
+                data.currency(),
+                assetFilter,
+                List.copyOf(withChildren(cats, categories)),
+                query));
     var contentRows =
         loader.contents(
             bookId,
@@ -710,6 +727,9 @@ public class BookkeepingStatsViewController {
             compared,
             monthBudgets == null ? null : monthBudgets.times(budgetMonths(period, current)));
     putContents(contents, "", yearRows.contents(), period, compared);
+    var largestRows = largestCall.join(); // 실패는 loader.largest 가 빈 목록으로 바꾼다
+    var largest = new java.util.HashMap<String, List<StatsClient.LargeExpense>>();
+    largest.put("", StatsView.largest(largestRows, period, LARGEST_TOP));
     var columns = new ArrayList<Column>();
     columns.add(
         new Column(
@@ -754,6 +774,7 @@ public class BookkeepingStatsViewController {
               compareLabel,
               kindViews(source.categories(), categories, display, slice, prior, monthBudgets)));
       putContents(contents, r.label(), source.contents(), slice, prior);
+      largest.put(r.label(), StatsView.largest(largestRows, slice, LARGEST_TOP));
     }
     // 환율 없음(missing)이 요약 위 배지에 들어가도록 화면을 만들기 전에 받는다
     var spending =
@@ -796,7 +817,8 @@ public class BookkeepingStatsViewController {
             List.copyOf(columns),
             selected,
             currencyTotals(data.currencies(), data.all(), cats, categories, period),
-            contents));
+            contents,
+            largest));
     return "bookkeeping/stats";
   }
 
@@ -927,11 +949,18 @@ public class BookkeepingStatsViewController {
     if (categoryIds.isEmpty()) {
       return rows;
     }
+    var picked = withChildren(categoryIds, categories);
+    return rows.stream().filter(r -> picked.contains(categoryOf.apply(r))).toList();
+  }
+
+  /** 고른 분류와 그 소분류. */
+  private static java.util.Set<UUID> withChildren(
+      List<UUID> categoryIds, List<Category> categories) {
     var picked = new HashSet<>(categoryIds);
     categories.stream()
         .filter(c -> c.parentId() != null && categoryIds.contains(c.parentId()))
         .forEach(c -> picked.add(c.id()));
-    return rows.stream().filter(r -> picked.contains(categoryOf.apply(r))).toList();
+    return picked;
   }
 
   /**

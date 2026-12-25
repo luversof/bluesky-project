@@ -1204,6 +1204,15 @@ class BookkeepingDbTest {
         .extracting(t -> t.content())
         .containsExactly("김밥");
     assertThat(statsService.contents(book.id(), owner, oct, oct, null, "김밥", null)).hasSize(2);
+    // 큰 지출은 건마다 큰 것부터, 분류로도 거른다. 수입은 세지 않는다
+    assertThat(statsService.largest(book.id(), owner, oct, oct, null, null, null))
+        .extracting(t -> t.month() + " " + t.content() + " " + t.amount().intValue())
+        .containsExactly(
+            "2026-10 김밥나라 5000", "2026-10 김밥 2000", "2026-10 김밥 1000", "2026-10 null 300");
+    assertThat(
+            statsService.largest(
+                book.id(), owner, oct, oct, null, List.of(UUID.randomUUID()), null))
+        .isEmpty();
     // 마지막 달을 앞에서 며칠까지만
     assertThat(statsService.contents(book.id(), owner, oct, oct, null, null, 8))
         .extracting(t -> t.content() + " " + t.amount().intValue())

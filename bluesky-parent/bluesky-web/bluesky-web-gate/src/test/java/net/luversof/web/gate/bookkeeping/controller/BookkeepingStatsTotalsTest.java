@@ -95,6 +95,19 @@ class BookkeepingStatsTotalsTest {
               .map(m -> new MonthContentTotal(m, "가게", FOOD, "KRW", amount, 1))
               .toList();
         });
+    // 달마다 (달 번호 * 100)원 한 건
+    when(statsClient.largest(eq(BOOK), eq(USER), any(), any(), any(), any(), any()))
+        .thenAnswer(call ->
+            months(call.getArgument(2), call.getArgument(3)).stream()
+                .map(m ->
+                    new StatsClient.LargeExpense(
+                        m,
+                        m.atDay(1),
+                        "큰것",
+                        FOOD,
+                        "KRW",
+                        BigDecimal.valueOf(m.getMonthValue() * 100L)))
+                .toList());
     controller =
         new BookkeepingStatsViewController(
             bookClient,
@@ -145,6 +158,21 @@ class BookkeepingStatsTotalsTest {
           .as(mode)
           .isEqualByComparingTo(page.total().expense());
     }
+  }
+
+  /** 큰 지출은 칸마다 그 기간의 것만, 금액이 큰 것부터 다섯 건까지. */
+  @Test
+  void largestExpensesFollowTheColumn() {
+    var page = open("month");
+    var all = page.largest().get("");
+    assertThat(all).isNotEmpty().hasSizeLessThanOrEqualTo(5);
+    assertThat(all)
+        .extracting(StatsClient.LargeExpense::amount)
+        .isSortedAccordingTo(java.util.Comparator.reverseOrder());
+    var month = all.get(0).month();
+    assertThat(page.largest().get(month.toString()))
+        .extracting(StatsClient.LargeExpense::month)
+        .containsExactly(month);
   }
 
   private static BigDecimal expense(Column column) {

@@ -104,6 +104,10 @@
 			@endif
 		</section>
 
+		<%-- 검색 · 필터에 맞는 내역이 이 기간에 없으면 0 뿐인 표와 빈 그래프 대신 한 번만 말하고 넓혀 찾게 한다 --%>
+		@if((page.filter().searching() || page.filter().filtered()) && page.rows().stream().allMatch(r -> r.income().signum() == 0 && r.expense().signum() == 0))
+			@template._components.emptyState(message = BookkeepingView.msg("bookkeeping.search.empty"), boxed = true, action = yearly ? null : @`<a href="${page.href(true, page.month())}" class="btn btn-sm btn-outline">${BookkeepingView.msg("bookkeeping.stats.searchAllYears")}</a>`)
+		@else
 		<%-- 달 막대 · 표 줄 끝 링크는 그 달의 내역(월별) · 그 해의 월별(연별)로 간다. 칸 고르기는 아래 기간 줄에서. --%>
 		!{ var links = page.rows().stream().map(r -> yearly ? page.href(false, YearMonth.of(Integer.parseInt(r.label()), 1)) : page.entriesHref(YearMonth.parse(r.label()))).toList(); }
 		@template._components.ui.chartBesideTable(
@@ -121,21 +125,21 @@
 							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.summary.income")}</th>
 							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.summary.expense")}</th>
 							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.summary.net")}</th>
-							<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.cashflow.cumulative")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.cumulative"))</th>
-							<th scope="col"><span class="sr-only">${BookkeepingView.msg(yearly ? "bookkeeping.stats.column.monthly" : "bookkeeping.stats.column.entries")}</span></th>
+							<th scope="col" class="text-right max-sm:hidden">${BookkeepingView.msg("bookkeeping.cashflow.cumulative")} @template._components.ui.infoTip(desc = BookkeepingView.msg("bookkeeping.help.cumulative"))</th>
+							<th scope="col" class="max-sm:hidden"><span class="sr-only">${BookkeepingView.msg(yearly ? "bookkeeping.stats.column.monthly" : "bookkeeping.stats.column.entries")}</span></th>
 						</tr>
 					</thead>
 					<tbody>
 						@for(int i = 0; i < page.rows().size(); i++)
 							!{ var r = page.rows().get(i); }
 							<tr>
-								!{ String rowLabel = yearly ? BookkeepingView.msg("bookkeeping.nav.yearOption", r.label()) : BookkeepingView.monthLabel(YearMonth.parse(r.label())); }
-								<th scope="row" class="font-normal whitespace-nowrap">${rowLabel}</th>
+								!{ String rowLabel = yearly ? BookkeepingView.msg("bookkeeping.nav.yearOption", r.label()) : BookkeepingView.msg("bookkeeping.nav.monthOption", YearMonth.parse(r.label()).getMonthValue()); }
+								<th scope="row" class="font-normal whitespace-nowrap"><a class="link link-hover" href="${links.get(i)}">${rowLabel}</a></th>
 								<td class="text-right amount-value">${BookkeepingView.amount(r.income(), cur)}</td>
 								<td class="text-right amount-value">${BookkeepingView.amount(r.expense(), cur)}</td>
 								<td class="text-right amount-value ${r.net().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(r.net(), cur)}</td>
-								<td class="text-right amount-value ${r.cumulative().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(r.cumulative(), cur)}</td>
-								<td class="text-right whitespace-nowrap"><a class="link link-hover text-xs" href="${links.get(i)}">${BookkeepingView.msg(yearly ? "bookkeeping.stats.column.monthly" : "bookkeeping.stats.column.entries")} ›</a></td>
+								<td class="text-right max-sm:hidden amount-value ${r.cumulative().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(r.cumulative(), cur)}</td>
+								<td class="text-right whitespace-nowrap max-sm:hidden"><a class="link link-hover text-xs" href="${links.get(i)}">${BookkeepingView.msg(yearly ? "bookkeeping.stats.column.monthly" : "bookkeeping.stats.column.entries")} ›</a></td>
 							</tr>
 						@endfor
 					</tbody>
@@ -145,8 +149,8 @@
 							<td class="text-right font-semibold amount-value">${BookkeepingView.amount(total.income(), cur)}</td>
 							<td class="text-right font-semibold amount-value">${BookkeepingView.amount(total.expense(), cur)}</td>
 							<td class="text-right font-semibold amount-value">${BookkeepingView.amount(total.net(), cur)}</td>
-							<td></td>
-							<td></td>
+							<td class="max-sm:hidden"></td>
+							<td class="max-sm:hidden"></td>
 						</tr>
 						@if(average != null)
 							<tr>
@@ -154,8 +158,8 @@
 								<td class="text-right amount-value">${BookkeepingView.amount(average.income(), cur)}</td>
 								<td class="text-right amount-value">${BookkeepingView.amount(average.expense(), cur)}</td>
 								<td class="text-right amount-value">${BookkeepingView.amount(average.net(), cur)}</td>
-								<td></td>
-								<td></td>
+								<td class="max-sm:hidden"></td>
+								<td class="max-sm:hidden"></td>
 							</tr>
 						@endif
 					</tfoot>
@@ -242,6 +246,15 @@
 					</div>
 				@endfor
 			</div>
+			@if(page.largest().values().stream().anyMatch(l -> !l.isEmpty()))
+				<div data-page-section="${BookkeepingView.msg("bookkeeping.stats.largest")}">
+					@for(var column : page.columns())
+						<div data-bk-col="${column.key()}" hidden="${!column.key().equals(selected)}">
+							@template.bookkeeping.fragments.statsLargest(page = page, rows = page.largest().get(column.key()), column = column)
+						</div>
+					@endfor
+				</div>
+			@endif
 			@if(!page.contents().isEmpty())
 				<div data-page-section="${BookkeepingView.msg("bookkeeping.stats.contents")}">
 					@for(var column : page.columns())
@@ -298,5 +311,6 @@
 				});
 			})();
 		</script>
+		@endif
 	`
 )

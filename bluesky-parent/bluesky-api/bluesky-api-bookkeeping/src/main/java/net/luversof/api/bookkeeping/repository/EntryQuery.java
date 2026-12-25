@@ -408,6 +408,76 @@ public class EntryQuery {
         .list();
   }
 
+  /** 지출 한 건. 내용이 없으면 content 는 null. */
+  public record LargeExpense(
+      LocalDate date, String content, UUID categoryId, String currency, BigDecimal amount) {}
+
+  /**
+   * 가계부 달 · 통화마다 금액이 큰 지출 limit 건. 조건은 {@link #contentDailyTotals} 와 같다.
+   *
+   * @param startDay 월 시작일. 날짜를 (시작일 - 1)일 당기면 가계부 달이 달력의 달이 된다
+   * @param categoryIds 이 분류들만, 없으면 null
+   */
+  public List<LargeExpense> largestExpenses(
+      UUID bookId,
+      LocalDate from,
+      LocalDate to,
+      int startDay,
+      Collection<UUID> assetIds,
+      Collection<UUID> categoryIds,
+      String q,
+      int limit) {
+    var where = new StringBuilder();
+    var params = new HashMap<String, Object>();
+    params.put("bookId", bookId);
+    params.put("from", from);
+    params.put("to", to);
+    params.put("shift", startDay - 1);
+    params.put("limit", limit);
+    if (assetIds != null) {
+      where.append(" AND e.\"asset_id\" IN (:assetIds)");
+      params.put("assetIds", assetIds);
+    }
+    if (categoryIds != null && !categoryIds.isEmpty()) {
+      where.append(" AND e.\"category_id\" IN (:categoryIds)");
+      params.put("categoryIds", categoryIds);
+    }
+    appendQ(where, params, q, "e.");
+    return jdbcClient
+        .sql(
+            """
+            SELECT * FROM (
+              SELECT e."entryDate" AS "date", NULLIF(BTRIM(e."content"), '') AS "text",
+                     e."category_id" AS "categoryId", a."currency" AS "currency",
+                     e."amount" AS "amount",
+                     ROW_NUMBER() OVER (
+                       PARTITION BY DATE_TRUNC('month', e."entryDate" - CAST(:shift AS integer)),
+                                    a."currency"
+                       ORDER BY e."amount" DESC, e."entryDate" DESC, e."id") AS "rank"
+                FROM "Entry" e
+                JOIN "Asset" a ON a."id" = e."asset_id"
+               WHERE e."book_id" = :bookId AND e."type" = 'EXPENSE'
+                 AND e."entryDate" BETWEEN :from AND :to\
+            """
+                + COUNTED_IN_STATS
+                + where
+                + """
+
+                ) ranked
+                 WHERE "rank" <= :limit
+                 ORDER BY "amount" DESC, "date" DESC
+                """)
+        .params(params)
+        .query((rs, rowNum) ->
+            new LargeExpense(
+                rs.getObject("date", LocalDate.class),
+                rs.getString("text"),
+                rs.getObject("categoryId", UUID.class),
+                rs.getString("currency"),
+                rs.getBigDecimal("amount")))
+        .list();
+  }
+
   /** 카드 지출 한 건. installmentMonths 가 null 이면 일시불. */
   public record CardExpense(
       UUID assetId, LocalDate entryDate, BigDecimal amount, Integer installmentMonths) {}

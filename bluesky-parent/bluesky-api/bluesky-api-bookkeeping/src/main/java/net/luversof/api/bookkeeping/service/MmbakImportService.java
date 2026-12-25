@@ -85,8 +85,11 @@ public class MmbakImportService {
       String memo,
       Integer installmentMonths) {}
 
-  /** 종류(삭제 · 바뀜 · 추가)마다 돌려주는 최대 줄 수. 전체 개수는 Counts 에 있다. */
-  static final int CHANGE_LIMIT = 50;
+  /** 추가를 돌려주는 최대 줄 수. 전체 개수는 Counts 에 있다. */
+  static final int CREATED_LIMIT = 50;
+
+  /** 삭제 · 바뀜을 돌려주는 최대 줄 수. 반영 전에 잃는 것을 모두 볼 수 있게 넉넉히 둔다. */
+  static final int CHANGE_LIMIT = 2000;
 
   public record DayChange(int from, int to) {}
 
@@ -466,18 +469,17 @@ public class MmbakImportService {
     var lines = new LineNames(bookId);
     var byId = existing.values().stream().collect(Collectors.toMap(Entry::id, Function.identity()));
     return Stream.of(
-            latest(deletes).map(e -> new EntryChange(lines.of(e), null)),
-            latest(updates).map(e -> new EntryChange(lines.of(byId.get(e.id())), lines.of(e))),
-            latest(inserts.stream().map(ImportedEntry::entry).toList())
+            latest(deletes, CHANGE_LIMIT).map(e -> new EntryChange(lines.of(e), null)),
+            latest(updates, CHANGE_LIMIT)
+                .map(e -> new EntryChange(lines.of(byId.get(e.id())), lines.of(e))),
+            latest(inserts.stream().map(ImportedEntry::entry).toList(), CREATED_LIMIT)
                 .map(e -> new EntryChange(null, lines.of(e))))
         .flatMap(Function.identity())
         .toList();
   }
 
-  private static Stream<Entry> latest(List<Entry> entries) {
-    return entries.stream()
-        .sorted(Comparator.comparing(Entry::entryDate).reversed())
-        .limit(CHANGE_LIMIT);
+  private static Stream<Entry> latest(List<Entry> entries, int limit) {
+    return entries.stream().sorted(Comparator.comparing(Entry::entryDate).reversed()).limit(limit);
   }
 
   /** 내역의 자산 · 분류 id 를 이름으로 바꾼다. */

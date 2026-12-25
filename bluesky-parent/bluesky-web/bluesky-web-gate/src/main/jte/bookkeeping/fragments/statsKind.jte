@@ -47,7 +47,7 @@
 				<td class="text-right amount-value">${BookkeepingView.amount(s.amount(), cur)}</td>
 				<td class="text-right text-xs">${s.percentText()}</td>
 				@if(column.compareLabel() != null)
-					@template.bookkeeping.fragments.changeCell(now = s.amount(), before = view.prior().get(s.categoryId()), currency = cur, upIsBad = expense)
+					@template.bookkeeping.fragments.changeCell(now = s.amount(), before = view.prior().get(s.categoryId()), currency = cur, upIsBad = expense, fresh = view.priorTotal().signum() != 0)
 				@endif
 				@if(view.budgets() != null)
 					!{ var b = view.budgets().of(s.categoryId()); }
