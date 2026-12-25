@@ -31,6 +31,7 @@
 							@template.stock.fragments.stockItemLink(stockItemId = check.item().stockItemId(), name = check.item().name(), cssClass = "tap-target-24")
 							@if(check.year() != null)<span class="tabular-nums ${StockFormatUtil.rateTone(check.year().returnPct(), 1)}">${StockFormatUtil.signedPct(check.year().returnPct().doubleValue(), 1)}</span> <span class="text-base-content/60">${StockEtfCheckLabelUtil.gap(check.year())}</span>@endif
 							@if(check.best() != null)<span class="text-base-content/60">${MessageUtil.getMessage("stock.etf.check.dashboard.sameKind")} @template.stock.fragments.etfCheckBest(check = check)</span>@endif
+							@if(check.reasons().contains(EtfCheckSupport.Reason.RECOVERING))<span class="text-base-content/60" data-holdings-recovering>${StockEtfCheckLabelUtil.reason(EtfCheckSupport.Reason.RECOVERING)}</span>@endif
 						</li>
 					@endfor
 				</ul>

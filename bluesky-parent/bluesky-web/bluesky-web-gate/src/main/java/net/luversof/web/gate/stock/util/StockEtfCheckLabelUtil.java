@@ -50,6 +50,7 @@ public final class StockEtfCheckLabelUtil {
     return switch (reason) {
       case LOSS -> MessageUtil.getMessage("stock.etf.check.reason.loss");
       case SLIPPING -> MessageUtil.getMessage("stock.etf.check.reason.slipping");
+      case RECOVERING -> MessageUtil.getMessage("stock.etf.check.reason.recovering");
       case PAYOUT_CUT -> MessageUtil.getMessage("stock.etf.check.reason.cut");
     };
   }

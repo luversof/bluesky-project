@@ -371,6 +371,20 @@ class EtfCheckSupportTest {
   }
 
   @Test
+  void 뒤진_종목이_최근_3개월에_시장과_종류_모두를_앞서면_알린다() {
+    var others = List.of(lately("B", "10", "8"), lately("C", "5", "3"));
+
+    assertThat(check(List.of(lately("BOTH", "1", "9")), others).get(0).reasons())
+        .containsExactly(Reason.RECOVERING);
+    assertThat(check(List.of(lately("MARKET_ONLY", "1", "7")), others).get(0).reasons())
+        .as("같은 종류의 한가운데면 알리지 않는다")
+        .isEmpty();
+    assertThat(check(List.of(lately("MIXED", "20", "9")), others).get(0).reasons())
+        .as("12개월에 엇갈린 종목은 뒤진 것이 아니다")
+        .isEmpty();
+  }
+
+  @Test
   void 앞선_종목이_최근_3개월에_시장과_종류_모두에_뒤지면_알린다() {
     var others = List.of(lately("B", "10", "8"), lately("C", "5", "9"));
 

@@ -130,13 +130,14 @@ class ItemCheckRenderTest {
             new BigDecimal("12"),
             Standing.BEHIND,
             Standing.BEHIND,
-            List.of(),
+            List.of(Reason.RECOVERING),
             Verdict.BEHIND,
             0,
             0);
 
     assertThat(render("stock/htmx/holdingsCheck.jte", Map.of("checks", List.of(behind))))
         .contains("-4.0%")
+        .contains(MessageUtil.getMessage("stock.etf.check.reason.recovering"))
         .contains(MessageUtil.getMessage("stock.etf.check.gap").replace("{0}", "-34.0%"))
         .contains(
             MessageUtil.getMessage("stock.etf.check.best")

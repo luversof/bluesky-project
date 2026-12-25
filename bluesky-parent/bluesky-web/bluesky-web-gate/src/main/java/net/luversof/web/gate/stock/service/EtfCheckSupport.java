@@ -53,6 +53,8 @@ public final class EtfCheckSupport {
     LOSS,
     /** 12 개월로는 앞서지만 최근 3 개월은 시장에도 같은 종류에도 뒤진다. */
     SLIPPING,
+    /** 12 개월로는 뒤지지만 최근 3 개월은 시장에도 같은 종류에도 앞선다. */
+    RECOVERING,
     PAYOUT_CUT
   }
 
@@ -264,8 +266,12 @@ public final class EtfCheckSupport {
       }
     }
     Verdict verdict = verdict(market, peers);
-    if (verdict == Verdict.AHEAD && behindLately(quarter, quarterGroup)) {
+    Verdict lately = lately(quarter, quarterGroup);
+    if (verdict == Verdict.AHEAD && lately == Verdict.BEHIND) {
       reasons.add(Reason.SLIPPING);
+    }
+    if (verdict == Verdict.BEHIND && lately == Verdict.AHEAD) {
+      reasons.add(Reason.RECOVERING);
     }
     if (item.payoutChange() != null
         && item.payoutChange().recentChangePct() != null
@@ -288,13 +294,19 @@ public final class EtfCheckSupport {
         quarterGroup.size());
   }
 
-  private static boolean behindLately(PeriodReturn quarter, List<BigDecimal> group) {
+  /** 최근 3 개월의 시장 · 같은 종류. 종류의 한가운데면 어느 쪽도 아니므로 {@code MIXED} 다. */
+  private static Verdict lately(PeriodReturn quarter, List<BigDecimal> group) {
     if (quarter == null || quarter.indexReturnPct() == null || group.size() < MIN_PEERS) {
-      return false;
+      return Verdict.UNKNOWN;
     }
     BigDecimal mine = quarter.returnPct();
+    int ahead = rank(mine, group) - 1;
     long behind = group.stream().filter(value -> value.compareTo(mine) < 0).count();
-    return mine.compareTo(quarter.indexReturnPct()) < 0 && rank(mine, group) - 1 > behind;
+    boolean beatsMarket = mine.compareTo(quarter.indexReturnPct()) >= 0;
+    if (beatsMarket && behind > ahead) {
+      return Verdict.AHEAD;
+    }
+    return !beatsMarket && ahead > behind ? Verdict.BEHIND : Verdict.MIXED;
   }
 
   /** 1 위부터. 값이 같으면 같은 순위다. */
