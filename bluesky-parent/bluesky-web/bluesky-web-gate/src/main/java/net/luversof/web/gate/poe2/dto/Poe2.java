@@ -966,7 +966,8 @@ public final class Poe2 {
       String skillKo,
       List<CommonGap> supports,
       List<CommonGap> uniques,
-      List<CommonGap> nodes) {}
+      List<CommonGap> nodes,
+      List<CommonGap> keeps) {}
 
   /** 전직 비교 한 줄(P5) — API Poe2SimService.AscCompare. */
   public record AscCompare(

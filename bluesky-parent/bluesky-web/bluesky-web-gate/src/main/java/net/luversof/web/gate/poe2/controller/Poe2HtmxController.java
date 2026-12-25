@@ -679,6 +679,7 @@ public class Poe2HtmxController {
           set == null ? engine.guideBuild(code.trim()) : engine.guideBuild(code.trim(), set);
       model.addAttribute("guide", guide);
       model.addAttribute("requestedSet", set);
+      model.addAttribute("weakestUsed", weakestUsed(guide, code.trim()));
       model.addAttribute("mainSet", guide.mainSet() != null ? guide.mainSet() : main);
     } catch (io.github.luversof.boot.exception.BlueskyException e) {
       if (e.getStatus() >= 500) {
@@ -688,6 +689,37 @@ public class Poe2HtmxController {
     }
     model.addAttribute("tradeLeague", tradeLeague()); // 가이드 제안 거래소 링크의 리그(10-08 C172)
     return "poe2/htmx/buildGuide";
+  }
+
+  /**
+   * 가이드가 바꾸라는 가장 약한 보조가 실은 실빌드 대부분이 쓰는 젬이면 "7/8", 아니면 null — PoB 기여가 1% 미만인데 다들 쓰면 PoB 가 효과를 못 재는
+   * 젬이다. 자동 다듬기(API Poe2RefineService C329)는 이런 젬을 빼지 않는데 가이드는 첫 줄로 권했다.
+   */
+  private String weakestUsed(Poe2.BuildGuide guide, String code) {
+    if (guide.gemWeakest() == null || guide.supports() == null) {
+      return null;
+    }
+    double contribution =
+        guide.supports().stream()
+            .filter(s -> guide.gemWeakest().equals(s.name()))
+            .mapToDouble(s -> (s.dps() == null ? 0 : s.dps()) + (s.ehp() == null ? 0 : s.ehp()))
+            .findFirst()
+            .orElse(0);
+    if (contribution >= 1) {
+      return null;
+    }
+    try {
+      Poe2.CommonGaps gaps = client.commonGaps(code);
+      return gaps == null || gaps.keeps() == null
+          ? null
+          : gaps.keeps().stream()
+              .filter(g -> guide.gemWeakest().equals(g.name()))
+              .map(g -> g.count() + "/" + gaps.n())
+              .findFirst()
+              .orElse(null);
+    } catch (RuntimeException e) {
+      return null; // 보조 정보라 실패해도 가이드는 그대로
+    }
   }
 
   /** 가이드 "닌자 공통 특성 중 이 빌드에 없는 것" 조각(10-14 C318) — 가이드 뒤 hx-trigger=load. 실패 · 집계 대상 아님이면 빈 조각. */

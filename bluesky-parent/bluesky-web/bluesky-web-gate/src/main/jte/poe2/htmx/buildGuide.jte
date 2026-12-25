@@ -8,6 +8,7 @@
 <%-- 무기 세트별 가이드(10-01) — 주 세트(DPS 큰 쪽). 다른 세트로 바꿔 볼 때도 표시를 유지하려고 게이트가 넘긴다. --%>
 @param Integer mainSet = null
 @param Integer requestedSet = null
+@param String weakestUsed = null
 <%-- 거래소 주소 경로의 리그(10-08 C172) --%>
 @param String tradeLeague = null
 
@@ -66,7 +67,7 @@
 				<span class="text-base-content/60">${korean ? "— 세트마다 패시브·무기가 달라 그 세트를 켠 채 계산했습니다" : "— computed with that set active (passives and weapons differ per set)"}</span>
 			</div>
 			@if(requestedSet != null && !requestedSet.equals(guide.weaponSet()))
-				<div class="text-xs text-warning" data-guide-set-unusable>${korean ? "세트 " + requestedSet + " 무기로는 주 스킬을 쓸 수 없어 세트 " + guide.weaponSet() + "(으)로 계산했습니다." : "The main skill can't be used with set " + requestedSet + ", so set " + guide.weaponSet() + " was used."}</div>
+				<div class="text-xs text-warning" data-guide-set-unusable>${korean ? "세트 " + requestedSet + " 무기로는 주 스킬을 쓸 수 없어 세트 " + guide.weaponSet() + "로 계산했습니다." : "The main skill can't be used with set " + requestedSet + ", so set " + guide.weaponSet() + " was used."}</div>
 			@endif
 		@endif
 		<%-- 증감의 기준 — DPS 는 PoB 주 스킬 하나의 값이다. 주 스킬이 보조용(의식·오라 등)이면 DPS 추천이 그 스킬 기준이 되므로 밝힌다(09-30 실빌드 리치: 78 DPS) --%>
@@ -94,7 +95,7 @@
 					if (seenPick.add(s.slot() + "|" + s.item())) picks.add(new Pick("item", Poe2View.slotName(s.slot()) + " ← " + (korean && s.itemKo() != null ? s.itemKo() : s.item()), s.dps(), s.ehp(), null));
 				}
 			}
-			if (guide.gemWeakest() != null && guide.gemSwaps() != null) {
+			if (guide.gemWeakest() != null && guide.gemSwaps() != null && weakestUsed == null) {
 				String from = korean && guide.gemWeakestKo() != null ? guide.gemWeakestKo() : guide.gemWeakest();
 				// 같은 자리(가장 약한 보조)를 바꾸는 대안들이라 가장 좋은 하나만 — 나머지는 아래 보조 젬 표에
 				Poe2.GuideSupport bestGem = guide.gemSwaps().stream().max(java.util.Comparator.comparingDouble(g -> (g.dps() == null ? 0 : g.dps()) + (g.ehp() == null ? 0 : g.ehp()))).orElse(null);
@@ -234,6 +235,9 @@
 					${korean ? "보조 젬 교체: 「" + (guide.gemWeakestKo() != null ? guide.gemWeakestKo() : guide.gemWeakest()) + "」 자리에 끼우면" : "Support swap: replacing " + guide.gemWeakest()}
 					<span class="font-normal text-base-content/60">${korean ? "(기여가 가장 작은 보조 · 이 스킬에 적용되는 보조 " + guide.gemTried() + "가지 중 · 같은 계열은 가장 좋은 하나만)" : "(weakest support · " + guide.gemTried() + " compatible supports tried)"}</span>
 				</div>
+				@if(weakestUsed != null)
+					<div class="text-xs text-warning mb-1" data-guide-weakest-kept>${korean ? "닌자 실빌드 " + weakestUsed + "명이 쓰는 보조인데 PoB 기여는 0 에 가깝습니다 — PoB 가 효과를 못 재는 젬일 수 있어 \"먼저 바꿀 것\"에는 넣지 않았습니다." : weakestUsed + " ninja builds use this support although PoB shows almost no gain — PoB may not model it, so it is left out of the top list."}</div>
+				@endif
 				@if(guide.gemSwaps().isEmpty())
 					<div class="text-xs text-base-content/60">${korean ? "오르는 교체가 없습니다." : "No improving swap."}</div>
 				@else

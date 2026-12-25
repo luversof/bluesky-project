@@ -36,7 +36,9 @@ public class Poe2CommonGapsService {
       String skillKo,
       List<Gap> supports,
       List<Gap> uniques,
-      List<Gap> nodes) {}
+      List<Gap> nodes,
+      // 이 빌드가 이미 쓰는 보조 젬 가운데 실빌드 4분의 3 이상이 쓰는 것 — PoB 기여가 0 이어도 빼라고 하지 않는다(자동 다듬기 C329 와 같은 몫)
+      List<Gap> keeps) {}
 
   private static final Pattern BUILD = Pattern.compile("<Build\\b[^>]*>");
   private static final Pattern ATTR_ASC = Pattern.compile("\\bascendClassName=\"([^\"]*)\"");
@@ -102,18 +104,22 @@ public class Poe2CommonGapsService {
     String skillKo = data.nameKo(skill);
     Poe2NinjaService.Consensus c = skill == null ? null : ninja.consensus(asc, skill);
     if (c == null || c.n() < 2) {
-      return new CommonGaps(0, asc, ascKo, skill, skillKo, List.of(), List.of(), List.of());
+      return new CommonGaps(
+          0, asc, ascKo, skill, skillKo, List.of(), List.of(), List.of(), List.of());
     }
     List<Gap> supports = new ArrayList<>();
+    List<Gap> keeps = new ArrayList<>();
     for (Map.Entry<String, Integer> e : c.supports().entrySet()) {
-      if (e.getValue() >= c.n() * Poe2RefineService.COMMON_SHARE
-          && !xml.contains("nameSpec=\"" + e.getKey() + "\"")) {
-        supports.add(
-            new Gap(
-                e.getKey(),
-                data.gemByName(e.getKey()).map(Poe2.Gem::nameKo).orElse(null),
-                null,
-                e.getValue()));
+      boolean has = xml.contains("nameSpec=\"" + e.getKey() + "\"");
+      double share = has ? Poe2RefineService.COMMON_NODE_SHARE : Poe2RefineService.COMMON_SHARE;
+      if (e.getValue() >= c.n() * share) {
+        (has ? keeps : supports)
+            .add(
+                new Gap(
+                    e.getKey(),
+                    data.gemByName(e.getKey()).map(Poe2.Gem::nameKo).orElse(null),
+                    null,
+                    e.getValue()));
       }
     }
     List<Gap> uniques = new ArrayList<>();
@@ -158,6 +164,6 @@ public class Poe2CommonGapsService {
     }
     supports.sort((x, y) -> Integer.compare(y.count(), x.count()));
     uniques.sort((x, y) -> Integer.compare(y.count(), x.count()));
-    return new CommonGaps(c.n(), asc, ascKo, skill, skillKo, supports, uniques, nodes);
+    return new CommonGaps(c.n(), asc, ascKo, skill, skillKo, supports, uniques, nodes, keeps);
   }
 }

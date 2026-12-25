@@ -82,6 +82,10 @@
 				</tbody>
 			</table>
 		</div>
+		!{ Double spiritLeft = recalc.rows().stream().filter(x -> "SpiritUnreserved".equals(x.key())).map(Poe2.BuildRecalcRow::computed).filter(java.util.Objects::nonNull).findFirst().orElse(null); }
+		@if(spiritLeft != null && spiritLeft < 0)
+			<div class="text-xs text-base-content/70" data-recalc-spirit-over>${korean ? "정신력이 " + String.format("%,.0f", -spiritLeft) + " 모자랍니다 — 빌드에 켜 둔 유지 스킬을 인게임에선 동시에 다 켤 수 없어 위 값이 실제보다 높을 수 있습니다." : "Spirit is short by " + String.format("%,.0f", -spiritLeft) + " — not all enabled persistent skills can run together in game, so the values above may be too high."}</div>
+		@endif
 		@if(split)
 			<div class="text-xs text-base-content/60" data-recalc-split-note>${korean ? "무기 세트마다 패시브·무기가 달라 세트 1·2 를 따로 계산했습니다(PoB 는 켜진 세트 하나로만 계산). 주 세트 = DPS 가 큰 쪽." : "Passives and weapons differ per weapon set, so sets 1 and 2 are computed separately (PoB computes only the active set). Main set = higher DPS."}</div>
 		@endif
