@@ -12,6 +12,7 @@ import org.springframework.web.client.RestClientException;
 import io.github.luversof.boot.exception.BlueskyException;
 import net.luversof.web.gate.poe.config.PoeIconVersion;
 import net.luversof.web.gate.poe.dto.PoeBaseItem;
+import net.luversof.web.gate.poe.dto.PoeBuild;
 import net.luversof.web.gate.poe.dto.PoeGem;
 import net.luversof.web.gate.poe.dto.PoeJobStatus;
 import net.luversof.web.gate.poe.dto.PoeUniqueItem;
@@ -900,6 +901,12 @@ public class PoeHtmxController {
     try {
       model.addAttribute("engineResult", poeBuildClient.recalculate(code, blankToNull(mercCode)));
       model.addAttribute("withMerc", blankToNull(mercCode) != null);
+      model.addAttribute(
+          "savedStats",
+          poeBuildClient.importBuild(code).stats().stream()
+              .collect(
+                  java.util.stream.Collectors.toMap(
+                      PoeBuild.PlayerStat::key, PoeBuild.PlayerStat::value, (a, b) -> a)));
     } catch (RuntimeException e) {
       log.warn("PoB 재계산 실패(코드 {}자): {}", code.length(), e.toString());
       model.addAttribute("engineError", true);

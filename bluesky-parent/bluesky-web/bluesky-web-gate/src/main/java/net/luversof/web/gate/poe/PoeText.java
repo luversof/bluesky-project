@@ -45,6 +45,51 @@ public final class PoeText {
         : String.format("%.2f", value);
   }
 
+  /** 0 이면 뜻이 없어 칸을 빼는 능력치 — 공격 수치(지속 피해 빌드) · 저항 부족/초과 · 빌드에 없는 방어층. 저항 · 생명력 · 방어도 0 은 정보라 남긴다. */
+  private static final java.util.Set<String> HIDE_ZERO =
+      java.util.Set.of(
+          "totaldps",
+          "fulldps",
+          "averagedamage",
+          "speed",
+          "energyshield",
+          "mana",
+          "critchance",
+          "ward",
+          "lootrarity",
+          "spelldodgechance",
+          "lifeleechgainrate",
+          "lifeleechgainperhit");
+
+  /** 이 칸을 빼도 되는가 — 값이 0 이고 0 이 뜻 없는 능력치. */
+  public static boolean isEmptyStat(String key, String value) {
+    Double number = number(value);
+    String k = key.toLowerCase(java.util.Locale.ROOT);
+    return number != null
+        && number == 0
+        && (HIDE_ZERO.contains(k) || k.startsWith("missing") || k.endsWith("overcap"));
+  }
+
+  /** 저장값이 다시 계산한 값과 1% 넘게(백분율은 1%p 넘게) 다르면 저장값의 화면 표기, 같으면 null. */
+  public static String savedIfDifferent(String key, String saved, String computed) {
+    Double a = number(saved);
+    Double b = number(computed);
+    if (a == null || b == null) {
+      return null;
+    }
+    boolean point = saved.endsWith("%") || computed.endsWith("%");
+    double limit = point ? 1 : Math.max(Math.abs(a), Math.abs(b)) / 100;
+    return Math.abs(a - b) > limit ? stat(key, saved) : null;
+  }
+
+  private static Double number(String value) {
+    try {
+      return value == null ? null : Double.valueOf(value.replaceAll("[,%x+]", ""));
+    } catch (NumberFormatException e) {
+      return null;
+    }
+  }
+
   private static boolean isPercent(String key) {
     return key.contains("suppression")
         || key.contains("block")

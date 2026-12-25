@@ -40,7 +40,7 @@
 					<%-- PoE2 요약과 같은 머리(10-12 C276) — 이 수치는 PoB 가 코드에 저장한 값이다(엔진 재계산과 다를 수 있다) --%>
 					<h3 class="text-sm font-semibold">${MessageUtil.getMessage("poe.build.stats.saved")}</h3>
 					<div class="grid grid-cols-[repeat(auto-fit,minmax(min(8rem,100%),1fr))] sm:grid-cols-4 lg:grid-cols-7 gap-2">
-						@for(PoeBuild.PlayerStat stat : build.stats())
+						@for(PoeBuild.PlayerStat stat : build.stats().stream().filter(x -> !net.luversof.web.gate.poe.PoeText.isEmptyStat(x.key(), x.value())).toList())
 							<div class="rounded-box bg-base-200/60 px-3 py-2">
 								<div class="text-2xs font-semibold text-base-content/60">${MessageUtil.getMessage("poe.build.stat." + stat.key())}</div>
 								<div class="text-sm font-semibold font-mono">${net.luversof.web.gate.poe.PoeText.stat(stat.key(), stat.value())}</div>

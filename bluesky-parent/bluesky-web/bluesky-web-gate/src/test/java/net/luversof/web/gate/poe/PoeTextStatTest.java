@@ -18,6 +18,24 @@ class PoeTextStatTest {
   }
 
   @Test
+  void zeroIsHiddenOnlyWhereItMeansNothing() {
+    assertThat(PoeText.isEmptyStat("missingfireresist", "0")).isTrue();
+    assertThat(PoeText.isEmptyStat("totaldps", "0")).isTrue();
+    assertThat(PoeText.isEmptyStat("fireresist", "0")).isFalse();
+    assertThat(PoeText.isEmptyStat("fireresistovercap", "37")).isFalse();
+    assertThat(PoeText.isEmptyStat("critmultiplier", "x3.7")).isFalse();
+  }
+
+  @Test
+  void savedValueShowsOnlyWhenItDiffers() {
+    assertThat(PoeText.savedIfDifferent("life", "4,000", "4,010")).isNull();
+    assertThat(PoeText.savedIfDifferent("life", "4,000", "5,000")).isEqualTo("4,000");
+    assertThat(PoeText.savedIfDifferent("fireresist", "75%", "60")).isEqualTo("75%");
+    assertThat(PoeText.savedIfDifferent("fireresist", "75%", "75.4")).isNull();
+    assertThat(PoeText.savedIfDifferent("speed", null, "2.7")).isNull();
+  }
+
+  @Test
   void textValuesKeepWhatTheApiFormatted() {
     assertThat(PoeText.stat("chaosresist", "-25")).isEqualTo("-25%");
     assertThat(PoeText.stat("chaosresist", "75%")).isEqualTo("75%");

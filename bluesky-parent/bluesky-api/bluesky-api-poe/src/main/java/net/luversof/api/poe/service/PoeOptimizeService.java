@@ -10805,8 +10805,11 @@ public class PoeOptimizeService {
                   + result.finalValue()
                   + ")");
         }
-        Files.createDirectories(resultFile.getParent());
-        Files.writeString(resultFile, resultJson, StandardCharsets.UTF_8);
+        // 점검 실행(saveHistory=false)은 파일을 남기지 않는다 — 재시작 뒤 화면에 사용자의 마지막 결과가 다시 뜨게
+        if (saveHistoryForRun) {
+          Files.createDirectories(resultFile.getParent());
+          Files.writeString(resultFile, resultJson, StandardCharsets.UTF_8);
+        }
         this.lastResult = result;
         // 사용자 실행이면 최근 결과 이력에도 남긴다(QA 배터리는 saveHistoryForRun=false 로 제외)
         if (saveHistoryForRun && !thoroughRun) {
