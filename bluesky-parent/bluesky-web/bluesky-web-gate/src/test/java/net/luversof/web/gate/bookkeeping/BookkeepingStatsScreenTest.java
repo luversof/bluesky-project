@@ -106,6 +106,20 @@ class BookkeepingStatsScreenTest {
                 Map.of("now", new BigDecimal("3000"), "currency", "KRW", "fresh", fresh));
     assertThat(cell.apply(true)).containsSubsequence("text-error", "신규", "+3,000");
     assertThat(cell.apply(false)).contains(">-</td>");
+    // +41185.0% 는 읽히지 않는다: 열 배 넘게 늘면 배수로
+    java.util.function.Function<String, String> grown =
+        now ->
+            BookkeepingScreenTest.render(
+                "bookkeeping/fragments/changeCell.jte",
+                Map.of(
+                    "now",
+                    new BigDecimal(now),
+                    "before",
+                    new BigDecimal("100"),
+                    "currency",
+                    "KRW"));
+    assertThat(grown.apply("41285")).contains("413배", "+41,185").doesNotContain("%");
+    assertThat(grown.apply("1099")).contains("+999.0%");
   }
 
   /** 평균은 다 찬 칸만 센다: 내역이 시작되기 전의 빈 달과 채우는 중인 달은 뺀다. */
