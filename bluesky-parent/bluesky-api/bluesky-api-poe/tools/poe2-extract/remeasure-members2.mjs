@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { remeasure } from "../poe-extract/start-builds.mjs";
-import { MEMBERS_PATH } from "./archetype-consensus2.mjs";
+import { MEMBERS_PATH, consensusStale, writeConsensus } from "./archetype-consensus2.mjs";
 import { engineVersion, measure, viable } from "./engine-measure2.mjs";
 
 const DIR = path.dirname(MEMBERS_PATH);
@@ -14,6 +14,9 @@ if (!fs.existsSync(MEMBERS_PATH) || !fs.existsSync(startsPath)) process.exit(0);
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 /** 쓰는 도중에 끊겨도 옛 파일이 남게 — 실빌드는 다시 받을 수 없다. */
 const write = (file, text) => { fs.writeFileSync(`${file}.tmp`, text); fs.renameSync(`${file}.tmp`, file); };
+
+// 트리 판이 바뀌면 옛 길로 만든 공통 트리는 대부분 끊긴다 — 엔진이 필요 없어 먼저 한다
+if (consensusStale()) console.log(`[remeasure2] 공통 특성을 다시 만들었다: 아키타입 ${writeConsensus()}개`);
 
 const members = read(MEMBERS_PATH), starts = read(startsPath);
 const { archetypes } = read(path.join(DIR, "ninja-archetypes2.json"));
