@@ -30,6 +30,10 @@
 		<div class="flex flex-wrap items-center gap-3">
 			<h2 class="text-lg font-semibold">${className != null ? className : "?"}@if(asc != null) · ${asc}@endif</h2>
 			@if(build.level() != null)<span class="badge badge-primary badge-outline">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.build.summary.level"), build.level())}</span>@endif
+			<%-- 트리 판 · 포인트 · 트리 보기 = PoE1 과 같은 자리. 옛 판이면 지금 게임의 트리와 길이 다르다 --%>
+			@if(build.treeVersion() != null && !build.treeVersion().isBlank())<span class="badge badge-ghost">${MessageUtil.getMessage("poe.build.summary.tree")} ${build.treeVersion().replace('_', '.')}</span>@endif
+			@if(tree != null)<span class="badge badge-ghost">${java.text.MessageFormat.format(MessageUtil.getMessage("poe2.build.points"), tree.allocated(), tree.ascendancyPoints())}</span>@endif
+			@if(build.treeLink() != null)<a class="link link-primary text-sm ml-auto" href="${build.treeLink()}">${MessageUtil.getMessage("poe.build.summary.tree.view")}</a>@endif
 		</div>
 
 		<%-- 스탯 (PoB 가 저장한 값) --%>
