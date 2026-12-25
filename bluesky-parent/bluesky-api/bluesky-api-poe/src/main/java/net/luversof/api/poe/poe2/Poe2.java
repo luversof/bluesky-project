@@ -346,10 +346,14 @@ public final class Poe2 {
 
   /**
    * hiddenItems = PoB 숨김 베이스(고유 전용 · 내부, 10-08 C176) — 목록 · 검색엔 안 나오고 이름 정확 조회만(고유 툴팁의 베이스 수치). 옛
-   * 데이터면 null.
+   * 데이터면 null. renamed = 패치로 이름만 바뀐 베이스(옛 이름 → 지금 이름), 옛 데이터면 null.
    */
   public record BaseItemData(
-      String patch, List<ItemClass> classes, List<BaseItem> items, List<BaseItem> hiddenItems) {}
+      String patch,
+      List<ItemClass> classes,
+      List<BaseItem> items,
+      List<BaseItem> hiddenItems,
+      Map<String, String> renamed) {}
 
   // ─────────────────────────── 옵션 ───────────────────────────
 

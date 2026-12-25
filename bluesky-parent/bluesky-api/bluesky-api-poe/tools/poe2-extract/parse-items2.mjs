@@ -1,7 +1,7 @@
 // PoE2 일반(베이스) 아이템 → ~/.poe-gamedata/poe2/base-items.json
 // 목록은 PoB-PoE2 Data/Bases/*.lua 에서 `hidden = true` 가 아닌 것(미출시·내부 베이스 제외), 수치·한국어·아이콘 경로는 게임 테이블에서 붙인다.
 import { CSD_CHAINS, createDescriber, createKeywordIndex, createTranslator, loadKeywords, makeSlugger, pobFile, pobItemTypes, stripMarkup } from "./common2.mjs";
-import { DATA_DIR, FILES_DIR, loadConfig, loadTable, writeJson } from "./paths.mjs";
+import { DATA_DIR, FILES_DIR, WORK_DIR, loadConfig, loadTable, writeJson } from "./paths.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -333,6 +333,13 @@ for (const file of FILES) {
 }
 items.sort((a, b) => a.itemClass.localeCompare(b.itemClass) || a.reqLevel - b.reqLevel || a.name.localeCompare(b.name));
 hiddenItems.sort((a, b) => a.name.localeCompare(b.name));
-const file = writeJson("base-items.json", { patch: loadConfig().patch, classes: [...classUse.values()], items, hiddenItems });
+// 패치로 이름만 바뀐 베이스 {옛 이름: 지금 이름} — 옛 빌드 코드의 베이스를 찾는다. 줄이 주석인 것은 옛 이름을 다른 베이스가 쓰는 경우라 뺀다
+const renamedFile = path.join(WORK_DIR, "pob2-src", "src", "Data", "RenamedBases_1_0.lua");
+const renamed = Object.fromEntries(
+	fs.existsSync(renamedFile)
+		? [...fs.readFileSync(renamedFile, "utf8").matchAll(/^\s*\["([^"]+)"\] = "([^"]+)"/gm)].map((m) => [m[1], m[2]])
+		: [],
+);
+const file = writeJson("base-items.json", { patch: loadConfig().patch, classes: [...classUse.values()], items, hiddenItems, renamed });
 const cats = items.reduce((m, x) => ((m[x.category] = (m[x.category] || 0) + 1), m), {});
 console.log(`[poe2 bases] ${items.length}개(숨김 ${hidden} 제외 — 그중 게임 테이블에 있는 ${hiddenItems.length}개는 hiddenItems 로) → ${file}`, cats);

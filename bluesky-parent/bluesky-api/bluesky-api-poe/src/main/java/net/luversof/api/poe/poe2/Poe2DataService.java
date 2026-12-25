@@ -42,7 +42,8 @@ public class Poe2DataService {
       JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
 
   private volatile Poe2.GemData gems = new Poe2.GemData("", List.of());
-  private volatile Poe2.BaseItemData bases = new Poe2.BaseItemData("", List.of(), List.of(), null);
+  private volatile Poe2.BaseItemData bases =
+      new Poe2.BaseItemData("", List.of(), List.of(), null, null);
   private volatile Poe2.ModData mods = new Poe2.ModData("", List.of(), Map.of(), List.of());
   private volatile Poe2.AugmentData augments = new Poe2.AugmentData("", List.of());
   private volatile Poe2.UniqueData uniques = new Poe2.UniqueData("", List.of());
@@ -201,7 +202,7 @@ public class Poe2DataService {
         read(
             "base-items.json",
             Poe2.BaseItemData.class,
-            new Poe2.BaseItemData("", List.of(), List.of(), null));
+            new Poe2.BaseItemData("", List.of(), List.of(), null, null));
     mods =
         read("mods.json", Poe2.ModData.class, new Poe2.ModData("", List.of(), Map.of(), List.of()));
     augments = read("augments.json", Poe2.AugmentData.class, new Poe2.AugmentData("", List.of()));
@@ -450,7 +451,12 @@ public class Poe2DataService {
     }
     Optional<Poe2.BaseItem> found =
         bases.items().stream().filter(b -> b.name().equalsIgnoreCase(name)).findFirst();
-    return found.isPresent() ? found : hiddenExact(name);
+    if (found.isEmpty()) {
+      found = hiddenExact(name);
+    }
+    // 옛 빌드 코드의 베이스(Armoured Cap → Plumed Cap) — 새 이름은 옛 이름이 아니라 한 번만 돈다
+    String now = found.isPresent() || bases.renamed() == null ? null : bases.renamed().get(name);
+    return now == null ? found : baseExact(now);
   }
 
   /** 거래소가 이 베이스 이름(한국어)을 아는가(10-08 C174) — 사전에 이름 목록이 없으면 null. */
