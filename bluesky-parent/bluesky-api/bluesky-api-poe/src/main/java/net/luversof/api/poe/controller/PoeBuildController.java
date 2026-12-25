@@ -27,15 +27,19 @@ public class PoeBuildController {
   private final PoeOptimizeService poeOptimizeService;
   private final net.luversof.api.poe.service.PoeMercenaryService poeMercenaryService;
 
+  private final net.luversof.api.poe.service.PoeGemDataService poeGemDataService;
+
   public PoeBuildController(
       PoePobImportService poePobImportService,
       PoePobEngineService poePobEngineService,
       PoeOptimizeService poeOptimizeService,
-      net.luversof.api.poe.service.PoeMercenaryService poeMercenaryService) {
+      net.luversof.api.poe.service.PoeMercenaryService poeMercenaryService,
+      net.luversof.api.poe.service.PoeGemDataService poeGemDataService) {
     this.poePobImportService = poePobImportService;
     this.poePobEngineService = poePobEngineService;
     this.poeOptimizeService = poeOptimizeService;
     this.poeMercenaryService = poeMercenaryService;
+    this.poeGemDataService = poeGemDataService;
   }
 
   /**
@@ -186,7 +190,13 @@ public class PoeBuildController {
                     net.luversof.api.poe.service.PoeMercenaryService.hasBestowedKnighthood(
                         buildXml)));
       }
-      return poePobEngineService.recalculate(buildXml);
+      return poePobEngineService
+          .recalculate(buildXml)
+          .withNames(name ->
+              poeGemDataService
+                  .findByPobName(name)
+                  .map(net.luversof.api.poe.service.PoeGem::nameKo)
+                  .orElse(null));
     } catch (IllegalArgumentException | IllegalStateException e) {
       throw new ResponseStatusException(
           org.springframework.http.HttpStatus.BAD_REQUEST, e.getMessage());

@@ -854,11 +854,8 @@ public final class Poe2 {
       // 빌드에 찍혔지만 엔진이 모르는 노드 — 그 효과는 위 수치에 없다(10-29 R4). 없으면 빈 목록
       List<BuildNode> engineMissingNodes,
       // 위 두 경고가 가리키는 이름(화면 언어로 고르게 영문 · 한글). 옛 API 응답이면 null
-      List<Named> unappliedSupportNames,
-      List<Named> costWarningSkills) {}
-
-  /** 영문 이름과 한글 이름(없으면 null). */
-  public record Named(String name, String nameKo) {}
+      List<net.luversof.api.poe.service.Named> unappliedSupportNames,
+      List<net.luversof.api.poe.service.Named> costWarningSkills) {}
 
   public record BuildSkill(String slot, Boolean enabled, Boolean main, List<BuildGem> gems) {}
 

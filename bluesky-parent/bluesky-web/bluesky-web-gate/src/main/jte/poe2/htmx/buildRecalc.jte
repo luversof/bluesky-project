@@ -11,9 +11,6 @@
 	boolean korean = PoeText.isKorean();
 	// 무기 세트를 나눠 쓰는 빌드(10-01) — 세트 1·2 를 따로 계산해 열을 둘 더 보인다. 저장값·차이는 저장 당시 켜진 세트 기준.
 	boolean split = recalc != null && recalc.savedSet() != null;
-	// 경고 뒤에 붙는 이름 — ": 가, 나"(옛 API 응답이면 빈 글)
-	java.util.function.Function<java.util.List<Poe2.Named>, String> names = l -> l == null || l.isEmpty() ? ""
-		: ": " + l.stream().map(n -> PoeText.name(n.nameKo(), n.name())).collect(java.util.stream.Collectors.joining(", "));
 }
 <section class="space-y-1.5 max-w-3xl" data-poe2-recalc>
 	<h3 class="text-sm font-semibold">${MessageUtil.getMessage("poe.build.engine.title")}</h3>
@@ -27,14 +24,7 @@
 		@if(recalc.engineMissingNodes() != null && !recalc.engineMissingNodes().isEmpty())
 			@template._components.alert(tone = "warning", cssClass = "py-2 text-sm", content = @`${korean ? "계산 엔진(PoB)이 아직 모르는 패시브 " + recalc.engineMissingNodes().size() + "개 — 아래 수치에 효과가 빠져 있습니다: " : recalc.engineMissingNodes().size() + " passive(s) are not known to the calculation engine (PoB) yet — their effect is missing from the numbers below: "}${String.join(", ", recalc.engineMissingNodes().stream().map(n -> korean && n.nameKo() != null && !n.nameKo().isBlank() ? n.nameKo() : n.name()).toList())}`)
 		@endif
-		@if(recalc.unappliedSupports() != null && recalc.unappliedSupports() > 0)
-			@template._components.alert(message = korean ? "주 스킬 묶음에서 적용되지 않는 보조 젬 " + recalc.unappliedSupports() + "개" + names.apply(recalc.unappliedSupportNames()) + " — 인게임에선 효과가 없습니다(PoB 는 계산만 건너뜁니다)." : recalc.unappliedSupports() + " support gem(s) in the main skill group do not apply in game" + names.apply(recalc.unappliedSupportNames()), tone = "warning", cssClass = "py-2 text-sm")
-		@endif
-		@if(Boolean.TRUE.equals(recalc.mainSkillCostWarning()))
-			@template._components.alert(message = korean ? "주 스킬 비용을 치를 자원이 모자랍니다 — 인게임에선 쓸 수 없습니다." : "Not enough resource to pay the main skill's cost — it cannot be used in game.", tone = "warning", cssClass = "py-2 text-sm")
-		@elseif(recalc.costWarnings() != null && recalc.costWarnings() > 0)
-			<div class="text-sm text-warning">${korean ? "자원이 모자라 비용을 치르지 못하는 스킬" + names.apply(recalc.costWarningSkills()) : "Skills that cannot pay their cost" + names.apply(recalc.costWarningSkills())}</div>
-		@endif
+		@template.poe.htmx.engineWarnings(mainSkillCost = Boolean.TRUE.equals(recalc.mainSkillCostWarning()), unappliedSupports = recalc.unappliedSupportNames(), costSkills = recalc.costWarningSkills())
 		<div class="overflow-x-auto">
 			<table class="table table-xs w-auto">
 				<thead>

@@ -1176,10 +1176,10 @@ public class Poe2BuildService {
   }
 
   /** 엔진이 준 젬 · 스킬 영문 이름에 한글을 붙인다 — 보조 젬은 데이터에 " Support" 가 붙은 것이 있다. */
-  private List<Poe2.Named> named(List<String> names) {
+  private List<net.luversof.api.poe.service.Named> named(List<String> names) {
     return names.stream()
         .map(n ->
-            new Poe2.Named(
+            new net.luversof.api.poe.service.Named(
                 n,
                 data.gemByName(n)
                     .or(() -> data.gemByName(n + " Support"))

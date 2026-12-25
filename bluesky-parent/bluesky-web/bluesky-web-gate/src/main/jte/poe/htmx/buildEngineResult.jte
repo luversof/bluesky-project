@@ -19,6 +19,7 @@
 				<span class="badge badge-outline badge-sm">${MessageUtil.getMessage("poe.build.engine.withmerc")}</span>
 			@endif
 		</div>
+		@template.poe.htmx.engineWarnings(mainSkillCost = engineResult.mainSkillCostWarning(), unappliedSupports = engineResult.unappliedSupportNames(), costSkills = engineResult.costWarningSkills())
 		<div class="grid grid-cols-[repeat(auto-fit,minmax(min(8rem,100%),1fr))] sm:grid-cols-4 lg:grid-cols-7 gap-2">
 			@for(PoeBuild.PlayerStat stat : engineResult.stats().stream().filter(x -> !net.luversof.web.gate.poe.PoeText.isEmptyStat(x.key(), x.value()) || net.luversof.web.gate.poe.PoeText.savedIfDifferent(x.key(), savedStats.get(x.key()), x.value()) != null).toList())
 				<div class="rounded-box bg-base-100 px-3 py-2">

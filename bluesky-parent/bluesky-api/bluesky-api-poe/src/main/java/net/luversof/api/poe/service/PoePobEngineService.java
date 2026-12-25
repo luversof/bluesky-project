@@ -99,7 +99,27 @@ public class PoePobEngineService {
       List<PoeBuild.PlayerStat> stats,
       long durationMs,
       /** 첫 부분이 피해를 안 줘 대신 잰 부분의 영문 이름({@code bestPart} 빌드만, 없으면 null). */
-      String part) {}
+      String part,
+      /** PoB 가 수치엔 반영하지 않는 "인게임에선 안 되는" 상태 — 주 스킬이 비용을 못 치르는가. */
+      boolean mainSkillCostWarning,
+      /** 주 스킬 묶음에서 적용되지 않는 보조 젬. */
+      List<Named> unappliedSupportNames,
+      /** 자원이 모자라 비용을 못 치르는 스킬. */
+      List<Named> costWarningSkills) {
+
+    /** 한글 이름을 붙인 결과 — 엔진은 영문 이름만 안다. */
+    public EngineResult withNames(java.util.function.UnaryOperator<String> koOf) {
+      java.util.function.UnaryOperator<List<Named>> named =
+          l -> l.stream().map(n -> new Named(n.name(), koOf.apply(n.name()))).toList();
+      return new EngineResult(
+          stats,
+          durationMs,
+          part,
+          mainSkillCostWarning,
+          named.apply(unappliedSupportNames),
+          named.apply(costWarningSkills));
+    }
+  }
 
   private final Path sourceDir;
   private final Path masterSourceDir;
@@ -296,6 +316,16 @@ public class PoePobEngineService {
     return new TemplateResult(parseValues(json), partOf(json));
   }
 
+  private static List<Named> namesOf(String json, String key) {
+    return JsonMapper.builder()
+        .build()
+        .readTree(json)
+        .path(key)
+        .valueStream()
+        .map(n -> new Named(n.asString(), null))
+        .toList();
+  }
+
   private static String partOf(String json) {
     return JsonMapper.builder().build().readTree(json).path("Part").asString(null);
   }
@@ -322,8 +352,14 @@ public class PoePobEngineService {
   private EngineResult run(String buildXml) {
     long startedAt = System.currentTimeMillis();
     String json = runOnce(runnerScript, buildXml);
+    Map<String, Double> values = parseValues(json);
     return new EngineResult(
-        toStats(parseValues(json)), System.currentTimeMillis() - startedAt, partOf(json));
+        toStats(values),
+        System.currentTimeMillis() - startedAt,
+        partOf(json),
+        values.getOrDefault("MainSkillCostWarning", 0d) > 0,
+        namesOf(json, "UnappliedSupports"),
+        namesOf(json, "CostWarningSkills"));
   }
 
   /** 워커 풀 우선(빠름), 없으면 프로세스-per-eval 폴백. 워커 장애 시 한 번 재시도. */
