@@ -38,10 +38,15 @@ local ok, err = pcall(function()
 			return false
 		end
 	end
-	-- PoB 화면은 계산 전에 늘 캐시를 비운다(Build:OnFrame) — 안 비우면 발동 스킬이 바꾸기 전 발동 속도를 그대로 써 되돌려도 값이 안 돌아온다
+	-- 다시 계산 — BuildOutput 대신 주 스킬만 잰다. BuildOutput 은 ① 캐시를 안 비워 발동 스킬이 바꾸기 전 발동 속도를 그대로 쓰고(되돌려도 값이 안
+	-- 돌아온다) ② 비우면 비용 경고용으로 모든 스킬을 하나씩 다시 재 몇 배 느리고 ③ 끼운 호신부를 스스로 뺀다. CALCULATOR 는 셋 다 없다
 	local function rebuild()
 		wipeGlobalCache()
-		build.calcsTab:BuildOutput()
+		for _, node in pairs(build.spec.nodes) do node.finalModList = node.modList end
+		local tab = build.calcsTab
+		tab.calcs.initEnv(build, "MAIN") -- 장비가 주는 스킬 묶음은 이 방식에서만 붙고 떨어진다
+		tab.mainEnv = tab.calcs.buildOutput(build, "CALCULATOR")
+		tab.mainOutput = tab.mainEnv.player.output
 	end
 	loadBuild()
 	local out = build.calcsTab.mainOutput
