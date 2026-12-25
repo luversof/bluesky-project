@@ -108,14 +108,7 @@ public class Poe2CraftController {
     }
     Poe2Craft.Options opts = craftClient.options();
     List<Poe2.ModPoolSummary> pools = opts.pools() == null ? List.of() : opts.pools();
-    String active =
-        pool != null && pools.stream().anyMatch(p -> p.key().equals(pool))
-            ? pool
-            : pools.stream()
-                .filter(p -> "Body Armour".equals(p.itemClass()))
-                .map(Poe2.ModPoolSummary::key)
-                .findFirst()
-                .orElse(pools.isEmpty() ? null : pools.get(0).key());
+    String active = net.luversof.web.gate.poe2.Poe2View.activePoolKey(pool, pools);
     model.addAttribute("pools", pools);
     model.addAttribute("activeKey", active);
     model.addAttribute("ilvl", clamp(ilvl));

@@ -218,4 +218,16 @@ public final class Poe2View {
       default -> t.equals(itemClass);
     };
   }
+
+  /** 요청한 옵션 풀, 없으면 베이스가 가장 많은 갑옷 풀(옵션 · 제작 화면 공용) — 첫 갑옷 풀은 베이스가 하나뿐인 "기타 베이스"다. */
+  public static String activePoolKey(String requested, List<Poe2.ModPoolSummary> pools) {
+    if (requested != null && pools.stream().anyMatch(p -> p.key().equals(requested))) {
+      return requested;
+    }
+    return pools.stream()
+        .filter(p -> "Body Armour".equals(p.itemClass()))
+        .max(java.util.Comparator.comparingInt(Poe2.ModPoolSummary::baseCount))
+        .map(Poe2.ModPoolSummary::key)
+        .orElse(pools.isEmpty() ? null : pools.get(0).key());
+  }
 }

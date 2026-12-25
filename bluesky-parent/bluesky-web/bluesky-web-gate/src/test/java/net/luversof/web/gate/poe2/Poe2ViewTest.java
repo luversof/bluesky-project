@@ -52,4 +52,19 @@ class Poe2ViewTest {
         .isEqualTo("Life 50  3.0s");
     assertThat(Poe2View.cardSummary(null)).isEmpty();
   }
+
+  @Test
+  void 풀을_안_고르면_베이스가_가장_많은_갑옷이다() {
+    java.util.List<Poe2.ModPoolSummary> pools =
+        java.util.List.of(
+            pool("a", "Ring", 90), pool("b", "Body Armour", 1), pool("c", "Body Armour", 40));
+    assertThat(Poe2View.activePoolKey(null, pools)).isEqualTo("c");
+    assertThat(Poe2View.activePoolKey("없는 풀", pools)).isEqualTo("c");
+    assertThat(Poe2View.activePoolKey("a", pools)).isEqualTo("a");
+    assertThat(Poe2View.activePoolKey(null, java.util.List.of())).isNull();
+  }
+
+  private static Poe2.ModPoolSummary pool(String key, String itemClass, int bases) {
+    return new Poe2.ModPoolSummary(key, itemClass, null, null, null, null, bases, 0, null);
+  }
 }

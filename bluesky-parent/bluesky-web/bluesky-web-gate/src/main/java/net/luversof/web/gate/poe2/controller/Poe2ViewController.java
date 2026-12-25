@@ -1,6 +1,5 @@
 package net.luversof.web.gate.poe2.controller;
 
-import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -240,16 +239,7 @@ public class Poe2ViewController {
       pools = List.of();
     }
     model.addAttribute("pools", pools);
-    String active =
-        key != null && pools.stream().anyMatch(p -> p.key().equals(key))
-            ? key
-            : pools.stream()
-                .filter(p -> "Body Armour".equals(p.itemClass()))
-                // 분류 칩과 같은 규칙 — 첫 풀은 베이스가 하나뿐인 "기타 베이스"다
-                .max(Comparator.comparingInt(Poe2.ModPoolSummary::baseCount))
-                .map(Poe2.ModPoolSummary::key)
-                .orElse(pools.isEmpty() ? null : pools.get(0).key());
-    model.addAttribute("activeKey", active);
+    model.addAttribute("activeKey", net.luversof.web.gate.poe2.Poe2View.activePoolKey(key, pools));
     return "poe2/mods";
   }
 
