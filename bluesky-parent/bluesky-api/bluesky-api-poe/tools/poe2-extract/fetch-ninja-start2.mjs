@@ -12,14 +12,12 @@ import { alignMainGroup, decodePob, encodePob } from "../poe-extract/ninja-norma
 import { BASE2, currentLeague2, httpGet } from "./ninja-protocol2.mjs";
 import { MEMBERS_PATH, writeConsensus } from "./archetype-consensus2.mjs";
 import { fillFromMembers, startOf } from "../poe-extract/start-builds.mjs";
+import { engineVersion, measure, viable } from "./engine-measure2.mjs";
 
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // 로컬 api 자가서명 인증서
-const API = process.env.POE_API_BASE ?? "https://localhost:40135"; // k8s pod 은 values.yaml 에서 지정
 const DIR = path.join(os.homedir(), ".poe-gamedata", "poe2", "ninja");
 const TOP_N = Number(process.argv[2] || 60); // 시뮬레이터 표의 "실빌드 출발" 칸이 비지 않게 — 레이트리밋으로 첫 수집은 ~20분, 이후엔 스냅샷이 바뀔 때만
 // 아키타입당 인원 — 10-14 5 → 8: 재던 사람 전원을 공통 특성(archetype-consensus2)에 쓰므로 한 명이라도 더(레이트리밋과의 타협)
 const PER = Number(process.argv[3] || 8);
-const MIN_VIABLE_EHP = 3000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const arch = JSON.parse(fs.readFileSync(path.join(DIR, "ninja-archetypes2.json"), "utf8"));
@@ -59,21 +57,6 @@ async function character(b) {
 		}
 	}
 }
-async function recalc(code) {
-	const r = await fetch(`${API}/api/poe2/build/recalc`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "code=" + encodeURIComponent(code) });
-	if (!r.ok) return null;
-	const j = await r.json();
-	if (!j.rows) return null;
-	return Object.fromEntries(j.rows.filter((x) => x.computed != null).map((x) => [x.key, x.computed]));
-}
-/** 저장 스탯(PlayerStat)을 엔진 계산값으로 — 있는 키만 값을 바꾼다(PoE2 요약·재계산 대조가 저장값을 기준으로 삼는다). */
-function withComputedStats(xml, v) {
-	return xml.replace(/<PlayerStat\b([^>]*)\/>/g, (tag, attrs) => {
-		const stat = (attrs.match(/\bstat="([^"]+)"/) || [])[1];
-		if (!stat || v[stat] == null || !Number.isFinite(v[stat])) return tag;
-		return tag.replace(/\bvalue="[^"]*"/, `value="${v[stat]}"`);
-	});
-}
 
 let done = 0, skip = 0, fail = 0, stopped = false;
 for (const a of targets) {
@@ -90,14 +73,12 @@ for (const a of targets) {
 		if (!code) continue;
 		const { xml, mainIdx } = alignMainGroup(decodePob(code), a.mainSkill, { preferSavedMain: true });
 		if (mainIdx < 0) continue;
-		const v = await recalc(encodePob(xml));
-		if (!v) continue;
-		const dps = v.CombinedDPS || v.FullDPS || 0, ehp = v.TotalEHP || 0;
-		if (!(dps > 0) || ehp < MIN_VIABLE_EHP) continue;
-		measured.push({ b, dps, ehp, life: v.Life, es: v.EnergyShield, code: encodePob(withComputedStats(xml, v)) });
+		const m = await measure(encodePob(xml));
+		if (m && viable(m)) measured.push({ b, ...m });
 	}
 	if (!measured.length) { fail++; console.warn(`[start2] ${key}: 쓸 수 있는 실빌드 없음(${pool.length}명 조회)`); continue; }
 	members.archetypes[key] = measured.map((m) => ({ account: m.b.account, name: m.b.name, level: m.b.level, dps: m.dps, ehp: m.ehp, life: m.life, es: m.es, code: m.code }));
+	(members.engines ??= {})[key] = engineVersion();
 	fs.writeFileSync(MEMBERS_PATH, JSON.stringify(members));
 	const rep = (starts[key] = startOf(members.archetypes[key], a, league, snapshot));
 	done++;

@@ -83,6 +83,8 @@ public class Poe2NinjaSyncService {
     scheduler.scheduleWithFixedDelay(
         this::scheduledSync, java.time.Instant.now().plus(Duration.ofMinutes(3)), interval);
     scheduler.schedule(this::syncEngine, new CronTrigger(engineCron));
+    scheduler.scheduleWithFixedDelay(
+        this::remeasure, java.time.Instant.now().plus(Duration.ofMinutes(4)), interval);
     logger.info("PoE2 poe.ninja 스냅샷 동기 시작 (확인 {}, 엔진 단계 '{}')", interval, engineCron);
   }
 
@@ -102,6 +104,11 @@ public class Poe2NinjaSyncService {
     if (!sync.isRefused()) {
       syncBuilds();
     }
+  }
+
+  /** 엔진 판이 바뀌었으면 저장된 실빌드를 다시 잰다(약 470개, 배포로 끊기면 다음 주기가 잇는다). */
+  boolean remeasure() {
+    return !extract.isRunning() && sync.runLocal("remeasure-members2.mjs", Duration.ofHours(2));
   }
 
   public boolean syncBuilds() {

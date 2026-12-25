@@ -193,6 +193,25 @@ public final class NinjaSnapshotSync {
     }
   }
 
+  /** poe.ninja 를 부르지 않는 스크립트 하나 — 할 일이 없으면 스크립트가 스스로 바로 끝난다. 이미 돌고 있거나 스크립트가 없으면 false. */
+  public boolean runLocal(String script, Duration timeout) {
+    if (!isAvailable() || !running.compareAndSet(false, true)) {
+      return false;
+    }
+    try {
+      List<String> out = run(List.of(script), Map.of(), timeout);
+      if (!out.isEmpty()) {
+        logger.info("[{}] {}: {}", name, script, String.join(" / ", tail(out, 3)));
+      }
+      return true;
+    } catch (Exception e) {
+      logger.warn("[{}] {} 실패: {}", name, script, e.toString());
+      return false;
+    } finally {
+      running.set(false);
+    }
+  }
+
   private Version checkVersion() throws Exception {
     List<String> out = run(List.of(fetchScript), Map.of("NINJA_CHECK", "1"), Duration.ofMinutes(2));
     for (String line : out) {

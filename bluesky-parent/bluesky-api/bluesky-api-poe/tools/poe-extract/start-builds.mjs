@@ -38,3 +38,30 @@ export function fillFromMembers(starts, members, archetypes) {
 	}
 	return filled;
 }
+
+/**
+ * 저장된 실빌드를 지금 엔진으로 다시 재고 대표를 다시 고른다 — 엔진 판(members.engines)이 다른 아키타입만, 하나 끝날 때마다 save.
+ * 못 잰 사람은 옛 값을 두고, 한 명도 못 재면 엔진 문제로 보고 멈춘다. 아무도 못 버티는 아키타입은 피해라도 나오는 사람 중에서 고른다.
+ * @returns 다시 잰 아키타입 수
+ */
+export async function remeasure({ starts, members, archetypes, engine, measure, viable, save, stillCurrent = () => true, parallel = 2 }) {
+	const engines = (members.engines ??= {});
+	let done = 0;
+	for (const [key, list] of Object.entries(members.archetypes ?? {})) {
+		if (engines[key] === engine || !list.length) continue;
+		const results = [];
+		for (let i = 0; i < list.length; i += parallel) results.push(...await Promise.all(list.slice(i, i + parallel).map((m) => measure(m.code))));
+		if (results.every((r) => !r)) throw new Error(`${key}: 한 명도 재지 못했다`);
+		if (!stillCurrent()) break; // 재는 사이 엔진이 바뀌었다 — 다음 실행이 새 판으로 처음부터
+		members.archetypes[key] = list.map((m, i) => (results[i] ? { ...m, ...results[i] } : m));
+		const measured = members.archetypes[key].filter((_, i) => results[i]);
+		const pool = [viable, (m) => m.dps > 0].map((ok) => measured.filter(ok)).find((l) => l.length);
+		const [ascendancy, mainSkill] = key.split("|");
+		const archetype = archetypes[key] ?? { ascendancy, mainSkill };
+		if (pool) starts[key] = { ...startOf(pool, archetype, members.league, starts[key]?.snapshot ?? null) };
+		engines[key] = engine;
+		save();
+		done++;
+	}
+	return done;
+}
