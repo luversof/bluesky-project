@@ -47,6 +47,12 @@
 					List<String> exps = dv != null ? PoeText.lines(dv.explicitsKo(), dv.explicits()) : PoeText.lines(u.explicitsKo(), u.explicits());
 					if (imps == null) imps = List.of();
 					if (exps == null) exps = List.of();
+					net.luversof.web.gate.poe.PoeVariantHit variantHit = listQ.isBlank() || u.variants() == null ? null : net.luversof.web.gate.poe.PoeVariantHit.find(listQ,
+						java.util.stream.Stream.of(u.name(), u.nameKo(), u.baseType(), u.baseTypeKo(), u.itemClass(), u.itemClassKo()).filter(java.util.Objects::nonNull).toList(),
+						java.util.stream.Stream.of(dv != null ? dv.implicits() : u.implicits(), dv != null ? dv.implicitsKo() : u.implicitsKo(), dv != null ? dv.explicits() : u.explicits(), dv != null ? dv.explicitsKo() : u.explicitsKo()).filter(java.util.Objects::nonNull).flatMap(List::stream).toList(),
+						u.variants().stream().map(v -> new net.luversof.web.gate.poe.PoeVariantHit.Variant(PoeText.name(v.nameKo(), v.name()),
+							java.util.stream.Stream.of(v.implicitsKo(), v.explicitsKo()).filter(java.util.Objects::nonNull).flatMap(List::stream).toList(),
+							java.util.stream.Stream.of(v.implicits(), v.explicits()).filter(java.util.Objects::nonNull).flatMap(List::stream).toList())).toList());
 				}
 				<div class="poe-hover card cursor-pointer transition-colors duration-300 hover:border-orange-400/50 hover:duration-75"
 				     hx-get="/poe2/htmx/uniques/detail?slug=${u.slug()}" hx-target="#poePreview" hx-trigger="mouseenter delay:100ms" hx-swap="innerHTML" data-unique-card>
@@ -96,6 +102,7 @@
 									@endfor
 								</div>
 							@endif
+							@template.poe.variantHit(hit = variantHit)
 						</div>
 					</div>
 					</div>

@@ -75,8 +75,8 @@
 											</div>
 											!{ String summary = net.luversof.web.gate.poe2.Poe2View.cardSummary(b); List<String> impl = net.luversof.web.gate.poe2.Poe2View.implicitLines(b); }
 											<div class="flex items-center flex-wrap gap-x-2 text-sm text-base-content/70">
-												<span class="font-mono min-w-0" data-card-summary>${summary}</span>
-												@template.poe.cardRequirements(level = nz(b.reqLevel()), str = b.reqStr(), dex = b.reqDex(), intel = b.reqInt())
+												@if(!summary.isBlank())<span class="font-mono min-w-0" data-card-summary>${summary}</span>@endif
+												@template.poe.cardRequirements(level = nz(b.reqLevel()), str = b.reqStr(), dex = b.reqDex(), intel = b.reqInt(), afterSummary = !summary.isBlank())
 											</div>
 											@for(String line : impl)
 												<p class="text-xs leading-5 text-sky-600/80 dark:text-sky-300/80" data-card-implicit>${line}</p>
