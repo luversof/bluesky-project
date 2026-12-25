@@ -7,11 +7,14 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 젬 DPS 랭킹 시즌 보관(2026-10-02 사용자 요청: "시즌이 바뀔 때마다 이전 시즌과 비교해서 랭킹 변화를 보고 싶어", PoE1·PoE2 둘 다).
@@ -106,9 +109,27 @@ public final class PoeRankingSeasons {
     return readFile(season, ".json");
   }
 
+  /** 두 시즌 사이에 스펙이 바뀐 젬(slug → 바뀐 점, 12-10, 두 게임 공용). 어느 시즌이든 스펙 보관본이 없으면 빈 맵. */
+  public Map<String, List<PoeGemSpecDiff.Change>> specChanges(String from, String to) {
+    return PoeGemSpecDiff.compare(specFile(from), specFile(to));
+  }
+
+  private PoeGemSpecDiff.SpecFile specFile(String season) {
+    return readSpecs(season)
+        .map(json -> {
+          try {
+            return JsonMapper.builder().build().readValue(json, PoeGemSpecDiff.SpecFile.class);
+          } catch (RuntimeException e) {
+            logger.warn("젬 스펙 시즌 해석 실패: {}", season, e);
+            return null;
+          }
+        })
+        .orElse(null);
+  }
+
   /**
-   * 그 시즌 젬 스펙(JSON 원문, 12-10) — tools/poe-extract/gem-specs.mjs 가 데이터 갱신마다 {@code <시즌>.specs.json}
-   * 으로 남긴다. 없으면 빈 값.
+   * 그 시즌 젬 스펙(JSON 원문, 12-10) — tools/poe-extract/gem-specs.mjs(PoE2 gem-specs2.mjs) 가 데이터 갱신마다
+   * {@code <시즌>.specs.json} 으로 남긴다. 없으면 빈 값.
    */
   public Optional<String> readSpecs(String season) {
     return readFile(season, ".specs.json");

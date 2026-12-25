@@ -483,6 +483,17 @@ public class Poe2HtmxController {
     model.addAttribute("season", viewed == null ? "" : viewed);
     model.addAttribute("against", prevRows.isEmpty() ? "" : vs);
     model.addAttribute("againstPatch", prev == null || prev.patch() == null ? "" : prev.patch());
+    // 스펙 변경 칸 — 실패해도 랭킹은 그대로(칸만 빈다)
+    java.util.Map<String, java.util.List<net.luversof.web.gate.poe.dto.PoeJobStatus.SpecChange>>
+        specChanges = java.util.Map.of();
+    if (!prevRows.isEmpty() && viewed != null && !viewed.isBlank()) {
+      try {
+        specChanges = client.simRankingSpecChanges(vs, viewed);
+      } catch (RuntimeException e) {
+        logger.warn("PoE2 젬 스펙 변경 조회 실패: {}", e.toString());
+      }
+    }
+    model.addAttribute("specChanges", specChanges);
     model.addAttribute(
         "changes",
         net.luversof.web.gate.poe.RankCompare.compare(

@@ -132,6 +132,12 @@ public class Poe2SimRankingService {
         });
   }
 
+  /** 두 시즌 사이에 스펙이 바뀐 젬(slug → 바뀐 점) — PoE1 과 같은 비교. 스펙 보관본이 없는 시즌이면 빈 맵. */
+  public Map<String, List<net.luversof.api.poe.service.PoeGemSpecDiff.Change>> specChanges(
+      String from, String to) {
+    return seasons.specChanges(from, to);
+  }
+
   public RankingData ranking() {
     return ranking;
   }

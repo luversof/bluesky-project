@@ -135,6 +135,12 @@ try {
 } catch (e) {
 	console.warn(`[poe2] ⚠ 고유 로어·요구 레벨 채우기 실패 — 로어 없이 계속: ${String(e.message).split("\n")[0]}`);
 }
+// 젬 스펙 시즌 보관(랭킹의 "스펙 변경" 칸) — PoB 소스를 받고 젬 목록을 만든 뒤. 그 칸에만 쓰여 비치명
+try {
+	step("젬 스펙(시즌 비교)", "gem-specs2.mjs");
+} catch (e) {
+	console.warn(`[poe2] ⚠ 젬 스펙 실패 — 스펙 변경 칸만 옛것: ${String(e.message).split("\n")[0]}`);
+}
 // 제작 화면(/poe2/craft) — 옵션 · 징조 · 화폐 · 에센스(parse-craft2), 화폐 그림, 화폐 시세. 제작 화면에만 쓰여 비치명
 for (const [name, file] of [["제작 데이터", "parse-craft2.mjs"], ["제작 화폐 그림", "currency-icons2.mjs"], ["화폐 시세(poe.ninja)", "fetch-ninja-prices2.mjs"]]) {
 	try {

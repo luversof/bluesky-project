@@ -1,9 +1,7 @@
 // PoE2 젬 → ~/.poe-gamedata/poe2/gems.json
 // 출시 여부는 PoB-PoE2 Data/Gems.lua(게임 파일에서 생성, 967개)를 기준표로 쓴다 — 게임 테이블엔 [DNT]·미사용 행과 같은 이름 중복(65건)이 섞여 있다.
 // 이름·설명·태그의 한국어는 게임 테이블(Korean) 같은 행에서, 마크업("[Spell|주문]")은 표시 문구만 남긴다.
-import { createStatDescriber } from "../poe-extract/statDescriptions.mjs";
-import { CLEAN_DIR, CSD_CHAINS, cleanCopies, loadKeywords, makeSlugger, markupIds, pobFile, skillNames, stripMarkup } from "./common2.mjs";
-import { localName } from "./export-skill-desc-name.mjs";
+import { createSkillDescriber, loadKeywords, makeSlugger, markupIds, pobFile, skillNames, stripMarkup } from "./common2.mjs";
 import { loadConfig, loadTable, writeJson } from "./paths.mjs";
 
 const T = (t) => [loadTable("English", t), loadTable("Korean", t)];
@@ -35,30 +33,11 @@ const shownLabel = (l) => l && l.en && l.id !== "Hidden" && l.en !== "Hidden";
 const specificFor = (specific, k) => (specific && /statset_\d+\.csd$/i.test(specific) ? specific.replace(/statset_\d+\.csd$/i, `statset_${k}.csd`) : specific);
 
 // ── 레벨별 문장 — 공용 젬 체인 + 이 스킬 전용 설명 파일(ActiveSkills.StatDescription, 뒤가 이긴다) ──
-const describers = new Map();
 // 키워드 설명(10-04 C111, 트리 C110 짝) — 레벨 문장 · 설명 · 보조 설명 원문의 강조 용어 Id 를 젬마다 모아 정의째 싣는다(목록 응답은 API 가 뺌)
 const keywordById = loadKeywords(loadTable);
 const seenKeywordIds = new Set();
-// support: 보조 젬은 gem_stat_descriptions 를 맨 뒤(최우선)로(10-09 C231 — 게임 "Supported Skills deal no Elemental Damage" / "보조 대상 스킬로 주는 원소 피해 없음",
-//   poe2db 같음. 기본 사슬에선 뒤의 skill_stat_descriptions 가 같은 스탯을 일반 문장 "Deals no Elemental Damage" 로 덮었다 — PoE1 C229 짝)
-function describerFor(specific, support = false, quality = false) {
-	const key = (specific || "") + (support ? "#support" : "") + (quality ? "#quality" : "");
-	if (describers.has(key)) return describers.get(key);
-	// meta_gem_stat_descriptions 는 gem_stat → stat_descriptions 만 include 한다(10-10 C250) — skill 계열 문장이 섞이면 여분 줄(주문투척 "기원 스킬에 의해 발동 …")
-	const files = specific && /meta_gem_stat_descriptions/i.test(specific)
-		? ["data@statdescriptions@stat_descriptions.csd", "data@statdescriptions@gem_stat_descriptions.csd"]
-		: [...CSD_CHAINS.gem];
-	if (specific) {
-		files.push(localName(specific));
-	}
-	if (support) files.push("data@statdescriptions@gem_stat_descriptions.csd");
-	cleanCopies(files);
-	// 퀄리티 줄은 gem_quality 변형("연쇄 +1회")을, 일반 줄은 그 밖의 변형("3회 연쇄")을 쓴다(10-09 C244, poe2db 아크)
-	const d = createStatDescriber(CLEAN_DIR, files, { fileOrder: true, keepLinks: true, gemQuality: quality ? "prefer" : "skip" }); // 줄 순서 = 게임 설명 파일 순서(10-09 C242, poe2db)
-	const fn = (map, lang) => d(map, lang).map((l) => (lang === "English" && markupIds(l).forEach((id) => seenKeywordIds.add(id)), l)).map((l) => stripMarkup(l).replace(/^([^@\n]+)@([^@\n]+)$/, "$1: $2"));
-	describers.set(key, fn);
-	return fn;
-}
+const skillDescriber = createSkillDescriber((l) => markupIds(l).forEach((id) => seenKeywordIds.add(id)));
+const describerFor = (specific, support = false, quality = false) => skillDescriber(specific, support, quality);
 /** 한 레벨의 스탯 값 — 암시(플래그 1) · 고정 · 부동소수(효과도 보간이면 BaseResolvedValues) · 가산 · 추가 플래그. */
 function statsAt(setIdx, row) {
 	const set = statSets[setIdx];

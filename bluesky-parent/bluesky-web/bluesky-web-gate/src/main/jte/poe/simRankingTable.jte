@@ -11,11 +11,10 @@
 @param String against = ""
 @param String againstPatch = ""
 @param java.util.Map<String, net.luversof.web.gate.poe.RankCompare.Change> changes = java.util.Map.of()
-@param boolean specColumn = false
 @param java.util.Map<String, java.util.List<net.luversof.web.gate.poe.dto.PoeJobStatus.SpecChange>> specChanges = java.util.Map.of()
 
 <%-- 젬 DPS 랭킹 표 — PoE1 poe/htmx/simRanking · PoE2 poe2/htmx/ranking 이 같이 쓴다. game 은 URL 앞머리("poe"/"poe2").
-     젬 색은 PoE1 red/green/blue, PoE2 str/dex/int 둘 다 받는다. 스펙 변경 열은 PoE1 만(specColumn). --%>
+     젬 색은 PoE1 red/green/blue, PoE2 str/dex/int 둘 다 받는다. --%>
 !{
 	String emptyLabel = MessageUtil.getMessage("poe.sim.empty");
 	String rankLabel = MessageUtil.getMessage("poe.sim.col.rank");
@@ -35,7 +34,7 @@
 @if(ranking.isEmpty())
 	@template._components.emptyState(message = emptyLabel)
 @else
-	!{ boolean comparing = !against.isBlank(); boolean showSpec = comparing && specColumn; boolean ko = PoeText.isKorean(); }
+	!{ boolean comparing = !against.isBlank(); boolean showSpec = comparing; boolean ko = PoeText.isKorean(); }
 	<div class="space-y-2" data-sim-ranking>
 		<div class="text-xs text-base-content/60">${basisLabel}</div>
 		@template._components.ui.tableCard(cssClass = "", bodyClass = "p-0 overflow-x-auto block", scrollClass = "", tableClass = "table table-sm", head = @`
