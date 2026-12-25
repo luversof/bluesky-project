@@ -45,6 +45,26 @@ public interface StatsClient {
       BigDecimal amount,
       int count) {}
 
+  /** 지출 한 건. 내용 없는 내역은 content 가 null. */
+  record LargeExpense(
+      YearMonth month,
+      java.time.LocalDate date,
+      String content,
+      UUID categoryId,
+      String currency,
+      BigDecimal amount) {}
+
+  /** 달 · 통화마다 금액이 큰 지출 5건. 분류는 소분류까지 펼쳐 보낸다. */
+  @GetExchange("/largest")
+  List<LargeExpense> largest(
+      @PathVariable UUID bookId,
+      @RequestParam UUID userId,
+      @RequestParam String start,
+      @RequestParam String end,
+      @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
+      @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
+      @RequestParam(required = false) String q);
+
   /** 내용(가게)별 지출. 조건은 categories 와 같다. */
   @GetExchange("/contents")
   List<MonthContentTotal> contents(

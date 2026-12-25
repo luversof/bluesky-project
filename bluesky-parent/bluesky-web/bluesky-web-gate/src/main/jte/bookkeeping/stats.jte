@@ -246,6 +246,15 @@
 					</div>
 				@endfor
 			</div>
+			@if(page.largest().values().stream().anyMatch(l -> !l.isEmpty()))
+				<div data-page-section="${BookkeepingView.msg("bookkeeping.stats.largest")}">
+					@for(var column : page.columns())
+						<div data-bk-col="${column.key()}" hidden="${!column.key().equals(selected)}">
+							@template.bookkeeping.fragments.statsLargest(page = page, rows = page.largest().get(column.key()), column = column)
+						</div>
+					@endfor
+				</div>
+			@endif
 			@if(!page.contents().isEmpty())
 				<div data-page-section="${BookkeepingView.msg("bookkeeping.stats.contents")}">
 					@for(var column : page.columns())

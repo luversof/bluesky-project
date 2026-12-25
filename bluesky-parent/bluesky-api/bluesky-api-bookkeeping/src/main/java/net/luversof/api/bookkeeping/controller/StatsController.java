@@ -132,4 +132,17 @@ public class StatsController {
       @RequestParam(required = false) Integer endDays) {
     return statsService.contents(bookId, userId, start, end, assetIds, q, endDays);
   }
+
+  /** 달 · 통화마다 금액이 큰 지출 5건. 조건은 /categories 와 같고 분류로도 거른다. */
+  @GetMapping("/largest")
+  public List<StatsService.LargeExpense> largest(
+      @PathVariable UUID bookId,
+      @RequestParam UUID userId,
+      @RequestParam YearMonth start,
+      @RequestParam YearMonth end,
+      @RequestParam(name = "assetId", required = false) List<UUID> assetIds,
+      @RequestParam(name = "categoryId", required = false) List<UUID> categoryIds,
+      @RequestParam(required = false) String q) {
+    return statsService.largest(bookId, userId, start, end, assetIds, categoryIds, q);
+  }
 }

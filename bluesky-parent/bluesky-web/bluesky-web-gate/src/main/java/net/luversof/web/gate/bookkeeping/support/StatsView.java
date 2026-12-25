@@ -21,6 +21,7 @@ import net.luversof.web.gate.bookkeeping.httpexchange.BudgetClient;
 import net.luversof.web.gate.bookkeeping.httpexchange.CategoryClient.Category;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.CategoryTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.DailyTotal;
+import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.LargeExpense;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthCategoryTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthContentTotal;
 import net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.MonthRange;
@@ -459,6 +460,33 @@ public final class StatsView {
       }
     }
     return result;
+  }
+
+  /** 큰 지출을 기준통화로. 환율이 없는 달의 외화 지출은 뺀다. */
+  public static List<LargeExpense> convertLargest(
+      List<LargeExpense> rows, String base, Map<YearMonth, Map<String, BigDecimal>> rates) {
+    var result = new ArrayList<LargeExpense>();
+    for (var t : rows) {
+      var amount =
+          FxView.toBase(t.amount(), t.currency(), base, rates.getOrDefault(t.month(), Map.of()));
+      if (amount != null) {
+        result.add(
+            new LargeExpense(t.month(), t.date(), t.content(), t.categoryId(), base, amount));
+      }
+    }
+    return result;
+  }
+
+  /** 기간 안에서 금액이 큰 지출 limit 건(같은 금액이면 최근 것부터). */
+  public static List<LargeExpense> largest(List<LargeExpense> rows, Period slice, int limit) {
+    return rows.stream()
+        .filter(t -> slice.contains(t.month()))
+        .sorted(
+            java.util.Comparator.comparing(LargeExpense::amount)
+                .thenComparing(LargeExpense::date)
+                .reversed())
+        .limit(limit)
+        .toList();
   }
 
   /** 기간 안 달만 분류 · 통화별로 합친다(slices 의 입력). */

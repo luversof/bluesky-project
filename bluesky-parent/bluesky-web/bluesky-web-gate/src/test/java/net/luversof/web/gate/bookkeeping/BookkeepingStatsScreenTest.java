@@ -461,8 +461,23 @@ class BookkeepingStatsScreenTest {
                         content("2026-11", "빵집", "1000", 1)),
                     stats.period(),
                     null,
-                    2)));
+                    2)),
+            Map.of(
+                "",
+                List.of(
+                    new net.luversof.web.gate.bookkeeping.httpexchange.StatsClient.LargeExpense(
+                        YearMonth.of(2026, 11),
+                        LocalDate.of(2026, 11, 2),
+                        "냉장고",
+                        null,
+                        "KRW",
+                        new BigDecimal("41000")))));
     var html = render(screen);
+    // 큰 지출: 날짜를 누르면 그날 내역
+    assertThat(html)
+        .contains("data-page-section=\"큰 지출\"")
+        .containsPattern("month=2026-11[^\"]*day=2026-11-02[^>]*>11월 2일")
+        .containsSubsequence("냉장고", "41,000");
     assertThat(html).contains("<title>우리집 통계 2026년 · Bluesky 가계부</title>");
     // 내역이 어디까지 들어왔는지 적는다. 그날이 이 해가 아니면 적지 않는다
     assertThat(
