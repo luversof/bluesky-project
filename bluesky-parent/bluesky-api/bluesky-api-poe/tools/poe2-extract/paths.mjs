@@ -23,11 +23,25 @@ export const loadTable = (lang, table) =>
 
 export const loadConfig = () => JSON.parse(fs.readFileSync(path.join(REPO_DIR, "config.json"), "utf8"));
 
+/**
+ * 그림 이름(image)은 뒤쪽 icons2 단계가 채운다 — 그때까지, 또는 갱신이 중간에 끊기면 목록의 그림이 모두 사라져서 slug 가 같은 옛 항목의 것을 이어 쓴다.
+ * icons2 가 전부 다시 정하므로 낡은 값은 남지 않는다.
+ */
+export function keepImages(data, before) {
+	for (const key of ["items", "hiddenItems", "gems"]) {
+		if (!Array.isArray(data?.[key]) || !Array.isArray(before?.[key])) continue;
+		const images = new Map(before[key].filter((x) => x.image).map((x) => [x.slug, x.image]));
+		for (const x of data[key]) if (x.slug && !x.image && images.has(x.slug)) x.image = images.get(x.slug);
+	}
+}
+
 // POE_DATA_OUT — 출력만 다른 폴더로(10-10 C249). API 는 데이터 파일이 바뀌면 바로 다시 읽어서, 회귀 도중 재생성하면 돌던 탐침이 바뀐 데이터를 본다 → 사본으로 만들어 대조한 뒤 회귀 끝나고 교체
 export const writeJson = (name, data) => {
 	const dir = process.env.POE_DATA_OUT || DATA_DIR;
 	fs.mkdirSync(dir, { recursive: true });
 	const out = path.join(dir, name);
+	const old = path.join(DATA_DIR, name);
+	if (fs.existsSync(old)) keepImages(data, JSON.parse(fs.readFileSync(old, "utf8")));
 	const json = JSON.stringify(data);
 	// 원본 형식이 바뀌면 파서가 오류 없이 빈 결과를 낸다(1.0 때 베이스 0개 · 옵션 풀 0개) — 멀쩡한 데이터를 덮지 않고 멈춘다
 	const before = fs.existsSync(out) ? fs.statSync(out).size : 0;

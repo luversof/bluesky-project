@@ -82,8 +82,8 @@
 						<span class="badge badge-xs badge-ghost ml-auto shrink-0">${displayClass}</span>
 					</div>
 					<div class="flex items-center flex-wrap gap-x-2 text-sm text-base-content/70">
-						<span class="font-mono min-w-0" data-card-summary>${summary.toString()}</span>
-						@template.poe.cardRequirements(level = item.requiredLevel(), str = item.reqStr(), dex = item.reqDex(), intel = item.reqInt())
+						@if(!summary.isEmpty())<span class="font-mono min-w-0" data-card-summary>${summary.toString()}</span>@endif
+						@template.poe.cardRequirements(level = item.requiredLevel(), str = item.reqStr(), dex = item.reqDex(), intel = item.reqInt(), afterSummary = !summary.isEmpty())
 					</div>
 					@if(!item.implicits().isEmpty())
 						@for(var implicit : item.implicits())

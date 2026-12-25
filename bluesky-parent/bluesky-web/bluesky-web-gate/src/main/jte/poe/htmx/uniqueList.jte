@@ -41,6 +41,12 @@
 				String dexLabel = MessageUtil.getMessage("poe.gems.attr.green");
 				String intLabel = MessageUtil.getMessage("poe.gems.attr.blue");
 				String levelLabel = MessageUtil.getMessage("poe.gems.detail.required.level");
+					net.luversof.web.gate.poe.PoeVariantHit variantHit = listQ.isBlank() || item.variants() == null ? null : net.luversof.web.gate.poe.PoeVariantHit.find(listQ,
+						java.util.stream.Stream.of(item.name(), item.nameKo(), item.baseType(), item.baseTypeKo()).filter(java.util.Objects::nonNull).toList(),
+						java.util.stream.Stream.of(item.implicits(), item.implicitsKo(), item.explicits(), item.explicitsKo()).filter(java.util.Objects::nonNull).flatMap(List::stream).toList(),
+						item.variants().stream().map(v -> new net.luversof.web.gate.poe.PoeVariantHit.Variant(PoeText.name(v.nameKo(), v.name()),
+							java.util.stream.Stream.of(v.implicitsKo(), v.explicitsKo()).filter(java.util.Objects::nonNull).flatMap(List::stream).toList(),
+							java.util.stream.Stream.of(v.implicits(), v.explicits()).filter(java.util.Objects::nonNull).flatMap(List::stream).toList())).toList());
 			}
 			<div class="poe-hover card cursor-pointer transition-colors duration-300 hover:border-orange-400/50 hover:duration-75"
 			     hx-get="/poe/htmx/uniques/detail?slug=${item.slug()}"
@@ -120,6 +126,7 @@
 							@endfor
 						</div>
 					@endif
+					@template.poe.variantHit(hit = variantHit)
 					</div>
 				</div>
 				</div>
