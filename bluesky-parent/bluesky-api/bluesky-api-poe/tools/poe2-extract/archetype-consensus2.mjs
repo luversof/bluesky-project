@@ -22,7 +22,7 @@ const unescape = (s) => String(s).replace(/&apos;/g, "'").replace(/&quot;/g, '"'
 const ids = (s) => String(s || "").split(",").map((x) => Number(x.trim())).filter((x) => Number.isFinite(x) && x > 0);
 
 /** PoB XML 한 벌 → 이 빌드의 선택들(트리 · 젬 · 장비). */
-export function parseBuild(xml, ascendancyNodes, baseNames = []) {
+export function parseBuild(xml, ascendancyNodes, baseNames = [], questNodes = new Set()) {
 	const build = xml.match(/<Build\b[^>]*>/)?.[0] || "";
 	const attr = (tag, name) => unescape((tag.match(new RegExp(`\\b${name}="([^"]*)"`)) || [])[1] || "");
 	const spec = xml.match(/<Spec\b[^>]*>/)?.[0] || "";
@@ -31,7 +31,7 @@ export function parseBuild(xml, ascendancyNodes, baseNames = []) {
 	const set2 = new Set(ids((xml.match(/<WeaponSet2\b[^>]*\bnodes="([^"]*)"/) || [])[1]));
 	const asc = [], main = [];
 	for (const id of all) {
-		if (set1.has(id) || set2.has(id)) continue;
+		if (set1.has(id) || set2.has(id) || questNodes.has(id)) continue; // 퀘스트 보상 노드는 점수가 아니고 트리에 이어지지도 않는다
 		(ascendancyNodes.has(id) ? asc : main).push(id);
 	}
 	// 스킬 그룹 — 메인 그룹(mainSocketGroup, 1부터)의 보조 젬, 나머지 그룹은 첫 액티브 젬
@@ -278,6 +278,7 @@ export function writeConsensus() {
 	const members = JSON.parse(fs.readFileSync(MEMBERS_PATH, "utf8"));
 	const tree = JSON.parse(fs.readFileSync(TREE, "utf8"));
 	const ascendancyNodes = new Set(Object.entries(tree.nodes).filter(([, n]) => n.ascendancy).map(([id]) => Number(id)));
+	const questNodes = new Set(Object.entries(tree.nodes).filter(([, n]) => n.freeAllocate && !n.ascendancy).map(([id]) => Number(id)));
 	let baseNames = [];
 	const classOf = new Map(), classKo = new Map();
 	try {
@@ -293,7 +294,7 @@ export function writeConsensus() {
 	for (const [key, list] of Object.entries(members.archetypes || {})) {
 		const builds = [];
 		for (const m of list) {
-			try { builds.push(parseBuild(decodePob(m.code), ascendancyNodes, baseNames)); } catch { /* 풀 수 없는 코드는 건너뜀 */ }
+			try { builds.push(parseBuild(decodePob(m.code), ascendancyNodes, baseNames, questNodes)); } catch { /* 풀 수 없는 코드는 건너뜀 */ }
 		}
 		if (!builds.length) continue;
 		const agg = aggregate(builds);

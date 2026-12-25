@@ -117,7 +117,8 @@ public class PoePobEngineService {
           part,
           mainSkillCostWarning,
           named.apply(unappliedSupportNames),
-          named.apply(costWarningSkills));
+          // 게임 데이터에 없는 이름은 PoB 가 만든 내부 항목(On Kill Monster Explosion 등)이라 뺀다
+          named.apply(costWarningSkills).stream().filter(n -> n.nameKo() != null).toList());
     }
   }
 

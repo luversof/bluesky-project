@@ -351,7 +351,7 @@ for (const [idStr, n] of Object.entries(tree.nodes)) {
 	const kind = kindOf(n);
 	const game = gameByGraphId.get(n.skill);
 	// 여러 효과 중 하나를 고르는 노드(1.0 isMultipleChoiceVariant — 데드아이 "Projectile Proximity Specialisation" 등)는 효과가 options 에 있다.
-	//   뷰어에 고르는 기능은 없으니 선택지를 "이름: 효과" 줄로 모두 보여 준다
+	//   고르기 전에는 선택지를 "이름: 효과" 줄로 모두 보여 주고(검색도 이 줄로), 뷰어 · 계산은 아래 entry.options 에서 고른 것을 쓴다
 	const variants = n.isMultipleChoiceVariant ? Object.values(n.options || {}) : [];
 	const pobStats = variants.length ? variants.flatMap((o) => (o.stats || []).map((s) => `${o.name}: ${s}`)) : n.stats || [];
 
@@ -448,12 +448,15 @@ for (const [idStr, n] of Object.entries(tree.nodes)) {
 		if (game?.flavourKo) entry.flavourKo = game.flavourKo;
 	}
 	// 능력치 노드 선택지(+5 힘/민첩/지능) — 선택지 id 도 PassiveSkills 그래프 id 라 같은 방식으로 한글화
-	if (n.isAttribute && Array.isArray(n.options)) {
-		entry.options = n.options.map((o) => {
-			const g = gameByGraphId.get(o.id);
+	//   여러 효과 중 하나를 고르는 노드(variants)도 같은 모양 — id = 효과 번호(PoB <VariantOverride effectId>)
+	const choices = n.isAttribute && Array.isArray(n.options) ? n.options : variants;
+	if (choices.length) {
+		entry.options = choices.map((o) => {
+			const id = o.id ?? o.effectId;
+			const g = gameByGraphId.get(id);
 			const stats = o.stats || [];
 			return {
-				id: o.id,
+				id,
 				name: o.name,
 				nameKo: g?.nameKo || null,
 				stats,

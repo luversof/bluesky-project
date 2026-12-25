@@ -86,7 +86,18 @@
 	let curSet = 0;
 	const SET_COLOR = ["", "#e0803a", "#4aa3df"];
 	const modeOf = (id: number) => setMode.get(id) || 0;
-	const forcedShared = (n: TreeNode) => n.kind === "keystone" || n.kind === "jewel" || !!n.ascendancy;
+	// 퀘스트 보상 노드(1.0) — 전직이 아닌 공짜 노드. 어디에도 이어지지 않고 혼자 찍히며 점수가 아니다(PoB: 이어진 노드가 없는 isFreeAllocate)
+	const isQuest = (n: { freeAllocate?: boolean; ascendancy: string | null }) => !!n.freeAllocate && !n.ascendancy;
+	const forcedShared = (n: TreeNode) => n.kind === "keystone" || n.kind === "jewel" || !!n.ascendancy || isQuest(n);
+	/** 여러 효과 중 하나를 고르는 노드(PoB isMultipleChoiceVariant) — 능력치 노드와 달리 늘 하나가 골라져 있다. */
+	const isChoice = (n: TreeNode) => n.kind !== "attribute" && !!n.options?.length && !isAtlas();
+	/** 찍은 고르는 노드에 고른 것이 없으면 첫 선택지로(PoB 와 같다). */
+	function fillChoices() {
+		for (const id of allocated) {
+			const n = nodes.get(id);
+			if (n && isChoice(n) && !attrPick.has(id)) attrPick.set(id, 1);
+		}
+	}
 	// 능력치 노드("+5 아무 능력치") 선택 — 1 힘 · 2 민첩 · 3 지능(PoB AttributeOverride 와 같은 번호). 인게임도 찍을 때 고른다(10-01)
 	const attrPick = new Map<number, number>();
 	const ATTR_COLOR = ["", "#e05a4a", "#5fbf5f", "#5a8ee0"];
@@ -139,8 +150,8 @@
 		return !n.unlockConstraint || n.unlockConstraint.every((id) => isAllocated(id));
 	}
 
-	function isSmallPassiveNode(n: { kind: string; ascendancy: string | null }): boolean {
-		return n.kind === "normal" && !n.ascendancy;
+	function isSmallPassiveNode(n: { kind: string; ascendancy: string | null; freeAllocate?: boolean }): boolean {
+		return n.kind === "normal" && !n.ascendancy && !isQuest(n);
 	}
 	/** 문장들의 "N% increased effect of Small Passive Skills" 합(타이탄 육중한 형체 50). */
 	function smallPassiveIncOf(lines: string[]): number {
@@ -474,7 +485,7 @@
 			// 충분히 크게 보일 때만 아이콘(원 안에 잘라서) — 할당 안 된 노드는 인게임처럼 어둡게
 			// 능력치를 고른 노드는 인게임처럼 그 능력치 아이콘(힘/민첩/지능)으로 그린다(10-01)
 			const pickedOpt = on && attrPick.get(n.id) && n.options ? n.options[attrPick.get(n.id)! - 1] : undefined;
-			const iconKey = pickedOpt?.icon || (n as any).icon;
+			const iconKey = pickedOpt?.icon && sprites[pickedOpt.icon] ? pickedOpt.icon : (n as any).icon;
 			const sp = iconKey ? sprites[iconKey] : undefined;
 			const img = sp ? sheets.get(sp.s) : undefined;
 			if (sp && img && img.complete && img.naturalWidth && r >= 7 * dpr) {
@@ -501,7 +512,7 @@
 				ctx.strokeStyle = setColor;
 				ctx.stroke();
 			}
-			const pickColor = on ? ATTR_COLOR[attrPick.get(n.id) || 0] : "";
+			const pickColor = on && n.kind === "attribute" ? ATTR_COLOR[attrPick.get(n.id) || 0] : "";
 			if (pickColor) {
 				ctx.beginPath();
 				ctx.arc(sx, sy, r + 2 * dpr, 0, Math.PI * 2);
@@ -594,6 +605,7 @@
 	function leapRoots(): Set<number> {
 		const out = new Set<number>();
 		if (isAtlas()) return out;
+		for (const n of nodes.values()) if (isQuest(n)) out.add(n.id);
 		const picked = pickedLeap();
 		for (const g of [...leapRings, ...picked.rings]) {
 			const socket = nodes.get(g.id);
@@ -752,6 +764,7 @@
 			return;
 		}
 		for (const id of [...setMode.keys()]) if (!allocated.has(id)) setMode.delete(id);
+		fillChoices();
 		let main = 0, ascPts = 0;
 		const setPts = [0, 0, 0];
 		for (const id of allocated) {
@@ -759,7 +772,8 @@
 			if (!n) continue;
 			if (n.ascendancy) {
 				if (n.kind !== "ascendancyStart" && !n.multipleChoiceOption && !n.freeAllocate) ascPts++;
-			} else if (modeOf(id) > 0) setPts[modeOf(id)]++;
+			} else if (isQuest(n)) continue;
+			else if (modeOf(id) > 0) setPts[modeOf(id)]++;
 			else main++;
 		}
 		// 한도까지 PoE1 트리("포인트 N / 123 · 전직 N / 8")처럼, 넘으면 빨강(PoB Build.lua pointDisplay 와 같은 규칙, 10-03 C38)
@@ -860,7 +874,7 @@
 		prune();
 		for (const s of (p.get("s") || "").split(",")) {
 			const [id, v] = s.split(":").map(Number);
-			if (allocated.has(id) && nodes.get(id)?.options?.length && v >= 1 && v <= 3) attrPick.set(id, v);
+			if (allocated.has(id) && nodes.get(id)?.options?.length && v >= 1 && v <= nodes.get(id)!.options!.length) attrPick.set(id, v);
 		}
 	}
 
@@ -1035,7 +1049,8 @@
 		tooltip.appendChild(header);
 		const body = document.createElement("div");
 		body.className = "poe-popup-body";
-		const lines = effectiveLines(n);
+		// 하나 고르는 노드를 아직 안 찍었으면 효과 줄이 곧 아래 선택지 목록이라 되풀이하지 않는다
+		const lines = isChoice(n) && !pickedOpt ? [] : effectiveLines(n);
 		for (const s of lines) {
 			const line = document.createElement("div");
 			line.className = "poe-popup-stat";
@@ -1046,15 +1061,16 @@
 			const line = document.createElement("div");
 			const chosen = attrPick.get(n.id) === i + 1;
 			line.className = chosen ? "poe-popup-stat" : "poe-popup-reminder";
-			line.textContent = (chosen ? "▶ " : "· ") + ((isKorean && o.statsKo && o.statsKo[0]) || o.stats[0] || o.name);
+			const stats = isKorean && o.statsKo?.length ? o.statsKo : o.stats;
+			line.textContent = (chosen ? "▶ " : "· ") + (isChoice(n) ? ((isKorean && o.nameKo) || o.name) + (chosen ? "" : ": " + stats.join(" · ")) : stats[0] || o.name);
 			body.appendChild(line);
 		});
 		if (n.options?.length && !isAtlas()) {
 			const hint = document.createElement("div");
 			hint.className = "poe-popup-reminder";
 			hint.textContent = allocated.has(n.id)
-				? t("우클릭: 능력치 바꾸기", "Right-click: change attribute")
-				: t("할당한 뒤 우클릭으로 능력치를 고릅니다", "Allocate, then right-click to choose");
+				? isChoice(n) ? t("우클릭: 다른 효과 고르기", "Right-click: change effect") : t("우클릭: 능력치 바꾸기", "Right-click: change attribute")
+				: isChoice(n) ? t("할당한 뒤 우클릭으로 효과를 고릅니다", "Allocate, then right-click to choose") : t("할당한 뒤 우클릭으로 능력치를 고릅니다", "Allocate, then right-click to choose");
 			hint.setAttribute("data-attr-hint", "");
 			body.appendChild(hint);
 		}
@@ -1070,7 +1086,7 @@
 			const free = document.createElement("div");
 			free.className = "poe-popup-reminder";
 			free.setAttribute("data-tree-free", "");
-			free.textContent = t("이 패시브 스킬은 비용 없이 할당할 수 있습니다.", "This Passive Skill is free to allocate");
+			free.textContent = isQuest(n) ? t("퀘스트 보상 — 포인트를 쓰지 않고 바로 할당합니다.", "Quest reward — allocated on its own, for no points") : t("이 패시브 스킬은 비용 없이 할당할 수 있습니다.", "This Passive Skill is free to allocate");
 			body.appendChild(free);
 		}
 		if (isKorean && n.nameKo && n.nameKo !== n.name && n.kind !== "classStart") {
@@ -1375,7 +1391,9 @@
 			return;
 		}
 		const before = snapshot();
-		const next = ((attrPick.get(n.id) || 0) + 1) % 4;
+		// 능력치는 "선택 안 함" 을 거쳐 돌고, 하나 고르는 노드는 선택지끼리만 돈다
+		const cur = attrPick.get(n.id) || 0;
+		const next = isChoice(n) ? (cur % n.options.length) + 1 : (cur + 1) % 4;
 		if (next) attrPick.set(n.id, next);
 		else attrPick.delete(n.id);
 		afterChange();

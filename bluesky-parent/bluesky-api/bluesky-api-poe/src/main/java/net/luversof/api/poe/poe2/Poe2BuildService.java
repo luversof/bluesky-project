@@ -732,8 +732,8 @@ public class Poe2BuildService {
   }
 
   /**
-   * attrs = 능력치 노드 선택(노드 id → 1 힘 · 2 민첩 · 3 지능) — PoB Spec 의 <Overrides><AttributeOverride> 로
-   * 넣는다(안 넣으면 "+5 아무 능력치"가 아무것도 안 준다).
+   * attrs = 능력치 노드 선택(노드 id → 1 힘 · 2 민첩 · 3 지능, 하나 고르는 노드는 선택지 순번) — PoB Spec 의
+   * <Overrides><AttributeOverride> 로 넣는다(안 넣으면 "+5 아무 능력치"가 아무것도 안 준다).
    */
   public Poe2.TreeEval treeEval(
       String className,
@@ -802,7 +802,9 @@ public class Poe2BuildService {
         ids.add(n);
       }
     }
-    int allocated = (int) ids.stream().filter(i -> !i.equals(start)).count();
+    int allocated =
+        (int)
+            ids.stream().filter(i -> !i.equals(start) && !idx.nodes().get(i).questReward()).count();
     if (!engine.available()) {
       return new Poe2.TreeEval(
           className,
@@ -1040,11 +1042,20 @@ public class Poe2BuildService {
     if (start != null) {
       ids.add(start);
     }
+    // 퀘스트 보상은 트리가 아니라 캠페인 진행에 딸린 것이라 새 트리에도 이어 준다(1.0 = 노드, 0.x = 설정). 화면이 보상 노드를 직접 골랐으면 그대로
+    Poe2SavedTree saved = Poe2SavedTree.of(xml);
+    if (ids.stream().noneMatch(i -> idx.nodes().get(i).questReward())) {
+      ids.addAll(saved.questRewards(idx.nodes()));
+      xml = Poe2QuestRewards.restore(xml);
+    }
     StringBuilder[] byAttr = {new StringBuilder(), new StringBuilder(), new StringBuilder()};
     for (Map.Entry<Integer, Integer> a :
         new java.util.TreeMap<>(attrs == null ? Map.<Integer, Integer>of() : attrs).entrySet()) {
       int v = a.getValue() == null ? 0 : a.getValue();
-      if (v >= 1 && v <= 3 && ids.contains(a.getKey())) {
+      if (v >= 1
+          && v <= 3
+          && ids.contains(a.getKey())
+          && idx.nodes().get(a.getKey()).choices().isEmpty()) {
         StringBuilder sb = byAttr[v - 1];
         if (sb.length() > 0) {
           sb.append(',');
@@ -1067,7 +1078,9 @@ public class Poe2BuildService {
             + byAttr[1]
             + "\" intNodes=\""
             + byAttr[2]
-            + "\"/></Overrides>"
+            + "\"/>"
+            + saved.overrides(ids, attrs, idx.nodes())
+            + "</Overrides>"
             + weaponSetsXml(ids, sets)
             + "</Spec></Tree>";
     String out =
@@ -1172,7 +1185,8 @@ public class Poe2BuildService {
         mainSet,
         engineMissingNodes(root),
         named(r.unappliedSupports()),
-        named(r.costWarningSkills()));
+        // 게임 데이터에 없는 이름은 PoB 가 만든 내부 항목이라 뺀다
+        named(r.costWarningSkills()).stream().filter(n -> n.nameKo() != null).toList());
   }
 
   /** 엔진이 준 젬 · 스킬 영문 이름에 한글을 붙인다 — 보조 젬은 데이터에 " Support" 가 붙은 것이 있다. */
@@ -1477,12 +1491,25 @@ public class Poe2BuildService {
     List<Poe2.BuildNode> notables = new ArrayList<>();
     List<Poe2.BuildNode> ascNodes = new ArrayList<>();
     int ascPoints = 0;
+    Poe2SavedTree saved = Poe2SavedTree.of(xml);
     for (Integer id : allocated) {
       Poe2DataService.TreeNodeLite n = tree.nodes().get(id);
       if (n == null) {
         continue;
       }
       Poe2.BuildNode ref = new Poe2.BuildNode(id, n.name(), n.nameKo());
+      int choice = saved.choice(id, n.choices());
+      if (choice > 0) {
+        attrPicks.add(id + ":" + choice);
+        Poe2DataService.Choice c = n.choices().get(choice - 1);
+        ref =
+            new Poe2.BuildNode(
+                id,
+                n.name() + " (" + c.name() + ")",
+                n.nameKo() == null || c.nameKo() == null
+                    ? n.nameKo()
+                    : n.nameKo() + " (" + c.nameKo() + ")");
+      }
       if (n.ascendancy() != null) {
         // 전직 선택지(데드아이 Point Blank 등)는 PoB 처럼 전직 포인트에서 뺀다(10-03 C38: 실빌드가 9점으로 보였다)
         // 공짜 노드(isFreeAllocate)도 PoB CountAllocNodes 처럼 뺀다(C49)
@@ -1993,6 +2020,7 @@ public class Poe2BuildService {
       if (n == null
           || n.ascendancy() != null
           || "classStart".equals(n.kind())
+          || n.questReward()
           || inSets.contains(id)
           || grantedIds.contains(id)) {
         continue;

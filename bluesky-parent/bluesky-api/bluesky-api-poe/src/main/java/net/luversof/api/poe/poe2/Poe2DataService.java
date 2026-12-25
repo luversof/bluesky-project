@@ -51,8 +51,9 @@ public class Poe2DataService {
   /**
    * multipleChoiceOption = 전직 선택지(PoB isMultipleChoiceOption) — 전직 포인트로 안 센다(10-03 C38).
    * freeAllocate = 공짜 노드(PoB 트리 isFreeAllocate — 블러드 메이지 Sanguimancy · 스피릿 워커 Sacred Unity · 키타바의
-   * 대장장이 Smith's Masterwork) — CountAllocNodes 가 세지 않는다(10-03 C49: 실빌드 4개가 "전직 9 / 8").
-   * sinisterSlot = 심연 주얼 홈 순번 1..5(목소리가 1..N 을 공짜로 준다, 0 = 아님, C39).
+   * 대장장이 Smith's Masterwork) — CountAllocNodes 가 세지 않는다(10-03 C49: 실빌드 4개가 "전직 9 / 8"). 전직이 아닌 공짜
+   * 노드는 퀘스트 보상이다(1.0 — 어디에도 이어지지 않고 혼자 찍힌다). choices = 여러 효과 중 하나를 고르는 노드의 선택지(PoB
+   * isMultipleChoiceVariant). sinisterSlot = 심연 주얼 홈 순번 1..5(목소리가 1..N 을 공짜로 준다, 0 = 아님, C39).
    */
   public record TreeNodeLite(
       String name,
@@ -63,7 +64,37 @@ public class Poe2DataService {
       boolean freeAllocate,
       int sinisterSlot,
       // 엔진(PoB-PoE2 릴리스)이 읽는 트리에 없는 노드 — 재계산에서 효과가 빠진다(10-29 R4, parse-tree2 engineMissing)
-      boolean engineMissing) {}
+      boolean engineMissing,
+      java.util.List<Choice> choices) {
+
+    public TreeNodeLite(
+        String name,
+        String nameKo,
+        String kind,
+        String ascendancy,
+        boolean multipleChoiceOption,
+        boolean freeAllocate,
+        int sinisterSlot,
+        boolean engineMissing) {
+      this(
+          name,
+          nameKo,
+          kind,
+          ascendancy,
+          multipleChoiceOption,
+          freeAllocate,
+          sinisterSlot,
+          engineMissing,
+          java.util.List.of());
+    }
+
+    public boolean questReward() {
+      return freeAllocate && ascendancy == null;
+    }
+  }
+
+  /** 여러 효과 중 하나를 고르는 노드의 선택지 — effectId 는 PoB {@code <VariantOverride effectId>}. */
+  public record Choice(int effectId, String name, String nameKo) {}
 
   /** classAscendancies = 직업 → 전직 id 목록(트리 JSON 순서 — 시뮬 전직 셀렉트의 직업별 묶음). */
   public record TreeIndex(
@@ -878,7 +909,18 @@ public class Poe2DataService {
                     n.path("multipleChoiceOption").asBoolean(false),
                     n.path("freeAllocate").asBoolean(false),
                     n.path("sinisterSlot").asInt(0),
-                    n.path("engineMissing").asBoolean(false)));
+                    n.path("engineMissing").asBoolean(false),
+                    // 능력치 노드의 선택지(힘 · 민첩 · 지능)는 저장 형식이 따로다(AttributeOverride)
+                    "attribute".equals(n.path("kind").asString())
+                        ? java.util.List.of()
+                        : n.path("options")
+                            .valueStream()
+                            .map(o ->
+                                new Choice(
+                                    o.path("id").asInt(),
+                                    o.path("name").asString(),
+                                    o.path("nameKo").asString(null)))
+                            .toList()));
           }
         } catch (Exception e) {
           logger.warn("PoE2 트리 색인 로드 실패: {}", path, e);
