@@ -504,6 +504,21 @@ public class IndexComparisonService {
         .toList();
   }
 
+  /** 코스피200 총수익 지수. 상장 전은 옛 지수 자료로 잇는다. */
+  public NavigableMap<LocalDate, Double> index() {
+    StockItem index = stockItemRepository.findBySymbol(INDEX_SYMBOL);
+    List<StockDailyClosePrice> prices =
+        index == null
+            ? List.of()
+            : stockPriceService
+                .getRawClosePricesForItems(index.getId().toString(), INDEX_LISTING_DATE)
+                .getOrDefault(index.getId(), List.of());
+    return prices.isEmpty()
+        ? new TreeMap<>()
+        : longIndexSeries(
+            index, prices, IndexComparisonCalculator.totalReturn(prices, List.of()), true);
+  }
+
   private static boolean beforeIndex(Position position, NavigableMap<LocalDate, Double> index) {
     return position.trades().stream()
         .anyMatch(trade -> dateOf(trade.getTradeDate()).isBefore(index.firstKey()));

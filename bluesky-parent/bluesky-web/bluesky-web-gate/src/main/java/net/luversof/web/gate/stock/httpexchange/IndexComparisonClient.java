@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
 import java.util.UUID;
 
 import org.springframework.http.MediaType;
@@ -22,6 +23,10 @@ public interface IndexComparisonClient {
   /** 월배당 목록 밖의 보유 종목(money 가 있다)과, 견줄 개별 주식(money 가 null). */
   @GetExchange("/stocks")
   List<Item> stocks(@RequestParam UUID userId, @RequestParam boolean dividends);
+
+  /** 코스피200 총수익 지수(날짜 -> 배수). 2016-12-01 부터이며 시세가 없으면 비어 있다. */
+  @GetExchange("/index")
+  NavigableMap<LocalDate, Double> index();
 
   /** items 는 보유 종목, others 는 월배당 목록에 있지만 보유하지 않은 종목(money 가 null). */
   record Comparison(

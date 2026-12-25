@@ -1,6 +1,8 @@
 package net.luversof.api.stock.web.controller;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +36,12 @@ public class IndexComparisonController {
   public IndexComparisonResponse compare(
       @RequestParam UUID userId, @RequestParam(defaultValue = "true") boolean dividends) {
     return indexComparisonService.compare(userId, dividends);
+  }
+
+  /** 코스피200 총수익 지수(날짜 -> 배수). 2016-12-01 부터이며 시세가 없으면 비어 있다. 아무 기간의 수익률이나 두 날의 비로 낸다. */
+  @GetMapping("/index")
+  public Map<LocalDate, Double> index() {
+    return indexComparisonService.index();
   }
 
   /**

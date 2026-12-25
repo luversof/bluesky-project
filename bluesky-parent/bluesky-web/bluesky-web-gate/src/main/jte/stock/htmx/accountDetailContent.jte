@@ -62,6 +62,7 @@
 @param BigDecimal periodCapitalBase = null
 @param List<TradeProfitPeriodSummary> periodBreakdown = List.of()
 @param String periodBreakdownNote = ""
+@param java.util.NavigableMap<LocalDate, Double> marketIndex = java.util.Collections.emptyNavigableMap()
 
 !{
 	// 아래 표의 날짜 칸은 이 페이지가 차트/필터에 넘기는 존과 같아야 한다.
@@ -266,7 +267,7 @@
 	@endif
 
 	<%-- 기간별 손익 - 위 합산 손익을 달(또는 해)로 쪼갠다(종목 상세와 같은 조각). --%>
-	@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = periodBreakdownNote, titleClass = "card-title section-title")
+	@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = periodBreakdownNote, titleClass = "card-title section-title", marketIndex = marketIndex)
 
 	<%-- 보유 종목 --%>
 	<div>

@@ -110,7 +110,9 @@ class EmptyDataRenderTest {
           // 종소세 신고 자료(2026-11-28): view 는 컨트롤러가 늘 채운다(DividendTaxReportSupport.load 는 null 을 돌려주지
           // 않는다).
           // 조회가 실패하면 view.report() 가 null 이 되어 구역 안에서 "-" 와 까닭을 적는다. view 없이 부르면 연도도 몰라 그리지 않는다.
-          "stock/fragments/dividendTaxReport.jte");
+          "stock/fragments/dividendTaxReport.jte",
+          // 같은 기간의 지수와 견줄 수 없으면 수익률만 남긴다(0%p 로 적으면 시장만큼 했다는 뜻이 된다).
+          "stock/fragments/marketGap.jte");
 
   @Test
   void 데이터가_없어도_조각이_예외를_내지_않는다() throws IOException {

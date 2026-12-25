@@ -35,7 +35,7 @@ class PeriodSummaryModelKeyTest {
     StaticMessageSource messages = new StaticMessageSource();
     messages.setUseCodeAsDefaultMessage(true);
     return new StockAssetGrowthHtmxController(
-        null, null, null, null, null, null, null, null, messages);
+        null, null, null, null, null, null, null, null, null, messages);
   }
 
   @Test

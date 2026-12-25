@@ -29,6 +29,8 @@
 @param BigDecimal troughValue = null
 @param LocalDate troughValueDate = null
 @param boolean closingIsToday = true
+<%-- 같은 기간 코스피200 총수익률. 견줄 수 없으면 null --%>
+@param Double marketReturnPct = null
 
 !{
 	DecimalFormat amountFormat = StockFormatUtil.wonFormat();
@@ -198,6 +200,12 @@
 					<div class="text-lg font-semibold leading-none ${StockFormatUtil.rateTone(timeWeightedReturnPct, 2)}">
 						${StockFormatUtil.signedPct(timeWeightedReturnPct, 2)}
 					</div>
+					@if(marketReturnPct != null)
+						<div class="mt-1 flex flex-wrap items-baseline gap-x-2" data-market-return>
+							<span class="text-2xs leading-4 text-base-content/60">${MessageUtil.getMessage("stock.indexComparison.row.index")} <span class="tabular-nums">${StockFormatUtil.signedPct(marketReturnPct, 2)}</span></span>
+							@template.stock.fragments.marketGap(mine = timeWeightedReturnPct, market = marketReturnPct)
+						</div>
+					@endif
 				@else
 					<div class="text-sm font-semibold text-base-content/60">${unavailableLabel}</div>
 				@endif
