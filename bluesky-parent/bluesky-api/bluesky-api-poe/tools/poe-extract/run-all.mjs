@@ -5,8 +5,9 @@ import { execSync } from "node:child_process";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { WORK_DIR, npm } from "./paths.mjs";
+import { WORK_DIR, loadConfig, npm } from "./paths.mjs";
 import { verifyOrRollBack } from "./pob-verified.mjs";
+import { openSteps } from "./steps.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -29,6 +30,11 @@ try {
 	console.warn("pathofexile-dat 최신 설치 실패 — 기존 설치본으로 계속(오프라인/레지스트리 불가?):", e.message);
 }
 
+// 끊겼다 이어서 하는 갱신이면 끝난 단계를 건너뛴다
+const progress = openSteps(WORK_DIR, loadConfig().patch);
+const runStep = (file) =>
+	progress.run(file, () => execSync(`"${process.execPath}" "${path.join(here, file)}"`, { stdio: "inherit", cwd: here }));
+
 const steps = ["extract.mjs", "transform.mjs", "parse-uniques.mjs", "rare-names.mjs", "parse-items.mjs", "parse-mods.mjs", "parse-mods-full.mjs", "parse-map-mods.mjs", "parse-essences.mjs", "parse-bench.mjs", "parse-craft-currencies.mjs", "parse-eldritch.mjs", "parse-foulborn.mjs", "parse-tree.mjs", "parse-atlas-tree.mjs", "parse-cluster-jewels.mjs", "parse-skill-weapons.mjs", "parse-tattoos.mjs", "parse-watchers-eye.mjs", "parse-facet-names.mjs",
 	// parse-anoints 는 runExtractor 로 테이블을 재추출(기존 산출물 대체)하므로 테이블 소비 파서들 **뒤**에 둔다
 	"parse-anoints.mjs", "essence-icons.mjs", "tattoo-icons.mjs", "currency-icons.mjs", "tree-sprites.mjs", "archive-trees.mjs", "tree-layers.mjs", "icons.mjs", "item-icons.mjs", "unique-icons.mjs", "ui-assets.mjs"];
@@ -45,37 +51,41 @@ const clonePob = (why) => {
 	try {
 		execSync(`git clone --depth 1 ${POB_REPO} "${pobSrc}"`, { stdio: "inherit" });
 	} catch (e) {
+		if (e.signal) throw e; // 배포로 끊긴 것 — 끝난 단계로 적지 않는다
 		console.warn("PoB 소스 클론 실패 — 빌드 재계산/시뮬레이터는 비활성. 네트워크 확인 후 데이터 갱신을 다시 실행하세요.");
 	}
 };
 
-if (!fs.existsSync(pobSrc)) {
-	clonePob("최초 1회");
-} else if (!fs.existsSync(path.join(pobSrc, ".git"))) {
-	// 클론이 중간에 끊겼거나 누가 폴더만 복사해 둔 경우 — git 명령이 전부 실패해 갱신이 영원히 안 된다.
-	// 여기서 조용히 넘어가면 "갱신했는데 왜 옛 데이터냐"가 되므로 **버리고 다시 받는다**(파생 캐시라 안전).
-	console.log("\n===== PoB 엔진 소스 재설치 (git 저장소가 아님) =====");
-	fs.rmSync(pobSrc, { recursive: true, force: true });
-	clonePob("손상 복구");
-} else {
-	// ⚠ 예전엔 "없을 때만 클론"이라 **한 번 받은 소스는 영원히 그대로**였다. 새 리그로 트리 버전이 올라가면
-	//    옛 소스엔 그 TreeData 가 없어 스펙 임포트가 기본 클래스로 떨어지고, 시뮬이
-	//    "스펙 임포트 실패(클래스 N → 0)" 로 죽는다(타 PC 실사고). 갱신 한 번으로 끝나야 하므로 여기서 맞춘다.
-	//    로컬 수정분(patch-pob)은 바로 아래 단계가 다시 입힌다.
-	console.log("\n===== PoB 엔진 소스 갱신 =====");
-	try {
-		execSync(`git -C "${pobSrc}" fetch --depth 1 origin HEAD`, { stdio: "inherit" });
-		execSync(`git -C "${pobSrc}" reset --hard FETCH_HEAD`, { stdio: "inherit" });
-	} catch (e) {
-		console.warn("PoB 소스 갱신 실패 — 기존 소스로 계속(오프라인?):", e.message);
+progress.run("pob-src", () => {
+	if (!fs.existsSync(pobSrc)) {
+		clonePob("최초 1회");
+	} else if (!fs.existsSync(path.join(pobSrc, ".git"))) {
+		// 클론이 중간에 끊겼거나 누가 폴더만 복사해 둔 경우 — git 명령이 전부 실패해 갱신이 영원히 안 된다.
+		// 여기서 조용히 넘어가면 "갱신했는데 왜 옛 데이터냐"가 되므로 **버리고 다시 받는다**(파생 캐시라 안전).
+		console.log("\n===== PoB 엔진 소스 재설치 (git 저장소가 아님) =====");
+		fs.rmSync(pobSrc, { recursive: true, force: true });
+		clonePob("손상 복구");
+	} else {
+		// ⚠ 예전엔 "없을 때만 클론"이라 **한 번 받은 소스는 영원히 그대로**였다. 새 리그로 트리 버전이 올라가면
+		//    옛 소스엔 그 TreeData 가 없어 스펙 임포트가 기본 클래스로 떨어지고, 시뮬이
+		//    "스펙 임포트 실패(클래스 N → 0)" 로 죽는다(타 PC 실사고). 갱신 한 번으로 끝나야 하므로 여기서 맞춘다.
+		//    로컬 수정분(patch-pob)은 바로 아래 단계가 다시 입힌다.
+		console.log("\n===== PoB 엔진 소스 갱신 =====");
+		try {
+			execSync(`git -C "${pobSrc}" fetch --depth 1 origin HEAD`, { stdio: "inherit" });
+			execSync(`git -C "${pobSrc}" reset --hard FETCH_HEAD`, { stdio: "inherit" });
+		} catch (e) {
+			if (e.signal) throw e;
+			console.warn("PoB 소스 갱신 실패 — 기존 소스로 계속(오프라인?):", e.message);
+		}
 	}
-}
+});
 
 // PoB 소스 필수 패치(멱등) — 재클론/갱신된 소스에도 자동 적용돼야 한다.
 //   안 입히면 주얄 소켓 nil 버그로 일부 실빌드 재계산이 조용히 빈 빌드 수치를 낸다.
 console.log("\n===== patch-pob.mjs (PoB 소스 패치) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "patch-pob.mjs")}"`, { stdio: "inherit", cwd: here });
+	runStep("patch-pob.mjs");
 } catch (e) {
 	console.warn("PoB 소스 패치 실패 — 계속:", e.message);
 }
@@ -83,7 +93,7 @@ try {
 // 거래소 스탯 사전 (결과 레어 → 거래소 검색 링크용) — 네트워크 단계라 비치명 처리.
 console.log("\n===== trade-stats.mjs (거래소 스탯 사전, 비치명) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "trade-stats.mjs")}"`, { stdio: "inherit", cwd: here });
+	runStep("trade-stats.mjs");
 } catch (e) {
 	console.warn("거래소 스탯 사전 갱신 실패 — 기존 파일로 계속:", e.message);
 }
@@ -91,14 +101,14 @@ try {
 for (const step of steps) {
 	console.log(`\n===== ${step} =====`);
 	// PATH 의존 없이 현재 node 바이너리로 실행 (JVM 경유 실행 대비)
-	execSync(`"${process.execPath}" "${path.join(here, step)}"`, { stdio: "inherit", cwd: here });
+	runStep(step);
 }
 
 // 고유 로어(플레이버)·요구 레벨 — 위키(poewiki.net) + 게임 FlavourText(영·한) 매칭. 고유 JSON 을 다시 쓰는 단계(parse-uniques·unique-icons)
 //   **뒤**여야 덮이지 않는다. 네트워크 단계라 비치명 — 실패하면 위키 캐시(work/wiki-uniques-cache.json)로, 그것도 없으면 로어 없이 계속.
 console.log("\n===== wiki-uniques.mjs (고유 로어·요구 레벨, 비치명) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "wiki-uniques.mjs")}"`, { stdio: "inherit", cwd: here });
+	runStep("wiki-uniques.mjs");
 } catch (e) {
 	console.warn("고유 로어·요구 레벨 채우기 실패 — 로어 없이 계속:", e.message);
 }
@@ -107,7 +117,7 @@ try {
 //   인자 없이 호출하면 현재 빌드 리그를 자동 감지한다. 사이트 불가/리그 변경 시에도 데이터 파이프라인은 계속.
 console.log("\n===== fetch-ninja-builds.mjs (poe.ninja 시드, 비치명) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "fetch-ninja-builds.mjs")}"`, { stdio: "inherit", cwd: here });
+	runStep("fetch-ninja-builds.mjs");
 } catch (e) {
 	console.warn("poe.ninja 시드 갱신 실패 — 기존 시드/정적 floor 로 계속(오프라인/사이트 변경?):", e.message);
 }
@@ -116,7 +126,7 @@ try {
 //   최적화기가 망령을 고르려면 후보 목록이 필요하다(안 그러면 spectreList 가 비어 미니언이 아예 안 생긴다).
 console.log("\n===== parse-spectres.mjs (망령 목록) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "parse-spectres.mjs")}"`, { stdio: "inherit", cwd: here });
+	runStep("parse-spectres.mjs");
 } catch (e) {
 	console.warn("망령 목록 추출 실패 — 계속:", e.message);
 }
@@ -124,7 +134,7 @@ try {
 // 젬 스펙 스냅숏(12-10) — 랭킹 시즌 비교의 "스펙 변경" 칸. PoB 스킬 데이터가 원천이라 **PoB 소스 갱신 뒤에** 뽑는다
 console.log("\n===== gem-specs.mjs (젬 스펙 스냅숏, 비치명) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "gem-specs.mjs")}"`, { stdio: "inherit", cwd: here });
+	runStep("gem-specs.mjs");
 } catch (e) {
 	console.warn("젬 스펙 추출 실패 — 계속(랭킹의 스펙 변경 칸만 비게 된다):", e.message);
 }
@@ -133,7 +143,7 @@ try {
 //   사용자가 그런 전직(예: 사이온 루미너리, 노드 11/17 이 용병 문구)을 골랐을 때 화면에 경고를 띄우는 근거 데이터다.
 console.log("\n===== parse-engine-unmodeled.mjs (엔진 미모델링 전직 노드) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "parse-engine-unmodeled.mjs")}"`, { stdio: "inherit", cwd: here });
+	runStep("parse-engine-unmodeled.mjs");
 } catch (e) {
 	console.warn("엔진 미모델링 노드 추출 실패 — 계속:", e.message);
 }
@@ -141,7 +151,7 @@ try {
 // 타임리스 주얼 .bin — **소스 갱신·패치 뒤에** 푼다(순서가 뒤바뀌면 옛 .bin 이 남는다).
 console.log("\n===== timeless-bin.mjs (타임리스 .bin 추출) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "timeless-bin.mjs")}"`, { stdio: "inherit", cwd: here });
+	runStep("timeless-bin.mjs");
 } catch (e) {
 	console.warn("타임리스 .bin 추출 실패 — 계속:", e.message);
 }
@@ -167,7 +177,7 @@ try {
 //   **네트워크(ninja 레이트리밋)·엔진 의존이라 비치명** — 실패해도 기존 벤치/폴백으로 계속.
 console.log("\n===== calibrate-archetypes.mjs (엔진 벤치, 비치명) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "calibrate-archetypes.mjs")}"`, { stdio: "inherit", cwd: here });
+	runStep("calibrate-archetypes.mjs");
 } catch (e) {
 	console.warn("엔진 벤치 캘리브레이션 실패 — 기존 벤치/ninja 표기 폴백으로 계속(api 미가동·레이트리밋?):", e.message);
 }
@@ -177,7 +187,7 @@ try {
 //   레이트리밋으로 끊기면 다음 갱신이 이어서 채운다(아키타입마다 저장).
 console.log("\n===== fetch-ninja-seeds.mjs (실빌드 출발점, 비치명) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "fetch-ninja-seeds.mjs")}"`, { stdio: "inherit", cwd: here });
+	runStep("fetch-ninja-seeds.mjs");
 } catch (e) {
 	console.warn("실빌드 출발점 수집 실패 — 기존 파일로 계속(api 미가동·레이트리밋?):", e.message);
 }
@@ -185,9 +195,10 @@ try {
 // 제작 계산기 단가(10-15 C336) — poe.ninja 거래소 시세. 네트워크 의존이라 비치명(실패하면 기존 파일 유지)
 console.log("\n===== fetch-ninja-prices.mjs (화폐 시세, 비치명) =====");
 try {
-	execSync(`"${process.execPath}" "${path.join(here, "fetch-ninja-prices.mjs")}"`, { stdio: "inherit", cwd: here });
+	runStep("fetch-ninja-prices.mjs");
 } catch (e) {
 	console.warn("화폐 시세 수집 실패 — 기존 파일로 계속:", e.message);
 }
 
+progress.finish();
 console.log("\n===== 완료 =====");

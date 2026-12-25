@@ -9,6 +9,7 @@ import net from "node:net";
 import path from "node:path";
 import { npm } from "../poe-extract/paths.mjs";
 import { verifyOrRollBack } from "../poe-extract/pob-verified.mjs";
+import { openSteps } from "../poe-extract/steps.mjs";
 import { DAT_LIB, POE1_TOOLS, REPO_DIR, WORK_DIR } from "./paths.mjs";
 
 // 추출 라이브러리는 PoE1 폴더 node_modules 를 같이 쓴다. k8s 파드는 이미지에 node_modules 가 없어(git 밖) PoE1 갱신 전엔 비어 있다 → 없으면 먼저 받는다
@@ -42,12 +43,13 @@ function patchServer() {
 	});
 }
 
-const step = (name, file) => {
-	const t0 = Date.now();
-	console.log(`\n=== ${name} ===`);
-	execFileSync(process.execPath, [path.join(REPO_DIR, file)], { stdio: "inherit", cwd: REPO_DIR });
-	console.log(`(${name} ${((Date.now() - t0) / 1000).toFixed(1)}초)`);
-};
+const step = (name, file) =>
+	steps.run(file, () => {
+		const t0 = Date.now();
+		console.log(`\n=== ${name} ===`);
+		execFileSync(process.execPath, [path.join(REPO_DIR, file)], { stdio: "inherit", cwd: REPO_DIR });
+		console.log(`(${name} ${((Date.now() - t0) / 1000).toFixed(1)}초)`);
+	});
 
 const configPath = path.join(REPO_DIR, "config.json");
 const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
@@ -81,6 +83,8 @@ if (info) {
 	console.log(`[poe2] 패치 ${config.patch} (패치 서버 응답이 없거나 버전을 못 읽음 — 설정값 그대로)`);
 }
 
+// 끊겼다 이어서 하는 갱신이면 끝난 단계를 건너뛴다. 받는 곳(카카오 다섯째 자리)까지 같아야 한다
+const steps = openSteps(WORK_DIR, `${config.patch} ${config.cdnVersion || ""}`);
 step("테이블 추출", "extract.mjs");
 step("스탯 설명 파일", "export-files.mjs");
 step("스킬 전용 스탯 설명", "export-skill-desc.mjs");
@@ -93,6 +97,7 @@ step("증강물(룬·영혼 핵)", "parse-augments2.mjs");
 // 빌드 엔진(PoB-PoE2) 소스 — 빌드 재계산뿐 아니라 고유 파서도 쓴다(Lua 코드로 만들어지는 고유 8종을 엔진이 덤프) → 파서보다 먼저.
 //   실패해도 계속 간다(고유는 파일에서 읽은 것만, 빌드 재계산만 안 된다).
 try {
+	steps.run("pob-unique-db", () => {
 	const t0 = Date.now();
 	console.log("\n=== 빌드 엔진(PoB-PoE2) 소스 · 고유 DB 덤프 ===");
 	execFileSync(process.execPath, [path.join(REPO_DIR, "patch-pob2.mjs"), "--update"], { stdio: "inherit", cwd: REPO_DIR });
@@ -105,13 +110,13 @@ try {
 	const n = (out.match(/@@DUMP@@(\d+)/) || [])[1];
 	if (!n) throw new Error("고유 DB 덤프 결과 없음");
 	console.log(`고유 DB 덤프 ${n}종 (${((Date.now() - t0) / 1000).toFixed(1)}초)`);
+	});
 } catch (e) {
 	console.warn(`[poe2] ⚠ 빌드 엔진 준비 실패 — 고유는 파일에서 읽은 것만, 빌드 재계산은 안 된다: ${String(e.message).split("\n")[0]}`);
 }
 // 거래소 스탯 사전 · 지금 리그(빌드 화면 아이템 → 거래소 검색 링크, 10-08) — 네트워크 단계라 비치명(실패하면 기존 파일로).
 try {
-	console.log("\n=== 거래소 스탯 사전 ===");
-	execFileSync(process.execPath, [path.join(REPO_DIR, "trade-stats2.mjs")], { stdio: "inherit", cwd: REPO_DIR });
+	step("거래소 스탯 사전", "trade-stats2.mjs");
 } catch (e) {
 	console.warn(`[poe2] ⚠ 거래소 스탯 사전 갱신 실패 — 기존 파일로 계속: ${String(e.message).split("\n")[0]}`);
 }
@@ -126,10 +131,7 @@ step("트리 툴팁 머리 띠", "ui-assets2.mjs"); // PoE2 4K 패시브 머리 
 // 고유 로어(플레이버)·요구 레벨 — 위키(poe2wiki.net) + 게임 FlavourText(영·한) 매칭(wiki-uniques2 → PoE1 과 같은 runWikiUniques).
 //   고유 JSON 을 다시 쓰는 단계(parse-uniques2·icons2) 뒤. 네트워크 단계라 비치명 — 실패하면 캐시로, 그것도 없으면 로어 없이 계속.
 try {
-	const t0 = Date.now();
-	console.log("\n=== 고유 로어·요구 레벨(위키) ===");
-	execFileSync(process.execPath, [path.join(REPO_DIR, "wiki-uniques2.mjs")], { stdio: "inherit", cwd: REPO_DIR });
-	console.log(`(고유 로어·요구 레벨 ${((Date.now() - t0) / 1000).toFixed(1)}초)`);
+	step("고유 로어·요구 레벨(위키)", "wiki-uniques2.mjs");
 } catch (e) {
 	console.warn(`[poe2] ⚠ 고유 로어·요구 레벨 채우기 실패 — 로어 없이 계속: ${String(e.message).split("\n")[0]}`);
 }
@@ -156,12 +158,10 @@ try {
 //   네트워크(ninja 레이트리밋)·엔진 의존이라 비치명 — 실패하면 기존 파일로 계속, 출발점은 끊겨도 다음 갱신이 이어서 채운다.
 for (const [name, file] of [["poe.ninja 실빌드 집계", "fetch-ninja-builds2.mjs"], ["poe.ninja 실빌드 출발점", "fetch-ninja-start2.mjs"]]) {
 	try {
-		const t0 = Date.now();
-		console.log(`\n=== ${name} ===`);
-		execFileSync(process.execPath, [path.join(REPO_DIR, file)], { stdio: "inherit", cwd: REPO_DIR });
-		console.log(`(${name} ${((Date.now() - t0) / 1000).toFixed(1)}초)`);
+		step(name, file);
 	} catch (e) {
 		console.warn(`[poe2] ⚠ ${name} 실패 — 기존 파일로 계속: ${String(e.message).split("\n")[0]}`);
 	}
 }
+steps.finish();
 console.log("\n[poe2] 전체 완료");
