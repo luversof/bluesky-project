@@ -17,6 +17,7 @@ import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;
 import io.github.luversof.boot.context.support.MessageUtil;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.EtfCheck;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.Standing;
@@ -77,9 +78,13 @@ class ItemCheckRenderTest {
   }
 
   private static Item item(String name) {
+    return item(name, null);
+  }
+
+  private static Item item(String name, Money money) {
     return new Item(
         null, name, name, "REIT", null, null, null, null, null, null, null, null, null, null, null,
-        null, null, null, List.of(), List.of(), List.of(), null);
+        null, null, null, List.of(), List.of(), List.of(), money);
   }
 
   @Test
@@ -109,6 +114,32 @@ class ItemCheckRenderTest {
     assertThat(render("stock/fragments/etfCheckBest.jte", Map.of("check", check)))
         .contains("href=\"/stock/index-comparison?show=%EB%82%B4+A%26B&amp;show=1%EC%9C%84\"")
         .contains(MessageUtil.getMessage("stock.etf.check.best.overlay"));
+  }
+
+  @Test
+  void 대시보드의_뒤진_종목_옆에_같은_종류_1위를_적는다() {
+    EtfCheck behind =
+        new EtfCheck(
+            item("내것", new Money(List.of(), null, null, null, BigDecimal.TEN, null, null, null)),
+            new PeriodReturn(12, new BigDecimal("-4"), new BigDecimal("30"), null, null, null),
+            null,
+            3,
+            3,
+            item("일등"),
+            new BigDecimal("12"),
+            Standing.BEHIND,
+            Standing.BEHIND,
+            List.of(),
+            Verdict.BEHIND,
+            0,
+            0);
+
+    assertThat(render("stock/htmx/holdingsCheck.jte", Map.of("checks", List.of(behind))))
+        .contains("-4.0%")
+        .contains(
+            MessageUtil.getMessage("stock.etf.check.best")
+                .replace("{0}", "일등")
+                .replace("{1}", "+12.0%"));
   }
 
   @Test
