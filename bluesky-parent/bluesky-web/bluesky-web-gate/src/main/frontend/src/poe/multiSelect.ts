@@ -5,6 +5,17 @@
 //  - 단일 선택(<select data-poe-multi> 에 multiple 이 없을 때 — PoE2 시뮬 메인 스킬, 10-01): 칩은 하나, 고르면 교체하고 패널을 닫는다.
 //    빈 값 옵션이 있으면(안 골라도 되는 칸) × 와 백스페이스로 비울 수 있고, 없으면 필수 값이라 삭제가 없다. 같은 모양·같은 검색을 쓰려고 별도 위젯을 만들지 않았다(PoE1 과 같은 조작감).
 (function () {
+	type PanelAction = "close" | "pick" | "stay" | "down" | null;
+	/** 검색칸에서 누른 키가 할 일 — Enter 는 목록이 열려 있으면 폼을 보내지 않는다(검색어가 있으면 첫 항목을 고른다). */
+	function panelKey(key: string, open: boolean, query: string): PanelAction {
+		if (key === "ArrowDown") return "down";
+		if (!open) return null;
+		if (key === "Escape") return "close";
+		if (key === "Enter") return query.trim() ? "pick" : "stay";
+		return null;
+	}
+	(globalThis as any).__poeMultiSelectInternals = { panelKey };
+
 	function lang(): string {
 		try {
 			return (document.documentElement.lang || "ko").toLowerCase();
@@ -85,7 +96,7 @@
 				filter();
 				if (single) {
 					// 하나만 고르는 칸 — 골랐으면 끝이다(다중은 이어서 더 고르도록 열어 둔다)
-					panel.hidden = true;
+					closeToSearch();
 					return;
 				}
 				try {
@@ -181,8 +192,48 @@
 			panel.hidden = false;
 			filter();
 		});
+		function visibleRows(): HTMLElement[] {
+			return realOpts.map(function (o) { return rowByValue[o.value]; }).filter(function (r) { return r && r.style.display !== "none"; });
+		}
+		function closeToSearch() {
+			search.focus(); // 포커스가 목록을 다시 열므로 닫기는 그 다음
+			panel.hidden = true;
+		}
+		panel.addEventListener("keydown", function (e) {
+			var key = (e as KeyboardEvent).key;
+			if (key === "Escape") {
+				e.preventDefault();
+				closeToSearch();
+				return;
+			}
+			if (key !== "ArrowDown" && key !== "ArrowUp") return;
+			e.preventDefault();
+			var rows = visibleRows();
+			var next = rows.indexOf(document.activeElement as HTMLElement) + (key === "ArrowDown" ? 1 : -1);
+			if (next < 0) search.focus();
+			else if (next < rows.length) rows[next].focus();
+		});
+		// Tab 으로 나가면 닫는다(목록 스크롤바를 누를 때는 relatedTarget 이 없다)
+		wrap.addEventListener("focusout", function (e) {
+			var to = (e as FocusEvent).relatedTarget as Node | null;
+			if (to && !wrap.contains(to)) panel.hidden = true;
+		});
 		// 빈 검색창에서 백스페이스 → 마지막 칩 제거
 		search.addEventListener("keydown", function (e) {
+			if ((e as KeyboardEvent).isComposing) return; // 한글 조합을 끝내는 Enter
+			var action = panelKey((e as KeyboardEvent).key, !panel.hidden, search.value);
+			if (action) {
+				e.preventDefault();
+				if (action === "close") {
+					panel.hidden = true;
+				} else if (action !== "stay") {
+					if (panel.hidden) openPanel();
+					var first = visibleRows()[0];
+					if (first && action === "pick") first.click();
+					else if (first) first.focus();
+				}
+				return;
+			}
 			if (clearable && (e as KeyboardEvent).key === "Backspace" && search.value === "") {
 				var selected = realOpts.filter(function (o) {
 					return o.selected;
