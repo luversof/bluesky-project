@@ -318,6 +318,10 @@
 									@if(pickCandidate != null && !("total".equals(monthlyEtfBasis) && monthlyEtfPeriod == 12 && pickCandidate.returnCheck() == MonthlyContributionPickSupport.ReturnCheck.PASS))
 										@template.stock.fragments.pickReturnNote(candidate = pickCandidate)
 									@endif
+									!{var pickCheck = monthlyEtfChecks.get(pick.row().stockItemSymbol());}
+									@if(pickCheck != null)
+										<div class="mt-2">@template.stock.fragments.etfCheckVerdict(check = pickCheck)</div>
+									@endif
 								</div>
 							@endfor
 							</div>
