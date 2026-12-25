@@ -139,6 +139,15 @@ public final class PoeText {
         || key.equals("lootrarity");
   }
 
+  /** 장비 카드의 옵션 요약 한 줄 — 빈 줄과 옵션이 아닌 안내 줄(중복 제한 · 타락)은 세 줄뿐인 자리를 먹어 뺀다(전체는 툴팁에). */
+  public static String cardMods(java.util.List<String> lines) {
+    return lines.stream()
+        .filter(l -> l != null && !l.isBlank())
+        .filter(l -> !l.startsWith("중복 사용 제한") && !l.startsWith("Limited to"))
+        .filter(l -> !l.equals("타락") && !l.equals("Corrupted"))
+        .collect(java.util.stream.Collectors.joining(" / "));
+  }
+
   /** 이미 글자로 온 값 — 단위가 필요한 능력치만 {@link #stat(String, double)} 로 바꾸고 나머지는 그대로 둔다. */
   public static String stat(String key, String value) {
     String k = key.toLowerCase(java.util.Locale.ROOT);

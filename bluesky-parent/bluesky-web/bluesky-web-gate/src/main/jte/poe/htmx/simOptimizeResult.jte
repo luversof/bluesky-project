@@ -361,7 +361,7 @@
 				addCmp.accept(cmpR, new Object[] {ko ? "힘" : "Str", (long) ninjaBenchmark.str(), statInt.apply("str") == null ? null : Long.valueOf(statInt.apply("str")), false});
 				addCmp.accept(cmpR, new Object[] {ko ? "민첩" : "Dex", (long) ninjaBenchmark.dex(), statInt.apply("dex") == null ? null : Long.valueOf(statInt.apply("dex")), false});
 				addCmp.accept(cmpR, new Object[] {ko ? "지능" : "Int", (long) ninjaBenchmark.intel(), statInt.apply("int") == null ? null : Long.valueOf(statInt.apply("int")), false});
-				addCmp.accept(cmpR, new Object[] {ko ? "이동 속도" : "Move speed", (long) ninjaBenchmark.movementSpeed() - 100, myMoveSpeed, true});
+				addCmp.accept(cmpR, new Object[] {ko ? "이동 속도" : "Move speed", Math.max(0L, ninjaBenchmark.movementSpeed() - 100L), myMoveSpeed, true});
 				// 단위 확정(같은 캐릭터 대조): ninja movementSpeed 277 ↔ 우리 EffectiveMovementSpeedMod 2.8. 아래 능력치 칸처럼 기본 100 을 뺀 증가분으로 보인다
 				//   → **ninja = 배수 × 100**. statInt 로 읽으면 "1.3" 이 1 로 잘려 "194% / 1% / −193p" 가 나왔었다.
 				//   소수 파싱 후 ×100 으로 맞춘다(표시는 소수 1자리 반올림이라 ±1% 오차).
