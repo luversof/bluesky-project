@@ -21,6 +21,7 @@
 	java.util.List<Integer> enchantIdx = new java.util.ArrayList<>();
 	java.util.List<Integer> implicitIdx = new java.util.ArrayList<>();
 	for (int k = 0; k < split; k++) {
+		if (lines.get(k).isBlank()) continue; // 앞줄에 합쳐 옮긴 문장의 나머지(쪼개진 긴 옵션)
 		if ("rune".equals(kinds.get(k)) || "enchant".equals(kinds.get(k))) enchantIdx.add(k); else implicitIdx.add(k);
 	}
 	java.util.List<String> implicits = implicitIdx.stream().map(lines::get).toList();
@@ -79,7 +80,7 @@
 		<div class="px-4 py-2 text-center space-y-0.5">
 			@for(int xi = 0; xi < explicits.size(); xi++)
 				!{ String line = explicits.get(xi); }
-				@if("타락".equals(line) || "Corrupted".equals(line) || "Twice Corrupted".equals(item.mods().get(split + xi)) || "Sanctified".equals(item.mods().get(split + xi)))
+				@if(line.isBlank() || "타락".equals(line) || "Corrupted".equals(line) || "Twice Corrupted".equals(item.mods().get(split + xi)) || "Sanctified".equals(item.mods().get(split + xi)))
 					<%-- 타락은 인게임처럼 붉게(다른 툴팁과 같은 색) --%>
 					<%-- 맨 아래 한 줄로 옮김(10-05 C158, 고유 툴팁 C157 과 같은 자리) --%>
 				@else

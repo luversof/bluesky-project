@@ -143,7 +143,7 @@
 								@if(it.mods() != null && !it.mods().isEmpty() && !"UNIQUE".equals(it.rarity()))
 									<%-- 레어 · 마법은 PoE1 빌드 요약처럼 옵션 세 줄 요약 + 올리면 인게임 툴팁(10-04 C132 — 예전엔 "옵션 N개" 접이식 목록).
 									     한국어는 API 가 옵션 풀·고유·증강물 영/한 쌍으로 옮긴 줄(못 옮긴 줄은 영문 그대로) --%>
-									<div class="text-2xs leading-4 text-[#8888ff]/80 line-clamp-3 mt-0.5">${String.join(" / ", korean && it.modsKo() != null && it.modsKo().size() == it.mods().size() ? it.modsKo() : it.mods())}</div>
+									<div class="text-2xs leading-4 text-[#8888ff]/80 line-clamp-3 mt-0.5">${String.join(" / ", korean && it.modsKo() != null && it.modsKo().size() == it.mods().size() ? it.modsKo().stream().filter(l -> !l.isBlank()).toList() : it.mods())}</div>
 								@endif
 							</div>
 							@if(it.mods() != null && !it.mods().isEmpty())

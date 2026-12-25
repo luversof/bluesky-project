@@ -35,7 +35,7 @@ const progress = openSteps(WORK_DIR, loadConfig().patch);
 const runStep = (file) =>
 	progress.run(file, () => execSync(`"${process.execPath}" "${path.join(here, file)}"`, { stdio: "inherit", cwd: here }));
 
-const steps = ["extract.mjs", "transform.mjs", "parse-uniques.mjs", "rare-names.mjs", "parse-items.mjs", "parse-mods.mjs", "parse-mods-full.mjs", "parse-map-mods.mjs", "parse-essences.mjs", "parse-bench.mjs", "parse-craft-currencies.mjs", "parse-eldritch.mjs", "parse-foulborn.mjs", "parse-tree.mjs", "parse-atlas-tree.mjs", "parse-cluster-jewels.mjs", "parse-skill-weapons.mjs", "parse-tattoos.mjs", "parse-watchers-eye.mjs", "parse-facet-names.mjs",
+const steps = ["extract.mjs", "transform.mjs", "parse-uniques.mjs", "rare-names.mjs", "parse-items.mjs", "parse-mods.mjs", "parse-mods-full.mjs", "parse-map-mods.mjs", "parse-essences.mjs", "parse-bench.mjs", "parse-craft-currencies.mjs", "parse-eldritch.mjs", "parse-foulborn.mjs", "parse-tree.mjs", "parse-atlas-tree.mjs", "parse-cluster-jewels.mjs", "parse-skill-weapons.mjs", "parse-tattoos.mjs", "parse-watchers-eye.mjs", "parse-stat-lines.mjs", "parse-facet-names.mjs",
 	// parse-anoints 는 runExtractor 로 테이블을 재추출(기존 산출물 대체)하므로 테이블 소비 파서들 **뒤**에 둔다
 	"parse-anoints.mjs", "essence-icons.mjs", "tattoo-icons.mjs", "currency-icons.mjs", "tree-sprites.mjs", "archive-trees.mjs", "tree-layers.mjs", "icons.mjs", "item-icons.mjs", "unique-icons.mjs", "ui-assets.mjs"];
 // ⚠ timeless-bin.mjs 는 여기 두면 안 된다 — PoB 소스보다 **먼저** 돌아 갱신된 .zip 을 못 보고 옛 .bin 을 남긴다

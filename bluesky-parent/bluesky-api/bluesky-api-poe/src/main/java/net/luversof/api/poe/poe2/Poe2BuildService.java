@@ -19,6 +19,7 @@ import org.w3c.dom.Node;
 
 import net.luversof.api.poe.service.PoePobImportService;
 import net.luversof.api.poe.service.PoeTradeQueries;
+import net.luversof.api.poe.service.StatLineDictionary;
 
 /**
  * PoB(PoE2) 코드 → 빌드 요약. PoB-PoE2 의 저장 형식은 PoE1 과 같은 구조의 XML(루트만 PathOfBuilding2)이라 코드 해독은 PoE1 의
@@ -1771,12 +1772,7 @@ public class Poe2BuildService {
   /** 옵션 줄 한국어 — 못 옮긴 줄은 영문 그대로(목록 길이·순서는 mods 와 같다). */
   private List<String> translateAll(List<String> mods) {
     Poe2ModTranslator t = data.modTranslator();
-    List<String> out = new ArrayList<>(mods.size());
-    for (String m : mods) {
-      String ko = translateLine(t, m);
-      out.add(ko != null ? ko : m);
-    }
-    return out;
+    return StatLineDictionary.translateLines(mods, m -> translateLine(t, m));
   }
 
   // 옵션 사전(§ 틀)으로 못 옮기는 특수 줄(10-04 C133 실측: ninja 출발점 60빌드 레어 줄 3842 중 572 영문, 그중 "Bonded:" 330여 줄).
@@ -1787,6 +1783,10 @@ public class Poe2BuildService {
       java.util.regex.Pattern.compile("^Grants Skill: (?:Level (\\d+) )?(.+)$");
   private static final java.util.regex.Pattern ALLOCATES =
       java.util.regex.Pattern.compile("^Allocates (\\D.*)$");
+  // 게임 문장은 핵심노드 이름 자리가 번호라 사전으로 못 찾는다. PoB 는 두 줄로 쪼개 적는다(translateLines 가 합친다)
+  private static final java.util.regex.Pattern RADIUS_ALLOCATE =
+      java.util.regex.Pattern.compile(
+          "^Passives in Radius of (\\D.*) can be Allocated without being connected to your tree$");
 
   /** 한 줄 한국어(못 옮기면 null). 결속 접두는 벗겨 나머지를 옮긴 뒤 다시 붙인다. */
   private String translateLine(Poe2ModTranslator t, String m) {
@@ -1802,6 +1802,9 @@ public class Poe2BuildService {
     if ("Sanctified".equals(m)) {
       return "축성";
     }
+    if ("Twice Corrupted".equals(m)) {
+      return "두 번 타락";
+    }
     java.util.regex.Matcher g = GRANTS_SKILL.matcher(m);
     if (g.matches()) {
       String skill = data.gemByName(g.group(2)).map(Poe2.Gem::nameKo).orElse(null);
@@ -1811,11 +1814,21 @@ public class Poe2BuildService {
     }
     java.util.regex.Matcher a = ALLOCATES.matcher(m);
     if (a.matches()) {
-      String name = a.group(1);
-      for (Poe2DataService.TreeNodeLite n : data.treeIndex().nodes().values()) {
-        if (name.equalsIgnoreCase(n.name()) && n.nameKo() != null) {
-          return "할당 " + n.nameKo();
-        }
+      String node = passiveNameKo(a.group(1));
+      return node == null ? null : "할당 " + node;
+    }
+    java.util.regex.Matcher r = RADIUS_ALLOCATE.matcher(m);
+    if (r.matches()) {
+      String node = passiveNameKo(r.group(1));
+      return node == null ? null : "반경 " + node + " 내 패시브 스킬이 트리와 연결되지 않아도 할당 가능";
+    }
+    return null;
+  }
+
+  private String passiveNameKo(String name) {
+    for (Poe2DataService.TreeNodeLite n : data.treeIndex().nodes().values()) {
+      if (name.equalsIgnoreCase(n.name()) && n.nameKo() != null) {
+        return n.nameKo();
       }
     }
     return null;

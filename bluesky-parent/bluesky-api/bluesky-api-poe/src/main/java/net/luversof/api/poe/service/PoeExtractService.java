@@ -63,6 +63,7 @@ public class PoeExtractService {
   private final PoeTreeGraphService poeTreeGraphService;
   private final PoeModPoolDataService poeModPoolDataService;
   private final PoeModDataService poeModDataService;
+  private final PoeModTranslateService poeModTranslateService;
   private final PoeEldritchDataService poeEldritchDataService;
   private final PoeFoulbornDataService poeFoulbornDataService;
   private final PoeEssenceDataService poeEssenceDataService;
@@ -102,6 +103,7 @@ public class PoeExtractService {
       PoeTreeGraphService poeTreeGraphService,
       PoeModPoolDataService poeModPoolDataService,
       PoeModDataService poeModDataService,
+      PoeModTranslateService poeModTranslateService,
       PoeEldritchDataService poeEldritchDataService,
       PoeFoulbornDataService poeFoulbornDataService,
       PoeEssenceDataService poeEssenceDataService,
@@ -124,6 +126,7 @@ public class PoeExtractService {
     this.poeTreeGraphService = poeTreeGraphService;
     this.poeModPoolDataService = poeModPoolDataService;
     this.poeModDataService = poeModDataService;
+    this.poeModTranslateService = poeModTranslateService;
     this.poeEldritchDataService = poeEldritchDataService;
     this.poeFoulbornDataService = poeFoulbornDataService;
     this.poeEssenceDataService = poeEssenceDataService;
@@ -331,6 +334,7 @@ public class PoeExtractService {
                   poeModPoolDataService.reload();
                   // 표시/탐색용 데이터도 함께 — 빠지면 원클릭 갱신 후 옛 풀이 그대로 보인다
                   poeModDataService.reload();
+                  poeModTranslateService.build(); // 위 데이터(풀 · 고유 · 젬 · 트리)로 만든 사전
                   poeEldritchDataService.reload();
                   poeFoulbornDataService.reload();
                   poeEssenceDataService.reload();

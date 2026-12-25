@@ -794,7 +794,7 @@ public class Poe2DataService {
         pairs.add(new List[] {p.text(), p.textKo()});
       }
     }
-    t = Poe2ModTranslator.of(pairs);
+    t = Poe2ModTranslator.of(pairs, dataDir.resolve("stat-lines.json"));
     logger.info("PoE2 옵션 번역 사전: {}개", t.size());
     modTranslator = t;
     return t;

@@ -1,45 +1,53 @@
 package net.luversof.api.poe.service;
 
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.PostConstruct;
 
 /**
- * 임포트한 빌드의 영문 모드 라인 → 한국어. 모드 풀(en/ko 등급 라인)에서 숫자를 자리표시(§)로 정규화한 사전을 만들어, 들어온 영문 라인을 같은 방식으로
- * 정규화·매칭한 뒤 실제 롤 숫자를 한국어 템플릿에 되꽂는다. 매칭 실패 시 영문 그대로.
- *
- * <p>PoB 아이템 텍스트는 GGG 스탯 설명 기반이라 모드 풀의 en 과 대부분 일치한다. 숫자 개수/순서가 en/ko 에서 같다는 가정.
+ * 임포트한 빌드의 영문 모드 라인 → 한국어. 모드 풀 · 게임 문장표 · 고유 데이터의 영/한 짝으로 사전({@link StatLineDictionary})을 만든다. 못
+ * 찾으면 영문 그대로.
  */
 @Service
 public class PoeModTranslateService {
 
   private static final Logger logger = LoggerFactory.getLogger(PoeModTranslateService.class);
-  private static final Pattern NUMBER = Pattern.compile("-?\\d+(?:\\.\\d+)?");
-  private static final String SLOT = "§"; // §
   private static final String CLUSTER_GRANT_EN = "Added Small Passive Skills grant: ";
   private static final String CLUSTER_GRANT_KO = "추가된 소형 패시브 스킬 효과: ";
 
   private final PoeModPoolDataService poeModPoolDataService;
   private final PoeModDataService poeModDataService;
-  private volatile Map<String, String> dictionary = Map.of();
+  private volatile StatLineDictionary dictionary = new StatLineDictionary();
+  // 스킬 · 보조 젬 영문 이름 → 한국어("Grants Level 20 X Skill" 처럼 이름이 자리인 줄)
+  private volatile Map<String, String> skillNames = Map.of();
   // 정규화 en → 리마인더 Id(전체 풀 mods.json 의 tier.rem, 10-04 C131) — 빌드 화면 레어 아이템 툴팁의 회색 부연
   private volatile Map<String, List<String>> reminderIds = Map.of();
 
   private final PoeTreeGraphService poeTreeGraphService;
+  private final PoeUniqueDataService poeUniqueDataService;
+  private final PoeGemDataService poeGemDataService;
+  private final Path dataDir;
 
   public PoeModTranslateService(
       PoeModPoolDataService poeModPoolDataService,
       PoeModDataService poeModDataService,
-      PoeTreeGraphService poeTreeGraphService) {
+      PoeTreeGraphService poeTreeGraphService,
+      PoeUniqueDataService poeUniqueDataService,
+      PoeGemDataService poeGemDataService,
+      @Value("${poe.data-dir:${user.home}/.poe-gamedata/poe1}") String dataDir) {
+    this.poeUniqueDataService = poeUniqueDataService;
+    this.poeGemDataService = poeGemDataService;
+    this.dataDir = Path.of(dataDir);
     this.poeModPoolDataService = poeModPoolDataService;
     this.poeModDataService = poeModDataService;
     this.poeTreeGraphService = poeTreeGraphService;
@@ -49,9 +57,49 @@ public class PoeModTranslateService {
   // 10-04
   // C135)
   private static final Pattern ALLOCATES = Pattern.compile("^Allocates (\\D.*)$");
-  private static final Pattern RANGE = Pattern.compile("\\(-?\\d+(?:\\.\\d+)?-\\d+(?:\\.\\d+)?\\)");
-  private static final Pattern RANGE_OR_NUMBER =
-      Pattern.compile("\\(-?\\d+(?:\\.\\d+)?--?\\d+(?:\\.\\d+)?\\)|-?\\d+(?:\\.\\d+)?");
+  // PoB 아이템 텍스트의 주얼 머리줄 — 문구는 게임 ClientStrings JewelItemLimit · JewelRadiusLabel · JewelRadius*
+  private static final Map<String, String> JEWEL_RADIUS =
+      Map.of(
+          "Small", "작게",
+          "Medium", "중간",
+          "Large", "대형",
+          "Very Large", "매우 넓은 반경",
+          "Massive", "거대한 반경",
+          "Variable", "변수");
+  private static final Pattern LIMITED = Pattern.compile("^Limited to: (\\d+)( Historic)?$");
+  // 이름이 자리인 문장 — 게임 문장표 "장착된 젬에 {0}레벨 {1} 보조 효과 적용", 고유 "20레벨 X 부여"
+  private static final Pattern SUPPORTED =
+      Pattern.compile("^Socketed Gems are Supported by Level (\\d+) (.+)$");
+  private static final Pattern GRANTS = Pattern.compile("^Grants Level (\\d+) (.+?)(?: Skill)?$");
+  // PoB 가 아직 옛 문구로 적는 줄 → 지금 게임의 한국어(PlayerItemRarity)
+  private static final String[][] LEGACY = {
+    {"30% increased Rarity of Items found", "아이템 희귀도 +30%"},
+    {"30% reduced Rarity of Items found", "아이템 희귀도 -30%"},
+    {"30% increased Rarity of Items found during Effect", "효과를 받는 동안 아이템 희귀도 +30%"},
+  };
+
+  /** 이름 · 머리줄처럼 문장 사전으로 못 옮기는 줄. 모르면 null. */
+  private String special(String line) {
+    Matcher limited = LIMITED.matcher(line);
+    if (limited.matches()) {
+      return "중복 사용 제한: " + limited.group(1) + (limited.group(2) != null ? " 역사적인 순간" : "");
+    }
+    if (line.startsWith("Radius: ")) {
+      String radius = JEWEL_RADIUS.get(line.substring("Radius: ".length()));
+      return radius == null ? null : "적용 반경: " + radius;
+    }
+    Matcher supported = SUPPORTED.matcher(line);
+    if (supported.matches()) {
+      String name = skillNames.get(supported.group(2) + " Support");
+      return name == null ? null : "장착된 젬에 " + supported.group(1) + "레벨 " + name + " 효과 적용";
+    }
+    Matcher grants = GRANTS.matcher(line);
+    if (grants.matches()) {
+      String name = skillNames.get(grants.group(2));
+      return name == null ? null : grants.group(1) + "레벨 " + name + " 부여";
+    }
+    return allocates(line);
+  }
 
   private String allocates(String enLine) {
     Matcher m = ALLOCATES.matcher(enLine);
@@ -69,7 +117,7 @@ public class PoeModTranslateService {
 
   @PostConstruct
   public void build() {
-    Map<String, String> map = new HashMap<>();
+    StatLineDictionary map = new StatLineDictionary();
     Map<String, List<String>> remMap = new HashMap<>();
     // ① 큐레이션 풀(mod-pool.json) 먼저 — putIfAbsent 라 먼저 넣은 쪽이 이긴다. 검증된 번역을 유지한다.
     if (poeModPoolDataService.hasData()) {
@@ -100,10 +148,43 @@ public class PoeModTranslateService {
         registerReminders(remMap, pair.enMin(), pair.rem());
       }
     }
-    this.dictionary = Map.copyOf(map);
+    // ④ 게임 문장표 전체(팅크 · 군 주얼 · 고유 전용 …) ⑤ 고유 데이터(문장표에 이름 자리로만 있는 줄 — "영원한 제국의 지배를 받음")
+    map.addFile(dataDir.resolve("stat-lines.json"));
+    for (PoeUniqueItem unique : poeUniqueDataService.search(null, null, null)) {
+      registerUniqueLines(map, unique.implicits(), unique.implicitsKo());
+      registerUniqueLines(map, unique.explicits(), unique.explicitsKo());
+      if (unique.variants() != null) {
+        for (PoeUniqueVariant variant : unique.variants()) {
+          registerUniqueLines(map, variant.implicits(), variant.implicitsKo());
+          registerUniqueLines(map, variant.explicits(), variant.explicitsKo());
+        }
+      }
+    }
+    for (String[] legacy : LEGACY) {
+      map.add(legacy[0], legacy[1]);
+    }
+    Map<String, String> names = new HashMap<>();
+    PoeGameNames.forEach(dataDir, "ActiveSkills", "DisplayedName", names::putIfAbsent);
+    for (PoeGem gem : poeGemDataService.search(null, null, null, null)) {
+      if (gem.nameKo() != null) {
+        names.putIfAbsent(gem.name(), gem.nameKo());
+      }
+    }
+    this.skillNames = Map.copyOf(names);
+    this.dictionary = map;
     this.reminderIds = Map.copyOf(remMap);
     logger.info(
         "PoE 모드 번역 사전 구축: {}개 (큐레이션 {} + 전체 풀 보강 {})", map.size(), curated, map.size() - curated);
+  }
+
+  private static void registerUniqueLines(
+      StatLineDictionary map, List<String> en, List<String> ko) {
+    if (en == null || ko == null || en.size() != ko.size()) {
+      return;
+    }
+    for (int i = 0; i < en.size(); i++) {
+      map.addIfSameNumbers(en.get(i), ko.get(i));
+    }
   }
 
   private void registerReminders(
@@ -115,7 +196,7 @@ public class PoeModTranslateService {
       if (en.get(i) == null || rem.get(i) == null || rem.get(i).isEmpty()) {
         continue;
       }
-      remMap.putIfAbsent(normalize(en.get(i)).toLowerCase(Locale.ROOT), List.copyOf(rem.get(i)));
+      remMap.putIfAbsent(StatLineDictionary.key(en.get(i)), List.copyOf(rem.get(i)));
     }
   }
 
@@ -124,7 +205,7 @@ public class PoeModTranslateService {
     if (enLine == null || enLine.isBlank() || reminderIds.isEmpty()) {
       return List.of();
     }
-    List<String> ids = reminderIds.get(normalize(enLine).toLowerCase(Locale.ROOT));
+    List<String> ids = reminderIds.get(StatLineDictionary.key(enLine));
     if (ids == null) {
       return List.of();
     }
@@ -132,152 +213,39 @@ public class PoeModTranslateService {
     return ids.stream().map(text::get).filter(java.util.Objects::nonNull).toList();
   }
 
-  private void registerPairs(Map<String, String> map, List<String> en, List<String> ko) {
+  private void registerPairs(StatLineDictionary map, List<String> en, List<String> ko) {
     if (en == null || ko == null) {
       return;
     }
     for (int i = 0; i < en.size() && i < ko.size(); i++) {
-      register(map, en.get(i), ko.get(i));
+      map.add(en.get(i), ko.get(i));
     }
-  }
-
-  private void register(Map<String, String> map, String en, String ko) {
-    if (en == null || ko == null || en.isBlank() || ko.isBlank()) {
-      return;
-    }
-    String enTemplate = normalize(en);
-    String koTemplate = normalize(ko);
-    // 숫자 자리 개수가 en/ko 에서 같아야 위치 치환이 안전
-    if (count(enTemplate) != count(koTemplate)) {
-      // 한국어에만 있는 글자 그대로의 숫자("1초마다 생명력 128 재생", "플라스크 1 충전")는 롤이 아니다 — 영문 수치와 값이 같은 숫자만 자리로(10-04
-      // C135,
-      //   PoE2 Poe2ModTranslator rangesOnly 와 같은 취지. 이것 때문에 재생 · 플라스크 충전 줄이 통째로 영어로 남았다)
-      koTemplate = slotsMatchingValues(ko, numbers(en));
-      if (count(enTemplate) != count(koTemplate)) {
-        return;
-      }
-    }
-    map.putIfAbsent(enTemplate.toLowerCase(Locale.ROOT), koTemplate);
-  }
-
-  /** ko 의 숫자 중 enValues 에 같은 값이 남아 있는 것만 § 로(하나씩 소비), 나머지는 글자 그대로. */
-  private static String slotsMatchingValues(String ko, List<String> enValues) {
-    List<String> remaining = new java.util.ArrayList<>(enValues);
-    Matcher m = NUMBER.matcher(ko);
-    StringBuilder out = new StringBuilder();
-    while (m.find()) {
-      String n = m.group();
-      m.appendReplacement(out, remaining.remove(n) ? SLOT : Matcher.quoteReplacement(n));
-    }
-    m.appendTail(out);
-    return out.toString();
   }
 
   /** 영문 모드 라인 → 한국어 (실패 시 원문 반환) */
   public String translate(String enLine) {
-    if (enLine == null || enLine.isBlank() || dictionary.isEmpty()) {
-      return enLine;
+    String ko = translateOrNull(enLine);
+    return ko == null ? enLine : ko;
+  }
+
+  private String translateOrNull(String enLine) {
+    if (enLine == null || enLine.isBlank()) {
+      return null;
     }
     // 스킬 군 주얼 인챈트 "Added Small Passive Skills grant: X" — 게임 틀 ClientStrings
     // StatDescripotionTreeExpansionJewelGrantedSmallStat
     // "추가된 소형 패시브 스킬 효과: {0}" 에 X 번역을 넣는다(10-29 R8 — 트리 주얼을 장비 목록에 넣자 영어 줄 254개가 드러났다)
     if (enLine.startsWith(CLUSTER_GRANT_EN)) {
-      String inner = enLine.substring(CLUSTER_GRANT_EN.length());
-      String innerKo = translate(inner);
-      return innerKo == null || innerKo.equals(inner) ? enLine : CLUSTER_GRANT_KO + innerKo;
+      String inner = translateOrNull(enLine.substring(CLUSTER_GRANT_EN.length()));
+      return inner == null ? null : CLUSTER_GRANT_KO + inner;
     }
-    String template = normalize(enLine);
-    String koTemplate = dictionary.get(template.toLowerCase(Locale.ROOT));
-    List<String> numbers = numbers(enLine);
-    if (koTemplate == null && RANGE.matcher(enLine).find()) {
-      // 범위 표기 "+(25-35) to Strength"(최적화기 · 시뮬이 만든 PoB 텍스트의 고유 줄) — 범위를 자리 하나로 접어 찾고, 그 자리엔 범위를
-      // 그대로(10-04 C139,
-      //   PoE2 Poe2ModTranslator 와 같은 취지)
-      List<String> values = new java.util.ArrayList<>();
-      Matcher m = RANGE_OR_NUMBER.matcher(enLine);
-      StringBuilder folded = new StringBuilder();
-      while (m.find()) {
-        values.add(m.group());
-        m.appendReplacement(folded, SLOT);
-      }
-      m.appendTail(folded);
-      koTemplate = dictionary.get(folded.toString().toLowerCase(Locale.ROOT));
-      numbers = values;
-    }
-    if (koTemplate == null) {
-      String allocated = allocates(enLine);
-      return allocated != null ? allocated : enLine;
-    }
-    if (count(koTemplate) != numbers.size()) {
-      return enLine;
-    }
-    StringBuilder result = new StringBuilder();
-    int n = 0;
-    for (int i = 0; i < koTemplate.length(); i++) {
-      char c = koTemplate.charAt(i);
-      if (SLOT.charAt(0) == c) {
-        result.append(numbers.get(n++));
-      } else {
-        result.append(c);
-      }
-    }
-    return result.toString();
+    String ko = dictionary.translate(enLine);
+    return ko != null ? ko : special(enLine);
   }
 
   public List<String> translate(List<String> enLines) {
-    if (enLines == null) {
-      return null;
-    }
-    // PoB 는 긴 옵션 하나를 두세 줄로 쪼개 적는다("…Elemental Damage with Hits and Ailments for" / "each type of
-    // …").
-    //   한 줄로 못 찾으면 다음 줄과 합쳐 다시 찾고, 맞으면 첫 줄에 한국어 · 나머지 줄은 빈 문자열(길이 · 순서 유지 — 줄별 종류 · 부연과 맞춘다, 10-04
-    // C139)
-    List<String> out = new java.util.ArrayList<>(enLines.size());
-    for (int i = 0; i < enLines.size(); i++) {
-      String line = enLines.get(i);
-      String ko = translate(line);
-      if (ko != null && ko.equals(line)) {
-        for (int w = 2; w <= 3 && i + w <= enLines.size(); w++) {
-          String joined = String.join(" ", enLines.subList(i, i + w));
-          String joinedKo = translate(joined);
-          if (joinedKo != null && !joinedKo.equals(joined)) {
-            out.add(joinedKo);
-            for (int k = 1; k < w; k++) {
-              out.add("");
-            }
-            i += w - 1;
-            ko = null;
-            break;
-          }
-        }
-      }
-      if (ko != null) {
-        out.add(ko);
-      }
-    }
-    return out;
-  }
-
-  private static String normalize(String line) {
-    return NUMBER.matcher(line).replaceAll(SLOT);
-  }
-
-  private static List<String> numbers(String line) {
-    List<String> out = new java.util.ArrayList<>();
-    Matcher m = NUMBER.matcher(line);
-    while (m.find()) {
-      out.add(m.group());
-    }
-    return out;
-  }
-
-  private static int count(String template) {
-    int c = 0;
-    for (int i = 0; i < template.length(); i++) {
-      if (template.charAt(i) == SLOT.charAt(0)) {
-        c++;
-      }
-    }
-    return c;
+    return enLines == null
+        ? null
+        : StatLineDictionary.translateLines(enLines, this::translateOrNull);
   }
 }

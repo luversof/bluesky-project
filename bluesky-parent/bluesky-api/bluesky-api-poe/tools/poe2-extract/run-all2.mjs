@@ -92,6 +92,7 @@ step("베이스 아이템", "parse-items2.mjs");
 step("젬", "parse-gems2.mjs");
 step("레어 이름 낱말", "rare-names2.mjs"); // 빌드 요약 레어 이름 한국어(10-04 C144)
 step("옵션", "parse-mods2.mjs");
+step("옵션 문장표", "parse-stat-lines2.mjs"); // 빌드 요약 옵션 줄 한국어(PoE1 과 같다)
 step("경로석 옵션", "parse-waystone-mods2.mjs");
 step("증강물(룬·영혼 핵)", "parse-augments2.mjs");
 // 빌드 엔진(PoB-PoE2) 소스 — 빌드 재계산뿐 아니라 고유 파서도 쓴다(Lua 코드로 만들어지는 고유 8종을 엔진이 덤프) → 파서보다 먼저.
