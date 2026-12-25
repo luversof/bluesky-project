@@ -158,7 +158,9 @@ local ok, err = pcall(function()
 	-- ① 칸 기여
 	-- 무기 칸은 켜진 무기 세트 것(10-15 C331, 사용자 질문 "세트1, 세트2 아이템 계산 맞아?") — 세트 2 를 켜면 PoB 가 쓰는 무기는 "Weapon 1 Swap ·
 	-- Weapon 2 Swap" 이다. 예전엔 늘 "Weapon 1 · 2"(세트 1 무기)를 봐, 주 세트가 2 인 빌드의 무기 칸 기여 · 옵션 목표가 꺼진 무기 기준이었다
-	local set2On = build.itemsTab.activeItemSet and build.itemsTab.activeItemSet.useSecondWeaponSet
+	-- 계산에 실제로 쓰인 세트를 묻는다 — 주 스킬이 한 세트에서만 쓰이면 PoB(0.28)가 켜진 세트와 상관없이 그 세트로 잰다
+	local activeSet = build.calcsTab.mainEnv.weaponSet or 1
+	local set2On = activeSet == 2
 	local EQUIP = { set2On and "Weapon 1 Swap" or "Weapon 1", set2On and "Weapon 2 Swap" or "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Belt" }
 	local slots = {}
 	for _, slotName in ipairs(EQUIP) do
@@ -286,7 +288,6 @@ local ok, err = pcall(function()
 	-- 빼면 풀리는 본 트리 점수(10-14 P4 재분배) — apply2 respec 과 같은 규칙: 그 노드에 매달린 것(depends) + 빈 자리 둘레에서 끝에 매달린 작은 노드를
 	-- 되풀이해 걷어 낸 수. 세트 전용 · 전직 노드는 nil(재분배 대상 아님). 다듬기는 이 점수 안에서 닿는 "다음 패시브"만 짝짓는다
 	-- 켜진 무기 세트(10-14 C316) — 세트 전용 노드의 효과는 "WeaponSetN" 조건이라 꺼진 세트 노드는 이 계산에서 기여 0 이다
-	local activeSet = (build.itemsTab.activeItemSet and build.itemsTab.activeItemSet.useSecondWeaponSet) and 2 or 1
 	local function freeable(node)
 		local mode = node.allocMode or 0
 		if node.ascendancyName or (mode ~= 0 and mode ~= activeSet) then return nil end

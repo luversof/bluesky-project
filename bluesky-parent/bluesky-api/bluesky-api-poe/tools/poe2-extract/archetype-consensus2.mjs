@@ -67,7 +67,7 @@ export function parseBuild(xml, ascendancyNodes, baseNames = []) {
 	const attrs = {};
 	["strNodes", "dexNodes", "intNodes"].forEach((k, i) => ids(attr(ov, k)).forEach((id) => (attrs[id] = i + 1)));
 	// 켜진 무기 세트(저장 당시) — 세트 성격(setRoles)의 "주로 쓰는 세트"
-	const activeWeaponSet = /\buseSecondWeaponSet="true"/.test(xml.match(/<ItemSet\b[^>]*>/)?.[0] || "") ? 2 : 1;
+	const activeWeaponSet = /\b(?:weaponSet="2"|useSecondWeaponSet="true")/.test(xml.match(/<ItemSet\b[^>]*>/)?.[0] || "") ? 2 : 1;
 	return { className: attr(build, "className"), ascendancy: attr(build, "ascendClassName"), level: Number(attr(build, "level")) || 0, main, asc, set1: [...set1], set2: [...set2], supports, others, slots, attrs, activeWeaponSet };
 }
 
