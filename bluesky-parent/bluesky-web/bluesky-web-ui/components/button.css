@@ -39,14 +39,17 @@
 	.btn-xs { height: 1.5rem; min-height: 1.5rem; padding-inline: 0.5rem; font-size: 0.75rem; }
 	.btn-block { width: 100%; }
 	.btn-circle { padding-inline: 0; aspect-ratio: 1 / 1; border-radius: 9999px; }
+	.btn-square { padding-inline: 0; aspect-ratio: 1 / 1; }
 	.btn-primary { background-color: var(--color-primary); color: var(--color-primary-content); border-color: transparent; }
 	.btn-primary:hover { background-color: color-mix(in oklab, var(--color-primary) 88%, black); }
 	/* -secondary 는 뺐다(2026-12-17): 회색 #4b5563 이 -neutral #1f2937 과 거의 같아 보였고 표준(UiStandardClassTest BT2)이 이미 금지했다. 보조 동작은 -outline */
 	.btn-warning { background-color: var(--color-warning); color: var(--color-warning-content); border-color: transparent; }
+	.btn-success { background-color: var(--color-success); color: var(--color-success-content); border-color: transparent; }
 	.btn-error { background-color: var(--color-error); color: var(--color-error-content); border-color: transparent; }
 	.btn-neutral { background-color: var(--color-neutral); color: var(--color-neutral-content); border-color: transparent; }
 	/* 색 단추마다 hover 바탕을 준다 - 없으면 .btn:hover 의 회색 바탕이 이겨 흰 바탕에 흰 글자로 글자가 사라진다(실측 2026-12-17 gate 삭제 단추) */
 	.btn-warning:hover { background-color: color-mix(in oklab, var(--color-warning) 88%, black); }
+	.btn-success:hover { background-color: color-mix(in oklab, var(--color-success) 88%, black); }
 	.btn-error:hover { background-color: color-mix(in oklab, var(--color-error) 88%, black); }
 	.btn-neutral:hover { background-color: color-mix(in oklab, var(--color-neutral) 85%, var(--color-base-100)); }
 	.btn-ghost { background-color: transparent; border-color: transparent; }

@@ -64,7 +64,7 @@
 			<div class="text-xs font-semibold text-base-content/60">${ko ? "배터리 재실행" : "Battery re-run"}</div>
 			@if(batteryTotal > 0)
 				<div class="flex items-center gap-2">
-					<progress class="progress progress-primary w-40" value="${batteryDone}" max="${batteryTotal}"></progress>
+					<progress class="progress w-40" value="${batteryDone}" max="${batteryTotal}"></progress>
 					<span class="font-mono text-sm">${batteryDone}/${batteryTotal}</span>
 					@if(batteryFail > 0)
 						<span class="badge badge-sm badge-error">${ko ? "실패 " + batteryFail : batteryFail + " failed"}</span>

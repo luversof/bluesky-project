@@ -43,7 +43,7 @@
 			@endif
 		</div>
 		@if(phaseTotal > 0)
-			<progress class="progress progress-primary w-full" value="${phaseDone}" max="${phaseTotal}"></progress>
+			<progress class="progress w-full" value="${phaseDone}" max="${phaseTotal}"></progress>
 		@endif
 		@if(!logLines.isEmpty())
 			<%-- 진행 로그는 한국어로만 쓴다(최적화기 로그 문구) — lang 으로 언어를 밝힌다(WCAG 3.1.2, 10-03) --%><pre lang="ko" class="max-h-40 overflow-y-auto rounded-box bg-neutral text-neutral-content/80 p-3 text-xs leading-5 whitespace-pre-wrap">@for(String logLine : logLines)${logLine}

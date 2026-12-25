@@ -182,6 +182,11 @@
 	/* ---- skeleton (로딩 자리표시) ---- */
 	.skeleton { border-radius: var(--radius-field); background-color: var(--color-base-300); animation: skeleton-pulse 1.6s ease-in-out infinite; }
 
+	/* ---- progress (진행 막대) - 빠져 있던 동안 브라우저 기본 모양(회색 바탕에 초록)으로 나왔다 ---- */
+	.progress { appearance: none; display: block; height: 0.5rem; overflow: hidden; border: 0; border-radius: 999px; background-color: var(--color-base-300); color: var(--color-primary); }
+	.progress::-webkit-progress-bar { background-color: transparent; }
+	.progress::-webkit-progress-value { border-radius: 999px; background-color: currentColor; transition: inline-size .3s; }
+	.progress::-moz-progress-bar { border-radius: 999px; background-color: currentColor; }
 	/* ---- mockup-code (코드 블록) ---- */
 	.mockup-code { position: relative; overflow: auto; border-radius: var(--radius-box); background-color: var(--color-neutral); color: var(--color-neutral-content); padding: 1.25rem 1.5rem; font-family: var(--font-mono, monospace); font-size: 0.8125rem; line-height: 1.6; }
 

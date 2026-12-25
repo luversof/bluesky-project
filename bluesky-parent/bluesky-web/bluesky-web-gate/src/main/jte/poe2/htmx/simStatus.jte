@@ -60,7 +60,7 @@
 		<span class="text-xs text-base-content/60">${ko ? "실빌드 재계산 → 공통 특성 견주기 → 목표에 맞춰 다듬기(보통 1~2분)" : "Recalculating real builds → comparing common traits → refining toward the objective (usually 1-2 min)"}</span>
 	</div>
 	@if(total > 0)
-		<progress class="progress progress-primary w-full" value="${done}" max="${total}"></progress>
+		<progress class="progress w-full" value="${done}" max="${total}"></progress>
 	@endif
 @elseif(Boolean.TRUE.equals(status.cancelled()))
 	@template._components.alert(message = MessageUtil.getMessage("poe.sim.opt.cancelled"), tone = "warning", cssClass = "text-sm")

@@ -16,6 +16,7 @@
 	   평소 테두리는 배경과 3:1(--color-control-line) - 더 흐리게 하지 않는다. */
 	.input, .select { height: 2.25rem; padding-inline: 0.625rem; display: inline-flex; align-items: center; }
 	.textarea { padding: 0.375rem 0.625rem; }
+	.textarea-xs { font-size: 0.75rem; }
 	.input, .textarea, .select { transition: border-color .15s, box-shadow .15s; }
 	.input-bordered, .select-bordered, .textarea-bordered { border-color: var(--color-base-300); }
 	.input:hover, .textarea:hover, .select:hover { border-color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
