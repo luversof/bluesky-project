@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -75,6 +76,10 @@ public final class EtfCheckSupport {
       Verdict verdict,
       int quarterRank,
       int quarterPeerCount) {
+
+    public boolean held() {
+      return item != null && item.money() != null;
+    }
 
     /** 산 날마다 같은 금액으로 코스피200을 샀을 때보다 더 번 금액. 가지지 않았거나 지수 시세보다 먼저 샀으면 null. */
     public BigDecimal sinceBuy() {
@@ -150,6 +155,17 @@ public final class EtfCheckSupport {
                     check -> yearReturn(check.item()),
                     Comparator.nullsLast(Comparator.naturalOrder())))
         .toList();
+  }
+
+  /** 한 종목의 점검. 가지지 않은 종목과 시장 ETF 도 본다. 견줄 자료가 없는 종목이면 null. */
+  public static EtfCheck of(Comparison comparison, List<Item> stocks, UUID stockItemId) {
+    List<Item> pool =
+        Stream.of(all(comparison), stocks, comparison.markets()).flatMap(List::stream).toList();
+    return pool.stream()
+        .filter(item -> stockItemId.equals(item.stockItemId()))
+        .findFirst()
+        .map(item -> check(item, pool))
+        .orElse(null);
   }
 
   /** 종류마다 앞선 종목. 많이 가진 종류부터, 가지지 않은 종류는 뒤에. 하나뿐인 종류는 앞뒤가 없어 뺀다. */

@@ -102,6 +102,9 @@
 	String holdingOffsetText = !holdingReturnShown || holdingReturn.coveragePct() == null || holdingReturn.coveragePct() <= 0 ? ""
 		: " · " + (holdingReturn.coveragePct() >= 100 ? MessageUtil.getMessage("stock.asset.status.cell.coverage.all")
 			: StockViewSupport.msg("stock.asset.status.cell.coverage", String.valueOf(holdingReturn.coveragePct())));
+	// 지금도 고른 기간에도 이 종목에 걸린 돈이 없다(산 적 없는 종목이 대부분). 손익 · 원가가 모두 0 이라 성적처럼 읽혀 현재가만 남긴다.
+	boolean noStake = holdingQuantity <= 0 && trades.isEmpty() && dividends.isEmpty()
+		&& java.util.stream.Stream.of(periodUnrealizedDelta, realizedProfit, totalDividend).allMatch(amount -> amount == null || amount.signum() == 0);
 	String holdingPeriodText = holdingReturnShown ? holdingReturn.periodText() : "";
 	// 카드 값은 비율만 적는다 - 라벨이 이미 '연평균 수익률' 이라 "연 +3.4%" 의 '연' 은 겹치고, 큰 숫자 글꼴 안에서 한 글자만 다른 글꼴로 떠 보였다.
 	String holdingAnnualizedText = !holdingReturnShown || holdingReturn.annualizedPct() == null ? ""
@@ -164,9 +167,11 @@
 	@if(holdingQuantity > 0 && holdingFirstBuyDate != null && filterEndLocal != null && filterEndLocal.isBefore(holdingFirstBuyDate) && trades.isEmpty())
 		@template._components.alert(message = StockViewSupport.msg("stock.item.detail.before.buy", StockViewSupport.unbrokenDate(holdingFirstBuyDate)), tone = "info", hook = "before-buy", action = @`@template._components.ui.widenRangeButton()`)
 	@endif
-	@template.stock.fragments.combinedProfitBox(periodUnrealizedDelta = periodUnrealizedDelta, realizedProfit = realizedProfit, totalDividend = totalDividend, periodProfitRatePct = periodProfitRatePct, periodCapitalBase = periodCapitalBase)
+	@if(!noStake)
+		@template.stock.fragments.combinedProfitBox(periodUnrealizedDelta = periodUnrealizedDelta, realizedProfit = realizedProfit, totalDividend = totalDividend, periodProfitRatePct = periodProfitRatePct, periodCapitalBase = periodCapitalBase)
+	@endif
 
-	@if(stockItem != null && holdingQuantity > 0)
+	@if(stockItem != null)
 		<div hx-get="/stock/htmx/item-check?stockItemId=${String.valueOf(stockItem.id())}" hx-trigger="load" hx-swap="outerHTML">
 			<div class="mb-3 flex min-h-32 items-center justify-center rounded-box border border-base-300/60 bg-base-100/80">
 				@template._components.ui.spinner()
@@ -182,6 +187,7 @@
 	     기간을 올해로 좁히면 "매수 원가 0원" 옆에 평가 손익 +9.9억이 그대로 섰다. "누적 배당" 도 한 달 기간에서
 	     N 를 누적이라고 적었다. 값이 아니라 이름을 고친다 - 기간 값이라는 정보를 잃지 않는다. --%>
 	@template._components.ui.statStrip(cols = "grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4", content = @`
+		@if(!noStake)
 		@template._components.ui.statCard(
 			label = MessageUtil.getMessage("common.label.quantity"),
 			value = StockMessageSplitUtil.beforePlaceholder(MessageUtil.getMessage("stock.activity.label.shares"))
@@ -204,6 +210,7 @@
 			value = String.format("%,d", StockFormatUtil.displayWon(averageBuyPrice)),
 			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(averageBuyPrice)))
 		@endif
+		@endif
 		<%-- 시세를 모르는 종목이 있다 - 실측 2026-09-13: 86 종목 중 4 종목(0177R0 · 0190G0 · 0210E0 · 0219E0)은
 		     가격 이력 자체가 없다. 그때 "0" 은 잰 값처럼 읽힌다(같은 화면의 매매 · 배당 · 주가 구역은 모두
 		     "…없습니다" 라고 말하는데 이 카드만 0 을 적었다). 값 대신 없다고 말한다 -
@@ -219,6 +226,7 @@
 			value = String.format("%,d", StockFormatUtil.displayWon(currentPrice)),
 			valueTitle = StockFormatUtil.fullKrw(StockFormatUtil.displayWon(currentPrice)))
 		@endif
+		@if(!noStake)
 		@template._components.ui.statCard(
 			label = MessageUtil.getMessage("stock.profit.evaluation.amount"),
 			value = String.format("%,d", StockFormatUtil.displayWon(evaluationAmount)),
@@ -273,11 +281,12 @@
 			amount = false)
 		</div>
 		@endif
+		@endif
 	`)
 
 	<%-- 기간별 손익 - 고른 기간을 달(또는 해)로 쪼개 언제 벌고 언제 잃었는지 보여준다.
 	     위의 합산 손익과 같은 쪼갬(평가 변동 / 실현+배당)을 써서 두 자리가 같은 뜻을 말한다. --%>
-	@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = periodBreakdownNote, titleClass = "card-title section-title", marketIndex = marketIndex)
+	@template.stock.htmx.fragments.periodBreakdownTable(periodBreakdown = periodBreakdown, periodBreakdownNote = noStake ? "" : periodBreakdownNote, titleClass = "card-title section-title", marketIndex = marketIndex)
 
 	<%-- 주가 추이 - 보유 평가액 추이만으로는 <b>주가 자체</b>를 볼 수 없다. 평가액은 수량이 바뀌면 같이
 	     움직이므로, 산 뒤로 주가가 어떻게 됐는지는 그 선에서 읽어낼 수 없다.

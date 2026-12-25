@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
+import java.util.function.BiFunction;
 
 import org.springframework.context.MessageSource;
 import org.springframework.http.MediaType;
@@ -18,6 +19,8 @@ import net.luversof.client.user.util.UserUtil;
 import net.luversof.web.gate.stock.httpexchange.AccountClient;
 import net.luversof.web.gate.stock.httpexchange.DividendClient;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Comparison;
+import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.StockItemClient;
 import net.luversof.web.gate.stock.httpexchange.TradeClient;
 import net.luversof.web.gate.stock.httpexchange.TradeProfitClient;
@@ -65,10 +68,8 @@ public class StockItemCheckHtmxController extends StockBaseHtmxController {
     try {
       model.addAttribute(
           "check",
-          checks(userId).stream()
-              .filter(check -> stockItemId.equals(check.item().stockItemId()))
-              .findFirst()
-              .orElse(null));
+          compared(
+              userId, (comparison, stocks) -> EtfCheckSupport.of(comparison, stocks, stockItemId)));
     } catch (RuntimeException e) {
       log.warn("item check load failed", e);
       model.addAttribute("loadError", true);
@@ -85,7 +86,7 @@ public class StockItemCheckHtmxController extends StockBaseHtmxController {
       return loginRequiredView(model);
     }
     try {
-      model.addAttribute("checks", checks(userId));
+      model.addAttribute("checks", compared(userId, EtfCheckSupport::check));
     } catch (RuntimeException e) {
       log.warn("holdings check load failed", e);
       model.addAttribute("loadError", true);
@@ -93,11 +94,11 @@ public class StockItemCheckHtmxController extends StockBaseHtmxController {
     return "stock/htmx/holdingsCheck";
   }
 
-  private List<EtfCheckSupport.EtfCheck> checks(UUID userId) {
+  private <T> T compared(UUID userId, BiFunction<Comparison, List<Item>, T> check) {
     var stocks =
         CompletableFuture.supplyAsync(
             () -> indexComparisonClient.stocks(userId, true), stockRemoteCallExecutor);
     var comparison = indexComparisonClient.compare(userId, true);
-    return EtfCheckSupport.check(comparison, stocks.join());
+    return check.apply(comparison, stocks.join());
   }
 }

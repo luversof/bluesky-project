@@ -132,6 +132,21 @@ class StockItemCombinedProfitRenderTest {
     assertThat(html).doesNotContain(MessageUtil.getMessage("stock.item.detail.combined.basis"));
   }
 
+  /** 산 적 없는 종목의 0 은 성적이 아니다. 기간에 손익이 하나라도 있으면 다 판 종목이라도 그대로 적는다. */
+  @Test
+  void 걸린_돈이_없는_종목은_0원_카드_대신_현재가만_남긴다() {
+    Map<String, Object> model = new HashMap<>();
+    model.put("stockItem", model().get("stockItem"));
+    model.put("currentPrice", bd("12345"));
+    String profit = MessageUtil.getMessage("stock.item.detail.combined.profit");
+    String principal = MessageUtil.getMessage("stock.item.detail.principal");
+
+    assertThat(render(model)).contains("12,345").doesNotContain(profit).doesNotContain(principal);
+
+    model.put("realizedProfit", bd("50000"));
+    assertThat(render(model)).contains("12,345", profit, principal);
+  }
+
   /** 다른 화면의 옛 기간을 물려받으면 가진 종목이 손익 0 으로 보인다. 사기 전 기간이면 까닭을 밝힌다. */
   @Test
   void 산_날보다_앞선_기간이면_손익이_없는_까닭을_밝힌다() {
