@@ -18,6 +18,18 @@ class PoeTextStatTest {
   }
 
   @Test
+  void bigNumbersAndChangesAreShortened() {
+    assertThat(PoeText.shortNumber(3_053_299.5)).isEqualTo("3.05M");
+    assertThat(PoeText.shortNumber(84_995)).isEqualTo("85.0k");
+    assertThat(PoeText.roughNumber(84_995)).isEqualTo("85k");
+    assertThat(PoeText.roughNumber(7_324L)).isEqualTo("7,324");
+    assertThat(PoeText.shortNumber(null)).isEqualTo("-");
+    assertThat(PoeText.pctChange(100d, 106.6)).isEqualTo("+6.6%");
+    assertThat(PoeText.pctChange(100d, 100.01)).isEqualTo("0.0%");
+    assertThat(PoeText.pctChange(0d, 5d)).isEqualTo("-");
+  }
+
+  @Test
   void zeroIsHiddenOnlyWhereItMeansNothing() {
     assertThat(PoeText.isEmptyStat("missingfireresist", "0")).isTrue();
     assertThat(PoeText.isEmptyStat("totaldps", "0")).isTrue();

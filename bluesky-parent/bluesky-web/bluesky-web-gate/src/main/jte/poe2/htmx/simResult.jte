@@ -9,19 +9,8 @@
      historyId 가 있으면 "빌드 화면에서 열기"가 그 이력 결과로 연다(없으면 마지막 결과). --%>
 !{
 	boolean ko = PoeText.isKorean();
-	java.util.function.Function<Double, String> fmt = v -> {
-		if (v == null) return "-";
-		double n = v;
-		if (n >= 1_000_000_000d) return String.format("%.2fB", n / 1_000_000_000d);
-		if (n >= 1_000_000d) return String.format("%.2fM", n / 1_000_000d);
-		if (n >= 10_000d) return String.format("%.1fk", n / 1_000d);
-		return String.format("%,.0f", n);
-	};
-	java.util.function.BiFunction<Double, Double, String> chg = (a, b) -> {
-		if (a == null || b == null || a <= 0) return "-";
-		double p = (b / a - 1) * 100;
-		return Math.abs(p) < 0.05 ? "0.0%" : String.format("%+.1f%%", p);
-	};
+	java.util.function.Function<Number, String> fmt = net.luversof.web.gate.poe.PoeText::shortNumber;
+	java.util.function.BiFunction<Double, Double, String> chg = net.luversof.web.gate.poe.PoeText::pctChange;
 	java.util.function.Function<String, String> objLabel = o -> MessageUtil.getMessage("dps".equals(o) ? "poe.sim.opt.objective.dps" : "ehp".equals(o) ? "poe.sim.opt.objective.ehp" : "poe.sim.opt.objective.balanced");
 	java.util.function.Function<String, String> scenLabel = s -> MessageUtil.getMessage("None".equals(s) ? "poe.sim.opt.scenario.none" : "Boss".equals(s) ? "poe.sim.opt.scenario.boss" : "Uber".equals(s) ? "poe.sim.opt.scenario.uber" : "keep".equals(s) ? "poe2.sim.opt.scenario.keep" : "poe.sim.opt.scenario.pinnacle");
 }

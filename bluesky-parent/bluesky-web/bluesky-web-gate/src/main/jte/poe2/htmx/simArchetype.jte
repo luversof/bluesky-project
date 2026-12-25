@@ -9,14 +9,7 @@
 @if(archetype != null && archetype.sample() != null && archetype.sample() > 0)
 	!{
 		boolean ko = PoeText.isKorean();
-		java.util.function.Function<Double, String> fmt = v -> {
-			if (v == null) return "-";
-			double n = v;
-			if (n >= 1_000_000_000d) return String.format("%.1fB", n / 1_000_000_000d);
-			if (n >= 1_000_000d) return String.format("%.1fM", n / 1_000_000d);
-			if (n >= 10_000d) return String.format("%.0fk", n / 1_000d);
-			return String.format("%,.0f", n);
-		};
+		java.util.function.Function<Number, String> fmt = net.luversof.web.gate.poe.PoeText::roughNumber;
 		String lean = archetype.lean();
 		String leanLabel = "dps".equals(lean) ? MessageUtil.getMessage("poe.sim.lean.dps")
 			: "ehp".equals(lean) ? MessageUtil.getMessage("poe.sim.lean.ehp")

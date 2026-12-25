@@ -24,6 +24,47 @@ public final class PoeText {
     return isKorean() && ko != null && !ko.isBlank() ? ko : en;
   }
 
+  /** 큰 수를 줄여 적는다(3.05M · 85.0k · 7,324) — 전후를 견주는 곳. 없으면 "-". */
+  public static String shortNumber(Number v) {
+    return shorten(v, 2, 1);
+  }
+
+  /** 큰 수를 더 짧게(3.1M · 85k · 7,324) — 중앙값처럼 어림이면 되는 곳. 없으면 "-". */
+  public static String roughNumber(Number v) {
+    return shorten(v, 1, 0);
+  }
+
+  private static String shorten(Number v, int decimals, int thousandDecimals) {
+    if (v == null) {
+      return "-";
+    }
+    double n = v.doubleValue();
+    if (n >= 1_000_000_000d) {
+      return String.format("%." + decimals + "fB", n / 1_000_000_000d);
+    }
+    if (n >= 1_000_000d) {
+      return String.format("%." + decimals + "fM", n / 1_000_000d);
+    }
+    return n >= 10_000d
+        ? String.format("%." + thousandDecimals + "fk", n / 1_000d)
+        : String.format("%,.0f", n);
+  }
+
+  /** 증감률 표기 "+6.6%". 0 에 가까우면 부호 없이, 없으면 "-". */
+  public static String signedPct(Double pct) {
+    if (pct == null) {
+      return "-";
+    }
+    return Math.abs(pct) < 0.05 ? "0.0%" : String.format("%+.1f%%", pct);
+  }
+
+  /** 앞뒤 값의 증감률 — 견줄 수 없으면(앞 값이 없거나 0) "-". */
+  public static String pctChange(Double before, Double after) {
+    return before == null || after == null || before <= 0
+        ? "-"
+        : signedPct((after / before - 1) * 100);
+  }
+
   /**
    * 능력치 값의 화면 표기 — PoB 처럼 저항 · 막기 · 치명타 확률 등에 '%' 를 붙이고, 이동 속도는 배율(1.5)을 "+50%" 로 바꾼다.
    *

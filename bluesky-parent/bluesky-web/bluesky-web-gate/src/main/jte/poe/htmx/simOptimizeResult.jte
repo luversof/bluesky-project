@@ -180,12 +180,7 @@
 		@if(ninjaBenchmark != null && ninjaBenchmark.sample() > 0)
 			!{
 				boolean ko = net.luversof.web.gate.poe.PoeText.isKorean();
-				java.util.function.LongFunction<String> fmt = n -> {
-					if (n >= 1_000_000_000L) return String.format("%.1fB", n / 1_000_000_000.0);
-					if (n >= 1_000_000L) return String.format("%.1fM", n / 1_000_000.0);
-					if (n >= 1_000L) return String.format("%.0fk", n / 1_000.0);
-					return String.valueOf(n);
-				};
+				java.util.function.Function<Number, String> fmt = net.luversof.web.gate.poe.PoeText::roughNumber;
 				Integer myLife = statInt.apply("life");
 				Integer myEhp = statInt.apply("totalehp");
 				Integer myDps = statInt.apply("combineddps");
@@ -460,14 +455,7 @@
 		@if(realStart != null && realStart.code() != null && !realStart.code().isBlank())
 			!{
 				boolean koRs = net.luversof.web.gate.poe.PoeText.isKorean();
-				java.util.function.Function<Number, String> fmtRs = v -> {
-					if (v == null) return "-";
-					double n = v.doubleValue();
-					if (n >= 1_000_000_000d) return String.format("%.1fB", n / 1_000_000_000d);
-					if (n >= 1_000_000d) return String.format("%.1fM", n / 1_000_000d);
-					if (n >= 10_000d) return String.format("%.0fk", n / 1_000d);
-					return String.format("%,.0f", n);
-				};
+				java.util.function.Function<Number, String> fmtRs = net.luversof.web.gate.poe.PoeText::roughNumber;
 				String rsHref = "/poe/build?ascendancy=" + java.net.URLEncoder.encode(realStart.ascendancy(), java.nio.charset.StandardCharsets.UTF_8)
 					+ "&skill=" + java.net.URLEncoder.encode(realStart.mainSkill(), java.nio.charset.StandardCharsets.UTF_8);
 				Object[][] rsRows = new Object[][] {

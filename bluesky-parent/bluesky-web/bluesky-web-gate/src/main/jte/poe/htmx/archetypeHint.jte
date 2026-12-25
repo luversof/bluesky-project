@@ -10,12 +10,7 @@
 @if(ninjaBenchmark != null && ninjaBenchmark.sample() > 0)
 	!{
 		boolean ko = PoeText.isKorean();
-		java.util.function.LongFunction<String> fmt = n -> {
-			if (n >= 1_000_000_000L) return String.format("%.1fB", n / 1_000_000_000.0);
-			if (n >= 1_000_000L) return String.format("%.1fM", n / 1_000_000.0);
-			if (n >= 1_000L) return String.format("%.0fk", n / 1_000.0);
-			return String.valueOf(n);
-		};
+		java.util.function.Function<Number, String> fmt = net.luversof.web.gate.poe.PoeText::roughNumber;
 		String lean = ninjaBenchmark.lean();
 		String leanLabel = "dps".equals(lean) ? MessageUtil.getMessage("poe.sim.lean.dps")
 			: "ehp".equals(lean) ? MessageUtil.getMessage("poe.sim.lean.ehp")

@@ -12,14 +12,7 @@
      "출발 → 다듬은 뒤" 의 목표 축 수치를 보인다(PoE2 시뮬은 실빌드에서 출발해 다듬으므로). --%>
 !{
 	boolean ko = PoeText.isKorean();
-	java.util.function.Function<Double, String> fmt = v -> {
-		if (v == null) return "-";
-		double n = v;
-		if (n >= 1_000_000_000d) return String.format("%.2fB", n / 1_000_000_000d);
-		if (n >= 1_000_000d) return String.format("%.2fM", n / 1_000_000d);
-		if (n >= 10_000d) return String.format("%.1fk", n / 1_000d);
-		return String.format("%,.0f", n);
-	};
+	java.util.function.Function<Number, String> fmt = net.luversof.web.gate.poe.PoeText::shortNumber;
 }
 @if(loginRequired)
 	@template._components.alert(message = MessageUtil.getMessage("poe.sim.history.expired"), tone = "warning", cssClass = "py-1.5 px-3 text-xs mb-1.5")

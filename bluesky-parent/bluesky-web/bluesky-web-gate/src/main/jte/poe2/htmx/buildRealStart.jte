@@ -31,6 +31,7 @@
 			<span>${ko
 				? "poe.ninja 실빌드에서 출발" + (st.level() != null ? " (레벨 " + st.level() + ")" : "") + " — " + who + ", 실빌드 " + st.measured() + "명을 PoB-PoE2 엔진으로 다시 계산해 DPS·EHP 중앙값에 가장 가까운 빌드입니다(플레이어 설정 그대로). 아래 가이드를 보거나 자동으로 다듬어 보세요."
 				: "Starting from a poe.ninja real build" + (st.level() != null ? " (Lv" + st.level() + ")" : "") + " — " + who + ", closest to the DPS/EHP median of " + st.measured() + " real builds recalculated with the PoB-PoE2 engine (player settings kept). Check the guide below or refine it automatically."}</span>
+			@template.poe.realStartDpsNote(engineDps = st.medianDps(), ninjaDps = archetype.medianDps())
 			<div class="flex flex-wrap items-center gap-2">
 				<button type="button" class="btn btn-primary btn-sm" data-refine-start data-no-success-toast
 				        hx-post="/poe2/htmx/build/refine/start" hx-include="#poe2BuildImport [name=code]" hx-target="#poe2RefineArea" hx-swap="innerHTML">

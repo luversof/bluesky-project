@@ -42,6 +42,7 @@
 		@template._components.alert(tone = "neutral", cssClass = "mb-3 text-sm", hook = "real-start-note", content = @`
 			<div class="flex flex-col items-start gap-2">
 				<span>${rsNote}</span>
+				@template.poe.realStartDpsNote(engineDps = realStart.medianDps(), ninjaDps = realStart.ninjaDps())
 				<div class="flex flex-wrap items-center gap-2">
 					<button type="button" class="btn btn-primary btn-sm" data-refine-start data-no-success-toast
 					        hx-post="/poe/htmx/build/refine/start" hx-include="#poeBuildCode" hx-target="#poeRefineArea" hx-swap="innerHTML">

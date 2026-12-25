@@ -12,7 +12,7 @@
 <%-- 가이드 "좋은 레어로 바꾸면"(10-02 사용자 요청) — buildGuide.jte 에서 따로 불러오는 조각. 같은 기준: PoE1 가이드 "레어 목표"(2등급 중간 롤, 접두 3 · 접미 3). --%>
 !{
 	boolean korean = PoeText.isKorean();
-	java.util.function.Function<Double, String> pct = v -> v == null ? "-" : Math.abs(v) < 0.05 ? "0" : String.format("%+.1f%%", v);
+	java.util.function.Function<Double, String> pct = net.luversof.web.gate.poe.PoeText::signedPct;
 	java.util.function.Function<Double, String> tone = v -> v == null || Math.abs(v) < 0.05 ? "text-base-content/60" : v > 0 ? "text-success" : "text-error";
 	Poe2.GuideRares guide = rares;
 }

@@ -10,7 +10,7 @@
 <%-- 자동 다듬기 진행/결과 — 단계마다 적용한 교체와 그 단계의 증감, 전후 DPS·EHP, 다듬은 빌드 불러오기. --%>
 !{
 	boolean ko = net.luversof.web.gate.poe.PoeText.isKorean();
-	java.util.function.Function<Double, String> sgn = v -> v == null ? "-" : (Math.abs(v) < 0.05 ? "0.0%" : String.format("%+.1f%%", v));
+	java.util.function.Function<Double, String> sgn = net.luversof.web.gate.poe.PoeText::signedPct;
 }
 <div class="rounded-box bg-base-100 px-3 py-2 text-sm text-base-content" data-refine-status>
 @if(loginRequired)

@@ -44,16 +44,20 @@ public class PoeRealStartService {
       int sample,
       Double medianDps,
       Double medianEhp,
+      // poe.ninja 가 적은 그 아키타입의 DPS 중앙값(ninja-archetypes.json) — 없으면 null
+      Double ninjaDps,
       String league,
       String code) {}
 
   private final Path file;
+  private final Path archetypes;
   private volatile FileTime loadedAt;
   private volatile Map<String, RealStart> byKey = Map.of();
 
   public PoeRealStartService(
       @Value("${poe.data-dir:${user.home}/.poe-gamedata/poe1}") String dataDir) {
     this.file = Path.of(dataDir, "ninja", "ninja-start-builds.json");
+    this.archetypes = Path.of(dataDir, "ninja", "ninja-archetypes.json");
   }
 
   /** (전직, 스킬) 정확 일치 우선, 전직이 비었거나 없으면 그 스킬의 표본이 가장 많은 아키타입. 없으면 null. */
@@ -100,6 +104,15 @@ public class PoeRealStartService {
 
   private Map<String, RealStart> load() throws java.io.IOException {
     JsonNode root = JsonMapper.builder().build().readTree(Files.readString(file));
+    Map<String, Double> ninjaDps = new HashMap<>();
+    if (Files.exists(archetypes)) {
+      for (JsonNode a :
+          JsonMapper.builder().build().readTree(Files.readString(archetypes)).path("archetypes")) {
+        ninjaDps.put(
+            a.path("ascendancy").asText("") + "|" + a.path("mainSkill").asText(""),
+            num(a, "medianDPS"));
+      }
+    }
     Map<String, RealStart> map = new HashMap<>();
     for (Map.Entry<String, JsonNode> e : root.properties()) {
       String[] parts = e.getKey().split("\\|", 2);
@@ -122,6 +135,7 @@ public class PoeRealStartService {
               v.path("n").asInt(0),
               num(v, "medianDps"),
               num(v, "medianEhp"),
+              ninjaDps.get(e.getKey()),
               v.path("league").asText(""),
               v.path("code").asText()));
     }

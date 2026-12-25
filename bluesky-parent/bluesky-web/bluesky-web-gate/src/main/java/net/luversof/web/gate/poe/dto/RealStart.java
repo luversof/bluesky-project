@@ -20,5 +20,7 @@ public record RealStart(
     int sample,
     Double medianDps,
     Double medianEhp,
+    // poe.ninja 가 적은 그 아키타입의 DPS 중앙값 — 우리 엔진 값(medianDps)과 견준다. 없으면 null
+    Double ninjaDps,
     String league,
     String code) {}

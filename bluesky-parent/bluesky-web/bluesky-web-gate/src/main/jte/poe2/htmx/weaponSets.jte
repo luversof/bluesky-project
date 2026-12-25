@@ -12,19 +12,8 @@
 @if(sets != null && !sets.isEmpty())
 	!{
 		boolean ko = PoeText.isKorean();
-		java.util.function.Function<Double, String> fmt = v -> {
-			if (v == null) return "-";
-			double n = v;
-			if (n >= 1_000_000_000d) return String.format("%.2fB", n / 1_000_000_000d);
-			if (n >= 1_000_000d) return String.format("%.2fM", n / 1_000_000d);
-			if (n >= 10_000d) return String.format("%.1fk", n / 1_000d);
-			return String.format("%,.0f", n);
-		};
-		java.util.function.BiFunction<Double, Double, String> chg = (a, b) -> {
-			if (a == null || b == null || a <= 0) return "-";
-			double p = (b / a - 1) * 100;
-			return Math.abs(p) < 0.05 ? "0.0%" : String.format("%+.1f%%", p);
-		};
+		java.util.function.Function<Number, String> fmt = net.luversof.web.gate.poe.PoeText::shortNumber;
+		java.util.function.BiFunction<Double, Double, String> chg = net.luversof.web.gate.poe.PoeText::pctChange;
 		// 닌자 세트 성격(10-15 C332 사용자 요청 "세트 1 · 2 가 어떤 특성에 치중해 계산한 것인지 보여 달라") — 시뮬레이션 결과만 싣는다(빌드 자동 다듬기는 null)
 		boolean hasRoles = roles != null && !roles.isEmpty();
 		java.util.function.Function<String, String> trait = k -> switch (k == null ? "" : k) {
