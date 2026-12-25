@@ -601,7 +601,7 @@ local ok, err = pcall(function()
 	lap("end")
 	local warn = { unapplied = 0, mainCost = false }
 	for _, s in ipairs(supports) do if not s.applied then warn.unapplied = warn.unapplied + 1 end end
-	for _, key in ipairs({ "LifeCostWarning", "ManaCostWarning", "RageCostWarning", "ESCostWarning" }) do
+	for _, key in ipairs({ "LifeCostWarning", "ManaCostWarning", "RageCostWarning", "ESCostWarning", "WardCostWarning" }) do
 		if out[key] == true then warn.mainCost = true end
 	end
 

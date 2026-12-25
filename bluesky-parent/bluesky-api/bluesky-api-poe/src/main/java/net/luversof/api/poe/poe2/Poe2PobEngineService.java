@@ -102,9 +102,21 @@ public class Poe2PobEngineService {
 
   /**
    * 계산 결과 — values 는 PoB mainOutput 에서 추린 숫자(common.lua 목록), 실패면 error. part = 첫 부분이 피해를 안 줘 대신 잰
-   * 부분의 영문 이름({@code bestPart} 빌드만, 없으면 null).
+   * 부분의 영문 이름({@code bestPart} 빌드만, 없으면 null). unappliedSupports · costWarningSkills = 인게임에서 적용되지
+   * 않는 보조 젬 · 비용을 못 치르는 스킬의 영문 이름.
    */
-  public record Result(Map<String, Double> values, String error, long elapsedMs, String part) {}
+  public record Result(
+      Map<String, Double> values,
+      String error,
+      long elapsedMs,
+      String part,
+      List<String> unappliedSupports,
+      List<String> costWarningSkills) {
+
+    Result(Map<String, Double> values, String error, long elapsedMs, String part) {
+      this(values, error, elapsedMs, part, List.of(), List.of());
+    }
+  }
 
   /** 빌드 XML → PoB 계산 스탯. 예외 대신 Result.error 로 사유를 돌려준다(요약 화면은 실패해도 나머지를 보여야 한다). */
   public Result calc(String buildXml) {
@@ -141,6 +153,10 @@ public class Poe2PobEngineService {
     workers.close();
   }
 
+  private static List<String> strings(JsonNode array) {
+    return array.valueStream().map(JsonNode::asString).toList();
+  }
+
   private Result parse(String payload, long elapsedMs) {
     try {
       Map<String, Double> values = new LinkedHashMap<>();
@@ -150,7 +166,13 @@ public class Poe2PobEngineService {
           values.put(e.getKey(), e.getValue().asDouble());
         }
       }
-      return new Result(values, null, elapsedMs, node.path("Part").asString(null));
+      return new Result(
+          values,
+          null,
+          elapsedMs,
+          node.path("Part").asString(null),
+          strings(node.path("UnappliedSupports")),
+          strings(node.path("CostWarningSkills")));
     } catch (Exception e) {
       return new Result(Map.of(), "engine-bad-json", elapsedMs, null);
     }

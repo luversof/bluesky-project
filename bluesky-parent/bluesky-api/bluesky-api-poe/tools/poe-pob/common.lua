@@ -240,15 +240,16 @@ local function collect()
 		local group2 = build.skillsTab.socketGroupList
 			and build.skillsTab.socketGroupList[build.mainSocketGroup or 1]
 		if ms2 and group2 and calcLib and calcLib.canGrantedEffectSupportActiveSkill then
-			local unapplied = 0
+			local unapplied = {}
 			for _, gi in ipairs(group2.gemList or {}) do
 				local ge = gi.gemData and gi.gemData.grantedEffect
 				if ge and ge.support and gi.enabled ~= false
 					and not calcLib.canGrantedEffectSupportActiveSkill(ge, ms2) then
-					unapplied = unapplied + 1
+					table.insert(unapplied, gi.nameSpec or ge.name)
 				end
 			end
-			result.UnappliedSupportCount = unapplied
+			result.UnappliedSupportCount = #unapplied
+			result.UnappliedSupports = unapplied[1] and unapplied -- 이름(화면용)
 		end
 	end
 
@@ -272,19 +273,23 @@ local function collect()
 	--   마나를 오라에 묶어 둔 빌드면 그 교체로 주 스킬을 못 쓴다. 최적화기 비용 게이트도 이 값을 쓴다(10-13 C307).
 	do
 		local mainWarn = 0
-		-- 어느 자원이 모자란지(10-13 C307): 마나 1 · 생명력 2 · 보호막 4 · 분노 8 — 최적화기는 예약(오라)과 얽힌 마나 · 생명력 · 보호막만 고친다
+		-- 어느 자원이 모자란지(10-13 C307): 마나 1 · 생명력 2 · 보호막 4 · 분노 8 · 룬 보호막 16(PoE2) — 최적화기는 예약(오라)과 얽힌 마나 · 생명력 · 보호막만 고친다
 		local mask = 0
-		for key, bit in pairs({ ManaCostWarning = 1, LifeCostWarning = 2, ESCostWarning = 4, RageCostWarning = 8 }) do
+		for key, bit in pairs({ ManaCostWarning = 1, LifeCostWarning = 2, ESCostWarning = 4, RageCostWarning = 8, WardCostWarning = 16 }) do
 			if output[key] == true then mainWarn = 1; mask = mask + bit end
 		end
-		local count = 0
-		for _, key in ipairs({ "LifeCostWarningList", "ManaCostWarningList", "RageCostWarningList", "ESCostWarningList",
+		local count, names, seen = 0, {}, {}
+		for _, key in ipairs({ "LifeCostWarningList", "ManaCostWarningList", "RageCostWarningList", "ESCostWarningList", "WardCostWarningList",
 				"LifePercentCostPercentCostWarningList", "ManaPercentCostPercentCostWarningList" }) do
-			if type(output[key]) == "table" then count = count + #output[key] end
+			for _, name in ipairs(type(output[key]) == "table" and output[key] or {}) do
+				count = count + 1
+				if not seen[name] then seen[name] = true; table.insert(names, name) end
+			end
 		end
 		result.MainSkillCostWarning = mainWarn
 		result.MainSkillCostWarningMask = mask
 		result.CostWarningCount = count
+		result.CostWarningSkills = names[1] and names -- 이름(화면용, 두 자원이 모자라도 한 번)
 	end
 	return result
 end

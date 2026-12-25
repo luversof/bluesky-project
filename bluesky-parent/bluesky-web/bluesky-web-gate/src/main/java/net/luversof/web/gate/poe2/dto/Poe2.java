@@ -709,7 +709,13 @@ public final class Poe2 {
       Integer savedSet,
       Integer mainSet,
       // 빌드에 찍혔지만 엔진이 모르는 노드 — 그 효과는 재계산 수치에 없다(10-29 R4). 옛 API 응답이면 null
-      List<BuildNode> engineMissingNodes) {}
+      List<BuildNode> engineMissingNodes,
+      // 위 두 경고가 가리키는 이름(화면 언어로 고르게 영문 · 한글). 옛 API 응답이면 null
+      List<Named> unappliedSupportNames,
+      List<Named> costWarningSkills) {}
+
+  /** 영문 이름과 한글 이름(없으면 null). */
+  public record Named(String name, String nameKo) {}
 
   public record BuildTree(
       Integer allocated,

@@ -1124,7 +1124,7 @@ public class Poe2BuildService {
     }
     if (!engine.available()) {
       return new Poe2.BuildRecalc(
-          false, null, 0L, List.of(), null, null, null, null, null, List.of());
+          false, null, 0L, List.of(), null, null, null, null, null, List.of(), null, null);
     }
     // 무기 세트를 나눠 쓰면 세트 1·2 를 따로(병렬) 계산한다 — 엔진은 켜진 세트 하나로만 계산하고, 세트마다 패시브·무기가 달라 수치가 크게 갈린다
     //   (Poe2WeaponSets 머리말). 저장값과 견주는 열(computed)은 저장 당시 켜진 세트 값.
@@ -1170,7 +1170,22 @@ public class Poe2BuildService {
         warnCount == null ? null : warnCount.intValue(),
         split ? savedSet : null,
         mainSet,
-        engineMissingNodes(root));
+        engineMissingNodes(root),
+        named(r.unappliedSupports()),
+        named(r.costWarningSkills()));
+  }
+
+  /** 엔진이 준 젬 · 스킬 영문 이름에 한글을 붙인다 — 보조 젬은 데이터에 " Support" 가 붙은 것이 있다. */
+  private List<Poe2.Named> named(List<String> names) {
+    return names.stream()
+        .map(n ->
+            new Poe2.Named(
+                n,
+                data.gemByName(n)
+                    .or(() -> data.gemByName(n + " Support"))
+                    .map(Poe2.Gem::nameKo)
+                    .orElse(null)))
+        .toList();
   }
 
   /**
