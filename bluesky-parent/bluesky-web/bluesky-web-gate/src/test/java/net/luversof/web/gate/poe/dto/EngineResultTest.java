@@ -23,5 +23,6 @@ class EngineResultTest {
   void 최대_마나를_넘겨_점유한_만큼만_모자란_마나로_본다() {
     assertThat(manaShort("-39")).isEqualTo(39);
     assertThat(manaShort("120")).isZero();
+    assertThat(manaShort("-1,170")).isEqualTo(1170);
   }
 }

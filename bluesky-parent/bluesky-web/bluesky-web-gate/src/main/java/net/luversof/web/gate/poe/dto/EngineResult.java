@@ -14,7 +14,7 @@ public record EngineResult(
   public long manaShort() {
     return stats.stream()
         .filter(s -> "manaunreserved".equals(s.key()))
-        .mapToLong(s -> Math.max(0, Math.round(-Double.parseDouble(s.value()))))
+        .mapToLong(s -> Math.max(0, Math.round(-Double.parseDouble(s.value().replace(",", "")))))
         .findFirst()
         .orElse(0);
   }

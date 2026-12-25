@@ -39,6 +39,8 @@
 		String nodesParam = String.join(",", result.treeNodeIds().stream().map(String::valueOf).toList());
 		// 트리 에디터가 직업/전직까지 복원하도록 함께 넘긴다(안 넘기면 사이온으로 열려 편집 시 트리가 날아감)
 		String treeLink = "/poe/tree?nodes=" + nodesParam
+			// 트리 화면의 "트리 계산" 이 같은 스킬로 재게
+			+ (result.gemSlug() != null ? "&skill=" + java.net.URLEncoder.encode(result.gemSlug(), java.nio.charset.StandardCharsets.UTF_8) : "")
 			+ (result.className() != null ? "&class=" + java.net.URLEncoder.encode(result.className(), java.nio.charset.StandardCharsets.UTF_8) : "")
 			+ (result.ascendancy() != null ? "&asc=" + java.net.URLEncoder.encode(result.ascendancy(), java.nio.charset.StandardCharsets.UTF_8) : "")
 			// 클러스터/주얼 구성도 함께 — 없으면 트리 화면에서 생성 노드가 사라져 결과 수치와 어긋난다

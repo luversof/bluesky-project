@@ -5,6 +5,8 @@
 @param String patch = ""
 @param boolean hasTreeData = false
 @param java.util.List<net.luversof.web.gate.poe.dto.PoeGem> activeGems = java.util.List.of()
+<%-- 트리 계산에 미리 고를 주 스킬(빌드의 "트리에서 보기" 가 skill= 로 넘긴다) --%>
+@param String evalGem = null
 @param java.util.List<net.luversof.web.gate.poe.dto.PoeUniqueItem> jewelUniques = java.util.List.of()
 @param java.util.List<String> treeVersions = java.util.List.of()
 @param String activeVer = ""
@@ -45,7 +47,8 @@
 				<%-- 좁은 화면에서는 이 툴바가 7줄로 쌓여 화면의 2/3 를 먹고 트리가 하단 320px 에 갇혔다
 				     (실측 390x820: 캔버스 top=548 · h=320). 모바일에서만 접고 데스크톱은 그대로 편다.
 				     포인트 표시는 접힘과 무관하게 항상 보이도록 details 밖에 둔다. --%>
-				<div class="flex items-start gap-2 mb-2">
+				<%-- 중간 폭에선 포인트를 도구 아래 줄로 — 옆에 두면 글이 길 때 도구가 절반 폭에 쌓인다 --%>
+				<div class="flex items-start gap-2 mb-2 sm:max-xl:flex-col">
 					<details class="poe-tools min-w-0 flex-1">
 						<summary class="btn btn-sm btn-outline sm:hidden">${MessageUtil.getMessage("poe.tree.tool.toggle")}</summary>
 						<div class="flex flex-wrap items-center gap-2 pt-2 sm:pt-0">
@@ -94,7 +97,7 @@
 									<select id="poeTreeEvalGem" data-poe-multi data-placeholder="${MessageUtil.getMessage("poe.tree.eval.gem")}" class="select select-sm select-bordered w-full" title="${MessageUtil.getMessage("poe.tree.eval.gem")}">
 										<option value=""></option>
 										@for(net.luversof.web.gate.poe.dto.PoeGem gem : activeGems)
-											<option value="${gem.slug()}" data-en="${gem.name()}">${net.luversof.web.gate.poe.PoeText.name(gem.nameKo(), gem.name())}</option>
+											<option value="${gem.slug()}" data-en="${gem.name()}" selected="${gem.slug().equals(evalGem)}">${net.luversof.web.gate.poe.PoeText.name(gem.nameKo(), gem.name())}</option>
 										@endfor
 									</select>
 								</div>

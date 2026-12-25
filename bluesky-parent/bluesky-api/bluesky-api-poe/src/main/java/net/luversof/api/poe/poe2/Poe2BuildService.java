@@ -599,24 +599,36 @@ public class Poe2BuildService {
     return sb.toString();
   }
 
+  /** 트리 주소(#c=직업&n=할당&s=…)의 할당 칸에 가는 길 노드를 잇는다 — 뒤에 다른 칸이 있어 주소 끝에 붙이면 안 된다. */
+  static String withPath(String treeLink, List<String> path) {
+    String ids = String.join(",", path);
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("[#&]n=[^&]*").matcher(treeLink);
+    return m.find()
+        ? treeLink.substring(0, m.end()) + "," + ids + treeLink.substring(m.end())
+        : treeLink + (treeLink.contains("#") ? "&n=" : "#n=") + ids;
+  }
+
+  /** 주 스킬 이름 — 저장된 주 묶음에서 켜진 액티브 젬 가운데 고른 것(mainActiveSkill, 1부터). 없으면 null. */
+  static String mainSkill(List<Poe2.BuildSkill> skills, int activeIndex) {
+    List<String> actives =
+        skills.stream()
+            .filter(s -> Boolean.TRUE.equals(s.main()))
+            .flatMap(s -> s.gems().stream())
+            .filter(g -> !Boolean.TRUE.equals(g.support()) && !Boolean.FALSE.equals(g.enabled()))
+            .map(Poe2.BuildGem::name)
+            .toList();
+    return actives.isEmpty() ? null : actives.get(Math.clamp(activeIndex, 1, actives.size()) - 1);
+  }
+
   private static List<Poe2.GuideNextNode> nextNodes(
       tools.jackson.databind.JsonNode list, Poe2DataService.TreeIndex tree, String baseTreeLink) {
     List<Poe2.GuideNextNode> out = new ArrayList<>();
     for (tools.jackson.databind.JsonNode n : list) {
       int id = n.path("id").asInt();
       Poe2DataService.TreeNodeLite lite = tree.nodes().get(id);
-      // 트리 화면 링크 — 요약의 트리 링크(#c=직업&a=전직&n=할당) 뒤에 가는 길 노드를 잇는다
-      StringBuilder extra = new StringBuilder();
-      for (tools.jackson.databind.JsonNode p : n.path("path")) {
-        extra.append(',').append(p.asInt());
-      }
-      String link = null;
-      if (baseTreeLink != null && !extra.isEmpty()) {
-        link =
-            baseTreeLink.contains("n=")
-                ? baseTreeLink + extra
-                : baseTreeLink + (baseTreeLink.contains("#") ? "&n=" : "#n=") + extra.substring(1);
-      }
+      List<String> path = new ArrayList<>();
+      n.path("path").forEach(p -> path.add(String.valueOf(p.asInt())));
+      String link = baseTreeLink == null || path.isEmpty() ? null : withPath(baseTreeLink, path);
       out.add(
           new Poe2.GuideNextNode(
               id,
@@ -1305,11 +1317,15 @@ public class Poe2BuildService {
     List<Poe2.BuildSkill> skills = new ArrayList<>();
     Element skillsEl = first(root, "Skills");
     int mainGroup = intOrDefault(build.getAttribute("mainSocketGroup"), 1);
+    int mainActive = 1;
     if (skillsEl != null) {
       Element set = activeSet(skillsEl, "SkillSet", "activeSkillSet");
       List<Element> groups = children(set != null ? set : skillsEl, "Skill");
       for (int i = 0; i < groups.size(); i++) {
         Element g = groups.get(i);
+        if (i + 1 == mainGroup) {
+          mainActive = intOrDefault(g.getAttribute("mainActiveSkill"), 1);
+        }
         List<Poe2.BuildGem> gems = new ArrayList<>();
         for (Element gem : children(g, "Gem")) {
           String name = gem.getAttribute("nameSpec");
@@ -1533,7 +1549,13 @@ public class Poe2BuildService {
     // 우리 트리 뷰어로 이 빌드의 트리를 여는 주소(#c=직업&a=전직&n=노드…)
     String treeLink = null;
     if (!className.isBlank()) {
-      StringBuilder link = new StringBuilder("/poe2/tree#c=").append(enc(className));
+      // skill= 은 트리 화면의 "트리 계산" 이 이 빌드의 주 스킬로 재게 미리 고른다
+      String mainSkill = mainSkill(skills, mainActive);
+      StringBuilder link =
+          new StringBuilder("/poe2/tree")
+              .append(mainSkill == null ? "" : "?skill=" + enc(mainSkill))
+              .append("#c=")
+              .append(enc(className));
       String ascId = ascendancyId(ascendancy, tree);
       if (ascId != null) {
         link.append("&a=").append(enc(ascId));

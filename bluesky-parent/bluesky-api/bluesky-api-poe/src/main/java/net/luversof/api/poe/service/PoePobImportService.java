@@ -379,19 +379,46 @@ public class PoePobImportService {
     return nodeIds;
   }
 
-  private List<PoeBuild.SkillGroup> parseSkillGroups(Element root) {
+  /** 활성 스킬 세트의 소켓 그룹들 — 최신 PoB 는 Skills > SkillSet > Skill, 옛 포맷은 Skills > Skill. */
+  private List<Element> activeSkillGroups(Element root) {
     Element skills = firstChild(root, "Skills");
     if (skills == null) {
       return List.of();
     }
-    // 최신 PoB 는 Skills > SkillSet > Skill, 옛 포맷은 Skills > Skill
     List<Element> skillSets = childElements(skills, "SkillSet");
-    Element container = skills;
-    if (!skillSets.isEmpty()) {
-      container = activeById(skillSets, skills.getAttribute("activeSkillSet"));
+    return childElements(
+        skillSets.isEmpty() ? skills : activeById(skillSets, skills.getAttribute("activeSkillSet")),
+        "Skill");
+  }
+
+  /** 저장된 주 묶음에서 켜진 액티브 젬 가운데 고른 것(mainActiveSkill, 1부터)의 slug. 없으면 null. */
+  private String mainSkillSlug(Element root, Element build) {
+    List<Element> groups = activeSkillGroups(root);
+    int main = build == null ? 1 : parseInt(build.getAttribute("mainSocketGroup"), 1);
+    if (main < 1 || main > groups.size()) {
+      return null;
     }
+    Element group = groups.get(main - 1);
+    List<String> slugs =
+        childElements(group, "Gem").stream()
+            .filter(g -> !"false".equals(g.getAttribute("enabled")))
+            .map(g ->
+                poeGemDataService
+                    .findByPobName(g.getAttribute("nameSpec"))
+                    .or(() -> poeGemDataService.findById(g.getAttribute("gemId"))))
+            .flatMap(Optional::stream)
+            .filter(g -> !g.isSupport())
+            .map(PoeGem::slug)
+            .toList();
+    return slugs.isEmpty()
+        ? null
+        : slugs.get(
+            Math.clamp(parseInt(group.getAttribute("mainActiveSkill"), 1), 1, slugs.size()) - 1);
+  }
+
+  private List<PoeBuild.SkillGroup> parseSkillGroups(Element root) {
     List<PoeBuild.SkillGroup> groups = new ArrayList<>();
-    for (Element skill : childElements(container, "Skill")) {
+    for (Element skill : activeSkillGroups(root)) {
       List<PoeBuild.BuildGem> gems = new ArrayList<>();
       for (Element gem : childElements(skill, "Gem")) {
         String name = gem.getAttribute("nameSpec");
@@ -1052,6 +1079,11 @@ public class PoePobImportService {
     StringBuilder link =
         new StringBuilder("/poe/tree?nodes=")
             .append(String.join(",", nodeIds.stream().map(String::valueOf).toList()));
+    String mainSkill = mainSkillSlug(root, build);
+    if (mainSkill != null) {
+      // 트리 화면의 "트리 계산" 이 이 빌드의 주 스킬로 재게 미리 고른다
+      link.append("&skill=").append(mainSkill);
+    }
     Element sockets = spec == null ? null : firstChild(spec, "Sockets");
     Element itemsEl = firstChild(root, "Items");
     if (sockets == null || itemsEl == null) {

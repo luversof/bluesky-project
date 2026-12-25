@@ -264,7 +264,8 @@ public class Poe2ViewController {
   }
 
   @GetMapping("/tree")
-  public String tree(Model model) {
+  public String tree(@RequestParam(required = false) String skill, Model model) {
+    model.addAttribute("evalSkill", skill);
     model.addAttribute("meta", meta());
     // 트리 계산의 메인 스킬 선택지 — 시뮬레이터와 같은 목록(많이 쓰는 순). 없으면 스킬 없이(방어·능력치만) 계산
     try {

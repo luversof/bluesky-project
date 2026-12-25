@@ -6,6 +6,8 @@
 @param PageContext ctx = net.luversof.web.gate.view.PageContext.ANONYMOUS
 @param Poe2.Meta meta = null
 @param java.util.List<Poe2.SimChoice> evalSkills = java.util.List.of()
+<%-- 트리 계산에 미리 고를 주 스킬(빌드의 "트리에서 보기" 가 skill= 로 넘긴다) --%>
+@param String evalSkill = null
 @param java.util.List<Poe2.Unique> treeJewels = java.util.List.of()
 
 !{ String pageTitle = MessageUtil.getMessage("poe2.tree.title"); }
@@ -30,7 +32,7 @@
 			</div>
 			<div id="poe2TreeShell" class="space-y-3">
 			<%-- 툴바 — PoE1 과 같은 모바일 "도구" 접기(details.poe-tools · 데스크톱 펼침은 common.ts). 포인트는 접힘과 무관하게 밖에 둔다(10-12 C271) --%>
-			@template._components.card(cssClass = "", bodyClass = "p-3 flex flex-row items-start gap-2", body = @`
+			@template._components.card(cssClass = "", bodyClass = "p-3 flex flex-row items-start gap-2 sm:max-xl:flex-col", body = @`
 			<details class="poe-tools min-w-0 flex-1">
 				<summary class="btn btn-sm btn-outline sm:hidden">${MessageUtil.getMessage("poe.tree.tool.toggle")}</summary>
 				<div class="flex flex-wrap items-center gap-2 pt-2 sm:pt-0">
@@ -68,7 +70,7 @@
 						<select name="skill" data-poe-multi data-placeholder="${MessageUtil.getMessage("poe.tree.eval.gem")}…" class="select select-sm select-bordered w-full" title="${MessageUtil.getMessage("poe.tree.eval.skill")}">
 							<option value="">${MessageUtil.getMessage("poe2.tree.eval.noskill")}</option>
 							@for(Poe2.SimChoice c : evalSkills)
-								<option value="${c.name()}" data-en="${c.name()}">${PoeText.name(c.nameKo(), c.name())}</option>
+								<option value="${c.name()}" data-en="${c.name()}" selected="${c.name().equals(evalSkill)}">${PoeText.name(c.nameKo(), c.name())}</option>
 							@endfor
 						</select>
 					</div>
@@ -78,7 +80,7 @@
 				</form>
 				</div>
 			</details>@template.poe.toolsOpen()
-				<span id="poe2TreePoints" class="min-w-0 self-center text-sm text-base-content/70" aria-live="polite"></span>
+				<span id="poe2TreePoints" class="min-w-0 xl:self-center text-sm text-base-content/70" aria-live="polite"></span>
 			`)
 			<%-- 주얼 칸에 꽂을 고유 주얼(10-03 C73) — tree2.js 가 주얼 칸 우클릭 메뉴에서 쓴다. 옵션 줄은 연결 없이 찍기 규칙(From Nothing · 고리)에 쓴다 --%>
 			<datalist id="poe2TreeJewelList">@for(Poe2.Unique tj : treeJewels)<option value="${tj.slug()}" data-name="${tj.name()}" data-name-ko="${tj.nameKo() != null ? tj.nameKo() : tj.name()}" data-kw="${net.luversof.web.gate.poe2.Poe2View.keywordData(tj.keywords())}" data-explicits="${tj.explicits() == null ? "" : String.join("\n", tj.explicits())}" data-explicits-ko="${tj.explicitsKo() == null ? "" : String.join("\n", tj.explicitsKo())}" data-radius="${tj.radius() != null ? tj.radius() : ""}"></option>@endfor</datalist>

@@ -268,7 +268,11 @@ public class PoeViewController {
   }
 
   @GetMapping("/tree")
-  public String tree(@RequestParam(required = false) String ver, Model model) {
+  public String tree(
+      @RequestParam(required = false) String ver,
+      @RequestParam(required = false) String skill,
+      Model model) {
+    model.addAttribute("evalGem", skill);
     model.addAttribute("patch", poeDataClient.gemMeta().patch());
     model.addAttribute("hasTreeData", Files.exists(Path.of(dataDir, "passive-tree.json")));
     String[] src = applyTreeVersion(model, ver, "passive-tree.json", "tree-sprites-skill.json");
