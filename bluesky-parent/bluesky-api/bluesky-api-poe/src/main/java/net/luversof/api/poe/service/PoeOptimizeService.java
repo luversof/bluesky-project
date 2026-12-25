@@ -8202,49 +8202,6 @@ public class PoeOptimizeService {
       repairAttributeShortfalls(
           items, gem, supports, className, ascendancy, ascendancyNodes, allocated, jewels);
 
-      // ── 4) 레어 슬롯 등급 비교 — 채택된 레어를 T1/중/하 등급으로 재계산 ──
-      enterPhase("tiers");
-      List<PoeOptimizeResult.SlotTierCompare> tierComparisons = new ArrayList<>();
-      for (Map.Entry<Slot, Equipped> entry : items.entrySet()) {
-        if (entry.getValue().isUnique()) {
-          continue;
-        }
-        Slot slot = entry.getKey();
-        record TierProbe(String label, double fraction) {}
-        List<TierProbe> tierProbes =
-            List.of(new TierProbe("T1", 0.0), new TierProbe("중간", 0.5), new TierProbe("하위", 1.0));
-        Map<TierProbe, Double> tierResults =
-            evalBatch(
-                executor,
-                tierProbes,
-                probe -> {
-                  Map<Slot, Equipped> trial = new EnumMap<>(items);
-                  trial.put(
-                      slot, Equipped.ofRare(craftRare(slot, gem, keywords, probe.fraction())));
-                  String xml =
-                      buildXml(
-                          gem,
-                          supports,
-                          className,
-                          ascendancy,
-                          ascendancyNodes,
-                          allocated,
-                          trial,
-                          jewels);
-                  // 최종 빌드엔 성유가 얹혀 있다 — 예산 축에서 빼면 "등급을 낮춰서" 가 아니라
-                  // "성유가 빠져서" 낮아진 값이 섞여 곡선이 오염된다
-                  AnointPick anoint = currentAnoint;
-                  return anoint != null ? withAnoint(xml, anoint.name()) : xml;
-                },
-                objectiveKey);
-        List<PoeOptimizeResult.TierRow> rows = new ArrayList<>();
-        for (TierProbe probe : tierProbes) {
-          Double value = tierResults.get(probe);
-          rows.add(new PoeOptimizeResult.TierRow(probe.label(), format(value != null ? value : 0)));
-        }
-        tierComparisons.add(new PoeOptimizeResult.SlotTierCompare(slot.pobName, slot.ko, rows));
-      }
-
       // ── 적중 시 저주(장갑 부패 고정 속성) — **파이프라인 맨 끝**에서 결정한다 ──
       // 저주 단계(신성모독 옆)에 두었더니 단계 내 이득과 최종 부호가 갈렸다(실측 2026-08-28):
       //   혼의 균열 단계 내 +14.9% → 최종 +12.2% / 고행 단계 내 +9.9% → 최종 **-18.6%**.
@@ -9247,63 +9204,6 @@ public class PoeOptimizeService {
               break;
             }
           }
-        }
-      }
-
-      // ── 어픽스 예산 축(현실적 제작) 재평가 ──
-      // 기본 결과는 모든 레어 모드를 T1 로 가정한다(낙관적). 실제로는 보통 필수 옵션 2~4개만 T1 이고
-      // 나머지는 중위 등급이다. 레어를 전부 "필수 N T1 + 나머지 중위"로 바꿔 N∈{2,3,4} 을 병렬 재계산해,
-      // "필수 옵션 수"에 따른 DPS 곡선을 사용자에게 보여준다(전부 T1 = finalValue = 상한).
-      List<PoeOptimizeResult.AffixBudgetPoint> affixBudget = new ArrayList<>();
-      boolean hasRare = items.values().stream().anyMatch(equipped -> !equipped.isUnique());
-      if (hasRare) {
-        enterPhase("budget");
-        List<Integer> essentialCounts = List.of(2, 3, 4);
-        Map<Integer, Double> budgetResults =
-            evalBatch(
-                executor,
-                essentialCounts,
-                essential -> {
-                  Map<Slot, Equipped> trial = new EnumMap<>(items);
-                  for (Map.Entry<Slot, Equipped> entry : items.entrySet()) {
-                    if (!entry.getValue().isUnique()) {
-                      trial.put(
-                          entry.getKey(),
-                          Equipped.ofRare(
-                              budgetVariant(entry.getValue().rare(), essential, BUDGET_FILLER)));
-                    }
-                  }
-                  String xml =
-                      buildXml(
-                          gem,
-                          supports,
-                          className,
-                          ascendancy,
-                          ascendancyNodes,
-                          allocated,
-                          trial,
-                          jewels);
-                  // 최종 빌드엔 성유가 얹혀 있다 — 예산 축에서 빼면 "등급을 낮춰서" 가 아니라
-                  // "성유가 빠져서" 낮아진 값이 섞여 곡선이 오염된다
-                  AnointPick anoint = currentAnoint;
-                  return anoint != null ? withAnoint(xml, anoint.name()) : xml;
-                },
-                objectiveKey);
-        for (int essential : essentialCounts) {
-          Double value = budgetResults.get(essential);
-          if (value != null && value > 0) {
-            affixBudget.add(new PoeOptimizeResult.AffixBudgetPoint(essential, format(value)));
-          }
-        }
-        if (!affixBudget.isEmpty()) {
-          log(
-              "어픽스 예산 축: "
-                  + affixBudget.stream()
-                      .map(point -> "필수" + point.essentialCount() + "=" + point.value())
-                      .collect(java.util.stream.Collectors.joining(" · "))
-                  + " (전체 T1="
-                  + format(displayMetric(finalValues, objective))
-                  + ")");
         }
       }
 
@@ -10609,6 +10509,87 @@ public class PoeOptimizeService {
                 + Math.round(finalValues.getOrDefault("LifeUnreserved", 1d))
                 + ")");
       }
+      // ── 레어 굴림 비교: 등급(T1 / 중간 / 하위) · 어픽스 예산(필수 N 개만 T1) ──
+      // 기본 결과는 모든 레어 모드를 T1 로 가정한다(낙관적). 실제로는 보통 필수 옵션 2~4개만 T1 이고 나머지는 중위 등급이다.
+      //   ⚠ 아래 매트릭스처럼 마지막 단계 **뒤**에서, 실제로 고른 레어를 낮춰서, 화면의 최종 값과 같은 지표로 잰다 — 예전엔 중간 빌드에
+      //   새로 만든 레어를 끼워 탐색 점수로 재서 슬롯마다 T1 값이 다르고 최종 DPS 와도 맞지 않았다.
+      List<PoeOptimizeResult.SlotTierCompare> tierComparisons = new ArrayList<>();
+      List<PoeOptimizeResult.AffixBudgetPoint> affixBudget = new ArrayList<>();
+      List<Slot> rolledSlots =
+          items.entrySet().stream()
+              .filter(e -> !e.getValue().isUnique() && !e.getValue().rare().families().isEmpty())
+              .map(Map.Entry::getKey)
+              .toList();
+      if (!rolledSlots.isEmpty()) {
+        enterPhase("budget");
+        record RollProbe(Slot slot, int essential, double filler) {} // slot 이 null 이면 레어 전부
+        List<Integer> essentialCounts = List.of(2, 3, 4);
+        List<RollProbe> rollProbes = new ArrayList<>();
+        essentialCounts.forEach(n -> rollProbes.add(new RollProbe(null, n, BUDGET_FILLER)));
+        for (Slot slot : rolledSlots) {
+          rollProbes.add(new RollProbe(slot, 0, 0.5));
+          rollProbes.add(new RollProbe(slot, 0, 1.0));
+        }
+        Map<RollProbe, Double> shown = new java.util.concurrent.ConcurrentHashMap<>();
+        evalBatch(
+            executor,
+            rollProbes,
+            probe -> {
+              Map<Slot, Equipped> trial = new EnumMap<>(items);
+              for (Slot slot : probe.slot() == null ? rolledSlots : List.of(probe.slot())) {
+                trial.put(
+                    slot,
+                    Equipped.ofRare(
+                        budgetVariant(items.get(slot).rare(), probe.essential(), probe.filler())));
+              }
+              String xml =
+                  buildXml(
+                      gem,
+                      supports,
+                      className,
+                      ascendancy,
+                      ascendancyNodes,
+                      allocated,
+                      trial,
+                      jewels);
+              // 최종 빌드엔 성유가 얹혀 있다 — 빼면 "등급을 낮춰서" 가 아니라 "성유가 빠져서" 낮아진 값이 섞인다
+              AnointPick anoint = currentAnoint;
+              return anoint != null ? withAnoint(xml, anoint.name()) : xml;
+            },
+            objectiveKey,
+            (probe, values) -> {
+              shown.put(probe, displayMetric(values, objective));
+              return true;
+            });
+        String best = format(displayMetric(finalValues, objective));
+        for (int essential : essentialCounts) {
+          Double value = shown.get(new RollProbe(null, essential, BUDGET_FILLER));
+          if (value != null && value > 0) {
+            affixBudget.add(new PoeOptimizeResult.AffixBudgetPoint(essential, format(value)));
+          }
+        }
+        for (Slot slot : rolledSlots) {
+          Double mid = shown.get(new RollProbe(slot, 0, 0.5));
+          Double low = shown.get(new RollProbe(slot, 0, 1.0));
+          tierComparisons.add(
+              new PoeOptimizeResult.SlotTierCompare(
+                  slot.pobName,
+                  slot.ko,
+                  List.of(
+                      new PoeOptimizeResult.TierRow("T1", best),
+                      new PoeOptimizeResult.TierRow("중간", mid == null ? "-" : format(mid)),
+                      new PoeOptimizeResult.TierRow("하위", low == null ? "-" : format(low)))));
+        }
+        log(
+            "어픽스 예산 축: "
+                + affixBudget.stream()
+                    .map(point -> "필수" + point.essentialCount() + "=" + point.value())
+                    .collect(java.util.stream.Collectors.joining(" · "))
+                + " (전체 T1="
+                + best
+                + ")");
+      }
+
       // ── 가정별 성능 매트릭스: 최종 빌드를 적 시나리오 4종 × 버프 off/on 으로 재평가 ──
       // 완성된 XML 의 <Config> 만 바꿔 병렬 재계산(luajit 프로세스는 서로 독립). EHP 는 적/버프 무관이라 DPS 만.
       //   ⚠ 반드시 finalXml 을 바꾸는 마지막 단계(성유 재대결 · 주얼 · 회수 · 주얼 정리) **뒤**에서 — 예전엔 그 단계들 앞에서
@@ -16884,8 +16865,12 @@ public class PoeOptimizeService {
    * 고정 라인이라 아무것도 못 거른다).
    */
   private String uniqueTradeQuery(PoeUniqueItem unique) {
+    // 변형 사본의 이름엔 "도리아니의 기만 (불의 순수함: 화염)" 처럼 꼬리표가 붙어 거래소가 못 찾는다 — 원래 고유의 이름으로
+    PoeUniqueItem original = poeUniqueDataService.findBySlug(unique.slug()).orElse(unique);
     String name =
-        unique.nameKo() != null && !unique.nameKo().isBlank() ? unique.nameKo() : unique.name();
+        original.nameKo() != null && !original.nameKo().isBlank()
+            ? original.nameKo()
+            : original.name();
     if (name == null || name.isBlank()) {
       return null;
     }
