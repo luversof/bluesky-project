@@ -14271,6 +14271,25 @@ public class PoeOptimizeService {
    */
   private static final Map<String, Integer> SKILL_PART_BY_SKILL = Map.of("Blade Vortex", 3);
 
+  /**
+   * 첫 스킬이 피해를 안 줘 딸린 스킬로 재야 하는 젬 — 얼어붙은 군단(조각상 → 얼어붙은 휩쓸기) · 지옥불 함성(→ 발화) · 리키아의 맹약(→ 하늘의 재앙). 젬
+   * 랭킹(common.lua pickBestPart)이 고른 것과 같다.
+   */
+  private static final Set<String> SECOND_SKILL_DEALS_DAMAGE =
+      Set.of("Frozen Legion", "Frozen Legion of Rallying", "Infernal Cry", "Pact of Lycia");
+
+  /** 메인 Skill 그룹에서 잴 스킬 번호(1-base). */
+  static int mainActiveSkill(String skillName) {
+    return skillName != null && SECOND_SKILL_DEALS_DAMAGE.contains(skillName) ? 2 : 1;
+  }
+
+  /** 수확자의 첫 기술(먹어치우기)은 피해가 없다 — 둘째인 기본 공격으로 잰다. 다른 소환수는 빈 문자열(첫 기술). */
+  static String minionSkillAttr(String skillName) {
+    return skillName != null && skillName.startsWith("Summon Reaper")
+        ? " skillMinionSkill=\"2\""
+        : "";
+  }
+
   /** 메인 Skill 요소에 붙일 skillPart 속성 — 미등록 스킬은 빈 문자열(파트1 기본). */
   private String skillPartAttr(String skillName) {
     Integer part = skillName == null ? null : SKILL_PART_BY_SKILL.get(skillName);
@@ -14353,7 +14372,7 @@ public class PoeOptimizeService {
         //   output.FullDPS 에 담게 한다(헤드리스 기본 false). **미니언 잡에만 조건부** — 비미니언(단일 액터·토템)은
         //   원본 XML 과 바이트 동일 → arc/cyclone/ED/RF 구조적 불변. (전 빌드에 넣었더니 RF 가 CombinedDPS=0 →
         //   FullDPS 폴백 경로라 1,313,292→2,334,082 이탈했음. 토템은 calcFullDPS 가 count 집계 안 해 AW 회귀.)
-        .append("<Skill mainActiveSkill=\"1\" enabled=\"true\"")
+        .append("<Skill mainActiveSkill=\"" + mainActiveSkill(gem.name()) + "\" enabled=\"true\"")
         .append(multiActorBuild ? " includeInFullDPS=\"true\"" : "")
         // 다단계(skillPart) 스킬 — PoB 는 파트별로 데미지가 크게 다르다(예: 칼날 소용돌이 파트3=칼날 10개).
         //   미지정 시 파트1(소수 칼날)로 계산돼 과소평가된다(실측 ninja 대비 0.36×). 실빌드 표준 파트를 지정.
@@ -14372,6 +14391,7 @@ public class PoeOptimizeService {
         // 수호자 계열은 **제 몫의 아이템 세트**를 가리킨다 — 지정하지 않으면 PoB 가 플레이어 세트로 폴백해
         //   수호자가 플레이어의 엔드게임 장비를 입는다(실측 86% 부풀림).
         .append(isItemWearingMinionSkill(gem) ? " skillMinionItemSet=\"2\"" : "")
+        .append(minionSkillAttr(gem.name()))
         .append(" nameSpec=\"")
         .append(gem.name())
         // 메인 스킬 젬 21/20 — 실빌드 96+ 의 표준(부패 +1). 나머지 엔드게임 전제(20/20 보조·최상위 레어·

@@ -25,4 +25,14 @@ class PoeSimPartNameTest {
     assertThat(PoeSimService.partKo(gem, "Unknown")).isNull();
     assertThat(PoeSimService.partKo(gem, null)).isNull();
   }
+
+  /** 최적화기 · 트리 계산도 랭킹처럼 때리는 스킬을 잰다. */
+  @Test
+  void optimizerMeasuresTheSkillThatDealsDamage() {
+    assertThat(PoeOptimizeService.mainActiveSkill("Frozen Legion")).isEqualTo(2);
+    assertThat(PoeOptimizeService.mainActiveSkill("Cyclone")).isEqualTo(1);
+    assertThat(PoeOptimizeService.minionSkillAttr("Summon Reaper of Revenants"))
+        .isEqualTo(" skillMinionSkill=\"2\"");
+    assertThat(PoeOptimizeService.minionSkillAttr("Summon Raging Spirit")).isEmpty();
+  }
 }
