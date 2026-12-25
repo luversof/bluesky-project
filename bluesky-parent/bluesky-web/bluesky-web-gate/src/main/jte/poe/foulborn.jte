@@ -43,6 +43,9 @@
 			@endif
 
 			<form class="surface flex flex-wrap items-center gap-1.5 p-3" method="get" action="/poe/foulborn">
+				@if(activeCategory != null && !activeCategory.isBlank())
+					<input type="hidden" name="category" value="${activeCategory}">
+				@endif
 				<input id="poeFoulbornSearch" name="q" type="search" value="${query}"
 				       class="input input-sm input-bordered w-full sm:w-72"
 				       placeholder="${ko ? "아이템명·옵션 검색 (예: 붉은 꿈, 생명력)" : "Search item name or mod text"}" autocomplete="off" aria-label="${ko ? "아이템명·옵션 검색" : "Search item name or mod text"}">

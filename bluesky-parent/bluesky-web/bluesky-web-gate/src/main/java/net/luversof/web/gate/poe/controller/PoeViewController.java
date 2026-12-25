@@ -403,7 +403,7 @@ public class PoeViewController {
       Model model) {
     model.addAttribute("patch", poeDataClient.gemMeta().patch());
     model.addAttribute("groups", poeDataClient.foulborn(category, q));
-    model.addAttribute("categories", poeDataClient.foulbornCategories());
+    model.addAttribute("categories", poeDataClient.foulbornCategories(q));
     model.addAttribute("activeCategory", category);
     model.addAttribute("query", q);
     return "poe/foulborn";

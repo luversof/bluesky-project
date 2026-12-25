@@ -142,9 +142,9 @@ public interface PoeDataClient {
   @GetExchange("/foulborn/names")
   java.util.Set<String> foulbornNames();
 
-  /** 삿된 분류별 모드 수 — 칩 개수용. */
+  /** 삿된 분류별 모드 수(검색어에 맞는 것만) — 칩 개수용. */
   @GetExchange("/foulborn/categories")
-  java.util.Map<String, Integer> foulbornCategories();
+  java.util.Map<String, Integer> foulbornCategories(@RequestParam String q);
 
   /** 문신 목록 — nodeType/attribute 생략 시 전체(브라우징 페이지용). */
   @GetExchange("/tree/tattoos")

@@ -106,9 +106,15 @@ public class PoeFoulbornDataService {
     return data.groups() == null ? List.of() : data.groups();
   }
 
-  /** 화면 분류(한글) → 모드 수. 칩 개수 표시용. */
-  public Map<String, Integer> byCategory() {
-    return data.byCategory() == null ? Map.of() : data.byCategory();
+  /** 화면 분류(한글) → 검색어에 맞는 아이템의 모드 수. 칩 개수 표시용 — 맞는 것이 없는 분류도 0 으로 남긴다. */
+  public Map<String, Integer> byCategory(String query) {
+    Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+    if (data.byCategory() != null) {
+      data.byCategory().keySet().forEach(category -> counts.put(category, 0));
+    }
+    search("", query)
+        .forEach(group -> counts.merge(group.categoryKo(), group.mods().size(), Integer::sum));
+    return counts;
   }
 
   /** 삿된 옵션이 있는 유니크의 영문명 집합 — 목록 배지용(그룹 전체를 내리지 않으려고 따로 둔다). */

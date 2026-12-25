@@ -443,11 +443,13 @@ public class PoeDataController {
   /**
    * 대분류별 foulborn 변형 수 조회
    *
+   * @param q 검색어(선택) — 검색에 맞는 아이템의 변형만 센다
    * @return 대분류 → 개수
    */
   @GetMapping("/foulborn/categories")
-  public java.util.Map<String, Integer> foulbornCategories() {
-    return poeFoulbornDataService.byCategory();
+  public java.util.Map<String, Integer> foulbornCategories(
+      @RequestParam(required = false, defaultValue = "") String q) {
+    return poeFoulbornDataService.byCategory(q);
   }
 
   // ── 에센스 제작 정보 ──
