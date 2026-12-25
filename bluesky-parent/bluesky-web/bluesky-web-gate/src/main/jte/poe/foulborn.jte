@@ -28,7 +28,7 @@
 				<span class="text-sm text-base-content/60">${ko
 					? "삿된 고유 아이템에서 원래 속성 하나 대신 붙는 속성"
 					: "Modifiers a Foulborn unique has in place of one of its original modifiers"}</span>
-				<span class="text-xs font-mono text-base-content/60">${groups.size()} / ${modCount}</span>
+				<span class="text-xs text-base-content/60">${ko ? "아이템 " + groups.size() + "개 · 속성 " + modCount + "개" : groups.size() + " items · " + modCount + " modifiers"}</span>
 			`)
 
 			<%-- ⚠ 이름이 아니라 토큰을 보여준다. 원본 데이터에 "이 토큰이 어느 유니크인지" 매핑이 없어서

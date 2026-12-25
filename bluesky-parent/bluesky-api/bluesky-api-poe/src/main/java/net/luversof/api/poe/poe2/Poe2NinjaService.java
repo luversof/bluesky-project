@@ -275,12 +275,10 @@ public class Poe2NinjaService {
 
   /**
    * 저장된 실빌드 코드(10-14 C319) — fetch-ninja-start2 가 아키타입마다 레벨 상위 8명을 재며 남긴 PoB 코드(메인 그룹을 아키타입 스킬로 맞춘
-   * 것). 시뮬레이터 후보도 같은 기준(레벨 순 상위)이라 거의 겹친다 — 있으면 poe.ninja 실시간 요청(캐릭터당 1회, 레이트리밋 위험)을 건너뛴다. 받은 지
-   * 36시간이 넘었거나 없으면 null. 스냅샷 일치를 요구하지 않는다 — 스냅샷은 하루에도 여러 번 바뀌어(10-14 수집 0421 → 동기 0629, 적중 0명) 같은
-   * 사람의 몇 시간 전 코드를 버리게 된다.
+   * 것). 시뮬레이터 후보도 같은 기준(레벨 순 상위)이라 거의 겹친다 — 있으면 poe.ninja 실시간 요청(캐릭터당 1회, 레이트리밋 위험)을 건너뛴다. 없으면
+   * null. 스냅샷 일치도 받은 시각도 따지지 않는다 — 2026-12 부터 poe.ninja 가 캐릭터 조회를 닫아, 36시간 제한이 남은 유일한 자료를 버리고
+   * 시뮬레이터를 멈추게 했다. 조회가 다시 열리면 수집이 이 파일을 새로 쓴다.
    */
-  static final java.time.Duration MEMBER_MAX_AGE = java.time.Duration.ofHours(36);
-
   public String memberCode(String ascendancy, String skill, String account, String name) {
     if (ascendancy == null || skill == null || account == null || name == null) {
       return null;
@@ -291,14 +289,12 @@ public class Poe2NinjaService {
         synchronized (this) {
           JsonNode root = json.readTree(Files.readString(membersFile));
           java.util.Map<String, String> map = new java.util.HashMap<>();
-          if (t.toInstant().isAfter(java.time.Instant.now().minus(MEMBER_MAX_AGE))) {
-            for (var e : root.path("archetypes").properties()) {
-              for (JsonNode m : e.getValue()) {
-                if (m.hasNonNull("account") && m.hasNonNull("name") && m.hasNonNull("code")) {
-                  map.put(
-                      e.getKey() + "|" + m.path("account").asText() + "|" + m.path("name").asText(),
-                      m.path("code").asText());
-                }
+          for (var e : root.path("archetypes").properties()) {
+            for (JsonNode m : e.getValue()) {
+              if (m.hasNonNull("account") && m.hasNonNull("name") && m.hasNonNull("code")) {
+                map.put(
+                    e.getKey() + "|" + m.path("account").asText() + "|" + m.path("name").asText(),
+                    m.path("code").asText());
               }
             }
           }
@@ -309,10 +305,6 @@ public class Poe2NinjaService {
       }
     } catch (Exception e) {
       logger.warn("PoE2 저장 실빌드 코드 로드 실패", e);
-    }
-    FileTime at = membersAt;
-    if (at == null || at.toInstant().isBefore(java.time.Instant.now().minus(MEMBER_MAX_AGE))) {
-      return null; // 읽은 뒤 시간이 지나 오래된 판
     }
     return memberCodes.get(ascendancy + "|" + skill + "|" + account + "|" + name);
   }

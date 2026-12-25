@@ -149,7 +149,10 @@ try {
 	const t0 = Date.now();
 	console.log("\n=== 빌드 엔진(PoB-PoE2) 점검 ===");
 	const run = (file) => () => execFileSync(process.execPath, [path.join(REPO_DIR, file)], { stdio: "inherit", cwd: REPO_DIR });
-	verifyOrRollBack(path.join(WORK_DIR, "pob2-src"), run("patch-pob2.mjs"), run("verify-engine2.mjs"));
+	// 상류가 바뀌면 자체 시험까지 몇 분 걸린다 — 끊긴 갱신이 다시 돌지 않게 단계로 적는다
+	steps.run("verify-engine2.mjs", () => {
+		verifyOrRollBack(path.join(WORK_DIR, "pob2-src"), run("patch-pob2.mjs"), run("verify-engine2.mjs"));
+	});
 	console.log(`(엔진 점검 ${((Date.now() - t0) / 1000).toFixed(1)}초)`);
 } catch (e) {
 	console.warn(`[poe2] ⚠ 빌드 엔진 단계 실패 — 데이터는 정상, 빌드 재계산만 안 된다: ${String(e.message).split("\n")[0]}`);
