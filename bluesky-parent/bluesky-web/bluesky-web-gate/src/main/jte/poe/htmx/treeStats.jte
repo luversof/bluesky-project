@@ -36,7 +36,7 @@
 			@for(PoeBuild.PlayerStat stat : treeEval.stats())
 				<div class="rounded bg-base-100/60 px-2 py-1">
 					<div class="text-2xs text-base-content/60">${MessageUtil.getMessage("poe.build.stat." + stat.key())}</div>
-					<div class="text-xs font-semibold font-mono">${stat.value()}</div>
+					<div class="text-xs font-semibold font-mono">${net.luversof.web.gate.poe.PoeText.stat(stat.key(), stat.value())}</div>
 				</div>
 			@endfor
 		</div>

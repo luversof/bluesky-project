@@ -23,7 +23,7 @@
 					!{ String statLabel = MessageUtil.getMessage("poe.build.stat." + stat.key()); }
 					<%-- 키가 없으면 MessageUtil 은 "" — 빈 이름표 대신 영어 키(10-25 Q176: 흡혈 · 희귀도 칸이 숫자만 나왔다) --%>
 					<div class="text-2xs font-semibold text-base-content/60">${statLabel == null || statLabel.isBlank() ? stat.key() : statLabel}</div>
-					<div class="text-sm font-semibold font-mono">${stat.value()}</div>
+					<div class="text-sm font-semibold font-mono">${net.luversof.web.gate.poe.PoeText.stat(stat.key(), stat.value())}</div>
 				</div>
 			@endfor
 		</div>

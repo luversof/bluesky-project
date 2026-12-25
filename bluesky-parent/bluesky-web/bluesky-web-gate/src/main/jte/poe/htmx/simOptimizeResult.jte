@@ -212,10 +212,15 @@
 					// (실측: 번개 화살 결과가 DPS 1.6배·EHP 0.6배로 이 가지에 들어왔다). 얇게 나오는 건
 					// 그 아키타입 실메타 자체가 얇기 때문이며(번개 화살 실빌드 최약최대피격 중앙값 7,500), 시뮬은 그 수준에 맞춘다.
 					boolean hasRealStart = realStart != null && realStart.code() != null && !realStart.code().isBlank();
+					// 같은 가정으로 잰 실빌드가 공격 · 생존 모두 앞서면 이 결과를 따라 만들 까닭이 없다 — 그 말을 먼저 한다
+					boolean realWins = hasRealStart && realStart.dps() != null && realStart.ehp() != null && realStart.dps() > myDps && realStart.ehp() > myEhp;
 					// "가정 주의" 배너가 이미 중앙값 배수를 말하는 경우(metaRatio>=4) 여기서는 그 숫자를 반복하지 않는다 —
 					// 390px 실측에서 "47.3배"와 "47배"가 두 줄 연속으로 나와 읽는 부담만 늘었다(배너 병합과 같은 취지).
 					boolean ratioShownAbove = result.metaRatio() != null && result.metaRatio() >= 4.0;
-					if (dpsRatio < 0.9 && ehpRatio > 1.5) {
+					if (realWins) {
+							tradeMsg = ko ? "같은 가정으로 잰 실빌드가 DPS · EHP 모두 이 결과보다 높다. 아래 '실빌드에서 출발한 빌드'를 여는 편이 낫다."
+								: "Under the same assumptions a real build beats this result in both DPS and EHP. Open 'Start from a real build' below instead.";
+						} else if (dpsRatio < 0.9 && ehpRatio > 1.5) {
 						tradeMsg = ko
 							? "DPS 는 실빌드 중앙값의 " + mul.apply(dpsRatio) + "배지만 EHP 는 " + mul.apply(ehpRatio) + "배 — 생존에 예산을 쓴 결과이지 성능 부족이 아니다."
 							: "DPS is " + mul.apply(dpsRatio) + "x the real-build median but EHP is " + mul.apply(ehpRatio) + "x — budget spent on survival, not a shortfall.";
@@ -527,7 +532,7 @@
 					@if(!(hideIfZero.contains(stat.key()) && isZero))
 						<div class="rounded-box bg-base-100 px-3 py-2">
 							<div class="text-2xs font-semibold text-base-content/60">${MessageUtil.getMessage("poe.build.stat." + stat.key())}</div>
-							<div class="text-sm font-semibold font-mono ${statColor.apply(stat.key(), stat.value())}">${stat.value()}</div>
+							<div class="text-sm font-semibold font-mono ${statColor.apply(stat.key(), stat.value())}">${net.luversof.web.gate.poe.PoeText.stat(stat.key(), stat.value())}</div>
 						</div>
 					@endif
 				@endfor

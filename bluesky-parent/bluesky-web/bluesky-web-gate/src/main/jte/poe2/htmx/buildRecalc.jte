@@ -57,7 +57,7 @@
 							boolean pct = key.endsWith("resist");
 							// 이동 속도는 배율 → +x.x%, 차이는 %p(10-29 R9)
 							boolean move = "effectivemovementspeedmod".equals(key);
-							java.util.function.Function<Double, String> fmt = v -> v == null ? "-" : move ? String.format("%+.1f%%", (v - 1) * 100) : pct ? String.format("%.0f%%", v) : Math.abs(v) >= 100 || v == Math.rint(v) ? String.format("%,.0f", v) : String.format("%.2f", v);
+							java.util.function.Function<Double, String> fmt = v -> v == null ? "-" : net.luversof.web.gate.poe.PoeText.stat(key, v);
 							// 저항은 이미 % 라 차이를 %p(포인트)로 — 75% → -13% 를 "-117%" 로 보이면 뜻이 없다
 							// ⚠ 삼항으로 null 과 double 을 섞으면 자동 언박싱으로 NPE — if 로 나눈다
 							Double diff = null;

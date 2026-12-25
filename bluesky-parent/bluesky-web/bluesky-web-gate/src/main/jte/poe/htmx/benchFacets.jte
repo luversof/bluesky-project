@@ -34,9 +34,9 @@
 			@for(String[] o : order)
 				!{
 					java.util.List<ArchetypeBenchmark.FacetEntry> list = bench.facets().get(o[0]);
-					// "None"(혈맹 없음 등)은 신호가 아니라 소음 — 제외
+					// "None"(혈맹 없음 등)과 0% 로 보일 항목은 신호가 아니라 소음 — 제외
 					java.util.List<ArchetypeBenchmark.FacetEntry> shown = list == null ? null
-						: list.stream().filter(e -> !"None".equals(e.name())).limit(rows).toList();
+						: list.stream().filter(e -> !"None".equals(e.name()) && Math.round(e.count() * 100.0 / bench.facetTotal()) > 0).limit(rows).toList();
 				}
 				@if(shown != null && !shown.isEmpty())
 					<div class="rounded border border-base-200 bg-base-100 px-2 py-1.5 min-w-0">

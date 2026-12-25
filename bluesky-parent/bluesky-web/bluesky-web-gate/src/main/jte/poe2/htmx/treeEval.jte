@@ -37,24 +37,16 @@
 					String key = r.key().toLowerCase(java.util.Locale.ROOT);
 					String label = "spirit".equals(key) ? MessageUtil.getMessage("poe2.build.stat.spirit") : MessageUtil.getMessage("poe.build.stat." + key, r.key());
 					double v = r.value() == null ? 0 : r.value();
-					String shown = key.endsWith("resist") ? String.format("%.0f%%", v)
-						: key.contains("dps") ? (v >= 1_000_000 ? String.format("%.2fM", v / 1_000_000) : v >= 10_000 ? String.format("%.1fk", v / 1_000) : String.format("%,.0f", v))
-						: key.contains("movement") ? String.format("%.2f", v)
-						: String.format("%,.0f", v);
+					java.util.function.DoubleFunction<String> fmt = x -> key.contains("dps") && x >= 1_000_000 ? String.format("%.2fM", x / 1_000_000)
+						: key.contains("dps") && x >= 10_000 ? String.format("%.1fk", x / 1_000)
+						: net.luversof.web.gate.poe.PoeText.stat(key, x);
 				}
 				<%-- 풀 DPS 는 여러 스킬을 묶었을 때만 값이 있다 — 스킬 하나인 여기선 늘 0 이라 뺀다 --%>
 				@if(!(key.contains("dps") && eval.skill() == null) && !("fulldps".equals(key) && v == 0))
 					!{
-						String shown2 = "";
-						if (twoSets && set2.get(r.key()) != null) {
-							double v2 = set2.get(r.key());
-							shown2 = key.endsWith("resist") ? String.format("%.0f%%", v2)
-								: key.contains("dps") ? (v2 >= 1_000_000 ? String.format("%.2fM", v2 / 1_000_000) : v2 >= 10_000 ? String.format("%.1fk", v2 / 1_000) : String.format("%,.0f", v2))
-								: key.contains("movement") ? String.format("%.2f", v2)
-								: String.format("%,.0f", v2);
-						}
+						String shown2 = twoSets && set2.get(r.key()) != null ? fmt.apply(set2.get(r.key())) : "";
 					}
-					<tr data-eval-key="${r.key()}"><td class="text-stone-300">${label}</td><td class="text-right font-mono text-sky-300">${shown}</td>@if(twoSets)<td class="text-right font-mono text-sky-300" data-eval-set2>${shown2}</td>@endif</tr>
+					<tr data-eval-key="${r.key()}"><td class="text-stone-300">${label}</td><td class="text-right font-mono text-sky-300">${fmt.apply(v)}</td>@if(twoSets)<td class="text-right font-mono text-sky-300" data-eval-set2>${shown2}</td>@endif</tr>
 				@endif
 			@endfor
 		</tbody>

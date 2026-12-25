@@ -43,7 +43,7 @@
 						@for(PoeBuild.PlayerStat stat : build.stats())
 							<div class="rounded-box bg-base-200/60 px-3 py-2">
 								<div class="text-2xs font-semibold text-base-content/60">${MessageUtil.getMessage("poe.build.stat." + stat.key())}</div>
-								<div class="text-sm font-semibold font-mono">${stat.value()}</div>
+								<div class="text-sm font-semibold font-mono">${net.luversof.web.gate.poe.PoeText.stat(stat.key(), stat.value())}</div>
 							</div>
 						@endfor
 					</div>

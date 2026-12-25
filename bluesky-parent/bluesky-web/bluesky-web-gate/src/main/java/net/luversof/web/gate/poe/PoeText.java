@@ -25,6 +25,49 @@ public final class PoeText {
   }
 
   /**
+   * 능력치 값의 화면 표기 — PoB 처럼 저항 · 막기 · 치명타 확률 등에 '%' 를 붙이고, 이동 속도는 배율(1.5)을 "+50%" 로 바꾼다.
+   *
+   * @param key 능력치 키(대소문자 무관, 예 "FireResist")
+   */
+  public static String stat(String key, double value) {
+    String k = key.toLowerCase(java.util.Locale.ROOT);
+    if (k.contains("movementspeed")) {
+      return String.format("%+.1f%%", (value - 1) * 100).replace(".0%", "%");
+    }
+    if (k.contains("resist")) {
+      return String.format("%.0f%%", value);
+    }
+    if (isPercent(k)) {
+      return String.format("%.1f%%", value).replace(".0%", "%");
+    }
+    return Math.abs(value) >= 100 || value == Math.rint(value)
+        ? String.format("%,.0f", value)
+        : String.format("%.2f", value);
+  }
+
+  private static boolean isPercent(String key) {
+    return key.contains("suppression")
+        || key.contains("block")
+        || key.contains("dodge")
+        || key.equals("critchance")
+        || key.equals("lootrarity");
+  }
+
+  /** 이미 글자로 온 값 — 단위가 필요한 능력치만 {@link #stat(String, double)} 로 바꾸고 나머지는 그대로 둔다. */
+  public static String stat(String key, String value) {
+    String k = key.toLowerCase(java.util.Locale.ROOT);
+    boolean unit = k.contains("movementspeed") || k.contains("resist") || isPercent(k);
+    if (!unit || value == null || value.endsWith("%")) {
+      return value;
+    }
+    try {
+      return stat(key, Double.parseDouble(value.replace(",", "")));
+    } catch (NumberFormatException e) {
+      return value;
+    }
+  }
+
+  /**
    * 젬 소모 자원 표기 — 데이터의 costType 은 영문 코드(Mana/Life/ES/ManaPerMinute/ManaPercent)라 한글 로케일에서도 "Mana" 가
    * 그대로 노출됐다(실측: 젬 툴팁 "소모: Mana 29", 진행표 "10 Mana").
    *
