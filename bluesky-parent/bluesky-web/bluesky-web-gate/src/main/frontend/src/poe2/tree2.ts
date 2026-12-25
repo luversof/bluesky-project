@@ -81,6 +81,7 @@
 	//   이어지는 것은 35개뿐이라, 걷으면 빌드의 트리가 거의 빈 채로 보인다. 새로 찍는 데에는 쓰지 않는다(prune 만 본다)
 	const legacy = new Set<number>();
 	let legacyVersion = "";
+	let legacyText = "";
 	// 주얼 "From Nothing" — 빌드 주소 l=<핵심 id>:<반경>(주얼 반경 × 1.2, 서버가 계산). 그 반경 안은 연결 없이 찍힌다(C40)
 	let fromNothing: { id: number; r: number }[] = [];
 	// 주얼 "Passives in Radius can be Allocated without being connected"(Controlled Metamorphosis) — 빌드 주소 r=<주얼 칸>:<안>:<바깥>(C47)
@@ -149,6 +150,40 @@
 			for (const o of opts) if (o !== id && !out.includes(o)) out.push(o);
 		}
 		return out;
+	}
+	/**
+	 * 원하는 노드들까지 길을 붙인다 — 한 번에 "길 위 값어치 합 ÷ 길이" 가 가장 큰 길 하나씩, 포인트(budget)를 다 쓸 때까지.
+	 *   worth(id) = 0~10(3 이상이 목적지). 비용이 11 − worth 라 원하던 노드를 지나는 길을 고른다. 공통 트리(archetype-consensus2.mjs growTree)와 같은 방식.
+	 */
+	function growPaths(from: number[], adjOf: (id: number) => number[], worth: (id: number) => number, pass: (id: number) => boolean, budget: number): number[] {
+		const taken = new Set<number>(from);
+		const added: number[] = [];
+		while (added.length < budget) {
+			const best = new Map<number, { d: number; prev: number; gain: number; len: number }>();
+			const buckets: number[][] = [[]];
+			taken.forEach((s) => { best.set(s, { d: 0, prev: -1, gain: 0, len: 0 }); buckets[0].push(s); });
+			let goal = -1, ratio = 0;
+			for (let d = 0; d < buckets.length; d++) {
+				for (const u of buckets[d] || []) {
+					const at = best.get(u)!;
+					if (at.d !== d || at.len >= budget - added.length) continue;
+					for (const v of adjOf(u)) {
+						const nd = d + 11 - worth(v);
+						const old = best.get(v);
+						if (taken.has(v) || !pass(v) || (old && old.d <= nd)) continue;
+						const gain = at.gain + worth(v), len = at.len + 1;
+						best.set(v, { d: nd, prev: u, gain, len });
+						(buckets[nd] ||= []).push(v);
+					}
+				}
+			}
+			best.forEach((b, id) => {
+				if (b.len && worth(id) >= 3 && b.gain / b.len > ratio) { goal = id; ratio = b.gain / b.len; }
+			});
+			if (goal < 0) break;
+			for (let v = goal; v !== -1 && !taken.has(v); v = best.get(v)!.prev) { taken.add(v); added.push(v); }
+		}
+		return added;
 	}
 	/** 잠금 조건(PoB PassiveSpec unlockConstraint, C50) — 조건 노드가 모두 찍혀 있어야 이 노드로 길이 난다. 하나라도 빠지면 같이 빠진다. */
 	function unlockMet(n: { unlockConstraint?: number[] }, isAllocated: (id: number) => boolean): boolean {
@@ -829,7 +864,7 @@
 		if (klass) p.set("c", klass.name);
 		if (asc) p.set("a", asc.id);
 		if (allocated.size) p.set("n", [...allocated].sort((a, b) => a - b).join(","));
-		if (legacy.size) p.set("t", legacyVersion);
+		if ([...legacy].some((id) => allocated.has(id))) p.set("t", legacyVersion);
 		if (granted.size) p.set("g", [...granted].sort((a, b) => a - b).join(","));
 		if (fromNothing.length) p.set("l", fromNothing.map((f) => f.id + ":" + f.r).join(","));
 		if (leapRings.length) p.set("r", leapRings.map((g) => g.id + ":" + g.inner + ":" + g.outer).join(","));
@@ -854,16 +889,78 @@
 		const effects = new Set<number>();
 		nodes.forEach((n) => (n.options || []).forEach((o) => effects.add(o.id)));
 		const gone = ids.filter((id) => id > 0 && !nodes.has(id) && !effects.has(id)).length;
-		const box = document.querySelector<HTMLElement>('[data-alert="poe2-tree-legacy"]');
-		const text = box?.querySelector("[data-alert-text]");
-		if (!box || !text || (!cut && !gone)) return;
+		if (!cut && !gone) return;
 		const v = version.replace("_", ".");
-		text.textContent = t(
+		legacyText = t(
 			`${v} 트리로 만든 빌드입니다. 지금 트리에서 없어진 노드 ${gone}개는 빠졌고, 길이 바뀌어 시작점과 끊긴 ${cut}개는 그대로 보입니다. 트리 계산과 최적화에는 이어진 노드만 쓰입니다.`,
 			`This build uses the ${v} tree. ${gone} nodes no longer exist, and ${cut} nodes cut off from the start by path changes are still shown. Tree calculation and optimization use only connected nodes.`,
 		);
-		box.hidden = false;
-		box.classList.remove("hidden");
+		legacyNote(legacyText, cut > 0);
+	}
+	/** 옛 트리 안내 상자 — 글이 비면 감춘다. rejoin = "다시 잇기" 단추를 보일지. */
+	function legacyNote(message: string, rejoin: boolean) {
+		const box = document.querySelector<HTMLElement>('[data-alert="poe2-tree-legacy"]');
+		const text = box?.querySelector("[data-alert-text]");
+		if (!box || !text) return;
+		text.textContent = message;
+		box.hidden = !message;
+		document.getElementById("poe2TreeRejoin")?.classList.toggle("hidden", !rejoin);
+	}
+	/** 옛 트리 빌드를 지금 트리의 길로 다시 잇는다 — 핵심 · 주요 · 주얼 칸을 먼저, 포인트 한도 안에서. 못 이은 것은 뺀다. */
+	function rejoinLegacy() {
+		const before = snapshot();
+		const wanted = new Set(allocated), modes = new Map(setMode);
+		const lines: string[] = [];
+		wanted.forEach((id) => lines.push(...(nodes.get(id)?.stats || [])));
+		const sum = pointSummary(0, 0, 0, 0, lines);
+		// 연결 없이 찍는 노드(퀘스트 보상 · 주얼 반경)는 그대로 둔다
+		const leap = leapRoots();
+		const keep = [...wanted].filter((id) => leap.has(id) && modeOf(id) === 0);
+		const starts = startIds();
+		const worthOf = (k: number, ascendancy: boolean) => (id: number) => {
+			const n = nodes.get(id);
+			if (!n || !wanted.has(id) || (modes.get(id) || 0) !== k || !!n.ascendancy !== ascendancy) return 0;
+			return n.kind === "attribute" ? 1 : n.kind === "normal" && !ascendancy ? 4 : 10;
+		};
+		const passOf = (ascendancy: boolean, shared: boolean) => (id: number) => {
+			const n = nodes.get(id);
+			return !!n && allocatable(n) && !!n.ascendancy === ascendancy && (shared || !forcedShared(n))
+				&& (!n.multipleChoiceOption || wanted.has(id)) && unlockMet(n, (x) => wanted.has(x));
+		};
+		const adjOf = (id: number) => nodes.get(id)?.adj || [];
+		const setCount = (k: number) => Math.min(sum.setMax, [...modes].filter(([id, v]) => v === k && wanted.has(id)).length);
+		const reserve = Math.max(setCount(1), setCount(2));
+		const paid = keep.filter((id) => !isQuest(nodes.get(id)!)).length;
+		const ascNodes = growPaths(starts, adjOf, worthOf(0, true), passOf(true, true), sum.ascMax);
+		const main = growPaths([...starts, ...keep], adjOf, worthOf(0, false), passOf(false, true), sum.normalMax - reserve - paid);
+		const next = new Map<number, number>([...keep, ...ascNodes, ...main].map((id) => [id, 0] as [number, number]));
+		for (const k of [1, 2]) {
+			const grown = growPaths([...starts, ...keep, ...main], adjOf, worthOf(k, false), passOf(false, false), setCount(k));
+			// 두 세트가 같은 길을 쓰면 먼저 찍은 세트의 것 — 노드 하나는 한 세트에만 속한다
+			grown.forEach((id) => { if (!next.has(id)) next.set(id, k); });
+		}
+		// 새 길의 능력치 노드는 이 빌드가 가장 많이 고른 능력치로
+		const picks = [0, 0, 0, 0];
+		attrPick.forEach((v, id) => { if (nodes.get(id)?.kind === "attribute") picks[v]++; });
+		const common = picks.indexOf(Math.max(...picks));
+		allocated.clear();
+		setMode.clear();
+		legacy.clear();
+		next.forEach((k, id) => {
+			allocated.add(id);
+			if (k) setMode.set(id, k);
+			if (common > 0 && nodes.get(id)?.kind === "attribute" && !attrPick.has(id)) attrPick.set(id, common);
+		});
+		prune();
+		afterChange();
+		record(before);
+		const lost = [...wanted].filter((id) => !allocated.has(id)).map((id) => nodes.get(id)!);
+		const big = lost.filter((n) => n.kind === "notable" || n.kind === "keystone").map((n) => t(n.nameKo || n.name, n.name));
+		const fresh = [...allocated].filter((id) => !wanted.has(id)).length;
+		legacyNote(t(
+			`지금 트리의 길로 다시 이었습니다. 새로 찍은 길 노드 ${fresh}개, 포인트 한도에 못 이어 뺀 노드 ${lost.length}개${big.length ? `(주요 · 핵심: ${big.join(", ")})` : ""}. 실행 취소로 되돌립니다.`,
+			`Reconnected along the current tree: ${fresh} new travel nodes, ${lost.length} nodes dropped for lack of points${big.length ? ` (notables and keystones: ${big.join(", ")})` : ""}. Undo to go back.`,
+		), false);
 	}
 	function readHash() {
 		const p = new URLSearchParams(location.hash.slice(1));
@@ -1484,7 +1581,7 @@
 	const undoStack: string[] = [];
 	const redoStack: string[] = [];
 	function snapshot(): string {
-		return JSON.stringify([klass?.name || "", asc?.id || "", [...allocated].sort((a, b) => a - b), [...attrPick].sort((a, b) => a[0] - b[0]), [...setMode].sort((a, b) => a[0] - b[0])]);
+		return JSON.stringify([klass?.name || "", asc?.id || "", [...allocated].sort((a, b) => a - b), [...attrPick].sort((a, b) => a[0] - b[0]), [...setMode].sort((a, b) => a[0] - b[0]), [...legacy]]);
 	}
 	function record(before: string) {
 		if (before === snapshot()) return;
@@ -1494,7 +1591,7 @@
 		updateHistoryButtons();
 	}
 	function restore(s: string) {
-		const [c, a, ids, picks, sets] = JSON.parse(s) as [string, string, number[], [number, number][], [number, number][]];
+		const [c, a, ids, picks, sets, old] = JSON.parse(s) as [string, string, number[], [number, number][], [number, number][], number[]];
 		klass = data?.classes.find((k) => k.name === c) || null;
 		if (classSel) classSel.value = klass ? klass.name : "";
 		fillAscSelect();
@@ -1506,6 +1603,9 @@
 		for (const [id, v] of picks || []) attrPick.set(id, v);
 		setMode.clear();
 		for (const [id, v] of sets || []) setMode.set(id, v);
+		legacy.clear();
+		for (const id of old || []) legacy.add(id);
+		legacyNote(legacy.size ? legacyText : "", legacy.size > 0);
 		afterChange();
 		updateHistoryButtons();
 	}
@@ -1528,6 +1628,7 @@
 		if (r) r.disabled = redoStack.length === 0;
 	}
 	document.getElementById("poe2TreeUndo")?.addEventListener("click", undo);
+	document.getElementById("poe2TreeRejoin")?.addEventListener("click", rejoinLegacy);
 	// 찍기 모드 — 공용 / 세트 I / 세트 II(인게임 무기 세트 패시브 포인트). 바꿔도 이미 찍은 노드는 그대로
 	const setButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-tree-set]"));
 	const markSetButtons = () =>

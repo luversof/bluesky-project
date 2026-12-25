@@ -11,7 +11,7 @@ import vm from "node:vm";
 import { extractFunction, JTE_ROOT } from "./inlineTemplateScript.mjs";
 
 const BUILT = "../resources/static/js/poe2/tree2.js";
-const NAMES = ["scaleLine", "isSmallPassiveNode", "smallPassiveIncOf", "inLeapRadius", "altStartClassNames", "pointSummary", "inFromNothingRadius", "inLeapRing", "unlockMet", "choiceSiblingsOf"];
+const NAMES = ["scaleLine", "isSmallPassiveNode", "smallPassiveIncOf", "inLeapRadius", "altStartClassNames", "pointSummary", "inFromNothingRadius", "inLeapRing", "unlockMet", "choiceSiblingsOf", "growPaths"];
 
 function load() {
 	const source = readFileSync(join(JTE_ROOT, BUILT), "utf8");
@@ -20,6 +20,19 @@ function load() {
 	for (const name of NAMES) vm.runInContext(extractFunction(source, name), sandbox);
 	return sandbox;
 }
+
+test("옛 빌드 다시 잇기 — 값어치 ÷ 길이가 큰 길부터, 포인트 한도 안에서, 원하던 노드를 지나는 길로", () => {
+	const { growPaths } = load();
+	// 1 ─ 2 ─ 3(주요) · 1 ─ 4(원하던 능력치) ─ 3 · 1 ─ 5 ─ 6 ─ 7 ─ 8(주요)
+	const edges = [[1, 2], [2, 3], [1, 4], [4, 3], [1, 5], [5, 6], [6, 7], [7, 8]];
+	const adj = (id) => edges.flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : []));
+	const worth = (id) => ({ 3: 10, 8: 10, 4: 1 })[id] || 0;
+	const grow = (budget, pass = () => true) => [...growPaths([1], adj, worth, pass, budget)].sort();
+	assert.deepEqual(grow(5), [3, 4], "8 까지는 네 점이 더 들어 닿지 않는다");
+	assert.deepEqual(grow(6), [3, 4, 5, 6, 7, 8]);
+	assert.deepEqual(grow(1), []);
+	assert.deepEqual(grow(9, (id) => id !== 4 && id !== 6), [2, 3], "못 지나는 노드는 돌아간다");
+});
 
 test("소형 패시브 배율 — 정수는 소수 버림, 소수는 0.01 자리 버림", () => {
 	const t = load();

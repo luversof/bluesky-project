@@ -87,7 +87,7 @@
 			<%-- 변형(From Nothing 핵심 · Controlled Metamorphosis 고리 · 장대한 파장 …) — 고르기 창의 둘째 단계(10-03 C74) --%>
 			<div id="poe2TreeJewelVariants" hidden>@for(Poe2.Unique tj : treeJewels)@if(tj.variants() != null && tj.variants().size() > 1)@for(Poe2.UniqueVariant tv : tj.variants())<span data-slug="${tj.slug()}" data-index="${tv.index()}" data-name="${tv.name()}" data-name-ko="${tv.nameKo() != null ? tv.nameKo() : tv.name()}" data-kw="${net.luversof.web.gate.poe2.Poe2View.keywordData(tv.keywords())}" data-explicits="${tv.explicits() == null ? "" : String.join("\n", tv.explicits())}" data-explicits-ko="${tv.explicitsKo() == null ? "" : String.join("\n", tv.explicitsKo())}"></span>@endfor@endif@endfor</div>
 			<%-- 옛 트리로 만든 빌드를 열었을 때(주소 t=) tree2.js 가 글을 채워 보인다 --%>
-			@template._components.alert(hidden = true, tone = "info", cssClass = "mb-2 py-2 text-sm", hook = "poe2-tree-legacy")
+			@template._components.alert(hidden = true, tone = "info", cssClass = "mb-2 py-2 text-sm", hook = "poe2-tree-legacy", action = @`<button id="poe2TreeRejoin" type="button" class="btn btn-sm btn-primary">${PoeText.isKorean() ? "새 길로 다시 잇기" : "Reconnect"}</button>`)
 			<div class="relative">
 				<canvas id="poe2TreeCanvas" class="w-full h-[72vh] rounded-box shadow-sm cursor-grab touch-none" style="background:#0e1116"
 				        data-locale="${PoeText.isKorean() ? "ko" : "en"}" data-tree-src="/poe-data/poe2/passive-tree.json${net.luversof.web.gate.poe.config.PoeDataVersion.q("/poe-data/poe2/passive-tree.json")}" data-sprite-base="/poe-data/poe2/tree-sprites/"
