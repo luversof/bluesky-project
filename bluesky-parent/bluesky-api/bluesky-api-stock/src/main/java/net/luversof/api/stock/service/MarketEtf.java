@@ -11,6 +11,9 @@ import java.util.List;
  */
 public record MarketEtf(String symbol, String name, String kind, LocalDate firstDate) {
 
+  /** 코스피200 을 그대로 따라가는 ETF. 비교 기준(KODEX 200TR)과 실제로 살 수 있는 ETF 의 차이를 본다. */
+  static final String KOSPI200 = "KOSPI200";
+
   static final String DOMESTIC = "DOMESTIC";
   static final String SECTOR = "SECTOR";
   static final String OVERSEAS = "OVERSEAS";
@@ -23,6 +26,10 @@ public record MarketEtf(String symbol, String name, String kind, LocalDate first
   /** 화면의 순서이기도 하다. */
   public static final List<MarketEtf> ALL =
       List.of(
+          new MarketEtf("069500", "KODEX 200", KOSPI200, FIRST_DATE),
+          new MarketEtf("102110", "TIGER 200", KOSPI200, FIRST_DATE),
+          new MarketEtf("148020", "RISE 200", KOSPI200, FIRST_DATE),
+          new MarketEtf("105190", "ACE 200", KOSPI200, FIRST_DATE),
           new MarketEtf("226490", "KODEX 코스피", DOMESTIC, FIRST_DATE),
           new MarketEtf("229200", "KODEX 코스닥150", DOMESTIC, FIRST_DATE),
           new MarketEtf("495850", "KODEX 코리아밸류업", DOMESTIC, LocalDate.of(2024, 11, 4)),
