@@ -30,6 +30,6 @@
 			gems = gemCount, uniques = uniqueCount, baseItems = baseItemCount, hasTree = hasTreeData, hasAtlas = hasAtlasData,
 			artifacts = artifacts, dataLoadedAtEpochMs = dataLoadedAtEpochMs, dataStaleInApi = dataStaleInApi,
 			imageMagickInstalled = imageMagickInstalled, engineAvailable = engineAvailable, engineHintKey = "poe.admin.env.engine.hint",
-			extract = @`@template.poe.htmx.extractWrap()`)
+			extract = @`@template.poe.htmx.extractWrap(game = "poe", started = false)`)
 	`
 )
