@@ -137,6 +137,7 @@ class ItemCheckRenderTest {
 
     assertThat(render("stock/htmx/holdingsCheck.jte", Map.of("checks", List.of(behind))))
         .contains("-4.0%")
+        .contains(MessageUtil.getMessage("stock.etf.check.gap").replace("{0}", "-34.0%"))
         .contains(
             MessageUtil.getMessage("stock.etf.check.best")
                 .replace("{0}", "일등")
@@ -164,6 +165,12 @@ class ItemCheckRenderTest {
     assertThat(render("stock/htmx/holdingsCheck.jte", Map.of("checks", List.of(slipping))))
         .contains("data-holdings-slipping")
         .contains("-7.0%")
+        .as("무엇에 얼마나 뒤졌는지")
+        .contains(MessageUtil.getMessage("stock.etf.check.gap").replace("{0}", "-12.0%"))
+        .contains(
+            MessageUtil.getMessage("stock.etf.check.rank.quarter")
+                .replace("{0}", "3")
+                .replace("{1}", "3"))
         .doesNotContain("data-holdings-behind");
     assertThat(render("stock/fragments/etfCheckVerdict.jte", Map.of("check", slipping)))
         .contains(MessageUtil.getMessage("stock.etf.check.reason.slipping"));

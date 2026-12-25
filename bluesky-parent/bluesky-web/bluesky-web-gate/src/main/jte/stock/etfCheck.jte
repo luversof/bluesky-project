@@ -3,6 +3,7 @@
 @import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient
 @import net.luversof.web.gate.stock.service.EtfCheckSupport
 @import net.luversof.web.gate.stock.support.StockViewSupport
+@import net.luversof.web.gate.stock.util.StockEtfCheckLabelUtil
 @import net.luversof.web.gate.stock.util.StockFormatUtil
 @import net.luversof.web.gate.stock.util.StockIndexComparisonLabelUtil
 
@@ -58,7 +59,7 @@
 								@if(check.year() != null)
 									<div class="mt-1 text-xs text-base-content/70 min-[30rem]:hidden print:hidden" data-check-year>
 										<div>${MessageUtil.getMessage("stock.etf.check.year")} <span class="whitespace-nowrap font-semibold tabular-nums ${StockFormatUtil.rateTone(check.year().returnPct(), 1)}">${StockFormatUtil.signedPct(check.year().returnPct().doubleValue(), 1)}</span></div>
-										@if(check.year().indexReturnPct() != null)<div class="tabular-nums">${StockViewSupport.msg("stock.etf.check.gap", StockFormatUtil.signedPct(check.year().returnPct().subtract(check.year().indexReturnPct()).doubleValue(), 1))}</div>@endif
+										@if(check.year().indexReturnPct() != null)<div class="tabular-nums">${StockEtfCheckLabelUtil.gap(check.year())}</div>@endif
 										@if(gap != null)<div>${MessageUtil.getMessage("stock.etf.check.sinceBuy")} <span class="whitespace-nowrap font-semibold tabular-nums amount-value ${StockFormatUtil.amountTone(gap)}">${StockFormatUtil.signedCompactKrw(StockFormatUtil.displayWon(gap))}</span></div>@endif
 									</div>
 								@endif
@@ -67,7 +68,7 @@
 								<td class="whitespace-nowrap text-right tabular-nums">
 									@if(period != null)
 										<div class="font-semibold ${StockFormatUtil.rateTone(period.returnPct(), 1)}">${StockFormatUtil.signedPct(period.returnPct().doubleValue(), 1)}</div>
-										@if(period.indexReturnPct() != null)<div class="text-xs text-base-content/60">${StockViewSupport.msg("stock.etf.check.gap", StockFormatUtil.signedPct(period.returnPct().subtract(period.indexReturnPct()).doubleValue(), 1))}</div>@endif
+										@if(period.indexReturnPct() != null)<div class="text-xs text-base-content/60">${StockEtfCheckLabelUtil.gap(period)}</div>@endif
 									@else
 										-
 									@endif
