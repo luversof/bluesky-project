@@ -28,7 +28,8 @@ console.log(`[pob2 엔진] 점검 통과 — 표본 Life ${r.Life} · CombinedDP
 //   09-30 첫 실행: 통과 900 · 실패 2 · 보류 19. 실패 2건은 상류 시험 자체의 결함(TradeQueryRequests — 코드는 launch:DownloadPage 메서드 호출,
 //   시험 대역은 일반 함수라 인자가 한 칸 밀린다; 우리가 손대지 않은 파일)이라 알려진 실패로 뺀다.
 //   12-16 v0.26.0: Fox Idol(데이터 문구 "Other Idols socketed…" 를 파서가 모른다 — 시험 셋) · Corrupted Blood · Flame Breath 는 dev 에 수정 커밋이 있는 상류 결함.
-const KNOWN_UPSTREAM_FAIL = /^TradeQueryRequests > |Fox Idol locally|Darkness Enthroned|Test corrupted blood config|Flame Breath attack speed scales DPS/;
+//   12-25 v0.28.0: "Bases renamed in 1.0" — 시험은 Runemastered Torment Jacket 을 기대하는데 상류 데이터(Data/Bases/body.lua)에 그 베이스가 없다.
+const KNOWN_UPSTREAM_FAIL = /^TradeQueryRequests > |Fox Idol locally|Darkness Enthroned|Test corrupted blood config|Flame Breath attack speed scales DPS|TestItemParse > Bases renamed in 1\.0/;
 // pod 안에서 PoE1 갱신과 겹치면 10분을 넘긴다(12-25) — 관리 화면은 "약 20분" 이라고 알린다
 const SPEC_TIMEOUT_MS = 40 * 60000;
 const root = path.join(WORK_DIR, "pob2-src");
