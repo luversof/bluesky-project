@@ -134,7 +134,7 @@
 							!{ var r = page.rows().get(i); }
 							<tr>
 								!{ String rowLabel = yearly ? BookkeepingView.msg("bookkeeping.nav.yearOption", r.label()) : BookkeepingView.msg("bookkeeping.nav.monthOption", YearMonth.parse(r.label()).getMonthValue()); }
-								<th scope="row" class="font-normal whitespace-nowrap"><a class="link link-hover" href="${links.get(i)}">${rowLabel}</a></th>
+								<th scope="row" class="font-normal whitespace-nowrap max-sm:min-w-0"><a class="link link-hover" href="${links.get(i)}">${rowLabel}</a></th>
 								<td class="text-right amount-value">${BookkeepingView.amount(r.income(), cur)}</td>
 								<td class="text-right amount-value">${BookkeepingView.amount(r.expense(), cur)}</td>
 								<td class="text-right amount-value ${r.net().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(r.net(), cur)}</td>

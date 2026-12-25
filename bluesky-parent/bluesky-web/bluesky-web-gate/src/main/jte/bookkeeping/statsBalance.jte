@@ -76,7 +76,8 @@
 						<thead>
 							<tr>
 								<th scope="col">${BookkeepingView.msg(yearUnit ? "bookkeeping.period.unit.YEAR" : "bookkeeping.period.unit.MONTH")}</th>
-								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.balance.assets")}</th>
+								<%-- 총 자산은 순자산에 부채를 더한 값이고 위 그래프에도 있다 - 좁은 화면에서는 전월 대비가 잘리지 않게 뺀다 --%>
+								<th scope="col" class="text-right max-sm:hidden">${BookkeepingView.msg("bookkeeping.stats.balance.assets")}</th>
 								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.assets.liabilities")}</th>
 								<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.assets.net")}</th>
 								<th scope="col" class="text-right">${page.changeLabel()}</th>
@@ -87,8 +88,8 @@
 								!{ var p = points.get(i); }
 								!{ var change = page.change(i); }
 								<tr>
-									<th scope="row" class="font-normal whitespace-nowrap"><a class="link link-hover" href="${page.cellHref(p)}">${yearUnit ? BookkeepingView.msg("bookkeeping.nav.yearOption", p.label()) : BookkeepingView.monthLabel(p.month())}</a></th>
-									<td class="text-right amount-value">${BookkeepingView.amount(p.assets(), cur)}</td>
+									<th scope="row" class="font-normal whitespace-nowrap max-sm:min-w-0"><a class="link link-hover" href="${page.cellHref(p)}">${yearUnit ? BookkeepingView.msg("bookkeeping.nav.yearOption", p.label()) : BookkeepingView.msg("bookkeeping.nav.monthOption", p.month().getMonthValue())}</a></th>
+									<td class="text-right amount-value max-sm:hidden">${BookkeepingView.amount(p.assets(), cur)}</td>
 									<td class="text-right amount-value">${BookkeepingView.amount(p.liabilities(), cur)}</td>
 									<td class="text-right amount-value ${p.net().signum() < 0 ? "text-error" : ""}">${BookkeepingView.amount(p.net(), cur)}</td>
 									<td class="text-right amount-value ${change.signum() < 0 ? "text-error" : ""}">${change.signum() > 0 ? "+" : ""}${BookkeepingView.amount(change, cur)}</td>
@@ -100,7 +101,7 @@
 						<tfoot>
 							<tr>
 								<th scope="row">${BookkeepingView.msg("bookkeeping.stats.balance.periodTotal")}</th>
-								<td></td>
+								<td class="max-sm:hidden"></td>
 								<td></td>
 								<td></td>
 								<td class="text-right font-semibold amount-value ${periodChange.signum() < 0 ? "text-error" : ""}">${periodChange.signum() > 0 ? "+" : ""}${BookkeepingView.amount(periodChange, cur)}</td>

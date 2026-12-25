@@ -19,6 +19,8 @@
 !{ String cur = stats.displayCurrency(); }
 !{ String title = BookkeepingView.msg("bookkeeping.stats.breakdown", BookkeepingView.msg("bookkeeping.kind." + view.kind().name())) + " (" + column.label() + ")"; }
 !{ String id = "bk-st-kind-" + view.kind().name() + (column.key().isEmpty() ? "" : "-" + column.key()); }
+<%-- 좁은 화면에서는 비율(도넛에 있다)을 빼야 견주는 칸이 잘리지 않는다 --%>
+!{ String share = column.compareLabel() != null ? "max-sm:hidden" : ""; }
 @template._components.ui.doughnutTable(
 	id = id,
 	title = title,
@@ -30,7 +32,7 @@
 		<tr>
 			<th scope="col">${BookkeepingView.msg("bookkeeping.field.category")}</th>
 			<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.field.amount")}</th>
-			<th scope="col" class="text-right">${BookkeepingView.msg("bookkeeping.stats.share")}</th>
+			<th scope="col" class="text-right ${share}">${BookkeepingView.msg("bookkeeping.stats.share")}</th>
 			@if(column.compareLabel() != null)
 				<th scope="col" class="text-right">${column.compareLabel()}</th>
 			@endif
@@ -45,7 +47,7 @@
 				!{ String href = page.categoryHref(s.categoryId(), column.key()); }
 				<td class="min-w-24 break-keep wrap-anywhere">@if(href != null)<a href="${href}" class="link link-hover">${s.name()}</a>@else${s.name()}@endif</td>
 				<td class="text-right amount-value">${BookkeepingView.amount(s.amount(), cur)}</td>
-				<td class="text-right text-xs">${s.percentText()}</td>
+				<td class="text-right text-xs ${share}">${s.percentText()}</td>
 				@if(column.compareLabel() != null)
 					@template.bookkeeping.fragments.changeCell(now = s.amount(), before = view.prior().get(s.categoryId()), currency = cur, upIsBad = expense, fresh = view.priorTotal().signum() != 0)
 				@endif
@@ -59,7 +61,7 @@
 			<tr>
 				<td class="min-w-24 break-keep wrap-anywhere text-base-content/70">${BookkeepingView.msg("bookkeeping.stats.gone", String.join(" · ", view.gone()))}</td>
 				<td class="text-right amount-value">${BookkeepingView.amount(BigDecimal.ZERO, cur)}</td>
-				<td></td>
+				<td class="${share}"></td>
 				@template.bookkeeping.fragments.changeCell(now = BigDecimal.ZERO, before = view.goneTotal(), currency = cur, upIsBad = expense)
 				@if(view.budgets() != null)
 					<td></td>
@@ -71,7 +73,7 @@
 		<tr>
 			<th scope="row">${BookkeepingView.msg("bookkeeping.stats.total")}</th>
 			<td class="text-right font-semibold amount-value">${BookkeepingView.amount(total, cur)}</td>
-			<td></td>
+			<td class="${share}"></td>
 			@if(column.compareLabel() != null)
 				@template.bookkeeping.fragments.changeCell(now = total, before = view.priorTotal(), currency = cur, upIsBad = expense)
 			@endif
