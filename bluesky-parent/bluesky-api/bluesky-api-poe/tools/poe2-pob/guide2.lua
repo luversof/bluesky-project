@@ -158,7 +158,7 @@ local ok, err = pcall(function()
 	-- ① 칸 기여
 	-- 무기 칸은 켜진 무기 세트 것(10-15 C331, 사용자 질문 "세트1, 세트2 아이템 계산 맞아?") — 세트 2 를 켜면 PoB 가 쓰는 무기는 "Weapon 1 Swap ·
 	-- Weapon 2 Swap" 이다. 예전엔 늘 "Weapon 1 · 2"(세트 1 무기)를 봐, 주 세트가 2 인 빌드의 무기 칸 기여 · 옵션 목표가 꺼진 무기 기준이었다
-	-- 계산에 실제로 쓰인 세트를 묻는다 — 주 스킬이 한 세트에서만 쓰이면 PoB(0.28)가 켜진 세트와 상관없이 그 세트로 잰다
+	-- 계산에 실제로 쓰인 세트를 묻는다 — 주 스킬이 한 세트에서만 쓰이면 PoB(0.25~)가 켜진 세트와 상관없이 그 세트로 잰다
 	local activeSet = build.calcsTab.mainEnv.weaponSet or 1
 	local set2On = activeSet == 2
 	local EQUIP = { set2On and "Weapon 1 Swap" or "Weapon 1", set2On and "Weapon 2 Swap" or "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Belt" }

@@ -4,7 +4,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * PoE2 무기 세트(1·2) — PoB-PoE2 는 저장된 빌드의 "지금 켜진 세트"(ItemSet weaponSet, 0.28 전엔 useSecondWeaponSet)
+ * PoE2 무기 세트(1·2) — PoB-PoE2 는 저장된 빌드의 "지금 켜진 세트"(ItemSet weaponSet, 0.25 전엔 useSecondWeaponSet)
  * 하나로만 계산한다. 세트별 패시브 (WeaponSet1/2 노드, allocMode 1·2)와 세트별 무기는 그 세트가 켜졌을 때만 적용된다(CalcSetup
  * "Condition:WeaponSet1/2").
  *
@@ -51,7 +51,7 @@ final class Poe2WeaponSets {
   }
 
   /**
-   * 세트 1 또는 2를 켠 빌드 — Items 와 모든 ItemSet 에 켜진 세트를 적는다(PoB 는 활성 ItemSet 의 값을 쓴다). PoB 0.28 이 속성을
+   * 세트 1 또는 2를 켠 빌드 — Items 와 모든 ItemSet 에 켜진 세트를 적는다(PoB 는 활성 ItemSet 의 값을 쓴다). PoB 0.25 가 속성을
    * {@code weaponSet="1|2|3"} 으로 바꿔, 있던 값만 고치면 새 형식 빌드에서 아무 일도 안 일어난다 — 두 속성을 늘 새로 적는다.
    */
   static String withSet(String xml, int set) {

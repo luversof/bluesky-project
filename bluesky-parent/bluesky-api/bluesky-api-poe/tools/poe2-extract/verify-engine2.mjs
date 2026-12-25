@@ -10,16 +10,39 @@ const src = path.join(WORK_DIR, "pob2-src", "src");
 const winget = path.join(os.homedir(), "AppData", "Local", "Programs", "LuaJIT", "bin", "luajit.exe");
 const luajit = fs.existsSync(winget) ? winget : "luajit";
 const calc = path.join(REPO_DIR, "..", "poe-pob", "calc.lua");
-const out = execFileSync(luajit, [calc, path.join(REPO_DIR, "engine-sample.xml")], { cwd: src, encoding: "utf8", timeout: 120000 });
-const line = out.split(/\r?\n/).find((l) => l.startsWith("@@POB_RESULT@@"));
-if (!line) {
-	const err = out.split(/\r?\n/).find((l) => l.startsWith("@@POB_ERROR@@")) || out.slice(-400);
-	console.error(`[pob2 엔진] 계산 실패: ${err}`);
-	process.exit(1);
+const sample = path.join(REPO_DIR, "engine-sample.xml");
+function compute(xmlPath) {
+	const out = execFileSync(luajit, [calc, xmlPath], { cwd: src, encoding: "utf8", timeout: 120000 });
+	const line = out.split(/\r?\n/).find((l) => l.startsWith("@@POB_RESULT@@"));
+	if (!line) {
+		const err = out.split(/\r?\n/).find((l) => l.startsWith("@@POB_ERROR@@")) || out.slice(-400);
+		console.error(`[pob2 엔진] 계산 실패: ${err}`);
+		process.exit(1);
+	}
+	return JSON.parse(line.slice("@@POB_RESULT@@".length));
 }
-const r = JSON.parse(line.slice("@@POB_RESULT@@".length));
+const r = compute(sample);
 if (!(r.Life > 0) || !(r.CombinedDPS > 0)) {
 	console.error(`[pob2 엔진] 수치 이상: Life ${r.Life} · CombinedDPS ${r.CombinedDPS}`);
+	process.exit(1);
+}
+// 무기 세트 바꾸기(Poe2WeaponSets.withSet 과 같은 속성)가 엔진에 먹는가 — 상류가 저장 형식을 바꾸면 오류 없이 같은 세트를 두 번 재게 된다
+//   (0.25 가 useSecondWeaponSet → weaponSet 으로 바꿔 시뮬레이터 개선이 0% 였다). 세트 2 에 피해를 더한 무기를 쥐여 DPS 가 달라야 한다
+//   (빈손이면 그 스킬을 못 써 PoB 가 스스로 세트 1 로 돌아간다).
+const set2 = path.join(os.tmpdir(), `engine-sample-set2-${process.pid}.xml`);
+const sampleXml = fs.readFileSync(sample, "utf8");
+const weapon = sampleXml.match(/<Item id="2">[\s\S]*?<\/Item>/)[0].replace('id="2"', 'id="5"').replace("</Item>", "Adds 500 to 1000 Physical Damage\n</Item>");
+fs.writeFileSync(
+	set2,
+	sampleXml
+		.replaceAll('useSecondWeaponSet="false"', 'weaponSet="2" useSecondWeaponSet="true"')
+		.replace("<ItemSet", weapon + "\n<ItemSet")
+		.replace('<Slot itemId="2" name="Weapon 1"/>', '$&<Slot itemId="5" name="Weapon 1 Swap"/>'),
+);
+const r2 = compute(set2);
+fs.rmSync(set2, { force: true });
+if (r2.CombinedDPS === r.CombinedDPS) {
+	console.error(`[pob2 엔진] 무기 세트를 바꿔도 값이 같다(DPS ${r.CombinedDPS}) — PoB 저장 형식이 바뀌었는지 ItemsTab.lua 의 ItemSet 속성을 확인`);
 	process.exit(1);
 }
 console.log(`[pob2 엔진] 점검 통과 — 표본 Life ${r.Life} · CombinedDPS ${Math.round(r.CombinedDPS)} · Spirit ${r.Spirit} · 스탯 ${Object.keys(r).length}개`);

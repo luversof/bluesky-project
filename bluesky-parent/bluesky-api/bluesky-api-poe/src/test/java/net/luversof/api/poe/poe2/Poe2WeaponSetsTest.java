@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-/** 켜진 무기 세트 바꾸기 — PoB 0.28 이 저장 형식을 바꿔 새 형식에선 세트가 안 바뀌고 같은 값이 두 번 나온 적이 있다. */
+/** 켜진 무기 세트 바꾸기 — PoB 0.25 가 저장 형식을 바꿔 새 형식에선 세트가 안 바뀌고 같은 값이 두 번 나온 적이 있다. */
 class Poe2WeaponSetsTest {
 
   private static final String OLD =
