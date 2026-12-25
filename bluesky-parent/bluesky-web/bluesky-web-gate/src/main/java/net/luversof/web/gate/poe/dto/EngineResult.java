@@ -10,10 +10,10 @@ public record EngineResult(
     List<Named> unappliedSupportNames,
     List<Named> costWarningSkills) {
 
-  /** 켜 둔 오라 · 전령이 최대 마나를 넘겨 점유한 양(없으면 0) — 이때는 마나 스킬이 모두 비용 경고에 걸린다. */
+  /** 켜 둔 오라 · 전령이 최대 마나를 넘겨 점유한 양(없으면 0, 키는 API 가 소문자로 준다) — 이때는 마나 스킬이 모두 비용 경고에 걸린다. */
   public long manaShort() {
     return stats.stream()
-        .filter(s -> "ManaUnreserved".equals(s.key()))
+        .filter(s -> "manaunreserved".equals(s.key()))
         .mapToLong(s -> Math.max(0, Math.round(-Double.parseDouble(s.value()))))
         .findFirst()
         .orElse(0);
