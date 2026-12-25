@@ -73,7 +73,7 @@
 								   href="${gameBase}/gems/${rankEntry.slug()}"
 								   hx-get="${gameBase}/htmx/gems/detail?slug=${rankEntry.slug()}"
 								   hx-target="#poePreview" hx-trigger="mouseenter delay:100ms" hx-swap="innerHTML">${PoeText.name(rankEntry.nameKo(), rankEntry.name())}</a>
-								@if(ko)<span class="text-xs text-base-content/60">${rankEntry.name()}</span>@endif
+								@if(ko)<span class="block sm:inline text-xs text-base-content/60">${rankEntry.name()}</span>@endif
 								</div>
 								</div>
 							</td>

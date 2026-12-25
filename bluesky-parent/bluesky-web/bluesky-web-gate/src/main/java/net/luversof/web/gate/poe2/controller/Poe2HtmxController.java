@@ -759,7 +759,6 @@ public class Poe2HtmxController {
     try {
       Poe2.ExtractVersion version = client.extractVersion();
       model.addAttribute("dataPatch", version.dataPatch());
-      model.addAttribute("configPatch", version.configPatch());
       model.addAttribute("latestPatch", version.latestPatch());
       model.addAttribute(
           "outdated", version.latestPatch() != null && !Boolean.TRUE.equals(version.upToDate()));

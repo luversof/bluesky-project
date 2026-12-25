@@ -1061,7 +1061,6 @@ public class PoeHtmxController {
     // 버전 비교를 **버튼 옆에서 바로** 보여주기 위한 값들 — 페이지 상단 배지만으로는
     // "검사를 했는지"조차 알 수 없다(최신일 때 아무 표시가 없었다).
     model.addAttribute("dataPatch", version.dataPatch());
-    model.addAttribute("configPatch", version.configPatch());
     // PoB 계산 엔진 버전(현재 패치 트리 여부 가시화)
     model.addAttribute(
         "engineBadge", version.pobVersion() == null ? null : "PoB " + version.pobVersion());

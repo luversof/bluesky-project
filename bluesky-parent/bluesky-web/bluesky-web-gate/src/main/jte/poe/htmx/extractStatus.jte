@@ -13,7 +13,6 @@
 @param String latestPatch = null
 @param boolean outdated = false
 @param String dataPatch = null
-@param String configPatch = null
 @param String engineBadge = null
 @param String engineBadgeTitle = null
 
@@ -50,9 +49,6 @@
 				@else
 					<span class="badge badge-success badge-outline badge-sm">${MessageUtil.getMessage("poe.admin.version.uptodate")}</span>
 				@endif
-				@if(configPatch != null && dataPatch != null && !configPatch.equals(dataPatch))
-					<span class="badge badge-info badge-outline badge-sm">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.admin.version.config"), configPatch)}</span>
-				@endif
 				<%-- 게임마다 다른 버전 하나 — PoE1 은 PoB 계산 엔진, PoE2 는 카카오 CDN --%>
 				@if(engineBadge != null)
 					<span class="badge badge-ghost badge-sm" title="${engineBadgeTitle}">${engineBadge}</span>
@@ -80,6 +76,9 @@
 					<span class="badge badge-warning badge-outline">${MessageUtil.getMessage("poe.admin.extract.status.partial")}</span>
 				@elseif("FAILED".equals(status) && !running)
 					<span class="badge badge-error badge-outline">${statusFailedLabel}</span>
+				@endif
+				@if(watching && !running)
+					<span class="badge badge-info badge-outline">${MessageUtil.getMessage("poe.admin.extract.waiting")}</span>
 				@endif
 				<%-- 배포로 끊긴 갱신을 새 pod 가 이어서 돈 실행 — 그 줄은 로그 맨 앞이라 금방 밀려나므로 결과 옆에 남긴다 --%>
 				@if(attempt > 1)
