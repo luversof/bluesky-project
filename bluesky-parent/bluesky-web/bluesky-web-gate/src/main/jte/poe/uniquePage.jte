@@ -27,12 +27,10 @@
 			`, after = @`
 				@if(ko)<span class="text-base-content/60 text-sm">${item.name()}</span>@endif
 				<span class="badge badge-ghost">${patchLabel}</span>
-				<%-- 거래소에서 찾기(10-08 C173 — 빌드 화면 거래소 링크와 같은 쿼리: 이름 · 즉시 구입 · 가격순) + 최적화 단추. 주얼처럼 최적화 단추가 없는 고유도 거래소는 보인다 --%>
-					<a class="btn btn-sm btn-outline" target="_blank" rel="noopener" data-unique-trade href="${net.luversof.web.gate.poe.PoeText.tradeUrl(net.luversof.web.gate.poe.PoeText.uniqueTradeQuery(item.nameKo(), item.name()))}" title="${MessageUtil.getMessage("poe.uniques.trade.title")}">${MessageUtil.getMessage("poe.common.trade.find")}</a>
-					@template.poe.htmx.optimizeUniqueLink(item = item, variant = variant)
-				</div>
 			`, actions = @`
-				<div class="flex flex-wrap items-center gap-2">
+				<%-- 거래소에서 찾기(10-08 C173 — 빌드 화면 거래소 링크와 같은 쿼리: 이름 · 즉시 구입 · 가격순) + 최적화 단추. 주얼처럼 최적화 단추가 없는 고유도 거래소는 보인다 --%>
+				<a class="btn btn-sm btn-outline" target="_blank" rel="noopener" data-unique-trade href="${net.luversof.web.gate.poe.PoeText.tradeUrl(net.luversof.web.gate.poe.PoeText.uniqueTradeQuery(item.nameKo(), item.name()))}" title="${MessageUtil.getMessage("poe.uniques.trade.title")}">${MessageUtil.getMessage("poe.common.trade.find")}</a>
+				@template.poe.htmx.optimizeUniqueLink(item = item, variant = variant)
 			`)
 
 			<div class="flex flex-wrap gap-6 items-start">
@@ -59,8 +57,8 @@
 								@if(base != null)
 									<tr><td class="text-base-content/60">${MessageUtil.getMessage("poe.uniques.info.class")}</td><td>${net.luversof.web.gate.poe.PoeClassNames.poe1(base.itemClassKo(), base.itemClass())}</td></tr>
 								@endif
-								@if(item.category() != null)
-									<%-- 분류는 목록 칩과 같은 문구로(예전엔 "boots" 원문이 그대로 나왔다 — 10-01) --%>
+								@if(base == null && item.category() != null)
+									<%-- 분류는 베이스를 몰라 위의 아이템 종류가 없을 때만(같은 낱말이 두 줄로 겹친다). 목록 칩과 같은 문구로(예전엔 "boots" 원문이 그대로 나왔다 — 10-01) --%>
 									<tr><td class="text-base-content/60">${ko ? "분류" : "Category"}</td><td>${MessageUtil.getMessage("poe.uniques.category." + item.category(), item.category())}</td></tr>
 								@endif
 								<%-- 요구 레벨 — PoE2 고유 상세 정보 표와 같은 행(10-12 C282) --%>
