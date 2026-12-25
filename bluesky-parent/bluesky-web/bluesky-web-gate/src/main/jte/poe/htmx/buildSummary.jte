@@ -59,7 +59,7 @@
 						<span class="text-xs text-base-content/60">${MessageUtil.getMessage("poe.build.engine.hint")}</span>
 					</div>
 					<div id="poeEngineResult"></div>
-					<%-- 업그레이드 가이드 — 같은 PoB 코드를 기준선으로 "무엇을 바꾸면 얼마나 좋아지는가"를 측정한다(약 1분). --%>
+					<%-- 업그레이드 가이드 — 같은 PoB 코드를 기준선으로 "무엇을 바꾸면 얼마나 좋아지는가"를 측정한다(3~5분). --%>
 					<div class="flex items-center gap-2">
 						<button type="button" class="btn btn-sm btn-outline shrink-0"
 						        hx-post="/poe/htmx/build/guide/start"

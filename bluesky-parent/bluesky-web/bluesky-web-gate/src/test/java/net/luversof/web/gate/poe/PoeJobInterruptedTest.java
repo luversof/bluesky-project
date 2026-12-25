@@ -52,7 +52,7 @@ class PoeJobInterruptedTest {
     return switch (template) {
       case "poe/htmx/buildGuideStatus" -> new PoeUpgradeGuide.Status(false, 0, 0, "", null, null);
       case "poe/htmx/buildRefineStatus" ->
-          new PoeUpgradeGuide.RefineStatus(false, 0, 0, "", 0, 0, null, null);
+          new PoeUpgradeGuide.RefineStatus(false, 0, 0, "", 0, 0, null, null, null);
       case "poe2/htmx/buildRefineStatus" -> new Poe2.RefineStatus(false, 0, 0, "", null, null, 0);
       default -> new Poe2.SimStatus(false, "", 0, 0, null, null, 0, false);
     };

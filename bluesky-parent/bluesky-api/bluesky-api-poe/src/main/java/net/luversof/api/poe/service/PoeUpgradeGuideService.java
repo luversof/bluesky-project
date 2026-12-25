@@ -218,6 +218,7 @@ public class PoeUpgradeGuideService {
       String phase,
       int done,
       int total,
+      List<RefineStep> steps, // 지금까지 적용한 단계 — 한 단계가 몇 분이라 도는 중에도 보인다
       RefineResult result,
       String error) {}
 
@@ -293,6 +294,7 @@ public class PoeUpgradeGuideService {
 
   private volatile boolean refining;
   private volatile int refineRound;
+  private volatile List<RefineStep> refineSteps = List.of();
   private volatile RefineResult lastRefine;
   private volatile String lastRefineError;
 
@@ -1401,6 +1403,7 @@ public class PoeUpgradeGuideService {
         phase,
         done.get(),
         total,
+        List.copyOf(refineSteps),
         lastRefine,
         lastRefineError);
   }
@@ -1432,6 +1435,7 @@ public class PoeUpgradeGuideService {
     lastRefine = null;
     refining = true;
     refineRound = 0;
+    refineSteps = List.of();
     done.set(0);
     total = 1;
     phase = "기준선";
@@ -1484,6 +1488,7 @@ public class PoeUpgradeGuideService {
           found.size());
       xml = best.xml();
       steps.add(new RefineStep(best.label(), best.dpsPct(), best.ehpPct(), best.maxHitPct()));
+      refineSteps = List.copyOf(steps);
     }
     phase = "최종 계산";
     Map<String, Double> finalValues = eval(xml);

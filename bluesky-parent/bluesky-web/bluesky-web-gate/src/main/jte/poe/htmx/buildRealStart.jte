@@ -47,7 +47,7 @@
 					        hx-post="/poe/htmx/build/refine/start" hx-include="#poeBuildCode" hx-target="#poeRefineArea" hx-swap="innerHTML">
 						${MessageUtil.getMessage("poe.refine.start")}
 					</button>
-					<span class="text-xs text-base-content/60">${ko ? "가이드 교체안 중 DPS·EHP 를 함께 올리는 것을 하나씩 실제로 적용하며 다시 잽니다(최대 3단계, 약 3~5분, 로그인 필요)." : "Applies the guide's best DPS+EHP swap one at a time and re-measures (up to 3 steps, ~3-5 min, sign-in required)."}</span>
+					<span class="text-xs text-base-content/60">${ko ? "가이드 교체안 중 DPS·EHP 를 함께 올리는 것을 하나씩 실제로 적용하며 다시 잽니다(최대 3단계, 단계마다 3~5분, 로그인 필요)." : "Applies the guide's best DPS+EHP swap one at a time and re-measures (up to 3 steps, 3-5 min each, sign-in required)."}</span>
 				</div>
 				<div id="poeRefineArea" class="w-full"></div>
 			</div>

@@ -108,6 +108,7 @@ public final class PoeUpgradeGuide {
       String phase,
       Integer done,
       Integer total,
+      List<RefineStep> steps,
       RefineResult result,
       String error) {}
 }

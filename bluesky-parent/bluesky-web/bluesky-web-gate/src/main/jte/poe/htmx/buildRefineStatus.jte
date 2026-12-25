@@ -30,6 +30,12 @@
 			<span class="font-mono text-base-content/60">${status.done()}/${status.total()}</span>
 		@endif
 	</div>
+	<div class="text-xs text-base-content/60">${ko ? "한 단계에 3~5분 걸립니다. 더 나은 교체가 없으면 일찍 끝납니다." : "Each step takes 3-5 minutes. It ends early when no better swap is left."}</div>
+	@if(status.steps() != null && !status.steps().isEmpty())
+		<div class="mt-2">
+			@template.poe.htmx.refineSteps(steps = status.steps())
+		</div>
+	@endif
 @elseif(status.error() != null)
 	<div class="text-error">${status.error()}</div>
 @elseif(status.result() != null)
@@ -46,11 +52,7 @@
 		@if(r.steps() == null || r.steps().isEmpty())
 			<div class="text-base-content/60">${ko ? "DPS·EHP 를 함께 올리는 교체를 찾지 못했습니다 — 이 빌드는 가이드가 보는 범위(보조 젬·고유·레어 목표)에서 이미 잘 맞춰져 있습니다." : "No swap raised DPS and EHP together — the build is already well tuned within the guide's scope."}</div>
 		@else
-			<ol class="list-decimal space-y-1 pl-5" data-refine-steps>
-				@for(PoeUpgradeGuide.RefineStep st : r.steps())
-					<li><span>${st.label()}</span> <span class="font-mono text-xs text-base-content/60">DPS ${sgn.apply(st.dpsPct())} · EHP ${sgn.apply(st.ehpPct())}</span></li>
-				@endfor
-			</ol>
+			@template.poe.htmx.refineSteps(steps = r.steps())
 			<form hx-post="/poe/htmx/build/import-replace" hx-target="#poeBuildSummary" hx-swap="innerHTML" data-no-success-toast>
 				<input type="hidden" name="code" value="${r.code()}">
 				<button type="submit" class="btn btn-primary btn-sm" data-refine-load>${MessageUtil.getMessage("poe.refine.load")}</button>
