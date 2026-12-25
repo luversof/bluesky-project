@@ -78,6 +78,7 @@
 								@if(u.requiredLevel() != null && u.requiredLevel() > 1)
 									<span class="text-base-content/60" data-req-level>${MessageUtil.getMessage("poe.gems.detail.required.level")} ${u.requiredLevel()}</span>
 								@endif
+								@template.poe.attrRequirements(str = u.reqStr(), dex = u.reqDex(), intel = u.reqInt(), implicits = dv != null ? dv.implicits() : u.implicits(), explicits = dv != null ? dv.explicits() : u.explicits())
 								@if(u.league() != null && !u.league().isBlank())
 									<span class="badge badge-ghost badge-xs" data-league title="${MessageUtil.getMessage("poe.uniques.league.title")}">${net.luversof.web.gate.poe.PoeLeagues.name(u.league())}</span>
 								@endif

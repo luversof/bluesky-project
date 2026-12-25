@@ -505,7 +505,11 @@ public final class Poe2 {
       String limit,
       // 더는 얻을 수 없는 고유(uniques.json legacy — PoB 'Source: No longer obtainable', 10-30 R12). 아니면
       // null
-      Boolean legacy) {
+      Boolean legacy,
+      // 베이스의 요구 능력치 — 목록 카드가 PoE1 처럼 힘 · 민첩 · 지능을 보인다. 목록 응답에만 채운다(아니면 null)
+      Integer reqStr,
+      Integer reqDex,
+      Integer reqInt) {
 
     /** 제한 없는 옛 모양(시험 · 다시 짓는 곳용, 10-08 C197). */
     public Unique(
@@ -553,14 +557,20 @@ public final class Poe2 {
           radius,
           keywords,
           null,
+          null,
+          null,
+          null,
           null);
     }
 
-    /** 목록용 — 키워드 정의(고유 · 변형)를 뺀 사본. 툴팁은 상세 응답으로 그린다(10-04 C117). */
-    public Unique withoutKeywords() {
+    /**
+     * 목록용 — 베이스의 요구 능력치를 채우고, withKeywords 가 아니면 키워드 정의(고유 · 변형)를 뺀 사본. 툴팁은 상세 응답으로 그린다(10-04
+     * C117).
+     */
+    public Unique forList(BaseItem base, boolean withKeywords) {
       List<UniqueVariant> vs =
-          variants == null
-              ? null
+          variants == null || withKeywords
+              ? variants
               : variants.stream()
                   .map(v ->
                       new UniqueVariant(
@@ -594,9 +604,12 @@ public final class Poe2 {
           league,
           image,
           radius,
-          null,
+          withKeywords ? keywords : null,
           limit,
-          legacy);
+          legacy,
+          base == null ? null : base.reqStr(),
+          base == null ? null : base.reqDex(),
+          base == null ? null : base.reqInt());
     }
   }
 
