@@ -60,9 +60,24 @@ public final class PoeText {
 
   /** 앞뒤 값의 증감률 — 견줄 수 없으면(앞 값이 없거나 0) "-". */
   public static String pctChange(Double before, Double after) {
-    return before == null || after == null || before <= 0
-        ? "-"
-        : signedPct((after / before - 1) * 100);
+    return signedPct(change(before, after));
+  }
+
+  /** 증감률의 글자색 — 오르면 초록, 내리면 빨강, "0.0%" 나 "-" 로 보일 값은 흐리게. */
+  public static String pctTone(Double pct) {
+    if (pct == null || Math.abs(pct) < 0.05) {
+      return "text-base-content/60";
+    }
+    return pct > 0 ? "text-success" : "text-error";
+  }
+
+  /** {@link #pctChange} 로 보이는 값의 글자색. */
+  public static String changeTone(Double before, Double after) {
+    return pctTone(change(before, after));
+  }
+
+  private static Double change(Double before, Double after) {
+    return before == null || after == null || before <= 0 ? null : (after / before - 1) * 100;
   }
 
   /**

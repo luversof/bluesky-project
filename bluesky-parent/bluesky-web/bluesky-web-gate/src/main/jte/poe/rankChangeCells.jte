@@ -16,6 +16,6 @@
 		<td class="text-right text-xs text-base-content/60" title="${why}">-</td>
 	@else
 		<td class="text-center font-mono text-xs ${change.rankDelta() > 0 ? "text-success" : change.rankDelta() < 0 ? "text-error" : "text-base-content/60"}" data-rank-change="${change.rankDelta()}" title="${ko ? "이전 " : "Was #"}${change.prevRank()}${ko ? "위" : ""}">${change.rankDelta() > 0 ? "▲" + change.rankDelta() : change.rankDelta() < 0 ? "▼" + (-change.rankDelta()) : "–"}</td>
-		<td class="text-right font-mono text-xs ${change.dpsPct() == null ? "text-base-content/60" : change.dpsPct() >= 0.05 ? "text-success" : change.dpsPct() <= -0.05 ? "text-error" : "text-base-content/60"}" data-dps-change>@if(change.dpsPct() == null)-@elseif(Math.abs(change.dpsPct()) < 0.05)0.0%@else${(change.dpsPct() > 0 ? "+" : "") + String.format("%.1f%%", change.dpsPct())}@endif</td>
+		<td class="text-right font-mono text-xs ${net.luversof.web.gate.poe.PoeText.pctTone(change.dpsPct())}" data-dps-change>@if(change.dpsPct() == null)-@elseif(Math.abs(change.dpsPct()) < 0.05)0.0%@else${(change.dpsPct() > 0 ? "+" : "") + String.format("%.1f%%", change.dpsPct())}@endif</td>
 	@endif
 @endif

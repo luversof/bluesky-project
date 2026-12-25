@@ -11,8 +11,6 @@
 <%-- PoE2 자동 다듬기 진행/결과 — 단계별 적용 교체와 실측 증감, 전후 DPS·EHP, 다듬은 빌드 불러오기. --%>
 !{
 	boolean ko = PoeText.isKorean();
-	java.util.function.Function<Double, String> sgn = net.luversof.web.gate.poe.PoeText::signedPct;
-	java.util.function.BiFunction<Double, Double, Double> chg = (a, b) -> a != null && b != null && a > 0 ? (b / a - 1) * 100 : null;
 }
 <div class="rounded-box bg-base-100 px-3 py-2 text-sm text-base-content" data-refine-status>
 @if(loginRequired)
@@ -41,8 +39,8 @@
 		<table class="table table-xs w-auto">
 			<thead><tr><th></th><th class="text-right">${MessageUtil.getMessage("poe.refine.before")}</th><th class="text-right">${MessageUtil.getMessage("poe.refine.after")}</th><th class="text-right">${MessageUtil.getMessage("poe.refine.change")}</th></tr></thead>
 			<tbody>
-				<tr><td>DPS</td><td class="text-right font-mono">${String.format("%,.0f", r.before().dps())}</td><td class="text-right font-mono">${String.format("%,.0f", r.after().dps())}</td><td class="text-right font-mono">${sgn.apply(chg.apply(r.before().dps(), r.after().dps()))}</td></tr>
-				<tr><td>EHP</td><td class="text-right font-mono">${String.format("%,.0f", r.before().ehp())}</td><td class="text-right font-mono">${String.format("%,.0f", r.after().ehp())}</td><td class="text-right font-mono">${sgn.apply(chg.apply(r.before().ehp(), r.after().ehp()))}</td></tr>
+				<tr><td>DPS</td><td class="text-right font-mono">${String.format("%,.0f", r.before().dps())}</td><td class="text-right font-mono">${String.format("%,.0f", r.after().dps())}</td><td class="text-right font-mono ${net.luversof.web.gate.poe.PoeText.changeTone(r.before().dps(), r.after().dps())}">${net.luversof.web.gate.poe.PoeText.pctChange(r.before().dps(), r.after().dps())}</td></tr>
+				<tr><td>EHP</td><td class="text-right font-mono">${String.format("%,.0f", r.before().ehp())}</td><td class="text-right font-mono">${String.format("%,.0f", r.after().ehp())}</td><td class="text-right font-mono ${net.luversof.web.gate.poe.PoeText.changeTone(r.before().ehp(), r.after().ehp())}">${net.luversof.web.gate.poe.PoeText.pctChange(r.before().ehp(), r.after().ehp())}</td></tr>
 			</tbody>
 		</table>
 		@template.poe2.htmx.weaponSets(mainSet = r.mainSet(), sets = r.sets())

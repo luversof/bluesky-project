@@ -13,7 +13,7 @@
 !{
 	boolean korean = PoeText.isKorean();
 	java.util.function.Function<Double, String> pct = net.luversof.web.gate.poe.PoeText::signedPct;
-	java.util.function.Function<Double, String> tone = v -> v == null || Math.abs(v) < 0.05 ? "text-base-content/60" : v > 0 ? "text-success" : "text-error";
+	java.util.function.Function<Double, String> tone = net.luversof.web.gate.poe.PoeText::pctTone;
 	Poe2.GuideRares guide = rares;
 }
 @if(guide == null || guide.error() != null)

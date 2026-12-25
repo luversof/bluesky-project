@@ -10,7 +10,6 @@
 <%-- 자동 다듬기 진행/결과 — 단계마다 적용한 교체와 그 단계의 증감, 전후 DPS·EHP, 다듬은 빌드 불러오기. --%>
 !{
 	boolean ko = net.luversof.web.gate.poe.PoeText.isKorean();
-	java.util.function.Function<Double, String> sgn = net.luversof.web.gate.poe.PoeText::signedPct;
 }
 <div class="rounded-box bg-base-100 px-3 py-2 text-sm text-base-content" data-refine-status>
 @if(loginRequired)
@@ -45,8 +44,8 @@
 		<table class="table table-xs w-auto">
 			<thead><tr><th></th><th class="text-right">${MessageUtil.getMessage("poe.refine.before")}</th><th class="text-right">${MessageUtil.getMessage("poe.refine.after")}</th><th class="text-right">${MessageUtil.getMessage("poe.refine.change")}</th></tr></thead>
 			<tbody>
-				<tr><td>DPS</td><td class="text-right font-mono">${String.format("%,.0f", r.before().dps())}</td><td class="text-right font-mono">${String.format("%,.0f", r.after().dps())}</td><td class="text-right font-mono">${sgn.apply(r.before().dps() > 0 ? (r.after().dps() / r.before().dps() - 1) * 100 : null)}</td></tr>
-				<tr><td>EHP</td><td class="text-right font-mono">${String.format("%,.0f", r.before().ehp())}</td><td class="text-right font-mono">${String.format("%,.0f", r.after().ehp())}</td><td class="text-right font-mono">${sgn.apply(r.before().ehp() > 0 ? (r.after().ehp() / r.before().ehp() - 1) * 100 : null)}</td></tr>
+				<tr><td>DPS</td><td class="text-right font-mono">${String.format("%,.0f", r.before().dps())}</td><td class="text-right font-mono">${String.format("%,.0f", r.after().dps())}</td><td class="text-right font-mono ${net.luversof.web.gate.poe.PoeText.changeTone(r.before().dps(), r.after().dps())}">${net.luversof.web.gate.poe.PoeText.pctChange(r.before().dps(), r.after().dps())}</td></tr>
+				<tr><td>EHP</td><td class="text-right font-mono">${String.format("%,.0f", r.before().ehp())}</td><td class="text-right font-mono">${String.format("%,.0f", r.after().ehp())}</td><td class="text-right font-mono ${net.luversof.web.gate.poe.PoeText.changeTone(r.before().ehp(), r.after().ehp())}">${net.luversof.web.gate.poe.PoeText.pctChange(r.before().ehp(), r.after().ehp())}</td></tr>
 			</tbody>
 		</table>
 		@if(r.steps() == null || r.steps().isEmpty())

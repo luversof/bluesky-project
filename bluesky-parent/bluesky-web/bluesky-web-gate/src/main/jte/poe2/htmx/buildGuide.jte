@@ -32,7 +32,7 @@
 @else
 	!{
 		java.util.function.Function<Double, String> pct = net.luversof.web.gate.poe.PoeText::signedPct;
-		java.util.function.Function<Double, String> tone = v -> v == null || Math.abs(v) < 0.05 ? "text-base-content/60" : v > 0 ? "text-success" : "text-error";
+		java.util.function.Function<Double, String> tone = net.luversof.web.gate.poe.PoeText::pctTone;
 		java.util.List<Poe2.GuideNode> strong = new java.util.ArrayList<>();
 		java.util.List<Poe2.GuideNode> zero = new java.util.ArrayList<>();
 		for (Poe2.GuideNode n : guide.nodes()) {

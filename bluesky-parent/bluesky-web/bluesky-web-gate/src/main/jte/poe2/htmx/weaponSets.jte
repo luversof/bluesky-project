@@ -70,9 +70,9 @@
 								<td colspan="4" class="text-base-content/60" data-set-unusable>${ko ? "이 세트 무기로는 주 스킬을 쓸 수 없습니다" : "The main skill can't be used with this set's weapon"}</td>
 							@else
 								<td class="text-right font-mono whitespace-nowrap">${fmt.apply(bd)} → ${fmt.apply(ad)}</td>
-								<td class="text-right font-mono whitespace-nowrap">${chg.apply(bd, ad)}</td>
+								<td class="text-right font-mono whitespace-nowrap ${net.luversof.web.gate.poe.PoeText.changeTone(bd, ad)}">${chg.apply(bd, ad)}</td>
 								<td class="text-right font-mono whitespace-nowrap">${fmt.apply(be)} → ${fmt.apply(ae)}</td>
-								<td class="text-right font-mono whitespace-nowrap">${chg.apply(be, ae)}</td>
+								<td class="text-right font-mono whitespace-nowrap ${net.luversof.web.gate.poe.PoeText.changeTone(be, ae)}">${chg.apply(be, ae)}</td>
 							@endif
 							@if(hasRoles)
 								!{ Poe2.SetRoleView role = roles.stream().filter(x -> s.set() != null && x.set() == s.set().intValue()).findFirst().orElse(null); }

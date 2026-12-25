@@ -55,4 +55,12 @@ class PoeTextStatTest {
     assertThat(PoeText.stat("critmultiplier", "x3.7")).isEqualTo("x3.7");
     assertThat(PoeText.stat("speed", "2.7")).isEqualTo("2.7");
   }
+
+  @Test
+  void 변화의_글자색은_보이는_값과_맞는다() {
+    assertThat(PoeText.changeTone(100d, 107d)).isEqualTo("text-success");
+    assertThat(PoeText.changeTone(100d, 98d)).isEqualTo("text-error");
+    assertThat(PoeText.changeTone(100d, 100.01)).isEqualTo("text-base-content/60"); // "0.0%"
+    assertThat(PoeText.changeTone(0d, 5d)).isEqualTo("text-base-content/60"); // "-"
+  }
 }

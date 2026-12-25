@@ -409,7 +409,9 @@
 				<div class="grid gap-x-6 md:grid-cols-2">
 					@for(java.util.List<String[]> side : java.util.List.of(cmpL, cmpR))
 						<div class="overflow-x-auto">
-							<table class="table table-xs">
+							<table class="table table-xs table-fixed">
+								<%-- 두 표의 칸 폭을 맞춘다 --%>
+								<colgroup><col class="w-2/5"><col><col><col></colgroup>
 								<thead class="${side == cmpR ? "max-md:sr-only" : ""}">
 									<tr class="text-base-content/60">
 										<th class="font-sans">${ko ? "지표" : "Metric"}</th>
