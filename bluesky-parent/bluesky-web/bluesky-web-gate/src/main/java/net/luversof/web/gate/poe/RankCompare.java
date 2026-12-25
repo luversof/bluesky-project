@@ -21,6 +21,11 @@ public final class RankCompare {
     public boolean isNew() {
       return prevRank == null;
     }
+
+    /** 새로 들어왔거나 DPS 가 화면 자릿수(0.1%)로 바뀌었나 — 순위만 밀린 젬은 바뀐 것이 아니다. */
+    public boolean isChanged() {
+      return isNew() || (dpsPct != null && Math.abs(dpsPct) >= 0.05);
+    }
   }
 
   /** slugs·dps 는 같은 순서(순위 순). 비교 목록이 비었으면 빈 맵(비교 없음). */

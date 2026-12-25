@@ -34,9 +34,23 @@
 @if(ranking.isEmpty())
 	@template._components.emptyState(message = emptyLabel)
 @else
-	!{ boolean comparing = !against.isBlank(); boolean showSpec = comparing; boolean ko = PoeText.isKorean(); }
-	<div class="space-y-2" data-sim-ranking>
+	!{ boolean comparing = !against.isBlank(); boolean showSpec = comparing; boolean ko = PoeText.isKorean();
+		// 바뀐 젬 = 새로 들어왔거나 DPS · 스펙이 바뀐 젬. 순위만 밀린 젬은 빼야 시즌 차이가 보인다
+		java.util.function.Predicate<PoeGemRank> changed = g -> {
+			var change = changes.get(g.slug());
+			var spec = specChanges.get(g.slug());
+			return change == null || change.isChanged() || (spec != null && !spec.isEmpty());
+		};
+		long changedCount = comparing ? ranking.stream().filter(changed).count() : 0;
+	}
+	<div class="space-y-2 [&:has([data-changed-only]:checked)_tr[data-unchanged]]:hidden" data-sim-ranking>
 		<div class="text-xs text-base-content/60">${basisLabel}</div>
+		@if(comparing)
+			<label class="inline-flex cursor-pointer items-center gap-1.5 text-xs" title="${MessageUtil.getMessage("poe.ranking.changed.only.title")}">
+				<input type="checkbox" class="checkbox checkbox-xs" data-changed-only disabled="${changedCount == 0}">
+				${java.text.MessageFormat.format(MessageUtil.getMessage("poe.ranking.changed.only"), changedCount, ranking.size())}
+			</label>
+		@endif
 		@template._components.ui.tableCard(cssClass = "", bodyClass = "p-0 overflow-x-auto block", scrollClass = "", tableClass = "table table-sm", head = @`
 						<th class="w-14 text-right">${rankLabel}</th>
 						@if(comparing)
@@ -61,7 +75,7 @@
 									: "green".equals(color) || "dex".equals(color) ? "#00a000"
 									: "blue".equals(color) || "int".equals(color) ? "#0064e0" : "#aaaaaa";
 						}
-						<tr class="hover:bg-base-200/60 transition-colors">
+						<tr class="hover:bg-base-200/60 transition-colors" data-unchanged="${comparing && !changed.test(rankEntry)}">
 							<td class="text-right font-mono text-base-content/60">${rankIndex}</td>
 							@template.poe.rankChangeCells(change = changes.get(rankEntry.slug()), comparing = comparing)
 							<td>

@@ -43,6 +43,20 @@ class RankCompareTest {
   }
 
   @Test
+  void movingOnlyInRankIsNotAChange() {
+    Map<String, RankCompare.Change> c =
+        RankCompare.compare(
+            List.of("New", "Up", "Same"),
+            List.of(9.0, 8.0, 7.0),
+            List.of("Same", "Up"),
+            List.of(7.0, 6.0));
+    assertThat(c.get("New").isChanged()).isTrue();
+    assertThat(c.get("Up").isChanged()).isTrue();
+    assertThat(c.get("Same").rankDelta()).isEqualTo(-2);
+    assertThat(c.get("Same").isChanged()).isFalse();
+  }
+
+  @Test
   void previousSeasonIsTheNextOlderOne() {
     List<String> seasons = List.of("3.30", "3.29", "3.28");
     assertThat(RankCompare.previousSeason(seasons, "")).isEqualTo("3.29");
