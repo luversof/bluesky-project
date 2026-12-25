@@ -359,6 +359,37 @@ class EtfCheckSupportTest {
         .isEqualTo(Standing.AHEAD);
   }
 
+  private static Item lately(String symbol, String year, String quarter) {
+    return item(
+        symbol,
+        "STOCK",
+        null,
+        null,
+        List.of(
+            new PeriodReturn(12, number(year), number("30"), null, null, null),
+            new PeriodReturn(3, number(quarter), number("5"), null, null, null)));
+  }
+
+  @Test
+  void 앞선_종목이_최근_3개월에_시장과_종류_모두에_뒤지면_알린다() {
+    var others = List.of(lately("B", "10", "8"), lately("C", "5", "9"));
+
+    assertThat(check(List.of(lately("BOTH", "50", "-3")), others).get(0).reasons())
+        .containsExactly(Reason.SLIPPING);
+    assertThat(check(List.of(lately("MARKET_OK", "50", "6")), others).get(0).reasons()).isEmpty();
+    assertThat(check(List.of(lately("BEHIND", "1", "-3")), others).get(0).reasons())
+        .as("12개월로 이미 뒤진 종목에는 겹쳐 적지 않는다")
+        .isEmpty();
+    assertThat(
+            check(
+                    List.of(lately("PEERS_OK", "50", "4")),
+                    List.of(others.get(0), lately("D", "5", "1")))
+                .get(0)
+                .reasons())
+        .as("같은 종류의 한가운데면 알리지 않는다")
+        .isEmpty();
+  }
+
   @Test
   void 미보유_종목도_종목코드로_판정을_찾는다() {
     var bySymbol =

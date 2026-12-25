@@ -51,6 +51,8 @@ public final class EtfCheckSupport {
   /** 견준 결과와 따로 알릴 것. */
   public enum Reason {
     LOSS,
+    /** 12 개월로는 앞서지만 최근 3 개월은 시장에도 같은 종류에도 뒤진다. */
+    SLIPPING,
     PAYOUT_CUT
   }
 
@@ -256,6 +258,10 @@ public final class EtfCheckSupport {
         reasons.add(Reason.LOSS);
       }
     }
+    Verdict verdict = verdict(market, peers);
+    if (verdict == Verdict.AHEAD && behindLately(quarter, quarterGroup)) {
+      reasons.add(Reason.SLIPPING);
+    }
     if (item.payoutChange() != null
         && item.payoutChange().recentChangePct() != null
         && item.payoutChange().recentChangePct().compareTo(PAYOUT_CUT_PCT) <= 0) {
@@ -272,9 +278,18 @@ public final class EtfCheckSupport {
         market,
         peers,
         List.copyOf(reasons),
-        verdict(market, peers),
+        verdict,
         quarter == null ? 0 : rank(quarter.returnPct(), quarterGroup),
         quarterGroup.size());
+  }
+
+  private static boolean behindLately(PeriodReturn quarter, List<BigDecimal> group) {
+    if (quarter == null || quarter.indexReturnPct() == null || group.size() < MIN_PEERS) {
+      return false;
+    }
+    BigDecimal mine = quarter.returnPct();
+    long behind = group.stream().filter(value -> value.compareTo(mine) < 0).count();
+    return mine.compareTo(quarter.indexReturnPct()) < 0 && rank(mine, group) - 1 > behind;
   }
 
   /** 1 위부터. 값이 같으면 같은 순위다. */

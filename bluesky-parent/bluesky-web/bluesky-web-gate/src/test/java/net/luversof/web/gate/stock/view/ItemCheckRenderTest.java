@@ -20,6 +20,7 @@ import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Item;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.Money;
 import net.luversof.web.gate.stock.httpexchange.IndexComparisonClient.PeriodReturn;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.EtfCheck;
+import net.luversof.web.gate.stock.service.EtfCheckSupport.Reason;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.Standing;
 import net.luversof.web.gate.stock.service.EtfCheckSupport.Verdict;
 
@@ -140,6 +141,32 @@ class ItemCheckRenderTest {
             MessageUtil.getMessage("stock.etf.check.best")
                 .replace("{0}", "일등")
                 .replace("{1}", "+12.0%"));
+  }
+
+  @Test
+  void 앞섰지만_요즘_뒤진_종목을_대시보드에_3개월_수익률과_적는다() {
+    EtfCheck slipping =
+        new EtfCheck(
+            item("내것", new Money(List.of(), null, null, null, BigDecimal.TEN, null, null, null)),
+            new PeriodReturn(12, new BigDecimal("40"), new BigDecimal("30"), null, null, null),
+            new PeriodReturn(3, new BigDecimal("-7"), new BigDecimal("5"), null, null, null),
+            1,
+            3,
+            null,
+            null,
+            Standing.AHEAD,
+            Standing.AHEAD,
+            List.of(Reason.SLIPPING),
+            Verdict.AHEAD,
+            3,
+            3);
+
+    assertThat(render("stock/htmx/holdingsCheck.jte", Map.of("checks", List.of(slipping))))
+        .contains("data-holdings-slipping")
+        .contains("-7.0%")
+        .doesNotContain("data-holdings-behind");
+    assertThat(render("stock/fragments/etfCheckVerdict.jte", Map.of("check", slipping)))
+        .contains(MessageUtil.getMessage("stock.etf.check.reason.slipping"));
   }
 
   @Test
