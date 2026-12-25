@@ -101,6 +101,7 @@ public final class PobWorkerPool {
           t.setDaemon(true);
           return t;
         });
+    PobMemory.SHARED.onShortage(this::evictIdle);
   }
 
   /**
@@ -147,6 +148,11 @@ public final class PobWorkerPool {
    */
   public int reset() {
     generation.incrementAndGet();
+    return evictIdle();
+  }
+
+  /** 쉬는 워커만 내린다 — 평가 중인 워커는 그대로 쓴다. */
+  private int evictIdle() {
     int killed = 0;
     Worker worker;
     while ((worker = idle.poll()) != null) {
@@ -171,7 +177,7 @@ public final class PobWorkerPool {
     if (!closed && count.get() < size) {
       synchronized (this) {
         if (!closed && count.get() < size) {
-          Worker created = start();
+          Worker created = startWithinMemory();
           if (created != null) {
             count.incrementAndGet();
             return created;
@@ -194,6 +200,23 @@ public final class PobWorkerPool {
       return;
     }
     idle.offer(worker);
+  }
+
+  /** 메모리 자리를 빌려 띄운다. 이미 도는 워커가 있으면 기다리지 않는다(그 워커가 반납되는 쪽이 빠르다). */
+  private Worker startWithinMemory() {
+    try {
+      if (!PobMemory.SHARED.acquire(PobMemory.WORKER_MB, count.get() > 0 ? 0 : evalTimeoutMs)) {
+        return null;
+      }
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      return null;
+    }
+    Worker created = start();
+    if (created == null) {
+      PobMemory.SHARED.release(PobMemory.WORKER_MB);
+    }
+    return created;
   }
 
   private Worker start() {
@@ -300,6 +323,7 @@ public final class PobWorkerPool {
       } catch (Exception ignored) {
         // 무시
       }
+      PobMemory.SHARED.release(PobMemory.WORKER_MB);
     }
   }
 }

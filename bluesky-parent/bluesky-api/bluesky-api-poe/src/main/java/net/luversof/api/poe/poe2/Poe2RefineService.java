@@ -194,7 +194,7 @@ public class Poe2RefineService {
   private final java.util.concurrent.atomic.AtomicInteger evals =
       new java.util.concurrent.atomic.AtomicInteger();
 
-  /** 단계 후보를 동시에 재는 풀(C330) — 엔진 자체 상한(Semaphore 12) 안에서 돈다. */
+  /** 단계 후보를 동시에 재는 풀(C330) — 엔진 메모리 예산(PobMemory) 안에서 돈다. */
   private final java.util.concurrent.ExecutorService tryPool =
       java.util.concurrent.Executors.newFixedThreadPool(
           6,

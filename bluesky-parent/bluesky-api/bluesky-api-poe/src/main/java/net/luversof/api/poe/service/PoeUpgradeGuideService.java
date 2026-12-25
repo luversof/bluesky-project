@@ -52,9 +52,13 @@ public class PoeUpgradeGuideService {
 
   /**
    * 평가 동시 수 — 평가마다 엔진 프로세스를 새로 띄워(calculateValuesIsolated) CPU 가 병목이다. 코어 수 - 4(최소 8, 예전 고정값).
-   * 10-02 실빌드 표본(평가 197회): 8 → 93초, 16 → 75초, 24(28 코어) → 60초, 결과 JSON 은 셋 다 같다(평가가 서로 독립).
+   * 10-02 실빌드 표본(평가 197회): 8 → 93초, 16 → 75초, 24(28 코어) → 60초, 결과 JSON 은 셋 다 같다(평가가 서로 독립). 메모리 예산에
+   * 드는 수를 넘지 않는다({@link PobMemory}).
    */
-  private static final int PARALLEL = Math.max(8, Runtime.getRuntime().availableProcessors() - 4);
+  private static final int PARALLEL =
+      Math.min(
+          Math.max(8, Runtime.getRuntime().availableProcessors() - 4),
+          PobMemory.SHARED.fits(PobMemory.CALC_MB));
 
   /** 보조젬 교체 후보 상한 — 태그로 추린 뒤 주 스킬과 태그가 많이 겹치는 순으로 자른다(잡 1회를 수 분 안에). */
   private static final int SWAP_CANDIDATES = 48;

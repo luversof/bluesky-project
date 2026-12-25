@@ -190,7 +190,7 @@ public class PoePobEngineService {
     }
     int cores = Runtime.getRuntime().availableProcessors();
     int byCores = Math.max(2, cores - WORKER_RESERVE_CORES);
-    long totalGb = totalPhysicalMemoryGb();
+    long totalGb = totalPhysicalMemoryMb() / 1024;
     int byRam = (int) Math.max(2, Math.floor(totalGb / WORKER_RAM_BUDGET_GB));
     int chosen = Math.min(WORKER_CAP, Math.min(byCores, byRam));
     logger.info(
@@ -204,17 +204,17 @@ public class PoePobEngineService {
     return chosen;
   }
 
-  /** 총 물리 RAM(GB). 조회 불가 시 보수적으로 8. */
-  private static long totalPhysicalMemoryGb() {
+  /** 총 물리 RAM(MB, 컨테이너면 그 상한). 조회 불가 시 보수적으로 8GB. */
+  static long totalPhysicalMemoryMb() {
     try {
       if (java.lang.management.ManagementFactory.getOperatingSystemMXBean()
           instanceof com.sun.management.OperatingSystemMXBean os) {
-        return os.getTotalMemorySize() / (1024L * 1024 * 1024);
+        return os.getTotalMemorySize() / (1024L * 1024);
       }
     } catch (Throwable ignore) {
       // com.sun 미지원 JVM 등 — 기본값 사용
     }
-    return 8;
+    return 8 * 1024;
   }
 
   /** 현재 워커 풀 크기(= 최적화기 executor 병렬성 기준값) */
@@ -496,7 +496,12 @@ public class PoePobEngineService {
   private String runOnce(Path script, String buildXml) {
     Path xmlFile = null;
     Process started = null;
+    boolean acquired = false;
     try {
+      acquired = PobMemory.SHARED.acquire(PobMemory.CALC_MB, onceTimeoutMs);
+      if (!acquired) {
+        throw new IllegalStateException("PoB 엔진이 바쁩니다 — 메모리 자리가 나지 않았습니다. 잠시 뒤 다시 해 주세요.");
+      }
       xmlFile = Files.createTempFile("pob-build", ".xml");
       Files.writeString(xmlFile, buildXml, StandardCharsets.UTF_8);
 
@@ -583,6 +588,9 @@ public class PoePobEngineService {
       // 최대 20여 개가 고아가 됐다(2026-10-28 감사). 정상 종료면 이미 끝나 있어 아무 일도 안 한다.
       if (started != null && started.isAlive()) {
         started.destroyForcibly();
+      }
+      if (acquired) {
+        PobMemory.SHARED.release(PobMemory.CALC_MB);
       }
       if (xmlFile != null) {
         try {

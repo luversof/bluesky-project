@@ -8,7 +8,6 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
@@ -17,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.PreDestroy;
+import net.luversof.api.poe.service.PobMemory;
 import net.luversof.api.poe.service.PobWorkerPool;
 import net.luversof.api.poe.service.PoePobEngineService;
 import tools.jackson.databind.JsonNode;
@@ -49,13 +49,9 @@ public class Poe2PobEngineService {
   /**
    * 가이드 조각 수 — 실빌드(레벨 100) 가이드가 한 프로세스로 22초, 3조각 12.8초·4조각 10.8초·6조각 11.0초(09-30 실측, 로드 2~3초가 바닥).
    */
-  // 6조각(10-02, 4 → 6): ⑦ 나눔 뒤 실빌드 11.5 → 10.2초. 결과는 조각 수와 무관(4·6 조각 가이드 전체 JSON 동일 확인). 동시 실행
-  // 한도(slots)도 8 → 12 —
-  //   본 가이드 6 + 레어 칸 6 이 함께 돈다(28 코어 로컬 기준).
+  // 6조각(10-02, 4 → 6): ⑦ 나눔 뒤 실빌드 11.5 → 10.2초. 결과는 조각 수와 무관(4·6 조각 가이드 전체 JSON 동일 확인). 본 가이드 6 +
+  //   레어 칸 6 이 함께 돌지만 메모리 예산(PobMemory)에 드는 만큼만 나란히 돈다.
   private static final int GUIDE_SHARDS = 6;
-
-  /** 동시 프로세스 상한 — 한 사람이 재계산 1 + 가이드 4 를 한꺼번에 띄운다. 프로세스당 PoB 데이터 적재. */
-  private final Semaphore slots = new Semaphore(12);
 
   private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
@@ -360,9 +356,10 @@ public class Poe2PobEngineService {
       return new Raw(null, "engine-unavailable", 0);
     }
     Path xml = null;
+    int memoryMb = runner.equals(guideScript) ? PobMemory.GUIDE2_MB : PobMemory.CALC_MB;
     boolean acquired = false;
     try {
-      acquired = slots.tryAcquire(30, TimeUnit.SECONDS);
+      acquired = PobMemory.SHARED.acquire(memoryMb, 120_000);
       if (!acquired) {
         return new Raw(null, "engine-busy", System.currentTimeMillis() - t0);
       }
@@ -407,7 +404,7 @@ public class Poe2PobEngineService {
       return new Raw(null, "engine-error", System.currentTimeMillis() - t0);
     } finally {
       if (acquired) {
-        slots.release();
+        PobMemory.SHARED.release(memoryMb);
       }
       if (xml != null) {
         try {
