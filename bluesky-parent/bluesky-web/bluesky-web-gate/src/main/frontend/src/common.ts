@@ -1914,7 +1914,19 @@ document.addEventListener("htmx:afterSettle", (event: any) => {
 	const margin = parseFloat(getComputedStyle(el).scrollMarginTop || "0") || 0;
 	if (needsReveal(el.getBoundingClientRect(), margin, globalThis.innerHeight)) el.scrollIntoView({ block: "start" });
 });
-(globalThis as any).__keepOpenInternals = { rememberOpenDetails, restoreOpenDetails, needsReveal };
+// 누른 자리에서 결과 자리가 화면 밖이면 보이게 굴린다 - 시뮬 "계산" 단추와 진행 상태 사이에 긴 성향 미리보기가 끼어 있어 '눌렀는데 아무 일 없음'으로
+// 보였다. 요청을 낸 요소(폼 · 단추)에 data-reveal-target. 같은 자리를 바꾸는 주기 새로 고침은 그 요소가 낸 요청이 아니라 화면을 끌지 않는다.
+function resultHidden(rect: { top: number }, viewH: number): boolean {
+	return rect.top < 0 || rect.top > viewH - 120;
+}
+document.addEventListener("htmx:afterSettle", (event: any) => {
+	const from = event.detail?.requestConfig?.elt;
+	const t = event.detail?.target;
+	if (!(from instanceof Element) || !from.closest("[data-reveal-target]") || !(t instanceof Element)) return;
+	const host = (t.id && document.getElementById(t.id)) || t;
+	if (resultHidden(host.getBoundingClientRect(), globalThis.innerHeight)) host.scrollIntoView({ block: "center" });
+});
+(globalThis as any).__keepOpenInternals = { rememberOpenDetails, restoreOpenDetails, needsReveal, resultHidden };
 
 // 구역을 바꿔 끼워도 고른 값을 되살린다(2026-10-19 C450 UX QA: PoE1 제작에서 화폐를 쓰면 고른 에센스 · 수확 · 작업대가 첫 항목으로, 화석 체크가 전부 풀려
 // 연타하면 엉뚱한 화폐를 썼다). 대상에 data-keep-values="이름,이름" - 그 이름의 select 값과 체크된 checkbox 값들을 적어 두고 같은 요청의 교체 뒤 되돌린다.

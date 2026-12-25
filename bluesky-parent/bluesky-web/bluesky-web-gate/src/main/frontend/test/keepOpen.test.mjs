@@ -27,7 +27,7 @@ globalThis.matchMedia = () => ({ matches: false, addEventListener: noop, addList
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 
 await import("../../resources/static/js/common.js");
-const { rememberOpenDetails, restoreOpenDetails, needsReveal } = globalThis.__keepOpenInternals;
+const { rememberOpenDetails, restoreOpenDetails, needsReveal, resultHidden } = globalThis.__keepOpenInternals;
 
 const det = (key, open) => ({ open, getAttribute: (n) => (n === "data-craft-group" ? key : null) });
 const root = (id, attr, ds) =>
@@ -67,4 +67,11 @@ test("오류가 헤더(scroll-margin) 밑이거나 화면 아래로 넘치면 �
 	assert.equal(needsReveal({ top: 300, bottom: 340 }, 96, 844), false); // 보임
 	assert.equal(needsReveal({ top: 820, bottom: 900 }, 96, 844), true); // 아래로 넘침
 	assert.equal(needsReveal({ top: -200, bottom: -160 }, 96, 844), true); // 위로 지나감
+});
+
+test("계산을 누른 뒤 진행 자리가 화면 밖일 때만 굴린다", () => {
+	assert.equal(resultHidden({ top: 1598 }, 1249), true); // 긴 미리보기 아래
+	assert.equal(resultHidden({ top: 1200 }, 1249), true); // 끝에 걸침
+	assert.equal(resultHidden({ top: 500 }, 1249), false); // 보임
+	assert.equal(resultHidden({ top: -30 }, 1249), true); // 위로 지나감
 });

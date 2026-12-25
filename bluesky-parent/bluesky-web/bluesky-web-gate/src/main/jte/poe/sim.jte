@@ -61,7 +61,7 @@
 			<!-- 최적 조합 탐색: 젬 + 목표 선택 → 보조 젬/트리/아이템 greedy 탐색 -->
 			<div data-poe-sim-panel="optimize" class="surface space-y-3 p-4">
 				<div class="text-sm text-base-content/60">${optimizeDesc}</div>
-				<form class="space-y-3" data-no-success-toast
+				<form class="space-y-3" data-no-success-toast data-reveal-target
 				      hx-post="/poe/htmx/sim/optimize"
 				      hx-target="#poeOptimizeStatusWrap"
 				      hx-swap="outerHTML">

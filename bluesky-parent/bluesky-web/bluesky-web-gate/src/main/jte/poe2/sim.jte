@@ -73,7 +73,7 @@
 				@if(skills.isEmpty())
 					@template._components.emptyState(message = MessageUtil.getMessage("poe.sim.options.error"))
 				@else
-					<form class="space-y-3" data-no-success-toast
+					<form class="space-y-3" data-no-success-toast data-reveal-target
 					      hx-post="/poe2/htmx/sim/start" hx-target="#poe2SimArea" hx-swap="innerHTML">
 						<div class="flex flex-wrap items-end gap-3">
 							<%-- 두 선택은 서로의 선택에 따라 "많이 쓰는 순"으로 재배치 — 한쪽이 바뀌면 이 조각만 다시 그린다(PoE1 simSelects 와 같은 방식).
