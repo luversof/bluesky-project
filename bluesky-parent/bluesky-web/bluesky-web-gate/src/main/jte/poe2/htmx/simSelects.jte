@@ -51,7 +51,7 @@
 	<%-- data-poe-multi: PoE1 과 같은 검색형 위젯(multiSelect.js) — multiple 이 없으니 단일 선택 모드(칩 하나, 고르면 교체) --%>
 	<select name="skill" data-poe-multi data-placeholder="${MessageUtil.getMessage("poe2.sim.opt.skill.placeholder")}" class="select select-sm select-bordered w-full" title="${MessageUtil.getMessage("poe.tree.eval.skill")}" data-sim-skill hx-get="/poe2/htmx/sim/selects" hx-trigger="change" hx-include="#poe2SimSelects select" hx-target="#poe2SimSelects" hx-swap="innerHTML">
 		@for(Poe2.SimChoice c : skills)
-			<option value="${c.name()}" selected="${c.name().equals(selSkill)}">${PoeText.name(c.nameKo(), c.name())}</option>
+			<option value="${c.name()}" data-en="${c.name()}" selected="${c.name().equals(selSkill)}">${PoeText.name(c.nameKo(), c.name())}</option>
 		@endfor
 	</select>
 </div>

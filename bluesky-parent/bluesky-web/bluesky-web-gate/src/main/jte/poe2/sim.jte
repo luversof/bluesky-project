@@ -115,7 +115,7 @@
 									<select name="unique" data-poe-multi data-placeholder="${MessageUtil.getMessage("poe.sim.opt.uniques.placeholder")}" class="select select-sm select-bordered w-full" title="${MessageUtil.getMessage("poe2.sim.opt.unique")}">
 										<option value="" selected="${preUnique.isEmpty()}">${MessageUtil.getMessage("poe2.sim.opt.unique.none")}</option>
 										@for(Poe2.Unique u : forceUniques)
-											<option value="${u.slug()}" selected="${u.slug().equals(preUnique)}">${PoeText.name(u.nameKo(), u.name())} · ${net.luversof.web.gate.poe.PoeClassNames.poe2(u.itemClassKo(), u.itemClass())}</option>
+											<option value="${u.slug()}" data-en="${u.name()}" selected="${u.slug().equals(preUnique)}">${PoeText.name(u.nameKo(), u.name())} · ${net.luversof.web.gate.poe.PoeClassNames.poe2(u.itemClassKo(), u.itemClass())}</option>
 										@endfor
 										<%-- 고유 상세에서 고른 변형(unique=slug:번호, C96) — 목록엔 고유당 하나라 그 변형 항목을 따로 고른 채로 --%>
 										!{

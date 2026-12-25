@@ -68,7 +68,7 @@
 						<select name="skill" data-poe-multi data-placeholder="${MessageUtil.getMessage("poe.tree.eval.gem")}…" class="select select-sm select-bordered w-full" title="${MessageUtil.getMessage("poe.tree.eval.skill")}">
 							<option value="">${MessageUtil.getMessage("poe2.tree.eval.noskill")}</option>
 							@for(Poe2.SimChoice c : evalSkills)
-								<option value="${c.name()}">${PoeText.name(c.nameKo(), c.name())}</option>
+								<option value="${c.name()}" data-en="${c.name()}">${PoeText.name(c.nameKo(), c.name())}</option>
 							@endfor
 						</select>
 					</div>

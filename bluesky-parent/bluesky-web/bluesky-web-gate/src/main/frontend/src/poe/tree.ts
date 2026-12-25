@@ -1998,15 +1998,9 @@
 				if (picks.length) body.set("masteries", picks.join(","));
 				// 성유 — nodes 에 끼우면 PoB 가 미연결 노드로 보고 해제한다(실측). 서버가 Allocates 아이템으로 변환.
 				if (anointPick !== null) body.set("anoint", String(anointPick));
-				// 주 스킬: datalist 에서 고른 표시명 → data-slug 로 변환(미입력이면 서버가 표준 스킬 사용)
-				const gemInput = document.getElementById("poeTreeEvalGem") as HTMLInputElement | null;
-				const typed = gemInput?.value.trim();
-				if (typed) {
-					const opt = document.querySelector<HTMLOptionElement>(
-						'#poeTreeGemList option[value="' + typed.replace(/"/g, '\\"') + '"]',
-					);
-					if (opt?.dataset.slug) body.set("gem", opt.dataset.slug);
-				}
+				// 주 스킬(안 골랐으면 서버가 표준 스킬 사용)
+				const gem = (document.getElementById("poeTreeEvalGem") as HTMLSelectElement | null)?.value;
+				if (gem) body.set("gem", gem);
 				// 주얼: 소켓이 실제 할당된 것만 보낸다(서버도 한 번 더 거른다)
 				const sockets = Array.from(jewelPicks)
 					.filter(([nodeId]) => highlighted.has(nodeId))
@@ -2037,10 +2031,6 @@
 			};
 			evalBtn.addEventListener("click", runEval);
 			document.getElementById("poeTreeEvalRerun")?.addEventListener("click", runEval);
-			// 스킬 입력에서 엔터로도 재계산
-			document.getElementById("poeTreeEvalGem")?.addEventListener("keydown", (e) => {
-				if ((e as KeyboardEvent).key === "Enter") runEval();
-			});
 		}
 		// 이 트리로 최적화 — 확정 트리를 시뮬 페이지로 넘긴다(거기서 트리 탐색을 건너뛰고 장비/보조젬만 최적화)
 		const toSimBtn = document.getElementById("poeTreeToSim");

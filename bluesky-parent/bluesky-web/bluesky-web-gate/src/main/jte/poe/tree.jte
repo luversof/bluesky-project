@@ -90,14 +90,16 @@
 						<div class="border-b border-primary/20 bg-base-200/60 p-2 space-y-1">
 							<div class="text-2xs text-base-content/60 leading-4">${MessageUtil.getMessage("poe.tree.eval.gem.help")}</div>
 							<div class="flex items-center gap-1.5">
-								<input id="poeTreeEvalGem" list="poeTreeGemList" type="text" class="input input-xs input-bordered flex-1" placeholder="${MessageUtil.getMessage("poe.tree.eval.gem")}" aria-label="${MessageUtil.getMessage("poe.tree.eval.gem")}">
+								<div class="min-w-0 flex-1">
+									<select id="poeTreeEvalGem" data-poe-multi data-placeholder="${MessageUtil.getMessage("poe.tree.eval.gem")}" class="select select-sm select-bordered w-full" title="${MessageUtil.getMessage("poe.tree.eval.gem")}">
+										<option value=""></option>
+										@for(net.luversof.web.gate.poe.dto.PoeGem gem : activeGems)
+											<option value="${gem.slug()}" data-en="${gem.name()}">${net.luversof.web.gate.poe.PoeText.name(gem.nameKo(), gem.name())}</option>
+										@endfor
+									</select>
+								</div>
 								<button id="poeTreeEvalRerun" type="button" class="btn btn-xs btn-primary">${MessageUtil.getMessage("poe.tree.eval.rerun")}</button>
 							</div>
-							<datalist id="poeTreeGemList">
-								@for(net.luversof.web.gate.poe.dto.PoeGem gem : activeGems)
-									<option data-slug="${gem.slug()}" value="${net.luversof.web.gate.poe.PoeText.name(gem.nameKo(), gem.name())}"></option>
-								@endfor
-							</datalist>
 						</div>
 						<!-- 주얼 슬롯 우클릭 메뉴에서 쓰는 유니크 주얼 목록(이름/설명을 data 속성으로 실어 보낸다) -->
 						<datalist id="poeTreeJewelList">
@@ -115,6 +117,7 @@
 					</div>
 				</div>
 				</div>
+				<script src="/js/poe/multiSelect.js"></script>
 				<script src="/js/poe/tree.js"></script>
 			@endif
 		</div>

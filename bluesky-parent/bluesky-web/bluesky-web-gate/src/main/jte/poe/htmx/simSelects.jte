@@ -78,7 +78,7 @@
 	</label>
 	<select name="skills" multiple data-poe-multi data-placeholder="${MessageUtil.getMessage("poe.sim.opt.skills.placeholder")}" size="4" class="select select-sm select-bordered w-full" hx-get="/poe/htmx/sim/selects" hx-trigger="change" hx-include="#poeSimSelects select" hx-target="#poeSimSelects" hx-swap="innerHTML">
 		@for(PoeGem skillOpt : gems)
-			<option value="${skillOpt.slug()}" selected="${preSkills.contains(skillOpt.slug())}">${PoeText.name(skillOpt.nameKo(), skillOpt.name())}</option>
+			<option value="${skillOpt.slug()}" data-en="${skillOpt.name()}" selected="${preSkills.contains(skillOpt.slug())}">${PoeText.name(skillOpt.nameKo(), skillOpt.name())}</option>
 		@endfor
 	</select>
 </div>
@@ -88,7 +88,7 @@
 	</label>
 	<select name="uniques" multiple data-poe-multi data-placeholder="${MessageUtil.getMessage("poe.sim.opt.uniques.placeholder")}" size="4" class="select select-sm select-bordered w-full">
 		@for(PoeUniqueItem uniqueItem : uniques)
-			<option value="${uniqueItem.slug()}" selected="${preUniques.contains(uniqueItem.slug())}">${PoeText.name(uniqueItem.nameKo(), uniqueItem.name())}</option>
+			<option value="${uniqueItem.slug()}" data-en="${uniqueItem.name()}" selected="${preUniques.contains(uniqueItem.slug())}">${PoeText.name(uniqueItem.nameKo(), uniqueItem.name())}</option>
 		@endfor
 		<%-- 고유 상세에서 고른 변형(uniques=slug:v번호, C95) — 목록엔 기본 변형뿐이라 그 변형 항목을 따로 넣어 고른 채로 둔다 --%>
 		@for(String pu : preUniques)

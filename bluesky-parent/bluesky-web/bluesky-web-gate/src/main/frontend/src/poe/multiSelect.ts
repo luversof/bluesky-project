@@ -3,7 +3,7 @@
 //  - 입력창에 타이핑하면 매칭 옵션 드롭다운이 뜨고, 클릭하면 칩으로 추가된다. 칩의 × 로 제거.
 //  - 항목이 많아(젬 600+, 유니크 1000+) 검색 필수. tailwind 가 ./src 를 스캔하므로 여기 클래스도 빌드에 포함.
 //  - 단일 선택(<select data-poe-multi> 에 multiple 이 없을 때 — PoE2 시뮬 메인 스킬, 10-01): 칩은 하나, 고르면 교체하고 패널을 닫는다.
-//    필수 값이라 × 와 백스페이스 삭제는 없다. 같은 모양·같은 검색을 쓰려고 별도 위젯을 만들지 않았다(PoE1 과 같은 조작감).
+//    빈 값 옵션이 있으면(안 골라도 되는 칸) × 와 백스페이스로 비울 수 있고, 없으면 필수 값이라 삭제가 없다. 같은 모양·같은 검색을 쓰려고 별도 위젯을 만들지 않았다(PoE1 과 같은 조작감).
 (function () {
 	function lang(): string {
 		try {
@@ -24,6 +24,7 @@
 		}
 		select.dataset.poeMsd = "1";
 		var single = !select.multiple;
+		var clearable = !single || Array.prototype.some.call(select.options, function (o: HTMLOptionElement) { return !o.value; });
 
 		var options = Array.prototype.slice.call(select.options) as HTMLOptionElement[];
 		var realOpts: HTMLOptionElement[] = options.filter(function (o) {
@@ -59,6 +60,17 @@
 
 		// 옵션별 드롭다운 항목
 		var rowByValue: Record<string, HTMLElement> = {};
+		// 띄어쓰기 무시(10-02 C25, 목록 · 트리 검색과 같은 규칙). 한국어 화면에서도 영문 이름(data-en)으로 찾는다
+		function searchKey(text: string): string {
+			return text.toLowerCase().replace(/[ \t\u00a0]+/g, "");
+		}
+		var keyByValue: Record<string, string> = {};
+		var none = document.createElement("div");
+		none.className = "px-2 py-1 text-sm text-base-content/60";
+		none.textContent = t("맞는 항목이 없습니다", "No matches");
+		none.setAttribute("role", "status");
+		none.hidden = true;
+		panel.appendChild(none);
 		realOpts.forEach(function (opt) {
 			var row = document.createElement("button");
 			row.type = "button";
@@ -82,6 +94,7 @@
 			});
 			panel.appendChild(row);
 			rowByValue[opt.value] = row;
+			keyByValue[opt.value] = searchKey(opt.text + "\n" + (opt.dataset.en || ""));
 		});
 
 		function renderChips() {
@@ -113,7 +126,7 @@
 					setSelected(opt, false);
 				});
 				chip.appendChild(label);
-				if (!single) chip.appendChild(x);
+				if (clearable) chip.appendChild(x);
 				control.insertBefore(chip, search);
 			});
 			// 선택 없으면 placeholder 보이게(검색창이 곧 placeholder 표시)
@@ -123,8 +136,9 @@
 
 		function setSelected(opt: HTMLOptionElement, sel: boolean) {
 			if (single) {
-				if (!sel || opt.selected) return; // 필수 단일 값 — 해제 없음, 같은 값이면 변경 이벤트도 없음
-				select.value = opt.value;
+				// 같은 값이면 변경 이벤트도 없다. 해제는 빈 값 옵션이 있을 때만
+				if (sel ? opt.selected : !clearable) return;
+				select.value = sel ? opt.value : "";
 				select.dispatchEvent(new Event("change", { bubbles: true }));
 				renderChips();
 				filter();
@@ -137,15 +151,17 @@
 		}
 
 		function filter() {
-			// 띄어쓰기 무시(10-02 C25, 목록 · 트리 검색과 같은 규칙)
-			var q = search.value.toLowerCase().replace(/[ \t\u00a0]+/g, "");
+			var q = searchKey(search.value);
+			var shown = 0;
 			realOpts.forEach(function (opt) {
 				var row = rowByValue[opt.value];
 				if (!row) return;
 				// 이미 선택된 건 드롭다운에서 숨김(칩으로 표시됨)
-				var match = !opt.selected && opt.text.toLowerCase().replace(/[ \t\u00a0]+/g, "").indexOf(q) !== -1;
+				var match = !opt.selected && keyByValue[opt.value].indexOf(q) !== -1;
 				row.style.display = match ? "" : "none";
+				if (match) shown++;
 			});
+			none.hidden = shown > 0;
 		}
 
 		function openPanel() {
@@ -167,7 +183,7 @@
 		});
 		// 빈 검색창에서 백스페이스 → 마지막 칩 제거
 		search.addEventListener("keydown", function (e) {
-			if (!single && (e as KeyboardEvent).key === "Backspace" && search.value === "") {
+			if (clearable && (e as KeyboardEvent).key === "Backspace" && search.value === "") {
 				var selected = realOpts.filter(function (o) {
 					return o.selected;
 				});
