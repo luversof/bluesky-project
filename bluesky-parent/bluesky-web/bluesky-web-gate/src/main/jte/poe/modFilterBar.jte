@@ -62,10 +62,6 @@
 			// 효과 칸(3번째 td)의 div 중 첫째는 모드명, 나머지가 스탯 줄 — [data-tier-lines] 가 있으면 그 자식들이 스탯 줄
 			var lineBox = rows[0].querySelector("[data-tier-lines]");
 			var divs = lineBox ? [].slice.call(lineBox.children) : [].slice.call(rows[0].querySelectorAll("td")[2].querySelectorAll("div"), 1);
-			if (statBox.hasAttribute("data-join")) {
-				statBox.textContent = divs.map(function (d) { return d.textContent.trim(); }).join(statBox.getAttribute("data-join"));
-				return;
-			}
 			statBox.innerHTML = divs
 				.map(function (d) {
 					return '<span class="text-sm text-[#8888ff] block truncate">' + d.innerHTML + "</span>";

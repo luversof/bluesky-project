@@ -57,15 +57,20 @@
 						String famOdds = poolWeight > 0 ? String.format(java.util.Locale.ROOT, "%.4f", famWeight * 100.0 / poolWeight) : null;
 					}
 					<details class="rounded-lg bg-base-100 border border-base-200" data-mod-family data-family-odds="${famOdds}" data-family-gen="${gen}" data-family-grp="${g.grp() != null && !g.grp().isEmpty() ? String.join(",", g.grp().stream().map(String::valueOf).toList()) : null}">
-						<summary class="cursor-pointer px-3 py-2 text-sm">
+						<summary class="cursor-pointer select-none px-3 py-2 hover:bg-base-200/50 list-none flex items-center gap-2">
 							@if(famOdds != null)
 								<%-- 제작 계산기 선택 — PoE1 과 같은 체크박스(동시 확률에 포함) --%>
-								<input type="checkbox" class="checkbox checkbox-xs poe2-craft-pick mr-1 align-middle" title="${MessageUtil.getMessage("poe.mods.odds.include")}" aria-label="${MessageUtil.getMessage("poe.mods.odds.include")}">
+								<input type="checkbox" class="checkbox checkbox-xs poe2-craft-pick shrink-0" title="${MessageUtil.getMessage("poe.mods.odds.include")}" aria-label="${MessageUtil.getMessage("poe.mods.odds.include")}">
 							@endif
-							<span class="text-[#8888ff]" data-family-stats data-join=" / ">${String.join(" / ", topLines)}</span>
+							<span class="text-xs text-base-content/60 font-mono shrink-0" title="${MessageUtil.getMessage("poe.mods.tiers.title")}" data-family-tiers data-tiers-format="${java.text.MessageFormat.format(MessageUtil.getMessage("poe.mods.tiers"), "{0}")}">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.mods.tiers"), g.tiers().size())}</span>
 							<%-- 최상위 등급 요구 아이템 레벨 — PoE1 과 같은 i 배지(레벨 막대가 가용 최상위로 바꿔 준다) --%>
-							<span class="ml-1 text-2xs font-mono text-base-content/60" data-top-ilvl title="${MessageUtil.getMessage("poe.mods.toptier.ilvl")}">i${top.level()}</span>
-							<span class="ml-1 text-xs text-base-content/60" title="${MessageUtil.getMessage("poe.mods.tiers.title")}" data-family-tiers data-tiers-format="${java.text.MessageFormat.format(MessageUtil.getMessage("poe.mods.tiers"), "{0}")}">${java.text.MessageFormat.format(MessageUtil.getMessage("poe.mods.tiers"), g.tiers().size())}</span>
+							<span class="text-2xs font-mono text-base-content/60 shrink-0" data-top-ilvl title="${MessageUtil.getMessage("poe.mods.toptier.ilvl")}">i${top.level()}</span>
+							<%-- 스탯 줄 — PoE1 modFamilyCard 와 같은 모양(한 줄씩, 수치 강조) --%>
+							<span class="min-w-0 flex-1" data-family-stats>
+								@for(String line : topLines)
+									<span class="text-sm text-[#8888ff] block truncate">$unsafe{PoeText.highlightValues(line)}</span>
+								@endfor
+							</span>
 						</summary>
 						<div class="overflow-x-auto px-2 pb-2">
 							<table class="table table-xs">
@@ -89,7 +94,7 @@
 											<td>
 												<div data-tier-lines>
 													@for(String line : Poe2View.tierLines(t))
-														<div>${line}</div>
+														<div>$unsafe{PoeText.highlightValues(line)}</div>
 													@endfor
 												</div>
 												<%-- 이름은 게임 Mods.Name 한 가지(10-23 Q88 — 한국어 화면에 ' · Impregnable' 처럼 영어가 덧붙었다) --%>
